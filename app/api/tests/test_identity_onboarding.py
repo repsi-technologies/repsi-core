@@ -424,7 +424,8 @@ def test_aisensy_provider_payload_and_failure(monkeypatch):
     db.close()
 
 
-def test_fast2sms_sends_smart_otp_and_verifies_remotely(monkeypatch):
+def test_fast2sms_sends_whatsapp_template_and_verifies_locally(monkeypatch):
+    from fastapi import HTTPException
     from app.core.config import settings
     from app.services import otp as otp_module
 
@@ -432,36 +433,57 @@ def test_fast2sms_sends_smart_otp_and_verifies_remotely(monkeypatch):
 
     def fake_post(url, headers=None, json=None, timeout=None):
         calls.append((url, headers, json, timeout))
-        return FakeResponse(200, {"return": True, "message": "OTP sent successfully"})
+        return FakeResponse(200, {"return": True, "message": "Message sent successfully", "request_id": "W123"})
 
     monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
-    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "FAST2SMS_WHATSAPP_MESSAGE_ID", "48862")
+    monkeypatch.setattr(settings, "FAST2SMS_PHONE_NUMBER_ID", "")
     monkeypatch.setattr(otp_module.httpx, "post", fake_post)
-    provider = otp_module.Fast2SmsOtpProvider()
-
-    assert provider.generate_code() is None
-    provider.send("+919876543210", None)
-    assert calls[0][0] == "https://www.fast2sms.com/dev/otp/send"
+    phone = f"+91{unique_phone()}"
+    db = TestingSessionLocal()
+    service = otp_module.PhoneOtpService(db, provider=otp_module.Fast2SmsOtpProvider())
+    service.request(phone, "auth")
+    challenge = db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone).first()
+    assert challenge is not None and challenge.code_hash is not None
+    assert len(calls) == 1
+    assert calls[0][0] == "https://www.fast2sms.com/dev/whatsapp"
     assert calls[0][1]["authorization"] == "server-api-key"
-    assert calls[0][2] == {
-        "mobile": "9876543210",
-        "otp_id": "A1B2C3D4E5",
-        "otp_expiry": 5,
-        "otp_length": 6,
-    }
+    assert calls[0][2]["message_id"] == "48862"
+    assert calls[0][2]["numbers"] == phone[3:]
+    code = calls[0][2]["variables_values"]
+    assert len(code) == 6 and code.isdigit()
+    with pytest.raises(HTTPException) as incorrect:
+        service.verify(phone, "auth", "000000")
+    assert incorrect.value.status_code == 400
+    assert challenge.attempts == 1
+    verified = service.verify(phone, "auth", code)
+    assert verified.consumed_at is not None
+    assert len(calls) == 1
+    db.close()
 
-    calls.clear()
+
+def test_fast2sms_whatsapp_template_error_is_categorized(monkeypatch):
+    from app.core.config import settings
+    from app.services import otp as otp_module
+
+    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
+    monkeypatch.setattr(settings, "FAST2SMS_WHATSAPP_MESSAGE_ID", "48862")
     monkeypatch.setattr(
         otp_module.httpx,
         "post",
-        lambda url, headers=None, json=None, timeout=None: (
-            calls.append((url, headers, json, timeout))
-            or FakeResponse(200, {"return": True, "message": "OTP verified successfully"})
+        lambda *args, **kwargs: FakeResponse(
+            400,
+            {
+                "return": False,
+                "errors_keys": ["message_id"],
+                "errors": {"message_id": ["WhatsApp Template ID (message_id) is invalid or not approved."]},
+            },
         ),
     )
-    assert provider.verify("+919876543210", "123456") is True
-    assert calls[0][0] == "https://www.fast2sms.com/dev/otp/verify"
-    assert calls[0][2] == {"mobile": "9876543210", "otp": "123456"}
+    with pytest.raises(otp_module.OtpDeliveryError) as rejected:
+        otp_module.Fast2SmsOtpProvider().send("+919876543210", "123456")
+    assert rejected.value.category == "fast2sms_template"
+    assert rejected.value.delivery_uncertain is False
 
 
 def test_fast2sms_definitive_rejection_rolls_back_cooldown_and_allows_retry(monkeypatch):
@@ -469,7 +491,7 @@ def test_fast2sms_definitive_rejection_rolls_back_cooldown_and_allows_retry(monk
     from app.services import otp as otp_module
 
     monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
-    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "FAST2SMS_WHATSAPP_MESSAGE_ID", "48862")
     monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
     calls = []
 
@@ -500,7 +522,7 @@ def test_fast2sms_failed_resend_preserves_previous_challenge(monkeypatch):
     from app.services import otp as otp_module
 
     monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
-    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "FAST2SMS_WHATSAPP_MESSAGE_ID", "48862")
     monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
     calls = []
 
@@ -548,7 +570,7 @@ def test_fast2sms_timeout_is_safe_and_cannot_trigger_an_immediate_retry(monkeypa
     from app.services import otp as otp_module
 
     monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
-    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "FAST2SMS_WHATSAPP_MESSAGE_ID", "48862")
     monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
     calls = []
 
@@ -579,7 +601,7 @@ def test_fast2sms_provider_5xx_keeps_cooldown_and_reports_retry_after(monkeypatc
     from app.services import otp as otp_module
 
     monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
-    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "FAST2SMS_WHATSAPP_MESSAGE_ID", "48862")
     monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
     calls = []
 
@@ -614,7 +636,7 @@ def test_fast2sms_malformed_success_response_keeps_cooldown(monkeypatch):
             return []
 
     monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
-    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "FAST2SMS_WHATSAPP_MESSAGE_ID", "48862")
     monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
     calls = []
 
@@ -637,55 +659,13 @@ def test_fast2sms_malformed_success_response_keeps_cooldown(monkeypatch):
     db.close()
 
 
-def test_fast2sms_service_uses_remote_verification_without_storing_code(monkeypatch):
-    from fastapi import HTTPException
-    from app.core.config import settings
-    from app.services import otp as otp_module
-
-    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
-    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
-    calls = []
-
-    def fake_post(url, headers=None, json=None, timeout=None):
-        calls.append((url, json))
-        if url.endswith("/send"):
-            return FakeResponse(200, {"return": True, "message": "OTP sent successfully"})
-        return FakeResponse(400, {"return": False, "message": "Invalid OTP"})
-
-    monkeypatch.setattr(otp_module.httpx, "post", fake_post)
-    phone = f"+91{unique_phone()}"
-    db = TestingSessionLocal()
-    service = otp_module.PhoneOtpService(db, provider=otp_module.Fast2SmsOtpProvider())
-    assert service.request(phone, "auth")["test_mode"] is False
-    challenge = db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone).first()
-    assert challenge is not None and challenge.code_hash is None
-
-    with pytest.raises(HTTPException) as incorrect:
-        service.verify(phone, "auth", "000000")
-    assert incorrect.value.status_code == 400
-    assert challenge.attempts == 1
-
-    monkeypatch.setattr(
-        otp_module.httpx,
-        "post",
-        lambda url, headers=None, json=None, timeout=None: FakeResponse(
-            200, {"return": True, "message": "OTP verified successfully"}
-        ),
-    )
-    verified = service.verify(phone, "auth", "123456")
-    assert verified.consumed_at is not None
-    assert calls[0][0].endswith("/send")
-    assert calls[0][1]["mobile"] == phone[3:]
-    db.close()
-
-
 def test_fast2sms_rejects_non_indian_numbers_before_calling_provider(monkeypatch):
     from fastapi import HTTPException
     from app.core.config import settings
     from app.services import otp as otp_module
 
     monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
-    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "FAST2SMS_WHATSAPP_MESSAGE_ID", "48862")
     monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
     monkeypatch.setattr(otp_module.httpx, "post", lambda *args, **kwargs: pytest.fail("unexpected provider call"))
     db = TestingSessionLocal()
@@ -705,7 +685,7 @@ def test_fixed_otp_refused_in_production():
         OTP_PROVIDER="fast2sms",
         SECRET_KEY="x" * 40,
         FAST2SMS_API_KEY="test-api-key",
-        FAST2SMS_OTP_ID="A1B2C3D4E5",
+        FAST2SMS_WHATSAPP_MESSAGE_ID="48862",
     )
     assert ok.is_production
 

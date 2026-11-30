@@ -19,7 +19,8 @@ os.environ["SMTP_PASSWORD"] = ""
 # Never reach a real WhatsApp provider from tests, whatever the developer .env holds.
 os.environ["AISENSY_API_KEY"] = ""
 os.environ["FAST2SMS_API_KEY"] = ""
-os.environ["FAST2SMS_OTP_ID"] = ""
+os.environ["FAST2SMS_WHATSAPP_MESSAGE_ID"] = ""
+os.environ["FAST2SMS_PHONE_NUMBER_ID"] = ""
 os.environ["GEMINI_API_KEY"] = ""  # AI tests mock the HTTP boundary
 # Payment provider: tests inject a mock transport; never real (or production) Cashfree credentials.
 os.environ["CASHFREE_APP_ID"] = ""

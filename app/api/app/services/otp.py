@@ -8,10 +8,11 @@ decided by `OTP_PROVIDER`:
              Refused at startup when ENVIRONMENT=production (see Settings validator).
 - "aisensy": a random 6-digit code is delivered as a WhatsApp authentication template
              through the AiSensy campaign API.
-- "fast2sms": Fast2SMS creates, sends and verifies the OTP using the configured Smart OTP ID.
+- "fast2sms": a random 6-digit code is delivered through an approved Fast2SMS WhatsApp template
+              and verified locally.
 
-OTP codes are never stored in plaintext, logged or returned to the client. Fast2SMS OTP
-verification stays provider-side; the API keeps local expiry, attempt, cooldown and rate limits.
+OTP codes are never stored in plaintext, logged or returned to the client. The API stores only
+an HMAC of each code and enforces local expiry, attempt, cooldown and rate limits.
 """
 import hashlib
 import hmac
@@ -119,14 +120,14 @@ class AiSensyOtpProvider:
 
 
 class Fast2SmsOtpProvider:
-    """Fast2SMS Smart OTP; its dashboard template determines the delivery channel."""
+    """Fast2SMS WhatsApp template delivery with local OTP verification."""
 
     name = "fast2sms"
-    verify_remotely = True
-    _BASE_URL = "https://www.fast2sms.com/dev/otp"
+    verify_remotely = False
+    _BASE_URL = "https://www.fast2sms.com/dev/whatsapp"
 
-    def generate_code(self) -> None:
-        return None
+    def generate_code(self) -> str:
+        return f"{secrets.randbelow(1_000_000):06d}"
 
     @staticmethod
     def _mobile(phone_e164: str) -> str:
@@ -139,28 +140,34 @@ class Fast2SmsOtpProvider:
 
     @staticmethod
     def _ensure_configured() -> None:
-        if not settings.FAST2SMS_API_KEY.strip() or not settings.FAST2SMS_OTP_ID.strip():
+        if not settings.FAST2SMS_API_KEY.strip() or not settings.FAST2SMS_WHATSAPP_MESSAGE_ID.strip():
             raise OtpDeliveryError("fast2sms_not_configured")
 
     @staticmethod
     def _failure_category(payload: dict, status_code: int) -> str:
-        message = payload.get("message", "")
-        if isinstance(message, list):
-            message = " ".join(str(item) for item in message)
-        message = str(message).lower()
+        messages = [str(payload.get("message", ""))]
+        errors = payload.get("errors")
+        if isinstance(errors, dict):
+            messages.extend(str(item) for items in errors.values() for item in (items if isinstance(items, list) else [items]))
+        elif isinstance(errors, list):
+            messages.extend(str(item) for item in errors)
+        error_keys = payload.get("errors_keys")
+        if isinstance(error_keys, list):
+            messages.extend(str(item) for item in error_keys)
+        message = " ".join(messages).lower()
         if "balance" in message:
             return "fast2sms_insufficient_balance"
-        if status_code == 401:
+        if status_code == 401 or "authorization" in message:
             return "fast2sms_authorization"
-        if "otp id" in message or "template" in message:
+        if "otp id" in message or "message_id" in message or "template" in message:
             return "fast2sms_template"
         return "fast2sms_rejected"
 
-    def _post(self, path: str, payload: dict) -> tuple[httpx.Response, dict]:
+    def _post(self, payload: dict) -> tuple[httpx.Response, dict]:
         self._ensure_configured()
         try:
             response = httpx.post(
-                f"{self._BASE_URL}/{path}",
+                self._BASE_URL,
                 headers={"authorization": settings.FAST2SMS_API_KEY, "Content-Type": "application/json"},
                 json=payload,
                 timeout=settings.FAST2SMS_TIMEOUT_SECONDS,
@@ -189,31 +196,26 @@ class Fast2SmsOtpProvider:
 
     def send(self, phone_e164: str, code: str | None) -> None:
         mobile = self._mobile(phone_e164)
-        response, data = self._post(
-            "send",
-            {
-                "mobile": mobile,
-                "otp_id": settings.FAST2SMS_OTP_ID,
-                "otp_expiry": settings.PHONE_OTP_EXPIRE_MINUTES,
-                "otp_length": 6,
-            },
-        )
-        if response.status_code != 200 or data.get("return") is not True:
+        if code is None:
+            raise OtpDeliveryError("fast2sms_missing_code")
+        payload = {
+            "message_id": settings.FAST2SMS_WHATSAPP_MESSAGE_ID,
+            "numbers": mobile,
+            "variables_values": code,
+        }
+        if settings.FAST2SMS_PHONE_NUMBER_ID.strip():
+            payload["phone_number_id"] = settings.FAST2SMS_PHONE_NUMBER_ID.strip()
+        response, data = self._post(payload)
+        if response.status_code != 200 or (data.get("return") is not True and data.get("status") is not True):
+            explicit_rejection = data.get("return") is False or data.get("status") is False
             raise OtpDeliveryError(
                 self._failure_category(data, response.status_code),
-                delivery_uncertain=200 < response.status_code < 300 or response.status_code >= 500,
+                delivery_uncertain=response.status_code >= 500
+                or (200 <= response.status_code < 300 and not explicit_rejection),
             )
 
     def verify(self, phone_e164: str, code: str) -> bool:
-        mobile = self._mobile(phone_e164)
-        response, data = self._post("verify", {"mobile": mobile, "otp": code})
-        if response.status_code == 200 and data.get("return") is True:
-            return True
-        if response.status_code in {400, 404} and data.get("return") is not True:
-            return False
-        if response.status_code == 200 and data.get("return") is False:
-            return False
-        raise OtpDeliveryError(self._failure_category(data, response.status_code))
+        return False
 
 
 def get_otp_provider() -> OtpProvider:

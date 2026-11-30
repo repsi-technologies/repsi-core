@@ -85,7 +85,7 @@ Optional variable: `REPSI_DIR` (default `/opt/repsi`).
 |---|---|---|---|
 | `ENVIRONMENT` | development | staging | production |
 | Database | SQLite file (scratch) | managed Postgres (separate) | managed Postgres |
-| `OTP_PROVIDER` | test | test or aisensy | aisensy |
+| `OTP_PROVIDER` | test | test, fast2sms or aisensy | fast2sms or aisensy |
 | `LEGACY_REGISTRATION_ENABLED` | default (on) | false | default (off) |
 | Seed scripts | allowed (SQLite only) | refused | refused |
 | `SCHEDULER_ENABLED` | optional | worker service | worker service |

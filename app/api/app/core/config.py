@@ -44,9 +44,10 @@ class Settings(BaseSettings):
     PHONE_OTP_MAX_SENDS_PER_HOUR: int = 5
     PHONE_OTP_MAX_ATTEMPTS: int = 5
 
-    # Fast2SMS Smart OTP (server-side only; OTP IDs must be configured for WhatsApp only).
+    # Fast2SMS WhatsApp template API (server-side only).
     FAST2SMS_API_KEY: str = ""
-    FAST2SMS_OTP_ID: str = ""
+    FAST2SMS_WHATSAPP_MESSAGE_ID: str = "48862"
+    FAST2SMS_PHONE_NUMBER_ID: str = ""
     FAST2SMS_TIMEOUT_SECONDS: float = 15.0
 
     # AiSensy WhatsApp delivery (server-side only; never exposed to the frontend)
@@ -252,9 +253,11 @@ class Settings(BaseSettings):
                     "Set OTP_PROVIDER=fast2sms or set ALLOW_TEST_OTP_IN_PRODUCTION=true if intentionally testing in production."
                 )
             if self.OTP_PROVIDER.lower() == "fast2sms" and (
-                not self.FAST2SMS_API_KEY.strip() or not self.FAST2SMS_OTP_ID.strip()
+                not self.FAST2SMS_API_KEY.strip() or not self.FAST2SMS_WHATSAPP_MESSAGE_ID.strip()
             ):
-                raise ValueError("FAST2SMS_API_KEY and FAST2SMS_OTP_ID are required when OTP_PROVIDER=fast2sms.")
+                raise ValueError(
+                    "FAST2SMS_API_KEY and FAST2SMS_WHATSAPP_MESSAGE_ID are required when OTP_PROVIDER=fast2sms."
+                )
         if self.OTP_PROVIDER.lower() not in {"test", "aisensy", "fast2sms"}:
             raise ValueError("OTP_PROVIDER must be 'test', 'aisensy', or 'fast2sms'.")
         return self
