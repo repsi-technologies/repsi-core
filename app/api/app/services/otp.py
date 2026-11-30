@@ -38,9 +38,10 @@ PURPOSES = {PURPOSE_AUTH, PURPOSE_LINK}
 
 
 class OtpDeliveryError(Exception):
-    def __init__(self, category: str):
+    def __init__(self, category: str, *, delivery_uncertain: bool = False):
         super().__init__(category)
         self.category = category
+        self.delivery_uncertain = delivery_uncertain
 
 
 class OtpProvider(Protocol):
@@ -109,9 +110,9 @@ class AiSensyOtpProvider:
         try:
             resp = httpx.post(settings.AISENSY_API_URL, json=payload, timeout=settings.AISENSY_TIMEOUT_SECONDS)
         except httpx.HTTPError as exc:
-            raise OtpDeliveryError("aisensy_transport") from exc
+            raise OtpDeliveryError("aisensy_transport", delivery_uncertain=True) from exc
         if resp.status_code >= 400:
-            raise OtpDeliveryError("aisensy_rejected")
+            raise OtpDeliveryError("aisensy_rejected", delivery_uncertain=resp.status_code >= 500)
 
     def verify(self, phone_e164: str, code: str) -> bool:
         return False
@@ -165,15 +166,21 @@ class Fast2SmsOtpProvider:
                 timeout=settings.FAST2SMS_TIMEOUT_SECONDS,
             )
         except httpx.TimeoutException as exc:
-            raise OtpDeliveryError("fast2sms_timeout") from exc
+            raise OtpDeliveryError("fast2sms_timeout", delivery_uncertain=True) from exc
         except httpx.HTTPError as exc:
-            raise OtpDeliveryError("fast2sms_transport") from exc
+            raise OtpDeliveryError("fast2sms_transport", delivery_uncertain=True) from exc
         try:
             data = response.json()
         except (ValueError, TypeError) as exc:
-            raise OtpDeliveryError("fast2sms_invalid_response") from exc
+            raise OtpDeliveryError(
+                "fast2sms_invalid_response",
+                delivery_uncertain=200 <= response.status_code < 300 or response.status_code >= 500,
+            ) from exc
         if not isinstance(data, dict):
-            raise OtpDeliveryError("fast2sms_invalid_response")
+            raise OtpDeliveryError(
+                "fast2sms_invalid_response",
+                delivery_uncertain=200 <= response.status_code < 300 or response.status_code >= 500,
+            )
         return response, data
 
     def validate_request(self, phone_e164: str) -> None:
@@ -192,7 +199,10 @@ class Fast2SmsOtpProvider:
             },
         )
         if response.status_code != 200 or data.get("return") is not True:
-            raise OtpDeliveryError(self._failure_category(data, response.status_code))
+            raise OtpDeliveryError(
+                self._failure_category(data, response.status_code),
+                delivery_uncertain=200 < response.status_code < 300 or response.status_code >= 500,
+            )
 
     def verify(self, phone_e164: str, code: str) -> bool:
         mobile = self._mobile(phone_e164)
@@ -257,10 +267,24 @@ class PhoneOtpService:
         now = datetime.now(timezone.utc)
         challenge = self._get(phone_e164, purpose)
         is_new = challenge is None
+        cooldown_seconds = max(60, settings.PHONE_OTP_RESEND_COOLDOWN_SECONDS)
+        previous_state = None
+        if challenge is not None:
+            previous_state = {
+                field: getattr(challenge, field)
+                for field in (
+                    "code_hash",
+                    "expires_at",
+                    "last_sent_at",
+                    "send_window_started_at",
+                    "send_count",
+                    "attempts",
+                    "consumed_at",
+                )
+            }
 
         if challenge:
             last_sent = _aware(challenge.last_sent_at) or now
-            cooldown_seconds = max(60, settings.PHONE_OTP_RESEND_COOLDOWN_SECONDS)
             wait = cooldown_seconds - (now - last_sent).total_seconds()
             if wait > 0:
                 raise HTTPException(
@@ -313,9 +337,25 @@ class PhoneOtpService:
             self.provider.send(phone_e164, code)
         except OtpDeliveryError as exc:
             logger.error("OTP delivery failed category=%s phone=%s", exc.category, mask_phone(phone_e164))
+            if not exc.delivery_uncertain:
+                if previous_state is None:
+                    self.db.delete(challenge)
+                else:
+                    for field, value in previous_state.items():
+                        setattr(challenge, field, value)
+                self.db.commit()
+                detail = "We couldn't send the WhatsApp code right now. Please try again shortly."
+                headers = None
+            else:
+                detail = (
+                    "We couldn't confirm whether the code was sent. "
+                    f"Please wait {cooldown_seconds} seconds before trying again."
+                )
+                headers = {"Retry-After": str(cooldown_seconds)}
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="We couldn't send the WhatsApp code right now. Please try again shortly.",
+                detail=detail,
+                headers=headers,
             ) from exc
         logger.info(
             "OTP delivery accepted provider=%s phone=%s sends_this_hour=%s",

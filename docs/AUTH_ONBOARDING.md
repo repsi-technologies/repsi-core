@@ -72,7 +72,7 @@ API (`app/api/.env`):
 | `ENVIRONMENT` | `development` | `production` |
 | `OTP_PROVIDER` | `test` | `aisensy` (startup fails if `test`) |
 | `OTP_TEST_CODE` | `123456` (default) | ignored |
-| `PHONE_OTP_EXPIRE_MINUTES` / `PHONE_OTP_RESEND_COOLDOWN_SECONDS` / `PHONE_OTP_MAX_SENDS_PER_HOUR` / `PHONE_OTP_MAX_ATTEMPTS` | 5 / 30 / 5 / 5 | tune as needed |
+| `PHONE_OTP_EXPIRE_MINUTES` / `PHONE_OTP_RESEND_COOLDOWN_SECONDS` / `PHONE_OTP_MAX_SENDS_PER_HOUR` / `PHONE_OTP_MAX_ATTEMPTS` | 5 / 60 / 5 / 5 | tune as needed; the resend cooldown cannot be less than 60 seconds |
 | `AISENSY_API_KEY`, `AISENSY_CAMPAIGN_NAME` | – | required |
 | `AISENSY_API_URL` | – | default `https://backend.aisensy.com/campaign/t1/api/v2` |
 | `AISENSY_SOURCE`, `AISENSY_TIMEOUT_SECONDS` | optional | optional |
@@ -85,7 +85,7 @@ Web (`app/web/.env`): `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_API_URL` (non
 
 ## 5. AiSensy status
 
-Implemented: `AiSensyOtpProvider` posts `{apiKey, campaignName, destination (E.164 without "+"), userName, source, templateParams: [code], buttons: [copy-code URL button param = code]}` to `AISENSY_API_URL`. Codes are random, stored only as HMAC-SHA256, never logged; delivery failures roll back the challenge and return a generic 503. Unit-tested with a mocked HTTP layer only — **no real message has been sent**.
+Implemented: `AiSensyOtpProvider` posts `{apiKey, campaignName, destination (E.164 without "+"), userName, source, templateParams: [code], buttons: [copy-code URL button param = code]}` to `AISENSY_API_URL`. Codes are random, stored only as HMAC-SHA256, never logged. Definite provider rejections restore the prior challenge state so they do not consume the resend cooldown; timeouts and provider 5xx responses retain the cooldown to avoid duplicate sends and return `Retry-After`. Unit-tested with a mocked HTTP layer only — **no real message has been sent**.
 
 Still needed from you: the AiSensy API key, the API campaign name bound to an **approved WhatsApp authentication template**, and confirmation from AiSensy's docs that the payload shape (especially `buttons` for the copy-code button and `userName`) matches your template. If your template has no button, remove `buttons` in `app/services/otp.py`.
 

@@ -420,7 +420,7 @@ def test_aisensy_provider_payload_and_failure(monkeypatch):
         otp_module.PhoneOtpService(db, provider=provider).request(phone, "auth")
     assert getattr(exc.value, "status_code", None) == 503
     challenge = db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone).first()
-    assert challenge is not None and challenge.send_count == 1
+    assert challenge is None
     db.close()
 
 
@@ -464,7 +464,7 @@ def test_fast2sms_sends_smart_otp_and_verifies_remotely(monkeypatch):
     assert calls[0][2] == {"mobile": "9876543210", "otp": "123456"}
 
 
-def test_fast2sms_failed_send_keeps_cooldown_and_does_not_retry(monkeypatch):
+def test_fast2sms_definitive_rejection_rolls_back_cooldown_and_allows_retry(monkeypatch):
     from app.core.config import settings
     from app.services import otp as otp_module
 
@@ -485,13 +485,60 @@ def test_fast2sms_failed_send_keeps_cooldown_and_does_not_retry(monkeypatch):
         service.request(phone, "auth")
     assert getattr(exc_info.value, "status_code", None) == 503
 
-    with pytest.raises(Exception) as cooldown:
-        service.request(phone, "auth")
-    assert getattr(cooldown.value, "status_code", None) == 429
-    assert len(calls) == 1
     challenge = db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone).first()
-    assert challenge is not None and challenge.send_count == 1
-    assert challenge.code_hash is None
+    assert challenge is None
+
+    with pytest.raises(Exception) as retry:
+        service.request(phone, "auth")
+    assert getattr(retry.value, "status_code", None) == 503
+    assert len(calls) == 2
+    db.close()
+
+
+def test_fast2sms_failed_resend_preserves_previous_challenge(monkeypatch):
+    from app.core.config import settings
+    from app.services import otp as otp_module
+
+    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
+    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
+    calls = []
+
+    def provider_response(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            return FakeResponse(200, {"return": True, "message": "OTP sent successfully"})
+        return FakeResponse(200, {"return": False, "message": "Insufficient balance"})
+
+    monkeypatch.setattr(otp_module.httpx, "post", provider_response)
+    phone = f"+91{unique_phone()}"
+    db = TestingSessionLocal()
+    service = otp_module.PhoneOtpService(db)
+    service.request(phone, "auth")
+    challenge = db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone).first()
+    assert challenge is not None
+    challenge.last_sent_at = datetime.now(timezone.utc) - timedelta(minutes=2)
+    db.commit()
+    db.refresh(challenge)
+    original = {
+        field: getattr(challenge, field)
+        for field in (
+            "code_hash",
+            "expires_at",
+            "last_sent_at",
+            "send_window_started_at",
+            "send_count",
+            "attempts",
+            "consumed_at",
+        )
+    }
+    with pytest.raises(Exception) as rejected:
+        service.request(phone, "auth")
+    assert getattr(rejected.value, "status_code", None) == 503
+
+    db.refresh(challenge)
+    assert {field: getattr(challenge, field) for field in original} == original
+    assert len(calls) == 2
     db.close()
 
 
@@ -517,6 +564,72 @@ def test_fast2sms_timeout_is_safe_and_cannot_trigger_an_immediate_retry(monkeypa
         service.request(phone, "auth")
     assert unavailable.value.status_code == 503
     assert "timed out" not in unavailable.value.detail.lower()
+    assert unavailable.value.headers["Retry-After"] == "60"
+    assert "wait 60 seconds" in unavailable.value.detail.lower()
+    with pytest.raises(HTTPException) as cooldown:
+        service.request(phone, "auth")
+    assert cooldown.value.status_code == 429
+    assert len(calls) == 1
+    db.close()
+
+
+def test_fast2sms_provider_5xx_keeps_cooldown_and_reports_retry_after(monkeypatch):
+    from fastapi import HTTPException
+    from app.core.config import settings
+    from app.services import otp as otp_module
+
+    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
+    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
+    calls = []
+
+    def provider_error(*args, **kwargs):
+        calls.append(1)
+        return FakeResponse(503, {"message": "temporarily unavailable"})
+
+    monkeypatch.setattr(otp_module.httpx, "post", provider_error)
+    phone = f"+91{unique_phone()}"
+    db = TestingSessionLocal()
+    service = otp_module.PhoneOtpService(db)
+    with pytest.raises(HTTPException) as unavailable:
+        service.request(phone, "auth")
+    assert unavailable.value.status_code == 503
+    assert unavailable.value.headers["Retry-After"] == "60"
+    with pytest.raises(HTTPException) as cooldown:
+        service.request(phone, "auth")
+    assert cooldown.value.status_code == 429
+    assert len(calls) == 1
+    db.close()
+
+
+def test_fast2sms_malformed_success_response_keeps_cooldown(monkeypatch):
+    from fastapi import HTTPException
+    from app.core.config import settings
+    from app.services import otp as otp_module
+
+    class MalformedResponse:
+        status_code = 200
+
+        def json(self):
+            return []
+
+    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
+    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
+    calls = []
+
+    def malformed_response(*args, **kwargs):
+        calls.append(1)
+        return MalformedResponse()
+
+    monkeypatch.setattr(otp_module.httpx, "post", malformed_response)
+    phone = f"+91{unique_phone()}"
+    db = TestingSessionLocal()
+    service = otp_module.PhoneOtpService(db)
+    with pytest.raises(HTTPException) as unavailable:
+        service.request(phone, "auth")
+    assert unavailable.value.status_code == 503
+    assert unavailable.value.headers["Retry-After"] == "60"
     with pytest.raises(HTTPException) as cooldown:
         service.request(phone, "auth")
     assert cooldown.value.status_code == 429
