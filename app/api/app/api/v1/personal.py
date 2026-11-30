@@ -1,4 +1,5 @@
 """Personal fitness API endpoints (accessible to independent users and gym members alike)."""
+from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
@@ -7,16 +8,28 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.middleware.tenant import TenantContext, get_current_tenant
 from app.schemas.personal import (
+    CalorieTargetRequest,
     PersonalActivityCreate,
     PersonalActivityOut,
     PersonalActivitySyncBatch,
+    PersonalActivityUpdate,
+    PersonalFoodItemCreate,
+    PersonalFoodItemOut,
+    PersonalFoodLogCreate,
+    PersonalFoodLogOut,
+    PersonalFoodLogUpdate,
+    PersonalMealTemplateCreate,
+    PersonalMealTemplateOut,
     PersonalMeasurementCreate,
     PersonalMeasurementOut,
+    PersonalMeasurementUpdate,
     PersonalPlanCreate,
     PersonalPlanOut,
     PersonalPlanUpdate,
     PersonalProfileOut,
     PersonalProfileUpdate,
+    PersonalWaterLogCreate,
+    PersonalWaterLogOut,
 )
 from app.services.personal import PersonalFitnessService
 
@@ -95,6 +108,24 @@ def list_personal_activities(
     return PersonalFitnessService(db, tenant.user_id).list_activities(days=days, activity_type=activity_type)
 
 
+@router.get("/activities/previous-exercise/{exercise_key}")
+def previous_exercise_stats(
+    exercise_key: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).previous_exercise_sets(exercise_key)
+
+
+@router.get("/activities/{activity_id}", response_model=PersonalActivityOut)
+def get_personal_activity(
+    activity_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).get_activity(activity_id)
+
+
 @router.post("/activities", response_model=PersonalActivityOut, status_code=201)
 def log_personal_activity(
     data: PersonalActivityCreate,
@@ -105,6 +136,25 @@ def log_personal_activity(
     return item
 
 
+@router.patch("/activities/{activity_id}", response_model=PersonalActivityOut)
+def update_personal_activity(
+    activity_id: str,
+    data: PersonalActivityUpdate,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).update_activity(activity_id, data)
+
+
+@router.delete("/activities/{activity_id}")
+def delete_personal_activity(
+    activity_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).delete_activity(activity_id)
+
+
 @router.post("/activities/sync")
 def sync_personal_activities(
     batch: PersonalActivitySyncBatch,
@@ -112,15 +162,6 @@ def sync_personal_activities(
     db: Session = Depends(get_db),
 ):
     return PersonalFitnessService(db, tenant.user_id).sync_activities(batch.sessions)
-
-
-@router.get("/activities/previous-exercise/{exercise_key}")
-def previous_exercise_stats(
-    exercise_key: str,
-    tenant: TenantContext = Depends(get_current_tenant),
-    db: Session = Depends(get_db),
-):
-    return PersonalFitnessService(db, tenant.user_id).previous_exercise_sets(exercise_key)
 
 
 @router.get("/measurements", response_model=list[PersonalMeasurementOut])
@@ -142,6 +183,16 @@ def create_personal_measurement(
     return PersonalFitnessService(db, tenant.user_id).add_measurement(data)
 
 
+@router.put("/measurements/{measurement_id}", response_model=PersonalMeasurementOut)
+def update_personal_measurement(
+    measurement_id: str,
+    data: PersonalMeasurementUpdate,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).update_measurement(measurement_id, data)
+
+
 @router.delete("/measurements/{measurement_id}")
 def delete_personal_measurement(
     measurement_id: str,
@@ -158,3 +209,150 @@ def get_personal_progress(
     db: Session = Depends(get_db),
 ):
     return PersonalFitnessService(db, tenant.user_id).progress_summary(days=days)
+
+
+@router.get("/achievements")
+def get_personal_achievements(
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).compute_achievements()
+
+
+# ── Personal Nutrition & Hydration ───────────────────────────────────────
+
+
+@router.get("/foods", response_model=list[PersonalFoodItemOut])
+def search_personal_foods(
+    search: Optional[str] = Query(default=None, max_length=100),
+    region: Optional[str] = Query(default=None, max_length=40),
+    category: Optional[str] = Query(default=None, max_length=40),
+    custom_only: bool = False,
+    limit: int = Query(default=80, ge=1, le=200),
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).search_foods(
+        search=search,
+        region=region,
+        category=category,
+        custom_only=custom_only,
+        limit=limit,
+    )
+
+
+@router.post("/foods", response_model=PersonalFoodItemOut, status_code=201)
+def create_personal_custom_food(
+    data: PersonalFoodItemCreate,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).create_custom_food(data)
+
+
+@router.delete("/foods/{food_id}")
+def delete_personal_custom_food(
+    food_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).delete_custom_food(food_id)
+
+
+@router.get("/meals", response_model=list[PersonalMealTemplateOut])
+def list_personal_meals(
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).list_meal_templates()
+
+
+@router.post("/meals", response_model=PersonalMealTemplateOut, status_code=201)
+def create_personal_meal(
+    data: PersonalMealTemplateCreate,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).create_meal_template(data)
+
+
+@router.delete("/meals/{meal_id}")
+def delete_personal_meal(
+    meal_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).delete_meal_template(meal_id)
+
+
+@router.get("/nutrition/day")
+def get_personal_nutrition_day(
+    on: Optional[date] = None,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).nutrition_day(on=on)
+
+
+@router.get("/nutrition/trends")
+def get_personal_nutrition_trends(
+    days: int = Query(default=14, ge=7, le=90),
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).nutrition_trends(days=days)
+
+
+@router.post("/nutrition/calculate-targets")
+def calculate_personal_calorie_targets(
+    data: CalorieTargetRequest,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).calculate_calorie_targets(data)
+
+
+@router.post("/nutrition/food-logs", response_model=PersonalFoodLogOut, status_code=201)
+def log_personal_food(
+    data: PersonalFoodLogCreate,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).log_food(data)
+
+
+@router.put("/nutrition/food-logs/{log_id}", response_model=PersonalFoodLogOut)
+def update_personal_food_log(
+    log_id: str,
+    data: PersonalFoodLogUpdate,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).update_food_log(log_id, data)
+
+
+@router.delete("/nutrition/food-logs/{log_id}")
+def delete_personal_food_log(
+    log_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).delete_food_log(log_id)
+
+
+@router.post("/nutrition/water", response_model=PersonalWaterLogOut, status_code=201)
+def log_personal_water(
+    data: PersonalWaterLogCreate,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).log_water(data)
+
+
+@router.delete("/nutrition/water/{water_id}")
+def delete_personal_water_log(
+    water_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).delete_water_log(water_id)

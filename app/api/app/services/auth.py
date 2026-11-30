@@ -439,6 +439,7 @@ class AuthService:
                     hashed_password=UNUSABLE_PASSWORD,
                     email_verified=True,
                     is_active=True,
+                    fitness_mode="independent" if req.account_type == "independent" else None,
                 )
                 self.db.add(user)
                 self.db.flush()
@@ -456,6 +457,13 @@ class AuthService:
                         "Sign in with your password or WhatsApp code, then connect Google from Profile."
                     ),
                 )
+            if (
+                req.account_type == "independent"
+                and not user.fitness_mode
+                and not user.is_superadmin
+                and not self._active_memberships(user)
+            ):
+                user.fitness_mode = "independent"
             self.db.add(
                 AuthIdentity(
                     user_id=user.id,
@@ -640,10 +648,46 @@ class AuthService:
                 raise HTTPException(status_code=409, detail="An account with these details already exists. Please sign in.")
             self.db.refresh(user)
             return user
+        # Mode 3: Email-only OTP verification (for independent / email-first signup)
+        elif req.email_code and not req.phone_code:
+            from app.core.phone import normalize_phone
+            from app.services.otp import EmailOtpService, PURPOSE_AUTH
+
+            if self.get_by_email(email):
+                raise HTTPException(status_code=409, detail="An account with this email already exists. Please sign in.")
+            normalized_phone = None
+            if req.phone and req.phone.strip():
+                normalized_phone = normalize_phone(req.phone, req.country or "IN")
+                if normalized_phone and self.get_by_phone(normalized_phone):
+                    raise HTTPException(status_code=409, detail="This phone number already has an account. Please sign in.")
+
+            EmailOtpService(self.db).verify(email, PURPOSE_AUTH, req.email_code, consume=True)
+            user = User(
+                email=email,
+                full_name=req.full_name,
+                hashed_password=get_password_hash(req.password),
+                phone=normalized_phone or (req.phone.strip() if req.phone else None),
+                phone_e164=None,  # phone is unverified until WhatsApp OTP is completed
+                phone_verified=False,
+                email_verified=True,
+                is_active=True,
+                fitness_mode="independent" if req.account_type == "independent" else None,
+            )
+            self.db.add(user)
+            try:
+                self.db.flush()
+                self.attach_verified_records(user)
+                self.db.commit()
+            except IntegrityError:
+                self.db.rollback()
+                raise HTTPException(status_code=409, detail="An account with these details already exists. Please sign in.")
+            self.db.refresh(user)
+            return user
+
         else:
             raise HTTPException(
                 status_code=422,
-                detail="Verification required: provide both WhatsApp and email verification codes, or a valid registration token.",
+                detail="Verification required: provide both WhatsApp and email verification codes, an email verification code, or a valid registration token.",
             )
 
     signup_with_verified_phone = signup_user

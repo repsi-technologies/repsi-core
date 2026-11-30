@@ -11,7 +11,7 @@ import { BranchesManager } from "@/components/organization/branches-manager";
 import { TeamManager } from "@/components/organization/team-manager";
 import { FormAlert, PrimaryButton, SecondaryButton } from "@/components/organization/form-fields";
 import { RepsiBrandLoader } from "@/components/ui/repsi-brand-loader";
-import { ApiError, applySession, getToken, orgApi, type Branch, type OnboardingState } from "@/lib/auth-client";
+import { ApiError, applySession, authApi, getToken, orgApi, type Branch, type OnboardingState } from "@/lib/auth-client";
 import { logoutSession } from "@/lib/auth";
 import { formatPhone } from "@/lib/countries";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,7 @@ export default function OnboardingPage() {
   const [state, setState] = useState<OnboardingState | null>(null);
   const [step, setStep] = useState<StepId>("business");
   const [loadError, setLoadError] = useState("");
+  const [loadingIndependent, setLoadingIndependent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [pendingLogo, setPendingLogo] = useState<File | null>(null);
@@ -119,8 +120,34 @@ export default function OnboardingPage() {
     }
   }
 
+  async function startPersonalMode() {
+    setLoadingIndependent(true);
+    setError("");
+    try {
+      const session = await authApi.activateIndependent();
+      applySession(session);
+      router.replace("/independent/onboarding");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not switch to personal fitness mode.");
+      setLoadingIndependent(false);
+    }
+  }
+
   return (
     <Shell email={state.user.email}>
+      {!state.has_workspace && (
+        <div className="mx-auto mt-6 w-full max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col gap-3 rounded-xl border border-[var(--primary)]/30 bg-[var(--primary-soft)] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-[var(--text)]">Just looking to track your personal fitness for free?</p>
+              <p className="text-xs text-[var(--text-secondary)]">Skip gym setup and track steps, outdoor runs, gym workouts, and calories at zero cost.</p>
+            </div>
+            <PrimaryButton type="button" loading={loadingIndependent} onClick={() => void startPersonalMode()}>
+              Start Free Personal Mode <ArrowRight className="h-4 w-4" aria-hidden />
+            </PrimaryButton>
+          </div>
+        </div>
+      )}
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:py-10">
         {/* Progress */}
         <nav aria-label={t("onboarding.setup_progress")} className="lg:sticky lg:top-6 lg:self-start">

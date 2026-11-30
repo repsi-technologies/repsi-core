@@ -72,6 +72,8 @@ def main() -> int:
         account("staff", alpha, "STAFF")
         trainer_user = account("trainer", alpha, "TRAINER")
         member_user = account("member", alpha, "USER")
+        independent_user = account("independent", None, "USER")
+        independent_user.fitness_mode = "independent"
         account("other_owner", beta, "OWNER")
         account("superadmin", None, "SUPER_ADMIN", superadmin=True)
 

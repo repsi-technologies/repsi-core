@@ -64,6 +64,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           (location == RouteNames.login ||
               location == RouteNames.splash ||
               location == RouteNames.selectRole)) {
+        if (auth.user?.needsModeChoice == true) {
+          return RouteNames.personalOnboarding;
+        }
         return RouteNames.roleDashboard(auth.user?.role);
       }
 

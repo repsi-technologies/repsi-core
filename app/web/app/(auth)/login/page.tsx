@@ -45,6 +45,8 @@ function LoginForm() {
     if (!user) return;
     if (user.onboardingRequired) router.replace("/onboarding");
     else if (user.workspaceSlug) router.replace(redirect || `/${user.workspaceSlug}/dashboard`);
+    else if (user.fitnessMode === "independent") router.replace(redirect || "/independent");
+    else router.replace("/onboarding");
   }, [redirect, router]);
 
   function finish(session: SessionToken) {
@@ -161,7 +163,7 @@ function LoginForm() {
     <div className="w-full max-w-[400px]">
       <div className="mb-6 text-center">
         <h1 className="text-[28px] font-bold tracking-tight text-[var(--text)] sm:text-[30px]">{t("login.welcome_back")}</h1>
-        <p className="mt-1.5 text-[15px] text-[var(--text-muted)]">{t("login.sign_in_to_your_repsi_workspace")}</p>
+        <p className="mt-1.5 text-[15px] text-[var(--text-muted)]">Sign in to your personal fitness space or gym workspace</p>
       </div>
 
       {otpPhone ? (
@@ -316,8 +318,12 @@ function LoginForm() {
 
       <p className="mt-6 text-center text-sm text-[var(--text-muted)]">
         {t("login.don_t_have_an_account")}{" "}
-        <Link href="/signup" className="font-semibold text-[var(--text)] hover:text-[var(--primary-dark)]">
-          {t("login.create_one")}
+        <Link href="/signup?mode=independent" className="font-semibold text-[var(--primary-dark)] hover:underline">
+          Start free personal fitness
+        </Link>
+        {" · "}
+        <Link href="/signup?mode=gym" className="font-medium text-[var(--text)] hover:text-[var(--primary-dark)]">
+          Set up a gym
         </Link>
       </p>
     </div>

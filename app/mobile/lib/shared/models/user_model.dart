@@ -64,6 +64,8 @@ class UserModel {
   final String? gymName;
   final String? preferredLanguage;
   final String? fitnessMode;
+  final bool emailVerified;
+  final bool phoneVerified;
 
   UserModel({
     required this.id,
@@ -78,6 +80,8 @@ class UserModel {
     this.workspaceId,
     this.preferredLanguage,
     this.fitnessMode,
+    this.emailVerified = false,
+    this.phoneVerified = false,
   });
 
   bool get isIndependent =>
@@ -87,6 +91,12 @@ class UserModel {
       (workspaceId != null && workspaceId!.isNotEmpty) ||
       (fitnessMode != 'independent' &&
           (role.toUpperCase() == 'USER' || role.toUpperCase() == 'MEMBER'));
+
+  bool get needsModeChoice =>
+      !hasGym &&
+      fitnessMode != 'independent' &&
+      !isSuperadmin &&
+      role.toUpperCase() == 'USER';
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
@@ -102,6 +112,8 @@ class UserModel {
       workspaceId: json['workspace_id']?.toString(),
       preferredLanguage: json['preferred_language']?.toString(),
       fitnessMode: json['fitness_mode']?.toString(),
+      emailVerified: json['email_verified'] == true,
+      phoneVerified: json['phone_verified'] == true,
     );
   }
 
@@ -119,6 +131,8 @@ class UserModel {
       'workspace_id': workspaceId,
       'preferred_language': preferredLanguage,
       'fitness_mode': fitnessMode,
+      'email_verified': emailVerified,
+      'phone_verified': phoneVerified,
     };
   }
 
@@ -134,6 +148,8 @@ class UserModel {
     String? role,
     String? workspaceId,
     String? fitnessMode,
+    bool? emailVerified,
+    bool? phoneVerified,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -148,6 +164,8 @@ class UserModel {
       workspaceId: workspaceId ?? this.workspaceId,
       preferredLanguage: preferredLanguage,
       fitnessMode: fitnessMode ?? this.fitnessMode,
+      emailVerified: emailVerified ?? this.emailVerified,
+      phoneVerified: phoneVerified ?? this.phoneVerified,
     );
   }
 }

@@ -104,11 +104,54 @@ class AuthService {
     }
   }
 
-  Future<AuthResponse> loginWithGoogle({required String token}) async {
+  Future<AuthResponse> loginWithGoogle({required String token, String? accountType}) async {
     try {
       final response = await _apiClient.post(
         ApiEndpoints.googleLogin,
-        data: {'token': token},
+        data: {
+          'token': token,
+          if (accountType != null) 'account_type': accountType,
+        },
+      );
+      return AuthResponse.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> requestEmailOtp({required String email, String purpose = 'auth'}) async {
+    try {
+      final response = await _apiClient.post(
+        ApiEndpoints.emailOtpRequest,
+        data: {'email': email.trim(), 'purpose': purpose},
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<AuthResponse> signupWithEmailOtp({
+    required String fullName,
+    required String email,
+    required String password,
+    required String emailCode,
+    String? phone,
+    String country = 'IN',
+    String accountType = 'independent',
+  }) async {
+    try {
+      final response = await _apiClient.post(
+        ApiEndpoints.signup,
+        data: {
+          'full_name': fullName.trim(),
+          'email': email.trim(),
+          'password': password,
+          'email_code': emailCode.trim(),
+          if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
+          'country': country,
+          'account_type': accountType,
+        },
       );
       return AuthResponse.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {

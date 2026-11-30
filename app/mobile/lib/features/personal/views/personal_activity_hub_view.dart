@@ -1,0 +1,231 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/repsi_palette.dart';
+import '../../../shared/widgets/repsi_card.dart';
+import '../../health/providers/health_provider.dart';
+import '../../member/presentation/views/member_activity_view.dart';
+import '../../member/presentation/views/running_tracker_view.dart';
+import '../providers/personal_provider.dart';
+import 'health_steps_view.dart';
+
+/// Independent Activity Tab: unifies Strava-style GPS tracking (Walk/Run/Hike/Cycle),
+/// Health Connect & Step tracking, and complete Activity History & Progress.
+class PersonalActivityHubView extends ConsumerStatefulWidget {
+  const PersonalActivityHubView({super.key});
+
+  @override
+  ConsumerState<PersonalActivityHubView> createState() => _PersonalActivityHubViewState();
+}
+
+class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubView> {
+  String _filter = 'all'; // all | outdoor | gym
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(healthProvider.notifier).load());
+    Future.microtask(() => ref.read(personalFitnessProvider.notifier).refreshAll());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final health = ref.watch(healthProvider);
+    final personal = ref.watch(personalFitnessProvider);
+    final profile = personal.profile;
+    final stepGoal = (profile?['daily_step_goal'] as num?)?.toInt() ?? 10000;
+    final todaySteps = health.summary.todaySteps;
+
+    final filtered = personal.activities.where((a) {
+      final type = a['activity_type']?.toString() ?? '';
+      if (_filter == 'outdoor') return const {'walking', 'running', 'hiking', 'cycling'}.contains(type);
+      if (_filter == 'gym') return type == 'strength' || type == 'hiit';
+      return true;
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: p.background,
+      appBar: AppBar(
+        backgroundColor: p.background,
+        elevation: 0,
+        title: Text('Activity & GPS', style: AppTypography.headingMedium.copyWith(color: p.text)),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MemberActivityView())),
+            icon: const Icon(LucideIcons.trendingUp, size: 16),
+            label: const Text('Analytics'),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await Future.wait([
+            ref.read(healthProvider.notifier).load(),
+            ref.read(personalFitnessProvider.notifier).refreshAll(),
+          ]);
+        },
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 8, AppSpacing.pageHorizontalPadding, 28),
+          children: [
+            // GPS Start Banner
+            RepsiCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Start Outdoor GPS Session', style: AppTypography.headingSmall.copyWith(color: p.text)),
+                  const SizedBox(height: 4),
+                  Text('Track distance, live route map, pace, and calories — free forever.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'walking')),
+                          ),
+                          icon: const Icon(LucideIcons.footprints, size: 16),
+                          label: const Text('Walk'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'running')),
+                          ),
+                          icon: const Icon(LucideIcons.zap, size: 16),
+                          label: const Text('Run'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'cycling')),
+                        ),
+                        icon: const Icon(LucideIcons.bike, size: 16),
+                        label: const Text('Ride'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Health Connect / Step Card
+            RepsiCard(
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HealthStepsView())),
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(12)),
+                    child: const Icon(LucideIcons.heartPulse, color: AppColors.primary, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Daily Steps & Health Connect', style: AppTypography.labelLarge.copyWith(color: p.text)),
+                        Text(
+                          '$todaySteps / $stepGoal steps today • ${health.connected ? 'Health Connect synced' : 'Tap to connect or log'}',
+                          style: AppTypography.caption.copyWith(color: p.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(LucideIcons.chevronRight, color: p.textMuted),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Activity History', style: AppTypography.headingSmall.copyWith(color: p.text)),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'all', label: Text('All')),
+                    ButtonSegment(value: 'outdoor', label: Text('Outdoor')),
+                    ButtonSegment(value: 'gym', label: Text('Gym')),
+                  ],
+                  selected: {_filter},
+                  onSelectionChanged: (s) => setState(() => _filter = s.first),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (filtered.isEmpty)
+              RepsiCard(
+                padding: const EdgeInsets.all(16),
+                child: Text('No activities logged yet in this category.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+              )
+            else
+              for (final act in filtered)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: RepsiCard(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const RunningTrackerView()),
+                    ),
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(10)),
+                          child: Icon(
+                            const {'walking', 'running', 'hiking', 'cycling'}.contains(act['activity_type'])
+                                ? LucideIcons.mapPin
+                                : LucideIcons.dumbbell,
+                            size: 18,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(act['title']?.toString() ?? 'Session', style: AppTypography.labelLarge.copyWith(color: p.text)),
+                              Text(
+                                '${act['activity_type']} • ${act['performed_on']} • ${((act['duration_seconds'] as num?)?.toInt() ?? 0) ~/ 60} min',
+                                style: AppTypography.caption.copyWith(color: p.textSecondary),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if ((act['distance_meters'] as num?) != null && (act['distance_meters'] as num) > 0)
+                          Text(
+                            '${((act['distance_meters'] as num).toDouble() / 1000).toStringAsFixed(2)} km',
+                            style: AppTypography.labelLarge.copyWith(color: AppColors.primary),
+                          )
+                        else if ((act['total_volume_kg'] as num?) != null && (act['total_volume_kg'] as num) > 0)
+                          Text(
+                            '${(act['total_volume_kg'] as num).round()} kg',
+                            style: AppTypography.labelLarge.copyWith(color: AppColors.primary),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}

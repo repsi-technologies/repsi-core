@@ -9,6 +9,44 @@ test.describe("authentication and sessions", () => {
     await expect(page.getByRole("link", { name: "Reports", exact: true })).toBeVisible();
   });
 
+  test("independent account lands in its personal fitness space", async ({ page }) => {
+    const s = seed();
+    await loginUi(page, s.accounts.independent);
+    await expect(page).toHaveURL(/\/independent$/);
+    await expect(page.getByRole("heading", { name: /Welcome back/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Today’s workout" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Progress", exact: true })).toBeVisible();
+  });
+
+  test("gym members can switch to personal fitness without leaving gym membership", async ({ page }) => {
+    const s = seed();
+    await loginUi(page, s.accounts.member);
+    await page.goto(`/${s.alpha}/member/profile`);
+    await page.getByRole("button", { name: "Open personal fitness" }).click();
+    await expect(page).toHaveURL(/\/independent$/);
+    await expect(page.getByRole("heading", { name: /Welcome back/ })).toBeVisible();
+  });
+
+  test("personal dashboard avoids page overflow across screen sizes and themes", async ({ page }) => {
+    const s = seed();
+    await page.setViewportSize({ width: 375, height: 812 });
+    await loginUi(page, s.accounts.independent);
+
+    for (const width of [375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    }
+
+    await page.evaluate(() => document.documentElement.classList.add("dark"));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test("signup exposes the independent fitness path", async ({ page }) => {
+    await page.goto("/signup?mode=independent");
+    await expect(page.getByRole("radio", { name: /Independent fitness/ })).toBeChecked();
+    await expect(page.getByText("Track workouts, activities, and progress without joining a gym.")).toBeVisible();
+  });
+
   test("wrong password shows an error and stays on login", async ({ page }) => {
     const s = seed();
     await page.goto("/login");

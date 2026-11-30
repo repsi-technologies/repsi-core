@@ -16,6 +16,7 @@ import 'package:mobile/features/auth/providers/auth_provider.dart';
 import 'package:mobile/features/auth/services/auth_service.dart';
 import 'package:mobile/features/member/presentation/views/member_profile_view.dart';
 import 'package:mobile/features/member/presentation/views/member_shell_view.dart';
+import 'package:mobile/features/member/presentation/views/running_tracker_view.dart';
 import 'package:mobile/features/personal/views/activity_logger_view.dart';
 import 'package:mobile/features/personal/views/personal_onboarding_view.dart';
 import 'package:mobile/l10n/l10n.dart';
@@ -182,6 +183,34 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'Failed rendering ${screen.runtimeType}');
     }
 
+    // Independent 5-tab bar: Home, Activity, Workouts, Nutrition, Profile
+    await tester.pumpWidget(_harness(Builder(
+      builder: (context) => Scaffold(
+        bottomNavigationBar: RepsiBottomNav(
+          currentIndex: 0,
+          onTap: (_) {},
+          role: UserRole.user,
+          customItems: memberNavItems(context, hasGym: false),
+        ),
+      ),
+    )));
+    await tester.pump();
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Activity'), findsOneWidget);
+    expect(find.text('Workouts'), findsOneWidget);
+    expect(find.text('Nutrition'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+
     await tester.pumpWidget(const SizedBox());
+  });
+
+  test('GpsTrackerMath computes Haversine distance, pace, duration, and calories accurately', () {
+    // Approx 1.11 km between 13.00,80.00 and 13.01,80.00
+    final dist = GpsTrackerMath.haversineMeters(13.00, 80.00, 13.01, 80.00);
+    expect(dist, closeTo(1111.9, 15.0));
+    expect(GpsTrackerMath.formatDuration(65), '01:05');
+    expect(GpsTrackerMath.formatDuration(3665), '01:01:05');
+    expect(GpsTrackerMath.formatPaceSecPerKm(315), '5:15 /km');
+    expect(GpsTrackerMath.estimateCalories(activityType: 'running', distanceKm: 5.0, durationSeconds: 1500), 325);
   });
 }

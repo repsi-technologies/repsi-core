@@ -423,6 +423,37 @@ def verify_link_phone(
     return get_identities(user)
 
 
+@router.post("/me/email/request-otp", response_model=EmailOtpRequestResponse)
+def request_verify_my_email_otp(
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _limit(request, "email-otp-request", 10, 3600, user.id)
+    result = EmailOtpService(db).request(user.email, PURPOSE_LINK)
+    return EmailOtpRequestResponse(email=user.email, **result)
+
+
+class VerifyMyEmailIn(BaseModel):
+    code: str
+
+
+@router.post("/me/email/verify", response_model=IdentitySummary)
+def verify_my_email_otp(
+    req: VerifyMyEmailIn,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _limit(request, "email-otp-verify", 30, 900, user.id)
+    EmailOtpService(db).verify(user.email, PURPOSE_LINK, req.code, consume=True)
+    user.email_verified = True
+    AuthService(db).attach_verified_records(user)
+    db.commit()
+    db.refresh(user)
+    return get_identities(user)
+
+
 @router.put("/me/password")
 def change_password(
     req: PasswordChange,

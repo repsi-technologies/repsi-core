@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,39 +9,60 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../core/providers/storage_provider.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_card.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
 import '../data/personal_repository.dart';
 import '../providers/personal_provider.dart';
 
+class _SetEntry {
+  final TextEditingController reps;
+  final TextEditingController weight;
+  String setType; // working | warmup | dropset | failure
+  bool completed;
+
+  _SetEntry({
+    String repsText = '10',
+    String weightText = '20',
+    this.setType = 'working',
+    this.completed = true,
+  })  : reps = TextEditingController(text: repsText),
+        weight = TextEditingController(text: weightText);
+
+  void dispose() {
+    reps.dispose();
+    weight.dispose();
+  }
+}
+
 class _StrengthExerciseEntry {
   final String? exerciseId;
   final TextEditingController nameCtrl;
-  final List<({TextEditingController reps, TextEditingController weight, bool completed})> sets;
+  final List<_SetEntry> sets;
   Map<String, dynamic>? previous;
 
   _StrengthExerciseEntry({
     this.exerciseId,
     required String initialName,
+    List<_SetEntry>? initialSets,
   })  : nameCtrl = TextEditingController(text: initialName),
-        sets = [
-          (reps: TextEditingController(text: '10'), weight: TextEditingController(text: '20'), completed: true),
-          (reps: TextEditingController(text: '10'), weight: TextEditingController(text: '20'), completed: true),
-          (reps: TextEditingController(text: '10'), weight: TextEditingController(text: '20'), completed: true),
-        ];
+        sets = initialSets ?? [_SetEntry(), _SetEntry(), _SetEntry()];
 
   void dispose() {
     nameCtrl.dispose();
     for (final s in sets) {
-      s.reps.dispose();
-      s.weight.dispose();
+      s.dispose();
     }
   }
 }
 
-/// Multi-activity & strength workout logger supporting offline-first queuing (`client_ref`),
-/// previous-session comparisons for strength exercises, and an integrated rest timer.
+/// Multi-activity & Hevy-style strength workout logger supporting:
+/// - Offline-first queuing (`client_ref`)
+/// - Auto-saved in-progress workout draft recovery
+/// - Warmup / Working / Drop / Failure set tags
+/// - Previous-session comparison & Progressive Overload summary
+/// - Integrated rest timer (+15s / -15s / Skip)
 class ActivityLoggerView extends ConsumerStatefulWidget {
   final String initialActivityType;
   final String? initialTitle;
@@ -60,6 +82,7 @@ class ActivityLoggerView extends ConsumerStatefulWidget {
 }
 
 class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
+  static const _draftKey = 'repsi_active_workout_draft';
   static const _types = [
     ('strength', 'Strength', LucideIcons.dumbbell),
     ('running', 'Running', LucideIcons.footprints),
@@ -85,6 +108,8 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
   bool _saving = false;
   int _restRemaining = 0;
   Timer? _restTimer;
+  Timer? _draftTimer;
+  final DateTime _sessionStartedAt = DateTime.now();
 
   @override
   void initState() {
@@ -94,9 +119,12 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
     if (widget.initialExercises != null && widget.initialExercises!.isNotEmpty) {
       for (final ex in widget.initialExercises!) {
         final name = ex['name']?.toString() ?? 'Exercise';
+        final targetSets = (ex['sets'] as num?)?.toInt() ?? 3;
+        final targetWeight = ex['target_weight_kg']?.toString() ?? '20';
         final entry = _StrengthExerciseEntry(
           exerciseId: ex['exercise_id']?.toString(),
           initialName: name,
+          initialSets: List.generate(targetSets.clamp(1, 10), (_) => _SetEntry(weightText: targetWeight)),
         );
         _exercises.add(entry);
         _loadPrevious(entry, ex['exercise_id']?.toString() ?? name);
@@ -105,6 +133,101 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
       _exercises.add(_StrengthExerciseEntry(initialName: 'Barbell Squat'));
       _loadPrevious(_exercises.first, 'Barbell Squat');
     }
+
+    Future.microtask(_checkForInterruptedDraft);
+    _draftTimer = Timer.periodic(const Duration(seconds: 6), (_) => _saveDraftSilently());
+  }
+
+  Future<void> _checkForInterruptedDraft() async {
+    if (widget.initialExercises != null) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    final raw = prefs?.getString(_draftKey);
+    if (raw == null || raw.isEmpty || !mounted) return;
+    try {
+      final map = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      final draftTitle = map['title']?.toString() ?? 'Previous Workout';
+      final resume = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Resume Unfinished Workout?'),
+          content: Text('You have an auto-saved workout "$draftTitle". Resume where you left off?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                prefs?.remove(_draftKey);
+                Navigator.pop(ctx, false);
+              },
+              child: const Text('Discard'),
+            ),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Resume')),
+          ],
+        ),
+      );
+      if (resume != true || !mounted) return;
+      setState(() {
+        _activityType = map['activity_type']?.toString() ?? _activityType;
+        _titleCtrl.text = draftTitle;
+        _durationMinCtrl.text = map['duration_min']?.toString() ?? '35';
+        _notesCtrl.text = map['notes']?.toString() ?? '';
+        for (final e in _exercises) {
+          e.dispose();
+        }
+        _exercises.clear();
+        for (final rawEx in (map['exercises'] as List? ?? const []).whereType<Map>()) {
+          final sets = (rawEx['sets'] as List? ?? const [])
+              .whereType<Map>()
+              .map(
+                (s) => _SetEntry(
+                  repsText: s['reps']?.toString() ?? '10',
+                  weightText: s['weight']?.toString() ?? '20',
+                  setType: s['set_type']?.toString() ?? 'working',
+                  completed: s['completed'] != false,
+                ),
+              )
+              .toList();
+          final entry = _StrengthExerciseEntry(
+            exerciseId: rawEx['exercise_id']?.toString(),
+            initialName: rawEx['name']?.toString() ?? '',
+            initialSets: sets.isEmpty ? [_SetEntry()] : sets,
+          );
+          _exercises.add(entry);
+          if (entry.nameCtrl.text.trim().isNotEmpty) {
+            _loadPrevious(entry, entry.exerciseId ?? entry.nameCtrl.text.trim());
+          }
+        }
+      });
+    } catch (_) {
+      prefs?.remove(_draftKey);
+    }
+  }
+
+  void _saveDraftSilently() {
+    if (_saving) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (prefs == null) return;
+    final data = {
+      'activity_type': _activityType,
+      'title': _titleCtrl.text.trim(),
+      'duration_min': _durationMinCtrl.text.trim(),
+      'notes': _notesCtrl.text.trim(),
+      'exercises': [
+        for (final ex in _exercises)
+          {
+            'exercise_id': ex.exerciseId,
+            'name': ex.nameCtrl.text.trim(),
+            'sets': [
+              for (final s in ex.sets)
+                {
+                  'reps': s.reps.text.trim(),
+                  'weight': s.weight.text.trim(),
+                  'set_type': s.setType,
+                  'completed': s.completed,
+                },
+            ],
+          },
+      ],
+    };
+    prefs.setString(_draftKey, jsonEncode(data));
   }
 
   String _defaultTitleFor(String t) {
@@ -129,7 +252,8 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
 
   void _startRestTimer([int seconds = 60]) {
     _restTimer?.cancel();
-    setState(() => _restRemaining = seconds);
+    setState(() => _restRemaining = seconds.clamp(0, 600));
+    if (_restRemaining == 0) return;
     _restTimer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted || _restRemaining <= 1) {
         t.cancel();
@@ -143,6 +267,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
   @override
   void dispose() {
     _restTimer?.cancel();
+    _draftTimer?.cancel();
     _titleCtrl.dispose();
     _durationMinCtrl.dispose();
     _distanceKmCtrl.dispose();
@@ -161,30 +286,61 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
     if (title.isEmpty) return;
     setState(() => _saving = true);
 
-    final durationMin = int.tryParse(_durationMinCtrl.text.trim()) ?? 30;
+    final elapsedMin = DateTime.now().difference(_sessionStartedAt).inMinutes;
+    final durationMin = int.tryParse(_durationMinCtrl.text.trim()) ?? (elapsedMin > 0 ? elapsedMin : 30);
     final distKm = double.tryParse(_distanceKmCtrl.text.trim());
     final laps = int.tryParse(_lapsCtrl.text.trim());
     final calories = double.tryParse(_caloriesCtrl.text.trim());
 
     final loggedSets = <Map<String, dynamic>>[];
+    int totalCompletedSets = 0;
+    int totalReps = 0;
+    double totalVolume = 0;
+    final insights = <String>[];
+
     if (_activityType == 'strength') {
       for (final ex in _exercises) {
         final exName = ex.nameCtrl.text.trim();
         if (exName.isEmpty) continue;
+        double exMaxWeight = 0;
+        double exVolume = 0;
         for (var i = 0; i < ex.sets.length; i++) {
           final s = ex.sets[i];
+          final r = int.tryParse(s.reps.text.trim()) ?? 0;
+          final w = double.tryParse(s.weight.text.trim()) ?? 0.0;
+          if (s.completed) {
+            totalCompletedSets++;
+            totalReps += r;
+            if (s.setType != 'warmup') {
+              totalVolume += r * w;
+              exVolume += r * w;
+              if (w > exMaxWeight) exMaxWeight = w;
+            }
+          }
           loggedSets.add({
             if (ex.exerciseId != null) 'exercise_id': ex.exerciseId,
             'exercise_name': exName,
             'set_number': i + 1,
-            'reps': int.tryParse(s.reps.text.trim()) ?? 0,
-            'weight_kg': double.tryParse(s.weight.text.trim()) ?? 0.0,
+            'set_type': s.setType,
+            'reps': r,
+            'weight_kg': w,
             'completed': s.completed,
           });
+        }
+        final prev = ex.previous;
+        if (prev != null && prev['found'] == true) {
+          final prevBest = (prev['best_weight_kg'] as num?)?.toDouble() ?? 0;
+          final prevVol = (prev['total_volume_kg'] as num?)?.toDouble() ?? 0;
+          if (exMaxWeight > prevBest && prevBest > 0) {
+            insights.add('New PR on $exName: +${(exMaxWeight - prevBest).toStringAsFixed(1)} kg!');
+          } else if (exVolume > prevVol && prevVol > 0) {
+            insights.add('$exName volume increased (+${(exVolume - prevVol).round()} kg).');
+          }
         }
       }
     }
 
+    final estCalories = calories ?? ((durationMin * (_activityType == 'strength' ? 5.5 : 7.0)).roundToDouble());
     final payload = <String, dynamic>{
       'activity_type': _activityType,
       'title': title,
@@ -194,31 +350,72 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
         'distance_meters': _activityType == 'swimming' ? distKm : distKm * 1000.0,
       if (laps != null && laps > 0) 'laps': laps,
       if (_sessionTypeCtrl.text.trim().isNotEmpty) 'session_type': _sessionTypeCtrl.text.trim(),
-      if (calories != null && calories > 0) 'calories_kcal': calories,
+      'calories_kcal': estCalories,
       if (loggedSets.isNotEmpty) 'sets': loggedSets,
       if (_notesCtrl.text.trim().isNotEmpty) 'notes': _notesCtrl.text.trim(),
-      'started_at': DateTime.now().toUtc().toIso8601String(),
+      'started_at': _sessionStartedAt.toUtc().toIso8601String(),
       'client_ref': 'act-${DateTime.now().microsecondsSinceEpoch}',
     };
 
     try {
       final syncedOnline = await ref.read(personalFitnessProvider.notifier).logActivity(payload);
+      await ref.read(sharedPreferencesProvider)?.remove(_draftKey);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            syncedOnline
-                ? '$title saved to your workout history.'
-                : '$title saved offline and queued to sync automatically.',
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text('$title Complete'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Duration: $durationMin min'),
+              if (_activityType == 'strength') ...[
+                Text('Sets completed: $totalCompletedSets • Total reps: $totalReps'),
+                Text('Total volume: ${totalVolume.round()} kg'),
+              ],
+              Text('Est. calories burned: ${estCalories.round()} kcal'),
+              if (insights.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text('Progressive Overload', style: AppTypography.labelLarge.copyWith(color: AppColors.primary)),
+                for (final line in insights) Text('• $line', style: AppTypography.bodySmall),
+              ],
+              const SizedBox(height: 8),
+              Text(
+                syncedOnline ? 'Synced to your permanent workout history.' : 'Saved offline — will sync automatically.',
+                style: AppTypography.caption,
+              ),
+            ],
           ),
+          actions: [
+            FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done')),
+          ],
         ),
       );
-      Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save activity: $e')));
     }
+  }
+
+  String _nextSetType(String current) {
+    return switch (current) {
+      'working' => 'warmup',
+      'warmup' => 'dropset',
+      'dropset' => 'failure',
+      _ => 'working',
+    };
+  }
+
+  String _setTypeBadge(String type) {
+    return switch (type) {
+      'warmup' => 'WU',
+      'dropset' => 'D',
+      'failure' => 'F',
+      _ => 'W',
+    };
   }
 
   @override
@@ -232,15 +429,23 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
       appBar: AppBar(
         backgroundColor: p.background,
         elevation: 0,
-        title: const Text('Log Workout or Activity'),
+        title: const Text('Log Workout'),
         actions: [
           if (_restRemaining > 0)
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Chip(
-                avatar: const Icon(LucideIcons.timer, size: 15),
-                label: Text('Rest ${_restRemaining}s'),
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ActionChip(
+                  avatar: const Icon(LucideIcons.timer, size: 14),
+                  label: Text('${_restRemaining}s'),
+                  onPressed: () => _startRestTimer(_restRemaining + 15),
+                ),
+                IconButton(
+                  tooltip: 'Skip rest',
+                  icon: const Icon(LucideIcons.x, size: 16),
+                  onPressed: () => _startRestTimer(0),
+                ),
+              ],
             ),
         ],
       ),
@@ -268,7 +473,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                       _titleCtrl.text = _defaultTitleFor(key);
                     }
                     if (key == 'strength' && _exercises.isEmpty) {
-                      _exercises.add(_StrengthExerciseEntry(initialName: 'Push-up'));
+                      _exercises.add(_StrengthExerciseEntry(initialName: 'Push-Up'));
                     }
                   }),
                 );
@@ -291,7 +496,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
               Expanded(
                 child: RepsiTextField(
                   label: 'Calories (optional)',
-                  hintText: 'kcal',
+                  hintText: 'Auto-estimated',
                   controller: _caloriesCtrl,
                   keyboardType: TextInputType.number,
                 ),
@@ -342,9 +547,9 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
               children: [
                 Text('Exercises & Sets', style: AppTypography.headingSmall.copyWith(color: p.textPrimary)),
                 TextButton.icon(
-                  onPressed: () => _startRestTimer(60),
+                  onPressed: () => _startRestTimer(90),
                   icon: const Icon(LucideIcons.timer, size: 15),
-                  label: const Text('60s Rest'),
+                  label: const Text('90s Rest'),
                 ),
                 TextButton.icon(
                   onPressed: () => setState(() => _exercises.add(_StrengthExerciseEntry(initialName: ''))),
@@ -377,6 +582,15 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                           ),
                           icon: const Icon(LucideIcons.history, size: 18),
                         ),
+                        if (_exercises.length > 1)
+                          IconButton(
+                            tooltip: 'Remove exercise',
+                            onPressed: () => setState(() {
+                              _exercises[exIdx].dispose();
+                              _exercises.removeAt(exIdx);
+                            }),
+                            icon: Icon(LucideIcons.trash2, size: 16, color: p.textMuted),
+                          ),
                       ],
                     ),
                     if (_exercises[exIdx].previous != null) ...[
@@ -388,8 +602,8 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          'Last session (${_exercises[exIdx].previous!['performed_on']}): '
-                          'Best ${_exercises[exIdx].previous!['best_weight_kg']} kg × '
+                          'Prev (${_exercises[exIdx].previous!['performed_on']}): '
+                          '${_exercises[exIdx].previous!['best_weight_kg']} kg × '
                           '${_exercises[exIdx].previous!['best_reps']} reps',
                           style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
                         ),
@@ -401,16 +615,34 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Row(
                           children: [
-                            SizedBox(
-                              width: 48,
-                              child: Text('Set ${setIdx + 1}', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                            InkWell(
+                              onTap: () => setState(() {
+                                _exercises[exIdx].sets[setIdx].setType = _nextSetType(_exercises[exIdx].sets[setIdx].setType);
+                              }),
+                              borderRadius: BorderRadius.circular(6),
+                              child: Container(
+                                width: 34,
+                                height: 34,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: _exercises[exIdx].sets[setIdx].setType == 'warmup'
+                                      ? AppColors.warningSoft
+                                      : p.surfaceSubtle,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  '${setIdx + 1}${_setTypeBadge(_exercises[exIdx].sets[setIdx].setType)}',
+                                  style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: TextField(
                                 controller: _exercises[exIdx].sets[setIdx].weight,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 decoration: const InputDecoration(
-                                  labelText: 'Weight (kg)',
+                                  labelText: 'kg',
                                   isDense: true,
                                   border: OutlineInputBorder(),
                                 ),
@@ -432,12 +664,8 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                               onPressed: () {
                                 setState(() {
                                   final cur = _exercises[exIdx].sets[setIdx];
-                                  _exercises[exIdx].sets[setIdx] = (
-                                    reps: cur.reps,
-                                    weight: cur.weight,
-                                    completed: !cur.completed,
-                                  );
-                                  if (!cur.completed) _startRestTimer(60);
+                                  cur.completed = !cur.completed;
+                                  if (cur.completed) _startRestTimer(60);
                                 });
                               },
                               icon: Icon(
@@ -456,15 +684,14 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                         onPressed: () {
                           setState(() {
                             final last = _exercises[exIdx].sets.lastOrNull;
-                            _exercises[exIdx].sets.add((
-                              reps: TextEditingController(text: last?.reps.text ?? '10'),
-                              weight: TextEditingController(text: last?.weight.text ?? '20'),
-                              completed: true,
+                            _exercises[exIdx].sets.add(_SetEntry(
+                              repsText: last?.reps.text ?? '10',
+                              weightText: last?.weight.text ?? '20',
                             ));
                           });
                         },
                         icon: const Icon(LucideIcons.plus, size: 15),
-                        label: const Text('Add Set'),
+                        label: const Text('Add Set (Tap badge: W / WU / D / F)'),
                       ),
                     ),
                   ],
@@ -480,7 +707,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
           ),
           const SizedBox(height: AppSpacing.xxl),
           RepsiButton(
-            text: 'Complete & Save Workout',
+            text: 'Finish & Save Workout',
             isFullWidth: true,
             size: RepsiButtonSize.large,
             isLoading: _saving,

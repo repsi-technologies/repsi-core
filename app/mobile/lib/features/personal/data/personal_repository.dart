@@ -70,6 +70,15 @@ class PersonalRepository {
     }
   }
 
+  Future<Map<String, dynamic>> updatePlan(String id, Map<String, dynamic> data) async {
+    try {
+      final res = await _api.put(ApiEndpoints.personalPlanDetail(id), data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
   Future<List<Map<String, dynamic>>> fetchActivities({int days = 90, String? activityType}) async {
     try {
       final res = await _api.get(
@@ -183,6 +192,174 @@ class PersonalRepository {
     try {
       final res = await _api.get(ApiEndpoints.personalProgress, queryParameters: {'days': days});
       return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> updateActivity(String id, Map<String, dynamic> data) async {
+    try {
+      final res = await _api.patch(ApiEndpoints.personalActivityDetail(id), data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<void> deleteActivity(String id) async {
+    try {
+      await _api.delete(ApiEndpoints.personalActivityDetail(id));
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> updateMeasurement(String id, Map<String, dynamic> data) async {
+    try {
+      final res = await _api.put(ApiEndpoints.personalMeasurementDetail(id), data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchAchievements() async {
+    try {
+      final res = await _api.get(ApiEndpoints.personalAchievements);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> searchFoods({
+    String? search,
+    String? region,
+    String? category,
+    bool customOnly = false,
+  }) async {
+    try {
+      final res = await _api.get(
+        ApiEndpoints.personalFoods,
+        queryParameters: {
+          if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+          if (region != null && region.isNotEmpty) 'region': region,
+          if (category != null && category.isNotEmpty) 'category': category,
+          if (customOnly) 'custom_only': true,
+        },
+      );
+      return (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> createCustomFood(Map<String, dynamic> data) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalFoods, data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchMeals() async {
+    try {
+      final res = await _api.get(ApiEndpoints.personalMeals);
+      return (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> createMeal(Map<String, dynamic> data) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalMeals, data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<void> deleteMeal(String id) async {
+    try {
+      await _api.delete(ApiEndpoints.personalMealDetail(id));
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchNutritionDay({String? onDate}) async {
+    try {
+      final res = await _api.get(
+        ApiEndpoints.personalNutritionDay,
+        queryParameters: {if (onDate != null) 'on': onDate},
+      );
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchNutritionTrends({int days = 14}) async {
+    try {
+      final res = await _api.get(
+        ApiEndpoints.personalNutritionTrends,
+        queryParameters: {'days': days},
+      );
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> calculateCalorieTargets(Map<String, dynamic> data) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalNutritionCalculate, data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> logFood(Map<String, dynamic> data) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalFoodLogs, data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> updateFoodLog(String id, Map<String, dynamic> data) async {
+    try {
+      final res = await _api.put(ApiEndpoints.personalFoodLogDetail(id), data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<void> deleteFoodLog(String id) async {
+    try {
+      await _api.delete(ApiEndpoints.personalFoodLogDetail(id));
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> logWater(Map<String, dynamic> data) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalWater, data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<void> deleteWaterLog(String id) async {
+    try {
+      await _api.delete(ApiEndpoints.personalWaterDetail(id));
     } on DioException catch (e) {
       throw ApiError.fromDioException(e);
     }

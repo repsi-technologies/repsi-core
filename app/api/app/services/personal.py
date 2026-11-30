@@ -5,20 +5,63 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
 from fastapi import HTTPException
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
+from app.core.food_seed import seed_food_catalog
+from app.models.health import HealthDailyActivity
 from app.models.personal import (
     PersonalActivitySession,
     PersonalFitnessProfile,
+    PersonalFoodItem,
+    PersonalFoodLog,
+    PersonalMealTemplate,
     PersonalMeasurement,
+    PersonalWaterLog,
     PersonalWorkoutPlan,
 )
 from app.schemas.personal import (
+    CalorieTargetRequest,
     PersonalActivityCreate,
+    PersonalActivityUpdate,
+    PersonalFoodItemCreate,
+    PersonalFoodLogCreate,
+    PersonalFoodLogUpdate,
+    PersonalMealTemplateCreate,
     PersonalMeasurementCreate,
+    PersonalMeasurementUpdate,
     PersonalPlanCreate,
     PersonalPlanUpdate,
     PersonalProfileUpdate,
+    PersonalWaterLogCreate,
+    ReminderSettings,
+)
+
+ACTIVITY_MULTIPLIERS: dict[str, float] = {
+    "sedentary": 1.2,
+    "lightly_active": 1.375,
+    "moderately_active": 1.55,
+    "very_active": 1.725,
+    "extra_active": 1.9,
+}
+
+GOAL_CALORIE_DELTA: dict[str, int] = {
+    "fat_loss": -450,
+    "muscle_building": 250,
+    "muscle_gain": 250,
+    "strength": 150,
+    "endurance": 150,
+    "general_fitness": 0,
+    "flexibility": 0,
+    "mobility": 0,
+    "maintaining_fitness": 0,
+    "weight_maintenance": 0,
+    "healthy_lifestyle": 0,
+}
+
+CALORIE_DISCLAIMER = (
+    "Estimated using the Mifflin-St Jeor equation and standard activity multipliers. "
+    "These targets are general fitness estimates, not medical or clinical dietetic advice."
 )
 
 
@@ -51,11 +94,57 @@ def compute_sets_volume_kg(sets: list[dict[str, Any]]) -> float:
     for s in sets:
         if s.get("completed") is False:
             continue
+        if s.get("set_type") == "warmup":
+            continue
         reps = float(s.get("reps") or 0)
         weight = float(s.get("weight_kg") or 0)
         if reps > 0 and weight > 0:
             total += reps * weight
     return round(total, 2)
+
+
+def compute_mifflin_st_jeor(
+    *,
+    age: int,
+    gender: Optional[str],
+    weight_kg: float,
+    height_cm: float,
+    activity_level: str,
+    goal: str,
+) -> dict[str, Any]:
+    """Computes BMR, TDEE, daily calorie target, and macro split using Mifflin-St Jeor."""
+    base = (10.0 * weight_kg) + (6.25 * height_cm) - (5.0 * age)
+    if gender == "male":
+        bmr = base + 5.0
+    elif gender == "female":
+        bmr = base - 161.0
+    else:
+        bmr = base - 78.0
+
+    mult = ACTIVITY_MULTIPLIERS.get(activity_level, 1.55)
+    tdee = bmr * mult
+    delta = GOAL_CALORIE_DELTA.get(goal, 0)
+    min_safe = 1500 if gender == "male" else 1200
+    target_calories = max(min_safe, round(tdee + delta))
+
+    # Protein priority: ~1.8 g/kg for muscle/strength/fat_loss, ~1.4 g/kg otherwise
+    protein_factor = 1.8 if goal in ("fat_loss", "muscle_building", "muscle_gain", "strength") else 1.4
+    protein_g = round(max(50.0, min(260.0, weight_kg * protein_factor)))
+    fat_kcal = target_calories * 0.27
+    fat_g = round(fat_kcal / 9.0)
+    remaining_kcal = max(200.0, target_calories - (protein_g * 4.0) - (fat_g * 9.0))
+    carbs_g = round(remaining_kcal / 4.0)
+
+    return {
+        "bmr_kcal": round(bmr),
+        "tdee_kcal": round(tdee),
+        "daily_calorie_target": target_calories,
+        "protein_target_g": protein_g,
+        "carbs_target_g": carbs_g,
+        "fat_target_g": fat_g,
+        "method": "Mifflin-St Jeor",
+        "disclaimer": CALORIE_DISCLAIMER,
+    }
 
 
 def _streak_stats(dates_set: set[date], today: date) -> tuple[int, int]:
@@ -85,11 +174,37 @@ class PersonalFitnessService:
         self.db = db
         self.user_id = user_id
 
+    def _recommended_calories(
+        self,
+        *,
+        age: Optional[int],
+        gender: Optional[str],
+        weight_kg: Optional[float],
+        height_cm: Optional[float],
+        activity_level: str,
+        goal: str,
+    ) -> Optional[int]:
+        if age and weight_kg and height_cm:
+            calc = compute_mifflin_st_jeor(
+                age=age,
+                gender=gender,
+                weight_kg=weight_kg,
+                height_cm=height_cm,
+                activity_level=activity_level,
+                goal=goal,
+            )
+            return int(calc["daily_calorie_target"])
+        return None
+
     def get_or_default_profile(self) -> dict[str, Any]:
         row = self.db.query(PersonalFitnessProfile).filter(PersonalFitnessProfile.user_id == self.user_id).first()
         if not row:
             return {
                 "user_id": self.user_id,
+                "display_name": None,
+                "age": None,
+                "gender": None,
+                "activity_level": "moderately_active",
                 "goal": "general_fitness",
                 "experience": "beginner",
                 "preferred_activities": ["strength"],
@@ -99,6 +214,12 @@ class PersonalFitnessService:
                 "workout_duration_minutes": 45,
                 "weight_kg": None,
                 "height_cm": None,
+                "daily_step_goal": 10000,
+                "daily_water_goal_ml": 2500,
+                "daily_calorie_goal": None,
+                "recommended_calories": None,
+                "onboarding_completed": False,
+                "reminder_settings": ReminderSettings().model_dump(),
                 "measurements_private": True,
                 "updated_at": None,
             }
@@ -109,6 +230,13 @@ class PersonalFitnessService:
         if not row:
             row = PersonalFitnessProfile(user_id=self.user_id)
             self.db.add(row)
+        if data.display_name is not None:
+            row.display_name = data.display_name.strip() or None
+        if data.age is not None:
+            row.age = data.age
+        if data.gender is not None:
+            row.gender = data.gender
+        row.activity_level = data.activity_level
         row.goal = data.goal
         row.experience = data.experience
         row.preferred_activities = json.dumps(data.preferred_activities)
@@ -118,14 +246,37 @@ class PersonalFitnessService:
         row.workout_duration_minutes = data.workout_duration_minutes
         row.weight_kg = data.weight_kg
         row.height_cm = data.height_cm
+        row.daily_step_goal = data.daily_step_goal
+        row.daily_water_goal_ml = data.daily_water_goal_ml
+        if data.daily_calorie_goal is not None:
+            row.daily_calorie_goal = data.daily_calorie_goal
+        if data.onboarding_completed is not None:
+            row.onboarding_completed = data.onboarding_completed
+        else:
+            row.onboarding_completed = True
+        if data.reminder_settings is not None:
+            row.reminder_settings_json = json.dumps(data.reminder_settings.model_dump())
         row.measurements_private = data.measurements_private
         self.db.commit()
         self.db.refresh(row)
         return self._profile_out(row)
 
     def _profile_out(self, row: PersonalFitnessProfile) -> dict[str, Any]:
+        reminders = ReminderSettings(**_json_loads_dict(row.reminder_settings_json)).model_dump()
+        rec_cal = self._recommended_calories(
+            age=row.age,
+            gender=row.gender,
+            weight_kg=row.weight_kg,
+            height_cm=row.height_cm,
+            activity_level=row.activity_level or "moderately_active",
+            goal=row.goal,
+        )
         return {
             "user_id": row.user_id,
+            "display_name": row.display_name,
+            "age": row.age,
+            "gender": row.gender,
+            "activity_level": row.activity_level or "moderately_active",
             "goal": row.goal,
             "experience": row.experience,
             "preferred_activities": _json_loads_list(row.preferred_activities),
@@ -135,6 +286,12 @@ class PersonalFitnessService:
             "workout_duration_minutes": row.workout_duration_minutes,
             "weight_kg": row.weight_kg,
             "height_cm": row.height_cm,
+            "daily_step_goal": row.daily_step_goal or 10000,
+            "daily_water_goal_ml": row.daily_water_goal_ml or 2500,
+            "daily_calorie_goal": row.daily_calorie_goal,
+            "recommended_calories": rec_cal,
+            "onboarding_completed": bool(row.onboarding_completed),
+            "reminder_settings": reminders,
             "measurements_private": row.measurements_private,
             "updated_at": row.updated_at,
         }
@@ -145,7 +302,7 @@ class PersonalFitnessService:
         q = self.db.query(PersonalWorkoutPlan).filter(PersonalWorkoutPlan.user_id == self.user_id)
         if not include_archived:
             q = q.filter(PersonalWorkoutPlan.is_archived == False)
-        rows = q.order_by(PersonalWorkoutPlan.updated_at.desc()).limit(100).all()
+        rows = q.order_by(PersonalWorkoutPlan.updated_at.desc()).limit(200).all()
         return [self._plan_out(r) for r in rows]
 
     def create_plan(self, data: PersonalPlanCreate) -> dict[str, Any]:
@@ -221,7 +378,7 @@ class PersonalFitnessService:
             "updated_at": row.updated_at,
         }
 
-    # ── Activities & Offline Sync ────────────────────────────────────────
+    # ── Activities & Offline Sync & Privacy ──────────────────────────────
 
     def list_activities(self, days: int = 90, activity_type: Optional[str] = None) -> list[dict[str, Any]]:
         since = date.today() - timedelta(days=max(1, min(days, 365)))
@@ -233,6 +390,51 @@ class PersonalFitnessService:
             q = q.filter(PersonalActivitySession.activity_type == activity_type)
         rows = q.order_by(PersonalActivitySession.performed_on.desc(), PersonalActivitySession.started_at.desc()).limit(200).all()
         return [self._activity_out(r) for r in rows]
+
+    def get_activity(self, activity_id: str) -> dict[str, Any]:
+        row = (
+            self.db.query(PersonalActivitySession)
+            .filter(PersonalActivitySession.id == activity_id, PersonalActivitySession.user_id == self.user_id)
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Activity not found.")
+        return self._activity_out(row)
+
+    def update_activity(self, activity_id: str, data: PersonalActivityUpdate) -> dict[str, Any]:
+        row = (
+            self.db.query(PersonalActivitySession)
+            .filter(PersonalActivitySession.id == activity_id, PersonalActivitySession.user_id == self.user_id)
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Activity not found.")
+        if data.title is not None:
+            row.title = data.title.strip()
+        if data.notes is not None:
+            row.notes = data.notes.strip() or None
+        if data.is_private is not None:
+            row.is_private = data.is_private
+        if data.clear_route:
+            meta = _json_loads_dict(row.metadata_json)
+            meta.pop("route_points", None)
+            meta["route_deleted"] = True
+            row.metadata_json = json.dumps(meta)
+        self.db.commit()
+        self.db.refresh(row)
+        return self._activity_out(row)
+
+    def delete_activity(self, activity_id: str) -> dict[str, str]:
+        row = (
+            self.db.query(PersonalActivitySession)
+            .filter(PersonalActivitySession.id == activity_id, PersonalActivitySession.user_id == self.user_id)
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Activity not found.")
+        self.db.delete(row)
+        self.db.commit()
+        return {"status": "deleted", "id": activity_id}
 
     def log_activity(self, data: PersonalActivityCreate) -> tuple[dict[str, Any], bool]:
         if data.client_ref:
@@ -285,6 +487,7 @@ class PersonalFitnessService:
             sets_json=json.dumps(sets_payload) if sets_payload else None,
             metadata_json=json.dumps(data.metadata) if data.metadata else None,
             notes=(data.notes or "").strip() or None,
+            is_private=data.is_private,
             client_ref=data.client_ref,
         )
         self.db.add(row)
@@ -359,6 +562,7 @@ class PersonalFitnessService:
             "sets": _json_loads_list(row.sets_json),
             "metadata": _json_loads_dict(row.metadata_json),
             "notes": row.notes,
+            "is_private": bool(row.is_private) if row.is_private is not None else True,
             "client_ref": row.client_ref,
             "created_at": row.created_at,
         }
@@ -387,13 +591,45 @@ class PersonalFitnessService:
             notes=(data.notes or "").strip() or None,
         )
         self.db.add(row)
-        if row.metric in ("weight", "body_weight", "weight_kg"):
-            profile = self.db.query(PersonalFitnessProfile).filter(PersonalFitnessProfile.user_id == self.user_id).first()
-            if profile:
-                profile.weight_kg = row.value
+        self._sync_profile_body_metric(row.metric, row.value)
         self.db.commit()
         self.db.refresh(row)
         return self._measurement_out(row)
+
+    def update_measurement(self, measurement_id: str, data: PersonalMeasurementUpdate) -> dict[str, Any]:
+        row = (
+            self.db.query(PersonalMeasurement)
+            .filter(
+                PersonalMeasurement.id == measurement_id,
+                PersonalMeasurement.user_id == self.user_id,
+                PersonalMeasurement.voided_at.is_(None),
+            )
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Measurement not found.")
+        if data.measured_on is not None:
+            row.measured_on = data.measured_on
+        if data.value is not None:
+            row.value = round(float(data.value), 2)
+        if data.unit is not None:
+            row.unit = data.unit.strip()
+        if data.notes is not None:
+            row.notes = data.notes.strip() or None
+        self._sync_profile_body_metric(row.metric, row.value)
+        self.db.commit()
+        self.db.refresh(row)
+        return self._measurement_out(row)
+
+    def _sync_profile_body_metric(self, metric: str, value: float) -> None:
+        if metric in ("weight", "body_weight", "weight_kg"):
+            profile = self.db.query(PersonalFitnessProfile).filter(PersonalFitnessProfile.user_id == self.user_id).first()
+            if profile:
+                profile.weight_kg = value
+        elif metric in ("height", "height_cm"):
+            profile = self.db.query(PersonalFitnessProfile).filter(PersonalFitnessProfile.user_id == self.user_id).first()
+            if profile:
+                profile.height_cm = value
 
     def delete_measurement(self, measurement_id: str) -> dict[str, str]:
         row = (
@@ -420,6 +656,509 @@ class PersonalFitnessService:
             "unit": row.unit,
             "notes": row.notes,
             "created_at": row.created_at,
+        }
+
+    # ── Nutrition, Food Database, Custom Meals & Water ───────────────────
+
+    def _ensure_food_catalog(self) -> None:
+        has_any = self.db.query(PersonalFoodItem.id).filter(PersonalFoodItem.user_id.is_(None)).first()
+        if not has_any:
+            seed_food_catalog(self.db)
+
+    def _food_out(self, row: PersonalFoodItem) -> dict[str, Any]:
+        return {
+            "id": row.id,
+            "user_id": row.user_id,
+            "is_custom": row.user_id is not None,
+            "name": row.name,
+            "region": row.region,
+            "category": row.category,
+            "serving_label": row.serving_label,
+            "serving_grams": row.serving_grams,
+            "unit_type": row.unit_type,
+            "calories": row.calories,
+            "protein_g": row.protein_g,
+            "carbs_g": row.carbs_g,
+            "fat_g": row.fat_g,
+            "fiber_g": row.fiber_g,
+            "source": row.source,
+            "is_estimated": bool(row.is_estimated),
+        }
+
+    def search_foods(
+        self,
+        *,
+        search: Optional[str] = None,
+        region: Optional[str] = None,
+        category: Optional[str] = None,
+        custom_only: bool = False,
+        limit: int = 80,
+    ) -> list[dict[str, Any]]:
+        self._ensure_food_catalog()
+        q = self.db.query(PersonalFoodItem).filter(PersonalFoodItem.is_archived == False)
+        if custom_only:
+            q = q.filter(PersonalFoodItem.user_id == self.user_id)
+        else:
+            q = q.filter(or_(PersonalFoodItem.user_id.is_(None), PersonalFoodItem.user_id == self.user_id))
+        if region:
+            q = q.filter(PersonalFoodItem.region == region.strip().lower())
+        if category:
+            q = q.filter(PersonalFoodItem.category == category.strip().lower())
+        if search and search.strip():
+            term = f"%{search.strip().lower()}%"
+            q = q.filter(or_(func.lower(PersonalFoodItem.name).like(term), func.lower(PersonalFoodItem.region).like(term)))
+        rows = (
+            q.order_by(PersonalFoodItem.user_id.desc(), PersonalFoodItem.name.asc())
+            .limit(max(1, min(limit, 200)))
+            .all()
+        )
+        return [self._food_out(r) for r in rows]
+
+    def create_custom_food(self, data: PersonalFoodItemCreate) -> dict[str, Any]:
+        row = PersonalFoodItem(
+            user_id=self.user_id,
+            name=data.name.strip(),
+            region=data.region.strip().lower() or "custom",
+            category=data.category.strip().lower() or "meal",
+            serving_label=data.serving_label.strip(),
+            serving_grams=round(data.serving_grams, 1),
+            unit_type=data.unit_type,
+            calories=round(data.calories, 1),
+            protein_g=round(data.protein_g, 1),
+            carbs_g=round(data.carbs_g, 1),
+            fat_g=round(data.fat_g, 1),
+            fiber_g=round(data.fiber_g, 1),
+            source="User Custom Food",
+            is_estimated=False,
+        )
+        self.db.add(row)
+        self.db.commit()
+        self.db.refresh(row)
+        return self._food_out(row)
+
+    def delete_custom_food(self, food_id: str) -> dict[str, str]:
+        row = (
+            self.db.query(PersonalFoodItem)
+            .filter(PersonalFoodItem.id == food_id, PersonalFoodItem.user_id == self.user_id)
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Custom food not found.")
+        row.is_archived = True
+        self.db.commit()
+        return {"status": "deleted", "id": food_id}
+
+    def list_meal_templates(self) -> list[dict[str, Any]]:
+        rows = (
+            self.db.query(PersonalMealTemplate)
+            .filter(PersonalMealTemplate.user_id == self.user_id, PersonalMealTemplate.is_archived == False)
+            .order_by(PersonalMealTemplate.updated_at.desc())
+            .limit(100)
+            .all()
+        )
+        return [self._meal_template_out(r) for r in rows]
+
+    def create_meal_template(self, data: PersonalMealTemplateCreate) -> dict[str, Any]:
+        items = [it.model_dump() for it in data.items]
+        row = PersonalMealTemplate(
+            user_id=self.user_id,
+            name=data.name.strip(),
+            meal_slot=data.meal_slot,
+            items_json=json.dumps(items),
+            total_calories=round(sum(i["calories"] * i["quantity"] for i in items), 1),
+            total_protein_g=round(sum(i["protein_g"] * i["quantity"] for i in items), 1),
+            total_carbs_g=round(sum(i["carbs_g"] * i["quantity"] for i in items), 1),
+            total_fat_g=round(sum(i["fat_g"] * i["quantity"] for i in items), 1),
+            notes=(data.notes or "").strip() or None,
+        )
+        self.db.add(row)
+        self.db.commit()
+        self.db.refresh(row)
+        return self._meal_template_out(row)
+
+    def delete_meal_template(self, meal_id: str) -> dict[str, str]:
+        row = (
+            self.db.query(PersonalMealTemplate)
+            .filter(PersonalMealTemplate.id == meal_id, PersonalMealTemplate.user_id == self.user_id)
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Meal template not found.")
+        row.is_archived = True
+        self.db.commit()
+        return {"status": "deleted", "id": meal_id}
+
+    def _meal_template_out(self, row: PersonalMealTemplate) -> dict[str, Any]:
+        return {
+            "id": row.id,
+            "name": row.name,
+            "meal_slot": row.meal_slot,
+            "items": _json_loads_list(row.items_json),
+            "total_calories": row.total_calories,
+            "total_protein_g": row.total_protein_g,
+            "total_carbs_g": row.total_carbs_g,
+            "total_fat_g": row.total_fat_g,
+            "notes": row.notes,
+            "created_at": row.created_at,
+        }
+
+    def log_food(self, data: PersonalFoodLogCreate) -> dict[str, Any]:
+        if data.client_ref:
+            existing = (
+                self.db.query(PersonalFoodLog)
+                .filter(PersonalFoodLog.user_id == self.user_id, PersonalFoodLog.client_ref == data.client_ref)
+                .first()
+            )
+            if existing:
+                return self._food_log_out(existing)
+        row = PersonalFoodLog(
+            user_id=self.user_id,
+            logged_on=data.logged_on or date.today(),
+            meal_slot=data.meal_slot,
+            food_item_id=data.food_item_id,
+            food_name=data.food_name.strip(),
+            quantity=round(data.quantity, 2),
+            unit=data.unit.strip(),
+            calories=round(data.calories, 1),
+            protein_g=round(data.protein_g, 1),
+            carbs_g=round(data.carbs_g, 1),
+            fat_g=round(data.fat_g, 1),
+            notes=(data.notes or "").strip() or None,
+            is_estimated=data.is_estimated,
+            client_ref=data.client_ref,
+        )
+        self.db.add(row)
+        self.db.commit()
+        self.db.refresh(row)
+        return self._food_log_out(row)
+
+    def update_food_log(self, log_id: str, data: PersonalFoodLogUpdate) -> dict[str, Any]:
+        row = (
+            self.db.query(PersonalFoodLog)
+            .filter(PersonalFoodLog.id == log_id, PersonalFoodLog.user_id == self.user_id)
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Food entry not found.")
+        if data.meal_slot is not None:
+            row.meal_slot = data.meal_slot
+        if data.quantity is not None:
+            row.quantity = round(data.quantity, 2)
+        if data.unit is not None:
+            row.unit = data.unit.strip()
+        if data.calories is not None:
+            row.calories = round(data.calories, 1)
+        if data.protein_g is not None:
+            row.protein_g = round(data.protein_g, 1)
+        if data.carbs_g is not None:
+            row.carbs_g = round(data.carbs_g, 1)
+        if data.fat_g is not None:
+            row.fat_g = round(data.fat_g, 1)
+        if data.notes is not None:
+            row.notes = data.notes.strip() or None
+        self.db.commit()
+        self.db.refresh(row)
+        return self._food_log_out(row)
+
+    def delete_food_log(self, log_id: str) -> dict[str, str]:
+        row = (
+            self.db.query(PersonalFoodLog)
+            .filter(PersonalFoodLog.id == log_id, PersonalFoodLog.user_id == self.user_id)
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Food entry not found.")
+        self.db.delete(row)
+        self.db.commit()
+        return {"status": "deleted", "id": log_id}
+
+    def _food_log_out(self, row: PersonalFoodLog) -> dict[str, Any]:
+        return {
+            "id": row.id,
+            "logged_on": row.logged_on,
+            "meal_slot": row.meal_slot,
+            "food_item_id": row.food_item_id,
+            "food_name": row.food_name,
+            "quantity": row.quantity,
+            "unit": row.unit,
+            "calories": row.calories,
+            "protein_g": row.protein_g,
+            "carbs_g": row.carbs_g,
+            "fat_g": row.fat_g,
+            "notes": row.notes,
+            "is_estimated": bool(row.is_estimated),
+            "client_ref": row.client_ref,
+            "created_at": row.created_at,
+        }
+
+    def log_water(self, data: PersonalWaterLogCreate) -> dict[str, Any]:
+        if data.client_ref:
+            existing = (
+                self.db.query(PersonalWaterLog)
+                .filter(PersonalWaterLog.user_id == self.user_id, PersonalWaterLog.client_ref == data.client_ref)
+                .first()
+            )
+            if existing:
+                return self._water_log_out(existing)
+        row = PersonalWaterLog(
+            user_id=self.user_id,
+            logged_on=data.logged_on or date.today(),
+            amount_ml=data.amount_ml,
+            client_ref=data.client_ref,
+        )
+        self.db.add(row)
+        self.db.commit()
+        self.db.refresh(row)
+        return self._water_log_out(row)
+
+    def delete_water_log(self, water_id: str) -> dict[str, str]:
+        row = (
+            self.db.query(PersonalWaterLog)
+            .filter(PersonalWaterLog.id == water_id, PersonalWaterLog.user_id == self.user_id)
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Water entry not found.")
+        self.db.delete(row)
+        self.db.commit()
+        return {"status": "deleted", "id": water_id}
+
+    def _water_log_out(self, row: PersonalWaterLog) -> dict[str, Any]:
+        return {
+            "id": row.id,
+            "logged_on": row.logged_on,
+            "amount_ml": row.amount_ml,
+            "client_ref": row.client_ref,
+            "created_at": row.created_at,
+        }
+
+    def calculate_calorie_targets(self, req: CalorieTargetRequest) -> dict[str, Any]:
+        calc = compute_mifflin_st_jeor(
+            age=req.age,
+            gender=req.gender,
+            weight_kg=req.weight_kg,
+            height_cm=req.height_cm,
+            activity_level=req.activity_level,
+            goal=req.goal,
+        )
+        if req.save_to_profile:
+            row = self.db.query(PersonalFitnessProfile).filter(PersonalFitnessProfile.user_id == self.user_id).first()
+            if not row:
+                row = PersonalFitnessProfile(user_id=self.user_id)
+                self.db.add(row)
+            row.age = req.age
+            row.gender = req.gender
+            row.weight_kg = req.weight_kg
+            row.height_cm = req.height_cm
+            row.activity_level = req.activity_level
+            row.goal = req.goal
+            row.daily_calorie_goal = int(calc["daily_calorie_target"])
+            self.db.commit()
+        return calc
+
+    def nutrition_day(self, on: Optional[date] = None) -> dict[str, Any]:
+        day = on or date.today()
+        profile = self.get_or_default_profile()
+        food_rows = (
+            self.db.query(PersonalFoodLog)
+            .filter(PersonalFoodLog.user_id == self.user_id, PersonalFoodLog.logged_on == day)
+            .order_by(PersonalFoodLog.created_at.asc())
+            .all()
+        )
+        water_rows = (
+            self.db.query(PersonalWaterLog)
+            .filter(PersonalWaterLog.user_id == self.user_id, PersonalWaterLog.logged_on == day)
+            .order_by(PersonalWaterLog.created_at.asc())
+            .all()
+        )
+
+        slots: dict[str, list[dict[str, Any]]] = {"breakfast": [], "lunch": [], "dinner": [], "snacks": []}
+        totals = {"calories": 0.0, "protein_g": 0.0, "carbs_g": 0.0, "fat_g": 0.0}
+        for r in food_rows:
+            out = self._food_log_out(r)
+            slots.setdefault(r.meal_slot, []).append(out)
+            totals["calories"] += r.calories
+            totals["protein_g"] += r.protein_g
+            totals["carbs_g"] += r.carbs_g
+            totals["fat_g"] += r.fat_g
+
+        calories_consumed = round(totals["calories"])
+        calorie_goal = profile.get("daily_calorie_goal") or profile.get("recommended_calories") or 2000
+        water_ml = sum(w.amount_ml for w in water_rows)
+        water_goal = int(profile.get("daily_water_goal_ml") or 2500)
+
+        weight = profile.get("weight_kg") or 68.0
+        protein_goal = round(weight * (1.8 if profile.get("goal") in ("fat_loss", "muscle_building", "muscle_gain", "strength") else 1.4))
+        fat_goal = round((calorie_goal * 0.27) / 9.0)
+        carbs_goal = round(max(60.0, (calorie_goal - protein_goal * 4.0 - fat_goal * 9.0) / 4.0))
+
+        return {
+            "date": day.isoformat(),
+            "calorie_goal": calorie_goal,
+            "calories_consumed": calories_consumed,
+            "calories_remaining": calorie_goal - calories_consumed,
+            "macros": {
+                "protein_g": round(totals["protein_g"], 1),
+                "carbs_g": round(totals["carbs_g"], 1),
+                "fat_g": round(totals["fat_g"], 1),
+                "protein_target_g": protein_goal,
+                "carbs_target_g": carbs_goal,
+                "fat_target_g": fat_goal,
+            },
+            "water": {
+                "consumed_ml": water_ml,
+                "goal_ml": water_goal,
+                "entries": [self._water_log_out(w) for w in water_rows],
+            },
+            "meals": slots,
+            "entries": [self._food_log_out(r) for r in food_rows],
+            "disclaimer": "Nutritional values for home-cooked foods are estimates.",
+        }
+
+    def nutrition_trends(self, days: int = 14) -> dict[str, Any]:
+        window = max(7, min(days, 90))
+        today = date.today()
+        since = today - timedelta(days=window - 1)
+        rows = (
+            self.db.query(PersonalFoodLog)
+            .filter(PersonalFoodLog.user_id == self.user_id, PersonalFoodLog.logged_on >= since)
+            .order_by(PersonalFoodLog.logged_on.asc())
+            .all()
+        )
+        water_rows = (
+            self.db.query(PersonalWaterLog)
+            .filter(PersonalWaterLog.user_id == self.user_id, PersonalWaterLog.logged_on >= since)
+            .all()
+        )
+        daily_map: dict[date, dict[str, Any]] = {}
+        for i in range(window):
+            d = since + timedelta(days=i)
+            daily_map[d] = {
+                "date": d.isoformat(),
+                "calories": 0.0,
+                "protein_g": 0.0,
+                "carbs_g": 0.0,
+                "fat_g": 0.0,
+                "water_ml": 0,
+            }
+        for r in rows:
+            if r.logged_on in daily_map:
+                daily_map[r.logged_on]["calories"] = round(daily_map[r.logged_on]["calories"] + r.calories, 1)
+                daily_map[r.logged_on]["protein_g"] = round(daily_map[r.logged_on]["protein_g"] + r.protein_g, 1)
+                daily_map[r.logged_on]["carbs_g"] = round(daily_map[r.logged_on]["carbs_g"] + r.carbs_g, 1)
+                daily_map[r.logged_on]["fat_g"] = round(daily_map[r.logged_on]["fat_g"] + r.fat_g, 1)
+        for w in water_rows:
+            if w.logged_on in daily_map:
+                daily_map[w.logged_on]["water_ml"] += w.amount_ml
+
+        series = list(daily_map.values())
+        logged_days = [d for d in series if d["calories"] > 0]
+        avg_cal = round(sum(d["calories"] for d in logged_days) / len(logged_days)) if logged_days else 0
+        avg_protein = round(sum(d["protein_g"] for d in logged_days) / len(logged_days), 1) if logged_days else 0.0
+        return {
+            "days": window,
+            "logged_days_count": len(logged_days),
+            "avg_calories": avg_cal,
+            "avg_protein_g": avg_protein,
+            "daily_series": series,
+        }
+
+    # ── Achievements & Goals ─────────────────────────────────────────────
+
+    def compute_achievements(self) -> dict[str, Any]:
+        profile = self.get_or_default_profile()
+        sessions = (
+            self.db.query(PersonalActivitySession)
+            .filter(PersonalActivitySession.user_id == self.user_id)
+            .all()
+        )
+        health_rows = (
+            self.db.query(HealthDailyActivity)
+            .filter(HealthDailyActivity.user_id == self.user_id)
+            .all()
+        )
+        food_dates = {
+            r[0]
+            for r in self.db.query(PersonalFoodLog.logged_on)
+            .filter(PersonalFoodLog.user_id == self.user_id)
+            .distinct()
+            .all()
+        }
+
+        today = date.today()
+        activity_dates = {s.performed_on for s in sessions}
+        current_streak, longest_streak = _streak_stats(activity_dates, today)
+        max_distance_m = max((float(s.distance_meters or 0.0) for s in sessions), default=0.0)
+        has_pr = any(bool(_json_loads_list(s.sets_json)) for s in sessions)
+        max_steps_day = max((h.steps for h in health_rows), default=0)
+        step_goal = int(profile.get("daily_step_goal") or 10000)
+        best_food_streak = _streak_stats(food_dates, today)[1]
+
+        milestones = [
+            {
+                "key": "first_workout",
+                "title": "First Session Logged",
+                "description": "Record your first workout, walk, or run.",
+                "earned": len(sessions) >= 1,
+                "progress": min(1, len(sessions)),
+                "target": 1,
+            },
+            {
+                "key": "first_5k",
+                "title": "5K Explorer",
+                "description": "Complete a 5 km walk or run in a single session.",
+                "earned": max_distance_m >= 5000,
+                "progress": round(min(5.0, max_distance_m / 1000.0), 2),
+                "target": 5.0,
+            },
+            {
+                "key": "ten_k_steps",
+                "title": "10,000-Step Day",
+                "description": f"Hit {step_goal:,} steps in a day.",
+                "earned": max_steps_day >= step_goal,
+                "progress": min(step_goal, max_steps_day),
+                "target": step_goal,
+            },
+            {
+                "key": "week_consistency",
+                "title": "7-Day Active Streak",
+                "description": "Stay active for 7 days in a row.",
+                "earned": longest_streak >= 7,
+                "progress": min(7, max(current_streak, longest_streak)),
+                "target": 7,
+            },
+            {
+                "key": "first_pr",
+                "title": "Strength Tracker",
+                "description": "Log weighted gym sets to track personal records.",
+                "earned": has_pr,
+                "progress": 1 if has_pr else 0,
+                "target": 1,
+            },
+            {
+                "key": "nutrition_week",
+                "title": "7-Day Food Diary",
+                "description": "Log meals consistently for 7 days.",
+                "earned": best_food_streak >= 7 or len(food_dates) >= 7,
+                "progress": min(7, len(food_dates)),
+                "target": 7,
+            },
+            {
+                "key": "thirty_day_challenge",
+                "title": "30-Day Fitness Habit",
+                "description": "Record 30 total fitness sessions.",
+                "earned": len(sessions) >= 30,
+                "progress": min(30, len(sessions)),
+                "target": 30,
+            },
+        ]
+        earned_count = sum(1 for m in milestones if m["earned"])
+        return {
+            "earned_count": earned_count,
+            "total_count": len(milestones),
+            "current_streak_days": current_streak,
+            "longest_streak_days": longest_streak,
+            "milestones": milestones,
         }
 
     # ── Progress & Home Summary ──────────────────────────────────────────
@@ -487,7 +1226,7 @@ class PersonalFitnessService:
             total_calories += float(r.calories_kcal or 0.0)
 
             for s in _json_loads_list(r.sets_json):
-                if s.get("completed") is False:
+                if s.get("completed") is False or s.get("set_type") == "warmup":
                     continue
                 name = str(s.get("exercise_name") or "").strip()
                 if not name:
@@ -582,6 +1321,7 @@ class PersonalFitnessService:
             )
             .all()
         )
+        today_activities = [r for r in week_rows if r.performed_on == today]
         all_dates = {
             r[0]
             for r in self.db.query(PersonalActivitySession.performed_on)
@@ -590,6 +1330,82 @@ class PersonalFitnessService:
         }
         streak, _ = _streak_stats(all_dates, today)
         weekly_target = int(profile.get("workout_days_per_week") or 3)
+
+        # Health Connect / daily steps for today (highest single source, no double-counting)
+        today_health_rows = (
+            self.db.query(HealthDailyActivity)
+            .filter(HealthDailyActivity.user_id == self.user_id, HealthDailyActivity.day == today)
+            .all()
+        )
+        best_health = max(today_health_rows, key=lambda h: h.steps, default=None)
+        steps_today = best_health.steps if best_health else 0
+        steps_source = best_health.source if best_health else None
+        health_distance_m = float(best_health.distance_meters or 0.0) if best_health else 0.0
+        health_calories = float(best_health.active_calories or 0.0) if best_health else 0.0
+        health_active_min = int(best_health.active_minutes or 0) if best_health else 0
+
+        activity_distance_m = sum(float(r.distance_meters or 0.0) for r in today_activities)
+        activity_calories = sum(float(r.calories_kcal or 0.0) for r in today_activities)
+        activity_active_min = round(sum(int(r.duration_seconds or 0) for r in today_activities) / 60)
+
+        # Avoid double-counting: use max of Health Connect vs Repsi logged activity totals for distance/calories/active min
+        today_distance_km = round(max(health_distance_m, activity_distance_m) / 1000.0, 2)
+        today_calories_burned = round(max(health_calories, activity_calories))
+        today_active_minutes = max(health_active_min, activity_active_min)
+
+        nutrition = self.nutrition_day(today)
+        calories_consumed = nutrition["calories_consumed"]
+
+        # Build truthful, real-data daily summary text
+        summary_parts = []
+        if steps_today > 0:
+            summary_parts.append(f"walked {steps_today:,} steps")
+        if today_activities:
+            summary_parts.append(f"completed {len(today_activities)} {'workout' if len(today_activities) == 1 else 'workouts'} ({activity_active_min} min)")
+        if calories_consumed > 0:
+            summary_parts.append(f"logged {calories_consumed:,} kcal")
+        if summary_parts:
+            daily_summary_text = "Today you " + ", ".join(summary_parts[:-1]) + (", and " + summary_parts[-1] if len(summary_parts) > 1 else summary_parts[0]) + "."
+        else:
+            daily_summary_text = "No activity or meals logged yet today. Start a walk, workout, or log breakfast to see your daily summary."
+
+        # Unified daily timeline (chronological)
+        timeline: list[dict[str, Any]] = []
+        for a in today_activities:
+            dur_m = round((a.duration_seconds or 0) / 60)
+            dist_str = f" — {round((a.distance_meters or 0) / 1000.0, 2)} km" if a.distance_meters else ""
+            timeline.append({
+                "id": f"act-{a.id}",
+                "kind": "activity",
+                "activity_type": a.activity_type,
+                "timestamp": a.started_at.isoformat(),
+                "title": a.title,
+                "subtitle": f"{dur_m} min{dist_str}",
+                "calories": a.calories_kcal,
+            })
+        for entry in nutrition["entries"]:
+            timeline.append({
+                "id": f"food-{entry['id']}",
+                "kind": "meal",
+                "meal_slot": entry["meal_slot"],
+                "timestamp": entry["created_at"].isoformat(),
+                "title": f"{entry['meal_slot'].capitalize()}: {entry['food_name']}",
+                "subtitle": f"{round(entry['calories'])} kcal · {entry['protein_g']}g P",
+                "calories": entry["calories"],
+            })
+        for w in nutrition["water"]["entries"]:
+            timeline.append({
+                "id": f"water-{w['id']}",
+                "kind": "water",
+                "timestamp": w["created_at"].isoformat(),
+                "title": "Water intake",
+                "subtitle": f"+{w['amount_ml']} ml",
+                "calories": None,
+            })
+        timeline.sort(key=lambda item: item["timestamp"], reverse=True)
+
+        achievements = self.compute_achievements()
+
         return {
             "profile": profile,
             "today_workout": today_workout,
@@ -599,5 +1415,24 @@ class PersonalFitnessService:
             "weekly_duration_minutes": round(sum(r.duration_seconds or 0 for r in week_rows) / 60),
             "weekly_distance_km": round(sum(r.distance_meters or 0.0 for r in week_rows) / 1000.0, 2),
             "weekly_volume_kg": round(sum(r.total_volume_kg or 0.0 for r in week_rows), 1),
+            "today_summary": {
+                "steps": steps_today,
+                "step_goal": int(profile.get("daily_step_goal") or 10000),
+                "steps_source": steps_source,
+                "distance_km": today_distance_km,
+                "calories_burned": today_calories_burned,
+                "active_minutes": today_active_minutes,
+                "workouts_completed": len(today_activities),
+                "calories_consumed": calories_consumed,
+                "calorie_goal": nutrition["calorie_goal"],
+                "water_ml": nutrition["water"]["consumed_ml"],
+                "water_goal_ml": nutrition["water"]["goal_ml"],
+                "summary_text": daily_summary_text,
+            },
+            "timeline": timeline[:20],
+            "achievements_summary": {
+                "earned_count": achievements["earned_count"],
+                "total_count": achievements["total_count"],
+            },
             "recent_activities": [self._activity_out(r) for r in recent_rows],
         }

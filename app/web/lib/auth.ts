@@ -17,6 +17,7 @@ export interface AuthUser {
   gymName?: string;
   gymLogoUrl?: string;
   onboardingRequired?: boolean;
+  fitnessMode?: string | null;
 }
 
 export function setAuthCookie(token: string, days = 30): void {

@@ -107,11 +107,15 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
               child: const Icon(LucideIcons.brainCircuit, size: 18, color: AppColors.primary),
             ),
             const SizedBox(width: 10),
-            Text(
-              'AI Coach & Nutrition',
-              style: AppTypography.headingSmall.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isDark ? AppColors.darkText : context.palette.text,
+            Flexible(
+              child: Text(
+                'AI Coach & Nutrition',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.headingSmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? AppColors.darkText : context.palette.text,
+                ),
               ),
             ),
           ],
@@ -1198,6 +1202,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   Expanded(
                     child: RepsiButton(
                       text: 'Ask Coach',
+                      isFullWidth: true,
                       isLoading: state.isAskingCoach,
                       onPressed: state.isAskingCoach
                           ? null
@@ -1209,13 +1214,19 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
                       ),
                       onPressed: state.isAskingCoach ? null : () => notifier.askCoach(mode: 'progress_summary', days: 30),
-                      icon: const Icon(LucideIcons.trendingUp, size: 16),
-                      label: const Text('My Progress', maxLines: 1, overflow: TextOverflow.ellipsis),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(LucideIcons.trendingUp, size: 15),
+                          SizedBox(width: 5),
+                          Flexible(child: Text('Progress', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        ],
+                      ),
                     ),
                   ),
                 ],

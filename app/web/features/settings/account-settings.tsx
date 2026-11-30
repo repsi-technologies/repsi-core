@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
 import { Check, HeartPulse } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { ThemeSwatches } from "@/components/layout/theme-picker";
 import { NotificationPreferencesCard } from "@/features/communications/notification-preferences";
 import { ProfileSection } from "@/features/settings/organization-settings";
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { applySession, authApi } from "@/lib/auth-client";
 
 /** Theme + interface language. Both apply instantly and are remembered (language also on the account). */
 export function AppearanceSection() {
@@ -61,7 +64,22 @@ export function AppearanceSection() {
 export function AccountSettings({ role }: { role: "USER" | "TRAINER" }) {
   const { t } = useTranslation();
   const params = useParams();
+  const router = useRouter();
   const workspace = params?.workspace as string;
+  const [switching, setSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState("");
+
+  async function switchToPersonalFitness() {
+    setSwitching(true);
+    setSwitchError("");
+    try {
+      router.replace(applySession(await authApi.switchWorkspace(null)));
+    } catch (error) {
+      setSwitchError(error instanceof Error ? error.message : "Could not switch to personal fitness.");
+      setSwitching(false);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 py-2">
       <div>
@@ -74,20 +92,32 @@ export function AccountSettings({ role }: { role: "USER" | "TRAINER" }) {
       <AppearanceSection />
       <NotificationPreferencesCard />
       {role === "USER" && (
-        <Card>
-          <CardContent className="flex items-center justify-between gap-4 py-5">
-            <div className="flex items-center gap-3">
-              <HeartPulse className="h-5 w-5 text-[var(--primary)]" />
-              <div>
-                <div className="text-sm font-medium text-[var(--text)]">{t("settings.health_apps", "Health apps")}</div>
-                <div className="text-xs text-[var(--text-muted)]">{t("settings.health_apps_desc", "Connect Google Fit or Health Connect to sync steps and workouts.")}</div>
+        <>
+          <Card>
+            <CardContent className="flex items-center justify-between gap-4 py-5">
+              <div className="flex items-center gap-3">
+                <HeartPulse className="h-5 w-5 text-[var(--primary)]" />
+                <div>
+                  <div className="text-sm font-medium text-[var(--text)]">{t("settings.health_apps", "Health apps")}</div>
+                  <div className="text-xs text-[var(--text-muted)]">{t("settings.health_apps_desc", "Connect Google Fit or Health Connect to sync steps and workouts.")}</div>
+                </div>
               </div>
-            </div>
-            <Link href={`/${workspace}/member/integrations`} className="shrink-0 text-sm font-semibold text-[var(--link)] hover:underline">
-              {t("common.manage", "Manage")}
-            </Link>
-          </CardContent>
-        </Card>
+              <Link href={`/${workspace}/member/integrations`} className="shrink-0 text-sm font-semibold text-[var(--link)] hover:underline">
+                {t("common.manage", "Manage")}
+              </Link>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="text-sm font-medium text-[var(--text)]">Personal fitness</div>
+                <div className="mt-1 text-xs text-[var(--text-muted)]">Switch to your personal workouts and progress. Your gym access remains available.</div>
+                {switchError && <p role="alert" className="mt-2 text-sm text-[var(--error)]">{switchError}</p>}
+              </div>
+              <Button variant="outline" loading={switching} onClick={() => void switchToPersonalFitness()}>Open personal fitness</Button>
+            </CardContent>
+          </Card>
+        </>
       )}
     </div>
   );

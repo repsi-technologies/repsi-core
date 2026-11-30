@@ -209,24 +209,50 @@ class _LoginViewState extends ConsumerState<LoginView> {
     return AuthLayout(
       showBack: false,
       leading: RepsiWhiteLogo(height: 44, color: textColor),
-      footer: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(context.l10n.setUpNewGymQuestion, style: AppTypography.bodySmall.copyWith(color: secondary)),
-          InkWell(
-            onTap: _showOwnerSignup,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-              child: Text(
-                context.l10n.startOnRepsi,
-                style: AppTypography.bodySmall.copyWith(
-                  color: isDark ? AppColors.darkPrimaryLight : context.palette.primaryDark,
-                  fontWeight: FontWeight.w600,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('New to REPSI? ', style: AppTypography.bodySmall.copyWith(color: secondary)),
+              InkWell(
+                onTap: () => context.push(RouteNames.signup),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                  child: Text(
+                    'Create a free account',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: isDark ? AppColors.darkPrimaryLight : context.palette.primaryDark,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(context.l10n.setUpNewGymQuestion, style: AppTypography.caption.copyWith(color: secondary)),
+              InkWell(
+                onTap: _showOwnerSignup,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                  child: Text(
+                    context.l10n.startOnRepsi,
+                    style: AppTypography.caption.copyWith(
+                      color: isDark ? AppColors.darkPrimaryLight : context.palette.primaryDark,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -281,6 +307,19 @@ class _LoginViewState extends ConsumerState<LoginView> {
             child: Text(
               _emailMode ? context.l10n.useMobileInstead : context.l10n.signInWithEmailPassword,
               style: AppTypography.button.copyWith(color: textColor),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          OutlinedButton(
+            onPressed: signingIn || _sendingCode ? null : () => context.push(RouteNames.signup),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(46),
+              side: BorderSide(color: context.palette.border),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: Text(
+              'Start Free Personal Fitness Account',
+              style: AppTypography.button.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
             ),
           ),
         ],

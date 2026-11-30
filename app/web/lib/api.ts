@@ -443,7 +443,7 @@ export interface ApiAuditLog {
 }
 
 /** JSON request helper for member/membership endpoints; surfaces the backend's `detail` message. */
-export async function memberRequest(path: string, method: string, body: unknown, fallbackError: string): Promise<any> {
+export async function memberRequest<T = any>(path: string, method: string, body: unknown, fallbackError: string): Promise<T> {
   const send = () => fetch(`${API_BASE}${path}`, {
     method,
     headers: {
@@ -463,7 +463,7 @@ export async function memberRequest(path: string, method: string, body: unknown,
     const err = await res.json().catch(() => ({}));
     throw new Error(extractErrorMessage(err, fallbackError));
   }
-  return res.status === 204 ? null : await res.json();
+  return (res.status === 204 ? null : await res.json()) as T;
 }
 
 

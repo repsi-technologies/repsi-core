@@ -100,7 +100,7 @@ function Choice({ q, value, onChange }: { q: WorkoutQuestion; value: Answers[str
   );
 }
 
-export function WorkoutCoach() {
+export function WorkoutCoach({ workoutHref }: { workoutHref?: string } = {}) {
   const { t } = useTranslation();
   const { workspace } = useParams<{ workspace: string }>();
   const resultRef = useRef<HTMLElement>(null);
@@ -222,7 +222,7 @@ export function WorkoutCoach() {
                   {t("ai.coach_next_step", "Share this routine with your trainer to have it scheduled, then log each session from My workouts.")}
                 </p>
                 <Button asChild size="sm" variant="outline">
-                  <Link href={`/${workspace}/member/workout`}>{t("fitness.myWorkouts", "My workouts")}</Link>
+                  <Link href={workoutHref || `/${workspace}/member/workout`}>{t("fitness.myWorkouts", "My workouts")}</Link>
                 </Button>
               </div>
             </>

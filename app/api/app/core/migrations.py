@@ -320,6 +320,20 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("branch_ids", "TEXT"),
         ("accepted_user_id", "VARCHAR(64)"),
     ])
+    _add_missing_columns(conn, inspector, "personal_fitness_profiles", [
+        ("display_name", "VARCHAR(120)"),
+        ("age", "INTEGER"),
+        ("gender", "VARCHAR(24)"),
+        ("activity_level", "VARCHAR(32) NOT NULL DEFAULT 'moderately_active'"),
+        ("daily_step_goal", "INTEGER NOT NULL DEFAULT 10000"),
+        ("daily_water_goal_ml", "INTEGER NOT NULL DEFAULT 2500"),
+        ("daily_calorie_goal", "INTEGER"),
+        ("onboarding_completed", false_default),
+        ("reminder_settings_json", "TEXT"),
+    ])
+    _add_missing_columns(conn, inspector, "personal_activity_sessions", [
+        ("is_private", "BOOLEAN NOT NULL DEFAULT TRUE"),
+    ])
 
     # Unique/lookup indexes. Created only when existing data allows it.
     statements = [

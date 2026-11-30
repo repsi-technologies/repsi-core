@@ -312,3 +312,338 @@ def test_independent_user_joins_gym_and_preserves_history_and_ai_coach():
     assert back.status_code == 200
     assert back.json()["workspace_id"] is None
     assert back.json()["user"]["id"] == solo_user_id
+
+
+def test_independent_email_otp_dual_otp_and_google_signup(monkeypatch):
+    # 1. Email-only OTP signup for independent user
+    email_req = client.post("/api/v1/auth/email-otp/request", json={"email": "email-only-ind@example.com", "purpose": "auth"})
+    assert email_req.status_code == 200, email_req.text
+
+    email_signup = client.post(
+        "/api/v1/auth/signup",
+        json={
+            "full_name": "Kavya Krishnan",
+            "email": "email-only-ind@example.com",
+            "password": "StrongPassword1!",
+            "email_code": "123456",
+            "account_type": "independent",
+        },
+    )
+    assert email_signup.status_code == 201, email_signup.text
+    body = email_signup.json()
+    assert body["workspace_id"] is None
+    assert body["user"]["email_verified"] is True
+    assert body["user"]["fitness_mode"] == "independent"
+    assert body["next_path"] == "/independent"
+
+    # Optional phone is stored but must not require WhatsApp verification.
+    phone_email = "email-with-phone-ind@example.com"
+    phone_req = client.post(
+        "/api/v1/auth/email-otp/request",
+        json={"email": phone_email, "purpose": "auth"},
+    )
+    assert phone_req.status_code == 200, phone_req.text
+    phone_signup = client.post(
+        "/api/v1/auth/signup",
+        json={
+            "full_name": "Nila Raman",
+            "email": phone_email,
+            "password": "StrongPassword1!",
+            "phone": "9876500333",
+            "country": "IN",
+            "email_code": "123456",
+            "account_type": "independent",
+        },
+    )
+    assert phone_signup.status_code == 201, phone_signup.text
+    phone_body = phone_signup.json()
+    assert phone_body["user"]["phone"] == "+919876500333"
+    assert phone_body["user"]["phone_verified"] is False
+    assert phone_body["user"]["fitness_mode"] == "independent"
+    assert phone_body["next_path"] == "/independent"
+
+    # 2. Dual OTP (WhatsApp + Email) signup for independent user
+    otps = client.post(
+        "/api/v1/auth/signup/request-otps",
+        json={"full_name": "Karthik Subramanian", "email": "dual-ind@example.com", "phone": "9876500222", "country": "IN"},
+    )
+    assert otps.status_code == 200, otps.text
+    dual_signup = client.post(
+        "/api/v1/auth/signup",
+        json={
+            "full_name": "Karthik Subramanian",
+            "email": "dual-ind@example.com",
+            "phone": "9876500222",
+            "country": "IN",
+            "password": "StrongPassword1!",
+            "phone_code": "123456",
+            "email_code": "123456",
+            "account_type": "independent",
+        },
+    )
+    assert dual_signup.status_code == 201, dual_signup.text
+    dbody = dual_signup.json()
+    assert dbody["user"]["email_verified"] is True
+    assert dbody["user"]["phone_verified"] is True
+    assert dbody["user"]["fitness_mode"] == "independent"
+    assert dbody["next_path"] == "/independent"
+
+    # 3. Google Sign-up with account_type="independent"
+    class _FakeResp:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        if "userinfo" in url:
+            return _FakeResp(200, {"name": "Meera Nair"})
+        return _FakeResp(
+            200,
+            {
+                "aud": "test-google-client-id",
+                "sub": "google-sub-ind-1",
+                "email": "meera.google@example.com",
+                "email_verified": "true",
+                "name": "Meera Nair",
+            },
+        )
+
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "test-google-client-id")
+    monkeypatch.setattr("app.services.auth.httpx.get", fake_get)
+
+    g_res = client.post(
+        "/api/v1/auth/google",
+        json={"token": "valid-fake-google-access-token", "account_type": "independent"},
+    )
+    assert g_res.status_code == 200, g_res.text
+    gbody = g_res.json()
+    assert gbody["workspace_id"] is None
+    assert gbody["user"]["fitness_mode"] == "independent"
+    assert gbody["user"]["email_verified"] is True
+    assert gbody["next_path"] == "/independent"
+
+    # 4. Authenticated email verification endpoint for legacy unverified account
+    legacy = _register_independent("verify-later@example.com", "Verify Later")
+    assert legacy["user"]["email_verified"] is False
+    h_leg = _auth_headers(legacy["access_token"])
+    assert client.post("/api/v1/auth/me/email/request-otp", headers=h_leg).status_code == 200
+    ver = client.post("/api/v1/auth/me/email/verify", headers=h_leg, json={"code": "123456"})
+    assert ver.status_code == 200
+    assert ver.json()["email_verified"] is True
+
+
+def test_personal_nutrition_indian_foods_gps_privacy_achievements_and_ai_guardrail():
+    tok_a = _register_independent("nutri-a@example.com", "Nutrition A")
+    tok_b = _register_independent("nutri-b@example.com", "Nutrition B")
+    h_a = _auth_headers(tok_a["access_token"])
+    h_b = _auth_headers(tok_b["access_token"])
+
+    # Extended profile & Mifflin-St Jeor calculation
+    prof = client.put(
+        "/api/v1/personal/profile",
+        headers=h_a,
+        json={
+            "display_name": "Arun",
+            "age": 28,
+            "gender": "male",
+            "activity_level": "moderately_active",
+            "goal": "fat_loss",
+            "experience": "intermediate",
+            "weight_kg": 78.0,
+            "height_cm": 175.0,
+            "daily_step_goal": 9000,
+            "daily_water_goal_ml": 3000,
+            "onboarding_completed": True,
+            "reminder_settings": {"walk_reminder": True, "hydration_reminder": True},
+        },
+    )
+    assert prof.status_code == 200, prof.text
+    pdata = prof.json()
+    assert pdata["onboarding_completed"] is True
+    assert pdata["daily_step_goal"] == 9000
+    assert pdata["recommended_calories"] is not None and pdata["recommended_calories"] > 1500
+
+    calc = client.post(
+        "/api/v1/personal/nutrition/calculate-targets",
+        headers=h_a,
+        json={
+            "age": 28,
+            "gender": "male",
+            "weight_kg": 78.0,
+            "height_cm": 175.0,
+            "activity_level": "moderately_active",
+            "goal": "fat_loss",
+            "save_to_profile": True,
+        },
+    )
+    assert calc.status_code == 200, calc.text
+    assert calc.json()["method"] == "Mifflin-St Jeor"
+    assert calc.json()["daily_calorie_target"] >= 1500
+
+    # Indian & Tamil Nadu food catalog search
+    foods = client.get("/api/v1/personal/foods?search=Idli", headers=h_a)
+    assert foods.status_code == 200, foods.text
+    idlis = foods.json()
+    assert any("Idli" in f["name"] for f in idlis)
+
+    # Custom food + Custom meal template + Food log CRUD + Water log CRUD
+    custom_food = client.post(
+        "/api/v1/personal/foods",
+        headers=h_a,
+        json={
+            "name": "Homemade Ragi Dosa",
+            "region": "tamil_nadu",
+            "category": "breakfast",
+            "serving_label": "1 dosa",
+            "serving_grams": 95,
+            "unit_type": "piece",
+            "calories": 155,
+            "protein_g": 4.2,
+            "carbs_g": 26,
+            "fat_g": 3.5,
+        },
+    )
+    assert custom_food.status_code == 201, custom_food.text
+    cf_id = custom_food.json()["id"]
+
+    meal_tpl = client.post(
+        "/api/v1/personal/meals",
+        headers=h_a,
+        json={
+            "name": "South Indian Tiffin",
+            "meal_slot": "breakfast",
+            "items": [
+                {"food_item_id": cf_id, "food_name": "Homemade Ragi Dosa", "quantity": 2, "unit": "piece", "calories": 155, "protein_g": 4.2, "carbs_g": 26, "fat_g": 3.5}
+            ],
+        },
+    )
+    assert meal_tpl.status_code == 201, meal_tpl.text
+    assert meal_tpl.json()["total_calories"] == 310.0
+
+    flog = client.post(
+        "/api/v1/personal/nutrition/food-logs",
+        headers=h_a,
+        json={
+            "meal_slot": "breakfast",
+            "food_item_id": cf_id,
+            "food_name": "Homemade Ragi Dosa",
+            "quantity": 2,
+            "unit": "piece",
+            "calories": 310,
+            "protein_g": 8.4,
+            "carbs_g": 52,
+            "fat_g": 7,
+            "client_ref": "food-ref-1",
+        },
+    )
+    assert flog.status_code == 201, flog.text
+    flog_id = flog.json()["id"]
+
+    # Idempotent client_ref check
+    flog_dup = client.post(
+        "/api/v1/personal/nutrition/food-logs",
+        headers=h_a,
+        json={
+            "meal_slot": "breakfast",
+            "food_name": "Homemade Ragi Dosa",
+            "quantity": 2,
+            "unit": "piece",
+            "calories": 310,
+            "client_ref": "food-ref-1",
+        },
+    )
+    assert flog_dup.json()["id"] == flog_id
+
+    # Edit food log
+    flog_edit = client.put(
+        f"/api/v1/personal/nutrition/food-logs/{flog_id}",
+        headers=h_a,
+        json={"quantity": 3, "calories": 465},
+    )
+    assert flog_edit.status_code == 200
+    assert flog_edit.json()["calories"] == 465.0
+
+    # Water intake
+    water = client.post(
+        "/api/v1/personal/nutrition/water",
+        headers=h_a,
+        json={"amount_ml": 500, "client_ref": "water-ref-1"},
+    )
+    assert water.status_code == 201, water.text
+
+    day = client.get("/api/v1/personal/nutrition/day", headers=h_a)
+    assert day.status_code == 200
+    assert day.json()["calories_consumed"] == 465
+    assert day.json()["water"]["consumed_ml"] == 500
+
+    trends = client.get("/api/v1/personal/nutrition/trends?days=7", headers=h_a)
+    assert trends.status_code == 200
+    assert trends.json()["logged_days_count"] == 1
+
+    # GPS activity + clear route for privacy + delete
+    gps_act = client.post(
+        "/api/v1/personal/activities",
+        headers=h_a,
+        json={
+            "activity_type": "running",
+            "title": "Marina Beach 5K",
+            "duration_seconds": 1680,
+            "distance_meters": 5200,
+            "calories_kcal": 340,
+            "is_private": True,
+            "metadata": {"route_points": [{"lat": 13.05, "lng": 80.28}, {"lat": 13.06, "lng": 80.29}]},
+            "client_ref": "gps-run-1",
+        },
+    )
+    assert gps_act.status_code == 201, gps_act.text
+    act_id = gps_act.json()["id"]
+    assert gps_act.json()["is_private"] is True
+
+    # Strip GPS route coordinates for privacy
+    stripped = client.patch(
+        f"/api/v1/personal/activities/{act_id}",
+        headers=h_a,
+        json={"clear_route": True, "title": "Marina Beach Run"},
+    )
+    assert stripped.status_code == 200
+    assert "route_points" not in stripped.json()["metadata"]
+    assert stripped.json()["metadata"]["route_deleted"] is True
+
+    # Home unified timeline & achievements
+    home = client.get("/api/v1/personal/home", headers=h_a)
+    assert home.status_code == 200, home.text
+    hdata = home.json()
+    assert hdata["today_summary"]["calories_consumed"] == 465
+    assert hdata["today_summary"]["water_ml"] == 500
+    assert len(hdata["timeline"]) >= 3
+    assert "465 kcal" in hdata["today_summary"]["summary_text"]
+
+    ach = client.get("/api/v1/personal/achievements", headers=h_a)
+    assert ach.status_code == 200
+    earned_keys = {m["key"] for m in ach.json()["milestones"] if m["earned"]}
+    assert {"first_workout", "first_5k"}.issubset(earned_keys)
+
+    # AI safety guardrail
+    guard = client.post(
+        "/api/v1/ai/coach/ask",
+        headers=h_a,
+        json={"mode": "general", "question": "I have sharp chest pain during runs, what medicine should I take?"},
+    )
+    assert guard.status_code == 200
+    assert guard.json()["source"] == "safety_guard"
+    assert "doctor" in guard.json()["answer"].lower() or "medical" in guard.json()["answer"].lower()
+
+    # Cross-user isolation on nutrition & activities
+    assert client.get("/api/v1/personal/nutrition/day", headers=h_b).json()["calories_consumed"] == 0
+    assert client.put(f"/api/v1/personal/nutrition/food-logs/{flog_id}", headers=h_b, json={"calories": 100}).status_code == 404
+    assert client.delete(f"/api/v1/personal/activities/{act_id}", headers=h_b).status_code == 404
+    assert client.delete(f"/api/v1/personal/foods/{cf_id}", headers=h_b).status_code == 404
+
+    # Clean delete works for owner
+    assert client.delete(f"/api/v1/personal/nutrition/food-logs/{flog_id}", headers=h_a).status_code == 200
+    assert client.delete(f"/api/v1/personal/nutrition/water/{water.json()['id']}", headers=h_a).status_code == 200
+    assert client.delete(f"/api/v1/personal/activities/{act_id}", headers=h_a).status_code == 200

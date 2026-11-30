@@ -17,8 +17,11 @@ import 'qr_attendance_view.dart';
 import 'trainer_chat_view.dart';
 import '../../../coaching/views/my_trainer_view.dart';
 import '../../../coaching/views/workout_plan_view.dart';
+import '../../../personal/data/personal_repository.dart';
+import '../../../personal/views/health_steps_view.dart';
 import '../../../personal/views/join_gym_sheet.dart';
 import '../../../personal/views/personal_onboarding_view.dart';
+import 'member_activity_view.dart';
 import '../../../../shared/widgets/theme_mode_sheet.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/language_selector_sheet.dart';
@@ -38,6 +41,26 @@ class MemberProfileView extends ConsumerWidget {
         'route': 'personalProfile',
         'badge': null,
       },
+      if (!hasGym) ...[
+        {
+          'icon': LucideIcons.trendingUp,
+          'title': 'Progress & Body Measurements',
+          'route': 'progress',
+          'badge': null,
+        },
+        {
+          'icon': LucideIcons.heartPulse,
+          'title': 'Steps & Health Connect',
+          'route': 'healthSteps',
+          'badge': null,
+        },
+        {
+          'icon': LucideIcons.award,
+          'title': 'Goals & Achievements',
+          'route': 'achievements',
+          'badge': null,
+        },
+      ],
       {
         'icon': LucideIcons.building2,
         'title': hasGym ? 'Switch or Join Gym' : 'Join a Gym',
@@ -194,6 +217,12 @@ class MemberProfileView extends ConsumerWidget {
                         if (route == 'personalProfile') {
                           Navigator.push(
                               context, MaterialPageRoute(builder: (_) => const PersonalOnboardingView(editMode: true)));
+                        } else if (route == 'progress') {
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const MemberActivityView()));
+                        } else if (route == 'healthSteps') {
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const HealthStepsView()));
+                        } else if (route == 'achievements') {
+                          _showAchievementsSheet(context, ref);
                         } else if (route == 'joinGym') {
                           Navigator.push(context, MaterialPageRoute(builder: (_) => const JoinGymView()));
                         } else if (route == 'trainer') {
@@ -309,6 +338,47 @@ class MemberProfileView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showAchievementsSheet(BuildContext context, WidgetRef ref) async {
+    final data = await ref.read(personalRepositoryProvider).fetchAchievements();
+    if (!context.mounted) return;
+    final milestones = (data['milestones'] as List? ?? const []).whereType<Map>().toList();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Goals & Achievements (${data['earned_count']}/${data['total_count']})',
+                style: AppTypography.headingMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Current streak: ${data['current_streak_days']} days • Best: ${data['longest_streak_days']} days',
+                style: AppTypography.caption,
+              ),
+              const SizedBox(height: 12),
+              for (final m in milestones)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    m['earned'] == true ? LucideIcons.circleCheck : LucideIcons.circle,
+                    color: m['earned'] == true ? const Color(0xFF047857) : context.palette.textMuted,
+                  ),
+                  title: Text(m['title']?.toString() ?? ''),
+                  subtitle: Text('${m['description']} (${m['progress']} / ${m['target']})'),
+                ),
             ],
           ),
         ),

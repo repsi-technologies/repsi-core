@@ -72,7 +72,11 @@ from app.models.personal import (
     GymJoinRequest,
     PersonalActivitySession,
     PersonalFitnessProfile,
+    PersonalFoodItem,
+    PersonalFoodLog,
+    PersonalMealTemplate,
     PersonalMeasurement,
+    PersonalWaterLog,
     PersonalWorkoutPlan,
 )
 

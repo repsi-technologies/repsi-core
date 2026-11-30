@@ -12,6 +12,10 @@ class ApiEndpoints {
   static const String deleteAccount = '/auth/me';
   static const String phoneOtpRequest = '/auth/otp/request';
   static const String phoneOtpVerify = '/auth/otp/verify';
+  static const String emailOtpRequest = '/auth/email-otp/request';
+  static const String emailOtpVerify = '/auth/email-otp/verify';
+  static const String myEmailOtpRequest = '/auth/me/email/request-otp';
+  static const String myEmailVerify = '/auth/me/email/verify';
   static const String signup = '/auth/signup';
   static const String myAvatar = '/auth/me/avatar';
   static const String activateIndependent = '/auth/independent/activate';
@@ -28,11 +32,24 @@ class ApiEndpoints {
   static const String personalPlans = '/personal/plans';
   static String personalPlanDetail(String id) => '/personal/plans/$id';
   static const String personalActivities = '/personal/activities';
+  static String personalActivityDetail(String id) => '/personal/activities/$id';
   static const String personalActivitiesSync = '/personal/activities/sync';
   static String personalPreviousExercise(String key) => '/personal/activities/previous-exercise/$key';
   static const String personalMeasurements = '/personal/measurements';
   static String personalMeasurementDetail(String id) => '/personal/measurements/$id';
   static const String personalProgress = '/personal/progress';
+  static const String personalAchievements = '/personal/achievements';
+  static const String personalFoods = '/personal/foods';
+  static String personalFoodDetail(String id) => '/personal/foods/$id';
+  static const String personalMeals = '/personal/meals';
+  static String personalMealDetail(String id) => '/personal/meals/$id';
+  static const String personalNutritionDay = '/personal/nutrition/day';
+  static const String personalNutritionTrends = '/personal/nutrition/trends';
+  static const String personalNutritionCalculate = '/personal/nutrition/calculate-targets';
+  static const String personalFoodLogs = '/personal/nutrition/food-logs';
+  static String personalFoodLogDetail(String id) => '/personal/nutrition/food-logs/$id';
+  static const String personalWater = '/personal/nutrition/water';
+  static String personalWaterDetail(String id) => '/personal/nutrition/water/$id';
 
   // Workspaces
   static const String workspaces = '/workspaces';

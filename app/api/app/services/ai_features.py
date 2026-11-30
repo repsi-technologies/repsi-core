@@ -932,6 +932,44 @@ def coach_ask(
     cleaned_q = clean_text(scrub_pii(question or ""), 400)
     cleaned_ex = clean_text(scrub_pii(exercise_name or ""), 120)
 
+    # Medical & unsafe-restriction safety guardrail
+    lower_q = cleaned_q.lower()
+    if any(
+        term in lower_q
+        for term in (
+            "chest pain",
+            "fainting",
+            "diagnose",
+            "prescription",
+            "medication",
+            "medicine",
+            "starve",
+            "500 kcal",
+            "600 kcal",
+            "800 kcal",
+            "eating disorder",
+            "sharp pain",
+            "torn ligament",
+        )
+    ):
+        return {
+            "answer": (
+                "I'm an AI fitness assistant and cannot diagnose medical conditions, prescribe medication, "
+                "or recommend extreme calorie restrictions. Please stop any movement causing pain and consult "
+                "a qualified doctor or registered dietitian for personalized medical guidance."
+            ),
+            "alternatives": [],
+            "tips": [
+                "Prioritize rest and seek professional medical evaluation for pain or symptoms.",
+                "Sustainable nutrition targets avoid severe deficits.",
+            ],
+            "mode": mode,
+            "metrics": compact_context,
+            "source": "safety_guard",
+            "notice": None,
+            "disclaimer": DISCLAIMER,
+        }
+
     if mode == "substitution":
         if not cleaned_ex:
             raise HTTPException(status_code=422, detail="Provide exercise_name for substitution.")

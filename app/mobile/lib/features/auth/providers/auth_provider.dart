@@ -188,7 +188,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }, L10n.current.authSignInFailed);
   }
 
-  Future<bool> loginWithGoogle() async {
+  Future<bool> loginWithGoogle({String? accountType}) async {
     if (state.status == AuthStatus.loading) return false;
     state = state.copyWith(status: AuthStatus.loading, clearError: true);
     try {
@@ -206,7 +206,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
             message:
                 L10n.current.authGoogleNoToken);
       }
-      final response = await _authService.loginWithGoogle(token: token);
+      final response = await _authService.loginWithGoogle(token: token, accountType: accountType);
       await _establishSession(response);
       return true;
     } on ApiError catch (e) {
@@ -224,6 +224,28 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       return false;
     }
+  }
+
+  Future<bool> signupWithEmailOtp({
+    required String fullName,
+    required String email,
+    required String password,
+    required String emailCode,
+    String? phone,
+    String accountType = 'independent',
+  }) {
+    if (state.status == AuthStatus.loading) return Future.value(false);
+    return _guarded(() async {
+      final response = await _authService.signupWithEmailOtp(
+        fullName: fullName,
+        email: email,
+        password: password,
+        emailCode: emailCode,
+        phone: phone,
+        accountType: accountType,
+      );
+      await _establishSession(response);
+    }, L10n.current.authCreateAccountFailed);
   }
 
   /// Checks a WhatsApp code. Signs in when the phone belongs to an account; otherwise returns the

@@ -8,6 +8,8 @@ ActivityType = Literal[
     "strength",
     "running",
     "walking",
+    "jogging",
+    "hiking",
     "cycling",
     "swimming",
     "yoga",
@@ -26,10 +28,35 @@ FitnessGoalType = Literal[
     "flexibility",
     "mobility",
     "maintaining_fitness",
+    "weight_maintenance",
+    "healthy_lifestyle",
 ]
+
+ActivityLevelType = Literal[
+    "sedentary",
+    "lightly_active",
+    "moderately_active",
+    "very_active",
+    "extra_active",
+]
+
+MealSlotType = Literal["breakfast", "lunch", "dinner", "snacks"]
+
+
+class ReminderSettings(BaseModel):
+    walk_reminder: bool = False
+    step_goal_reminder: bool = False
+    workout_reminder: bool = False
+    hydration_reminder: bool = False
+    walk_time: str = Field(default="07:30", max_length=10)
+    workout_time: str = Field(default="18:00", max_length=10)
 
 
 class PersonalProfileUpdate(BaseModel):
+    display_name: Optional[str] = Field(default=None, max_length=120)
+    age: Optional[int] = Field(default=None, ge=13, le=110)
+    gender: Optional[Literal["male", "female", "other", "prefer_not_to_say"]] = None
+    activity_level: ActivityLevelType = "moderately_active"
     goal: FitnessGoalType = "general_fitness"
     experience: Literal["beginner", "intermediate", "advanced"] = "beginner"
     preferred_activities: list[str] = Field(default_factory=list, max_length=20)
@@ -39,11 +66,20 @@ class PersonalProfileUpdate(BaseModel):
     workout_duration_minutes: int = Field(default=45, ge=10, le=240)
     weight_kg: Optional[float] = Field(default=None, ge=20, le=350)
     height_cm: Optional[float] = Field(default=None, ge=80, le=260)
+    daily_step_goal: int = Field(default=10000, ge=1000, le=50000)
+    daily_water_goal_ml: int = Field(default=2500, ge=500, le=8000)
+    daily_calorie_goal: Optional[int] = Field(default=None, ge=1000, le=6000)
+    onboarding_completed: Optional[bool] = None
+    reminder_settings: Optional[ReminderSettings] = None
     measurements_private: bool = True
 
 
 class PersonalProfileOut(BaseModel):
     user_id: str
+    display_name: Optional[str] = None
+    age: Optional[int] = None
+    gender: Optional[str] = None
+    activity_level: str = "moderately_active"
     goal: str
     experience: str
     preferred_activities: list[str] = []
@@ -53,6 +89,12 @@ class PersonalProfileOut(BaseModel):
     workout_duration_minutes: int
     weight_kg: Optional[float] = None
     height_cm: Optional[float] = None
+    daily_step_goal: int = 10000
+    daily_water_goal_ml: int = 2500
+    daily_calorie_goal: Optional[int] = None
+    recommended_calories: Optional[int] = None
+    onboarding_completed: bool = False
+    reminder_settings: ReminderSettings = ReminderSettings()
     measurements_private: bool = True
     updated_at: Optional[datetime] = None
 
@@ -110,6 +152,7 @@ class LoggedSetIn(BaseModel):
     exercise_id: Optional[str] = Field(default=None, max_length=64)
     exercise_name: str = Field(min_length=1, max_length=120)
     set_number: int = Field(default=1, ge=1, le=50)
+    set_type: Literal["working", "warmup", "dropset", "failure"] = "working"
     reps: int = Field(default=0, ge=0, le=500)
     weight_kg: float = Field(default=0.0, ge=0, le=1000)
     duration_seconds: Optional[int] = Field(default=None, ge=0, le=36000)
@@ -135,7 +178,15 @@ class PersonalActivityCreate(BaseModel):
     sets: list[LoggedSetIn] = Field(default_factory=list, max_length=300)
     metadata: dict[str, Any] = Field(default_factory=dict)
     notes: Optional[str] = Field(default=None, max_length=1000)
+    is_private: bool = True
     client_ref: Optional[str] = Field(default=None, max_length=80)
+
+
+class PersonalActivityUpdate(BaseModel):
+    title: Optional[str] = Field(default=None, min_length=1, max_length=150)
+    notes: Optional[str] = Field(default=None, max_length=1000)
+    is_private: Optional[bool] = None
+    clear_route: bool = False
 
 
 class PersonalActivitySyncBatch(BaseModel):
@@ -163,6 +214,7 @@ class PersonalActivityOut(BaseModel):
     sets: list[dict[str, Any]] = []
     metadata: dict[str, Any] = {}
     notes: Optional[str] = None
+    is_private: bool = True
     client_ref: Optional[str] = None
     created_at: datetime
 
@@ -175,6 +227,13 @@ class PersonalMeasurementCreate(BaseModel):
     notes: Optional[str] = Field(default=None, max_length=300)
 
 
+class PersonalMeasurementUpdate(BaseModel):
+    measured_on: Optional[date] = None
+    value: Optional[float] = Field(default=None, gt=0, le=2000)
+    unit: Optional[str] = Field(default=None, min_length=1, max_length=20)
+    notes: Optional[str] = Field(default=None, max_length=300)
+
+
 class PersonalMeasurementOut(BaseModel):
     id: str
     measured_on: date
@@ -183,3 +242,139 @@ class PersonalMeasurementOut(BaseModel):
     unit: str
     notes: Optional[str] = None
     created_at: datetime
+
+
+# ── Nutrition & Hydration Schemas ────────────────────────────────────────────
+
+
+class PersonalFoodItemCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=160)
+    region: str = Field(default="custom", max_length=40)
+    category: str = Field(default="meal", max_length=40)
+    serving_label: str = Field(default="1 serving", min_length=1, max_length=80)
+    serving_grams: float = Field(default=100.0, gt=0, le=5000)
+    unit_type: Literal["piece", "grams", "ml", "cup", "tbsp", "serving"] = "serving"
+    calories: float = Field(ge=0, le=5000)
+    protein_g: float = Field(default=0.0, ge=0, le=500)
+    carbs_g: float = Field(default=0.0, ge=0, le=1000)
+    fat_g: float = Field(default=0.0, ge=0, le=500)
+    fiber_g: float = Field(default=0.0, ge=0, le=200)
+
+
+class PersonalFoodItemOut(BaseModel):
+    id: str
+    user_id: Optional[str] = None
+    is_custom: bool = False
+    name: str
+    region: str
+    category: str
+    serving_label: str
+    serving_grams: float
+    unit_type: str
+    calories: float
+    protein_g: float
+    carbs_g: float
+    fat_g: float
+    fiber_g: float
+    source: str
+    is_estimated: bool = True
+
+
+class MealTemplateIngredient(BaseModel):
+    food_item_id: Optional[str] = Field(default=None, max_length=64)
+    food_name: str = Field(min_length=1, max_length=160)
+    quantity: float = Field(default=1.0, gt=0, le=100)
+    unit: str = Field(default="serving", max_length=32)
+    calories: float = Field(ge=0, le=5000)
+    protein_g: float = Field(default=0.0, ge=0, le=500)
+    carbs_g: float = Field(default=0.0, ge=0, le=1000)
+    fat_g: float = Field(default=0.0, ge=0, le=500)
+
+
+class PersonalMealTemplateCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=150)
+    meal_slot: MealSlotType = "breakfast"
+    items: list[MealTemplateIngredient] = Field(min_length=1, max_length=30)
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
+class PersonalMealTemplateOut(BaseModel):
+    id: str
+    name: str
+    meal_slot: str
+    items: list[dict[str, Any]] = []
+    total_calories: float
+    total_protein_g: float
+    total_carbs_g: float
+    total_fat_g: float
+    notes: Optional[str] = None
+    created_at: datetime
+
+
+class PersonalFoodLogCreate(BaseModel):
+    logged_on: Optional[date] = None
+    meal_slot: MealSlotType = "breakfast"
+    food_item_id: Optional[str] = Field(default=None, max_length=64)
+    food_name: str = Field(min_length=1, max_length=160)
+    quantity: float = Field(default=1.0, gt=0, le=1000)
+    unit: str = Field(default="serving", min_length=1, max_length=32)
+    calories: float = Field(ge=0, le=10000)
+    protein_g: float = Field(default=0.0, ge=0, le=1000)
+    carbs_g: float = Field(default=0.0, ge=0, le=2000)
+    fat_g: float = Field(default=0.0, ge=0, le=1000)
+    notes: Optional[str] = Field(default=None, max_length=400)
+    is_estimated: bool = True
+    client_ref: Optional[str] = Field(default=None, max_length=80)
+
+
+class PersonalFoodLogUpdate(BaseModel):
+    meal_slot: Optional[MealSlotType] = None
+    quantity: Optional[float] = Field(default=None, gt=0, le=1000)
+    unit: Optional[str] = Field(default=None, min_length=1, max_length=32)
+    calories: Optional[float] = Field(default=None, ge=0, le=10000)
+    protein_g: Optional[float] = Field(default=None, ge=0, le=1000)
+    carbs_g: Optional[float] = Field(default=None, ge=0, le=2000)
+    fat_g: Optional[float] = Field(default=None, ge=0, le=1000)
+    notes: Optional[str] = Field(default=None, max_length=400)
+
+
+class PersonalFoodLogOut(BaseModel):
+    id: str
+    logged_on: date
+    meal_slot: str
+    food_item_id: Optional[str] = None
+    food_name: str
+    quantity: float
+    unit: str
+    calories: float
+    protein_g: float
+    carbs_g: float
+    fat_g: float
+    notes: Optional[str] = None
+    is_estimated: bool = True
+    client_ref: Optional[str] = None
+    created_at: datetime
+
+
+class PersonalWaterLogCreate(BaseModel):
+    logged_on: Optional[date] = None
+    amount_ml: int = Field(gt=0, le=5000)
+    client_ref: Optional[str] = Field(default=None, max_length=80)
+
+
+class PersonalWaterLogOut(BaseModel):
+    id: str
+    logged_on: date
+    amount_ml: int
+    client_ref: Optional[str] = None
+    created_at: datetime
+
+
+class CalorieTargetRequest(BaseModel):
+    age: int = Field(ge=13, le=110)
+    gender: Literal["male", "female", "other", "prefer_not_to_say"] = "other"
+    weight_kg: float = Field(ge=20, le=350)
+    height_cm: float = Field(ge=80, le=260)
+    activity_level: ActivityLevelType = "moderately_active"
+    goal: FitnessGoalType = "general_fitness"
+    save_to_profile: bool = False

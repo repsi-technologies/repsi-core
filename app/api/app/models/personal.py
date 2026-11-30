@@ -17,6 +17,10 @@ class PersonalFitnessProfile(Base, TimestampMixin):
 
     id = Column(String(64), primary_key=True, default=generate_uuid)
     user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    display_name = Column(String(120), nullable=True)
+    age = Column(Integer, nullable=True)
+    gender = Column(String(24), nullable=True)  # male | female | other | prefer_not_to_say
+    activity_level = Column(String(32), nullable=False, default="moderately_active")
     goal = Column(String(40), nullable=False, default="general_fitness")
     experience = Column(String(20), nullable=False, default="beginner")
     preferred_activities = Column(Text, nullable=True)  # JSON list of activity keys
@@ -26,6 +30,11 @@ class PersonalFitnessProfile(Base, TimestampMixin):
     workout_duration_minutes = Column(Integer, nullable=False, default=45)
     weight_kg = Column(Float, nullable=True)
     height_cm = Column(Float, nullable=True)
+    daily_step_goal = Column(Integer, nullable=False, default=10000)
+    daily_water_goal_ml = Column(Integer, nullable=False, default=2500)
+    daily_calorie_goal = Column(Integer, nullable=True)
+    onboarding_completed = Column(Boolean, nullable=False, default=False)
+    reminder_settings_json = Column(Text, nullable=True)
     measurements_private = Column(Boolean, nullable=False, default=True)
 
 
@@ -75,6 +84,7 @@ class PersonalActivitySession(Base, TimestampMixin):
     sets_json = Column(Text, nullable=True)  # JSON list of logged strength/exercise sets
     metadata_json = Column(Text, nullable=True)  # JSON for custom activity-specific fields
     notes = Column(Text, nullable=True)
+    is_private = Column(Boolean, nullable=False, default=True)
     client_ref = Column(String(80), nullable=True)
 
 
@@ -111,3 +121,94 @@ class GymJoinRequest(Base, TimestampMixin):
     message = Column(Text, nullable=True)
     reviewed_by_user_id = Column(String(64), nullable=True)
     reviewed_at = Column(DateTime, nullable=True)
+
+
+class PersonalFoodItem(Base, TimestampMixin):
+    """Global curated food database (`user_id IS NULL`) + user-created custom foods."""
+
+    __tablename__ = "personal_food_items"
+    __table_args__ = (
+        Index("ix_personal_food_items_user_name", "user_id", "name"),
+        Index("ix_personal_food_items_region_cat", "region", "category"),
+    )
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    slug = Column(String(120), nullable=True, unique=True, index=True)
+    name = Column(String(160), nullable=False, index=True)
+    region = Column(String(40), nullable=False, default="indian")  # tamil_nadu | kerala | south_indian | north_indian | indian | international
+    category = Column(String(40), nullable=False, default="meal")  # breakfast | meal | curry | bread | rice | protein | fruit | vegetable | snack | beverage
+    serving_label = Column(String(80), nullable=False, default="1 serving")
+    serving_grams = Column(Float, nullable=False, default=100.0)
+    unit_type = Column(String(24), nullable=False, default="serving")  # piece | grams | ml | cup | tbsp | serving
+    calories = Column(Float, nullable=False)
+    protein_g = Column(Float, nullable=False, default=0.0)
+    carbs_g = Column(Float, nullable=False, default=0.0)
+    fat_g = Column(Float, nullable=False, default=0.0)
+    fiber_g = Column(Float, nullable=False, default=0.0)
+    source = Column(String(80), nullable=False, default="IFCT-2017 / NIN Estimate")
+    is_estimated = Column(Boolean, nullable=False, default=True)
+    is_archived = Column(Boolean, nullable=False, default=False)
+
+
+class PersonalMealTemplate(Base, TimestampMixin):
+    """User-saved reusable meals & recipes (e.g. '2 Idlis with Sambar')."""
+
+    __tablename__ = "personal_meal_templates"
+    __table_args__ = (
+        Index("ix_personal_meal_templates_user", "user_id", "is_archived"),
+    )
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(150), nullable=False)
+    meal_slot = Column(String(24), nullable=False, default="breakfast")
+    items_json = Column(Text, nullable=False, default="[]")
+    total_calories = Column(Float, nullable=False, default=0.0)
+    total_protein_g = Column(Float, nullable=False, default=0.0)
+    total_carbs_g = Column(Float, nullable=False, default=0.0)
+    total_fat_g = Column(Float, nullable=False, default=0.0)
+    notes = Column(Text, nullable=True)
+    is_archived = Column(Boolean, nullable=False, default=False)
+
+
+class PersonalFoodLog(Base, TimestampMixin):
+    """Daily food diary entry owned strictly by `user_id`."""
+
+    __tablename__ = "personal_food_logs"
+    __table_args__ = (
+        UniqueConstraint("user_id", "client_ref", name="uq_personal_food_log_user_client_ref"),
+        Index("ix_personal_food_logs_user_date", "user_id", "logged_on"),
+    )
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    logged_on = Column(Date, nullable=False, index=True)
+    meal_slot = Column(String(24), nullable=False, default="breakfast")  # breakfast | lunch | dinner | snacks
+    food_item_id = Column(String(64), ForeignKey("personal_food_items.id", ondelete="SET NULL"), nullable=True)
+    food_name = Column(String(160), nullable=False)
+    quantity = Column(Float, nullable=False, default=1.0)
+    unit = Column(String(32), nullable=False, default="serving")
+    calories = Column(Float, nullable=False, default=0.0)
+    protein_g = Column(Float, nullable=False, default=0.0)
+    carbs_g = Column(Float, nullable=False, default=0.0)
+    fat_g = Column(Float, nullable=False, default=0.0)
+    notes = Column(Text, nullable=True)
+    is_estimated = Column(Boolean, nullable=False, default=True)
+    client_ref = Column(String(80), nullable=True)
+
+
+class PersonalWaterLog(Base, TimestampMixin):
+    """Daily water intake entry owned strictly by `user_id`."""
+
+    __tablename__ = "personal_water_logs"
+    __table_args__ = (
+        UniqueConstraint("user_id", "client_ref", name="uq_personal_water_log_user_client_ref"),
+        Index("ix_personal_water_logs_user_date", "user_id", "logged_on"),
+    )
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    logged_on = Column(Date, nullable=False, index=True)
+    amount_ml = Column(Integer, nullable=False)
+    client_ref = Column(String(80), nullable=True)

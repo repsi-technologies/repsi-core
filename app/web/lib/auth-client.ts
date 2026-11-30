@@ -104,6 +104,7 @@ export interface SessionUser {
   workspace_slug?: string | null;
   gym_name?: string | null;
   gym_logo_url?: string | null;
+  fitness_mode?: string | null;
   email_verified: boolean;
   phone_verified: boolean;
   onboarding_required: boolean;
@@ -256,6 +257,13 @@ export interface OnboardingState {
   user: { id: string; full_name: string; email: string; phone?: string | null; next_path: string };
 }
 
+export interface AuthWorkspace {
+  workspace_id: string;
+  workspace_slug: string;
+  name: string;
+  role: string;
+}
+
 /** sessionStorage key holding a verified-phone sign-up ticket between login and signup. */
 export const SIGNUP_TICKET_KEY = "repsi_signup_ticket";
 
@@ -282,6 +290,7 @@ export function applySession(token: SessionToken): string {
     gymName: token.gym_name || u?.gym_name || undefined,
     gymLogoUrl: logoUrl || undefined,
     onboardingRequired: Boolean(token.onboarding_required),
+    fitnessMode: u?.fitness_mode,
   };
   loginSession(token.access_token, authUser, slug, token.refresh_token);
   const localChoice = applyAccountLanguage(u?.preferred_language);
@@ -302,7 +311,14 @@ export function safeRedirect(target: string | null | undefined): string | null {
 export const authApi = {
   login: (identifier: string, password: string, country?: string) =>
     apiRequest<SessionToken>("/auth/login", { method: "POST", auth: false, body: { email: identifier, password, country } }),
-  google: (token: string) => apiRequest<SessionToken>("/auth/google", { method: "POST", auth: false, body: { token } }),
+  google: (token: string, account_type?: "gym_owner" | "independent") =>
+    apiRequest<SessionToken>("/auth/google", {
+      method: "POST",
+      auth: false,
+      body: { token, ...(account_type ? { account_type } : {}) },
+    }),
+  activateIndependent: () =>
+    apiRequest<SessionToken>("/auth/independent/activate", { method: "POST" }),
   requestOtp: (phone: string, country: string, purpose: string = "auth") =>
     apiRequest<OtpRequestResult>("/auth/otp/request", { method: "POST", auth: false, body: { phone, country, purpose } }),
   verifyOtp: (phone: string, country: string, code: string) =>
@@ -328,11 +344,15 @@ export const authApi = {
     country?: string;
     phone_code?: string;
     email_code?: string;
+    account_type?: "gym_owner" | "independent";
   }) =>
     apiRequest<SessionToken>("/auth/signup", { method: "POST", auth: false, body: payload }),
   session: (workspace?: string) =>
     apiRequest<SessionToken>(`/auth/session${workspace ? `?workspace=${encodeURIComponent(workspace)}` : ""}`),
   me: () => apiRequest<SessionUser>("/auth/me"),
+  workspaces: () => apiRequest<AuthWorkspace[]>("/auth/me/workspaces"),
+  switchWorkspace: (workspace_id: string | null) =>
+    apiRequest<SessionToken>("/auth/switch-workspace", { method: "POST", body: { workspace_id } }),
   updateProfile: (full_name: string) => apiRequest<SessionUser>("/auth/me", { method: "PUT", body: { full_name } }),
   identities: () => apiRequest<IdentitySummary>("/auth/me/identities"),
   linkGoogle: (token: string) => apiRequest<IdentitySummary>("/auth/me/identities/google", { method: "POST", body: { token } }),

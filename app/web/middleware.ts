@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 // Reserved top-level system paths that belong to Repsi platform
 const RESERVED_SLUGS = new Set([
   "dashboard",
+  "independent",
   "members",
   "trainers",
   "memberships",

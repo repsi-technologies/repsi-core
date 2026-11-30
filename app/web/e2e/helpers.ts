@@ -15,7 +15,7 @@ export interface Seed {
   beta: string;
   plan_id: string;
   member_id: string;
-  accounts: Record<"owner" | "staff" | "trainer" | "member" | "other_owner" | "superadmin", Account>;
+  accounts: Record<"owner" | "staff" | "trainer" | "member" | "independent" | "other_owner" | "superadmin", Account>;
 }
 
 /** Accounts written by app/api/scripts/e2e_seed.py for this run (random passwords, scratch DB). */

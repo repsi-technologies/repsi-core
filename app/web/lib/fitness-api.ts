@@ -9,7 +9,7 @@ export type FitTracking = "weight_reps" | "reps" | "duration" | "distance" | "du
 export type FitMediaType = "image" | "gif" | "video" | "youtube";
 
 export interface ApiFitnessContext {
-  kind: "gym" | "trainer" | "member";
+  kind: "gym" | "trainer" | "member" | "independent";
   member_id?: string | null;
   trainer_id?: string | null;
   can_manage_exercises: boolean;

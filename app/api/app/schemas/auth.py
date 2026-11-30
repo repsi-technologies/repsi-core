@@ -70,6 +70,7 @@ class LoginRequest(BaseModel):
 class GoogleLoginRequest(BaseModel):
     token: str = Field(min_length=10)
     workspace_slug: str | None = None
+    account_type: Literal["gym_owner", "independent"] | None = None
 
 
 class RegisterRequest(BaseModel):
