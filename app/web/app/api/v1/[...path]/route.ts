@@ -20,13 +20,18 @@ async function proxyRequest(
   headers.set("origin", "https://repsi.app");
   headers.set("referer", "https://repsi.app/");
 
-  // Remove client host/length headers that should be renegotiated by fetch
+  // Remove client host/length/encoding headers that should be renegotiated by fetch
   headers.delete("content-length");
+  headers.delete("connection");
+  headers.delete("accept-encoding");
 
   const body =
     req.method !== "GET" && req.method !== "HEAD"
       ? await req.arrayBuffer()
       : undefined;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
 
   try {
     const res = await fetch(targetUrl, {
@@ -34,9 +39,14 @@ async function proxyRequest(
       headers,
       body,
       cache: "no-store",
+      signal: controller.signal,
     });
 
     const responseHeaders = new Headers(res.headers);
+    responseHeaders.delete("content-encoding");
+    responseHeaders.delete("content-length");
+    responseHeaders.delete("transfer-encoding");
+    responseHeaders.delete("connection");
     responseHeaders.set("Access-Control-Allow-Origin", "*");
     responseHeaders.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, OPTIONS");
     responseHeaders.set("Access-Control-Allow-Headers", "*");
@@ -47,11 +57,19 @@ async function proxyRequest(
       headers: responseHeaders,
     });
   } catch (err: any) {
+    if (err?.name === "AbortError") {
+      return NextResponse.json(
+        { detail: "The server took too long to respond. Please try again." },
+        { status: 504 }
+      );
+    }
     console.error("API Proxy error to", targetUrl, err);
     return NextResponse.json(
       { detail: `API Proxy failed: ${err.message}` },
       { status: 502 }
     );
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

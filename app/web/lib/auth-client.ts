@@ -73,11 +73,23 @@ export async function apiRequest<T>(
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(options.body);
   }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}${path}`, { method: options.method || "GET", headers, body });
-  } catch {
+    res = await fetch(`${API_BASE}${path}`, {
+      method: options.method || "GET",
+      headers,
+      body,
+      signal: controller.signal,
+    });
+  } catch (err: any) {
+    if (err?.name === "AbortError") {
+      throw new ApiError(0, "Request timed out. Please check your connection and try again.");
+    }
     throw new ApiError(0, "Can't reach REPSI right now. Check your connection and try again.");
+  } finally {
+    clearTimeout(timeout);
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) throw parseError(res.status, data);
@@ -295,7 +307,7 @@ export function applySession(token: SessionToken): string {
   loginSession(token.access_token, authUser, slug, token.refresh_token);
   const localChoice = applyAccountLanguage(u?.preferred_language);
   // This browser's explicit choice wins; keep the account in step with it.
-  if (localChoice) import("@/lib/api").then((m) => m.repsiApi.updateUserLanguage(localChoice)).catch(() => {});
+  if (localChoice) import("@/lib/api").then((m) => m.repsiApi.updateUserLanguage(localChoice)).catch(() => { });
   return token.next_path || (slug ? `/${slug}/dashboard` : "/onboarding");
 }
 
