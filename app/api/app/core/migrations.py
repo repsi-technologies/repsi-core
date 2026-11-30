@@ -268,6 +268,7 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("phone_e164", "VARCHAR(20)"),
         ("phone_verified", false_default),
         ("email_verified", false_default),
+        ("fitness_mode", "VARCHAR(32)"),
     ])
     _add_missing_columns(conn, inspector, "workspaces", [
         ("address_line2", "VARCHAR(255)"),

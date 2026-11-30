@@ -33,6 +33,7 @@ from app.middleware.tenant import TenantContext, get_current_tenant, require_rol
 from app.models.attendance import GymLocation
 from app.models.invitation import GymInvitation, InvitationRole, InvitationStatus
 from app.models.member import Member, MemberStatus
+from app.models.personal import GymJoinRequest
 from app.models.trainer import Trainer, TrainerStatus
 from app.models.user import User, UserRole, Workspace, WorkspaceMember
 from app.schemas.auth import PASSWORD_MIN_LENGTH, Token
@@ -583,3 +584,280 @@ def direct_add_user(
         "email": normalized_email,
         "role": assigned_role.value,
     }
+
+
+class JoinByCodeRequest(BaseModel):
+    code: str = Field(min_length=2, max_length=512)
+    message: Optional[str] = Field(default=None, max_length=300)
+
+
+def _extract_invite_or_gym_code(raw_code: str) -> tuple[Optional[str], str]:
+    """Extracts either an explicit invitation token or normalized gym slug/code from QR or text input."""
+    cleaned = raw_code.strip()
+    if "token=" in cleaned:
+        from urllib.parse import parse_qs, urlparse
+
+        parsed = urlparse(cleaned)
+        token_vals = parse_qs(parsed.query).get("token")
+        if token_vals and token_vals[0].strip():
+            return token_vals[0].strip(), ""
+    for prefix in ("repsi://gym/", "repsi://join/", "gym:", "GYM:"):
+        if cleaned.lower().startswith(prefix.lower()):
+            cleaned = cleaned[len(prefix):].strip().strip("/")
+            break
+    if cleaned.startswith("http://") or cleaned.startswith("https://"):
+        from urllib.parse import urlparse
+
+        path_parts = [p for p in urlparse(cleaned).path.split("/") if p]
+        if path_parts:
+            cleaned = path_parts[-1]
+    return None, cleaned
+
+
+@router.post("/join-by-code")
+def join_by_code(
+    data: JoinByCodeRequest,
+    request: Request,
+    authorization: Optional[str] = Header(None),
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Join a gym using an invitation token/URL or submit a join request via gym code / QR slug."""
+    enforce_rate_limit(f"join-code:{tenant.user_id}", 20, 600)
+    user = db.query(User).filter(User.id == tenant.user_id, User.is_active == True).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User account not found.")
+
+    explicit_token, candidate = _extract_invite_or_gym_code(data.code)
+    token_candidate = explicit_token or candidate
+    inv = db.query(GymInvitation).filter(GymInvitation.token_hash == _hash_token(token_candidate)).first()
+    if inv is not None:
+        token_res = accept_invitation(
+            data=InvitationAcceptRequest(token=token_candidate),
+            request=request,
+            authorization=authorization,
+            db=db,
+        )
+        ws = db.query(Workspace).filter(Workspace.id == inv.workspace_id).first()
+        return {
+            "status": "joined",
+            "workspace_id": inv.workspace_id,
+            "gym_name": ws.name if ws else "",
+            "gym_slug": ws.slug if ws else "",
+            "request_id": None,
+            "session": token_res.model_dump(),
+        }
+
+    slug_key = candidate.lower()
+    workspace = (
+        db.query(Workspace)
+        .filter(
+            Workspace.is_active == True,
+            (func.lower(Workspace.slug) == slug_key) | (Workspace.id == candidate),
+        )
+        .first()
+    )
+    if not workspace:
+        raise HTTPException(status_code=404, detail="No gym or invitation matched that code.")
+
+    existing_member = (
+        db.query(WorkspaceMember)
+        .filter(
+            WorkspaceMember.workspace_id == workspace.id,
+            WorkspaceMember.user_id == user.id,
+            WorkspaceMember.is_active == True,
+        )
+        .first()
+    )
+    if existing_member:
+        token_res = AuthService(db).issue_session(user, workspace.id)
+        return {
+            "status": "already_member",
+            "workspace_id": workspace.id,
+            "gym_name": workspace.name,
+            "gym_slug": workspace.slug,
+            "request_id": None,
+            "session": token_res.model_dump(),
+        }
+
+    pending = (
+        db.query(GymJoinRequest)
+        .filter(
+            GymJoinRequest.workspace_id == workspace.id,
+            GymJoinRequest.user_id == user.id,
+            GymJoinRequest.status == "pending",
+        )
+        .first()
+    )
+    if not pending:
+        pending = GymJoinRequest(
+            workspace_id=workspace.id,
+            user_id=user.id,
+            status="pending",
+            invite_code=candidate[:120],
+            message=(data.message or "").strip() or None,
+        )
+        db.add(pending)
+        db.commit()
+        db.refresh(pending)
+
+    return {
+        "status": "pending",
+        "workspace_id": workspace.id,
+        "gym_name": workspace.name,
+        "gym_slug": workspace.slug,
+        "request_id": pending.id,
+        "session": None,
+    }
+
+
+@router.get("/my-join-requests")
+def list_my_join_requests(
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    rows = (
+        db.query(GymJoinRequest, Workspace)
+        .join(Workspace, Workspace.id == GymJoinRequest.workspace_id)
+        .filter(GymJoinRequest.user_id == tenant.user_id)
+        .order_by(GymJoinRequest.created_at.desc())
+        .limit(50)
+        .all()
+    )
+    return {
+        "items": [
+            {
+                "id": req.id,
+                "workspace_id": req.workspace_id,
+                "gym_name": ws.name,
+                "gym_slug": ws.slug,
+                "status": req.status,
+                "message": req.message,
+                "created_at": req.created_at,
+                "reviewed_at": req.reviewed_at,
+            }
+            for req, ws in rows
+        ]
+    }
+
+
+@router.get("/join-requests")
+def list_workspace_join_requests(
+    status_filter: Optional[str] = "pending",
+    tenant: TenantContext = Depends(require_roles("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    q = (
+        db.query(GymJoinRequest, User)
+        .join(User, User.id == GymJoinRequest.user_id)
+        .filter(GymJoinRequest.workspace_id == tenant.workspace_id)
+    )
+    if status_filter:
+        q = q.filter(GymJoinRequest.status == status_filter)
+    rows = q.order_by(GymJoinRequest.created_at.desc()).limit(100).all()
+    return {
+        "items": [
+            {
+                "id": req.id,
+                "workspace_id": req.workspace_id,
+                "user_id": req.user_id,
+                "user_name": u.full_name,
+                "user_email": u.email,
+                "user_phone": u.phone_e164 or u.phone,
+                "status": req.status,
+                "message": req.message,
+                "created_at": req.created_at,
+                "reviewed_at": req.reviewed_at,
+            }
+            for req, u in rows
+        ]
+    }
+
+
+@router.post("/join-requests/{request_id}/approve")
+def approve_join_request(
+    request_id: str,
+    tenant: TenantContext = Depends(require_roles("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    req = (
+        db.query(GymJoinRequest)
+        .filter(GymJoinRequest.id == request_id, GymJoinRequest.workspace_id == tenant.workspace_id)
+        .first()
+    )
+    if not req:
+        raise HTTPException(status_code=404, detail="Join request not found.")
+    if req.status != "pending":
+        raise HTTPException(status_code=409, detail=f"This join request is already {req.status}.")
+
+    user = db.query(User).filter(User.id == req.user_id, User.is_active == True).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User account not found.")
+
+    _assert_join_capacity(db, tenant.workspace_id, InvitationRole.MEMBER, user.id, user.email)
+
+    membership = (
+        db.query(WorkspaceMember)
+        .filter(WorkspaceMember.workspace_id == tenant.workspace_id, WorkspaceMember.user_id == user.id)
+        .first()
+    )
+    if membership is None:
+        db.add(WorkspaceMember(workspace_id=tenant.workspace_id, user_id=user.id, role=UserRole.USER, is_active=True))
+    elif not membership.is_active:
+        membership.is_active = True
+        membership.role = UserRole.USER
+
+    normalized_email = normalize_email(user.email)
+    member = (
+        db.query(Member)
+        .filter(
+            Member.workspace_id == tenant.workspace_id,
+            (Member.user_id == user.id) | (func.lower(Member.email) == normalized_email),
+        )
+        .first()
+    )
+    if member is None:
+        first, _, last = (user.full_name or "Member").strip().partition(" ")
+        db.add(
+            Member(
+                workspace_id=tenant.workspace_id,
+                user_id=user.id,
+                first_name=first or "Member",
+                last_name=last,
+                email=normalized_email,
+                phone=user.phone_e164 or user.phone or "",
+                status=MemberStatus.ACTIVE,
+                joined_date=date.today(),
+            )
+        )
+    elif member.user_id in (None, user.id):
+        member.user_id = user.id
+
+    req.status = "approved"
+    req.reviewed_by_user_id = tenant.user_id
+    req.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    db.commit()
+    return {"status": "approved", "request_id": req.id, "user_id": user.id, "workspace_id": tenant.workspace_id}
+
+
+@router.post("/join-requests/{request_id}/decline")
+def decline_join_request(
+    request_id: str,
+    tenant: TenantContext = Depends(require_roles("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    req = (
+        db.query(GymJoinRequest)
+        .filter(GymJoinRequest.id == request_id, GymJoinRequest.workspace_id == tenant.workspace_id)
+        .first()
+    )
+    if not req:
+        raise HTTPException(status_code=404, detail="Join request not found.")
+    if req.status != "pending":
+        raise HTTPException(status_code=409, detail=f"This join request is already {req.status}.")
+
+    req.status = "declined"
+    req.reviewed_by_user_id = tenant.user_id
+    req.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    db.commit()
+    return {"status": "declined", "request_id": req.id}

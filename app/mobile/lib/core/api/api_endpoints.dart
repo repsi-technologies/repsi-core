@@ -14,6 +14,25 @@ class ApiEndpoints {
   static const String phoneOtpVerify = '/auth/otp/verify';
   static const String signup = '/auth/signup';
   static const String myAvatar = '/auth/me/avatar';
+  static const String activateIndependent = '/auth/independent/activate';
+  static const String switchWorkspace = '/auth/switch-workspace';
+  static const String myWorkspaces = '/auth/me/workspaces';
+
+  // Invitations & Gym Join
+  static const String joinByCode = '/invitations/join-by-code';
+  static const String myJoinRequests = '/invitations/my-join-requests';
+
+  // Personal Fitness (Independent & Gym-linked)
+  static const String personalHome = '/personal/home';
+  static const String personalProfile = '/personal/profile';
+  static const String personalPlans = '/personal/plans';
+  static String personalPlanDetail(String id) => '/personal/plans/$id';
+  static const String personalActivities = '/personal/activities';
+  static const String personalActivitiesSync = '/personal/activities/sync';
+  static String personalPreviousExercise(String key) => '/personal/activities/previous-exercise/$key';
+  static const String personalMeasurements = '/personal/measurements';
+  static String personalMeasurementDetail(String id) => '/personal/measurements/$id';
+  static const String personalProgress = '/personal/progress';
 
   // Workspaces
   static const String workspaces = '/workspaces';
@@ -74,6 +93,9 @@ class ApiEndpoints {
   static const String aiAssistant = '/ai/assistant';
   static const String aiWorkoutQuestions = '/ai/workout/questions';
   static const String aiWorkoutSuggest = '/ai/workout/suggest';
+  static const String aiDietQuestions = '/ai/diet/questions';
+  static const String aiDietSuggest = '/ai/diet/suggest';
+  static const String aiCoachAsk = '/ai/coach/ask';
   static const String aiInsights = '/ai/insights';
   static const String aiReminders = '/ai/reminders';
 

@@ -34,15 +34,20 @@ class Settings(BaseSettings):
     OTP_RESEND_COOLDOWN_SECONDS: int = 60
 
     # Phone (WhatsApp) OTP
-    # "test" verifies against OTP_TEST_CODE and sends nothing; "aisensy" delivers via WhatsApp.
+    # "test" sends nothing; "aisensy" and "fast2sms" deliver WhatsApp OTPs.
     # "test" is refused when ENVIRONMENT=production (see validator below).
     OTP_PROVIDER: str = "test"
     OTP_TEST_CODE: str = "123456"
     ALLOW_TEST_OTP_IN_PRODUCTION: bool = False
     PHONE_OTP_EXPIRE_MINUTES: int = 5
-    PHONE_OTP_RESEND_COOLDOWN_SECONDS: int = 30
+    PHONE_OTP_RESEND_COOLDOWN_SECONDS: int = 60
     PHONE_OTP_MAX_SENDS_PER_HOUR: int = 5
     PHONE_OTP_MAX_ATTEMPTS: int = 5
+
+    # Fast2SMS Smart OTP (server-side only; OTP IDs must be configured for WhatsApp only).
+    FAST2SMS_API_KEY: str = ""
+    FAST2SMS_OTP_ID: str = ""
+    FAST2SMS_TIMEOUT_SECONDS: float = 15.0
 
     # AiSensy WhatsApp delivery (server-side only; never exposed to the frontend)
     AISENSY_API_URL: str = "https://backend.aisensy.com/campaign/t1/api/v2"
@@ -167,9 +172,11 @@ class Settings(BaseSettings):
     # Platform-wide Gemini calls (keep under the key's free-tier requests/day and requests/minute)
     AI_GLOBAL_DAILY_CALLS: int = 800
     AI_GLOBAL_CALLS_PER_MINUTE: int = 10
-    # Per-person daily Gemini calls (cache/knowledge-base answers are free and unlimited)
+    # Per-person daily and monthly Gemini calls (cache/knowledge-base answers are free and unlimited)
     AI_MEMBER_DAILY_CALLS: int = 5
     AI_STAFF_DAILY_CALLS: int = 20
+    AI_MEMBER_MONTHLY_CALLS: int = 80
+    AI_STAFF_MONTHLY_CALLS: int = 300
 
     # Hard cap on request bodies (largest upload is a 10 MB payment proof)
     MAX_REQUEST_BYTES: int = 12 * 1024 * 1024
@@ -242,10 +249,14 @@ class Settings(BaseSettings):
             if self.OTP_PROVIDER.lower() == "test" and not self.ALLOW_TEST_OTP_IN_PRODUCTION:
                 raise ValueError(
                     "OTP_PROVIDER=test (fixed OTP) is not allowed in production! "
-                    "Set OTP_PROVIDER=aisensy or set ALLOW_TEST_OTP_IN_PRODUCTION=true if intentionally testing in production."
+                    "Set OTP_PROVIDER=fast2sms or set ALLOW_TEST_OTP_IN_PRODUCTION=true if intentionally testing in production."
                 )
-        if self.OTP_PROVIDER.lower() not in {"test", "aisensy"}:
-            raise ValueError("OTP_PROVIDER must be 'test' or 'aisensy'.")
+            if self.OTP_PROVIDER.lower() == "fast2sms" and (
+                not self.FAST2SMS_API_KEY.strip() or not self.FAST2SMS_OTP_ID.strip()
+            ):
+                raise ValueError("FAST2SMS_API_KEY and FAST2SMS_OTP_ID are required when OTP_PROVIDER=fast2sms.")
+        if self.OTP_PROVIDER.lower() not in {"test", "aisensy", "fast2sms"}:
+            raise ValueError("OTP_PROVIDER must be 'test', 'aisensy', or 'fast2sms'.")
         return self
 
     @property

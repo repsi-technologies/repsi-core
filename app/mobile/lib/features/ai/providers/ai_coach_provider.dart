@@ -17,6 +17,11 @@ class AiCoachState {
   final AiDietPlan? dietPlan;
   final Map<String, dynamic> dietAnswers;
 
+  // Interactive Coach Q&A + Quotas
+  final bool isAskingCoach;
+  final Map<String, dynamic>? coachResponse;
+  final Map<String, dynamic>? quotaStatus;
+
   const AiCoachState({
     this.isLoading = false,
     this.isPersonalizingAi = false,
@@ -41,6 +46,9 @@ class AiCoachState {
       'weight_kg': 70,
       'allergies': 'none',
     },
+    this.isAskingCoach = false,
+    this.coachResponse,
+    this.quotaStatus,
   });
 
   AiCoachState copyWith({
@@ -52,6 +60,9 @@ class AiCoachState {
     bool? isDietLoading,
     AiDietPlan? dietPlan,
     Map<String, dynamic>? dietAnswers,
+    bool? isAskingCoach,
+    Map<String, dynamic>? coachResponse,
+    Map<String, dynamic>? quotaStatus,
   }) {
     return AiCoachState(
       isLoading: isLoading ?? this.isLoading,
@@ -62,6 +73,9 @@ class AiCoachState {
       isDietLoading: isDietLoading ?? this.isDietLoading,
       dietPlan: dietPlan ?? this.dietPlan,
       dietAnswers: dietAnswers ?? this.dietAnswers,
+      isAskingCoach: isAskingCoach ?? this.isAskingCoach,
+      coachResponse: coachResponse ?? this.coachResponse,
+      quotaStatus: quotaStatus ?? this.quotaStatus,
     );
   }
 }
@@ -155,6 +169,47 @@ class AiCoachNotifier extends StateNotifier<AiCoachState> {
       isDietLoading: false,
       dietPlan: fallback,
     );
+  }
+
+  Future<void> loadQuotaStatus() async {
+    try {
+      final res = await _api.get(ApiEndpoints.aiStatus);
+      state = state.copyWith(quotaStatus: Map<String, dynamic>.from(res.data as Map));
+    } catch (_) {}
+  }
+
+  Future<void> askCoach({
+    required String mode,
+    String? question,
+    String? exerciseName,
+    int days = 30,
+  }) async {
+    state = state.copyWith(isAskingCoach: true, error: null);
+    try {
+      final res = await _api.post(
+        ApiEndpoints.aiCoachAsk,
+        data: {
+          'mode': mode,
+          if (question != null && question.trim().isNotEmpty) 'question': question.trim(),
+          if (exerciseName != null && exerciseName.trim().isNotEmpty) 'exercise_name': exerciseName.trim(),
+          'days': days,
+        },
+      );
+      state = state.copyWith(
+        isAskingCoach: false,
+        coachResponse: Map<String, dynamic>.from(res.data as Map),
+      );
+      await loadQuotaStatus();
+    } catch (e) {
+      state = state.copyWith(
+        isAskingCoach: false,
+        coachResponse: {
+          'answer': 'AI Coach is currently offline. Stay consistent with progressive overload and balanced recovery.',
+          'tips': ['Aim for 7-9 hours of sleep', 'Log sets cleanly to track volume over time'],
+          'source': 'fallback',
+        },
+      );
+    }
   }
 
   AiWorkoutSuggestion _generateCuratedFallback(

@@ -80,5 +80,7 @@ api_router.include_router(broadcasts_router)
 api_router.include_router(templates_router)
 api_router.include_router(deliveries_router)
 from app.api.v1.ai import router as ai_router  # noqa: E402
+from app.api.v1.personal import router as personal_router  # noqa: E402
 
 api_router.include_router(ai_router)
+api_router.include_router(personal_router)

@@ -21,6 +21,7 @@ class SignupView extends ConsumerStatefulWidget {
 
 class _SignupViewState extends ConsumerState<SignupView> {
   int _currentStep = 0;
+  bool _isIndependent = true;
   final _step1FormKey = GlobalKey<FormState>();
   final _step2FormKey = GlobalKey<FormState>();
 
@@ -60,6 +61,18 @@ class _SignupViewState extends ConsumerState<SignupView> {
 
   Future<void> _handleStep1Submit() async {
     if (!_step1FormKey.currentState!.validate()) return;
+    if (_isIndependent) {
+      final success = await ref.read(authProvider.notifier).registerMember(
+            fullName: _fullNameController.text,
+            email: _emailController.text,
+            password: _passwordController.text,
+            accountType: 'independent',
+          );
+      if (success && mounted) {
+        context.go(RouteNames.personalOnboarding);
+      }
+      return;
+    }
     setState(() {
       _currentStep = 1;
     });
@@ -176,11 +189,21 @@ class _SignupViewState extends ConsumerState<SignupView> {
   }
 
   Widget _buildStep1(bool isDark) {
+    final loading = ref.watch(authProvider).status == AuthStatus.loading;
     return Form(
       key: _step1FormKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: true, label: Text('Personal Fitness'), icon: Icon(LucideIcons.flame, size: 16)),
+              ButtonSegment(value: false, label: Text('Join a Gym'), icon: Icon(LucideIcons.building2, size: 16)),
+            ],
+            selected: {_isIndependent},
+            onSelectionChanged: (sel) => setState(() => _isIndependent = sel.first),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           RepsiTextField(
             label: context.l10n.fullName,
             hintText: context.l10n.nameHintExample,
@@ -228,8 +251,9 @@ class _SignupViewState extends ConsumerState<SignupView> {
           ),
           const SizedBox(height: AppSpacing.xxl),
           RepsiButton(
-                text: context.l10n.continueToGym,
-            onPressed: _handleStep1Submit,
+            text: _isIndependent ? 'Create Personal Account' : context.l10n.continueToGym,
+            isLoading: loading,
+            onPressed: loading ? null : _handleStep1Submit,
             isFullWidth: true,
             size: RepsiButtonSize.large,
             trailingIcon: const Icon(LucideIcons.arrowRight, size: 18),

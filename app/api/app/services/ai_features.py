@@ -504,10 +504,15 @@ def _validate_answers(a: dict) -> dict:
     }
 
 
-def _candidates(db: Session, workspace_id: str, ans: dict) -> list[Exercise]:
+def _candidates(db: Session, workspace_id: Optional[str], ans: dict) -> list[Exercise]:
+    ws_filter = (
+        Exercise.workspace_id.is_(None)
+        if not workspace_id
+        else ((Exercise.workspace_id.is_(None)) | (Exercise.workspace_id == workspace_id))
+    )
     rows = db.scalars(select(Exercise).where(
         Exercise.status == "active",
-        (Exercise.workspace_id.is_(None)) | (Exercise.workspace_id == workspace_id),
+        ws_filter,
     ).order_by(Exercise.name)).all()
     allowed_eq = EQUIPMENT_ALLOWED[ans["equipment"]]
     excluded = set().union(*(LIMITATION_EXCLUDES[x] for x in ans["limitations"])) if ans["limitations"] else set()
@@ -572,15 +577,13 @@ def _rule_plan(ans: dict, cands: list[Exercise]) -> dict:
 
 
 def workout_suggestion(db: Session, ctx: AiContext, answers: dict, use_ai: bool) -> dict:
-    if not ctx.workspace_id:
-        raise HTTPException(status_code=400, detail="Workspace context required.")
     ans = _validate_answers(answers)
     if ans["health_flags"]:
         ai_core.log_usage(db, ctx, "workout", "rules")
         return {"plan": None, "safety_message": HEALTH_STOP, "disclaimer": DISCLAIMER, "source": "rules", "notice": None}
     cands = _candidates(db, ctx.workspace_id, ans)
     if len(cands) < 3:
-        raise HTTPException(status_code=422, detail="Your gym's exercise library doesn't have enough exercises for these answers yet.")
+        raise HTTPException(status_code=422, detail="Not enough exercises in the library for these answers yet.")
     plan = _rule_plan(ans, cands)
     if not use_ai:
         ai_core.log_usage(db, ctx, "workout", "rules")
@@ -627,7 +630,7 @@ def workout_suggestion(db: Session, ctx: AiContext, answers: dict, use_ai: bool)
         prompt=json.dumps({"answers": {k: v for k, v in ans.items() if k not in ("notes", "health_flags")}, "library": library})
         + (f"\n<user_input>{ans['notes']}</user_input>" if ans["notes"] else ""),
         validate=validate, fallback=lambda: plan, max_tokens=1100, temperature=0.4,
-        key=ai_core.cache_key("workout", ctx.workspace_id, [ans, sorted(e.id for e in alias.values())]),
+        key=ai_core.cache_key("workout", ctx.workspace_id or f"user:{ctx.user_id}", [ans, sorted(e.id for e in alias.values())]),
         ttl=timedelta(days=30),
     )
     return {"plan": result.data, "safety_message": None, "disclaimer": DISCLAIMER, "source": result.source, "notice": result.notice}
@@ -834,8 +837,6 @@ def _rule_diet(ans: dict) -> dict:
 
 
 def diet_suggestion(db: Session, ctx: AiContext, answers: dict, use_ai: bool) -> dict:
-    if not ctx.workspace_id:
-        raise HTTPException(status_code=400, detail="Workspace context required.")
     ans = _diet_answers(answers)
     if ans["health_flags"]:
         ai_core.log_usage(db, ctx, "diet", "rules")
@@ -882,6 +883,218 @@ def diet_suggestion(db: Session, ctx: AiContext, answers: dict, use_ai: bool) ->
                            "build_mainly_from_foods_they_have": [INGREDIENTS[k][0] for k in ans["ingredients"]]})
         + (f"\n<avoid>{ans['notes']}</avoid>" if ans["notes"] else ""),
         validate=validate, fallback=lambda: plan, max_tokens=1200, temperature=0.5,
-        key=ai_core.cache_key("diet", ctx.workspace_id, [ans]), ttl=timedelta(days=14),
+        key=ai_core.cache_key("diet", ctx.workspace_id or f"user:{ctx.user_id}", [ans]), ttl=timedelta(days=14),
     )
     return {"plan": result.data, "safety_message": None, "disclaimer": DISCLAIMER, "source": result.source, "notice": result.notice}
+
+
+def coach_ask(
+    db: Session,
+    ctx: AiContext,
+    *,
+    mode: str = "general",
+    question: Optional[str] = None,
+    exercise_name: Optional[str] = None,
+    equipment: Optional[list[str]] = None,
+    days: int = 30,
+) -> dict:
+    """Context-aware AI coach for workout Q&A, exercise substitutions, and progress summaries.
+
+    Metrics are pre-computed on the backend (consistency, volume, streak, PRs) and only compact
+    summaries—never raw PII or full histories—are sent to Gemini.
+    """
+    from app.services.personal import PersonalFitnessService
+
+    svc = PersonalFitnessService(db, ctx.user_id)
+    profile = svc.get_or_default_profile()
+    prog = svc.progress_summary(days=days)
+    c = prog["consistency"]
+    totals = prog["totals"]
+    top_prs = [
+        {"exercise": p["exercise_name"], "weight_kg": p["weight_kg"], "reps": p["reps"]}
+        for p in prog["personal_records"][:5]
+    ]
+    compact_context = {
+        "goal": profile["goal"],
+        "experience": profile["experience"],
+        "equipment": equipment or profile.get("available_equipment") or ["bodyweight"],
+        "days_window": prog["days"],
+        "completed_sessions": c["completed_sessions"],
+        "planned_sessions": c["planned_sessions"],
+        "consistency_pct": c["rate_pct"],
+        "streak_days": c["current_streak_days"],
+        "volume_kg": totals["volume_kg"],
+        "duration_minutes": totals["duration_minutes"],
+        "distance_km": totals["distance_km"],
+        "top_prs": top_prs,
+    }
+
+    cleaned_q = clean_text(scrub_pii(question or ""), 400)
+    cleaned_ex = clean_text(scrub_pii(exercise_name or ""), 120)
+
+    if mode == "substitution":
+        if not cleaned_ex:
+            raise HTTPException(status_code=422, detail="Provide exercise_name for substitution.")
+        ws_filter = (
+            Exercise.workspace_id.is_(None)
+            if not ctx.workspace_id
+            else ((Exercise.workspace_id.is_(None)) | (Exercise.workspace_id == ctx.workspace_id))
+        )
+        all_exs = db.scalars(select(Exercise).where(Exercise.status == "active", ws_filter).order_by(Exercise.name)).all()
+        target_ex = next((e for e in all_exs if cleaned_ex.lower() in e.name.lower()), None)
+        target_pattern = target_ex.movement_pattern if target_ex else None
+        same_pattern = [
+            e.name
+            for e in all_exs
+            if (not target_ex or e.id != target_ex.id)
+            and (not target_pattern or e.movement_pattern == target_pattern)
+        ][:5]
+        if not same_pattern:
+            same_pattern = [e.name for e in all_exs[:5]]
+
+        def fallback_sub() -> dict:
+            return {
+                "answer": f"Good substitutes for {cleaned_ex} matching your setup: " + ", ".join(same_pattern[:3]) + ".",
+                "alternatives": same_pattern[:3],
+                "tips": [
+                    "Keep the same rep range and effort (1–3 reps in reserve).",
+                    "Choose a variation that feels smooth on your joints.",
+                ],
+            }
+
+        def validate_sub(raw: dict) -> dict:
+            ans_txt = clean_text(raw.get("answer"), 500)
+            alts = clean_list(raw.get("alternatives"), 4, 80) or same_pattern[:3]
+            if len(ans_txt) < 8:
+                raise ValueError("empty substitution answer")
+            return {
+                "answer": ans_txt,
+                "alternatives": alts,
+                "tips": clean_list(raw.get("tips"), 3, 140),
+            }
+
+        res = ai_core.run(
+            db,
+            ctx,
+            "coach_substitution",
+            system=(
+                "You are a concise strength coach. Suggest up to 3 practical exercise substitutions using only safe "
+                "common movements matching the user's equipment. "
+                'Shape: {"answer": str (max 60 words), "alternatives": [up to 3 names], "tips": [up to 2 short strings]}'
+            ),
+            prompt=json.dumps({
+                "exercise": cleaned_ex,
+                "target_pattern": target_pattern,
+                "library_candidates": same_pattern,
+                "context": compact_context,
+            }) + (f"\n<user_input>{cleaned_q}</user_input>" if cleaned_q else ""),
+            validate=validate_sub,
+            fallback=fallback_sub,
+            max_tokens=280,
+            temperature=0.3,
+            key=ai_core.cache_key(
+                "coach_sub",
+                ctx.workspace_id or f"user:{ctx.user_id}",
+                [cleaned_ex.lower(), sorted(compact_context["equipment"]), cleaned_q.lower()],
+            ),
+            ttl=timedelta(days=7),
+        )
+        return {**res.data, "mode": mode, "metrics": compact_context, "source": res.source, "notice": res.notice, "disclaimer": DISCLAIMER}
+
+    if mode == "progress_summary":
+        def fallback_prog() -> dict:
+            if c["completed_sessions"] == 0:
+                summary = f"You haven't logged a session in the last {prog['days']} days yet. Start with a quick 20-minute workout to build momentum."
+            else:
+                summary = (
+                    f"In the last {prog['days']} days you completed {c['completed_sessions']}/{c['planned_sessions']} "
+                    f"planned sessions ({c['rate_pct']}% consistency), lifted {totals['volume_kg']:,.0f} kg total volume, "
+                    f"and trained for {totals['duration_minutes']} min (streak: {c['current_streak_days']} days)."
+                )
+            return {
+                "answer": summary,
+                "alternatives": [],
+                "tips": [
+                    f"Target {profile['workout_days_per_week']} sessions/week aligned with your {profile['goal'].replace('_', ' ')} goal.",
+                    "Beat your previous session by +1 rep or +1–2.5 kg where form stays clean.",
+                ],
+            }
+
+        def validate_prog(raw: dict) -> dict:
+            ans_txt = clean_text(raw.get("answer"), 600)
+            if len(ans_txt) < 12:
+                raise ValueError("empty progress summary")
+            return {
+                "answer": ans_txt,
+                "alternatives": [],
+                "tips": clean_list(raw.get("tips"), 3, 150),
+            }
+
+        res = ai_core.run(
+            db,
+            ctx,
+            "coach_progress",
+            system=(
+                "You are a supportive personal fitness coach. Using only the pre-computed metrics JSON, write a crisp, "
+                "motivating coaching summary and up to 3 actionable next-week tips. Do not invent numbers. "
+                'Shape: {"answer": str (max 80 words), "tips": [up to 3 short actionable strings]}'
+            ),
+            prompt=json.dumps({"metrics": compact_context}),
+            validate=validate_prog,
+            fallback=fallback_prog,
+            max_tokens=300,
+            temperature=0.35,
+            key=ai_core.cache_key("coach_prog", f"user:{ctx.user_id}", compact_context),
+            ttl=timedelta(hours=12),
+        )
+        return {**res.data, "mode": mode, "metrics": compact_context, "source": res.source, "notice": res.notice, "disclaimer": DISCLAIMER}
+
+    if len(cleaned_q) < 2:
+        raise HTTPException(status_code=422, detail="Ask a fitness or workout question.")
+
+    def fallback_general() -> dict:
+        return {
+            "answer": (
+                f"For your {profile['goal'].replace('_', ' ')} goal ({profile['experience']} level, "
+                f"{profile['workout_days_per_week']}x/week), prioritize compound movements first, keep 1–3 reps in reserve, "
+                f"and aim for {profile['workout_duration_minutes']} minutes per session."
+            ),
+            "alternatives": [],
+            "tips": [
+                "Warm up 5 minutes before heavy sets.",
+                "Track sets, reps, and weights consistently to trigger progressive overload.",
+            ],
+        }
+
+    def validate_general(raw: dict) -> dict:
+        ans_txt = clean_text(raw.get("answer"), 650)
+        if len(ans_txt) < 10:
+            raise ValueError("empty coach answer")
+        return {
+            "answer": ans_txt,
+            "alternatives": clean_list(raw.get("alternatives"), 3, 80),
+            "tips": clean_list(raw.get("tips"), 3, 150),
+        }
+
+    res = ai_core.run(
+        db,
+        ctx,
+        "coach_qa",
+        system=(
+            "You are REPSI's certified fitness coach. Answer the user's training, exercise form, recovery, or programming "
+            "question safely using their compact context. Keep advice practical, concise, and non-medical. "
+            'Shape: {"answer": str (max 90 words), "alternatives": [optional exercise suggestions], "tips": [up to 3 short strings]}'
+        ),
+        prompt=json.dumps({"context": compact_context}) + f"\n<user_input>{cleaned_q}</user_input>",
+        validate=validate_general,
+        fallback=fallback_general,
+        max_tokens=320,
+        temperature=0.35,
+        key=ai_core.cache_key(
+            "coach_qa",
+            f"user:{ctx.user_id}",
+            [profile["goal"], profile["experience"], cleaned_q.lower()],
+        ),
+        ttl=timedelta(hours=24),
+    )
+    return {**res.data, "mode": "general", "metrics": compact_context, "source": res.source, "notice": res.notice, "disclaimer": DISCLAIMER}

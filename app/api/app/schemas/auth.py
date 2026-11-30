@@ -30,6 +30,7 @@ class UserResponse(BaseModel):
     email_verified: bool = False
     phone_verified: bool = False
     onboarding_required: bool = False
+    fitness_mode: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -97,8 +98,9 @@ class MemberRegisterRequest(BaseModel):
     full_name: str
     email: EmailStr
     password: str
-    workspace_slug: str
+    workspace_slug: str | None = None
     phone: str | None = None
+    account_type: Literal["gym_member", "independent"] = "gym_member"
 
 
 class PasswordResetRequest(BaseModel):
@@ -187,6 +189,7 @@ class SignupRequest(BaseModel):
     country: str | None = None
     phone_code: str | None = None
     email_code: str | None = None
+    account_type: Literal["gym_owner", "independent"] | None = None
 
     _pw = field_validator("password")(_check_password)
 
@@ -208,6 +211,10 @@ class IdentitySummary(BaseModel):
     phone: str | None = None
     phone_verified: bool
     google_linked: bool
+
+
+class SwitchWorkspaceRequest(BaseModel):
+    workspace_id: str | None = None
     google_email: str | None = None
 
 

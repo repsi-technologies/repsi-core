@@ -78,6 +78,7 @@ class User(Base, TimestampMixin):
     is_superadmin = Column(Boolean, default=False, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     preferred_language = Column(String(10), default="en", nullable=False)
+    fitness_mode = Column(String(32), nullable=True)  # "independent" for personal fitness users without a gym
 
     # Relationships
     workspaces = relationship(

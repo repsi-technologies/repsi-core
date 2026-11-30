@@ -20,6 +20,8 @@ import '../data/coaching_api.dart';
 import '../data/coaching_models.dart';
 import '../../member/presentation/exercise_media_widget.dart';
 import '../../member/presentation/views/exercise_library_view.dart';
+import '../../personal/providers/personal_provider.dart';
+import '../../personal/views/activity_logger_view.dart';
 import 'goal_setup_view.dart';
 import 'workout_runner_view.dart';
 
@@ -38,6 +40,58 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
   int _myPlanDay = 0;
   int _selectedTemplateIdx = 2; // Default to Chest Hypertrophy blast
   int _templateDayIdx = 0;
+
+  Future<void> _showCreateCustomPlanSheet() async {
+    final titleCtrl = TextEditingController();
+    final exCtrl = TextEditingController(text: 'Barbell Squat, Push-ups, Dumbbell Row');
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.viewInsetsOf(ctx).bottom + 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Create Custom Workout Plan', style: AppTypography.headingMedium),
+            const SizedBox(height: 12),
+            TextField(
+              controller: titleCtrl,
+              decoration: const InputDecoration(labelText: 'Plan Title', hintText: 'e.g. Upper / Lower Split', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: exCtrl,
+              maxLines: 2,
+              decoration: const InputDecoration(labelText: 'Exercises (comma separated)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () async {
+                final title = titleCtrl.text.trim();
+                if (title.length < 2) return;
+                final exercises = exCtrl.text
+                    .split(',')
+                    .map((s) => s.trim())
+                    .where((s) => s.isNotEmpty)
+                    .map((name) => {'name': name, 'sets': 3, 'reps': '8-12', 'rest_seconds': 60})
+                    .toList();
+                await ref.read(personalFitnessProvider.notifier).createCustomPlan({
+                  'title': title,
+                  'days': [
+                    {'day_index': 1, 'name': 'Day 1', 'focus': title, 'exercises': exercises},
+                  ],
+                  'client_ref': 'plan-${DateTime.now().microsecondsSinceEpoch}',
+                });
+                if (ctx.mounted) Navigator.pop(ctx);
+              },
+              child: const Text('Save Custom Plan'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _editGoal(MemberGoal? current) async {
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
@@ -65,6 +119,16 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
           style: AppTypography.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Log Workout / Activity',
+            icon: const Icon(LucideIcons.plus, color: AppColors.primary),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ActivityLoggerView()),
+              );
+            },
+          ),
           IconButton(
             tooltip: context.l10n.exerciseLibrary,
             icon: const Icon(Icons.menu_book_rounded, color: AppColors.primary),
@@ -314,11 +378,70 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
         }
 
         final day = p.days[_myPlanDay.clamp(0, p.days.length - 1)];
+        final personalState = ref.watch(personalFitnessProvider);
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 4, AppSpacing.pageHorizontalPadding, 24),
           children: [
             RepsiStaggerItem(child: GoalHeroCard(plan: p, onEdit: () => _editGoal(goal))),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ActivityLoggerView()),
+                    ),
+                    icon: const Icon(LucideIcons.activity, size: 16),
+                    label: const Text('Log Activity', overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _showCreateCustomPlanSheet,
+                    icon: const Icon(LucideIcons.plus, size: 16),
+                    label: const Text('Custom Plan', overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+              ],
+            ),
+            if (personalState.plans.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text('My Custom Plans', style: AppTypography.sectionHeading.copyWith(color: palette.text)),
+              const SizedBox(height: 8),
+              for (final plan in personalState.plans)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: const Icon(LucideIcons.dumbbell, color: AppColors.primary),
+                    title: Text(plan['title']?.toString() ?? 'Custom Plan'),
+                    subtitle: Text('${(plan['days'] as List? ?? const []).length} day(s)'),
+                    trailing: TextButton(
+                      onPressed: () {
+                        final firstDay = ((plan['days'] as List?)?.firstOrNull as Map?) ?? {};
+                        final exs = (firstDay['exercises'] as List? ?? const [])
+                            .whereType<Map>()
+                            .map((e) => Map<String, dynamic>.from(e))
+                            .toList();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ActivityLoggerView(
+                              initialActivityType: 'strength',
+                              initialTitle: plan['title']?.toString(),
+                              planId: plan['id']?.toString(),
+                              initialExercises: exs,
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text('Start'),
+                    ),
+                  ),
+                ),
+            ],
             const SizedBox(height: 20),
             RepsiStaggerItem(
               index: 1,

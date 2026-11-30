@@ -17,6 +17,8 @@ import 'qr_attendance_view.dart';
 import 'trainer_chat_view.dart';
 import '../../../coaching/views/my_trainer_view.dart';
 import '../../../coaching/views/workout_plan_view.dart';
+import '../../../personal/views/join_gym_sheet.dart';
+import '../../../personal/views/personal_onboarding_view.dart';
 import '../../../../shared/widgets/theme_mode_sheet.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/language_selector_sheet.dart';
@@ -27,20 +29,47 @@ class MemberProfileView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Only destinations backed by real data are listed.
+    final user = ref.watch(authProvider).user;
+    final hasGym = user?.hasGym ?? false;
     final menuItems = [
       {
-        'icon': LucideIcons.userRound,
-        'title': context.l10n.myTrainer,
-        'route': 'trainer',
-        'badge': null
+        'icon': LucideIcons.slidersHorizontal,
+        'title': 'Fitness Profile & Goals',
+        'route': 'personalProfile',
+        'badge': null,
       },
       {
-        'icon': LucideIcons.messageCircle,
-        'title': context.l10n.messages,
-        'route': 'messages',
-        'badge': null
+        'icon': LucideIcons.building2,
+        'title': hasGym ? 'Switch or Join Gym' : 'Join a Gym',
+        'route': 'joinGym',
+        'badge': hasGym ? 'GYM' : 'SOLO',
       },
+      if (hasGym) ...[
+        {
+          'icon': LucideIcons.userRound,
+          'title': context.l10n.myTrainer,
+          'route': 'trainer',
+          'badge': null
+        },
+        {
+          'icon': LucideIcons.messageCircle,
+          'title': context.l10n.messages,
+          'route': 'messages',
+          'badge': null
+        },
+        {
+          'icon': LucideIcons.receipt,
+          'title': context.l10n.paymentsAndInvoices,
+          'route': 'payments',
+          'badge': null
+        },
+        {
+          'icon': LucideIcons.qrCode,
+          'title': context.l10n.qrGymCheckIn,
+          'route': 'attendance',
+          'badge': null
+        },
+      ],
       {
         'icon': LucideIcons.flag,
         'title': context.l10n.myGoalAndPlan,
@@ -52,18 +81,6 @@ class MemberProfileView extends ConsumerWidget {
         'title': context.l10n.aiWorkoutCoach,
         'route': 'aiCoach',
         'badge': 'AI'
-      },
-      {
-        'icon': LucideIcons.receipt,
-        'title': context.l10n.paymentsAndInvoices,
-        'route': 'payments',
-        'badge': null
-      },
-      {
-        'icon': LucideIcons.qrCode,
-        'title': context.l10n.qrGymCheckIn,
-        'route': 'attendance',
-        'badge': null
       },
       {
         'icon': LucideIcons.bell,
@@ -96,8 +113,6 @@ class MemberProfileView extends ConsumerWidget {
         'badge': null
       },
     ];
-
-    final user = ref.watch(authProvider).user;
     final userName =
         (user?.fullName.isNotEmpty == true) ? user!.fullName : context.l10n.commonMember;
     final userEmail = user?.email ?? '';
@@ -176,7 +191,12 @@ class MemberProfileView extends ConsumerWidget {
                     child: RepsiCard(
                       onTap: () {
                         final route = item['route'];
-                        if (route == 'trainer') {
+                        if (route == 'personalProfile') {
+                          Navigator.push(
+                              context, MaterialPageRoute(builder: (_) => const PersonalOnboardingView(editMode: true)));
+                        } else if (route == 'joinGym') {
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const JoinGymView()));
+                        } else if (route == 'trainer') {
                           Navigator.push(context, MaterialPageRoute(builder: (_) => const MyTrainerView()));
                         } else if (route == 'messages') {
                           Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainerChatView()));

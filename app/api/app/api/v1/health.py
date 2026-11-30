@@ -61,7 +61,6 @@ class HealthSummary(BaseModel):
 
 def _own(db: Session, tenant: TenantContext):
     return db.query(HealthDailyActivity).filter(
-        HealthDailyActivity.workspace_id == tenant.workspace_id,
         HealthDailyActivity.user_id == tenant.user_id,
     )
 
@@ -74,6 +73,7 @@ def sync_daily_activity(
 ):
     """Idempotent upsert of the signed-in user's daily totals (max 31 days, none in the future)."""
     today = datetime.now(timezone.utc).date()
+    scope_ws = tenant.workspace_id or "personal"
     seen: set[date] = set()
     rows = []
     for item in req.days:
@@ -81,11 +81,13 @@ def sync_daily_activity(
             continue
         seen.add(item.day)
         row = _own(db, tenant).filter(
-            HealthDailyActivity.day == item.day, HealthDailyActivity.source == req.source
+            HealthDailyActivity.workspace_id == scope_ws,
+            HealthDailyActivity.day == item.day,
+            HealthDailyActivity.source == req.source,
         ).first()
         if row is None:
             row = HealthDailyActivity(
-                workspace_id=tenant.workspace_id, user_id=tenant.user_id, day=item.day, source=req.source
+                workspace_id=scope_ws, user_id=tenant.user_id, day=item.day, source=req.source
             )
             db.add(row)
         row.steps = item.steps

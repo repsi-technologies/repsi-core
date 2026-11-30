@@ -164,13 +164,13 @@ class CoachingService:
     def __init__(self, db: Session, tenant: TenantContext):
         self.db = db
         self.tenant = tenant
-        self.actor = FitnessActor(db, tenant)
         self.ws = tenant.workspace_id
+        self.actor = FitnessActor(db, tenant) if tenant.workspace_id else None
 
     # -- helpers
     def _require_member(self) -> Member:
-        if self.actor.kind != "member":
-            raise HTTPException(status_code=403, detail="Only members can do this.")
+        if not self.actor or self.actor.kind != "member":
+            raise HTTPException(status_code=403, detail="Only gym members can do this.")
         return self.actor.member
 
     def _require_assigner(self) -> None:
@@ -231,6 +231,27 @@ class CoachingService:
 
     # -- member
     def me(self) -> dict:
+        if not self.ws:
+            from app.services.personal import PersonalFitnessService
+
+            profile = PersonalFitnessService(self.db, self.tenant.user_id).get_or_default_profile()
+            return {
+                "member_id": None,
+                "goal": {
+                    "id": f"personal:{self.tenant.user_id}",
+                    "member_id": None,
+                    "goal": profile["goal"],
+                    "fitness_level": profile["experience"],
+                    "days_per_week": profile["workout_days_per_week"],
+                    "session_minutes": profile["workout_duration_minutes"],
+                    "focus_areas": profile.get("preferred_activities") or [],
+                    "notes": None,
+                    "created_at": profile.get("updated_at"),
+                },
+                "trainers": [],
+                "requests": [],
+                "has_pending_request": False,
+            }
         member = self._require_member()
         requests = self.db.query(TrainerRequest).filter(
             TrainerRequest.workspace_id == self.ws, TrainerRequest.member_id == member.id,
@@ -241,6 +262,37 @@ class CoachingService:
                 "has_pending_request": any(r.status == "pending" for r in requests)}
 
     def set_goal(self, data) -> dict:
+        if not self.ws:
+            from app.schemas.personal import PersonalProfileUpdate
+            from app.services.personal import PersonalFitnessService
+
+            svc = PersonalFitnessService(self.db, self.tenant.user_id)
+            cur = svc.get_or_default_profile()
+            updated = svc.upsert_profile(
+                PersonalProfileUpdate(
+                    goal=data.goal if data.goal in GOALS else "general_fitness",
+                    experience=data.fitness_level,
+                    preferred_activities=list(dict.fromkeys(data.focus_areas or cur.get("preferred_activities") or [])),
+                    available_equipment=cur.get("available_equipment") or ["bodyweight"],
+                    preferred_days=cur.get("preferred_days") or [],
+                    workout_days_per_week=data.days_per_week,
+                    workout_duration_minutes=data.session_minutes,
+                    weight_kg=cur.get("weight_kg"),
+                    height_cm=cur.get("height_cm"),
+                    measurements_private=cur.get("measurements_private", True),
+                )
+            )
+            return {
+                "id": f"personal:{self.tenant.user_id}",
+                "member_id": None,
+                "goal": updated["goal"],
+                "fitness_level": updated["experience"],
+                "days_per_week": updated["workout_days_per_week"],
+                "session_minutes": updated["workout_duration_minutes"],
+                "focus_areas": updated.get("preferred_activities") or [],
+                "notes": data.notes,
+                "created_at": updated.get("updated_at"),
+            }
         member = self._require_member()
         g = MemberGoal(workspace_id=self.ws, member_id=member.id, goal=data.goal, fitness_level=data.fitness_level,
                        days_per_week=data.days_per_week, session_minutes=data.session_minutes,
@@ -252,6 +304,9 @@ class CoachingService:
         return self.goal_out(g)
 
     def goal_history(self) -> list:
+        if not self.ws:
+            me_data = self.me()
+            return [me_data["goal"]] if me_data.get("goal") else []
         member = self._require_member()
         rows = self.db.query(MemberGoal).filter(
             MemberGoal.workspace_id == self.ws, MemberGoal.member_id == member.id,
@@ -259,6 +314,24 @@ class CoachingService:
         return [self.goal_out(g) for g in rows]
 
     def my_suggestions(self) -> dict:
+        if not self.ws:
+            from app.services.personal import PersonalFitnessService
+
+            profile = PersonalFitnessService(self.db, self.tenant.user_id).get_or_default_profile()
+            goal_map = {"muscle_building": "muscle_gain", "flexibility": "mobility", "maintaining_fitness": "general_fitness"}
+            g_name = goal_map.get(profile["goal"], profile["goal"])
+            if g_name not in GOALS:
+                g_name = "general_fitness"
+            return {
+                **build_plan(
+                    self.db,
+                    g_name,
+                    profile["experience"],
+                    profile["workout_days_per_week"],
+                    profile["workout_duration_minutes"],
+                ),
+                "goal_id": f"personal:{self.tenant.user_id}",
+            }
         member = self._require_member()
         g = self.current_goal(member.id)
         if not g:
@@ -368,5 +441,7 @@ class CoachingService:
         return self.request_out(r)
 
     def member_goal(self, member_id: str) -> dict:
+        if not self.actor:
+            raise HTTPException(status_code=403, detail="Workspace context required.")
         member = self.actor.member_for(member_id)
         return {"member_id": member.id, "goal": self.goal_out(self.current_goal(member.id))}

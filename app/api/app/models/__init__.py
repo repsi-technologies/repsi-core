@@ -68,6 +68,13 @@ from app.models.billing import (
 from app.models.biometric import BiometricDevice, BiometricDeviceStatus
 from app.models.ai import AiResponseCache, AiUsageLog
 from app.models.communication import Broadcast, DeviceToken, MessageTemplate, NotificationDelivery, NotificationPreference
+from app.models.personal import (
+    GymJoinRequest,
+    PersonalActivitySession,
+    PersonalFitnessProfile,
+    PersonalMeasurement,
+    PersonalWorkoutPlan,
+)
 
 __all__ = [
     "AiResponseCache",

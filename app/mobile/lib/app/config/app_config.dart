@@ -10,7 +10,7 @@ class AppConfig {
   static const String defaultWorkspaceSlug = 'apex-fitness';
 
   static const String _definedBaseUrl = String.fromEnvironment('API_BASE_URL');
-  static const String _productionBaseUrl = 'https://api.repsi.app/api/v1';
+  static const String _productionBaseUrl = 'https://repsi-api.vercel.app/api/v1';
 
   static String get baseUrl {
     if (_definedBaseUrl.isNotEmpty) return _normalize(_definedBaseUrl);

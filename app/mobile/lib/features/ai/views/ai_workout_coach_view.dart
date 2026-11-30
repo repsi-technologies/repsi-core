@@ -18,14 +18,31 @@ import '../models/workout_plan_model.dart';
 import '../providers/ai_coach_provider.dart';
 
 class AiWorkoutCoachView extends ConsumerStatefulWidget {
-  const AiWorkoutCoachView({super.key});
+  final bool embedded;
+
+  const AiWorkoutCoachView({super.key, this.embedded = false});
 
   @override
   ConsumerState<AiWorkoutCoachView> createState() => _AiWorkoutCoachViewState();
 }
 
 class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
-  String _activeTab = 'workout'; // 'workout' or 'diet'
+  String _activeTab = 'ask'; // 'ask', 'workout', or 'diet'
+  final _questionCtrl = TextEditingController();
+  final _subExerciseCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(aiCoachProvider.notifier).loadQuotaStatus());
+  }
+
+  @override
+  void dispose() {
+    _questionCtrl.dispose();
+    _subExerciseCtrl.dispose();
+    super.dispose();
+  }
 
   final Map<String, String> _muscleFocusLabels = const {
     'chest': '⚡ Chest & Triceps Hypertrophy',
@@ -78,6 +95,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : context.palette.background,
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.embedded,
         title: Row(
           children: [
             Container(
@@ -122,7 +140,16 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   children: [
                     Expanded(
                       child: _buildSegmentButton(
-                        label: 'Workout Coach',
+                        label: 'Coach',
+                        icon: LucideIcons.sparkles,
+                        isSelected: _activeTab == 'ask',
+                        onTap: () => setState(() => _activeTab = 'ask'),
+                        isDark: isDark,
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildSegmentButton(
+                        label: 'Plan',
                         icon: LucideIcons.dumbbell,
                         isSelected: _activeTab == 'workout',
                         onTap: () => setState(() => _activeTab = 'workout'),
@@ -131,7 +158,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                     ),
                     Expanded(
                       child: _buildSegmentButton(
-                        label: 'Diet & Nutrition',
+                        label: 'Diet',
                         icon: LucideIcons.utensils,
                         isSelected: _activeTab == 'diet',
                         onTap: () => setState(() => _activeTab = 'diet'),
@@ -145,7 +172,9 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
               const SizedBox(height: 18),
 
               // 2. Active Tab Content
-              if (_activeTab == 'workout') ...[
+              if (_activeTab == 'ask') ...[
+                _buildAskCoachTab(context, state, notifier, isDark),
+              ] else if (_activeTab == 'workout') ...[
                 _buildWorkoutCoachTab(context, state, notifier, isDark),
               ] else ...[
                 _buildDietCoachTab(context, state, notifier, isDark),
@@ -198,15 +227,19 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   ? Colors.white
                   : (isDark ? AppColors.darkTextSecondary : context.palette.textSecondary),
             ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected
-                    ? Colors.white
-                    : (isDark ? AppColors.darkText : context.palette.text),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  color: isSelected
+                      ? Colors.white
+                      : (isDark ? AppColors.darkText : context.palette.text),
+                ),
               ),
             ),
           ],
@@ -1100,6 +1133,187 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildAskCoachTab(
+    BuildContext context,
+    AiCoachState state,
+    AiCoachNotifier notifier,
+    bool isDark,
+  ) {
+    final p = context.palette;
+    final quota = state.quotaStatus;
+    final res = state.coachResponse;
+    final alts = (res?['alternatives'] as List? ?? const []).map((e) => e.toString()).toList();
+    final tips = (res?['tips'] as List? ?? const []).map((e) => e.toString()).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (quota != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: RepsiCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  const Icon(LucideIcons.sparkles, size: 16, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Daily AI: ${quota['person_used'] ?? 0}/${quota['person_limit'] ?? 5} • '
+                      'Monthly: ${quota['person_monthly_used'] ?? 0}/${quota['person_monthly_limit'] ?? 80}',
+                      style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        RepsiCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Context-Aware AI Coach', style: AppTypography.headingSmall.copyWith(color: p.text)),
+              const SizedBox(height: 6),
+              Text(
+                'Uses your goal, equipment, and backend-computed volume, consistency & PRs without sharing raw personal data.',
+                style: AppTypography.caption.copyWith(color: p.textSecondary),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _questionCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Ask a training or form question',
+                  hintText: 'e.g. How should I progress my squat if my lower back gets tight?',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: RepsiButton(
+                      text: 'Ask Coach',
+                      isLoading: state.isAskingCoach,
+                      onPressed: state.isAskingCoach
+                          ? null
+                          : () {
+                              if (_questionCtrl.text.trim().length < 2) return;
+                              notifier.askCoach(mode: 'general', question: _questionCtrl.text);
+                            },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+                      ),
+                      onPressed: state.isAskingCoach ? null : () => notifier.askCoach(mode: 'progress_summary', days: 30),
+                      icon: const Icon(LucideIcons.trendingUp, size: 16),
+                      label: const Text('My Progress', maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        RepsiCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Quick Exercise Substitution', style: AppTypography.headingSmall.copyWith(color: p.text)),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _subExerciseCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Exercise to swap',
+                        hintText: 'e.g. Barbell Bench Press',
+                        isDense: true,
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 92,
+                    child: FilledButton(
+                      onPressed: state.isAskingCoach
+                          ? null
+                          : () {
+                              if (_subExerciseCtrl.text.trim().isEmpty) return;
+                              notifier.askCoach(mode: 'substitution', exerciseName: _subExerciseCtrl.text);
+                            },
+                      child: const Text('Swap'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (res != null) ...[
+          const SizedBox(height: 14),
+          RepsiCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(LucideIcons.bot, size: 18, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Text('Coach Response', style: AppTypography.headingSmall.copyWith(color: p.text)),
+                    const Spacer(),
+                    Chip(label: Text((res['source']?.toString() ?? 'ai').toUpperCase())),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(res['answer']?.toString() ?? '', style: AppTypography.bodyMedium.copyWith(color: p.text)),
+                if (alts.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text('Recommended Alternatives', style: AppTypography.labelMedium.copyWith(color: p.textSecondary)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [for (final a in alts) Chip(label: Text(a))],
+                  ),
+                ],
+                if (tips.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  for (final tip in tips)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(LucideIcons.check, size: 14, color: AppColors.success),
+                          const SizedBox(width: 6),
+                          Expanded(child: Text(tip, style: AppTypography.caption.copyWith(color: p.textSecondary))),
+                        ],
+                      ),
+                    ),
+                ],
+                if (res['notice'] != null) ...[
+                  const SizedBox(height: 8),
+                  Text(res['notice'].toString(), style: AppTypography.caption.copyWith(color: AppColors.warning)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

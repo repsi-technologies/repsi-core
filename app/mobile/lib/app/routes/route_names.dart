@@ -7,6 +7,7 @@ class RouteNames {
   static const String forgotPassword = '/auth/forgot-password';
   static const String verifyOtp = '/auth/verify-otp';
   static const String completeProfile = '/auth/complete-profile';
+  static const String personalOnboarding = '/auth/personal-onboarding';
   static const String selectRole = '/auth/select-role';
   static const String selectWorkspace = '/auth/select-workspace';
 

@@ -21,10 +21,17 @@ ANALYTICS_ROLES = ("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")
 
 
 def ai_context(tenant: TenantContext, db: Session) -> ai_core.AiContext:
-    if not tenant.workspace_id or tenant.workspace_id == "platform":
-        raise HTTPException(status_code=400, detail="Open a gym workspace to use REPSI AI.")
+    if tenant.workspace_id == "platform":
+        raise HTTPException(status_code=400, detail="Open a gym workspace to use platform AI.")
+    if not tenant.workspace_id:
+        return ai_core.AiContext(workspace_id=None, user_id=tenant.user_id, role=tenant.role, plan_code="independent")
     plan_code = BillingService.entitlement_snapshot(db, tenant.workspace_id)["plan_code"]
     return ai_core.AiContext(workspace_id=tenant.workspace_id, user_id=tenant.user_id, role=tenant.role, plan_code=plan_code)
+
+
+def _require_ai_if_workspace(feature_key: str, tenant: TenantContext, db: Session) -> None:
+    if tenant.workspace_id:
+        require_feature(feature_key)(tenant, db)
 
 
 class AssistantRequest(BaseModel):
@@ -41,10 +48,23 @@ class DietRequest(BaseModel):
     use_ai: bool = False
 
 
+class CoachAskRequest(BaseModel):
+    mode: Literal["general", "substitution", "progress_summary"] = "general"
+    question: Optional[str] = Field(default=None, max_length=500)
+    exercise_name: Optional[str] = Field(default=None, max_length=120)
+    equipment: Optional[list[str]] = Field(default=None, max_length=20)
+    days: int = Field(default=30, ge=7, le=180)
+
+
 @router.get("/status")
 def ai_status(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
     """What the caller can use today: configuration, plan features and remaining Gemini calls."""
     ctx = ai_context(tenant, db)
+    if not tenant.workspace_id:
+        return {
+            **ai_core.quota_status(db, ctx),
+            "features": {"ai_assistant": True, "ai_insights": False, "ai_workouts": True},
+        }
     features = BillingService.entitlement_snapshot(db, tenant.workspace_id)["features"]
     return {
         **ai_core.quota_status(db, ctx),
@@ -52,9 +72,10 @@ def ai_status(tenant: TenantContext = Depends(get_current_tenant), db: Session =
     }
 
 
-@router.post("/assistant", dependencies=[Depends(require_feature("ai_assistant"))])
+@router.post("/assistant")
 def ask_assistant(data: AssistantRequest, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
     """In-app help and support: knowledge base first, Gemini only for unclear questions."""
+    _require_ai_if_workspace("ai_assistant", tenant, db)
     return ai_features.assistant(db, ai_context(tenant, db), data.question)
 
 
@@ -83,9 +104,11 @@ def workout_questions(tenant: TenantContext = Depends(get_current_tenant)):
     return {"questions": ai_features.QUESTIONS, "disclaimer": ai_features.DISCLAIMER}
 
 
-@router.post("/workout/suggest", dependencies=[Depends(require_feature("ai_workouts"))])
+@router.post("/workout/suggest")
 def workout_suggest(data: WorkoutRequest, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
     """A rule-based plan instantly; `use_ai=true` asks Gemini to personalise it (counts toward the daily quota)."""
+    if data.use_ai:
+        _require_ai_if_workspace("ai_workouts", tenant, db)
     return ai_features.workout_suggestion(db, ai_context(tenant, db), data.answers, data.use_ai)
 
 
@@ -100,8 +123,23 @@ def diet_suggest(data: DietRequest, tenant: TenantContext = Depends(get_current_
 
     The calculated plan is available on every plan; only AI personalisation needs the AI feature."""
     if data.use_ai:
-        require_feature("ai_workouts")(tenant, db)
+        _require_ai_if_workspace("ai_workouts", tenant, db)
     return ai_features.diet_suggestion(db, ai_context(tenant, db), data.answers, data.use_ai)
+
+
+@router.post("/coach/ask")
+def ask_coach(data: CoachAskRequest, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    """Context-aware fitness AI coach for Q&A, exercise substitutions, and progress summaries."""
+    _require_ai_if_workspace("ai_workouts", tenant, db)
+    return ai_features.coach_ask(
+        db,
+        ai_context(tenant, db),
+        mode=data.mode,
+        question=data.question,
+        exercise_name=data.exercise_name,
+        equipment=data.equipment,
+        days=data.days,
+    )
 
 
 # ─── Super admin: usage and cost visibility ─────────────────────────────

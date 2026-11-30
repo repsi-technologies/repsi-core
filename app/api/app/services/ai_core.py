@@ -127,6 +127,10 @@ def _day_start() -> datetime:
     return datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
 
 
+def _month_start() -> datetime:
+    return datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
+
+
 def log_usage(db: Session, ctx: AiContext, feature: str, status: str, *, model: Optional[str] = None,
               usage: Optional[dict] = None, latency_ms: Optional[int] = None, error: Optional[str] = None) -> None:
     usage = usage or {}
@@ -141,6 +145,11 @@ def log_usage(db: Session, ctx: AiContext, feature: str, status: str, *, model: 
 def _billable_count(db: Session, *where) -> int:
     return db.scalar(select(func.count(AiUsageLog.id)).where(
         AiUsageLog.created_at >= _day_start(), AiUsageLog.status.in_(BILLABLE_STATUSES), *where)) or 0
+
+
+def _billable_count_since(db: Session, since: datetime, *where) -> int:
+    return db.scalar(select(func.count(AiUsageLog.id)).where(
+        AiUsageLog.created_at >= since, AiUsageLog.status.in_(BILLABLE_STATUSES), *where)) or 0
 
 
 def workspace_daily_limit(plan_code: Optional[str], override: Optional[int] = None) -> int:
@@ -159,12 +168,17 @@ def _workspace_override(db: Session, workspace_id: Optional[str]) -> Optional[in
 
 def quota_status(db: Session, ctx: AiContext) -> dict:
     person_limit = settings.AI_MEMBER_DAILY_CALLS if ctx.role in MEMBER_ROLES else settings.AI_STAFF_DAILY_CALLS
-    ws_limit = workspace_daily_limit(ctx.plan_code, _workspace_override(db, ctx.workspace_id))
+    person_monthly_limit = (
+        settings.AI_MEMBER_MONTHLY_CALLS if ctx.role in MEMBER_ROLES else settings.AI_STAFF_MONTHLY_CALLS
+    )
+    ws_limit = workspace_daily_limit(ctx.plan_code, _workspace_override(db, ctx.workspace_id)) if ctx.workspace_id else 0
     return {
         "configured": ai_configured(),
         "model": settings.GEMINI_MODEL,
         "person_used": _billable_count(db, AiUsageLog.user_id == ctx.user_id) if ctx.user_id else 0,
         "person_limit": person_limit,
+        "person_monthly_used": _billable_count_since(db, _month_start(), AiUsageLog.user_id == ctx.user_id) if ctx.user_id else 0,
+        "person_monthly_limit": person_monthly_limit,
         "workspace_used": _billable_count(db, AiUsageLog.workspace_id == ctx.workspace_id) if ctx.workspace_id else 0,
         "workspace_limit": ws_limit,
     }
@@ -179,6 +193,8 @@ def _check_quota(db: Session, ctx: AiContext) -> Optional[str]:
         return f"Your gym has used today's {q['workspace_limit']} AI requests. Showing the standard answer instead."
     if ctx.user_id and q["person_used"] >= q["person_limit"]:
         return f"You've used today's {q['person_limit']} AI requests. Showing the standard answer instead."
+    if ctx.user_id and q["person_monthly_used"] >= q["person_monthly_limit"]:
+        return f"You've used this month's {q['person_monthly_limit']} AI requests. Showing the standard answer instead."
     try:
         enforce_rate_limit("ai:gemini:global", settings.AI_GLOBAL_CALLS_PER_MINUTE, 60)
     except HTTPException:

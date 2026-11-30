@@ -284,6 +284,48 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                 }),
 
               const SizedBox(height: 20),
+              RepsiPress(
+                onTap: () async {
+                  final ok = await ref.read(authProvider.notifier).activateIndependentMode();
+                  if (ok && context.mounted) {
+                    context.go(RouteNames.personalOnboarding);
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: context.palette.primarySoft,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.fitness_center_rounded, color: AppColors.primary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Use REPSI Personal Fitness',
+                              style: AppTypography.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: context.palette.text,
+                              ),
+                            ),
+                            Text(
+                              'Track workouts, activities, PRs & AI Coach without a gym',
+                              style: AppTypography.caption.copyWith(color: context.palette.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.arrow_forward_rounded, color: AppColors.primary, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
               // Footnote about website workspace creation
               Center(
                 child: Container(

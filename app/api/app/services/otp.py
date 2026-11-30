@@ -8,20 +8,22 @@ decided by `OTP_PROVIDER`:
              Refused at startup when ENVIRONMENT=production (see Settings validator).
 - "aisensy": a random 6-digit code is delivered as a WhatsApp authentication template
              through the AiSensy campaign API.
+- "fast2sms": Fast2SMS creates, sends and verifies the OTP using the configured Smart OTP ID.
 
-Both providers go through the same server-side verification (HMAC comparison, expiry,
-attempt limits, single use), so swapping providers needs no change to the auth flow.
-OTP codes are never logged or returned to the client.
+OTP codes are never stored in plaintext, logged or returned to the client. Fast2SMS OTP
+verification stays provider-side; the API keeps local expiry, attempt, cooldown and rate limits.
 """
 import hashlib
 import hmac
 import logging
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Protocol
 
 import httpx
 from fastapi import HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -36,27 +38,36 @@ PURPOSES = {PURPOSE_AUTH, PURPOSE_LINK}
 
 
 class OtpDeliveryError(Exception):
-    pass
+    def __init__(self, category: str):
+        super().__init__(category)
+        self.category = category
 
 
 class OtpProvider(Protocol):
     name: str
+    verify_remotely: bool
 
-    def generate_code(self) -> str: ...
+    def generate_code(self) -> str | None: ...
 
-    def send(self, phone_e164: str, code: str) -> None: ...
+    def send(self, phone_e164: str, code: str | None) -> None: ...
+
+    def verify(self, phone_e164: str, code: str) -> bool: ...
 
 
 class TestOtpProvider:
     """Development/testing provider: fixed code, no delivery."""
 
     name = "test"
+    verify_remotely = False
 
     def generate_code(self) -> str:
         return settings.OTP_TEST_CODE
 
-    def send(self, phone_e164: str, code: str) -> None:
+    def send(self, phone_e164: str, code: str | None) -> None:
         logger.info("Test OTP issued for %s (no message sent)", mask_phone(phone_e164))
+
+    def verify(self, phone_e164: str, code: str) -> bool:
+        return False
 
 
 class AiSensyOtpProvider:
@@ -69,13 +80,16 @@ class AiSensyOtpProvider:
     """
 
     name = "aisensy"
+    verify_remotely = False
 
     def generate_code(self) -> str:
         return f"{secrets.randbelow(1_000_000):06d}"
 
-    def send(self, phone_e164: str, code: str) -> None:
+    def send(self, phone_e164: str, code: str | None) -> None:
         if not settings.AISENSY_API_KEY or not settings.AISENSY_CAMPAIGN_NAME:
-            raise OtpDeliveryError("AiSensy is not configured")
+            raise OtpDeliveryError("aisensy_not_configured")
+        if code is None:
+            raise OtpDeliveryError("aisensy_missing_code")
         payload = {
             "apiKey": settings.AISENSY_API_KEY,
             "campaignName": settings.AISENSY_CAMPAIGN_NAME,
@@ -95,16 +109,109 @@ class AiSensyOtpProvider:
         try:
             resp = httpx.post(settings.AISENSY_API_URL, json=payload, timeout=settings.AISENSY_TIMEOUT_SECONDS)
         except httpx.HTTPError as exc:
-            raise OtpDeliveryError(f"AiSensy request failed: {type(exc).__name__}") from exc
+            raise OtpDeliveryError("aisensy_transport") from exc
         if resp.status_code >= 400:
-            # Response bodies may echo the payload; log only the status.
-            raise OtpDeliveryError(f"AiSensy responded with HTTP {resp.status_code}")
+            raise OtpDeliveryError("aisensy_rejected")
+
+    def verify(self, phone_e164: str, code: str) -> bool:
+        return False
+
+
+class Fast2SmsOtpProvider:
+    """Fast2SMS Smart OTP; its dashboard template determines the delivery channel."""
+
+    name = "fast2sms"
+    verify_remotely = True
+    _BASE_URL = "https://www.fast2sms.com/dev/otp"
+
+    def generate_code(self) -> None:
+        return None
+
+    @staticmethod
+    def _mobile(phone_e164: str) -> str:
+        if not re.fullmatch(r"\+91[6-9]\d{9}", phone_e164):
+            raise HTTPException(
+                status_code=422,
+                detail="Fast2SMS WhatsApp OTP is available only for valid Indian mobile numbers.",
+            )
+        return phone_e164[3:]
+
+    @staticmethod
+    def _ensure_configured() -> None:
+        if not settings.FAST2SMS_API_KEY.strip() or not settings.FAST2SMS_OTP_ID.strip():
+            raise OtpDeliveryError("fast2sms_not_configured")
+
+    @staticmethod
+    def _failure_category(payload: dict, status_code: int) -> str:
+        message = payload.get("message", "")
+        if isinstance(message, list):
+            message = " ".join(str(item) for item in message)
+        message = str(message).lower()
+        if "balance" in message:
+            return "fast2sms_insufficient_balance"
+        if status_code == 401:
+            return "fast2sms_authorization"
+        if "otp id" in message or "template" in message:
+            return "fast2sms_template"
+        return "fast2sms_rejected"
+
+    def _post(self, path: str, payload: dict) -> tuple[httpx.Response, dict]:
+        self._ensure_configured()
+        try:
+            response = httpx.post(
+                f"{self._BASE_URL}/{path}",
+                headers={"authorization": settings.FAST2SMS_API_KEY, "Content-Type": "application/json"},
+                json=payload,
+                timeout=settings.FAST2SMS_TIMEOUT_SECONDS,
+            )
+        except httpx.TimeoutException as exc:
+            raise OtpDeliveryError("fast2sms_timeout") from exc
+        except httpx.HTTPError as exc:
+            raise OtpDeliveryError("fast2sms_transport") from exc
+        try:
+            data = response.json()
+        except (ValueError, TypeError) as exc:
+            raise OtpDeliveryError("fast2sms_invalid_response") from exc
+        if not isinstance(data, dict):
+            raise OtpDeliveryError("fast2sms_invalid_response")
+        return response, data
+
+    def validate_request(self, phone_e164: str) -> None:
+        self._ensure_configured()
+        self._mobile(phone_e164)
+
+    def send(self, phone_e164: str, code: str | None) -> None:
+        mobile = self._mobile(phone_e164)
+        response, data = self._post(
+            "send",
+            {
+                "mobile": mobile,
+                "otp_id": settings.FAST2SMS_OTP_ID,
+                "otp_expiry": settings.PHONE_OTP_EXPIRE_MINUTES,
+                "otp_length": 6,
+            },
+        )
+        if response.status_code != 200 or data.get("return") is not True:
+            raise OtpDeliveryError(self._failure_category(data, response.status_code))
+
+    def verify(self, phone_e164: str, code: str) -> bool:
+        mobile = self._mobile(phone_e164)
+        response, data = self._post("verify", {"mobile": mobile, "otp": code})
+        if response.status_code == 200 and data.get("return") is True:
+            return True
+        if response.status_code in {400, 404} and data.get("return") is not True:
+            return False
+        if response.status_code == 200 and data.get("return") is False:
+            return False
+        raise OtpDeliveryError(self._failure_category(data, response.status_code))
 
 
 def get_otp_provider() -> OtpProvider:
     provider = settings.OTP_PROVIDER.lower()
     if provider == "aisensy":
         return AiSensyOtpProvider()
+    if provider == "fast2sms":
+        return Fast2SmsOtpProvider()
     if settings.is_production and not settings.ALLOW_TEST_OTP_IN_PRODUCTION:
         # Defense in depth; Settings already refuses this combination unless explicitly allowed.
         raise HTTPException(status_code=503, detail="Phone verification is not available.")
@@ -131,19 +238,31 @@ class PhoneOtpService:
         return (
             self.db.query(PhoneOtpChallenge)
             .filter(PhoneOtpChallenge.phone_e164 == phone_e164, PhoneOtpChallenge.purpose == purpose)
+            .with_for_update()
             .first()
         )
 
     def request(self, phone_e164: str, purpose: str) -> dict:
         if purpose not in PURPOSES:
             raise HTTPException(status_code=422, detail="Unsupported verification purpose.")
+        if isinstance(self.provider, Fast2SmsOtpProvider):
+            try:
+                self.provider.validate_request(phone_e164)
+            except OtpDeliveryError as exc:
+                logger.error("OTP provider unavailable category=%s phone=%s", exc.category, mask_phone(phone_e164))
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="WhatsApp verification is not configured right now.",
+                ) from exc
         now = datetime.now(timezone.utc)
         challenge = self._get(phone_e164, purpose)
+        is_new = challenge is None
 
         if challenge:
             last_sent = _aware(challenge.last_sent_at) or now
-            wait = settings.PHONE_OTP_RESEND_COOLDOWN_SECONDS - (now - last_sent).total_seconds()
-            if wait > 0 and challenge.consumed_at is None:
+            cooldown_seconds = max(60, settings.PHONE_OTP_RESEND_COOLDOWN_SECONDS)
+            wait = cooldown_seconds - (now - last_sent).total_seconds()
+            if wait > 0:
                 raise HTTPException(
                     status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                     detail=f"Please wait {int(wait) + 1} seconds before requesting a new code.",
@@ -170,36 +289,65 @@ class PhoneOtpService:
             self.db.add(challenge)
 
         code = self.provider.generate_code()
-        challenge.code_hash = _hash_code(phone_e164, purpose, code)
+        challenge.code_hash = _hash_code(phone_e164, purpose, code) if code is not None else None
         challenge.expires_at = now + timedelta(minutes=settings.PHONE_OTP_EXPIRE_MINUTES)
         challenge.last_sent_at = now
         challenge.send_count = (challenge.send_count or 0) + 1
         challenge.attempts = 0
         challenge.consumed_at = None
-        self.db.flush()
+        try:
+            self.db.flush()
+        except IntegrityError as exc:
+            self.db.rollback()
+            if is_new:
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail="A code was just requested for this number. Please wait before trying again.",
+                ) from exc
+            raise
+        # Persist the cooldown before the billable request so a timeout or client retry
+        # cannot immediately trigger a duplicate OTP send.
+        self.db.commit()
 
         try:
             self.provider.send(phone_e164, code)
         except OtpDeliveryError as exc:
-            self.db.rollback()
-            logger.error("OTP delivery failed for %s: %s", mask_phone(phone_e164), exc)
+            logger.error("OTP delivery failed category=%s phone=%s", exc.category, mask_phone(phone_e164))
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="We couldn't send the WhatsApp code right now. Please try again shortly.",
-            )
-        self.db.commit()
+            ) from exc
+        logger.info(
+            "OTP delivery accepted provider=%s phone=%s sends_this_hour=%s",
+            self.provider.name,
+            mask_phone(phone_e164),
+            challenge.send_count,
+        )
         return {
             "expires_in": settings.PHONE_OTP_EXPIRE_MINUTES * 60,
-            "resend_in": settings.PHONE_OTP_RESEND_COOLDOWN_SECONDS,
+            "resend_in": max(60, settings.PHONE_OTP_RESEND_COOLDOWN_SECONDS),
             "channel": "whatsapp",
             "test_mode": self.provider.name == "test",
         }
 
     def verify(self, phone_e164: str, purpose: str, code: str, consume: bool = True) -> PhoneOtpChallenge:
         """Raises HTTPException unless `code` is the current, unexpired, unused code."""
+        if isinstance(self.provider, Fast2SmsOtpProvider):
+            try:
+                self.provider.validate_request(phone_e164)
+            except OtpDeliveryError as exc:
+                logger.error("OTP provider unavailable category=%s phone=%s", exc.category, mask_phone(phone_e164))
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="WhatsApp verification is not configured right now.",
+                ) from exc
         challenge = self._get(phone_e164, purpose)
         generic = HTTPException(status_code=400, detail="Incorrect or expired code.")
-        if not challenge or challenge.consumed_at is not None or not challenge.code_hash:
+        if (
+            not challenge
+            or challenge.consumed_at is not None
+            or (not challenge.code_hash and not self.provider.verify_remotely)
+        ):
             raise generic
         exp = _aware(challenge.expires_at)
         if exp is None or datetime.now(timezone.utc) > exp:
@@ -210,7 +358,26 @@ class PhoneOtpService:
                 detail="Too many incorrect attempts. Request a new code.",
             )
         clean = "".join(ch for ch in (code or "") if ch.isdigit())
-        if len(clean) != 6 or not hmac.compare_digest(challenge.code_hash, _hash_code(phone_e164, purpose, clean)):
+        if len(clean) != 6:
+            challenge.attempts += 1
+            self.db.commit()
+            raise HTTPException(status_code=400, detail="Incorrect code. Please check and try again.")
+        if self.provider.verify_remotely:
+            try:
+                verified = self.provider.verify(phone_e164, clean)
+            except OtpDeliveryError as exc:
+                logger.error("OTP verification failed category=%s phone=%s", exc.category, mask_phone(phone_e164))
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="We couldn't verify the WhatsApp code right now. Please try again shortly.",
+                ) from exc
+            if not verified:
+                challenge.attempts += 1
+                self.db.commit()
+                raise HTTPException(status_code=400, detail="Incorrect code. Please check and try again.")
+        elif challenge.code_hash is None or not hmac.compare_digest(
+            challenge.code_hash, _hash_code(phone_e164, purpose, clean)
+        ):
             challenge.attempts += 1
             self.db.commit()
             raise HTTPException(status_code=400, detail="Incorrect code. Please check and try again.")

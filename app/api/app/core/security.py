@@ -26,6 +26,7 @@ def create_access_token(
     role: Optional[str] = None,
     expires_delta: Optional[timedelta] = None,
     session_id: Optional[str] = None,
+    personal_mode: bool = False,
 ) -> str:
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
@@ -40,6 +41,8 @@ def create_access_token(
     }
     if session_id:
         to_encode["sid"] = session_id
+    if personal_mode:
+        to_encode["mode"] = "personal"
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 

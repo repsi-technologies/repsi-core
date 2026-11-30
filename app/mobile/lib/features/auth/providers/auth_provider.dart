@@ -142,12 +142,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final workspaceId = response.workspaceId ?? response.workspace?.id;
     final slug =
         response.workspaceSlug ?? response.workspace?.slug ?? fallbackSlug;
-    if (workspaceId != null && workspaceId.isNotEmpty) {
-      await _storage.saveActiveWorkspaceId(workspaceId);
-    }
-    if (slug != null && slug.isNotEmpty) {
-      await _storage.saveActiveWorkspaceSlug(slug);
-    }
+    await _storage.saveActiveWorkspaceId(workspaceId ?? '');
+    await _storage.saveActiveWorkspaceSlug(slug ?? '');
 
     final user = response.user ?? await _authService.getMe();
     await _storage.saveUser(user);
@@ -251,6 +247,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String fullName,
     required String email,
     required String password,
+    String? accountType,
   }) {
     if (state.status == AuthStatus.loading) return Future.value(false);
     return _guarded(() async {
@@ -259,9 +256,42 @@ class AuthNotifier extends StateNotifier<AuthState> {
         fullName: fullName,
         email: email,
         password: password,
+        accountType: accountType,
       );
       await _establishSession(response);
     }, L10n.current.authCreateAccountFailed);
+  }
+
+  Future<bool> activateIndependentMode() {
+    if (state.status == AuthStatus.loading) return Future.value(false);
+    return _guarded(() async {
+      final response = await _authService.activateIndependentMode();
+      await _establishSession(response);
+    }, L10n.current.authSignInFailed);
+  }
+
+  Future<bool> switchWorkspace(String? workspaceId) async {
+    try {
+      final response = await _authService.switchWorkspace(workspaceId: workspaceId);
+      await _establishSession(response);
+      return true;
+    } on ApiError catch (e) {
+      state = state.copyWith(errorMessage: e.message);
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<Map<String, dynamic>?> joinGymByCode(String code, {String? message}) async {
+    final result = await _authService.joinGymByCode(code: code, message: message);
+    final rawSession = result['session'];
+    if (rawSession is Map<String, dynamic>) {
+      await _establishSession(AuthResponse.fromJson(rawSession));
+    } else if (rawSession is Map) {
+      await _establishSession(AuthResponse.fromJson(Map<String, dynamic>.from(rawSession)));
+    }
+    return result;
   }
 
   /// Replaces the profile photo; the server's copy of the profile becomes the cached one.
@@ -302,8 +332,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String fullName,
     required String email,
     required String password,
-    required String workspaceSlug,
+    String? workspaceSlug,
     String? phone,
+    String accountType = 'gym_member',
   }) {
     return _guarded(() async {
       final response = await _authService.registerMember(
@@ -312,6 +343,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         password: password,
         workspaceSlug: workspaceSlug,
         phone: phone,
+        accountType: accountType,
       );
       await _establishSession(response, fallbackSlug: workspaceSlug);
     }, L10n.current.authRegistrationFailed);

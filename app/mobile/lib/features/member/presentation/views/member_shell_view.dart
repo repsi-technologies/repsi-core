@@ -2,21 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../shared/models/user_model.dart';
 import '../../../../shared/navigation/repsi_bottom_nav.dart';
+import '../../../ai/views/ai_workout_coach_view.dart';
 import '../../../coaching/views/workout_plan_view.dart';
 import 'member_activity_view.dart';
 import 'member_home_view.dart';
 import 'member_profile_view.dart';
-import 'trainer_chat_view.dart';
 import '../../../../l10n/l10n.dart';
 
-/// Only tabs backed by real data are shown. Classes and progress return once their screens read
-/// from the API instead of sample content.
+/// Unified 5-tab mobile shell for both gym-connected members and independent fitness users.
 List<RepsiNavItem> memberNavItems(BuildContext context) => [
       RepsiNavItem(icon: LucideIcons.house, label: context.l10n.commonHome),
-      RepsiNavItem(icon: LucideIcons.dumbbell, label: context.l10n.navWorkout),
-      RepsiNavItem(icon: LucideIcons.activity, label: context.l10n.activity),
-      RepsiNavItem(icon: LucideIcons.messageSquare, label: context.l10n.navChat),
-      RepsiNavItem(icon: LucideIcons.ellipsis, label: context.l10n.commonMore),
+      RepsiNavItem(icon: LucideIcons.dumbbell, label: 'Workouts'),
+      RepsiNavItem(icon: LucideIcons.trendingUp, label: 'Progress'),
+      RepsiNavItem(icon: LucideIcons.sparkles, label: 'AI Coach'),
+      RepsiNavItem(icon: LucideIcons.user, label: 'Profile'),
     ];
 
 class MemberShellView extends StatefulWidget {
@@ -34,10 +33,14 @@ class _MemberShellViewState extends State<MemberShellView> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      MemberHomeView(onOpenWorkouts: () => _select(1)),
+      MemberHomeView(
+        onOpenWorkouts: () => _select(1),
+        onOpenProgress: () => _select(2),
+        onOpenAiCoach: () => _select(3),
+      ),
       const WorkoutPlanView(embedded: true),
       const MemberActivityView(),
-      const TrainerChatView(embedded: true),
+      const AiWorkoutCoachView(embedded: true),
       const MemberProfileView(),
     ];
     return PopScope(

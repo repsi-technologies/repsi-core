@@ -29,14 +29,25 @@ import 'membership_payments_view.dart';
 import 'qr_attendance_view.dart';
 import '../../../trainer/views/trainer_diet_plan_view.dart';
 import '../../../ai/views/ai_workout_coach_view.dart';
+import '../../../personal/providers/personal_provider.dart';
+import '../../../personal/views/activity_logger_view.dart';
+import '../../../personal/views/join_gym_sheet.dart';
+import '../../../personal/views/personal_onboarding_view.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/repsi_palette.dart';
 
 class MemberHomeView extends ConsumerStatefulWidget {
-  /// Switches the member shell to the Workouts tab.
+  /// Switches the member shell to Workouts, Progress, or AI Coach tabs.
   final VoidCallback? onOpenWorkouts;
+  final VoidCallback? onOpenProgress;
+  final VoidCallback? onOpenAiCoach;
 
-  const MemberHomeView({super.key, this.onOpenWorkouts});
+  const MemberHomeView({
+    super.key,
+    this.onOpenWorkouts,
+    this.onOpenProgress,
+    this.onOpenAiCoach,
+  });
 
   @override
   ConsumerState<MemberHomeView> createState() => _MemberHomeViewState();
@@ -48,14 +59,17 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
     super.initState();
     // Reads the server copy and, if the member already connected Health Connect, refreshes it.
     Future.microtask(() => ref.read(healthProvider.notifier).load());
+    Future.microtask(() => ref.read(personalFitnessProvider.notifier).refreshAll());
     Future.microtask(_promptForGoalOnce);
   }
 
   /// New members are asked for their goal once per account; afterwards the home card invites them.
   Future<void> _promptForGoalOnce() async {
-    final userId = ref.read(authProvider).user?.id;
+    final user = ref.read(authProvider).user;
+    if (user == null || !user.hasGym) return;
+    final userId = user.id;
     final prefs = ref.read(sharedPreferencesProvider);
-    if (userId == null || prefs == null) return;
+    if (prefs == null) return;
     final key = 'repsi_goal_prompted_$userId';
     if (prefs.getBool(key) == true) return;
     try {
@@ -71,14 +85,21 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
   }
 
   Future<void> _refresh() async {
-    ref.invalidate(memberSelfProvider);
-    ref.invalidate(myAttendanceProvider);
-    ref.invalidate(coachingOverviewProvider);
-    ref.invalidate(workoutSuggestionsProvider);
+    final hasGym = ref.read(authProvider).user?.hasGym ?? false;
+    await ref.read(personalFitnessProvider.notifier).refreshAll();
+    if (hasGym) {
+      ref.invalidate(memberSelfProvider);
+      ref.invalidate(myAttendanceProvider);
+      ref.invalidate(coachingOverviewProvider);
+      ref.invalidate(workoutSuggestionsProvider);
+    }
     await Future.wait([
       ref.read(healthProvider.notifier).load(),
-      ref.read(memberSelfProvider.future).then((_) {}, onError: (_) {}),
-      ref.read(coachingOverviewProvider.future).then((_) {}, onError: (_) {}),
+      if (hasGym) ...[
+        ref.read(memberSelfProvider.future).then((_) {}, onError: (_) {}),
+        ref.read(myAttendanceProvider.future).then((_) {}, onError: (_) {}),
+        ref.read(coachingOverviewProvider.future).then((_) {}, onError: (_) {}),
+      ],
     ]);
   }
 
@@ -95,16 +116,27 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final palette = context.palette;
-    final fullName = ref.watch(authProvider.select((s) => s.user?.fullName)) ?? '';
+    final user = ref.watch(authProvider.select((s) => s.user));
+    final hasGym = user?.hasGym ?? false;
+    final fullName = user?.fullName ?? '';
     final firstName = fullName.trim().split(' ').firstOrNull ?? '';
-    final actions = [
-      (LucideIcons.qrCode, l.myPass, () => _push(const QrAttendanceView())),
-      (LucideIcons.userRound, l.myTrainer, () => _push(const MyTrainerView())),
-      (LucideIcons.salad, l.dietPlan, () => _push(const TrainerDietPlanView())),
-      (LucideIcons.receipt, l.commonPayments, () => _push(const MembershipPaymentsView())),
-      (LucideIcons.brainCircuit, l.aiCoach, () => _push(const AiWorkoutCoachView())),
-      (LucideIcons.dumbbell, l.navWorkout, widget.onOpenWorkouts ?? () => _push(const WorkoutPlanView())),
-    ];
+    final actions = hasGym
+        ? [
+            (LucideIcons.qrCode, l.myPass, () => _push(const QrAttendanceView())),
+            (LucideIcons.userRound, l.myTrainer, () => _push(const MyTrainerView())),
+            (LucideIcons.salad, l.dietPlan, () => _push(const TrainerDietPlanView())),
+            (LucideIcons.receipt, l.commonPayments, () => _push(const MembershipPaymentsView())),
+            (LucideIcons.brainCircuit, l.aiCoach, widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView())),
+            (LucideIcons.dumbbell, l.navWorkout, widget.onOpenWorkouts ?? () => _push(const WorkoutPlanView())),
+          ]
+        : [
+            (LucideIcons.play, 'Quick Workout', () => _push(const ActivityLoggerView())),
+            (LucideIcons.slidersHorizontal, 'Fitness Goal', () => _push(const PersonalOnboardingView(editMode: true))),
+            (LucideIcons.trendingUp, 'Progress', widget.onOpenProgress ?? () {}),
+            (LucideIcons.sparkles, 'AI Coach', widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView())),
+            (LucideIcons.building2, 'Join a Gym', () => _push(const JoinGymView())),
+            (LucideIcons.dumbbell, 'Exercises', () => context.push(RouteNames.exerciseLibrary)),
+          ];
     var i = 0;
 
     return Scaffold(
@@ -146,13 +178,35 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
                 ),
               ),
               const SizedBox(height: 16),
-              RepsiStaggerItem(index: i++, child: _CoachingSection(onOpenWorkouts: actions.last.$3)),
-              const SizedBox(height: 12),
-              RepsiStaggerItem(index: i++, child: const _MembershipCard()),
-              const SizedBox(height: 12),
-              RepsiStaggerItem(index: i++, child: const _AttendanceCard()),
-              const SizedBox(height: 12),
-              RepsiStaggerItem(index: i++, child: const _ActivityCard()),
+              if (hasGym) ...[
+                RepsiStaggerItem(index: i++, child: _CoachingSection(onOpenWorkouts: actions.last.$3)),
+                const SizedBox(height: 12),
+                RepsiStaggerItem(index: i++, child: const _MembershipCard()),
+                const SizedBox(height: 12),
+                RepsiStaggerItem(index: i++, child: const _AttendanceCard()),
+                const SizedBox(height: 12),
+                RepsiStaggerItem(index: i++, child: const _ActivityCard()),
+                const SizedBox(height: 12),
+                RepsiStaggerItem(
+                  index: i++,
+                  child: _PersonalSummaryStrip(
+                    onQuickStart: () => _push(const ActivityLoggerView()),
+                    onOpenProgress: widget.onOpenProgress,
+                  ),
+                ),
+              ] else ...[
+                RepsiStaggerItem(
+                  index: i++,
+                  child: _PersonalHomeHeroSection(
+                    onStartWorkout: () => _push(const ActivityLoggerView()),
+                    onOpenWorkouts: widget.onOpenWorkouts ?? () => _push(const WorkoutPlanView()),
+                    onOpenAiCoach: widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView()),
+                    onOpenProgress: widget.onOpenProgress,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                RepsiStaggerItem(index: i++, child: const _ActivityCard()),
+              ],
               const SizedBox(height: 20),
               Text(l.quickAccess, style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: palette.text)),
               const SizedBox(height: 10),
@@ -800,6 +854,233 @@ class _InlineError extends StatelessWidget {
                     .copyWith(color: context.palette.textSecondary))),
         TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
       ],
+    );
+  }
+}
+
+class _PersonalHomeHeroSection extends ConsumerWidget {
+  final VoidCallback onStartWorkout;
+  final VoidCallback onOpenWorkouts;
+  final VoidCallback onOpenAiCoach;
+  final VoidCallback? onOpenProgress;
+
+  const _PersonalHomeHeroSection({
+    required this.onStartWorkout,
+    required this.onOpenWorkouts,
+    required this.onOpenAiCoach,
+    this.onOpenProgress,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.palette;
+    final state = ref.watch(personalFitnessProvider);
+    final home = state.home;
+    final todayWorkout = home?['today_workout'] as Map<String, dynamic>?;
+    final streak = (home?['streak_days'] as num?)?.toInt() ?? 0;
+    final weekSessions = (home?['weekly_sessions'] as num?)?.toInt() ?? 0;
+    final weekTarget = (home?['weekly_target'] as num?)?.toInt() ?? 3;
+    final weekDuration = (home?['weekly_duration_minutes'] as num?)?.toInt() ?? 0;
+    final profile = state.profile ?? (home?['profile'] as Map<String, dynamic>?);
+    final goalLabel = (profile?['goal']?.toString() ?? 'general_fitness').replaceAll('_', ' ');
+    final recent = state.activities.take(3).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.pendingOffline.isNotEmpty) ...[
+          RepsiCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                const Icon(LucideIcons.cloudOff, size: 18, color: AppColors.warning),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${state.pendingOffline.length} workout(s) saved offline waiting to sync',
+                    style: AppTypography.caption.copyWith(color: palette.text, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => ref.read(personalFitnessProvider.notifier).syncOfflineQueue(),
+                  child: const Text('Sync Now'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        Container(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.primary, AppColors.primaryDark],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      goalLabel.toUpperCase(),
+                      style: AppTypography.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const Spacer(),
+                  const Icon(LucideIcons.flame, color: Colors.amberAccent, size: 16),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$streak day streak',
+                    style: AppTypography.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                todayWorkout != null
+                    ? (todayWorkout['day_name']?.toString() ?? 'Today\'s Workout')
+                    : 'Ready to Train Today',
+                style: AppTypography.heading.copyWith(color: Colors.white, fontSize: 21),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                todayWorkout != null
+                    ? '${todayWorkout['plan_title']} • ${todayWorkout['exercise_count']} exercises'
+                    : '$weekSessions / $weekTarget sessions completed this week • $weekDuration min logged',
+                style: AppTypography.bodySmall.copyWith(color: Colors.white.withValues(alpha: 0.88)),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.primaryDark,
+                      ),
+                      onPressed: onStartWorkout,
+                      icon: const Icon(LucideIcons.play, size: 16),
+                      label: const Text('Quick Start Workout'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    tooltip: 'AI Suggestion',
+                    style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.2)),
+                    onPressed: onOpenAiCoach,
+                    icon: const Icon(LucideIcons.sparkles, color: Colors.white, size: 18),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        RepsiCard(
+          onTap: onOpenProgress,
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              _Metric(value: '$weekSessions/$weekTarget', label: 'Weekly Goal', icon: LucideIcons.target, color: AppColors.primary),
+              _Metric(value: '$streak d', label: 'Streak', icon: LucideIcons.flame, color: AppColors.warning),
+              _Metric(value: '${weekDuration}m', label: 'Active Time', icon: LucideIcons.clock, color: AppColors.success),
+            ],
+          ),
+        ),
+        if (recent.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          RepsiCard(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Recent Workouts', style: AppTypography.headingSmall.copyWith(color: palette.text)),
+                    TextButton(onPressed: onOpenProgress ?? onOpenWorkouts, child: const Text('View Progress')),
+                  ],
+                ),
+                for (final act in recent)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.circleCheck, size: 16, color: AppColors.success),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            act['title']?.toString() ?? 'Session',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySmall.copyWith(color: palette.text, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        Text(
+                          '${((act['duration_seconds'] as num?)?.toInt() ?? 0) ~/ 60}m',
+                          style: AppTypography.caption.copyWith(color: palette.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _PersonalSummaryStrip extends ConsumerWidget {
+  final VoidCallback onQuickStart;
+  final VoidCallback? onOpenProgress;
+
+  const _PersonalSummaryStrip({required this.onQuickStart, this.onOpenProgress});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(personalFitnessProvider);
+    final home = state.home;
+    final weekSessions = (home?['weekly_sessions'] as num?)?.toInt() ?? 0;
+    final streak = (home?['streak_days'] as num?)?.toInt() ?? 0;
+    final palette = context.palette;
+
+    return RepsiCard(
+      onTap: onOpenProgress,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: palette.primarySoft, borderRadius: BorderRadius.circular(10)),
+            child: const Icon(LucideIcons.trophy, color: AppColors.primary, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Personal Fitness Summary', style: AppTypography.labelLarge.copyWith(color: palette.text)),
+                Text('$weekSessions sessions this week • $streak day streak',
+                    style: AppTypography.caption.copyWith(color: palette.textSecondary)),
+              ],
+            ),
+          ),
+          TextButton(onPressed: onQuickStart, child: const Text('Log')),
+        ],
+      ),
     );
   }
 }

@@ -160,6 +160,8 @@ class AuthService:
         )
 
     def select_membership(self, user: User, workspace_hint: str | None = None) -> WorkspaceMember | None:
+        if workspace_hint == "__personal__":
+            return None
         memberships = self._active_memberships(user)
         if not memberships:
             return None
@@ -175,7 +177,7 @@ class AuthService:
     def describe_user(self, user: User, workspace_hint: str | None = None) -> tuple[UserResponse, str, bool]:
         membership = self.select_membership(user, workspace_hint)
         workspace = membership.workspace if membership else None
-        if user.is_superadmin:
+        if user.is_superadmin and workspace_hint != "__personal__":
             role = "SUPER_ADMIN"
         elif membership:
             role = membership.role.value if hasattr(membership.role, "value") else str(membership.role)
@@ -183,9 +185,16 @@ class AuthService:
             role = "USER"
 
         onboarding_required = False
-        if user.is_superadmin:
+        if user.is_superadmin and workspace_hint != "__personal__":
             next_path = "/superadmin/dashboard"
-        elif not workspace or (role == UserRole.OWNER.value and not workspace.onboarding_completed):
+        elif not workspace:
+            if getattr(user, "fitness_mode", None) == "independent" or workspace_hint == "__personal__":
+                onboarding_required = False
+                next_path = "/independent"
+            else:
+                onboarding_required = True
+                next_path = "/onboarding"
+        elif role == UserRole.OWNER.value and not workspace.onboarding_completed:
             onboarding_required = True
             next_path = "/onboarding"
         else:
@@ -209,6 +218,7 @@ class AuthService:
             email_verified=bool(user.email_verified),
             phone_verified=bool(user.phone_verified),
             onboarding_required=onboarding_required,
+            fitness_mode="independent" if workspace_hint == "__personal__" else getattr(user, "fitness_mode", None),
         )
         return response, next_path, onboarding_required
 
@@ -238,7 +248,11 @@ class AuthService:
         session.last_used_at = now
         self.db.flush()
         token = create_access_token(
-            subject=user.id, workspace_id=user_response.workspace_id, role=user_response.role, session_id=session.id
+            subject=user.id,
+            workspace_id=user_response.workspace_id,
+            role=user_response.role,
+            session_id=session.id,
+            personal_mode=(workspace_hint == "__personal__"),
         )
         self.db.commit()
         return Token(
@@ -557,10 +571,10 @@ class AuthService:
             if self.get_by_email(email):
                 raise HTTPException(status_code=409, detail="An account with this email already exists. Please sign in.")
 
-            # Verify phone code (without consuming yet)
-            phone_ch = PhoneOtpService(self.db).verify(phone, PURPOSE_AUTH, req.phone_code, consume=False)
             # Verify email code (without consuming yet)
             email_ch = EmailOtpService(self.db).verify(email, PURPOSE_AUTH, req.email_code, consume=False)
+            # Verify phone last because Fast2SMS consumes a code when it confirms it.
+            phone_ch = PhoneOtpService(self.db).verify(phone, PURPOSE_AUTH, req.phone_code, consume=False)
 
             # Both passed verification: consume both challenges
             now = datetime.now(timezone.utc)
@@ -579,6 +593,7 @@ class AuthService:
                 phone_verified=True,
                 email_verified=True,
                 is_active=True,
+                fitness_mode="independent" if req.account_type == "independent" else None,
             )
             self.db.add(user)
             try:
@@ -613,6 +628,7 @@ class AuthService:
                 phone_verified=True,
                 email_verified=False,
                 is_active=True,
+                fitness_mode="independent" if req.account_type == "independent" else None,
             )
             self.db.add(user)
             try:
@@ -631,6 +647,38 @@ class AuthService:
             )
 
     signup_with_verified_phone = signup_user
+
+    def list_user_workspaces(self, user: User) -> list[dict]:
+        memberships = self._active_memberships(user)
+        return [
+            {
+                "workspace_id": m.workspace.id,
+                "workspace_slug": m.workspace.slug,
+                "name": m.workspace.name,
+                "logo_url": m.workspace.logo_url,
+                "role": m.role.value if hasattr(m.role, "value") else str(m.role),
+            }
+            for m in sorted(memberships, key=lambda item: (ROLE_PRIORITY.get(item.role, 9), item.created_at or datetime.min))
+        ]
+
+    def switch_workspace(
+        self,
+        user: User,
+        workspace_id: str | None,
+        session: AuthSession | None = None,
+    ) -> Token:
+        if not workspace_id:
+            if not user.fitness_mode:
+                user.fitness_mode = "independent"
+            return self.issue_session(user, "__personal__", session=session)
+        memberships = self._active_memberships(user)
+        match = next((m for m in memberships if workspace_id in (m.workspace_id, m.workspace.slug)), None)
+        if not match and not user.is_superadmin:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not belong to this gym workspace.",
+            )
+        return self.issue_session(user, match.workspace_id if match else workspace_id, session=session)
 
     def link_phone(self, user: User, phone_e164: str, code: str) -> None:
         PhoneOtpService(self.db).verify(phone_e164, PURPOSE_LINK, code)
@@ -992,13 +1040,33 @@ class AuthService:
             self.db.rollback()
             raise
 
-    def register_member(self, req: MemberRegisterRequest) -> tuple[User, Workspace, str]:
+    def register_member(self, req: MemberRegisterRequest) -> tuple[User, Workspace | None, str]:
         normalized_email = normalize_email(req.email)
         if self.get_by_email(normalized_email):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="An account with this email address already exists.",
             )
+        if req.account_type == "independent" or not (req.workspace_slug and req.workspace_slug.strip()):
+            user = User(
+                email=normalized_email,
+                full_name=req.full_name,
+                hashed_password=get_password_hash(req.password),
+                phone=req.phone,
+                email_verified=False,
+                is_active=True,
+                fitness_mode="independent",
+            )
+            self.db.add(user)
+            self.db.commit()
+            self.db.refresh(user)
+            token = create_access_token(
+                subject=user.id,
+                workspace_id=None,
+                role=UserRole.USER.value,
+                personal_mode=True,
+            )
+            return user, None, token
         workspace = self.db.query(Workspace).filter(Workspace.slug == req.workspace_slug).first()
         if not workspace or not workspace.is_active:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Gym workspace not found.")

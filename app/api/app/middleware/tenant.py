@@ -141,6 +141,10 @@ def get_current_tenant(
             _refuse_if_read_only(db, actual_ws_id, request, role)
             return TenantContext(workspace_id=actual_ws_id, user_id=user_id, role=role, session_id=session_id)
 
+        # Respect explicit personal fitness context switch when no workspace header is set
+        if not workspace_id and payload.get("mode") == "personal":
+            return TenantContext(workspace_id="", user_id=user_id, role="USER", session_id=session_id)
+
         # Fallback to user's first active workspace membership if no workspace_id was passed
         first_member = db.query(WorkspaceMember).filter(
             WorkspaceMember.user_id == user_id,

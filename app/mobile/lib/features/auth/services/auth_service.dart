@@ -147,8 +147,9 @@ class AuthService {
     required String fullName,
     required String email,
     required String password,
-    required String workspaceSlug,
+    String? workspaceSlug,
     String? phone,
+    String accountType = 'gym_member',
   }) async {
     try {
       final response = await _apiClient.post(
@@ -157,7 +158,8 @@ class AuthService {
           'full_name': fullName.trim(),
           'email': email.trim(),
           'password': password,
-          'workspace_slug': workspaceSlug.trim(),
+          if (workspaceSlug != null && workspaceSlug.trim().isNotEmpty) 'workspace_slug': workspaceSlug.trim(),
+          'account_type': accountType,
           if (phone != null && phone.isNotEmpty) 'phone': phone.trim(),
         },
       );
@@ -201,6 +203,7 @@ class AuthService {
     required String fullName,
     required String email,
     required String password,
+    String? accountType,
   }) async {
     final response = await _apiClient.post(
       ApiEndpoints.signup,
@@ -209,9 +212,72 @@ class AuthService {
         'full_name': fullName.trim(),
         'email': email.trim(),
         'password': password,
+        if (accountType != null) 'account_type': accountType,
       },
     );
     return AuthResponse.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<AuthResponse> activateIndependentMode() async {
+    try {
+      final response = await _apiClient.post(ApiEndpoints.activateIndependent);
+      return AuthResponse.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<AuthResponse> switchWorkspace({String? workspaceId}) async {
+    try {
+      final response = await _apiClient.post(
+        ApiEndpoints.switchWorkspace,
+        data: {'workspace_id': workspaceId},
+      );
+      return AuthResponse.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getMyWorkspaces() async {
+    try {
+      final response = await _apiClient.get(ApiEndpoints.myWorkspaces);
+      final raw = response.data;
+      if (raw is List) {
+        return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      }
+      if (raw is Map<String, dynamic>) {
+        return List<Map<String, dynamic>>.from(raw['workspaces'] as List? ?? const []);
+      }
+      return const [];
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> joinGymByCode({required String code, String? message}) async {
+    try {
+      final response = await _apiClient.post(
+        ApiEndpoints.joinByCode,
+        data: {
+          'code': code.trim(),
+          if (message != null && message.trim().isNotEmpty) 'message': message.trim(),
+        },
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getMyJoinRequests() async {
+    try {
+      final response = await _apiClient.get(ApiEndpoints.myJoinRequests);
+      final data = response.data as Map<String, dynamic>;
+      return List<Map<String, dynamic>>.from(data['items'] as List? ?? const []);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
   }
 
   /// Uploads a profile photo (JPEG/PNG/WebP, already resized on the device) and returns the profile.

@@ -38,6 +38,7 @@ from app.schemas.auth import (
     SignupOtpsRequest,
     SignupOtpsResponse,
     SignupRequest,
+    SwitchWorkspaceRequest,
     Token,
     UserResponse,
     VerifyRegisterOtpRequest,
@@ -98,7 +99,7 @@ def register_member(req: MemberRegisterRequest, request: Request, db: Session = 
     _limit(request, "register", 10, 3600)
     auth_service = AuthService(db)
     user, workspace, _ = auth_service.register_member(req)
-    return auth_service.issue_session(user, workspace.id)
+    return auth_service.issue_session(user, workspace.id if workspace else "__personal__")
 
 
 # ─── Sign-in ─────────────────────────────────────────────────────────────
@@ -210,6 +211,46 @@ def signup(req: SignupRequest, request: Request, db: Session = Depends(get_db)):
     auth_service = AuthService(db)
     user = auth_service.signup_user(req)
     return auth_service.issue_session(user)
+
+
+@router.post("/independent/activate", response_model=Token)
+def activate_independent_mode(
+    tenant: TenantContext = Depends(get_current_tenant),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Marks the signed-in user as an independent fitness user (no gym workspace required)."""
+    from app.models.auth import AuthSession
+
+    user.fitness_mode = "independent"
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    current = db.get(AuthSession, tenant.session_id) if tenant.session_id else None
+    return AuthService(db).issue_session(user, "__personal__" if not tenant.workspace_id else None, session=current)
+
+
+@router.post("/switch-workspace", response_model=Token)
+def switch_workspace(
+    req: SwitchWorkspaceRequest,
+    tenant: TenantContext = Depends(get_current_tenant),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Switches the active context between a linked gym workspace and personal fitness mode."""
+    from app.models.auth import AuthSession
+
+    current = db.get(AuthSession, tenant.session_id) if tenant.session_id else None
+    return AuthService(db).switch_workspace(user, req.workspace_id, session=current)
+
+
+@router.get("/me/workspaces")
+def my_workspaces(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Lists all active gym workspaces the signed-in user belongs to."""
+    return AuthService(db).list_user_workspaces(user)
 
 
 # ─── Current user ────────────────────────────────────────────────────────

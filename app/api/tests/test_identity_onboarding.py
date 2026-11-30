@@ -29,6 +29,16 @@ def unique_phone() -> str:
     return "9" + str(uuid.uuid4().int)[:9]
 
 
+def expire_phone_otp_cooldown(phone: str) -> None:
+    phone_e164 = phone if phone.startswith("+") else f"+91{phone}"
+    db = TestingSessionLocal()
+    challenge = db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone_e164).first()
+    assert challenge is not None
+    challenge.last_sent_at = datetime.now(timezone.utc) - timedelta(seconds=61)
+    db.commit()
+    db.close()
+
+
 def auth(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
 
@@ -234,6 +244,7 @@ def test_dual_otp_signup_verifies_both_email_and_phone():
 def test_phone_login_returns_same_account():
     s = phone_signup()
     phone = s["phone"]
+    expire_phone_otp_cooldown(phone)
     r_req = client.post(f"{API}/auth/otp/request", json={"phone": phone, "country": "IN"})
     assert r_req.status_code == 200, r_req.text
     r = client.post(f"{API}/auth/otp/verify", json={"phone": f"+91 {phone}", "code": "123456"})
@@ -250,6 +261,7 @@ def test_phone_login_rejects_unregistered_number_before_otp():
 
     # Once registered, login purpose succeeds
     s = phone_signup()
+    expire_phone_otp_cooldown(s["phone"])
     r_ok = client.post(f"{API}/auth/otp/request", json={"phone": s["phone"], "country": "IN", "purpose": "login"})
     assert r_ok.status_code == 200
     assert "phone" in r_ok.json()
@@ -407,7 +419,166 @@ def test_aisensy_provider_payload_and_failure(monkeypatch):
     with pytest.raises(Exception) as exc:
         otp_module.PhoneOtpService(db, provider=provider).request(phone, "auth")
     assert getattr(exc.value, "status_code", None) == 503
-    assert db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone).first() is None
+    challenge = db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone).first()
+    assert challenge is not None and challenge.send_count == 1
+    db.close()
+
+
+def test_fast2sms_sends_smart_otp_and_verifies_remotely(monkeypatch):
+    from app.core.config import settings
+    from app.services import otp as otp_module
+
+    calls = []
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        calls.append((url, headers, json, timeout))
+        return FakeResponse(200, {"return": True, "message": "OTP sent successfully"})
+
+    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
+    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(otp_module.httpx, "post", fake_post)
+    provider = otp_module.Fast2SmsOtpProvider()
+
+    assert provider.generate_code() is None
+    provider.send("+919876543210", None)
+    assert calls[0][0] == "https://www.fast2sms.com/dev/otp/send"
+    assert calls[0][1]["authorization"] == "server-api-key"
+    assert calls[0][2] == {
+        "mobile": "9876543210",
+        "otp_id": "A1B2C3D4E5",
+        "otp_expiry": 5,
+        "otp_length": 6,
+    }
+
+    calls.clear()
+    monkeypatch.setattr(
+        otp_module.httpx,
+        "post",
+        lambda url, headers=None, json=None, timeout=None: (
+            calls.append((url, headers, json, timeout))
+            or FakeResponse(200, {"return": True, "message": "OTP verified successfully"})
+        ),
+    )
+    assert provider.verify("+919876543210", "123456") is True
+    assert calls[0][0] == "https://www.fast2sms.com/dev/otp/verify"
+    assert calls[0][2] == {"mobile": "9876543210", "otp": "123456"}
+
+
+def test_fast2sms_failed_send_keeps_cooldown_and_does_not_retry(monkeypatch):
+    from app.core.config import settings
+    from app.services import otp as otp_module
+
+    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
+    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
+    calls = []
+
+    def failed_send(*args, **kwargs):
+        calls.append(1)
+        return FakeResponse(200, {"return": False, "message": "Insufficient balance"})
+
+    monkeypatch.setattr(otp_module.httpx, "post", failed_send)
+    phone = f"+91{unique_phone()}"
+    db = TestingSessionLocal()
+    service = otp_module.PhoneOtpService(db)
+    with pytest.raises(Exception) as exc_info:
+        service.request(phone, "auth")
+    assert getattr(exc_info.value, "status_code", None) == 503
+
+    with pytest.raises(Exception) as cooldown:
+        service.request(phone, "auth")
+    assert getattr(cooldown.value, "status_code", None) == 429
+    assert len(calls) == 1
+    challenge = db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone).first()
+    assert challenge is not None and challenge.send_count == 1
+    assert challenge.code_hash is None
+    db.close()
+
+
+def test_fast2sms_timeout_is_safe_and_cannot_trigger_an_immediate_retry(monkeypatch):
+    from fastapi import HTTPException
+    from app.core.config import settings
+    from app.services import otp as otp_module
+
+    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
+    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
+    calls = []
+
+    def timeout(*args, **kwargs):
+        calls.append(1)
+        raise otp_module.httpx.TimeoutException("request timed out")
+
+    monkeypatch.setattr(otp_module.httpx, "post", timeout)
+    phone = f"+91{unique_phone()}"
+    db = TestingSessionLocal()
+    service = otp_module.PhoneOtpService(db)
+    with pytest.raises(HTTPException) as unavailable:
+        service.request(phone, "auth")
+    assert unavailable.value.status_code == 503
+    assert "timed out" not in unavailable.value.detail.lower()
+    with pytest.raises(HTTPException) as cooldown:
+        service.request(phone, "auth")
+    assert cooldown.value.status_code == 429
+    assert len(calls) == 1
+    db.close()
+
+
+def test_fast2sms_service_uses_remote_verification_without_storing_code(monkeypatch):
+    from fastapi import HTTPException
+    from app.core.config import settings
+    from app.services import otp as otp_module
+
+    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
+    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    calls = []
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        calls.append((url, json))
+        if url.endswith("/send"):
+            return FakeResponse(200, {"return": True, "message": "OTP sent successfully"})
+        return FakeResponse(400, {"return": False, "message": "Invalid OTP"})
+
+    monkeypatch.setattr(otp_module.httpx, "post", fake_post)
+    phone = f"+91{unique_phone()}"
+    db = TestingSessionLocal()
+    service = otp_module.PhoneOtpService(db, provider=otp_module.Fast2SmsOtpProvider())
+    assert service.request(phone, "auth")["test_mode"] is False
+    challenge = db.query(PhoneOtpChallenge).filter(PhoneOtpChallenge.phone_e164 == phone).first()
+    assert challenge is not None and challenge.code_hash is None
+
+    with pytest.raises(HTTPException) as incorrect:
+        service.verify(phone, "auth", "000000")
+    assert incorrect.value.status_code == 400
+    assert challenge.attempts == 1
+
+    monkeypatch.setattr(
+        otp_module.httpx,
+        "post",
+        lambda url, headers=None, json=None, timeout=None: FakeResponse(
+            200, {"return": True, "message": "OTP verified successfully"}
+        ),
+    )
+    verified = service.verify(phone, "auth", "123456")
+    assert verified.consumed_at is not None
+    assert calls[0][0].endswith("/send")
+    assert calls[0][1]["mobile"] == phone[3:]
+    db.close()
+
+
+def test_fast2sms_rejects_non_indian_numbers_before_calling_provider(monkeypatch):
+    from fastapi import HTTPException
+    from app.core.config import settings
+    from app.services import otp as otp_module
+
+    monkeypatch.setattr(settings, "FAST2SMS_API_KEY", "server-api-key")
+    monkeypatch.setattr(settings, "FAST2SMS_OTP_ID", "A1B2C3D4E5")
+    monkeypatch.setattr(settings, "OTP_PROVIDER", "fast2sms")
+    monkeypatch.setattr(otp_module.httpx, "post", lambda *args, **kwargs: pytest.fail("unexpected provider call"))
+    db = TestingSessionLocal()
+    with pytest.raises(HTTPException) as invalid:
+        otp_module.PhoneOtpService(db).request("+12025550123", "auth")
+    assert invalid.value.status_code == 422
     db.close()
 
 
@@ -416,8 +587,31 @@ def test_fixed_otp_refused_in_production():
 
     with pytest.raises(ValueError):
         Settings(ENVIRONMENT="production", OTP_PROVIDER="test", SECRET_KEY="x" * 40)
-    ok = Settings(ENVIRONMENT="production", OTP_PROVIDER="aisensy", SECRET_KEY="x" * 40)
+    ok = Settings(
+        ENVIRONMENT="production",
+        OTP_PROVIDER="fast2sms",
+        SECRET_KEY="x" * 40,
+        FAST2SMS_API_KEY="test-api-key",
+        FAST2SMS_OTP_ID="A1B2C3D4E5",
+    )
     assert ok.is_production
+
+
+def test_phone_otp_resend_cooldown_never_falls_below_one_minute(monkeypatch):
+    from fastapi import HTTPException
+    from app.core.config import settings
+    from app.services.otp import PhoneOtpService
+
+    monkeypatch.setattr(settings, "PHONE_OTP_RESEND_COOLDOWN_SECONDS", 30)
+    phone = f"+91{unique_phone()}"
+    db = TestingSessionLocal()
+    service = PhoneOtpService(db)
+    result = service.request(phone, "auth")
+    assert result["resend_in"] == 60
+    with pytest.raises(HTTPException) as cooldown:
+        service.request(phone, "auth")
+    assert cooldown.value.status_code == 429
+    db.close()
 
 
 # ─── Unified identity ──────────────────────────────────────────────────
@@ -597,6 +791,7 @@ def test_full_onboarding_then_settings_persist_and_logo():
     t = done["session"]["access_token"]
 
     # Returning users are not sent back to onboarding.
+    expire_phone_otp_cooldown(s["phone"])
     r_req = client.post(f"{API}/auth/otp/request", json={"phone": s["phone"], "country": "IN"})
     assert r_req.status_code == 200, r_req.text
     r = client.post(f"{API}/auth/otp/verify", json={"phone": s["phone"], "country": "IN", "code": "123456"})

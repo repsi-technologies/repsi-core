@@ -21,6 +21,7 @@ import '../../features/members/views/members_list_view.dart';
 import '../../features/more/views/more_view.dart';
 import '../../features/notifications/views/notification_inbox_view.dart';
 import '../../features/onboarding/views/onboarding_view.dart';
+import '../../features/personal/views/personal_onboarding_view.dart';
 import '../../features/operations/views/operations_view.dart';
 import '../../features/shell/views/app_shell_view.dart';
 import '../../features/splash/views/splash_view.dart';
@@ -156,6 +157,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: CompleteProfileView(args: state.extra! as CompleteProfileArgs),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.personalOnboarding,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: const PersonalOnboardingView(),
         ),
       ),
       GoRoute(

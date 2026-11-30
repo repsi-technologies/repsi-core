@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../app/routes/route_names.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../shared/widgets/repsi_avatar_picker.dart';
 import '../../../shared/widgets/repsi_button.dart';
@@ -58,6 +60,7 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
       fullName: _name.text,
       email: _email.text,
       password: _password.text,
+      accountType: 'independent',
     );
     if (!created || !mounted) return;
 
@@ -77,7 +80,12 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
       if (!mounted) return;
       setState(() => _uploadingPhoto = false);
     }
-    goAfterSignIn(context, ref.read(authProvider));
+    final nextAuth = ref.read(authProvider);
+    if (nextAuth.user?.isIndependent == true) {
+      context.go(RouteNames.personalOnboarding);
+    } else {
+      goAfterSignIn(context, nextAuth);
+    }
   }
 
   @override

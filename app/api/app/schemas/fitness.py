@@ -632,7 +632,7 @@ class OverviewResponse(BaseModel):
 
 
 class MyFitnessContext(BaseModel):
-    kind: Literal["gym", "trainer", "member"]
+    kind: Literal["gym", "trainer", "member", "independent"]
     member_id: Optional[str] = None
     trainer_id: Optional[str] = None
     can_manage_exercises: bool

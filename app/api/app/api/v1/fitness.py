@@ -1,13 +1,17 @@
 """Workout & fitness management API. Authorization lives in app/services/fitness.py (FitnessActor)."""
+import json
 from datetime import date
 from typing import List, Literal, Optional
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.workout_templates import get_template_catalog
 from app.middleware.entitlements import require_feature
 from app.middleware.tenant import TenantContext, get_current_tenant
+from app.models.fitness import GLOBAL_SCOPE, Exercise
 from app.schemas.fitness import (
     CATEGORIES, EQUIPMENT, MOVEMENT_PATTERNS, MUSCLES, OBJECTIVES,
     AssessmentCreate, AssessmentStaffOut, AssignmentCreate, AssignmentDetailResponse, AssignmentEventResponse,
@@ -17,7 +21,7 @@ from app.schemas.fitness import (
     ProgramListResponse, ProgramResponse, ProgramSave, ProgressResponse, ScheduleOccurrence, SessionDetailResponse,
     SessionFeedback, SessionStart, SetsSave, VersionDetailResponse,
 )
-from app.services.fitness import FitnessService
+from app.services.fitness import BUILT_IN_METRICS, FitnessService
 
 router = APIRouter(prefix="/fitness", tags=["Workout & Fitness"])
 
@@ -26,13 +30,52 @@ def svc(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depen
     return FitnessService(db, tenant)
 
 
+def _global_exercise_out(ex: Exercise) -> dict:
+    def _loads(raw):
+        if not raw:
+            return []
+        try:
+            return json.loads(raw)
+        except (TypeError, ValueError):
+            return []
+
+    return {
+        "id": ex.id, "scope": "global", "name": ex.name, "slug": ex.slug,
+        "description": ex.description, "category": ex.category,
+        "movement_pattern": ex.movement_pattern,
+        "primary_muscles": _loads(ex.primary_muscles),
+        "secondary_muscles": _loads(ex.secondary_muscles),
+        "equipment": _loads(ex.equipment),
+        "difficulty": ex.difficulty, "exercise_type": ex.exercise_type,
+        "tracking_type": ex.tracking_type, "instructions": _loads(ex.instructions),
+        "breathing": ex.breathing, "safety_tips": _loads(ex.safety_tips),
+        "common_mistakes": _loads(ex.common_mistakes),
+        "media_type": ex.media_type, "media_url": ex.media_url,
+        "status": ex.status, "created_by_user_id": None, "can_edit": False,
+        "created_at": ex.created_at, "updated_at": ex.updated_at,
+    }
+
+
 @router.get("/me", response_model=MyFitnessContext)
-def my_context(s: FitnessService = Depends(svc)):
-    return s.context()
+def my_context(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    if not tenant.workspace_id:
+        return MyFitnessContext(
+            kind="independent", member_id=None, trainer_id=None,
+            can_manage_exercises=False, can_manage_programs=False, can_assign=False,
+        )
+    return FitnessService(db, tenant).context()
 
 
 @router.get("/meta")
-def meta(s: FitnessService = Depends(svc)):
+def meta(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    if not tenant.workspace_id:
+        mtypes = [
+            {"id": None, "key": k, "label": lbl, "unit": u, "min_value": lo, "max_value": hi, "built_in": True, "is_active": True}
+            for k, (lbl, u, lo, hi) in BUILT_IN_METRICS.items()
+        ]
+        return {"categories": CATEGORIES, "movement_patterns": MOVEMENT_PATTERNS, "muscles": MUSCLES,
+                "equipment": EQUIPMENT, "objectives": OBJECTIVES, "measurement_types": mtypes}
+    s = FitnessService(db, tenant)
     return {"categories": CATEGORIES, "movement_patterns": MOVEMENT_PATTERNS, "muscles": MUSCLES,
             "equipment": EQUIPMENT, "objectives": OBJECTIVES, "measurement_types": s.measurement_types()}
 
@@ -52,15 +95,49 @@ def list_exercises(
     sort: str = "name",
     page: int = Query(1, ge=1),
     page_size: int = Query(24, ge=1, le=100),
-    s: FitnessService = Depends(svc),
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
 ):
+    if not tenant.workspace_id:
+        if scope == "gym":
+            return {"items": [], "total": 0, "page": page, "page_size": page_size}
+        q = db.query(Exercise).filter(Exercise.scope_key == GLOBAL_SCOPE, Exercise.status == "active")
+        if search:
+            term = f"%{search.strip().lower()}%"
+            q = q.filter(or_(func.lower(Exercise.name).like(term), func.lower(Exercise.description).like(term)))
+        if category:
+            q = q.filter(Exercise.category == category)
+        if difficulty:
+            q = q.filter(Exercise.difficulty == difficulty)
+        if exercise_type:
+            q = q.filter(Exercise.exercise_type == exercise_type)
+        if muscle:
+            q = q.filter(or_(Exercise.primary_muscles.like(f'%"{muscle}"%'), Exercise.secondary_muscles.like(f'%"{muscle}"%')))
+        if equipment:
+            q = q.filter(Exercise.equipment.like(f'%"{equipment}"%'))
+        total = q.count()
+        order = {
+            "name": Exercise.name.asc(), "-name": Exercise.name.desc(),
+            "newest": Exercise.created_at.desc(), "difficulty": Exercise.difficulty.asc(),
+        }.get(sort, Exercise.name.asc())
+        rows = q.order_by(order, Exercise.id).offset((page - 1) * page_size).limit(page_size).all()
+        return {"items": [_global_exercise_out(e) for e in rows], "total": total, "page": page, "page_size": page_size}
+    s = FitnessService(db, tenant)
     return s.list_exercises(search=search, category=category, muscle=muscle, equipment=equipment,
                             difficulty=difficulty, exercise_type=exercise_type, scope=scope,
                             include_archived=include_archived, sort=sort, page=page, page_size=page_size)
 
 
 @router.get("/exercises/{exercise_id}", response_model=ExerciseResponse)
-def get_exercise(exercise_id: str, s: FitnessService = Depends(svc)):
+def get_exercise(exercise_id: str, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    if not tenant.workspace_id:
+        ex = db.query(Exercise).filter(
+            Exercise.id == exercise_id, Exercise.scope_key == GLOBAL_SCOPE, Exercise.status == "active"
+        ).first()
+        if not ex:
+            raise HTTPException(status_code=404, detail="Exercise not found.")
+        return _global_exercise_out(ex)
+    s = FitnessService(db, tenant)
     return s.exercise_out(s.get_exercise(exercise_id))
 
 
@@ -148,8 +225,8 @@ def get_program_version(program_id: str, version_id: str, s: FitnessService = De
 # ------------------------------------------------------------ templates
 
 @router.get("/templates")
-def list_workout_templates(s: FitnessService = Depends(svc)):
-    return s.get_templates()
+def list_workout_templates(_tenant: TenantContext = Depends(get_current_tenant)):
+    return get_template_catalog()
 
 
 @router.post("/templates/seed", response_model=List[ProgramResponse],
@@ -178,8 +255,12 @@ def list_assignments(
     status_filter: Optional[Literal["active", "paused", "completed", "cancelled"]] = Query(None, alias="status"),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=100),
-    s: FitnessService = Depends(svc),
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
 ):
+    if not tenant.workspace_id:
+        return {"items": [], "total": 0, "page": page, "page_size": page_size}
+    s = FitnessService(db, tenant)
     return s.list_assignments(member_id=member_id, status_filter=status_filter, page=page, page_size=page_size)
 
 
@@ -210,9 +291,12 @@ def schedule(
     member_id: Optional[str] = None,
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
-    s: FitnessService = Depends(svc),
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
 ):
-    return s.schedule(member_id, date_from, date_to)
+    if not tenant.workspace_id:
+        return []
+    return FitnessService(db, tenant).schedule(member_id, date_from, date_to)
 
 
 @router.get("/sessions")

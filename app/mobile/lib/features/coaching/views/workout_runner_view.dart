@@ -3,32 +3,37 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../core/api/api_endpoints.dart';
+import '../../../core/providers/api_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/animations/repsi_motion.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../coaching_labels.dart';
 import '../data/coaching_models.dart';
 import '../../member/presentation/exercise_media_widget.dart';
+import '../../personal/data/personal_repository.dart';
+import '../../personal/providers/personal_provider.dart';
 import 'workout_plan_view.dart' show showExerciseSheet;
 
 enum _Phase { work, rest, done }
 
-/// Guided session for one suggested day: one set at a time, with a countdown for timed sets and
-/// rest periods. It runs on the phone only; nothing is sent to the gym.
-class WorkoutRunnerView extends StatefulWidget {
+/// Guided session for one workout day: tracks sets/reps/weights with previous-session lookup,
+/// supports exercise substitution, runs rest countdowns, and saves offline-first when completed.
+class WorkoutRunnerView extends ConsumerStatefulWidget {
   final PlannedDay day;
   const WorkoutRunnerView({super.key, required this.day});
 
   @override
-  State<WorkoutRunnerView> createState() => _WorkoutRunnerViewState();
+  ConsumerState<WorkoutRunnerView> createState() => _WorkoutRunnerViewState();
 }
 
-class _WorkoutRunnerViewState extends State<WorkoutRunnerView> {
+class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
   Timer? _ticker;
   int _exercise = 0;
   int _set = 1;
@@ -39,21 +44,103 @@ class _WorkoutRunnerViewState extends State<WorkoutRunnerView> {
   bool _running = false; // countdown running
   int _setsDone = 0;
 
-  List<PlannedExercise> get _exercises => widget.day.exercises;
+  late List<PlannedExercise> _mutableExercises;
+  final Map<String, Map<String, dynamic>> _previousByExercise = {};
+  final List<Map<String, dynamic>> _loggedSets = [];
+  final _weightCtrl = TextEditingController(text: '20');
+  final _repsCtrl = TextEditingController(text: '10');
+  bool _savedSession = false;
+
+  List<PlannedExercise> get _exercises => _mutableExercises;
   PlannedExercise get _current => _exercises[_exercise];
   int get _totalSets => _exercises.fold(0, (sum, e) => sum + e.sets);
 
   @override
   void initState() {
     super.initState();
+    _mutableExercises = List<PlannedExercise>.from(widget.day.exercises);
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     _prepareWork();
+    Future.microtask(() => _loadPreviousFor(_current));
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _weightCtrl.dispose();
+    _repsCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadPreviousFor(PlannedExercise ex) async {
+    final key = ex.exerciseId.isNotEmpty ? ex.exerciseId : ex.name;
+    if (_previousByExercise.containsKey(key)) return;
+    final prev = await ref.read(personalRepositoryProvider).fetchPreviousExercise(key);
+    if (!mounted || prev == null || prev['found'] != true) return;
+    setState(() {
+      _previousByExercise[key] = prev;
+      final bw = (prev['best_weight_kg'] as num?)?.toDouble();
+      final br = (prev['best_reps'] as num?)?.toInt();
+      if (bw != null && bw > 0) _weightCtrl.text = '$bw';
+      if (br != null && br > 0) _repsCtrl.text = '$br';
+    });
+  }
+
+  Future<void> _suggestSubstitution() async {
+    final ex = _current;
+    try {
+      final api = ref.read(apiClientProvider);
+      final res = await api.post(ApiEndpoints.aiCoachAsk, data: {
+        'mode': 'substitution',
+        'exercise_name': ex.name,
+      });
+      final data = Map<String, dynamic>.from(res.data as Map);
+      final alts = List<String>.from(data['alternatives'] as List? ?? const []);
+      if (!mounted || alts.isEmpty) return;
+      final picked = await showModalBottomSheet<String>(
+        context: context,
+        builder: (ctx) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text('Substitute for ${ex.name}', style: AppTypography.headingSmall),
+              ),
+              for (final alt in alts)
+                ListTile(
+                  leading: const Icon(Icons.swap_horiz_rounded),
+                  title: Text(alt),
+                  onTap: () => Navigator.pop(ctx, alt),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (picked != null && mounted) {
+        setState(() {
+          _mutableExercises[_exercise] = PlannedExercise(
+            exerciseId: picked,
+            name: picked,
+            category: ex.category,
+            sets: ex.sets,
+            reps: ex.reps,
+            durationSeconds: ex.durationSeconds,
+            restSeconds: ex.restSeconds,
+            primaryMuscles: ex.primaryMuscles,
+            equipment: ex.equipment,
+            instructions: ex.instructions,
+            description: 'Substituted for ${ex.name}',
+          );
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not fetch substitutions right now.')),
+        );
+      }
+    }
   }
 
   void _tick() {
@@ -87,16 +174,41 @@ class _WorkoutRunnerViewState extends State<WorkoutRunnerView> {
 
   void _completeSet() {
     _setsDone++;
+    final ex = _current;
+    _loggedSets.add({
+      'exercise_id': ex.exerciseId,
+      'exercise_name': ex.name,
+      'set_number': _set,
+      'reps': ex.isTimed ? 0 : (int.tryParse(_repsCtrl.text.trim()) ?? 10),
+      'weight_kg': ex.isTimed ? 0.0 : (double.tryParse(_weightCtrl.text.trim()) ?? 0.0),
+      if (ex.isTimed) 'duration_seconds': ex.durationSeconds,
+      'completed': true,
+    });
     final lastSet = _set >= _current.sets;
     final lastExercise = _exercise >= _exercises.length - 1;
     if (lastSet && lastExercise) {
       _phase = _Phase.done;
       HapticFeedback.heavyImpact();
+      if (!_savedSession) {
+        _savedSession = true;
+        Future.microtask(() {
+          ref.read(personalFitnessProvider.notifier).logActivity({
+            'activity_type': 'strength',
+            'title': widget.day.focus.isEmpty ? 'Workout Session' : widget.day.focus,
+            'duration_seconds': math.max(60, _elapsed),
+            'sets': _loggedSets,
+            'started_at': DateTime.now().subtract(Duration(seconds: _elapsed)).toUtc().toIso8601String(),
+            'completed_at': DateTime.now().toUtc().toIso8601String(),
+            'client_ref': 'runner-${DateTime.now().microsecondsSinceEpoch}',
+          }).catchError((_) => false);
+        });
+      }
       return;
     }
     if (lastSet) {
       _exercise++;
       _set = 1;
+      Future.microtask(() => _loadPreviousFor(_exercises[_exercise]));
     } else {
       _set++;
     }
@@ -322,6 +434,54 @@ class _WorkoutRunnerViewState extends State<WorkoutRunnerView> {
                             ),
                           ],
                           const SizedBox(height: 18),
+                          if (!isRest) ...[
+                            Builder(builder: (_) {
+                              final prev = _previousByExercise[e.exerciseId.isNotEmpty ? e.exerciseId : e.name];
+                              if (prev == null || prev['found'] != true) return const SizedBox.shrink();
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Text(
+                                  'Previous: ${prev['best_weight_kg']} kg × ${prev['best_reps']} reps (${prev['performed_on']})',
+                                  style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                                ),
+                              );
+                            }),
+                            if (!e.isTimed) ...[
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _weightCtrl,
+                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                      decoration: const InputDecoration(
+                                        labelText: 'Weight (kg)',
+                                        isDense: true,
+                                        border: OutlineInputBorder(),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _repsCtrl,
+                                      keyboardType: TextInputType.number,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Reps',
+                                        isDense: true,
+                                        border: OutlineInputBorder(),
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Swap Exercise',
+                                    onPressed: _suggestSubstitution,
+                                    icon: const Icon(Icons.swap_horiz_rounded, color: AppColors.primary),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                          ],
                           SizedBox.square(
                             dimension: ring,
                             child: _ProgressRing(

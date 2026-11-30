@@ -1,0 +1,194 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/api_client.dart';
+import '../../../core/api/api_endpoints.dart';
+import '../../../core/api/api_error.dart';
+import '../../../core/offline/offline_workout_queue.dart';
+import '../../../core/providers/api_provider.dart';
+
+class PersonalRepository {
+  final ApiClient _api;
+
+  PersonalRepository(this._api);
+
+  Future<Map<String, dynamic>> fetchHome() async {
+    try {
+      final res = await _api.get(ApiEndpoints.personalHome);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchProfile() async {
+    try {
+      final res = await _api.get(ApiEndpoints.personalProfile);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> data) async {
+    try {
+      final res = await _api.put(ApiEndpoints.personalProfile, data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchPlans() async {
+    final queue = await OfflineWorkoutQueue.open();
+    try {
+      final res = await _api.get(ApiEndpoints.personalPlans);
+      final plans = (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      await queue.cachePlans(plans);
+      return plans;
+    } on DioException catch (e) {
+      final cached = queue.getCachedPlans();
+      if (cached.isNotEmpty) return cached;
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> createPlan(Map<String, dynamic> data) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalPlans, data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<void> archivePlan(String id) async {
+    try {
+      await _api.delete(ApiEndpoints.personalPlanDetail(id));
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchActivities({int days = 90, String? activityType}) async {
+    try {
+      final res = await _api.get(
+        ApiEndpoints.personalActivities,
+        queryParameters: {
+          'days': days,
+          if (activityType != null && activityType.isNotEmpty) 'activity_type': activityType,
+        },
+      );
+      return (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  /// Saves an activity online, or queues it in [OfflineWorkoutQueue] when offline / failed.
+  /// Returns `(activityData, savedOffline)`.
+  Future<(Map<String, dynamic>, bool)> logActivityOfflineFirst(Map<String, dynamic> payload) async {
+    final clientRef = (payload['client_ref']?.toString().isNotEmpty == true)
+        ? payload['client_ref'].toString()
+        : 'act-${DateTime.now().microsecondsSinceEpoch}';
+    final withRef = {...payload, 'client_ref': clientRef};
+    final queue = await OfflineWorkoutQueue.open();
+    try {
+      final res = await _api.post(ApiEndpoints.personalActivities, data: withRef);
+      await queue.removeSynced([clientRef]);
+      return (Map<String, dynamic>.from(res.data as Map), false);
+    } on DioException catch (e) {
+      if (e.response != null && (e.response!.statusCode ?? 500) < 500) {
+        throw ApiError.fromDioException(e);
+      }
+      await queue.enqueue(withRef);
+      return (withRef, true);
+    } catch (_) {
+      await queue.enqueue(withRef);
+      return (withRef, true);
+    }
+  }
+
+  /// Flushes any locally queued workouts to `/personal/activities/sync` using idempotent `client_ref`s.
+  Future<int> syncPendingActivities() async {
+    final queue = await OfflineWorkoutQueue.open();
+    final pending = queue.listPending();
+    if (pending.isEmpty) return 0;
+    try {
+      final res = await _api.post(
+        ApiEndpoints.personalActivitiesSync,
+        data: {'sessions': pending.map((e) => e.payload).toList()},
+      );
+      final body = Map<String, dynamic>.from(res.data as Map);
+      final items = (body['items'] as List? ?? const []).whereType<Map>();
+      final syncedRefs = items.map((e) => e['client_ref']?.toString()).whereType<String>().toSet();
+      final toRemove = pending
+          .map((e) => e.clientRef)
+          .where((ref) => syncedRefs.contains(ref) || items.length == pending.length)
+          .toList();
+      await queue.removeSynced(toRemove);
+      return pending.length;
+    } on DioException catch (e) {
+      await queue.markFailed(
+        pending.map((p) => p.clientRef),
+        ApiError.fromDioException(e).message,
+      );
+      return 0;
+    } catch (e) {
+      await queue.markFailed(pending.map((p) => p.clientRef), e.toString());
+      return 0;
+    }
+  }
+
+  Future<Map<String, dynamic>?> fetchPreviousExercise(String exerciseKey) async {
+    try {
+      final encoded = Uri.encodeComponent(exerciseKey);
+      final res = await _api.get(ApiEndpoints.personalPreviousExercise(encoded));
+      return Map<String, dynamic>.from(res.data as Map);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchMeasurements({String? metric, int days = 180}) async {
+    try {
+      final res = await _api.get(
+        ApiEndpoints.personalMeasurements,
+        queryParameters: {'days': days, if (metric != null) 'metric': metric},
+      );
+      return (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> addMeasurement(Map<String, dynamic> data) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalMeasurements, data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<void> deleteMeasurement(String id) async {
+    try {
+      await _api.delete(ApiEndpoints.personalMeasurementDetail(id));
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchProgress({int days = 30}) async {
+    try {
+      final res = await _api.get(ApiEndpoints.personalProgress, queryParameters: {'days': days});
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+}
+
+final personalRepositoryProvider = Provider<PersonalRepository>(
+  (ref) => PersonalRepository(ref.watch(apiClientProvider)),
+);
