@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.models.finance import CashReconciliation, Payment, PaymentStatus, Invoice, Refund
 from app.core.permissions import has_permission, require_permission
-from app.models.user import User
+from app.models.user import User, Workspace
 from app.models.member import Member, Membership
 from app.services import finance_ops
 from app.schemas.finance import (
@@ -79,12 +79,30 @@ def record_payment(
     ).first()
     if not member:
         raise HTTPException(status_code=404, detail="Member not found")
-    if data.membership_id and not db.query(Membership).filter(
-        Membership.workspace_id == tenant.workspace_id,
-        Membership.id == data.membership_id,
-        Membership.member_id == member.id,
-    ).first():
-        raise HTTPException(status_code=404, detail="Membership not found for this member")
+    if data.membership_id:
+        membership = db.query(Membership).filter(
+            Membership.workspace_id == tenant.workspace_id,
+            Membership.id == data.membership_id,
+            Membership.member_id == member.id,
+        ).first()
+        if not membership:
+            raise HTTPException(status_code=404, detail="Membership not found for this member")
+        already_paid = sum(
+            p.amount for p in db.query(Payment).filter(
+                Payment.workspace_id == tenant.workspace_id,
+                Payment.membership_id == membership.id,
+                Payment.status == PaymentStatus.SUCCESS,
+            ).all()
+        )
+        remaining = round(max(0.0, (membership.price_paid or 0.0) - already_paid), 2)
+        if data.amount > remaining + 1e-6:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=f"Amount exceeds remaining membership balance ({remaining:.2f}).",
+            )
+
+    ws = db.query(Workspace).filter(Workspace.id == tenant.workspace_id).first()
+    currency = (data.currency or (ws.currency if ws else None) or "INR").upper()
 
     # Generate sequential/unique invoice number
     now = datetime.now(timezone.utc)
@@ -94,6 +112,7 @@ def record_payment(
         workspace_id=tenant.workspace_id,
         invoice_number=inv_num,
         member_id=data.member_id,
+        membership_id=data.membership_id,
         subtotal=data.amount,
         tax_amount=0.0,
         total_amount=data.amount,
@@ -109,7 +128,7 @@ def record_payment(
         member_id=data.member_id,
         membership_id=data.membership_id,
         amount=data.amount,
-        currency=data.currency,
+        currency=currency,
         method=data.method,
         status=PaymentStatus.SUCCESS,
         transaction_ref=data.transaction_ref,

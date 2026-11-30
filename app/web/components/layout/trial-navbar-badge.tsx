@@ -33,16 +33,9 @@ export function TrialNavbarBadge({ workspace }: { workspace?: string }) {
           setTrial(res);
           setLoading(false);
         }
-      } catch (err) {
-        // Fallback default: 12 days remaining in 14-day trial for smooth presentation
+      } catch {
         if (isMounted) {
-          setTrial({
-            is_trial: true,
-            is_expired: false,
-            is_paid: false,
-            days_remaining: 12,
-            plan_name: "Growth",
-          });
+          setTrial(null);
           setLoading(false);
         }
       }
@@ -56,7 +49,7 @@ export function TrialNavbarBadge({ workspace }: { workspace?: string }) {
     };
   }, [workspace]);
 
-  if (!workspace || loading) return null;
+  if (!workspace || loading || !trial) return null;
 
   // If already paid and not in trial
   if (trial?.is_paid && !trial?.is_trial) {

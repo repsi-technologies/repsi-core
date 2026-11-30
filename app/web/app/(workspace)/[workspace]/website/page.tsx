@@ -3,7 +3,7 @@
 import { useState, useEffect, use, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { repsiApi } from "@/lib/api";
+import { repsiApi, uploadWebsiteMedia } from "@/lib/api";
 import {
   Globe,
   Monitor,
@@ -555,20 +555,26 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
     setShowMediaModal(false);
   };
 
-  const handleCustomFileUpload = (e: React.ChangeEvent<HTMLInputElement>, fieldName: string) => {
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleCustomFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, fieldName: string) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const fakeUrl = URL.createObjectURL(file);
-    if (fieldName === "logo_url") {
-      setSite({ ...site, logo_url: fakeUrl });
-    } else if (fieldName === "favicon_url") {
-      setSite({ ...site, favicon_url: fakeUrl });
+    setUploadError(null);
+    try {
+      const uploadedUrl = await uploadWebsiteMedia(file);
+      if (fieldName === "logo_url") {
+        setSite((prev: any) => ({ ...prev, logo_url: uploadedUrl }));
+      } else if (fieldName === "favicon_url") {
+        setSite((prev: any) => ({ ...prev, favicon_url: uploadedUrl }));
+      }
+      setMediaLibrary((prev) => [
+        { id: `custom_${Date.now()}`, url: uploadedUrl, title: file.name, category: "Logos" },
+        ...prev,
+      ]);
+    } catch (err: any) {
+      setUploadError(err?.message || "Failed to upload website image.");
     }
-    // Add to Media Library
-    setMediaLibrary([
-      { id: `custom_${Date.now()}`, url: fakeUrl, title: file.name, category: "Logos" },
-      ...mediaLibrary
-    ]);
   };
 
   const publicWebsiteUrl = `https://repsi.app/${site?.subdomain || workspace}`;
@@ -757,6 +763,7 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
                       disabled={idx === 0}
                       className="p-1 hover:text-[var(--text)] disabled:opacity-30"
                       title="Move Up"
+                      aria-label={`Move ${sec.title} up`}
                     >
                       <MoveUp className="h-3 w-3" />
                     </button>
@@ -768,6 +775,7 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
                       disabled={idx === sections.length - 1}
                       className="p-1 hover:text-[var(--text)] disabled:opacity-30"
                       title="Move Down"
+                      aria-label={`Move ${sec.title} down`}
                     >
                       <MoveDown className="h-3 w-3" />
                     </button>
@@ -778,6 +786,7 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
                       }}
                       className="p-1 hover:text-[var(--text)]"
                       title={sec.enabled ? "Hide Section" : "Show Section"}
+                      aria-label={sec.enabled ? `Hide ${sec.title}` : `Show ${sec.title}`}
                     >
                       {sec.enabled ? <Eye className="h-3 w-3 text-[var(--primary)]" /> : <EyeOff className="h-3 w-3 text-[var(--text-muted)]" />}
                     </button>
@@ -1533,7 +1542,7 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
                   Select a visual structure for your website. <strong className="text-[var(--primary)]">Your content, plans, and photos will remain unchanged.</strong>
                 </p>
               </div>
-              <button onClick={() => setShowTemplateModal(false)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
+              <button onClick={() => setShowTemplateModal(false)} aria-label="Close template modal" className="text-[var(--text-muted)] hover:text-[var(--text)]">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -1603,10 +1612,16 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
                 <FolderOpen className="h-5 w-5 text-[var(--primary)]" />
                 <h2 className="text-lg font-bold text-[var(--text)]">Media Library</h2>
               </div>
-              <button onClick={() => setShowMediaModal(false)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
+              <button onClick={() => setShowMediaModal(false)} aria-label="Close media library" className="text-[var(--text-muted)] hover:text-[var(--text)]">
                 <X className="h-5 w-5" />
               </button>
             </div>
+
+            {uploadError && (
+              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600">
+                {uploadError}
+              </div>
+            )}
 
             {/* Image Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-80 overflow-y-auto p-1">
@@ -1630,10 +1645,19 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => {
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
-                  if (file) {
-                    handleSelectMediaImage(URL.createObjectURL(file));
+                  if (!file) return;
+                  setUploadError(null);
+                  try {
+                    const uploadedUrl = await uploadWebsiteMedia(file);
+                    setMediaLibrary((prev) => [
+                      { id: `custom_${Date.now()}`, url: uploadedUrl, title: file.name, category: "Uploads" },
+                      ...prev,
+                    ]);
+                    handleSelectMediaImage(uploadedUrl);
+                  } catch (err: any) {
+                    setUploadError(err?.message || "Failed to upload website image.");
                   }
                 }}
                 className="text-xs text-[var(--text-muted)] file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-[var(--surface-elevated)] file:text-[var(--text)]"
@@ -1654,7 +1678,7 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
           <div className="w-full max-w-lg bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl p-6 space-y-5 text-[var(--text)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
               <h2 className="text-lg font-bold text-[var(--text)]">Add Section to Page</h2>
-              <button onClick={() => setShowAddSectionModal(false)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
+              <button onClick={() => setShowAddSectionModal(false)} aria-label="Close add section modal" className="text-[var(--text-muted)] hover:text-[var(--text)]">
                 <X className="h-5 w-5" />
               </button>
             </div>

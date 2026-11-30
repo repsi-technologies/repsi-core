@@ -45,6 +45,7 @@ app/mobile/.flutter-plugins-dependencies
 app/mobile/.packages
 app/mobile/build/
 app/mobile/android/.gradle/
+**/.kotlin/
 app/mobile/android/local.properties
 app/mobile/android/key.properties
 app/mobile/ios/.symlinks/

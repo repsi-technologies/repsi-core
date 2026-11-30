@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.core.audit import record_audit
 from app.models.finance import CashReconciliation, Invoice, Payment, PaymentStatus, Refund, WorkspaceCounter
-from app.models.member import Member
+from app.models.member import Member, Membership, MemberStatus
 from app.models.user import Workspace
 from app.services.notify import safe_notify
 
@@ -173,7 +173,10 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
         .order_by(Invoice.due_date)
     ).all()
     out = []
+    invoiced_membership_ids: set[str] = set()
     for inv, m in rows:
+        if inv.membership_id:
+            invoiced_membership_ids.add(inv.membership_id)
         balance = round((inv.total_amount or 0) - (inv.amount_paid or 0), 2)
         if balance <= 0:
             continue
@@ -184,6 +187,53 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
             "member_name": f"{m.first_name} {m.last_name or ''}".strip(), "phone": m.phone,
             "total": inv.total_amount, "paid": inv.amount_paid or 0, "balance": balance,
             "due_date": inv.due_date.isoformat() if inv.due_date else None, "days_overdue": max(0, days),
+            "age_bucket": bucket,
+        })
+
+    # Include memberships whose price_paid is not fully covered by successful payments.
+    paid_rows = db.execute(
+        select(Payment.membership_id, func.coalesce(func.sum(Payment.amount), 0.0))
+        .where(
+            Payment.workspace_id == workspace_id,
+            Payment.status == PaymentStatus.SUCCESS,
+            Payment.membership_id.is_not(None),
+        )
+        .group_by(Payment.membership_id)
+    ).all()
+    paid_by_ms = {ms_id: float(total) for ms_id, total in paid_rows if ms_id}
+
+    ms_rows = db.execute(
+        select(Membership, Member)
+        .join(Member, Member.id == Membership.member_id)
+        .where(
+            Membership.workspace_id == workspace_id,
+            Membership.status.in_((MemberStatus.ACTIVE, MemberStatus.FROZEN, MemberStatus.EXPIRED)),
+            Membership.price_paid > 0,
+        )
+        .order_by(Membership.start_date)
+    ).all()
+    for ms, m in ms_rows:
+        if ms.id in invoiced_membership_ids:
+            continue
+        paid = round(paid_by_ms.get(ms.id, 0.0), 2)
+        balance = round((ms.price_paid or 0.0) - paid, 2)
+        if balance <= 0.01:
+            continue
+        due_d = ms.start_date or today
+        days = (today - due_d).days
+        bucket = "current" if days <= 0 else "1-30" if days <= 30 else "31-60" if days <= 60 else "60+"
+        out.append({
+            "invoice_id": None,
+            "invoice_number": f"MEM-{ms.id[:8].upper()}",
+            "membership_id": ms.id,
+            "member_id": m.id,
+            "member_name": f"{m.first_name} {m.last_name or ''}".strip(),
+            "phone": m.phone,
+            "total": ms.price_paid,
+            "paid": paid,
+            "balance": balance,
+            "due_date": due_d.isoformat(),
+            "days_overdue": max(0, days),
             "age_bucket": bucket,
         })
     return out

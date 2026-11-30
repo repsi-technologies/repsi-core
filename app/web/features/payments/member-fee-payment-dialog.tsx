@@ -149,7 +149,7 @@ export function MemberFeePaymentDialog({ invoice, onClose, onSuccess }: MemberFe
               <p className="text-[11px] text-[var(--text-secondary)]">{t("pay.invoiceNo")}{invoice.id} • {invoice.plan_name || t("payments.gym_membership")}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-[var(--text-secondary)] hover:text-[var(--text)] p-1">
+          <button type="button" onClick={onClose} aria-label="Close payment modal" className="text-[var(--text-secondary)] hover:text-[var(--text)] p-1">
             <X className="w-4 h-4" />
           </button>
         </div>

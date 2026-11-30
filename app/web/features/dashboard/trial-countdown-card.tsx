@@ -193,6 +193,9 @@ export function TrialCountdownCard({
   const isSevenDaysOrLess = computedTiming.days <= 7;
 
   // Theme configuration for the contextual trial banner
+  const displayDays = data.trial_ends_at
+    ? Math.max(computedTiming.days, Math.ceil((new Date(data.trial_ends_at).getTime() - currentTime) / 86400000))
+    : data.days_remaining;
   let theme = {
     border: "border-[var(--success)]/30",
     bg: "bg-gradient-to-r from-[var(--success-soft)] via-[var(--surface)] to-[var(--success-soft)] dark:from-[var(--background)] dark:via-[var(--surface)] dark:to-[var(--background)]",
@@ -201,7 +204,7 @@ export function TrialCountdownCard({
     progress: "bg-[var(--success)]",
     btn: "bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]",
     icon: <Sparkles className="w-5 h-5 text-[var(--success-foreground)]" />,
-    heading: `${computedTiming.days} ${computedTiming.days === 1 ? "day" : "days"} remaining in your 14-day free trial`,
+    heading: `${displayDays} ${displayDays === 1 ? "day" : "days"} remaining in your 14-day free trial`,
     message: t("dashboard.explore_member_management_qr_attendance_trainer"),
   };
 
@@ -277,7 +280,7 @@ export function TrialCountdownCard({
             <div className="w-full h-2.5 rounded-full bg-[var(--surface-secondary)] overflow-hidden">
               <div
                 className={`h-full ${theme.progress} rounded-full transition-all duration-700`}
-                style={{ width: `${Math.min(100, Math.max(5, data.progress_pct))}%` }}
+                style={{ width: `${Math.min(100, Math.max(0, data.progress_pct))}%` }}
               />
             </div>
           </div>

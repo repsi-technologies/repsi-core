@@ -8,7 +8,7 @@ class PaymentCreate(BaseModel):
     member_id: str
     membership_id: Optional[str] = None
     amount: float = Field(gt=0, le=10_000_000)
-    currency: str = Field(default="INR", min_length=3, max_length=3)
+    currency: Optional[str] = Field(default=None, min_length=3, max_length=3)
     method: PaymentMethod = PaymentMethod.UPI
     transaction_ref: Optional[str] = Field(default=None, max_length=100)
     notes: Optional[str] = Field(default=None, max_length=1000)
@@ -35,7 +35,7 @@ class PaymentResponse(BaseModel):
 class ExpenseCreate(BaseModel):
     category: str
     title: str
-    amount: float
+    amount: float = Field(gt=0, le=10_000_000)
     expense_date: Optional[date] = None
     vendor: Optional[str] = None
     payment_method: str = "bank_transfer"

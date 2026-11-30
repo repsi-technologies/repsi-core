@@ -137,6 +137,7 @@ export default function OnboardingPage() {
               return (
                 <li key={s.id} className="shrink-0">
                   <button type="button" disabled={!enabled} onClick={() => go(s.id)} aria-current={active ? "step" : undefined}
+                    aria-label={`Step ${i + 1}: ${s.label}`}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed",
                       active ? "bg-[var(--surface)] font-semibold text-[var(--text)] shadow-xs ring-1 ring-[var(--border)]" : enabled ? "text-[var(--text-secondary)] hover:bg-[var(--surface)]" : "text-[var(--text-disabled,#A6A8AC)]"
@@ -299,6 +300,7 @@ function Shell({ children, email }: { children: React.ReactNode; email?: string 
           {email && <span className="hidden truncate text-sm text-[var(--text-muted)] sm:inline">{email}</span>}
           <button type="button" onClick={() => logoutSession()}
             className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--border)] px-3 text-sm font-medium hover:bg-[var(--surface-hover)]"
+            aria-label={t("onboarding.save_exit")}
             title={t("onboarding.your_progress_is_saved_sign_in")}>
             <LogOut className="h-4 w-4" aria-hidden /> <span>{t("onboarding.save_exit")}</span>
           </button>

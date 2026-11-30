@@ -215,12 +215,17 @@ def test_owner_payment_settings_crud(client: TestClient, setup_tenants: dict):
     env = setup_tenants
     headers = auth_header(env["owner1"].id, env["ws1"].id, "OWNER")
 
-    # 1. Get settings (auto-creates defaults)
+    # 1. Get settings (auto-creates defaults — UPI must start disabled with no fake ID)
     res = client.get("/api/v1/payments/settings", headers=headers)
     assert res.status_code == 200
     data = res.json()
     assert data["workspace_id"] == env["ws1"].id
-    assert data["upi_enabled"] is True
+    assert data["upi_enabled"] is False
+    assert data["upi_id"] is None
+
+    # Enabling UPI without an ID must be rejected
+    res_no_upi = client.put("/api/v1/payments/settings", json={"upi_enabled": True}, headers=headers)
+    assert res_no_upi.status_code == 400
 
     # 2. Update settings (configure UPI, Phone, Bank)
     update_payload = {
@@ -304,7 +309,21 @@ def test_cross_tenant_settings_isolation(client: TestClient, setup_tenants: dict
 
 def test_member_fee_instructions(client: TestClient, setup_tenants: dict):
     env = setup_tenants
+    headers_owner = auth_header(env["owner1"].id, env["ws1"].id, "OWNER")
     headers_member = auth_header(env["user_mem1"].id, env["ws1"].id, "USER")
+
+    # Before the owner configures any method, no fake UPI method is active
+    res_initial = client.get(f"/api/v1/payments/invoices/{env['inv1'].id}/instructions", headers=headers_member)
+    assert res_initial.status_code == 200
+    assert res_initial.json()["has_active_methods"] is False
+    assert res_initial.json()["upi"] is None
+
+    # Owner enables UPI with their real handle
+    client.put(
+        "/api/v1/payments/settings",
+        json={"upi_enabled": True, "upi_id": "alphafitness@okhdfcbank", "upi_name": "Alpha Fitness"},
+        headers=headers_owner,
+    )
 
     # Member requests payment instructions for their invoice
     res = client.get(f"/api/v1/payments/invoices/{env['inv1'].id}/instructions", headers=headers_member)
@@ -316,6 +335,7 @@ def test_member_fee_instructions(client: TestClient, setup_tenants: dict):
     assert "reference_code" in data
     assert data["reference_code"].startswith("PAY-")
     assert data["has_active_methods"] is True
+    assert data["upi"]["upi_id"] == "alphafitness@okhdfcbank"
 
 
 def test_member_submit_receipt_and_restrictions(client: TestClient, setup_tenants: dict, db: Session):

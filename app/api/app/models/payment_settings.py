@@ -23,7 +23,7 @@ class BusinessPaymentSettings(Base, TimestampMixin, TenantMixin):
     id = Column(String(64), primary_key=True, default=generate_uuid)
 
     # UPI Configuration
-    upi_enabled = Column(Boolean, default=True, nullable=False)
+    upi_enabled = Column(Boolean, default=False, nullable=False)
     upi_id = Column(String(100), nullable=True)  # e.g. merchant@okhdfcbank
     upi_name = Column(String(150), nullable=True)  # Business or account holder name
     upi_instructions = Column(Text, nullable=True)

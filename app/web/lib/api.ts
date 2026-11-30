@@ -352,15 +352,23 @@ export interface ApiMembershipDetail extends ApiMembership {
   events: { id: string; event_type: string; reason?: string | null; created_at: string; previous_end_date?: string | null; new_end_date?: string | null }[];
 }
 
+function friendlyValidationMessage(raw: string): string {
+  const cleaned = raw.replace(/^Value error,\s*/i, "").trim();
+  if (/special-use or reserved name|not a valid email address/i.test(cleaned)) {
+    return "Please enter a valid email address.";
+  }
+  return cleaned;
+}
+
 /** Robustly extracts a human-readable message from API errors (handling strings, { message }, { detail: {...} }, and Pydantic validation arrays). */
 export function extractErrorMessage(err: any, fallback: string = "Request failed"): string {
   if (!err) return fallback;
   const detail = err.detail !== undefined ? err.detail : (err.message || err.error);
   if (!detail) return fallback;
-  if (typeof detail === "string") return detail;
+  if (typeof detail === "string") return friendlyValidationMessage(detail) || fallback;
   if (Array.isArray(detail)) {
     const msgs = detail
-      .map((d: any) => (typeof d === "string" ? d : d.msg || d.message || JSON.stringify(d)))
+      .map((d: any) => friendlyValidationMessage(typeof d === "string" ? d : d.msg || d.message || JSON.stringify(d)))
       .filter(Boolean);
     return msgs.length > 0 ? msgs.join("; ") : fallback;
   }
@@ -3501,4 +3509,11 @@ export async function uploadAuthorized(path: string, form: FormData, fallbackErr
     throw new Error(extractErrorMessage(err, fallbackError));
   }
   return await res.json();
+}
+
+export async function uploadWebsiteMedia(file: File): Promise<string> {
+  const form = new FormData();
+  form.append("file", file);
+  const data = await uploadAuthorized("/websites/my-website/media", form, "Failed to upload website image");
+  return data.url;
 }

@@ -794,6 +794,7 @@
   "members.no_payments_recorded_for_this_member": "No payments recorded for this member.",
   "members.reference": "Reference",
   "members.monthly": "Monthly",
+  "members.no_plan": "No plan",
   "members.failed_to_load_members": "Failed to load members",
   "members.failed_to_export_members": "Failed to export members",
   "members.permanently_delete_name_this_removes_their": "Permanently delete \"{name}\"? This removes their membership, payment and attendance history. To keep records, archive the member from their profile instead.",

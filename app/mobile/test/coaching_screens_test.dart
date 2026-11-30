@@ -125,6 +125,8 @@ List<Override> _overrides({CoachingOverview? overview}) => [
           CoachingOverview(memberId: 'm1', goal: _goal, trainers: const [_trainer], requests: [_pending, _declined],
               hasPendingRequest: true))),
       workoutSuggestionsProvider.overrideWith((ref) => Future.value(_plan)),
+      activeGymAssignmentProvider.overrideWith((ref) => Future.value(null)),
+      workoutTemplatesProvider.overrideWith((ref) => Future.value(defaultFallbackTemplates)),
       availableTrainersProvider.overrideWith((ref) => Future.value(const [_trainer])),
       trainerRequestsProvider.overrideWith((ref, status) => Future.value(
           TrainerRequestPage(items: status == null ? [_pending, _declined] : [_pending], pendingCount: 1))),

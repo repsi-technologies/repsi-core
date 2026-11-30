@@ -324,3 +324,21 @@ def test_daily_run_is_idempotent_and_keeps_account_status():
         assert expired_events == 1
     finally:
         db.close()
+
+
+def test_member_contact_validation_and_no_fake_plan_name(gym):
+    c, owner = gym["client"], gym["owner"]
+    for bad in (
+        {"first_name": "   ", "email": "ok@example.com"},
+        {"first_name": "BadEmail", "email": "not-an-email"},
+        {"first_name": "BadPhone", "phone": "12"},
+        {"first_name": "FutureDob", "date_of_birth": (date.today() + timedelta(days=5)).isoformat()},
+    ):
+        r = c.post("/api/v1/members/", headers=owner, json=bad)
+        assert r.status_code == 422, f"Expected 422 for {bad}, got {r.status_code}"
+
+    ok = c.post("/api/v1/members/", headers=owner, json={
+        "first_name": "NoPlan", "email": "noplan@lifecycle-gym.com", "phone": "+919811100099"
+    })
+    assert ok.status_code == 201, ok.text
+    assert ok.json()["plan_name"] is None

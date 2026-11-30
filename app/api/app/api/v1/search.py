@@ -252,7 +252,7 @@ def global_search(
             member_code = f"RP-{code_num}"
             status_val = m.status.value if hasattr(m.status, "value") else str(m.status)
             status_title = status_val.capitalize()
-            plan_str = m.plan_name if hasattr(m, "plan_name") else "Monthly"
+            plan_str = m.plan_name if hasattr(m, "plan_name") else None
             
             matched_members.append({
                 "id": m.id,
@@ -261,9 +261,9 @@ def global_search(
                 "status": status_title,
                 "email": m.email or "",
                 "phone": m.phone or "",
-                "plan": plan_str,
+                "plan": plan_str or "",
                 "subtitle": f"{member_code} · {status_title} member",
-                "meta": f"Phone: {m.phone}" if m.phone else (f"Plan: {plan_str}"),
+                "meta": f"Phone: {m.phone}" if m.phone else (f"Plan: {plan_str}" if plan_str else "No active plan"),
                 "href": f"/members/{m.id}" if not is_trainer else f"/trainer/members/{m.id}"
             })
 

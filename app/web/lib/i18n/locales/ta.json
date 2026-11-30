@@ -794,6 +794,7 @@
   "members.no_payments_recorded_for_this_member": "இந்த உறுப்பினருக்குக் கட்டணம் எதுவும் பதிவாகவில்லை.",
   "members.reference": "குறிப்பு எண்",
   "members.monthly": "மாதாந்திரம்",
+  "members.no_plan": "திட்டம் இல்லை",
   "members.failed_to_load_members": "உறுப்பினர்களை ஏற்ற முடியவில்லை",
   "members.failed_to_export_members": "உறுப்பினர்களை ஏற்றுமதி செய்ய முடியவில்லை",
   "members.permanently_delete_name_this_removes_their": "\"{name}\"-ஐ நிரந்தரமாக நீக்கவா? இது அவரின் மெம்பர்ஷிப், கட்டணம், வருகை வரலாற்றை அழிக்கும். பதிவுகளை வைத்திருக்க, அவரின் சுயவிவரத்திலிருந்து காப்பகப்படுத்தவும்.",

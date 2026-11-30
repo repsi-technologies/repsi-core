@@ -25,7 +25,7 @@ function toMember(m: any): Member {
     email: m.email,
     phone: m.phone || "",
     status: m.status as MemberStatus,
-    plan: (m.plan_name as MembershipPlanName) || tr("members.monthly"),
+    plan: (m.plan_name as MembershipPlanName) || tr("members.no_plan"),
     repsiAccess: m.repsi_access,
     userId: m.user_id,
     joined: m.joined_date,

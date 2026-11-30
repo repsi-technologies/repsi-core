@@ -6,6 +6,7 @@ import { PaymentSettingsTab } from "../settings/payment-settings-tab";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { repsiApi, ApiPayment, ApiMember } from "@/lib/api";
+import { financeApi } from "@/lib/operations-api";
 import { PaymentVerificationQueue } from "./payment-verification-queue";
 import { useTranslation, richText } from "@/lib/i18n";
 
@@ -289,7 +290,7 @@ export function PaymentsClient() {
           <form onSubmit={handleRecordPayment} className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-lg text-[var(--text)]">{t("payments.record_collect_payment")}</h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-xs text-[var(--text-muted)] hover:text-[var(--text)]">
+              <button type="button" onClick={() => setModalOpen(false)} aria-label="Close modal" className="text-xs text-[var(--text-muted)] hover:text-[var(--text)]">
                 ✕
               </button>
             </div>
@@ -428,8 +429,13 @@ export function PaymentsClient() {
                       {richText(t("payments.checkcircle2paid"), { checkcircle2: <CheckCircle2 className="w-3 h-3" /> })}</span>
                   </td>
                   <td className="p-3.5 text-right">
-                    <button className="text-[var(--text-muted)] hover:text-[var(--text)] p-1">
-                      <Download className="w-3.5 h-3.5" />
+                    <button
+                      type="button"
+                      aria-label={`Download receipt for ${p.memberName}`}
+                      onClick={() => financeApi.downloadReceipt(p.id, (p as any).receipt_number).catch(() => {})}
+                      className="text-[var(--text-muted)] hover:text-[var(--text)] p-1"
+                    >
+                      <Download className="w-3.5 h-3.5" aria-hidden />
                     </button>
                   </td>
                 </tr>

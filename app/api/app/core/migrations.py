@@ -144,6 +144,16 @@ def run_database_migrations():
                     except Exception as e:
                         logger.warning(f"Could not add column {col_name} to invoices: {e}")
 
+        # Data fix: payment settings used to be created with a made-up UPI ID ("repsi.<id>@okaxis")
+        # that members were told to pay. Clear it so only payee details the owner entered are shown.
+        if inspector.has_table("business_payment_settings"):
+            cleared = conn.execute(text(
+                "UPDATE business_payment_settings SET upi_id = NULL, upi_enabled = FALSE "
+                "WHERE upi_id = 'repsi.' || substr(workspace_id, 1, 8) || '@okaxis'"
+            )).rowcount
+            if cleared:
+                logger.info(f"Cleared {cleared} placeholder UPI ID(s) from payment settings.")
+
     # Outside the migration transaction: the catalog sync uses its own session (a second
     # connection would wait on the open transaction's lock on SQLite files).
     sync_plan_catalog()

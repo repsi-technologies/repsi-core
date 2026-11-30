@@ -80,15 +80,16 @@ def test_partial_then_full_refund_keeps_history(gym):
 def test_outstanding_dues_from_unpaid_invoices(gym):
     db = TestingSessionLocal()
     try:
-        db.add(Invoice(workspace_id=gym.id, invoice_number="INV-DUE-1", member_id=gym.member_id, subtotal=2000,
+        db.add(Invoice(workspace_id=gym.id, invoice_number="INV-DUE-1", member_id=gym.other_member_id, subtotal=2000,
                        total_amount=2000, amount_paid=500, status="pending", due_date=date.today() - timedelta(days=40)))
         db.commit()
     finally:
         db.close()
     dues = client.get(f"{API}/payments/dues/outstanding", headers=gym.headers["OWNER"]).json()
-    assert dues["total"] == 1500 and dues["by_age"] == {"31-60": 1500}
+    # Includes both the ₹1,500 unpaid membership created by make_gym (started 5 days ago -> 1-30) and the ₹1,500 unpaid invoice
+    assert dues["total"] == 3000 and dues["by_age"] == {"1-30": 1500, "31-60": 1500}
     summary = client.get(f"{API}/payments/summary", headers=gym.headers["OWNER"]).json()
-    assert summary["pending_dues"] == 1500
+    assert summary["pending_dues"] == 3000
     assert client.get(f"{API}/payments/dues/outstanding", headers=gym.headers["USER"]).status_code == 403
 
 
@@ -175,3 +176,44 @@ def test_plan_access_rules_are_stored_and_enforced(gym):
                            json={"member_id": gym.other_member_id})
     assert check_in.status_code == 403, check_in.text
     assert "plan allows visits on" in check_in.json()["detail"]
+
+
+def test_membership_overpayment_dues_expenses_and_currency(gym):
+    # Create a fresh member + ₹1,500 membership and verify overpayment is blocked & partial balance appears in dues
+    m_res = client.post(f"{API}/members/", headers=gym.headers["OWNER"], json={
+        "first_name": "Dues", "last_name": "Member", "email": "dues.member@example.com", "phone": "+919800011223"
+    })
+    assert m_res.status_code == 201, m_res.text
+    member_id = m_res.json()["id"]
+
+    ms_res = client.post(f"{API}/memberships/", headers=gym.headers["OWNER"], json={
+        "member_id": member_id, "plan_id": gym.plan_id, "start_date": date.today().isoformat(), "price_paid": 1500.0
+    })
+    assert ms_res.status_code == 201, ms_res.text
+    ms_id = ms_res.json()["id"]
+
+    # Overpaying ₹2,000 against ₹1,500 membership must fail with 422
+    over = client.post(f"{API}/payments/", headers=gym.headers["OWNER"], json={
+        "member_id": member_id, "membership_id": ms_id, "amount": 2000.0, "method": "cash"
+    })
+    assert over.status_code == 422
+
+    # Partial payment of ₹500 leaves ₹1,000 outstanding due
+    part = client.post(f"{API}/payments/", headers=gym.headers["OWNER"], json={
+        "member_id": member_id, "membership_id": ms_id, "amount": 500.0, "method": "upi"
+    })
+    assert part.status_code == 201, part.text
+    dues = client.get(f"{API}/payments/dues/outstanding", headers=gym.headers["OWNER"]).json()
+    ms_due = next(d for d in dues["items"] if d.get("membership_id") == ms_id)
+    assert ms_due["balance"] == 1000.0
+
+    # Negative / zero expenses must be rejected
+    bad_exp = client.post(f"{API}/expenses/", headers=gym.headers["OWNER"], json={
+        "category": "Rent", "title": "Invalid", "amount": -100
+    })
+    assert bad_exp.status_code == 422
+
+    # Dashboard revenue chart must have 6 distinct calendar months
+    metrics = client.get(f"{API}/dashboard/metrics", headers=gym.headers["OWNER"]).json()
+    assert len(metrics["revenue_chart"]) == 6
+    assert len({p["label"] for p in metrics["revenue_chart"]}) == 6

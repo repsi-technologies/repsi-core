@@ -1,10 +1,11 @@
 import re
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from app.core.database import get_db
+from app.core.images import ImageUploadFailed, read_local_image, upload_image, validate_image
 from app.models.website import Website
 from app.models.user import Workspace
 from app.models.member import MembershipPlan
@@ -201,6 +202,38 @@ def unpublish_my_website(
     db.commit()
     db.refresh(site)
     return site
+
+
+@router.post("/my-website/media")
+async def upload_website_media(
+    file: UploadFile = File(...),
+    tenant: TenantContext = Depends(require_permission("website.manage")),
+):
+    """Upload a logo, favicon, or section image for the gym's public website."""
+    enforce_rate_limit(f"website-media:{tenant.workspace_id}", 30, 3600)
+    max_bytes = 5 * 1024 * 1024
+    data = await file.read(max_bytes + 1)
+    mime = validate_image(data, max_bytes, "Website image")
+    prefix = f"/api/v1/websites/media/{tenant.workspace_id}"
+    try:
+        url = upload_image(f"websites/{tenant.workspace_id}", data, mime, prefix)
+    except ImageUploadFailed:
+        raise HTTPException(status_code=502, detail="We couldn't upload your image. Please try again.")
+    return {"url": url}
+
+
+@router.get("/media/{workspace_id}/{filename}", include_in_schema=False)
+def get_website_media(workspace_id: str, filename: str):
+    """Serve uploaded gym website media files from private storage."""
+    found = (
+        read_local_image(f"websites/{workspace_id}", filename)
+        if re.fullmatch(r"[0-9a-zA-Z_-]{1,64}", workspace_id)
+        else None
+    )
+    if not found:
+        raise HTTPException(status_code=404, detail="Image not found.")
+    data, mime = found
+    return Response(content=data, media_type=mime, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @router.post("/my-website/domain")

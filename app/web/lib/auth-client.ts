@@ -24,6 +24,14 @@ interface ValidationItem {
   msg?: string;
 }
 
+function friendlyValidationMessage(raw: string): string {
+  const cleaned = raw.replace(/^Value error,\s*/i, "").trim();
+  if (/special-use or reserved name|not a valid email address/i.test(cleaned)) {
+    return "Please enter a valid email address.";
+  }
+  return cleaned || "Invalid value";
+}
+
 function parseError(status: number, body: unknown): ApiError {
   const detail = (body as { detail?: unknown })?.detail;
   if (typeof detail === "string") return new ApiError(status, detail);
@@ -32,7 +40,7 @@ function parseError(status: number, body: unknown): ApiError {
     for (const item of detail as ValidationItem[]) {
       const loc = (item.loc || []).filter((p) => p !== "body");
       const key = loc.map(String).join(".") || "form";
-      const msg = (item.msg || "Invalid value").replace(/^Value error, /, "");
+      const msg = friendlyValidationMessage(item.msg || "Invalid value");
       if (!fields[key]) fields[key] = msg;
     }
     const first = Object.values(fields)[0] || "Please check the highlighted fields.";

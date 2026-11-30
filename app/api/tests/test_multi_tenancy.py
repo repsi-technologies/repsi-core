@@ -36,7 +36,7 @@ def test_tenant_isolation_and_workspace_scoping():
         headers_a = {"Authorization": f"Bearer {token_a}"}
         mem_a_res = client.post(
             "/api/v1/members/",
-            json={"first_name": "MemberA", "last_name": "Alpha", "email": "a@example.com", "phone": "111"},
+            json={"first_name": "MemberA", "last_name": "Alpha", "email": "a@example.com", "phone": "+91 90000 00001"},
             headers=headers_a
         )
         assert mem_a_res.status_code == 201
@@ -46,7 +46,7 @@ def test_tenant_isolation_and_workspace_scoping():
         headers_b = {"Authorization": f"Bearer {token_b}"}
         mem_b_res = client.post(
             "/api/v1/members/",
-            json={"first_name": "MemberB", "last_name": "Beta", "email": "b@example.com", "phone": "222"},
+            json={"first_name": "MemberB", "last_name": "Beta", "email": "b@example.com", "phone": "+91 90000 00002"},
             headers=headers_b
         )
         assert mem_b_res.status_code == 201

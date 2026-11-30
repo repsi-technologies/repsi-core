@@ -57,10 +57,10 @@ class ManualPaymentService:
             ws_name = ws.name if ws else "Fitness Center"
             settings = BusinessPaymentSettings(
                 workspace_id=self.workspace_id,
-                upi_enabled=True,
-                upi_id=f"repsi.{self.workspace_id[:8]}@okaxis",
+                upi_enabled=False,
+                upi_id=None,
                 upi_name=ws_name,
-                upi_instructions="Scan QR or pay via any UPI app (GPay, PhonePe, Paytm). Add reference note.",
+                upi_instructions=None,
                 qr_enabled=False,
                 phone_enabled=False,
                 phone_number=ws.phone if ws else None,
@@ -113,6 +113,13 @@ class ManualPaymentService:
                     detail="Invalid UPI ID / VPA format. Must contain '@' (e.g. business@okhdfcbank).",
                 )
             update_dict["upi_id"] = upi_str
+
+        effective_upi_id = update_dict.get("upi_id", settings.upi_id)
+        if upi_en and not (effective_upi_id or "").strip():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Enter a UPI ID before enabling UPI payments.",
+            )
 
         # Apply updates
         for key, val in update_dict.items():

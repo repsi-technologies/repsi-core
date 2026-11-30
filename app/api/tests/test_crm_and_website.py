@@ -278,3 +278,24 @@ def test_razorpay_and_crm_and_website_builder():
     assert trial_lead["lead_source"] == "Trial Booking"
     assert "Tomorrow" in trial_lead["notes"]
     assert "5:00 PM" in trial_lead["notes"]
+
+    # 10. Upload website media and fetch it back (and reject forged non-images)
+    valid_png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15c4"
+    media_res = client.post(
+        "/api/v1/websites/my-website/media",
+        headers=headers_1,
+        files={"file": ("banner.png", valid_png, "image/png")},
+    )
+    assert media_res.status_code == 200, media_res.text
+    media_url = media_res.json()["url"]
+    assert media_url.startswith(f"/api/v1/websites/media/{ws_1}/")
+    fetched = client.get(media_url)
+    assert fetched.status_code == 200
+    assert fetched.headers["content-type"] == "image/png"
+
+    bad_media = client.post(
+        "/api/v1/websites/my-website/media",
+        headers=headers_1,
+        files={"file": ("bad.png", b"not-an-image", "image/png")},
+    )
+    assert bad_media.status_code == 415

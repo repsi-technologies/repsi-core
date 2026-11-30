@@ -147,11 +147,22 @@ function SingleOtpSection({
                 value={d}
                 inputMode="numeric"
                 autoComplete={i === 0 ? "one-time-code" : "off"}
-                maxLength={1}
                 aria-label={`${label} digit ${i + 1}`}
                 disabled={disabled}
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "");
+                  if (v.length === 2 && digits[i]) {
+                    const replaced = v.startsWith(digits[i])
+                      ? v.slice(1)
+                      : v.endsWith(digits[i])
+                        ? v.slice(0, 1)
+                        : v.slice(-1);
+                    const next = [...digits];
+                    next[i] = replaced;
+                    setDigits(next);
+                    if (replaced && i < LENGTH - 1) refs.current[i + 1]?.focus();
+                    return;
+                  }
                   if (v.length > 1) return fill(v, i);
                   const next = [...digits];
                   next[i] = v;

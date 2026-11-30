@@ -44,14 +44,14 @@ def test_catalog_plans_initialization(db_session: Session):
     assert expected_codes.issubset(plan_codes), f"Missing catalog plans: {expected_codes - plan_codes}"
 
     basic_plan = db_session.query(SubscriptionPlan).filter(SubscriptionPlan.code == "basic").first()
-    assert basic_plan.member_limit == 10
-    assert basic_plan.monthly_price_inr == 149.0
+    assert basic_plan.member_limit == 20
+    assert basic_plan.monthly_price_inr == 199.0
     assert basic_plan.annual_price_inr == 129.0
 
     growth_plan = db_session.query(SubscriptionPlan).filter(SubscriptionPlan.code == "growth").first()
-    assert growth_plan.member_limit == 35
-    assert growth_plan.monthly_price_inr == 499.0
-    assert growth_plan.annual_price_inr == 469.0
+    assert growth_plan.member_limit == 150
+    assert growth_plan.monthly_price_inr == 999.0
+    assert growth_plan.annual_price_inr == 649.0
 
     pro_plus = db_session.query(SubscriptionPlan).filter(SubscriptionPlan.code == "pro_plus").first()
     assert pro_plus.member_limit == -1  # Unlimited
@@ -74,8 +74,8 @@ def test_14_day_free_trial_creation(db_session: Session):
 
     # Verify effective limits on Growth trial
     limits = BillingService.get_effective_limits(db_session, ws.id)
-    assert limits["max_members"] == 35
-    assert limits["max_trainers"] == 5
+    assert limits["max_members"] == 150
+    assert limits["max_trainers"] == 10
 
     # Verify Growth features are unlocked
     features = BillingService.get_effective_features(db_session, ws.id)
@@ -88,12 +88,12 @@ def test_14_day_free_trial_creation(db_session: Session):
 def test_member_capacity_enforcement(db_session: Session):
     ws = create_test_workspace(db_session, "capacity_gym", "Capacity Gym")
     sub = BillingService.get_or_create_workspace_subscription(db_session, ws.id)
-    # Change to basic plan with 10 members limit
+    # Change to basic plan with 20 members limit
     BillingService.change_gym_plan(db_session, ws.id, "basic", "monthly", "test limit")
 
     today = date.today()
-    # Add 10 active members
-    for i in range(10):
+    # Add 20 active members
+    for i in range(20):
         m = Member(
             id=f"m_{ws.id}_{i}",
             workspace_id=ws.id,
@@ -107,19 +107,19 @@ def test_member_capacity_enforcement(db_session: Session):
         db_session.add(m)
     db_session.commit()
 
-    # Verify usage is 10/10
+    # Verify usage is 20/20
     usage = BillingService.get_workspace_usage(db_session, ws.id)
-    assert usage["members"]["current"] == 10
-    assert usage["members"]["limit"] == 10
+    assert usage["members"]["current"] == 20
+    assert usage["members"]["limit"] == 20
 
-    # 11th member attempt must be blocked with 409 PLAN_LIMIT_REACHED
+    # 21st member attempt must be blocked with 409 PLAN_LIMIT_REACHED
     tenant = TenantContext(user_id="user_owner", role="OWNER", workspace_id=ws.id)
     with pytest.raises(HTTPException) as exc_info:
         check_member_capacity(tenant=tenant, db=db_session)
     assert exc_info.value.status_code == 409
     assert exc_info.value.detail.get("error_code") == "PLAN_LIMIT_REACHED"
-    assert exc_info.value.detail.get("current") == 10
-    assert exc_info.value.detail.get("limit") == 10
+    assert exc_info.value.detail.get("current") == 20
+    assert exc_info.value.detail.get("limit") == 20
 
 
 def test_super_admin_trial_extension(db_session: Session):
@@ -237,12 +237,12 @@ def test_expired_subscription_blocks_feature_access(db_session: Session):
 
 def test_downgrade_preserves_records_and_blocks_further_additions(db_session: Session):
     ws = create_test_workspace(db_session, "downgrade_gym", "Downgrade Gym")
-    # Start on Growth (35 limit)
+    # Start on Growth (150 limit)
     BillingService.get_or_create_workspace_subscription(db_session, ws.id)
 
     today = date.today()
-    # Add 15 members
-    for i in range(15):
+    # Add 25 members
+    for i in range(25):
         m = Member(
             id=f"m_down_{i}",
             workspace_id=ws.id,
@@ -256,18 +256,18 @@ def test_downgrade_preserves_records_and_blocks_further_additions(db_session: Se
         db_session.add(m)
     db_session.commit()
 
-    # Downgrade to Basic (10 limit)
+    # Downgrade to Basic (20 limit)
     sub = BillingService.change_gym_plan(db_session, ws.id, "basic", "monthly", "Gym downgraded")
     assert sub.plan.code == "basic"
 
-    # All 15 member records MUST remain preserved and intact
+    # All 25 member records MUST remain preserved and intact
     member_count = db_session.query(Member).filter(Member.workspace_id == ws.id).count()
-    assert member_count == 15
+    assert member_count == 25
 
-    # Usage correctly shows over-capacity (15 / 10)
+    # Usage correctly shows over-capacity (25 / 20)
     usage = BillingService.get_workspace_usage(db_session, ws.id)
-    assert usage["members"]["current"] == 15
-    assert usage["members"]["limit"] == 10
+    assert usage["members"]["current"] == 25
+    assert usage["members"]["limit"] == 20
     assert usage["members"]["limit_reached"] is True
 
     # New member addition blocked with 409 PLAN_LIMIT_REACHED

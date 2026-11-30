@@ -794,6 +794,7 @@
   "members.no_payments_recorded_for_this_member": "ഈ അംഗത്തിന് പേയ്‌മെന്റുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
   "members.reference": "റഫറൻസ്",
   "members.monthly": "പ്രതിമാസം",
+  "members.no_plan": "പ്ലാൻ ഇല്ല",
   "members.failed_to_load_members": "അംഗങ്ങളെ ലോഡ് ചെയ്യാനായില്ല",
   "members.failed_to_export_members": "അംഗങ്ങളെ എക്സ്പോർട്ട് ചെയ്യാനായില്ല",
   "members.permanently_delete_name_this_removes_their": "\"{name}\"-നെ സ്ഥിരമായി ഇല്ലാതാക്കണോ? ഇത് അവരുടെ അംഗത്വം, പേയ്‌മെന്റ്, ഹാജർ ചരിത്രം നീക്കം ചെയ്യും. രേഖകൾ സൂക്ഷിക്കാൻ, പകരം പ്രൊഫൈലിൽ നിന്ന് ആർക്കൈവ് ചെയ്യുക.",

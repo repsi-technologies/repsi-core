@@ -1,7 +1,58 @@
+import re
 from typing import Optional, List, Dict, Any
 from datetime import date, datetime
-from pydantic import BaseModel, EmailStr, ConfigDict, Field
+from pydantic import BaseModel, EmailStr, ConfigDict, Field, TypeAdapter, ValidationError, field_validator
 from app.models.member import MemberStatus
+
+_EMAIL_ADAPTER = TypeAdapter(EmailStr)
+
+
+def _validate_member_first_name(v: Optional[str], required: bool = False) -> Optional[str]:
+    if v is None:
+        if required:
+            raise ValueError("First name is required.")
+        return None
+    cleaned = v.strip()
+    if not cleaned:
+        raise ValueError("First name cannot be blank.")
+    if len(cleaned) > 100:
+        raise ValueError("First name must be 100 characters or fewer.")
+    return cleaned
+
+
+def _validate_member_email(v: Optional[str]) -> Optional[str]:
+    if v is None:
+        return None
+    cleaned = v.strip()
+    if not cleaned:
+        return None
+    try:
+        return str(_EMAIL_ADAPTER.validate_python(cleaned))
+    except ValidationError as exc:
+        raise ValueError("Enter a valid email address.") from exc
+
+
+def _validate_member_phone(v: Optional[str]) -> Optional[str]:
+    if v is None:
+        return None
+    cleaned = v.strip()
+    if not cleaned:
+        return None
+    digits = re.sub(r"\D", "", cleaned)
+    if len(digits) < 7 or len(digits) > 15:
+        raise ValueError("Phone number must contain 7 to 15 digits.")
+    return cleaned
+
+
+def _validate_member_dob(v: Optional[date]) -> Optional[date]:
+    if v is None:
+        return None
+    today = date.today()
+    if v > today:
+        raise ValueError("Date of birth cannot be in the future.")
+    if today.year - v.year - ((today.month, today.day) < (v.month, v.day)) > 120:
+        raise ValueError("Enter a valid date of birth.")
+    return v
 
 
 class MemberCreate(BaseModel):
@@ -21,6 +72,27 @@ class MemberCreate(BaseModel):
     notes: Optional[str] = None
     use_existing_user: Optional[bool] = False
 
+    @field_validator("first_name")
+    @classmethod
+    def check_first_name(cls, v: str) -> str:
+        res = _validate_member_first_name(v, required=True)
+        return res or ""
+
+    @field_validator("email")
+    @classmethod
+    def check_email(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_member_email(v)
+
+    @field_validator("phone")
+    @classmethod
+    def check_phone(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_member_phone(v)
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def check_dob(cls, v: Optional[date]) -> Optional[date]:
+        return _validate_member_dob(v)
+
 
 class MemberUpdate(BaseModel):
     first_name: Optional[str] = None
@@ -35,6 +107,26 @@ class MemberUpdate(BaseModel):
     trainer_id: Optional[str] = None
     notes: Optional[str] = None
     user_id: Optional[str] = None
+
+    @field_validator("first_name")
+    @classmethod
+    def check_first_name(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_member_first_name(v, required=False)
+
+    @field_validator("email")
+    @classmethod
+    def check_email(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_member_email(v)
+
+    @field_validator("phone")
+    @classmethod
+    def check_phone(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_member_phone(v)
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def check_dob(cls, v: Optional[date]) -> Optional[date]:
+        return _validate_member_dob(v)
 
 
 class MemberResponse(BaseModel):
@@ -52,7 +144,7 @@ class MemberResponse(BaseModel):
     trainer_id: Optional[str] = None
     gender: Optional[str] = None
     emergency_contact: Optional[str] = None
-    plan_name: Optional[str] = "Monthly"
+    plan_name: Optional[str] = None
     membership_end_date: Optional[date] = None
     date_of_birth: Optional[date] = None
 

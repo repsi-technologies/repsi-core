@@ -794,6 +794,7 @@
   "members.no_payments_recorded_for_this_member": "इस सदस्य का कोई भुगतान दर्ज नहीं है।",
   "members.reference": "रेफ़रेंस",
   "members.monthly": "मासिक",
+  "members.no_plan": "कोई प्लान नहीं",
   "members.failed_to_load_members": "सदस्य लोड नहीं हो सके",
   "members.failed_to_export_members": "सदस्य एक्सपोर्ट नहीं हो सके",
   "members.permanently_delete_name_this_removes_their": "\"{name}\" को हमेशा के लिए हटाएं? इससे उनकी मेंबरशिप, भुगतान और उपस्थिति का इतिहास हट जाएगा। रिकॉर्ड रखने के लिए उनकी प्रोफ़ाइल से आर्काइव करें।",

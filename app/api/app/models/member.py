@@ -69,14 +69,14 @@ class Member(Base, TimestampMixin, TenantMixin):
         return "Connected" if self.user_id else "Not connected"
 
     @property
-    def plan_name(self) -> str:
+    def plan_name(self):
         if self.memberships:
             active = [m for m in self.memberships if m.status == MemberStatus.ACTIVE]
             if active and active[0].plan:
                 return active[0].plan.name
             if self.memberships[0].plan:
                 return self.memberships[0].plan.name
-        return "Monthly"
+        return None
 
     @property
     def membership_end_date(self):

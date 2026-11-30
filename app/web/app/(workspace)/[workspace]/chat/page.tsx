@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Flag, Loader2, MessageSquare, Send } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { Flag, Loader2, MessageSquare, Send, ShieldCheck } from "lucide-react";
 import { FormAlert } from "@/components/organization/form-fields";
 import { getAuthUser } from "@/lib/auth";
 import { repsiApi, type ApiChatMessage, type ApiConversation } from "@/lib/api";
@@ -13,6 +15,8 @@ import { ReportChatDialog } from "@/features/communications/report-chat-dialog";
  * their trainer is unassigned.
  */
 export default function ChatPage() {
+  const params = useParams<{ workspace: string }>();
+  const workspace = params?.workspace || "";
   const [me, setMe] = useState<string | null>(null);
   const [conversations, setConversations] = useState<ApiConversation[] | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -23,6 +27,7 @@ export default function ChatPage() {
   const [reporting, setReporting] = useState<{ message: ApiChatMessage | null } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const [isTrainer, setIsTrainer] = useState(false);
+  const [isManagement, setIsManagement] = useState(false);
 
   const loadConversations = useCallback(async () => {
     try {
@@ -36,8 +41,15 @@ export default function ChatPage() {
   }, []);
 
   useEffect(() => {
-    setMe(getAuthUser()?.id ?? null);
-    setIsTrainer(getAuthUser()?.role === "TRAINER");
+    const u = getAuthUser();
+    setMe(u?.id ?? null);
+    const role = u?.role || "";
+    setIsTrainer(role === "TRAINER");
+    if (["OWNER", "ADMIN", "MANAGER", "STAFF", "SUPER_ADMIN"].includes(role)) {
+      setIsManagement(true);
+      setConversations([]);
+      return;
+    }
     loadConversations();
   }, [loadConversations]);
 
@@ -80,6 +92,37 @@ export default function ChatPage() {
 
   if (conversations === null) {
     return <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-[var(--text-muted)]" aria-label="Loading conversations" /></div>;
+  }
+
+  if (isManagement) {
+    return (
+      <div className="mx-auto max-w-3xl p-4 sm:p-8">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-dark)]">
+            <ShieldCheck className="h-6 w-6" aria-hidden />
+          </div>
+          <h1 className="text-xl font-bold text-[var(--text)]">Trainer–Member Chat</h1>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--text-secondary)]">
+            Direct messaging is private between trainers and members to protect coaching conversations. As a gym owner or manager, you can review any flagged conversations in Moderation Reports.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href={`/${workspace}/chat/reports`}
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
+            >
+              <Flag className="h-4 w-4" aria-hidden />
+              View Moderation Reports
+            </Link>
+            <Link
+              href={`/${workspace}/trainers`}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-secondary)]"
+            >
+              Manage Trainers
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

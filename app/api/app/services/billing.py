@@ -1039,7 +1039,7 @@ class BillingService:
         delta_seconds = (t_end_utc - now).total_seconds()
         total_duration_seconds = max(1.0, (t_end_utc - t_start_utc).total_seconds())
 
-        days_remaining = max(0, int(delta_seconds // 86400))
+        days_remaining = max(0, int(math.ceil(delta_seconds / 86400))) if delta_seconds > 0 else 0
         hours_remaining = max(0, int(math.ceil(delta_seconds / 3600)))
 
         # Progress of trial consumption (0% at start, 100% when expired)

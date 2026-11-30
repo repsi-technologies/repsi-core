@@ -281,7 +281,7 @@ export function DashboardClient({ workspace }: { workspace: string }) {
               label={t("dashboard.active_members")}
               sublabel={metrics?.active_members ? "Total enrolled" : "No members yet"}
               value={metrics ? metrics.active_members : 0}
-              change={metrics ? metrics.revenue_growth_pct : 0}
+              change={0}
               changeType="increase"
               iconName="users"
             />
@@ -289,8 +289,8 @@ export function DashboardClient({ workspace }: { workspace: string }) {
               label={t("dashboard.monthly_revenue")}
               sublabel={metrics?.monthly_revenue ? "Current month" : "No payment data yet"}
               value={metrics ? metrics.monthly_revenue : 0}
-              change={0}
-              changeType="increase"
+              change={metrics ? metrics.revenue_growth_pct : 0}
+              changeType={(metrics?.revenue_growth_pct ?? 0) < 0 ? "decrease" : "increase"}
               isCurrency
               iconName="trending-up"
             />
