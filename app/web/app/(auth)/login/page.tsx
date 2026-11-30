@@ -74,6 +74,20 @@ function LoginForm() {
     }
   }
 
+  async function handleIndividualLogin() {
+    setError("");
+    setMethod("email");
+    setEmail("indi@repsi.app");
+    setPassword("12345678");
+    setLoading(true);
+    try {
+      finish(await authApi.login("indi@repsi.app", "12345678"));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t("login.sign_in_failed_please_try_again"));
+      setLoading(false);
+    }
+  }
+
   async function sendOtp(e?: React.FormEvent) {
     e?.preventDefault();
     setError("");
@@ -292,6 +306,14 @@ function LoginForm() {
               </div>
 
               <SubmitButton loading={loading} label={t("auth.signIn")} />
+              <button
+                type="button"
+                onClick={handleIndividualLogin}
+                disabled={loading}
+                className="inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Individual Login (indi@repsi.app)
+              </button>
             </form>
           ) : (
             <form onSubmit={sendOtp} className="space-y-4" noValidate>

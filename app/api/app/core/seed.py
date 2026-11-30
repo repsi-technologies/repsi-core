@@ -223,6 +223,28 @@ def seed_database(db: Optional[Session] = None, seed_dummy_records: bool = False
                 joined_date=datetime.date.today(),
             ))
 
+        # 5b. Seed Independent / Individual Fitness User (indi@repsi.app / 12345678)
+        user_indi = db.query(User).filter(User.email == "indi@repsi.app").first()
+        if not user_indi:
+            user_indi = User(
+                id="usr_indi_001",
+                email="indi@repsi.app",
+                full_name="REPSI Individual",
+                hashed_password=get_password_hash("12345678"),
+                phone="+91 99999 44444",
+                fitness_mode="independent",
+                email_verified=True,
+                is_superadmin=False,
+                is_active=True,
+            )
+            db.add(user_indi)
+            db.flush()
+        else:
+            user_indi.fitness_mode = "independent"
+            user_indi.email_verified = True
+            user_indi.is_active = True
+            db.add(user_indi)
+
         # 6. Seed Default Membership Plans
         plans_data = [
             {"id": "plan_monthly", "name": "Monthly", "duration": 1, "price": 1000.0},

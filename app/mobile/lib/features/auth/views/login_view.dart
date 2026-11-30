@@ -322,6 +322,23 @@ class _LoginViewState extends ConsumerState<LoginView> {
               style: AppTypography.button.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
             ),
           ),
+          const SizedBox(height: AppSpacing.xs),
+          TextButton(
+            onPressed: signingIn || _sendingCode
+                ? null
+                : () async {
+                    final ok = await ref
+                        .read(authProvider.notifier)
+                        .login(email: 'indi@repsi.app', password: '12345678');
+                    if (ok && mounted) {
+                      goAfterSignIn(context, ref.read(authProvider));
+                    }
+                  },
+            child: Text(
+              'Individual Login (indi@repsi.app)',
+              style: AppTypography.caption.copyWith(color: secondary, fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );
