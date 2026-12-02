@@ -47,7 +47,7 @@ sudo python3 /opt/repsi-core/app/api/scripts/check_production_env.py /etc/repsi/
 
 It prints problems without printing values. Fix every `ERROR`. It requires, among others:
 `ENVIRONMENT=production`, a random `SECRET_KEY` (32+ characters), PostgreSQL `DATABASE_URL` with `sslmode=require`,
-`OTP_PROVIDER=aisensy` with its key and campaign, and no test OTP. Set `GOOGLE_CLIENT_ID`, SMTP and
+`OTP_PROVIDER=fast2sms` with `FAST2SMS_API_KEY` and `FAST2SMS_WHATSAPP_MESSAGE_ID`, and no test OTP. Set `GOOGLE_CLIENT_ID`, SMTP and
 `BACKEND_CORS_ORIGINS=["https://repsi.app","https://www.repsi.app"]` too. The file should be `chmod 640`, owner `root:repsi`.
 
 ## 3. First deploy by hand
@@ -66,7 +66,7 @@ reviewer if you want an approval step), then add these secrets to it:
 
 | Secret | Value |
 |---|---|
-| `VPS_HOST` | `129.121.134.7` |
+| `VPS_HOST` | `129.121.188.205` |
 | `VPS_USERNAME` | `repsi` |
 | `VPS_SSH_KEY` | contents of `~/.ssh/repsi_deploy` (the private key) |
 | `VPS_PORT` | only if SSH isn't on port 22 |

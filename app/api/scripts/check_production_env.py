@@ -65,7 +65,9 @@ def main() -> int:
 
     otp = get("OTP_PROVIDER").lower()
     if otp == "test" and get("ALLOW_TEST_OTP_IN_PRODUCTION").lower() != "true":
-        errors.append("OTP_PROVIDER=test is refused in production. Use aisensy (with AISENSY_API_KEY and AISENSY_CAMPAIGN_NAME).")
+        errors.append("OTP_PROVIDER=test is refused in production. Use fast2sms (with FAST2SMS_API_KEY and FAST2SMS_WHATSAPP_MESSAGE_ID) or aisensy.")
+    if otp == "fast2sms" and not (get("FAST2SMS_API_KEY") and get("FAST2SMS_WHATSAPP_MESSAGE_ID")):
+        errors.append("OTP_PROVIDER=fast2sms needs FAST2SMS_API_KEY and FAST2SMS_WHATSAPP_MESSAGE_ID.")
     if otp == "aisensy" and not (get("AISENSY_API_KEY") and get("AISENSY_CAMPAIGN_NAME")):
         errors.append("OTP_PROVIDER=aisensy needs AISENSY_API_KEY and AISENSY_CAMPAIGN_NAME.")
     if get("ALLOW_TEST_OTP_IN_PRODUCTION").lower() == "true":

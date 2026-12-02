@@ -96,7 +96,7 @@ more than ~10 minutes past midnight). They pass at other times of day.
    `KEY_ALIAS`, `KEY_PASSWORD`. Release builds fail without a keystore unless `-PALLOW_DEBUG_SIGNING=true`
    (unpublishable).
 2. **Version** — bump `version:` in `pubspec.yaml` (`1.0.1+2` today; the `+N` build number must increase per upload).
-3. **Build** — `flutter build appbundle --release --dart-define=API_BASE_URL=https://repsi-api.vercel.app/api/v1`.
+3. **Build** — `flutter build appbundle --release --dart-define=API_BASE_URL=https://api.repsi.app/api/v1`.
    R8 minification and resource shrinking are on; **run the release build on a device** before uploading, since
    keep rules for Health Connect and the scanner were written without a build.
 4. **Google sign-in** — create the Android OAuth client (package + SHA-1 of the *Play app-signing* key and your
