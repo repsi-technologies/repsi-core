@@ -6,7 +6,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { personalApi, type PersonalFoodItem, type PersonalMealTemplate, type PersonalNutritionDay } from "@/lib/personal-api";
+import { localDateKey, personalApi, type PersonalFoodItem, type PersonalMealTemplate, type PersonalNutritionDay } from "@/lib/personal-api";
 
 const SLOTS = ["breakfast", "lunch", "dinner", "snacks"] as const;
 const REGIONS = [
@@ -23,7 +23,7 @@ function nextClientRef(prefix: string) {
 }
 
 export default function IndependentNutritionPage() {
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [selectedDate, setSelectedDate] = useState(() => localDateKey());
   const [day, setDay] = useState<PersonalNutritionDay | null>(null);
   const [foods, setFoods] = useState<PersonalFoodItem[]>([]);
   const [meals, setMeals] = useState<PersonalMealTemplate[]>([]);

@@ -182,7 +182,9 @@ function SignupForm() {
       return;
     }
 
-    const useEmailOnly = accountType === "independent";
+    // Independent users may skip the phone. If they enter one, verify it by WhatsApp too:
+    // the API never stores an unverified number, so an email-only signup would drop it.
+    const useEmailOnly = accountType === "independent" && phone.trim().length === 0;
     setEmailOnlyVerification(useEmailOnly);
     setOtpError("");
     setEmailOtpCode("");
@@ -252,7 +254,6 @@ function SignupForm() {
         full_name: name.trim(),
         email: email.trim(),
         password,
-        ...(phone.trim() ? { phone: phone.trim(), country } : {}),
         email_code: emailOtpCode,
         account_type: "independent",
       });

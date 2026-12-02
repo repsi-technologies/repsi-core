@@ -21,7 +21,7 @@ test.describe("independent fitness mode", () => {
     await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
   });
 
-  test("optional phone does not require WhatsApp verification for independent signup", async ({ page }) => {
+  test("a phone entered at independent signup is verified on WhatsApp, not stored unverified", async ({ page }) => {
     await page.goto("/signup?mode=independent");
     await page.getByLabel("Full name").fill("Kaviya Rajan");
     await page.getByLabel("Email address").fill(`kaviya.phone.${Date.now()}@example.com`);
@@ -32,8 +32,20 @@ test.describe("independent fitness mode", () => {
 
     await expect(
       page.getByText("Send a 6-digit verification code to your email to finish creating your account.")
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
+    ).toHaveCount(0);
+    await expect(page.getByText(/whatsapp/i).first()).toBeVisible();
+  });
+
+  test("shop lists sponsored partner offers with a disclosure", async ({ page }) => {
+    const s = seed();
+    await loginUi(page, s.accounts.independent);
+    await page.goto("/independent/shop");
+    await expect(page.getByRole("heading", { name: "Shop" })).toBeVisible();
+    await expect(page.getByText(/REPSI never takes your payment/)).toBeVisible();
+    await expect(page.getByText(/No partner offers here yet|Sponsored/).first()).toBeVisible();
+    await page.setViewportSize({ width: 375, height: 812 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 
   test("independent onboarding updates profile and returns to dashboard", async ({ page }) => {

@@ -1,0 +1,74 @@
+"""Sponsored partner shop: only super admins manage offers; users see active ones; clicks are anonymous."""
+import uuid
+
+from fastapi.testclient import TestClient
+
+from app.core.security import create_access_token, get_password_hash
+from app.main import app
+from app.models.shop import SponsoredOfferClick
+from app.models.user import User
+from tests.conftest import TestingSessionLocal
+
+client = TestClient(app)
+API = "/api/v1"
+
+
+def _superadmin() -> dict:
+    with TestingSessionLocal() as db:
+        u = User(email=f"shop.admin.{uuid.uuid4().hex[:6]}@example.com", full_name="Admin",
+                 hashed_password=get_password_hash("x"), is_superadmin=True, is_active=True)
+        db.add(u)
+        db.commit()
+        return {"Authorization": f"Bearer {create_access_token(u.id, None, 'SUPER_ADMIN')}"}
+
+
+def _solo() -> dict:
+    res = client.post(f"{API}/auth/register/member", json={
+        "full_name": "Shopper", "email": f"shopper.{uuid.uuid4().hex[:6]}@example.com",
+        "password": "Password123!", "account_type": "independent",
+    })
+    assert res.status_code == 201, res.text
+    return {"Authorization": f"Bearer {res.json()['access_token']}"}
+
+
+OFFER = {
+    "partner_name": "WheyCo",
+    "title": "Whey Isolate 1kg",
+    "category": "supplements",
+    "destination_url": "https://partner.example.com/whey?ref=repsi",
+    "price_label": "From ₹1,999",
+    "coupon_code": "REPSI10",
+}
+
+
+def test_shop_admin_only_https_and_anonymous_clicks():
+    admin, solo = _superadmin(), _solo()
+
+    assert client.post(f"{API}/shop/admin/offers", headers=solo, json=OFFER).status_code == 403
+    assert client.post(f"{API}/shop/admin/offers", headers=admin,
+                       json={**OFFER, "destination_url": "javascript:alert(1)"}).status_code == 422
+    assert client.post(f"{API}/shop/admin/offers", headers=admin,
+                       json={**OFFER, "destination_url": "http://insecure.example.com"}).status_code == 422
+
+    created = client.post(f"{API}/shop/admin/offers", headers=admin, json=OFFER)
+    assert created.status_code == 201, created.text
+    oid = created.json()["id"]
+    assert "Sponsored" in created.json()["disclosure"]
+
+    offers = client.get(f"{API}/shop/offers", headers=solo).json()
+    assert any(o["id"] == oid for o in offers)
+    assert client.get(f"{API}/shop/offers").status_code == 401
+
+    click = client.post(f"{API}/shop/offers/{oid}/click", headers=solo, json={"platform": "android"})
+    assert click.status_code == 200
+    assert click.json()["destination_url"].startswith("https://")
+    with TestingSessionLocal() as db:
+        row = db.query(SponsoredOfferClick).filter(SponsoredOfferClick.offer_id == oid).one()
+        assert not hasattr(row, "user_id")
+
+    stats = client.get(f"{API}/shop/admin/offers", headers=admin).json()
+    assert next(o for o in stats if o["id"] == oid)["clicks"] == 1
+
+    assert client.delete(f"{API}/shop/admin/offers/{oid}", headers=admin).status_code == 200
+    assert all(o["id"] != oid for o in client.get(f"{API}/shop/offers", headers=solo).json())
+    assert client.post(f"{API}/shop/offers/{oid}/click", headers=solo).status_code == 404

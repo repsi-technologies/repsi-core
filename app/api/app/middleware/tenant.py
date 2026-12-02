@@ -45,11 +45,28 @@ def _refuse_if_read_only(db: Session, workspace_id: str, request: Optional[Reque
 
 
 class TenantContext:
-    def __init__(self, workspace_id: str, user_id: str, role: Optional[str] = None, session_id: Optional[str] = None):
+    def __init__(
+        self,
+        workspace_id: str,
+        user_id: str,
+        role: Optional[str] = None,
+        session_id: Optional[str] = None,
+        personal_mode: bool = False,
+    ):
         self.workspace_id = workspace_id
         self.user_id = user_id
         self.role = role
         self.session_id = session_id
+        # True when the token was issued for personal (independent) fitness mode, even if the
+        # user also belongs to a gym. Used to keep re-issued sessions and /auth/me in that mode.
+        self.personal_mode = personal_mode
+
+    @property
+    def session_hint(self) -> Optional[str]:
+        """Workspace hint that reproduces this token's context when re-describing or re-issuing it."""
+        if self.workspace_id:
+            return self.workspace_id
+        return "__personal__" if self.personal_mode else None
 
 
 def _require_live_session(db: Session, payload: dict) -> Optional[str]:
@@ -143,7 +160,7 @@ def get_current_tenant(
 
         # Respect explicit personal fitness context switch when no workspace header is set
         if not workspace_id and payload.get("mode") == "personal":
-            return TenantContext(workspace_id="", user_id=user_id, role="USER", session_id=session_id)
+            return TenantContext(workspace_id="", user_id=user_id, role="USER", session_id=session_id, personal_mode=True)
 
         # Fallback to user's first active workspace membership if no workspace_id was passed
         first_member = db.query(WorkspaceMember).filter(

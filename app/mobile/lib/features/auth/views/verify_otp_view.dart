@@ -28,11 +28,16 @@ class VerifyOtpArgs {
   final String country;
   final String dialCode;
 
+  /// 'login' only sends to numbers that already have an account; 'auth' also allows sign-up.
+  /// Resends must use the same purpose, or a sign-up resend is refused as "number not found".
+  final String purpose;
+
   const VerifyOtpArgs({
     required this.challenge,
     required this.nationalNumber,
     this.country = 'IN',
     this.dialCode = '+91',
+    this.purpose = 'login',
   });
 }
 
@@ -129,7 +134,7 @@ class _VerifyOtpViewState extends ConsumerState<VerifyOtpView> {
       final next = await ref.read(authServiceProvider).requestPhoneOtp(
             phone: widget.args.nationalNumber,
             country: widget.args.country,
-            purpose: 'login',
+            purpose: widget.args.purpose,
           );
       if (!mounted) return;
       _challenge = next;

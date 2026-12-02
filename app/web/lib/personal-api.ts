@@ -242,6 +242,37 @@ export interface AchievementsResponse {
   milestones: { key: string; title: string; description: string; earned: boolean; progress: number; target: number }[];
 }
 
+/** Today's date in the user's own timezone (YYYY-MM-DD). `toISOString()` is UTC and is a day behind in India before 5:30 am. */
+export function localDateKey(d: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export interface SponsoredOffer {
+  id: string;
+  partner_name: string;
+  title: string;
+  description: string | null;
+  category: string;
+  image_url: string | null;
+  destination_url: string;
+  price_label: string | null;
+  coupon_code: string | null;
+  disclosure: string;
+}
+
+export const shopApi = {
+  offers: (category?: string) =>
+    memberRequest<SponsoredOffer[]>(
+      `/shop/offers${category ? `?category=${encodeURIComponent(category)}` : ""}`,
+      "GET",
+      undefined,
+      "Couldn't load partner offers",
+    ),
+  click: (id: string) =>
+    memberRequest<{ destination_url: string }>(`/shop/offers/${encodeURIComponent(id)}/click`, "POST", { platform: "web" }, "Couldn't open this offer"),
+};
+
 export const personalApi = {
   home: () => memberRequest<PersonalHome>("/personal/home", "GET", undefined, "Couldn't load your personal dashboard"),
   profile: () => memberRequest<PersonalProfile>("/personal/profile", "GET", undefined, "Couldn't load your fitness profile"),

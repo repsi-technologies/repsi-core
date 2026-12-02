@@ -5,7 +5,7 @@ import { Footprints, MapPin, Pause, Play, ShieldOff, Square, Trash2 } from "luci
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { personalApi, type PersonalActivity } from "@/lib/personal-api";
+import { localDateKey, personalApi, type PersonalActivity } from "@/lib/personal-api";
 
 function haversineMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371000;
@@ -153,7 +153,7 @@ export default function IndependentActivityPage() {
     const n = Number(manualSteps);
     if (!Number.isFinite(n) || n <= 0) return;
     try {
-      await personalApi.syncManualSteps(new Date().toISOString().slice(0, 10), Math.round(n));
+      await personalApi.syncManualSteps(localDateKey(), Math.round(n));
       setManualSteps("");
       setNotice("Today's steps updated.");
       await load();

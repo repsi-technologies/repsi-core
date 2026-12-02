@@ -84,3 +84,6 @@ from app.api.v1.personal import router as personal_router  # noqa: E402
 
 api_router.include_router(ai_router)
 api_router.include_router(personal_router)
+from app.api.v1.shop import router as shop_router  # noqa: E402
+
+api_router.include_router(shop_router)

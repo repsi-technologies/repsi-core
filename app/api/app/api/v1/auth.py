@@ -261,7 +261,7 @@ def get_current_user_profile(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    response, _, _ = AuthService(db).describe_user(user, tenant.workspace_id or None)
+    response, _, _ = AuthService(db).describe_user(user, tenant.session_hint)
     return response
 
 
@@ -276,7 +276,8 @@ def refresh_session(
     from app.models.auth import AuthSession
 
     current = db.get(AuthSession, tenant.session_id) if tenant.session_id else None
-    return AuthService(db).issue_session(user, workspace, session=current)
+    hint = workspace or ("__personal__" if tenant.personal_mode else None)
+    return AuthService(db).issue_session(user, hint, session=current)
 
 
 @router.put("/me", response_model=UserResponse)
@@ -291,7 +292,7 @@ def update_profile(
     if req.preferred_language is not None:
         user.preferred_language = _validated_language(req.preferred_language)
     db.commit()
-    response, _, _ = AuthService(db).describe_user(user, tenant.workspace_id or None)
+    response, _, _ = AuthService(db).describe_user(user, tenant.session_hint)
     return response
 
 
@@ -337,7 +338,7 @@ async def upload_avatar(
         raise HTTPException(status_code=502, detail="We couldn't upload your photo. Please try again.")
     db.commit()
     delete_image(previous, f"avatars/{user.id}", _avatar_url_prefix(user.id))
-    response, _, _ = AuthService(db).describe_user(user, tenant.workspace_id or None)
+    response, _, _ = AuthService(db).describe_user(user, tenant.session_hint)
     return response
 
 
@@ -351,7 +352,7 @@ def delete_avatar(
     user.avatar_url = None
     db.commit()
     delete_image(previous, f"avatars/{user.id}", _avatar_url_prefix(user.id))
-    response, _, _ = AuthService(db).describe_user(user, tenant.workspace_id or None)
+    response, _, _ = AuthService(db).describe_user(user, tenant.session_hint)
     return response
 
 

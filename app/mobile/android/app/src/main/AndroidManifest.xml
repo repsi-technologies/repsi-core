@@ -69,6 +69,11 @@
             android:value="2" />
     </application>
     <queries>
+        <!-- Partner shop opens https links in the browser / partner app (url_launcher). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

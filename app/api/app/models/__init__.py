@@ -187,3 +187,5 @@ from app.models.saas import (
     SaasSubscription,
     SaasWebhookEvent,
 )
+
+from app.models.shop import SponsoredOffer, SponsoredOfferClick  # noqa: E402,F401

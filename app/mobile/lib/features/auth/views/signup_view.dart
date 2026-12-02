@@ -18,8 +18,10 @@ import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_code_field.dart';
 import '../../../shared/widgets/repsi_error_banner.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
+import '../../../shared/widgets/whatsapp_mark.dart';
 import '../post_sign_in.dart';
 import '../providers/auth_provider.dart';
+import 'verify_otp_view.dart';
 
 class SignupView extends ConsumerStatefulWidget {
   const SignupView({super.key});
@@ -52,6 +54,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
   String? _localError;
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final _indianMobile = RegExp(r'^[6-9]\d{9}$');
 
   @override
   void initState() {
@@ -146,6 +149,36 @@ class _SignupViewState extends ConsumerState<SignupView> {
     }
   }
 
+  /// WhatsApp sign-up: send a code (purpose 'auth' so new numbers are accepted), verify it, then
+  /// finish on the complete-profile screen, which creates an independent account.
+  Future<void> _sendWhatsAppCode() async {
+    final number = _phoneController.text.trim();
+    if (!_indianMobile.hasMatch(number)) {
+      setState(() => _localError = context.l10n.enterValid10Digit);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    HapticFeedback.lightImpact();
+    setState(() {
+      _sendingOtp = true;
+      _localError = null;
+    });
+    try {
+      final challenge = await ref.read(authServiceProvider).requestPhoneOtp(phone: number, country: 'IN', purpose: 'auth');
+      if (!mounted) return;
+      context.push(
+        RouteNames.verifyOtp,
+        extra: VerifyOtpArgs(challenge: challenge, nationalNumber: number, purpose: 'auth'),
+      );
+    } on ApiError catch (e) {
+      if (mounted) setState(() => _localError = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _localError = context.l10n.codeSendFailed);
+    } finally {
+      if (mounted) setState(() => _sendingOtp = false);
+    }
+  }
+
   Future<void> _verifyOtpAndCreateIndependent() async {
     final code = _otpController.text.trim();
     if (code.length != 6) {
@@ -160,7 +193,6 @@ class _SignupViewState extends ConsumerState<SignupView> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
           emailCode: code,
-          phone: _phoneController.text.trim().isNotEmpty ? _phoneController.text.trim() : null,
           accountType: 'independent',
         );
     if (ok && mounted) {
@@ -313,6 +345,30 @@ class _SignupViewState extends ConsumerState<SignupView> {
               leadingIcon: const GoogleLogoIcon(size: 18),
               onPressed: loading || _sendingOtp ? null : _handleGoogleSignup,
             ),
+            const SizedBox(height: AppSpacing.md),
+            RepsiTextField(
+              label: context.l10n.commonMobileNumber,
+              hintText: '98765 43210',
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(10),
+              ],
+              prefixIcon: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                child: Text('+91', style: AppTypography.bodyMedium.copyWith(color: p.textSecondary)),
+              ),
+              onSubmitted: (_) => _sendWhatsAppCode(),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            RepsiButton(
+              text: context.l10n.sendCodeWhatsApp,
+              isFullWidth: true,
+              isLoading: _sendingOtp && _currentStep == 0,
+              leadingIcon: const WhatsAppMark(size: 20),
+              onPressed: loading || _sendingOtp ? null : _sendWhatsAppCode,
+            ),
             const SizedBox(height: AppSpacing.lg),
             Row(
               children: [
@@ -348,16 +404,6 @@ class _SignupViewState extends ConsumerState<SignupView> {
               return null;
             },
           ),
-          if (_isIndependent) ...[
-            const SizedBox(height: AppSpacing.md),
-            RepsiTextField(
-              label: 'Phone (Optional)',
-              hintText: '+91 98765 43210',
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              prefixIcon: Icon(LucideIcons.phone, size: 18, color: p.textMuted),
-            ),
-          ],
           const SizedBox(height: AppSpacing.md),
           RepsiTextField(
             label: context.l10n.commonPassword,

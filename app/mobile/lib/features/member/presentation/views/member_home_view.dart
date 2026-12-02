@@ -33,6 +33,7 @@ import '../../../personal/data/personal_repository.dart';
 import '../../../personal/providers/personal_provider.dart';
 import '../../../personal/views/activity_logger_view.dart';
 import '../../../personal/views/health_steps_view.dart';
+import '../../../personal/views/partner_shop_view.dart';
 import '../../../personal/views/join_gym_sheet.dart';
 import '../../../personal/views/personal_nutrition_view.dart';
 import 'member_activity_view.dart';
@@ -158,6 +159,7 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
             (LucideIcons.heartPulse, 'Health Data', () => _push(const HealthStepsView())),
             (LucideIcons.sparkles, 'Ask AI Coach', widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView())),
             (LucideIcons.trendingUp, 'Progress', widget.onOpenProgress ?? () => _push(const MemberActivityView())),
+            (LucideIcons.shoppingBag, 'Shop', () => _push(const PartnerShopView())),
             (LucideIcons.building2, 'Join a Gym', () => _push(const JoinGymView())),
           ];
     var i = 0;

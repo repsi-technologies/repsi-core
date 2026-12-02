@@ -336,7 +336,8 @@ def test_independent_email_otp_dual_otp_and_google_signup(monkeypatch):
     assert body["user"]["fitness_mode"] == "independent"
     assert body["next_path"] == "/independent"
 
-    # Optional phone is stored but must not require WhatsApp verification.
+    # An optional phone must not block signup, but it is never stored until verified by OTP
+    # (otherwise it could be used to capture that number's owner's OTP login).
     phone_email = "email-with-phone-ind@example.com"
     phone_req = client.post(
         "/api/v1/auth/email-otp/request",
@@ -357,7 +358,7 @@ def test_independent_email_otp_dual_otp_and_google_signup(monkeypatch):
     )
     assert phone_signup.status_code == 201, phone_signup.text
     phone_body = phone_signup.json()
-    assert phone_body["user"]["phone"] == "+919876500333"
+    assert phone_body["user"]["phone"] is None
     assert phone_body["user"]["phone_verified"] is False
     assert phone_body["user"]["fitness_mode"] == "independent"
     assert phone_body["next_path"] == "/independent"

@@ -1,0 +1,40 @@
+"""
+Sponsored partner shop (platform-wide, not tenant-owned).
+
+REPSI does not sell or collect payment for these products. Each offer links out to a partner
+store; revenue comes from the partner (sponsorship / affiliate commission). Clicks are counted
+anonymously (no user_id) so partners can be reported aggregate numbers only.
+"""
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Index, Integer, String, Text
+
+from app.core.database import Base
+from app.models.base import TimestampMixin, generate_uuid
+
+
+class SponsoredOffer(Base, TimestampMixin):
+    __tablename__ = "sponsored_offers"
+    __table_args__ = (Index("ix_sponsored_offers_active_rank", "is_active", "rank"),)
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    partner_name = Column(String(120), nullable=False)
+    title = Column(String(160), nullable=False)
+    description = Column(Text, nullable=True)
+    category = Column(String(40), nullable=False, default="supplements")  # supplements | gear | apparel | nutrition | apps
+    image_url = Column(String(500), nullable=True)
+    destination_url = Column(String(1000), nullable=False)  # https only, validated in the schema
+    price_label = Column(String(60), nullable=True)  # display only, e.g. "From ₹1,999"
+    coupon_code = Column(String(60), nullable=True)
+    disclosure = Column(String(160), nullable=False, default="Sponsored · REPSI may earn a commission")
+    rank = Column(Integer, nullable=False, default=100)
+    is_active = Column(Boolean, nullable=False, default=True)
+    created_by_user_id = Column(String(64), nullable=True)
+
+
+class SponsoredOfferClick(Base, TimestampMixin):
+    """Anonymous outbound-click counter row (one per click)."""
+
+    __tablename__ = "sponsored_offer_clicks"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    offer_id = Column(String(64), ForeignKey("sponsored_offers.id", ondelete="CASCADE"), nullable=False, index=True)
+    platform = Column(String(20), nullable=True)  # web | android | ios

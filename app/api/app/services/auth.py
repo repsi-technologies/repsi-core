@@ -655,19 +655,21 @@ class AuthService:
 
             if self.get_by_email(email):
                 raise HTTPException(status_code=409, detail="An account with this email already exists. Please sign in.")
-            normalized_phone = None
             if req.phone and req.phone.strip():
                 normalized_phone = normalize_phone(req.phone, req.country or "IN")
                 if normalized_phone and self.get_by_phone(normalized_phone):
                     raise HTTPException(status_code=409, detail="This phone number already has an account. Please sign in.")
+            # An unverified number is never stored on the account: sign-in lookups match users.phone,
+            # so anyone could otherwise park someone else's number here and capture their OTP login.
+            # The number is added (and verified) later from Profile → Sign-in methods.
 
             EmailOtpService(self.db).verify(email, PURPOSE_AUTH, req.email_code, consume=True)
             user = User(
                 email=email,
                 full_name=req.full_name,
                 hashed_password=get_password_hash(req.password),
-                phone=normalized_phone or (req.phone.strip() if req.phone else None),
-                phone_e164=None,  # phone is unverified until WhatsApp OTP is completed
+                phone=None,
+                phone_e164=None,
                 phone_verified=False,
                 email_verified=True,
                 is_active=True,
@@ -818,11 +820,36 @@ class AuthService:
 
         from app.core.audit import record_audit
         from app.models.health import HealthDailyActivity
+        from app.models.personal import (
+            GymJoinRequest,
+            PersonalActivitySession,
+            PersonalFitnessProfile,
+            PersonalFoodItem,
+            PersonalFoodLog,
+            PersonalMealTemplate,
+            PersonalMeasurement,
+            PersonalWaterLog,
+            PersonalWorkoutPlan,
+        )
 
         for m in memberships:
             m.is_active = False
             record_audit(self.db, m.workspace_id, user.id, "account.deleted", resource_type="user", resource_id=user.id)
         self.db.query(HealthDailyActivity).filter(HealthDailyActivity.user_id == user.id).delete(synchronize_session=False)
+        # Personal (independent-mode) records belong to the account, not a gym, so they are erased with it.
+        # Order matters: food logs reference custom foods.
+        for model in (
+            PersonalFoodLog,
+            PersonalWaterLog,
+            PersonalMealTemplate,
+            PersonalFoodItem,
+            PersonalActivitySession,
+            PersonalWorkoutPlan,
+            PersonalMeasurement,
+            PersonalFitnessProfile,
+            GymJoinRequest,
+        ):
+            self.db.query(model).filter(model.user_id == user.id).delete(synchronize_session=False)
         self.db.query(Member).filter(Member.user_id == user.id).update({Member.user_id: None}, synchronize_session=False)
         self.db.query(Trainer).filter(Trainer.user_id == user.id).update({Trainer.user_id: None}, synchronize_session=False)
         for identity in list(user.identities):

@@ -6,6 +6,17 @@ Multi-tenant gym management SaaS. Monorepo:
 - `app/web` — Next.js 16 (App Router) + React 19 + Tailwind 4 + Radix UI. See `app/web/AGENTS.md`: this Next.js differs from training data; read `app/web/node_modules/next/dist/docs/` before writing Next code.
 - `app/mobile` (Flutter), `app/desktop` (Tauri) — consume the same API.
 
+## Independent mode (personal fitness without a gym)
+
+Users can use REPSI with no gym workspace. Details: `docs/INDEPENDENT_FITNESS_IMPLEMENTATION.md`.
+
+- Same `User` identity for everyone; `users.fitness_mode = "independent"` marks independent users. Sign-up paths take `account_type: "independent"` (`/auth/signup`, `/auth/register/member`, `/auth/google`).
+- Personal mode is a token with `mode: "personal"` and no `workspace_id` (`issue_session(user, "__personal__")`). `TenantContext.personal_mode` / `session_hint` carry it; any re-issue or `describe_user` call must pass `tenant.session_hint`, or a user who also belongs to a gym silently drops back into the gym.
+- Personal data (`app/models/personal.py`, `/api/v1/personal`, `PersonalFitnessService`) is owned by `user_id`, never `workspace_id`. Always filter by `tenant.user_id`. It survives joining/leaving gyms and is erased in `AuthService.delete_account`; add any new personal table there too.
+- Joining a gym goes through `GymJoinRequest` approval or an invitation, never auto-granted. Switching: `POST /auth/switch-workspace` (`workspace_id: null` = personal).
+- Never store an unverified phone in `users.phone`/`phone_e164`: OTP sign-in looks users up by those columns.
+- Web: `app/web/app/independent/*`, `features/independent/`. Mobile: `app/mobile/lib/features/personal/`. Tests: `tests/test_independent_fitness.py`, `tests/test_independent_regressions.py`, `e2e/independent.spec.ts`.
+
 ## Commands
 
 - API tests: `cd app/api && .venv/Scripts/python.exe -m pytest -q` (`uv run pytest` where `uv` is on PATH)

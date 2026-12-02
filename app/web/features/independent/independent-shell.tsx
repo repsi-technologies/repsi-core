@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, BrainCircuit, Dumbbell, Footprints, House, TrendingUp, UserRound, Utensils } from "lucide-react";
+import { BookOpen, BrainCircuit, Dumbbell, Footprints, House, ShoppingBag, TrendingUp, UserRound, Utensils } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
@@ -14,6 +14,7 @@ const navigation = [
   { href: "/independent/progress", label: "Progress", icon: TrendingUp },
   { href: "/independent/ai-coach", label: "AI Coach", icon: BrainCircuit },
   { href: "/independent/profile", label: "Profile", icon: UserRound },
+  { href: "/independent/shop", label: "Shop", icon: ShoppingBag },
 ];
 
 export function IndependentShell({ children }: { children: React.ReactNode }) {
