@@ -132,8 +132,6 @@ jobs:
             platform: linux
           - os: windows-latest
             platform: windows
-          - os: macos-latest
-            platform: macos
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -195,16 +193,6 @@ jobs:
             done
           fi
 
-          if [ "${{ matrix.platform }}" = "macos" ]; then
-            # Copy DMG
-            for f in $(find app/desktop/src-tauri/target/release/bundle/dmg -type f -name "*.dmg" 2>/dev/null); do
-              cp "$f" "release-assets/Repsi-macos.dmg"
-            done
-            # Package .app bundle
-            for appdir in $(find app/desktop/src-tauri/target/release/bundle/macos -name "*.app" -type d 2>/dev/null); do
-              tar -czvf "release-assets/Repsi-macos.app.tar.gz" -C "$(dirname "$appdir")" "$(basename "$appdir")"
-            done
-          fi
 
           echo "Cleaned consumer artifacts for ${{ matrix.platform }}:"
           ls -la release-assets/

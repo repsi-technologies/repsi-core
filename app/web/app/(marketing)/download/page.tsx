@@ -68,17 +68,6 @@ const PLATFORMS: Platform[] = [
     secondary: { label: "MSI installer", href: DOWNLOADS.windowsMsi, download: true },
   },
   {
-    id: "mac",
-    category: "desktop",
-    name: "macOS",
-    platform: "macOS 12 and newer",
-    icon: <Apple className="w-8 h-8 text-[#191919]" />,
-    description: "The REPSI desktop app for Mac reception desks and owners.",
-    highlights: ["Native window and menu bar", "Same data as web and mobile", "Not notarised yet: right-click → Open the first time"],
-    primary: { label: "Download for Mac (.dmg)", href: DOWNLOADS.macDmg, download: true },
-    secondary: { label: "All macOS releases", href: GITHUB_RELEASES_URL, external: true },
-  },
-  {
     id: "linux",
     category: "desktop",
     name: "Linux",

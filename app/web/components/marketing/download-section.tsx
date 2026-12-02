@@ -23,9 +23,9 @@ const CARDS = [
     icon: Apple,
   },
   {
-    title: "Windows, Mac & Linux",
+    title: "Windows & Linux",
     body: "A desktop app for the front desk, with the same data as your phone.",
-    cta: "Choose your desktop",
+    cta: "Get the desktop app",
     href: "/download",
     icon: Monitor,
   },

@@ -12,7 +12,6 @@ export const DOWNLOADS = {
   androidApk: latestAsset("Repsi-android.apk"),
   windowsSetup: latestAsset("Repsi-windows-setup.exe"),
   windowsMsi: latestAsset("Repsi-windows.msi"),
-  macDmg: latestAsset("Repsi-macos.dmg"),
   linuxAppImage: latestAsset("Repsi-linux.AppImage"),
   linuxDeb: latestAsset("Repsi-linux.deb"),
 } as const;
