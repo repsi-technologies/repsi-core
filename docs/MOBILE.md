@@ -112,6 +112,23 @@ more than ~10 minutes past midnight). They pass at other times of day.
 
 Nothing here has been uploaded or published.
 
+### GitHub release APK (`.github/workflows/release.yml`)
+
+Pushing a `v*` tag (or running **Release Repsi** by hand) builds a signed APK and attaches it to the GitHub
+release. Every release is signed with the same upload key (`android/upload-keystore.jks`, alias `upload`,
+SHA-1 `92:A4:58:6B:FE:71:22:F5:45:AD:CA:EE:B3:75:78:4B:3B:CC:02:AC`), so a newer APK installs over an older one.
+The job fails rather than signing with a throwaway key. Repository secrets it needs:
+
+| Secret | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 upload-keystore.jks` |
+| `ANDROID_KEYSTORE_PASSWORD` | `storePassword` from `android/key.properties` |
+| `ANDROID_KEY_ALIAS` | `upload` |
+| `ANDROID_KEY_PASSWORD` | `keyPassword` from `android/key.properties` |
+
+Back up `upload-keystore.jks` and `key.properties` somewhere safe: losing them means existing installs can never
+be updated. An APK from GitHub and one from Play only update each other if Play App Signing uses this same key.
+
 ## 7. Known issues / not verified
 
 - **No Android SDK or device in the authoring environment**: no APK/AAB was built, and camera scanning, Health

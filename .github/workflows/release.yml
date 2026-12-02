@@ -49,7 +49,9 @@ jobs:
           flutter analyze
           flutter test
 
-      - name: Restore or generate release keystore
+      # Every release must be signed with the same upload key, or installed apps refuse the update
+      # ("package conflicts with an existing package"). No fallback key: fail instead.
+      - name: Restore release keystore
         working-directory: app/mobile
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -57,25 +59,27 @@ jobs:
           SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           SECRET_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "Using secret-provided release keystore."
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "KEYSTORE_PASSWORD=$SECRET_STORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "KEY_ALIAS=$SECRET_KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD" >> "$GITHUB_ENV"
-          else
-            echo "Notice: ANDROID_KEYSTORE_BASE64 secret not found; creating CI release signing keystore."
-            keytool -genkey -v -keystore "$RUNNER_TEMP/release.jks" -alias repsi_release -keyalg RSA -keysize 2048 -validity 10000 -storepass repsi_release_pass -keypass repsi_release_pass -dname "CN=Repsi, OU=Mobile, O=Repsi, L=Coimbatore, S=TamilNadu, C=IN"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "KEYSTORE_PASSWORD=repsi_release_pass" >> "$GITHUB_ENV"
-            echo "KEY_ALIAS=repsi_release" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=repsi_release_pass" >> "$GITHUB_ENV"
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$SECRET_STORE_PASSWORD" ] || [ -z "$SECRET_KEY_ALIAS" ] || [ -z "$SECRET_KEY_PASSWORD" ]; then
+            echo "::error::Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD repository secrets (see docs/MOBILE.md)."
+            exit 1
           fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PASSWORD=$SECRET_STORE_PASSWORD"
+            echo "KEY_ALIAS=$SECRET_KEY_ALIAS"
+            echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+          keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass "$SECRET_STORE_PASSWORD" | grep -E 'SHA1:|SHA256:'
 
       - name: Build Android APK
         working-directory: app/mobile
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=API_BASE_URL=https://api.repsi.app/api/v1
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/mobile/build/app/outputs/flutter-apk/app-release.apk | grep -E 'SHA-256|SHA-1'
 
       - name: Prepare APK for Release
         run: |
@@ -185,7 +189,8 @@ jobs:
   create-release:
     name: Create GitHub Release
     needs: [mobile-release, desktop-release]
-    if: always() && (needs.mobile-release.result == 'success' || needs.desktop-release.result == 'success')
+    # The Android APK is required: a release without it (like v0.0.6 was) is not published.
+    if: always() && needs.mobile-release.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
