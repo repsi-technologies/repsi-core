@@ -41,33 +41,42 @@ class AuthLayout extends StatelessWidget {
                       minHeight: constraints.maxHeight - AppSpacing.xxl - AppSpacing.sm,
                       maxWidth: 440,
                     ),
-                    child: IntrinsicHeight(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SizedBox(
-                            height: 48,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: leading ??
-                                        (showBack && context.canPop()
-                                            ? _BackButton(onPressed: () => context.pop())
-                                            : const SizedBox.shrink()),
+                    // No IntrinsicHeight: it under-measures wrapped text and text fields by a fraction
+                    // of a pixel, which overflowed when the error banner appeared. With an unbounded
+                    // height the column sizes to max(minHeight, content), and spaceBetween pushes the
+                    // footer to the bottom of any leftover space.
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(
+                              height: 48,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: leading ??
+                                          (showBack && context.canPop()
+                                              ? _BackButton(onPressed: () => context.pop())
+                                              : const SizedBox.shrink()),
+                                    ),
                                   ),
-                                ),
-                                const LanguageButton(),
-                              ],
+                                  const LanguageButton(),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 40),
-                          child,
-                          const Spacer(),
-                          if (footer != null) ...[const SizedBox(height: AppSpacing.xxl), footer!],
-                        ],
-                      ),
+                            const SizedBox(height: 40),
+                            child,
+                          ],
+                        ),
+                        if (footer != null)
+                          Padding(padding: const EdgeInsets.only(top: AppSpacing.xxl), child: footer!),
+                      ],
                     ),
                   ),
                 ),
