@@ -93,7 +93,7 @@ jobs:
           name: repsi-android-apk
           path: release-assets/Repsi-android.apk
 
-  # iPhone/iPad web app served at app.repsi.app. deploy/pwa.sh on the VPS installs this zip.
+  # iPhone/iPad web app served at my.repsi.app. deploy/pwa.sh on the VPS installs this zip.
   pwa-release:
     name: Build iPhone web app (PWA)
     runs-on: ubuntu-latest

@@ -18,7 +18,7 @@ const CARDS = [
   {
     title: "iPhone & iPad",
     body: "Open in Safari, tap Share, then Add to Home Screen.",
-    cta: "Open app.repsi.app",
+    cta: "Open my.repsi.app",
     href: PWA_URL,
     icon: Apple,
   },

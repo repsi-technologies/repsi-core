@@ -7,8 +7,8 @@ api.repsi.app {
 }
 
 # iPhone/iPad web app (Flutter PWA). Files are published by deploy/pwa.sh.
-app.repsi.app {
-	root * /var/www/app.repsi.app/current
+my.repsi.app {
+	root * /var/www/my.repsi.app/current
 	encode gzip zstd
 
 	# Always revalidate the entry points so a new release reaches installed home-screen apps.

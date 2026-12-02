@@ -267,7 +267,7 @@ export default function DownloadPage() {
             </div>
             <ol className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
               {[
-                { icon: <Globe className="w-5 h-5" />, title: "Open app.repsi.app", body: "In Safari on your iPhone or iPad." },
+                { icon: <Globe className="w-5 h-5" />, title: "Open my.repsi.app", body: "In Safari on your iPhone or iPad." },
                 { icon: <Share className="w-5 h-5" />, title: "Tap Share", body: "The square with an arrow at the bottom of Safari." },
                 { icon: <Download className="w-5 h-5" />, title: "Add to Home Screen", body: "REPSI now opens full screen from its own icon." },
               ].map((step, i) => (

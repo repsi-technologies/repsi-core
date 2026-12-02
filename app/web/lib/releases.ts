@@ -18,4 +18,4 @@ export const DOWNLOADS = {
 } as const;
 
 /** The installable web app (Flutter PWA) for iPhone and iPad: Safari → Share → Add to Home Screen. */
-export const PWA_URL = "https://app.repsi.app";
+export const PWA_URL = "https://my.repsi.app";

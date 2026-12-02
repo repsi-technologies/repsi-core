@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish the iPhone web app (Flutter PWA) to app.repsi.app.
+# Publish the iPhone web app (Flutter PWA) to my.repsi.app.
 #
 #   deploy/pwa.sh                  # newest GitHub release's Repsi-pwa.zip
 #   deploy/pwa.sh path/to/web.zip  # a zip you built: (cd app/mobile/build/web && zip -r ../web.zip .)
@@ -7,7 +7,7 @@
 # Each release unpacks into its own folder; `current` is switched atomically and the last 5 are kept.
 set -euo pipefail
 
-ROOT=/var/www/app.repsi.app
+ROOT=/var/www/my.repsi.app
 REPO=repsi-technologies/repsi-core
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 TMP=$(mktemp -d)
@@ -28,4 +28,4 @@ test -f "$DEST/index.html" || { echo "index.html missing from the zip"; exit 1; 
 ln -sfn "$DEST" "$ROOT/current.new"
 mv -Tf "$ROOT/current.new" "$ROOT/current"
 ls -1dt "$ROOT"/releases/* | tail -n +6 | xargs -r rm -rf
-echo "app.repsi.app now serves $STAMP"
+echo "my.repsi.app now serves $STAMP"
