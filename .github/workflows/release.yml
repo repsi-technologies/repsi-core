@@ -93,6 +93,35 @@ jobs:
           name: repsi-android-apk
           path: release-assets/Repsi-android.apk
 
+  # iPhone/iPad web app served at app.repsi.app. deploy/pwa.sh on the VPS installs this zip.
+  pwa-release:
+    name: Build iPhone web app (PWA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Build Flutter web
+        working-directory: app/mobile
+        run: |
+          flutter pub get
+          flutter build web --release --dart-define=API_BASE_URL=https://api.repsi.app/api/v1
+
+      - name: Zip
+        run: |
+          mkdir -p release-assets
+          (cd app/mobile/build/web && zip -qr "$GITHUB_WORKSPACE/release-assets/Repsi-pwa.zip" .)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repsi-pwa
+          path: release-assets/Repsi-pwa.zip
+
   desktop-release:
     name: Build Desktop (${{ matrix.platform }})
     strategy:
@@ -188,7 +217,7 @@ jobs:
 
   create-release:
     name: Create GitHub Release
-    needs: [mobile-release, desktop-release]
+    needs: [mobile-release, desktop-release, pwa-release]
     # The Android APK is required: a release without it (like v0.0.6 was) is not published.
     if: always() && needs.mobile-release.result == 'success'
     runs-on: ubuntu-latest

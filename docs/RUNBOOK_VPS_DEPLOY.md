@@ -86,3 +86,16 @@ touched `app/api/`, `deploy/` or the compose file, the workflow deploys. Run it 
 | Job runs | super admin → System health, or `GET /api/v1/superadmin/jobs` |
 
 Backups, restore and the job list are in `RUNBOOK_OPERATIONS.md`.
+
+## 6. iPhone web app (app.repsi.app)
+
+The Flutter app is also built for the web (`app/mobile/web`) and served by Caddy as a PWA. iPhone users open
+https://app.repsi.app in Safari → Share → Add to Home Screen.
+
+- **DNS:** Cloudflare `A app → 129.121.188.205`. Caddy issues the certificate on the first request.
+- **Caddy:** the repo's `deploy/Caddyfile` is `/etc/caddy/Caddyfile` (`sudo systemctl reload caddy` after edits).
+- **CORS:** `BACKEND_CORS_ORIGINS` in `/etc/repsi/production.env` must include `https://app.repsi.app`.
+- **Publish:** every GitHub release attaches `Repsi-pwa.zip`. On the server run `bash /opt/repsi-core/deploy/pwa.sh`
+  to install the latest one (keeps the last 5 under `/var/www/app.repsi.app/releases`; `current` switches atomically).
+- **Google sign-in:** add `https://app.repsi.app` to the web OAuth client's Authorized JavaScript origins.
+- Health Connect is Android-only; the PWA offers manual step logging instead.
