@@ -97,15 +97,12 @@ export function ReferenceHero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-6 sm:mb-8">
           {/* Left Text Column */}
           <div className="lg:col-span-7 xl:col-span-7 max-w-2xl pt-2 sm:pt-4">
-            {/* Page topic for search engines and screen readers; the display line below is the visual headline. */}
-            <h1 className="mb-2 text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#AC3A0E]">
-              {t("hero.seo_h1", "Gym management software for gyms, studios & personal trainers")}
-            </h1>
-
-            {/* Headline — rendered visible on the server (no fade-in) because it is the LCP element. */}
-            <p
+            {/* Headline — rendered visible on the server (no fade-in) because it is the LCP element.
+                The page topic for search engines lives in a visually hidden span inside the h1. */}
+            <h1
               className="display-heading font-heading font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-[40px] xl:text-[46px] 2xl:text-[50px] text-[#191919] leading-[1.08] tracking-tight mb-3 sm:mb-3.5"
             >
+              <span className="sr-only">{t("hero.seo_h1", "Gym management software for gyms, studios & personal trainers")}: </span>
               {t("hero.headline_part1", "You run your")} <br />
               {t("hero.headline_part2", "fitness business,")} <br />
               <span className="text-[#E25822]">
@@ -129,7 +126,7 @@ export function ReferenceHero() {
                   </svg>
                 </span>
               </span>
-            </p>
+            </h1>
 
             {/* Supporting Copy */}
             <p
@@ -153,8 +150,8 @@ export function ReferenceHero() {
 
               {/* Secondary CTA: White Pill */}
               <a
-                href="#why-repsi"
-                onClick={(e) => handleScrollToSection(e, "why-repsi")}
+                href="#how-it-works"
+                onClick={(e) => handleScrollToSection(e, "how-it-works")}
                 className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 sm:px-5 rounded-full bg-white hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap shadow-2xs hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0 active:scale-[0.98]"
               >
                 <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-[#E25822] text-white flex items-center justify-center text-[8px] sm:text-[9px] pl-0.5 transition-transform duration-200 group-hover:scale-110">

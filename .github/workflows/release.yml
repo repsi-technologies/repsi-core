@@ -85,13 +85,13 @@ jobs:
         run: |
           mkdir -p release-assets
           TAG="${{ github.event.inputs.tag_name || github.ref_name }}"
-          cp app/mobile/build/app/outputs/flutter-apk/app-release.apk "release-assets/Repsi-${TAG}-android.apk"
+          cp app/mobile/build/app/outputs/flutter-apk/app-release.apk "release-assets/Repsi-android.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: repsi-android-apk
-          path: release-assets/Repsi-*-android.apk
+          path: release-assets/Repsi-android.apk
 
   desktop-release:
     name: Build Desktop (${{ matrix.platform }})
@@ -141,16 +141,16 @@ jobs:
           if [ "${{ matrix.platform }}" = "windows" ]; then
             # Copy NSIS setup .exe
             for f in $(find app/desktop/src-tauri/target/release/bundle/nsis -type f -name "*.exe" 2>/dev/null); do
-              cp "$f" "release-assets/Repsi-${TAG}-windows-setup.exe"
+              cp "$f" "release-assets/Repsi-windows-setup.exe"
             done
             # Copy MSI installer
             for f in $(find app/desktop/src-tauri/target/release/bundle/msi -type f -name "*.msi" 2>/dev/null); do
-              cp "$f" "release-assets/Repsi-${TAG}-windows.msi"
+              cp "$f" "release-assets/Repsi-windows.msi"
             done
             # Fallback if bundle/nsis wasn't found:
             if ! ls release-assets/*.exe 1> /dev/null 2>&1; then
               if [ -f "app/desktop/src-tauri/target/release/app.exe" ]; then
-                cp "app/desktop/src-tauri/target/release/app.exe" "release-assets/Repsi-${TAG}-windows.exe"
+                cp "app/desktop/src-tauri/target/release/app.exe" "release-assets/Repsi-windows.exe"
               fi
             fi
           fi
@@ -158,22 +158,22 @@ jobs:
           if [ "${{ matrix.platform }}" = "linux" ]; then
             # Copy AppImage
             for f in $(find app/desktop/src-tauri/target/release/bundle/appimage -type f -name "*.AppImage" 2>/dev/null); do
-              cp "$f" "release-assets/Repsi-${TAG}-linux.AppImage"
+              cp "$f" "release-assets/Repsi-linux.AppImage"
             done
             # Copy Debian package
             for f in $(find app/desktop/src-tauri/target/release/bundle/deb -type f -name "*.deb" 2>/dev/null); do
-              cp "$f" "release-assets/Repsi-${TAG}-linux.deb"
+              cp "$f" "release-assets/Repsi-linux.deb"
             done
           fi
 
           if [ "${{ matrix.platform }}" = "macos" ]; then
             # Copy DMG
             for f in $(find app/desktop/src-tauri/target/release/bundle/dmg -type f -name "*.dmg" 2>/dev/null); do
-              cp "$f" "release-assets/Repsi-${TAG}-macos.dmg"
+              cp "$f" "release-assets/Repsi-macos.dmg"
             done
             # Package .app bundle
             for appdir in $(find app/desktop/src-tauri/target/release/bundle/macos -name "*.app" -type d 2>/dev/null); do
-              tar -czvf "release-assets/Repsi-${TAG}-macos.app.tar.gz" -C "$(dirname "$appdir")" "$(basename "$appdir")"
+              tar -czvf "release-assets/Repsi-macos.app.tar.gz" -C "$(dirname "$appdir")" "$(basename "$appdir")"
             done
           fi
 

@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Search, Clock, ArrowRight, BookOpen, Sparkles, Tag, ChevronRight } from "lucide-react";
+import { Search, Clock, ArrowRight, BookOpen, Tag } from "lucide-react";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { FadeIn } from "@/components/ui/fade-in";
@@ -62,10 +61,6 @@ export default function BlogIndexPage() {
 
         <div className="max-w-6xl mx-auto text-center space-y-4">
           <FadeIn>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-semibold uppercase tracking-wider mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Gym Business & Tech Insights</span>
-            </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-3xl mx-auto leading-tight">
               The <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] via-[var(--primary-hover)] to-[var(--primary-dark)]">Repsi Blog</span> for Fitness Leaders
             </h1>

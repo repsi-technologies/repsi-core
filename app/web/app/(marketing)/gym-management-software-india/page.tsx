@@ -4,7 +4,7 @@ import { constructMetadata, getFaqSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
-import { CheckCircle2, ArrowRight, ShieldCheck, QrCode, CreditCard, MessageSquare } from "lucide-react";
+import { ArrowRight, QrCode, CreditCard, MessageSquare } from "lucide-react";
 
 export const metadata: Metadata = constructMetadata({
   title: "Gym Management Software India | UPI Payments & WhatsApp Billing | Repsi",
@@ -44,9 +44,6 @@ export default function IndiaGymSoftwarePage() {
       <main className="flex-1 pt-24 pb-16">
         {/* Hero */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--primary)]/10 text-[var(--primary-dark)] dark:text-[var(--primary-dark)] text-xs font-semibold uppercase tracking-wider mb-6">
-            🇮🇳 Built Specifically for India
-          </div>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-foreground tracking-tight max-w-4xl mx-auto leading-[1.1]">
             Gym Management Software for India
           </h1>

@@ -39,9 +39,6 @@ export function AboutView() {
       <main className="flex-1 pt-12 pb-20 px-4 sm:px-6">
         {/* Story Hero */}
         <div className="mx-auto max-w-4xl text-center mb-20">
-          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/25 mb-4">
-            {t("marketing_about.badge", "Our Purpose")}
-          </span>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6">
             {t("marketing_about.hero_title", "Building the operating system for the future of fitness")}
           </h1>

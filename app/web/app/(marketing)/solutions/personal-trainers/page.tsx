@@ -12,9 +12,6 @@ export default function Page() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--primary-soft)]/70 rounded-full blur-[100px] pointer-events-none -z-10" />
         
         <FadeIn>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--primary-soft)] border border-[var(--primary)]/30 text-[var(--primary-dark)] text-xs font-bold tracking-wide uppercase mb-6 shadow-2xs mx-auto">
-            <span>Coming Soon</span>
-          </div>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--text)] mb-6">
             Repsi for Personal Trainers
           </h1>

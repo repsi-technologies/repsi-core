@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export const metadata = {
   title: "Terms of Service | REPSI Fitness Business Management",
@@ -21,10 +21,6 @@ export default function TermsOfServicePage() {
 
         <div className="bg-[var(--surface)] rounded-3xl border border-[var(--border)] p-8 sm:p-12 shadow-xs space-y-8">
           <div className="border-b border-[var(--border)] pb-6">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-[#E25822] bg-[var(--primary-soft)] mb-3">
-              <FileText className="w-3.5 h-3.5 text-[#E25822]" />
-              Terms of Agreement
-            </span>
             <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[var(--text)]">
               Terms of Service & Cancellation Policy
             </h1>

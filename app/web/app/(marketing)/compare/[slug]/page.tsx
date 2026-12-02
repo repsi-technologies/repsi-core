@@ -6,7 +6,7 @@ import { constructMetadata, getFaqSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
-import { Check, X, ArrowRight, Scale, Sparkles, HelpCircle } from "lucide-react";
+import { Check, X, ArrowRight, HelpCircle } from "lucide-react";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -90,10 +90,6 @@ export default async function ComparisonDetailPage({ params }: Props) {
 
         {/* Hero */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider mb-6">
-            <Scale className="w-3.5 h-3.5" />
-            Software Comparison
-          </div>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-foreground tracking-tight max-w-4xl mx-auto leading-[1.1]">
             {comp.h1}
           </h1>

@@ -5,20 +5,15 @@ import Link from "next/link";
 import {
   Users,
   CheckCircle2,
-  DollarSign,
   TrendingUp,
-  Award,
   ArrowRight,
   Sparkles,
   ShieldCheck,
   Building,
   Dumbbell,
-  Share2,
   HelpCircle,
   ChevronRight,
-  Send,
-  Lock,
-  Layers
+  Layers,
 } from "lucide-react";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
@@ -135,10 +130,6 @@ export default function PartnersPage() {
 
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <FadeIn>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-semibold uppercase tracking-wider">
-              <Award className="w-3.5 h-3.5" />
-              <span>Official Repsi Partner Program</span>
-            </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
               Partner with Repsi. <br className="hidden sm:inline" />

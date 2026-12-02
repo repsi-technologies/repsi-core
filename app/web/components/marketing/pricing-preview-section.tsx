@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, ArrowRight, Sparkles, SlidersHorizontal, CheckCircle2, ShieldCheck, Zap } from "lucide-react";
+import { Check, ArrowRight, SlidersHorizontal, CheckCircle2 } from "lucide-react";
 import {
   CURRENCIES,
   CurrencyCode,
@@ -11,6 +11,12 @@ import {
   GLOBAL_PLANS,
 } from "@/lib/pricing-data";
 import { useTranslation } from "@/lib/i18n";
+
+// The homepage shows the three most-chosen paid plans; Lite and Enterprise stay on /pricing.
+const HOME_PLAN_IDS = ["starter", "growth", "pro"];
+const HOME_PLANS = HOME_PLAN_IDS.map((id) => GLOBAL_PLANS.find((p) => p.id === id)).filter(
+  (p): p is (typeof GLOBAL_PLANS)[number] => Boolean(p),
+);
 
 export function PricingPreviewSection() {
   const { t } = useTranslation();
@@ -31,11 +37,6 @@ export function PricingPreviewSection() {
         {/* 01. SECTION HEADER                                            */}
         {/* ───────────────────────────────────────────────────────────── */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FDF1EB] border border-[#FACBB7] text-[#E25822] text-xs font-bold uppercase tracking-wider mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t("pricing_preview.badge", "Final Global Pricing · Fixed Rates Per Currency")}</span>
-          </div>
-
           <motion.h2
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -145,17 +146,21 @@ export function PricingPreviewSection() {
         {/* 02. PLAN CARDS GRID                                           */}
         {/* ───────────────────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch mb-12">
-          {GLOBAL_PLANS.map((plan) => {
+          {HOME_PLANS.map((plan, index) => {
             const pricingInfo = plan.pricing[currency][billingCycle];
             const isFree = plan.id === "free_trial";
 
             return (
-              <div
+              <motion.div
                 key={plan.id}
-                className={`rounded-[28px] p-6 sm:p-7 flex flex-col justify-between relative transition-all duration-200 ${
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.6, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className={`rounded-[28px] p-6 sm:p-7 flex flex-col justify-between relative transition-[box-shadow,transform] duration-300 ease-out hover:-translate-y-1 ${
                   plan.popular
-                    ? "bg-white text-[#191919] shadow-lg border-2 border-[#E25822] ring-4 ring-[#E25822]/10"
-                    : "bg-white text-[#191919] shadow-xs border border-[#E7E4DE] hover:shadow-md"
+                    ? "bg-white text-[#191919] shadow-lg border-2 border-[#E25822] ring-4 ring-[#E25822]/10 hover:shadow-xl"
+                    : "bg-white text-[#191919] shadow-xs border border-[#E7E4DE] hover:shadow-lg"
                 }`}
               >
                 {plan.badge && (
@@ -228,7 +233,7 @@ export function PricingPreviewSection() {
                     <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
                   </Link>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

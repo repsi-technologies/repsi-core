@@ -4,6 +4,10 @@ import { ReferenceHero } from "@/components/marketing/reference-hero";
 import { ProblemsSection } from "@/components/marketing/problems-section";
 import { FlexCarouselFeatures } from "@/components/marketing/flex-carousel-features";
 import { PricingPreviewSection } from "@/components/marketing/pricing-preview-section";
+import { HowItWorksSection } from "@/components/marketing/how-it-works-section";
+import { IndependentSection } from "@/components/marketing/independent-section";
+import { ReviewsSection } from "@/components/marketing/reviews-section";
+import { DownloadSection } from "@/components/marketing/download-section";
 import { HomeFaqSection } from "@/components/marketing/home-faq-section";
 import { FinalCtaSection } from "@/components/marketing/final-cta-section";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
@@ -36,7 +40,11 @@ export default function MarketingLandingPage() {
         <ReferenceHero />
         <ProblemsSection />
         <FlexCarouselFeatures />
+        <HowItWorksSection />
+        <IndependentSection />
+        <ReviewsSection />
         <PricingPreviewSection />
+        <DownloadSection />
         <HomeFaqSection />
         <FinalCtaSection />
       </main>

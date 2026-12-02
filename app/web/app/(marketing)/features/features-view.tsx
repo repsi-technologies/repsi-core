@@ -1,19 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { 
-  Users, 
-  CreditCard, 
-  CalendarCheck, 
-  Dumbbell, 
-  BarChart3, 
-  ShieldCheck, 
-  Zap, 
-  CheckCircle2, 
+import {
+  Users,
+  CreditCard,
+  CalendarCheck,
+  Dumbbell,
+  BarChart3,
+  ShieldCheck,
+  Zap,
+  CheckCircle2,
   ArrowRight,
-  Smartphone,
-  Lock,
-  Layers
 } from "lucide-react";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
@@ -107,10 +104,6 @@ export function FeaturesView() {
       <main className="flex-1 pt-12 pb-24 px-4 sm:px-6">
         {/* Hero Section */}
         <div className="mx-auto max-w-4xl text-center mb-20">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/25 mb-4">
-            <Zap className="w-3.5 h-3.5" />
-            <span>{t("marketing_features.badge", "Engineered for Performance")}</span>
-          </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6">
             {t("marketing_features.hero_title", "Every feature designed to boost gym profitability")}
           </h1>

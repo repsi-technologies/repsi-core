@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Mail, Phone, MapPin, Send, CheckCircle2, MessageSquare, Clock } from "lucide-react";
+import { Mail, Phone, MapPin, Send, CheckCircle2, Clock } from "lucide-react";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { useTranslation } from "@/lib/i18n";
@@ -31,9 +31,6 @@ export default function ContactPage() {
       <main className="flex-1 pt-12 pb-20 px-4 sm:px-6">
         <div className="mx-auto max-w-5xl">
           <div className="text-center mb-16">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/25 mb-4">
-              {t("marketing_contact.badge", "Get in Touch")}
-            </span>
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
               {t("marketing_contact.hero_title", "Let's talk about your fitness business.")}
             </h1>

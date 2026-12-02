@@ -7,13 +7,10 @@ import {
   MapPin,
   Clock,
   ArrowRight,
-  Sparkles,
   Heart,
   Zap,
   Shield,
   Coffee,
-  CheckCircle2,
-  ChevronRight
 } from "lucide-react";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
@@ -46,10 +43,6 @@ export default function CareersPage() {
 
         <div className="max-w-4xl mx-auto text-center space-y-5">
           <FadeIn>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-semibold uppercase tracking-wider mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>We're Hiring</span>
-            </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
               Build the Operating System for the <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] via-[var(--primary-hover)] to-[var(--primary-dark)]">Fitness Industry</span>
             </h1>
