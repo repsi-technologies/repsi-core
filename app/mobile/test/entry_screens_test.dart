@@ -219,8 +219,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your session has expired. Please sign in again.'), findsWidgets);
 
-    await tester.ensureVisible(find.text('Sign in with email and password'));
-    await tester.tap(find.text('Sign in with email and password'));
+    await tester.ensureVisible(find.bySemanticsLabel('Sign in with email and password'));
+    await tester.tap(find.bySemanticsLabel('Sign in with email and password'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
 

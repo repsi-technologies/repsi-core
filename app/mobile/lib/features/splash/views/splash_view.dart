@@ -102,92 +102,56 @@ class _SplashViewState extends ConsumerState<SplashView> with SingleTickerProvid
 
     return Scaffold(
       backgroundColor: _backdrop,
-      body: SizedBox.expand(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Soft brand glow behind the mark
-            Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0, -0.15),
-                      radius: 0.85,
-                      colors: [AppColors.primary.withValues(alpha: 0.22), _backdrop],
-                    ),
-                  ),
+      // Calm and confident: a single centred mark on solid ink, a hairline loader, and a quiet
+      // footer. No glow or gradient.
+      body: SafeArea(
+        child: SizedBox.expand(
+          child: Column(
+            children: [
+              const Spacer(flex: 6),
+              Semantics(
+                label: 'Repsi',
+                child: FadeTransition(
+                  opacity: _fade,
+                  child: ScaleTransition(scale: _scale, child: const RepsiWhiteLogo(width: 168)),
                 ),
               ),
-            ),
-            Positioned.fill(
-              child: SafeArea(
-                child: SizedBox.expand(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const Spacer(flex: 5),
-                      Semantics(
-                        label: 'Repsi',
-                        child: Center(
-                          child: FadeTransition(
-                            opacity: _fade,
-                            child: ScaleTransition(
-                              scale: _scale,
-                              child: const RepsiWhiteLogo(width: 240),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const Spacer(flex: 4),
-                      Center(
-                        child: SizedBox(
-                          width: 140,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(2),
-                            child: LinearProgressIndicator(
-                              minHeight: 3,
-                              color: AppColors.primary,
-                              backgroundColor: Colors.white.withValues(alpha: 0.12),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        height: 44,
-                        width: double.infinity,
-                        child: Center(
-                          child: _showSlowHint
-                              ? TextButton(
-                                  onPressed: _navigate,
-                                  child: Text(
-                                    context.l10n.splashSlow,
-                                    textAlign: TextAlign.center,
-                                    style: AppTypography.caption.copyWith(color: Colors.white70),
-                                  ),
-                                )
-                              : FadeTransition(
-                                  opacity: _taglineFade,
-                                  child: Text(
-                                    context.l10n.appTagline,
-                                    textAlign: TextAlign.center,
-                                    style: AppTypography.caption.copyWith(
-                                      color: Colors.white54,
-                                      letterSpacing: 0.6,
-                                    ),
-                                  ),
-                                ),
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                    ],
-                  ),
+              const SizedBox(height: 18),
+              FadeTransition(
+                opacity: _taglineFade,
+                child: Text(
+                  context.l10n.appTagline,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.caption.copyWith(color: Colors.white.withValues(alpha: 0.55), letterSpacing: 0.4),
                 ),
               ),
-            ),
-          ],
+              const Spacer(flex: 5),
+              SizedBox(
+                width: 64,
+                child: LinearProgressIndicator(
+                  minHeight: 1.5,
+                  color: Colors.white.withValues(alpha: 0.85),
+                  backgroundColor: Colors.white.withValues(alpha: 0.10),
+                ),
+              ),
+              SizedBox(
+                height: 56,
+                child: Center(
+                  child: _showSlowHint
+                      ? TextButton(
+                          onPressed: _navigate,
+                          child: Text(
+                            context.l10n.splashSlow,
+                            textAlign: TextAlign.center,
+                            style: AppTypography.caption.copyWith(color: Colors.white70),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

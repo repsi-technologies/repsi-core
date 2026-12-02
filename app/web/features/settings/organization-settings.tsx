@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, KeyRound, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
 import { useGoogleLogin } from "@react-oauth/google";
+import { GoogleAuthProvider } from "@/components/providers/google-auth-provider";
 import type { CountryCode } from "libphonenumber-js/min";
 
 import { BusinessProfileForm } from "@/components/organization/business-profile-form";
@@ -158,7 +159,9 @@ export function ProfileSection() {
       {notice && <FormAlert kind="success">{notice}</FormAlert>}
       {error && <FormAlert>{error}</FormAlert>}
       <NameCard me={me} onSaved={(u) => { setMe(u); setNotice(t("settings.profile_updated")); }} />
-      <SignInMethods ids={ids} setIds={setIds} setNotice={setNotice} setError={setError} />
+      <GoogleAuthProvider>
+        <SignInMethods ids={ids} setIds={setIds} setNotice={setNotice} setError={setError} />
+      </GoogleAuthProvider>
       <PasswordCard hasPassword={ids.has_password} onSaved={() => { setNotice(t("settings.password_saved")); load(); }} />
     </div>
   );

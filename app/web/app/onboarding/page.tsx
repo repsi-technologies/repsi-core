@@ -10,7 +10,6 @@ import { PreferencesForm } from "@/components/organization/preferences-form";
 import { BranchesManager } from "@/components/organization/branches-manager";
 import { TeamManager } from "@/components/organization/team-manager";
 import { FormAlert, PrimaryButton, SecondaryButton } from "@/components/organization/form-fields";
-import { RepsiBrandLoader } from "@/components/ui/repsi-brand-loader";
 import { ApiError, applySession, authApi, getToken, orgApi, type Branch, type OnboardingState } from "@/lib/auth-client";
 import { logoutSession } from "@/lib/auth";
 import { formatPhone } from "@/lib/countries";
@@ -82,7 +81,7 @@ export default function OnboardingPage() {
       </Shell>
     );
   }
-  if (!state) return <RepsiBrandLoader showText={false} fullScreen />;
+  if (!state) return <OnboardingSkeleton />;
 
   const index = STEPS.findIndex((s) => s.id === step);
   const current = STEPS[index];
@@ -135,19 +134,6 @@ export default function OnboardingPage() {
 
   return (
     <Shell email={state.user.email}>
-      {!state.has_workspace && (
-        <div className="mx-auto mt-6 w-full max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col gap-3 rounded-xl border border-[var(--primary)]/30 bg-[var(--primary-soft)] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-[var(--text)]">Just looking to track your personal fitness for free?</p>
-              <p className="text-xs text-[var(--text-secondary)]">Skip gym setup and track steps, outdoor runs, gym workouts, and calories at zero cost.</p>
-            </div>
-            <PrimaryButton type="button" loading={loadingIndependent} onClick={() => void startPersonalMode()}>
-              Start Free Personal Mode <ArrowRight className="h-4 w-4" aria-hidden />
-            </PrimaryButton>
-          </div>
-        </div>
-      )}
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:py-10">
         {/* Progress */}
         <nav aria-label={t("onboarding.setup_progress")} className="lg:sticky lg:top-6 lg:self-start">
@@ -181,6 +167,20 @@ export default function OnboardingPage() {
               );
             })}
           </ol>
+          {!state.has_workspace && (
+            <div className="mt-6 hidden border-t border-[var(--border)] pt-4 lg:block">
+              <p className="text-xs text-[var(--text-muted)]">Not running a gym?</p>
+              <button
+                type="button"
+                disabled={loadingIndependent}
+                onClick={() => void startPersonalMode()}
+                className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-[var(--primary-dark)] hover:underline disabled:opacity-60"
+              >
+                {loadingIndependent ? "Switching…" : "Use free personal fitness"}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            </div>
+          )}
         </nav>
 
         {/* Step content */}
@@ -282,6 +282,20 @@ export default function OnboardingPage() {
             )}
           </div>
 
+          {!state.has_workspace && (
+            <p className="text-center text-xs text-[var(--text-muted)] lg:hidden">
+              Not running a gym?{" "}
+              <button
+                type="button"
+                disabled={loadingIndependent}
+                onClick={() => void startPersonalMode()}
+                className="font-medium text-[var(--primary-dark)] hover:underline disabled:opacity-60"
+              >
+                {loadingIndependent ? "Switching…" : "Use free personal fitness"}
+              </button>
+            </p>
+          )}
+
           {(step === "business" || step === "preferences") && index > 0 && (
             <SecondaryButton type="button" onClick={() => go(STEPS[index - 1].id)}>
               {richText(t("onboarding.arrowleftback"), { arrowleft: <ArrowLeft className="h-4 w-4" aria-hidden /> })}</SecondaryButton>
@@ -322,7 +336,7 @@ function Shell({ children, email }: { children: React.ReactNode; email?: string 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text)]">
       <header className="flex h-16 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-4 sm:px-6">
-        <Image src="/logos/logo-dark.png" alt="REPSI" width={120} height={40} className="h-7 w-auto object-contain" priority />
+        <Image src="/logos/logo-dark.png" alt="REPSI" width={120} height={40} className="h-7 w-auto object-contain dark:invert" priority />
         <div className="flex min-w-0 items-center gap-3">
           {email && <span className="hidden truncate text-sm text-[var(--text-muted)] sm:inline">{email}</span>}
           <button type="button" onClick={() => logoutSession()}
@@ -335,5 +349,27 @@ function Shell({ children, email }: { children: React.ReactNode; email?: string 
       </header>
       {children}
     </div>
+  );
+}
+
+/** Same frame as the loaded page, so the setup screen fades in instead of flashing a splash. */
+function OnboardingSkeleton() {
+  return (
+    <Shell>
+      <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:py-10" aria-busy="true">
+        <div className="hidden space-y-2 lg:block">
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="h-10 animate-pulse rounded-[10px] bg-[var(--surface)]" />
+          ))}
+        </div>
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <div className="h-7 w-64 animate-pulse rounded-md bg-[var(--surface)]" />
+            <div className="h-4 w-80 max-w-full animate-pulse rounded-md bg-[var(--surface)]" />
+          </div>
+          <div className="h-80 animate-pulse rounded-[14px] border border-[var(--border)] bg-[var(--surface)]" />
+        </div>
+      </div>
+    </Shell>
   );
 }

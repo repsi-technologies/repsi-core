@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -206,54 +207,34 @@ class _LoginViewState extends ConsumerState<LoginView> {
     final textColor = isDark ? AppColors.darkText : context.palette.text;
     final secondary = isDark ? AppColors.darkTextSecondary : context.palette.textSecondary;
 
+    final link = isDark ? AppColors.darkPrimaryLight : context.palette.primaryDark;
+    final busy = signingIn || _sendingCode;
+
     return AuthLayout(
       showBack: false,
-      leading: RepsiWhiteLogo(height: 44, color: textColor),
+      leading: RepsiWhiteLogo(height: 28, color: textColor),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text('New to REPSI? ', style: AppTypography.bodySmall.copyWith(color: secondary)),
-              InkWell(
-                onTap: () => context.push(RouteNames.signup),
-                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-                  child: Text(
-                    'Create a free account',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: isDark ? AppColors.darkPrimaryLight : context.palette.primaryDark,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          _FooterLink(
+            prompt: 'New to REPSI?',
+            action: 'Create a free account',
+            color: secondary,
+            linkColor: link,
+            onTap: busy ? null : () => context.push(RouteNames.signup),
           ),
-          Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(context.l10n.setUpNewGymQuestion, style: AppTypography.caption.copyWith(color: secondary)),
-              InkWell(
-                onTap: _showOwnerSignup,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                  child: Text(
-                    context.l10n.startOnRepsi,
-                    style: AppTypography.caption.copyWith(
-                      color: isDark ? AppColors.darkPrimaryLight : context.palette.primaryDark,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          _FooterLink(
+            prompt: context.l10n.setUpNewGymQuestion,
+            action: context.l10n.startOnRepsi,
+            color: secondary,
+            linkColor: link,
+            small: true,
+            onTap: _showOwnerSignup,
           ),
+          if (kDebugMode) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _DevLoginChip(enabled: !busy, onTap: _devIndependentLogin),
+          ],
         ],
       ),
       child: Column(
@@ -275,7 +256,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.xxxl),
+          const SizedBox(height: 40),
           if (authError != null) ...[
             RepsiErrorBanner(
               icon: Icons.info_outline_rounded,
@@ -290,58 +271,56 @@ class _LoginViewState extends ConsumerState<LoginView> {
             alignment: Alignment.topCenter,
             child: _emailMode ? _emailForm(signingIn, secondary) : _phoneForm(),
           ),
-          const SizedBox(height: AppSpacing.xxl),
+          const SizedBox(height: 32),
           _OrDivider(color: secondary),
-          const SizedBox(height: AppSpacing.xxl),
-          RepsiButton(
-            text: context.l10n.continueWithGoogle,
-            variant: RepsiButtonVariant.outline,
-            isFullWidth: true,
-            leadingIcon: const GoogleLogoIcon(size: 18),
-            onPressed: signingIn || _sendingCode ? null : _handleGoogleLogin,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TextButton(
-            onPressed: signingIn || _sendingCode ? null : () => setState(() => _emailMode = !_emailMode),
-            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: textColor),
-            child: Text(
-              _emailMode ? context.l10n.useMobileInstead : context.l10n.signInWithEmailPassword,
-              style: AppTypography.button.copyWith(color: textColor),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          OutlinedButton(
-            onPressed: signingIn || _sendingCode ? null : () => context.push(RouteNames.signup),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(46),
-              side: BorderSide(color: context.palette.border),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            child: Text(
-              'Start Free Personal Fitness Account',
-              style: AppTypography.button.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          TextButton(
-            onPressed: signingIn || _sendingCode
-                ? null
-                : () async {
-                    final ok = await ref
-                        .read(authProvider.notifier)
-                        .login(email: 'indi@repsi.app', password: '12345678');
-                    if (ok && mounted) {
-                      goAfterSignIn(context, ref.read(authProvider));
-                    }
-                  },
-            child: Text(
-              'Individual Login (indi@repsi.app)',
-              style: AppTypography.caption.copyWith(color: secondary, fontWeight: FontWeight.w600),
-            ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: _SecondaryAuthButton(
+                  icon: const GoogleLogoIcon(size: 18),
+                  label: 'Google',
+                  onPressed: busy ? null : _handleGoogleLogin,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _SecondaryAuthButton(
+                  icon: Icon(_emailMode ? Icons.phone_iphone_rounded : Icons.mail_outline_rounded, size: 18, color: textColor),
+                  label: _emailMode ? 'Mobile' : 'Email',
+                  semanticLabel: _emailMode ? context.l10n.useMobileInstead : context.l10n.signInWithEmailPassword,
+                  onPressed: busy ? null : () => setState(() => _emailMode = !_emailMode),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
+  }
+
+  /// Debug builds only: signs in as the seeded independent test account. That account exists only in a
+  /// local SQLite database seeded with `python -m app.core.reset_db`, so the app must point at that API
+  /// (`--dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1` plus `adb reverse tcp:8000 tcp:8000` on a USB
+  /// phone, or `http://10.0.2.2:8000/api/v1` on the emulator). It is never compiled into release builds.
+  Future<void> _devIndependentLogin() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await ref.read(authProvider.notifier).login(email: 'indi@repsi.app', password: '12345678');
+    if (!mounted) return;
+    if (ok) {
+      goAfterSignIn(context, ref.read(authProvider));
+    } else {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'The test account only works on a local API. Run it seeded with reset_db, run '
+            '"adb reverse tcp:8000 tcp:8000", then start the app with '
+            '--dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1.',
+          ),
+          duration: Duration(seconds: 6),
+        ),
+      );
+    }
   }
 
   Widget _phoneForm() {
@@ -454,6 +433,105 @@ class _LoginViewState extends ConsumerState<LoginView> {
   }
 }
 
+class _SecondaryAuthButton extends StatelessWidget {
+  final Widget icon;
+  final String label;
+  final String? semanticLabel;
+  final VoidCallback? onPressed;
+
+  const _SecondaryAuthButton({required this.icon, required this.label, this.semanticLabel, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final text = isDark ? AppColors.darkText : context.palette.text;
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(52),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          foregroundColor: text,
+          backgroundColor: isDark ? AppColors.darkSurface : context.palette.surface,
+          side: BorderSide(color: isDark ? AppColors.darkBorder : context.palette.border),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            icon,
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.button.copyWith(color: text)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FooterLink extends StatelessWidget {
+  final String prompt;
+  final String action;
+  final Color color;
+  final Color linkColor;
+  final bool small;
+  final VoidCallback? onTap;
+
+  const _FooterLink({
+    required this.prompt,
+    required this.action,
+    required this.color,
+    required this.linkColor,
+    this.small = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final style = small ? AppTypography.caption : AppTypography.bodySmall;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('$prompt ', style: style.copyWith(color: color)),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            child: Text(action, style: style.copyWith(color: linkColor, fontWeight: FontWeight.w600)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DevLoginChip extends StatelessWidget {
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const _DevLoginChip({required this.enabled, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return ActionChip(
+      avatar: Icon(Icons.bug_report_outlined, size: 16, color: p.textSecondary),
+      label: Text('Dev · Independent test login', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+      onPressed: enabled ? onTap : null,
+      side: BorderSide(color: p.border),
+      backgroundColor: Colors.transparent,
+    );
+  }
+}
+
 class _OrDivider extends StatelessWidget {
   final Color color;
 
@@ -466,7 +544,7 @@ class _OrDivider extends StatelessWidget {
         const Expanded(child: Divider()),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Text('or', style: AppTypography.caption.copyWith(color: color)),
+          child: Text('or continue with', style: AppTypography.caption.copyWith(color: color, letterSpacing: 0.2)),
         ),
         const Expanded(child: Divider()),
       ],

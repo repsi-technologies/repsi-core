@@ -4,27 +4,11 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
-import { HalftoneReveal } from "@/components/animations/halftone-reveal";
-import { Lanyard } from "@/components/ui/lanyard";
 import { useTranslation } from "@/lib/i18n";
-
-// Scalable vector asset for Halftone Reveal of REPSI in brand orange with mechanical grommet at "I"
-const REPSI_ORANGE_SVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="340" viewBox="0 0 1600 340"><rect width="100%" height="100%" fill="%23FAF9F6"/><text x="50%" y="76%" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="280" fill="%23F07858" text-anchor="middle" letter-spacing="-0.035em">REPSI</text><circle cx="1100" cy="54" r="14" fill="%23FAF9F6" stroke="%23F07858" stroke-width="6"/><circle cx="1100" cy="54" r="6" fill="%23FAF9F6"/></svg>`;
 
 export function MarketingFooter() {
   const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
-  const [hasWebGl, setHasWebGl] = React.useState(true);
-
-  React.useEffect(() => {
-    try {
-      const canvas = document.createElement("canvas");
-      const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
-      if (!gl) setHasWebGl(false);
-    } catch {
-      setHasWebGl(false);
-    }
-  }, []);
 
   return (
     <footer className="relative bg-[var(--surface)] text-[var(--text)] border-t border-[var(--border)] overflow-hidden pt-8 sm:pt-10 pb-5 sm:pb-6 font-sans">
@@ -45,7 +29,6 @@ export function MarketingFooter() {
                 width={140}
                 height={42}
                 className="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] dark:invert"
-                priority
               />
             </Link>
 
@@ -230,67 +213,12 @@ export function MarketingFooter() {
           </div>
         </div>
 
-        {/* ───────────────────────────────────────────────────────────── */}
-        {/* 02. OVERSIZED WORDMARK IN ORANGE WITH HALFTONE REVEAL & 3D LANYARD */}
-        {/* ───────────────────────────────────────────────────────────── */}
-        <div
-          className="relative w-full h-[140px] sm:h-[180px] md:h-[220px] lg:h-[260px] overflow-hidden select-none flex items-center justify-center my-2 sm:my-3"
-          aria-hidden="true"
-        >
-          {/* Halftone Reveal Canvas Component from ReactBits */}
-          {hasWebGl ? (
-            <div className="w-full h-full relative flex items-center justify-center cursor-crosshair">
-              <HalftoneReveal
-                src={REPSI_ORANGE_SVG}
-                mode="duotone"
-                shape="dot"
-                cellSize={5}
-                dotScale={1.12}
-                inkColor="#E25822"
-                accentColor="#E25822"
-                paperColor="#FAF9F6"
-                revealRadius={190}
-                softness={0.45}
-                wander={true}
-                clickBurst={true}
-                fit="contain"
-                className="w-full h-full"
-              />
-            </div>
-          ) : (
-            <span className="font-heading font-black text-[clamp(3.5rem,14vw,10rem)] leading-[0.72] tracking-[-0.04em] text-[#E25822] select-none text-center whitespace-nowrap pointer-events-none drop-shadow-xs">
-              REPSI
-            </span>
-          )}
-
-          {/* Interactive 3D Lanyard Pass physically connected into the "I" on REPSI covering the whole width */}
-          {hasWebGl && (
-            <div
-              className="absolute inset-0 w-full h-full z-20 pointer-events-auto"
-              title="Interactive 3D REPSI VIP Badge: Drag, swing or click to flip!"
-            >
-              <Lanyard
-                frontImage="/images/lanyard-badge-front.svg"
-                backImage="/images/lanyard-badge-back.svg"
-                imageFit="contain"
-                cardColor="#101217"
-                finish="holographic"
-                orientation="portrait"
-                anchor={0.6875}
-                size={0.36}
-                strapColor="#E25822"
-                strapLength={0.34}
-                strapWidth={0.7}
-                metal="silver"
-                gravity={0.9}
-                damping={0.55}
-                elasticity={0.6}
-                breeze={0.4}
-                interactive={true}
-                className="w-full h-full cursor-grab active:cursor-grabbing"
-              />
-            </div>
-          )}
+        {/* Oversized wordmark. Plain text: the old WebGL halftone and 3D lanyard pulled three.js onto
+            every marketing page. */}
+        <div className="flex items-center justify-center overflow-hidden py-6 sm:py-8 select-none" aria-hidden="true">
+          <span className="font-heading font-black text-[clamp(4rem,16vw,12rem)] leading-[0.8] tracking-[-0.05em] text-[#E25822]/90 whitespace-nowrap">
+            REPSI
+          </span>
         </div>
 
         {/* ───────────────────────────────────────────────────────────── */}
@@ -298,10 +226,6 @@ export function MarketingFooter() {
         {/* ───────────────────────────────────────────────────────────── */}
         <div className="pt-5 border-t border-[#E7E4DE] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#62666D]">
           <p>© {currentYear} REPSI Technologies. {t("footer.copyright", "All rights reserved. Built for fitness businesses.")}</p>
-
-          <p className="font-mono font-semibold tracking-wider uppercase text-[10px] sm:text-[11px] text-[#858890]">
-            BUILT FOR BETTER OPERATIONS.
-          </p>
 
           <div className="flex items-center gap-5">
             <Link

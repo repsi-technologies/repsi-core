@@ -3,12 +3,25 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { DesktopShell } from "@/components/layout/desktop-shell";
 import { AuthProvider } from "@/components/providers/auth-provider";
-import { GoogleOAuthProvider } from "@react-oauth/google";
+import { IBM_Plex_Sans, Noto_Sans_Tamil, Noto_Sans_Malayalam, Noto_Sans_Devanagari } from "next/font/google";
 
 import { LanguageProvider } from "@/lib/i18n";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/languages";
 import { DynamicPageTitle } from "@/components/layout/dynamic-page-title";
 import { THEME_IDS } from "@/lib/themes";
+
+// Self-hosted by next/font: no render-blocking request to Google Fonts, and the Latin face is
+// preloaded. The Indic faces are not preloaded; a browser fetches them only when that script is on
+// the page.
+const plex = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-plex",
+});
+const notoTamil = Noto_Sans_Tamil({ subsets: ["tamil"], weight: ["400", "600"], display: "swap", preload: false, variable: "--font-noto-ta" });
+const notoMalayalam = Noto_Sans_Malayalam({ subsets: ["malayalam"], weight: ["400", "600"], display: "swap", preload: false, variable: "--font-noto-ml" });
+const notoDevanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600"], display: "swap", preload: false, variable: "--font-noto-hi" });
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -63,22 +76,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${plex.variable} ${notoTamil.variable} ${notoMalayalam.variable} ${notoDevanagari.variable}`}
+    >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap"
-        />
-        {/*
-          Indic script fallbacks. Google Fonts serves these with unicode-range, so a browser only
-          downloads a script's font files when text in that script is on the page.
-        */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
-        />
         {/* Sets <html lang/dir> from the saved language before hydration (see lib/i18n). */}
         <script
           suppressHydrationWarning
@@ -128,15 +131,13 @@ export default function RootLayout({
           disableTransitionOnChange
           storageKey="repsi-theme"
         >
-          <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "placeholder"}>
-            <AuthProvider>
-              <LanguageProvider>
-                <DynamicPageTitle />
-                <DesktopShell />
-                {children}
-              </LanguageProvider>
-            </AuthProvider>
-          </GoogleOAuthProvider>
+          <AuthProvider>
+            <LanguageProvider>
+              <DynamicPageTitle />
+              <DesktopShell />
+              {children}
+            </LanguageProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

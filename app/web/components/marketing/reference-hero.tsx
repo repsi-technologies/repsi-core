@@ -1,29 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ImageWithSkeleton } from "@/components/ui/image-skeleton";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   Users,
   CalendarCheck,
   CreditCard,
   ArrowRight,
   Search,
-  Bell,
   CheckCircle2,
-  TrendingUp,
-  Activity,
-  Dumbbell,
-  Receipt,
   Settings,
   LayoutDashboard,
   BarChart3,
   QrCode,
   ShieldCheck,
-  Flame,
-  Star,
   Wifi,
   Battery,
 } from "lucide-react";
@@ -32,8 +24,6 @@ import { useTranslation } from "@/lib/i18n";
 
 export function ReferenceHero() {
   const { t } = useTranslation();
-  const shouldReduceMotion = useReducedMotion();
-  const [showPlayStoreModal, setShowPlayStoreModal] = useState(false);
 
   const handleScrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -69,10 +59,6 @@ export function ReferenceHero() {
           {/* Gentle top scrim for navbar contrast + ambient gradient for smooth integration */}
           <div className="absolute inset-0 bg-gradient-to-b from-white/35 via-transparent to-black/20 pointer-events-none" />
 
-          {/* Typographic Wall Quote from reference */}
-          <div className="absolute top-28 left-16 select-none pointer-events-none opacity-50 font-heading text-[10px] xl:text-[11px] font-black tracking-widest text-white/90 leading-tight uppercase hidden xl:block">
-            STRONGER<br />PEOPLE<br />BUILD<br />BRIGHTER<br />DAYS
-          </div>
         </div>
 
         {/* Coral Orange Border along the Organic Boundary */}
@@ -146,20 +132,14 @@ export function ReferenceHero() {
             </p>
 
             {/* Supporting Copy */}
-            <motion.p
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.16 }}
+            <p
               className="text-xs sm:text-sm lg:text-[13px] xl:text-sm text-[#62666D] leading-relaxed max-w-xl mb-4 sm:mb-5 font-normal"
             >
               {t("hero.subheading", "Members, attendance, memberships and payments. Everything in one place, so you can focus on growing your business.")}
-            </motion.p>
+            </p>
 
             {/* CTA Buttons Row: Side by Side on all screen sizes */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.24 }}
+            <div
               className="flex flex-row items-center gap-2 sm:gap-3 mb-4 sm:mb-5 max-w-full"
             >
               {/* Primary CTA: Solid Coral Orange */}
@@ -182,85 +162,24 @@ export function ReferenceHero() {
                 </span>
                 <span>{t("hero.cta_secondary", "See how it works")}</span>
               </a>
-            </motion.div>
+            </div>
 
             {/* Social-Proof Row: Compact, Authentic & Aligned beneath CTA buttons */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
+            <div
               className="flex items-center gap-3 pt-1 sm:pt-2 flex-wrap"
             >
-              {/* Play Store pill button with icon and text (green dot removed) */}
-              <button
-                type="button"
-                onClick={() => setShowPlayStoreModal(true)}
-                title={t("hero.play_store_title", "Google Play Store App (Coming Soon)")}
-                aria-label={t("hero.play_store_title", "Google Play Store App (Coming Soon)")}
-                className="h-8.5 sm:h-9 px-3 rounded-full bg-white hover:bg-[#FAF9F6] border border-[#E7E4DE] hover:border-[#E25822] shadow-xs hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all duration-200 flex items-center gap-1.5 shrink-0 cursor-pointer text-[#191919]"
+              <Link
+                href="/download"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#191919] underline-offset-4 hover:text-[#E25822] hover:underline"
               >
-                {/* Official Google Play authentic 4-color triangle */}
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M3.609 1.814L13.793 12 3.61 22.186c-.352-.338-.61-.84-.61-1.464V3.278c0-.624.258-1.126.61-1.464z" fill="#00D2FF"/>
-                  <path d="M17.18 8.613l-3.387 3.387L3.609 1.814c.266-.145.58-.214.914-.214.508 0 1.016.148 1.488.422l11.169 6.591z" fill="#00F076"/>
-                  <path d="M17.18 15.387L5.011 21.978c-.472.274-.98.422-1.488.422-.334 0-.648-.069-.914-.214L13.793 12l3.387 3.387z" fill="#FF3A44"/>
-                  <path d="M21.055 10.875l-3.875-2.262-3.387 3.387 3.387 3.387 3.875-2.262c.703-.414 1.145-1.16 1.145-1.975 0-.816-.442-1.562-1.145-1.975z" fill="#FFC800"/>
-                </svg>
-                <span className="font-heading font-bold text-[11px] sm:text-xs tracking-tight">{t("hero.play_store", "Play Store")}</span>
-              </button>
-
-              {/* Overlapping Brand Mark / Fitness Logo Avatars with subtle borders */}
-              <div className="flex -space-x-2.5 items-center">
-                {/* Brand Mark 1: Coral Barbell */}
-                <div
-                  className="w-8 h-8 rounded-full bg-[#FDF1EB] border-2 border-white shadow-2xs flex items-center justify-center text-[#E25822] ring-1 ring-black/5"
-                  title="Fitness Studio"
-                >
-                  <Dumbbell className="w-3.5 h-3.5" />
-                </div>
-
-                {/* Brand Mark 2: Warm Charcoal Pulse */}
-                <div
-                  className="w-8 h-8 rounded-full bg-[#F5F2ED] border-2 border-white shadow-2xs flex items-center justify-center text-[#191919] ring-1 ring-black/5"
-                  title="CrossFit & Strength"
-                >
-                  <Activity className="w-3.5 h-3.5" />
-                </div>
-
-                {/* Brand Mark 3: Amber Energy */}
-                <div
-                  className="w-8 h-8 rounded-full bg-[#FEF3C7] border-2 border-white shadow-2xs flex items-center justify-center text-[#D97706] ring-1 ring-black/5"
-                  title="Health & Wellness Club"
-                >
-                  <Flame className="w-3.5 h-3.5" />
-                </div>
-
-                {/* Brand Mark 4: Emerald Verified Facility */}
-                <div
-                  className="w-8 h-8 rounded-full bg-[#E8F5E9] border-2 border-white shadow-2xs flex items-center justify-center text-[#2E7D32] ring-1 ring-black/5"
-                  title="Gym & Aquatic Center"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                </div>
-              </div>
-
-              {/* Social-Proof Text: Authentic & Verified */}
-              <div className="flex flex-col justify-center">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs sm:text-[13px] font-bold text-[#191919] tracking-tight">
-                    {t("hero.trusted_by", "Trusted by fitness businesses")}
-                  </span>
-                  <div className="flex items-center text-amber-500">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
-                    ))}
-                  </div>
-                </div>
-                <p className="text-[11px] text-[#62666D] font-normal leading-tight">
-                  {t("hero.built_for", "Built for fitness business owners")}
-                </p>
-              </div>
-            </motion.div>
+                {t("hero.get_android_app", "Get the Android app")}
+                <ArrowRight className="w-3 h-3" aria-hidden />
+              </Link>
+              <span className="h-3 w-px bg-[#E7E4DE]" aria-hidden />
+              <span className="text-xs text-[#62666D]">
+                {t("hero.free_trial_note", "14-day free trial · No card needed")}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -619,50 +538,6 @@ export function ReferenceHero() {
         </div>
       </div>
 
-      {/* Play Store "Coming Soon" Popup Modal */}
-      {showPlayStoreModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#E7E4DE] text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-14 h-14 rounded-2xl bg-[#FAF9F6] border border-[#E7E4DE] flex items-center justify-center mx-auto shadow-2xs">
-              <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M3.609 1.814L13.793 12 3.61 22.186c-.352-.338-.61-.84-.61-1.464V3.278c0-.624.258-1.126.61-1.464z" fill="#00D2FF"/>
-                <path d="M17.18 8.613l-3.387 3.387L3.609 1.814c.266-.145.58-.214.914-.214.508 0 1.016.148 1.488.422l11.169 6.591z" fill="#00F076"/>
-                <path d="M17.18 15.387L5.011 21.978c-.472.274-.98.422-1.488.422-.334 0-.648-.069-.914-.214L13.793 12l3.387 3.387z" fill="#FF3A44"/>
-                <path d="M21.055 10.875l-3.875-2.262-3.387 3.387 3.387 3.387 3.875-2.262c.703-.414 1.145-1.16 1.145-1.975 0-.816-.442-1.562-1.145-1.975z" fill="#FFC800"/>
-              </svg>
-            </div>
-
-            <div>
-              <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7] px-3 py-1 rounded-full">
-                {t("hero.modal_badge", "Google Play Store")}
-              </span>
-              <h3 className="font-heading font-extrabold text-xl text-[#191919] mt-3">
-                {t("hero.modal_title", "Android App Coming Soon!")}
-              </h3>
-              <p className="text-xs text-[#62666D] mt-2 leading-relaxed">
-                {t("hero.modal_desc", "The REPSI mobile app is in final review and will be available on the Play Store shortly. You can use REPSI on any browser right now with zero installation!")}
-              </p>
-            </div>
-
-            <div className="pt-2 flex flex-col gap-2">
-              <Link
-                href="/download"
-                onClick={() => setShowPlayStoreModal(false)}
-                className="w-full h-10 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs font-semibold flex items-center justify-center transition-all shadow-sm"
-              >
-                {t("hero.modal_view_downloads", "View Downloads & Web App")}
-              </Link>
-              <button
-                type="button"
-                onClick={() => setShowPlayStoreModal(false)}
-                className="w-full h-9 rounded-full bg-[#FAF9F6] hover:bg-[#F5F2ED] text-[#191919] text-xs font-semibold transition-all border border-[#E7E4DE] cursor-pointer"
-              >
-                {t("common.close", "Close")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

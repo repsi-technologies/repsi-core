@@ -324,7 +324,6 @@ export function FlexCarouselFeatures() {
                 src={(carouselItems[activeIndex] || carouselItems[0]).src}
                 alt={(carouselItems[activeIndex] || carouselItems[0]).alt || ""}
                 fill
-                priority
                 className="object-cover object-center transition-all duration-300"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10 pointer-events-none" />

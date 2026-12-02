@@ -27,14 +27,8 @@ class AuthLayout extends StatelessWidget {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         backgroundColor: canvas,
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(1.1, 1.05),
-              radius: 1.1,
-              colors: [AppColors.primary.withValues(alpha: isDark ? 0.16 : 0.10), canvas.withValues(alpha: 0)],
-            ),
-          ),
+        // A plain, quiet canvas: no glow or gradient wash, so the form carries the page.
+        body: SizedBox.expand(
           child: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
@@ -68,7 +62,7 @@ class AuthLayout extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.lg),
+                          const SizedBox(height: 40),
                           child,
                           const Spacer(),
                           if (footer != null) ...[const SizedBox(height: AppSpacing.xxl), footer!],
@@ -125,8 +119,10 @@ class AuthHeading extends StatelessWidget {
           child: Text(
             title,
             style: AppTypography.display.copyWith(
-              fontSize: 28,
-              letterSpacing: -0.6,
+              fontSize: 30,
+              height: 1.15,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.8,
               color: isDark ? AppColors.darkText : context.palette.text,
             ),
           ),

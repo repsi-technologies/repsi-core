@@ -14,6 +14,9 @@ import { getAuthUser, hasAuthSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n";
 
+// The seeded test account exists only on a local API (reset_db); never ship the shortcut.
+const SHOW_DEV_LOGIN = process.env.NODE_ENV !== "production";
+
 const inputClass =
   "flex h-10 w-full rounded-[8px] border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)]";
 
@@ -48,6 +51,12 @@ function LoginForm() {
     else if (user.fitnessMode === "independent") router.replace(redirect || "/independent");
     else router.replace("/onboarding");
   }, [redirect, router]);
+
+  // Warm up the pages people land on after signing in, so the hand-off feels instant.
+  useEffect(() => {
+    router.prefetch("/independent");
+    router.prefetch("/onboarding");
+  }, [router]);
 
   function finish(session: SessionToken) {
     const next = applySession(session);
@@ -269,6 +278,7 @@ function LoginForm() {
                   id="email"
                   type="text"
                   autoComplete="username"
+                  autoFocus
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -306,14 +316,16 @@ function LoginForm() {
               </div>
 
               <SubmitButton loading={loading} label={t("auth.signIn")} />
-              <button
-                type="button"
-                onClick={handleIndividualLogin}
-                disabled={loading}
-                className="inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                Individual Login (indi@repsi.app)
-              </button>
+              {SHOW_DEV_LOGIN && (
+                <button
+                  type="button"
+                  onClick={handleIndividualLogin}
+                  disabled={loading}
+                  className="inline-flex h-8 w-full cursor-pointer items-center justify-center rounded-[8px] border border-dashed border-[var(--border)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Dev · Independent test login
+                </button>
+              )}
             </form>
           ) : (
             <form onSubmit={sendOtp} className="space-y-4" noValidate>
@@ -338,16 +350,20 @@ function LoginForm() {
         </div>
       )}
 
-      <p className="mt-6 text-center text-sm text-[var(--text-muted)]">
-        {t("login.don_t_have_an_account")}{" "}
-        <Link href="/signup?mode=independent" className="font-semibold text-[var(--primary-dark)] hover:underline">
-          Start free personal fitness
-        </Link>
-        {" · "}
-        <Link href="/signup?mode=gym" className="font-medium text-[var(--text)] hover:text-[var(--primary-dark)]">
-          Set up a gym
-        </Link>
-      </p>
+      <div className="mt-8 border-t border-[var(--border)] pt-5 text-center text-sm text-[var(--text-muted)]">
+        <p>
+          {t("login.don_t_have_an_account")}{" "}
+          <Link href="/signup?mode=independent" className="font-semibold text-[var(--primary-dark)] hover:underline">
+            Start free personal fitness
+          </Link>
+        </p>
+        <p className="mt-1.5 text-xs">
+          Run a gym or studio?{" "}
+          <Link href="/signup?mode=gym" className="font-medium text-[var(--text)] underline-offset-2 hover:underline">
+            Set up a gym
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
