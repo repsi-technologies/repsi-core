@@ -105,3 +105,7 @@ app/web/e2e/.tmp/
 app/web/playwright-report/
 app/web/test-results/
 app/api/backups/
+
+# Build artifacts
+*.aab
+*.apk

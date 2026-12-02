@@ -34,13 +34,30 @@ async function proxyRequest(
   const timeout = setTimeout(() => controller.abort(), 15000);
 
   try {
-    const res = await fetch(targetUrl, {
-      method: req.method,
-      headers,
-      body,
-      cache: "no-store",
-      signal: controller.signal,
-    });
+    // Next drops trailing slashes, so FastAPI answers 307/308 to add them back. Follow those
+    // ourselves with a fresh copy of the body: fetch's own redirect handling cannot re-send an
+    // ArrayBuffer it has already consumed ("detached ArrayBuffer").
+    let url = targetUrl;
+    let res: Response;
+    for (let hop = 0; ; hop++) {
+      res = await fetch(url, {
+        method: req.method,
+        headers,
+        body: body ? body.slice(0) : undefined,
+        cache: "no-store",
+        redirect: "manual",
+        signal: controller.signal,
+      });
+      const location = res.headers.get("location");
+      if (hop < 3 && (res.status === 307 || res.status === 308) && location) {
+        const next = new URL(location, url);
+        if (next.origin === new URL(REMOTE_API_BASE).origin) {
+          url = next.toString();
+          continue;
+        }
+      }
+      break;
+    }
 
     const responseHeaders = new Headers(res.headers);
     responseHeaders.delete("content-encoding");
