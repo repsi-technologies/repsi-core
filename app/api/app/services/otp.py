@@ -39,10 +39,12 @@ PURPOSES = {PURPOSE_AUTH, PURPOSE_LINK}
 
 
 class OtpDeliveryError(Exception):
-    def __init__(self, category: str, *, delivery_uncertain: bool = False):
+    def __init__(self, category: str, *, delivery_uncertain: bool = False, provider_message: str = ""):
         super().__init__(category)
         self.category = category
         self.delivery_uncertain = delivery_uncertain
+        # The provider's own error text (never the phone or code) so ops can see why a send failed.
+        self.provider_message = provider_message[:300]
 
 
 class OtpProvider(Protocol):
@@ -212,6 +214,7 @@ class Fast2SmsOtpProvider:
                 self._failure_category(data, response.status_code),
                 delivery_uncertain=response.status_code >= 500
                 or (200 <= response.status_code < 300 and not explicit_rejection),
+                provider_message=f"http={response.status_code} message={data.get('message')!s} errors={data.get('errors')!s}".replace(mobile, "<number>").replace(code, "<code>"),
             )
 
     def verify(self, phone_e164: str, code: str) -> bool:
@@ -338,7 +341,10 @@ class PhoneOtpService:
         try:
             self.provider.send(phone_e164, code)
         except OtpDeliveryError as exc:
-            logger.error("OTP delivery failed category=%s phone=%s", exc.category, mask_phone(phone_e164))
+            logger.error(
+                "OTP delivery failed category=%s phone=%s provider=%s",
+                exc.category, mask_phone(phone_e164), exc.provider_message or "-",
+            )
             if not exc.delivery_uncertain:
                 if previous_state is None:
                     self.db.delete(challenge)

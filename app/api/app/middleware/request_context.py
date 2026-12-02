@@ -65,6 +65,10 @@ def configure_logging() -> None:
     handler.addFilter(RequestIdFilter())
     root.addHandler(handler)
     root.setLevel(logging.INFO if settings.is_production else logging.INFO)
+    # httpx logs every outbound URL at INFO, including query-string secrets such as the Google
+    # access token sent to tokeninfo. Keep only its warnings.
+    for noisy in ("httpx", "httpcore"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
 
 
 def install(app: FastAPI) -> None:
