@@ -698,10 +698,25 @@ class _ActivityCard extends ConsumerWidget {
     Widget body;
     if (health.availability == HealthAvailability.unsupported &&
         !health.connected) {
-      body = Text(
-          context.l10n.healthAndroidOnly,
-          style: AppTypography.bodySecondary
-              .copyWith(color: context.palette.textSecondary));
+      // iPhone (PWA), web and other non-Health-Connect devices: offer manual logging instead of a
+      // dead end.
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.l10n.healthAndroidOnly,
+              style: AppTypography.bodySecondary
+                  .copyWith(color: context.palette.textSecondary)),
+          const SizedBox(height: 12),
+          RepsiButton(
+            text: context.l10n.healthLogManually,
+            variant: RepsiButtonVariant.outline,
+            isFullWidth: true,
+            leadingIcon: const Icon(Icons.directions_walk_rounded, size: 18),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const HealthStepsView())),
+          ),
+        ],
+      );
     } else if (!health.connected) {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,

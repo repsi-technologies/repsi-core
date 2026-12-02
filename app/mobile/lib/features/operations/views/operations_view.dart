@@ -626,7 +626,7 @@ class _TeamTab extends ConsumerWidget {
                       onPressed: () => context.push(RouteNames.addTrainer),
                       icon: const Icon(Icons.person_add_rounded, size: 16),
                       label: Text(context.l10n.addTrainer),
-                      style: ElevatedButton.styleFrom(
+                      style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44), 
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         elevation: 0,

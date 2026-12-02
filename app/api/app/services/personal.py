@@ -227,27 +227,48 @@ class PersonalFitnessService:
 
     def upsert_profile(self, data: PersonalProfileUpdate) -> dict[str, Any]:
         row = self.db.query(PersonalFitnessProfile).filter(PersonalFitnessProfile.user_id == self.user_id).first()
+        is_new = row is None
         if not row:
             row = PersonalFitnessProfile(user_id=self.user_id)
             self.db.add(row)
+        # Screens save one setting at a time (step goal, reminders). Only fields the client actually
+        # sent are applied, so changing the step goal no longer wipes weight, height or water goal.
+        # A brand-new profile still gets every default.
+        sent = data.model_fields_set
+
+        def given(field: str) -> bool:
+            return is_new or field in sent
+
         if data.display_name is not None:
             row.display_name = data.display_name.strip() or None
         if data.age is not None:
             row.age = data.age
         if data.gender is not None:
             row.gender = data.gender
-        row.activity_level = data.activity_level
-        row.goal = data.goal
-        row.experience = data.experience
-        row.preferred_activities = json.dumps(data.preferred_activities)
-        row.available_equipment = json.dumps(data.available_equipment)
-        row.preferred_days = json.dumps(sorted({d for d in data.preferred_days if 0 <= d <= 6}))
-        row.workout_days_per_week = data.workout_days_per_week
-        row.workout_duration_minutes = data.workout_duration_minutes
-        row.weight_kg = data.weight_kg
-        row.height_cm = data.height_cm
-        row.daily_step_goal = data.daily_step_goal
-        row.daily_water_goal_ml = data.daily_water_goal_ml
+        if given("activity_level"):
+            row.activity_level = data.activity_level
+        if given("goal"):
+            row.goal = data.goal
+        if given("experience"):
+            row.experience = data.experience
+        if given("preferred_activities"):
+            row.preferred_activities = json.dumps(data.preferred_activities)
+        if given("available_equipment"):
+            row.available_equipment = json.dumps(data.available_equipment)
+        if given("preferred_days"):
+            row.preferred_days = json.dumps(sorted({d for d in data.preferred_days if 0 <= d <= 6}))
+        if given("workout_days_per_week"):
+            row.workout_days_per_week = data.workout_days_per_week
+        if given("workout_duration_minutes"):
+            row.workout_duration_minutes = data.workout_duration_minutes
+        if given("weight_kg"):
+            row.weight_kg = data.weight_kg
+        if given("height_cm"):
+            row.height_cm = data.height_cm
+        if given("daily_step_goal"):
+            row.daily_step_goal = data.daily_step_goal
+        if given("daily_water_goal_ml"):
+            row.daily_water_goal_ml = data.daily_water_goal_ml
         if data.daily_calorie_goal is not None:
             row.daily_calorie_goal = data.daily_calorie_goal
         if data.onboarding_completed is not None:
@@ -256,7 +277,8 @@ class PersonalFitnessService:
             row.onboarding_completed = True
         if data.reminder_settings is not None:
             row.reminder_settings_json = json.dumps(data.reminder_settings.model_dump())
-        row.measurements_private = data.measurements_private
+        if given("measurements_private"):
+            row.measurements_private = data.measurements_private
         self.db.commit()
         self.db.refresh(row)
         return self._profile_out(row)

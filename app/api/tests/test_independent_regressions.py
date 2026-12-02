@@ -129,3 +129,31 @@ def test_delete_account_erases_personal_fitness_data():
             PersonalWaterLog,
         ):
             assert db.query(model).filter(model.user_id == uid).count() == 0, model.__tablename__
+
+
+def test_saving_one_profile_setting_keeps_the_others():
+    """The step-goal and reminder screens send only part of the profile; the rest must survive."""
+    solo = _independent("reg-partial@example.com")
+    h = _h(solo["access_token"])
+    full = {
+        "goal": "muscle_gain",
+        "experience": "intermediate",
+        "activity_level": "very_active",
+        "weight_kg": 72.5,
+        "height_cm": 178,
+        "daily_water_goal_ml": 3200,
+        "daily_step_goal": 8000,
+        "measurements_private": False,
+    }
+    assert client.put("/api/v1/personal/profile", headers=h, json=full).status_code == 200
+
+    res = client.put("/api/v1/personal/profile", headers=h, json={"daily_step_goal": 12000})
+    assert res.status_code == 200, res.text
+    profile = res.json()
+    assert profile["daily_step_goal"] == 12000
+    for key in ("goal", "experience", "activity_level", "weight_kg", "height_cm", "daily_water_goal_ml", "measurements_private"):
+        assert profile[key] == full[key], f"{key} was reset by a partial save"
+
+    cleared = client.put("/api/v1/personal/profile", headers=h, json={"weight_kg": None}).json()
+    assert cleared["weight_kg"] is None, "sending null explicitly should still clear a value"
+    assert cleared["height_cm"] == 178

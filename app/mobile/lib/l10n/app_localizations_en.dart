@@ -536,7 +536,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullName => 'Full name';
 
   @override
-  String get fullNameHint => 'As your gym knows you';
+  String get fullNameHint => 'Your full name';
 
   @override
   String get enterFullName => 'Enter your full name';
@@ -1808,7 +1808,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthAndroidOnly =>
-      'Activity tracking is available on Android phones with Health Connect.';
+      'Steps sync automatically on Android. Here, log your steps, walks and runs yourself.';
+
+  @override
+  String get healthLogManually => 'Log steps or a walk';
 
   @override
   String get healthConnectPitch =>

@@ -544,7 +544,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get fullName => 'முழுப் பெயர்';
 
   @override
-  String get fullNameHint => 'உங்கள் ஜிம்மில் உள்ளபடி';
+  String get fullNameHint => 'உங்கள் முழுப் பெயர்';
 
   @override
   String get enterFullName => 'உங்கள் முழுப் பெயரை உள்ளிடவும்';
@@ -1837,6 +1837,9 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get healthAndroidOnly =>
       'Health Connect உள்ள Android தொலைபேசிகளில் செயல்பாட்டுக் கண்காணிப்பு கிடைக்கும்.';
+
+  @override
+  String get healthLogManually => 'படிகள் அல்லது நடையைப் பதிவுசெய்க';
 
   @override
   String get healthConnectPitch =>

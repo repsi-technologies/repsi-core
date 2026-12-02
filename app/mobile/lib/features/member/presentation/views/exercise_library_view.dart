@@ -1569,7 +1569,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                         context.l10n.buildWorkout,
                         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
                       ),
-                      style: ElevatedButton.styleFrom(
+                      style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44), 
                         backgroundColor: AppColors.primary,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

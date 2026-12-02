@@ -15,6 +15,9 @@ import 'health_steps_view.dart';
 
 /// Independent Activity Tab: unifies Strava-style GPS tracking (Walk/Run/Hike/Cycle),
 /// Health Connect & Step tracking, and complete Activity History & Progress.
+/// Three GPS buttons share one row on a 360-px phone; default padding wrapped "Walk" onto two lines.
+const _gpsButtonPadding = EdgeInsets.symmetric(horizontal: 8);
+
 class PersonalActivityHubView extends ConsumerStatefulWidget {
   const PersonalActivityHubView({super.key});
 
@@ -86,7 +89,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                     children: [
                       Expanded(
                         child: FilledButton.icon(
-                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: _gpsButtonPadding),
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'walking')),
@@ -98,6 +101,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                       const SizedBox(width: 8),
                       Expanded(
                         child: FilledButton.tonalIcon(
+                          style: FilledButton.styleFrom(padding: _gpsButtonPadding),
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'running')),
@@ -107,13 +111,18 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                         ),
                       ),
                       const SizedBox(width: 8),
-                      OutlinedButton.icon(
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'cycling')),
+                      // Expanded is required: the theme gives OutlinedButton an infinite minimum width,
+                      // which made this whole row fail layout and hid all three buttons.
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: _gpsButtonPadding),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'cycling')),
+                          ),
+                          icon: const Icon(LucideIcons.bike, size: 16),
+                          label: const Text('Ride'),
                         ),
-                        icon: const Icon(LucideIcons.bike, size: 16),
-                        label: const Text('Ride'),
                       ),
                     ],
                   ),

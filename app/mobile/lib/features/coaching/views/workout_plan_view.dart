@@ -340,7 +340,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                         OutlinedButton(
                           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                               fullscreenDialog: true, builder: (_) => const GoalSetupView(openPlanWhenDone: false))),
-                          style: OutlinedButton.styleFrom(
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), 
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             side: BorderSide(color: palette.border),

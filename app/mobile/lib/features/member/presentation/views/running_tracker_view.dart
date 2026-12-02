@@ -580,11 +580,13 @@ class _RunningTrackerViewState extends ConsumerState<RunningTrackerView> {
                   Row(
                     children: [
                       OutlinedButton(
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                         onPressed: () => Geolocator.openLocationSettings(),
                         child: const Text('Location Settings'),
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton(
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                         onPressed: () => Geolocator.openAppSettings(),
                         child: const Text('App Permissions'),
                       ),

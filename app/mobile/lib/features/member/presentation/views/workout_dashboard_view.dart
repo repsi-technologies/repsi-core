@@ -152,7 +152,7 @@ class WorkoutDashboardView extends StatelessWidget {
                                 fontSize: 13,
                               ),
                             ),
-                            style: OutlinedButton.styleFrom(
+                            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), 
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                               side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

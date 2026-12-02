@@ -1053,7 +1053,7 @@ abstract class AppLocalizations {
   /// No description provided for @fullNameHint.
   ///
   /// In en, this message translates to:
-  /// **'As your gym knows you'**
+  /// **'Your full name'**
   String get fullNameHint;
 
   /// No description provided for @enterFullName.
@@ -3123,8 +3123,14 @@ abstract class AppLocalizations {
   /// No description provided for @healthAndroidOnly.
   ///
   /// In en, this message translates to:
-  /// **'Activity tracking is available on Android phones with Health Connect.'**
+  /// **'Steps sync automatically on Android. Here, log your steps, walks and runs yourself.'**
   String get healthAndroidOnly;
+
+  /// No description provided for @healthLogManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Log steps or a walk'**
+  String get healthLogManually;
 
   /// No description provided for @healthConnectPitch.
   ///

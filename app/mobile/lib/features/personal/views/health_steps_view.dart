@@ -187,6 +187,7 @@ class _HealthStepsViewState extends ConsumerState<HealthStepsView> {
                         ],
                       ),
                       OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                         onPressed: () => _editStepGoal(stepGoal),
                         icon: const Icon(LucideIcons.target, size: 15),
                         label: const Text('Edit Goal'),

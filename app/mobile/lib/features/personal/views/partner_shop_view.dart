@@ -1,4 +1,4 @@
-import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -50,7 +50,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
     try {
       final res = await ref.read(apiClientProvider).post(
         '/shop/offers/${offer['id']}/click',
-        data: {'platform': Platform.isIOS ? 'ios' : 'android'},
+        data: {'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android')},
       );
       url = (res.data as Map)['destination_url']?.toString() ?? url;
     } catch (_) {

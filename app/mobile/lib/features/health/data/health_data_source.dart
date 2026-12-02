@@ -1,4 +1,4 @@
-import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 
 import 'package:health/health.dart';
 
@@ -35,7 +35,8 @@ class HealthConnectDataSource implements HealthDataSource {
 
   @override
   Future<HealthAvailability> availability() async {
-    if (!Platform.isAndroid) return HealthAvailability.unsupported;
+    // Health Connect is Android-only; web (the iPhone PWA) and iOS report unsupported.
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return HealthAvailability.unsupported;
     await _configure();
     switch (await _health.getHealthConnectSdkStatus()) {
       case HealthConnectSdkStatus.sdkAvailable:

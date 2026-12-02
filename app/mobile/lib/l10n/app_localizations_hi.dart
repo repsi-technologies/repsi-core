@@ -537,7 +537,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get fullName => 'पूरा नाम';
 
   @override
-  String get fullNameHint => 'जैसा आपका जिम आपको जानता है';
+  String get fullNameHint => 'आपका पूरा नाम';
 
   @override
   String get enterFullName => 'अपना पूरा नाम डालें';
@@ -1812,6 +1812,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get healthAndroidOnly =>
       'गतिविधि ट्रैकिंग Health Connect वाले Android फ़ोन पर उपलब्ध है।';
+
+  @override
+  String get healthLogManually => 'कदम या सैर दर्ज करें';
 
   @override
   String get healthConnectPitch =>

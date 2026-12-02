@@ -542,7 +542,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get fullName => 'മുഴുവൻ പേര്';
 
   @override
-  String get fullNameHint => 'ജിമ്മിൽ അറിയപ്പെടുന്ന പേര്';
+  String get fullNameHint => 'നിങ്ങളുടെ മുഴുവൻ പേര്';
 
   @override
   String get enterFullName => 'നിങ്ങളുടെ മുഴുവൻ പേര് നൽകുക';
@@ -1826,6 +1826,9 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get healthAndroidOnly =>
       'Health Connect ഉള്ള Android ഫോണുകളിൽ പ്രവർത്തന ട്രാക്കിംഗ് ലഭ്യമാണ്.';
+
+  @override
+  String get healthLogManually => 'ചുവടുകളോ നടത്തമോ രേഖപ്പെടുത്തുക';
 
   @override
   String get healthConnectPitch =>
