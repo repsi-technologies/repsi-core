@@ -35,6 +35,7 @@ class _AdminShellViewState extends State<AdminShellView> {
       currentIndex: _currentIndex,
       onTap: (index) => setState(() => _currentIndex = index),
       role: UserRole.admin,
+      maxBodyWidth: 1280,
     );
   }
 }

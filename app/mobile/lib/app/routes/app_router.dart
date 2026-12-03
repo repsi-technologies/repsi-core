@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/admin/views/admin_shell_view.dart';
 import '../../features/ai/views/ai_insights_view.dart';
 import '../../features/ai/views/ai_workout_coach_view.dart';
+import '../../features/auth/post_sign_in.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/views/complete_profile_view.dart';
 import '../../features/auth/views/forgot_password_view.dart';
@@ -46,6 +47,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final auth = ref.read(authProvider);
       final location = state.matchedLocation;
+      // Keep `?from=` for sign-in steps that navigate themselves (OTP, Google, complete profile).
+      rememberReturnTo(state.uri.queryParameters['from']);
       final isAuthRoute =
           location.startsWith('/auth') || location == RouteNames.onboarding;
 
@@ -72,8 +75,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         if (auth.user?.needsModeChoice == true) {
           return RouteNames.personalOnboarding;
         }
-        return RouteNames.returnTo(state.uri) ??
-            RouteNames.roleDashboard(auth.user?.role);
+        final from = RouteNames.returnTo(state.uri);
+        if (from != null) takeReturnTo();
+        return from ?? RouteNames.roleDashboard(auth.user?.role);
       }
 
       // Enforce server-side role authorization

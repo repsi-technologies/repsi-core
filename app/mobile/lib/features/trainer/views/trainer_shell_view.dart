@@ -38,6 +38,7 @@ class _TrainerShellViewState extends State<TrainerShellView> {
         currentIndex: _currentIndex,
         onTap: _select,
         role: UserRole.trainer,
+        maxBodyWidth: 1080,
       ),
     );
   }

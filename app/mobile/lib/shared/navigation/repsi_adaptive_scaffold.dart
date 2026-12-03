@@ -19,6 +19,15 @@ class RepsiBreakpoints {
       MediaQuery.sizeOf(context).width >= rail;
 }
 
+/// A shortcut shown under the main tabs in the sidebar only (phones reach these from More).
+class RepsiSideLink {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const RepsiSideLink({required this.icon, required this.label, required this.onTap});
+}
+
 /// One scaffold for every role shell: bottom bar on phones, icon rail on tablets,
 /// labelled sidebar on desktop and the web dashboard. The pages stay the same.
 class RepsiAdaptiveScaffold extends StatelessWidget {
@@ -29,6 +38,13 @@ class RepsiAdaptiveScaffold extends StatelessWidget {
   final Widget body;
   final Color? backgroundColor;
 
+  /// Extra sidebar shortcuts on wide screens.
+  final List<RepsiSideLink> sideLinks;
+
+  /// Pages built for phones stay readable on a 1440px monitor: on wide screens the body is
+  /// centred and capped at this width. Null lets dashboard pages use the full width.
+  final double? maxBodyWidth;
+
   const RepsiAdaptiveScaffold({
     super.key,
     required this.currentIndex,
@@ -37,6 +53,8 @@ class RepsiAdaptiveScaffold extends StatelessWidget {
     this.role = UserRole.user,
     this.customItems,
     this.backgroundColor,
+    this.sideLinks = const [],
+    this.maxBodyWidth,
   });
 
   @override
@@ -66,8 +84,19 @@ class RepsiAdaptiveScaffold extends StatelessWidget {
             currentIndex: currentIndex,
             onTap: onTap,
             extended: width >= RepsiBreakpoints.sidebar,
+            links: sideLinks,
           ),
-          Expanded(child: body),
+          Expanded(
+            child: maxBodyWidth == null
+                ? body
+                : Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: maxBodyWidth!),
+                      child: body,
+                    ),
+                  ),
+          ),
         ],
       ),
     );
@@ -79,6 +108,7 @@ class RepsiSideNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final bool extended;
+  final List<RepsiSideLink> links;
 
   const RepsiSideNav({
     super.key,
@@ -86,6 +116,7 @@ class RepsiSideNav extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     required this.extended,
+    this.links = const [],
   });
 
   @override
@@ -116,72 +147,92 @@ class RepsiSideNav extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: ListView.builder(
+              child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  final selected = index == currentIndex;
-                  final color = selected ? active : palette.textSecondary;
-                  final tile = Material(
-                    color: selected ? palette.primarySoft : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => onTap(index),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: extended ? 12 : 0,
-                          vertical: 11,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: extended
-                              ? MainAxisAlignment.start
-                              : MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              selected ? (item.activeIcon ?? item.icon) : item.icon,
-                              size: 20,
-                              color: color,
-                            ),
-                            if (extended) ...[
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.body.copyWith(
-                                    fontSize: 14,
-                                    color: color,
-                                    fontWeight:
-                                        selected ? FontWeight.w700 : FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                children: [
+                  for (var i = 0; i < items.length; i++)
+                    _tile(
+                      context,
+                      icon: i == currentIndex ? (items[i].activeIcon ?? items[i].icon) : items[i].icon,
+                      label: items[i].label,
+                      selected: i == currentIndex,
+                      activeColor: active,
+                      onTap: () => onTap(i),
+                    ),
+                  if (links.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Divider(height: 1, color: palette.border),
+                    ),
+                    for (final link in links)
+                      _tile(
+                        context,
+                        icon: link.icon,
+                        label: link.label,
+                        selected: false,
+                        activeColor: active,
+                        onTap: link.onTap,
                       ),
-                    ),
-                  );
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Semantics(
-                      selected: selected,
-                      button: true,
-                      label: item.label,
-                      excludeSemantics: true,
-                      child: extended
-                          ? tile
-                          : Tooltip(message: item.label, child: tile),
-                    ),
-                  );
-                },
+                  ],
+                ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _tile(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required bool selected,
+    required Color activeColor,
+    required VoidCallback onTap,
+  }) {
+    final palette = context.palette;
+    final color = selected ? activeColor : palette.textSecondary;
+    final tile = Material(
+      color: selected ? palette.primarySoft : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: extended ? 12 : 0, vertical: 11),
+          child: Row(
+            mainAxisAlignment: extended ? MainAxisAlignment.start : MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 20, color: color),
+              if (extended) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.body.copyWith(
+                      fontSize: 14,
+                      color: color,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: extended ? tile : Tooltip(message: label, child: tile),
       ),
     );
   }

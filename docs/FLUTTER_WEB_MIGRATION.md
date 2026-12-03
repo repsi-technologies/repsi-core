@@ -8,11 +8,12 @@ Rule for every phase: a Next.js screen is deleted only after its Flutter replace
 
 ## Phase 0 — Foundation (blocks everything)
 - [x] Responsive app shell: `RepsiAdaptiveScaffold` (`shared/navigation/repsi_adaptive_scaffold.dart`): bottom bar <720px, icon rail 720–1023px, labelled sidebar ≥1024px. Used by the owner, trainer, member and admin shells.
-- [ ] Role menus for wide screens: the sidebar has room for the full Next menu (memberships, payments, classes, reports, settings…). Add the entries as the screens get ported.
-- [ ] Constrain mobile-first pages to a readable max width on wide screens.
+- [x] Sidebar shortcuts (`RepsiSideLink`): owner gets Add member, Business insights, Notifications.
+- [ ] Grow the sidebar to the full Next menu (memberships, payments, classes, reports, settings…) as those screens get ported.
+- [x] `maxBodyWidth` caps phone-first pages on wide screens (member 840, trainer 1080, owner/admin 1280).
 - [x] Path URL strategy (`/members/42`, no `#`); `tool/serve_web.py` (launch config `flutter-web`, port 5180) serves the build locally with the same index.html fallback as Caddy.
 - [x] Deep links survive session restore and sign-in via `?from=` (`RouteNames.withReturnTo` / `returnTo`, same-app paths only). `/` and unknown URLs go to the splash.
-- [ ] Carry `?from=` through the OTP and Google sign-in paths (only the password/login redirect and splash use it today).
+- [x] `?from=` survives the OTP, Google and complete-profile steps (`rememberReturnTo`/`takeReturnTo` in `features/auth/post_sign_in.dart`). Owners without an active gym pick one first.
 - [ ] Decide on workspace-prefixed URLs (`/:workspace/members/:id`, like Next) before porting more screens, so old Next links can redirect 1:1.
 - [ ] Web auth: token storage on web (secure_storage falls back to localStorage, so harden it: short-lived access token + refresh), Google sign-in on web, `session_hint`/personal-mode handling, workspace switcher (`POST /auth/switch-workspace`).
 - [ ] Shared UI kit from `app/web/DESIGN.md`: buttons, inputs, dialogs, sheets, toasts, empty/loading/error states, status badges, date-range picker.

@@ -88,6 +88,7 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
         onTap: _select,
         role: UserRole.user,
         customItems: navItems,
+        maxBodyWidth: 840,
       ),
     );
   }

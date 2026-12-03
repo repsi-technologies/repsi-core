@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile/app/routes/route_names.dart';
 import 'package:mobile/app/theme/app_theme.dart';
 import 'package:mobile/core/files/file_export.dart';
+import 'package:mobile/features/auth/post_sign_in.dart';
 import 'package:mobile/shared/navigation/repsi_adaptive_scaffold.dart';
 import 'package:mobile/shared/navigation/repsi_bottom_nav.dart';
 import 'package:mobile/shared/widgets/repsi_data_table.dart';
@@ -42,6 +43,15 @@ void main() {
       ]) {
         expect(RouteNames.returnToTarget(bad), isNull, reason: '$bad');
       }
+    });
+
+    test('a remembered page is used once and unsafe ones are ignored', () {
+      takeReturnTo();
+      rememberReturnTo('//evil.com');
+      expect(takeReturnTo(), isNull);
+      rememberReturnTo('/members/9');
+      expect(takeReturnTo(), '/members/9');
+      expect(takeReturnTo(), isNull);
     });
 
     test('withReturnTo encodes the target and drops unsafe ones', () {
@@ -99,6 +109,29 @@ void main() {
       expect(side.extended, isTrue);
       await tester.tap(find.text('Members'));
       expect(tapped, 1);
+    });
+
+    testWidgets('sidebar shows shortcuts and caps the page width', (tester) async {
+      tester.view.physicalSize = const Size(1600, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var opened = false;
+      await tester.pumpWidget(_app(
+        RepsiAdaptiveScaffold(
+          currentIndex: 0,
+          onTap: (_) {},
+          customItems: _items,
+          maxBodyWidth: 900,
+          sideLinks: [
+            RepsiSideLink(icon: LucideIcons.bell, label: 'Alerts', onTap: () => opened = true),
+          ],
+          body: const SizedBox.expand(key: Key('body')),
+        ),
+        const Size(1600, 900),
+      ));
+      expect(tester.getSize(find.byKey(const Key('body'))).width, 900);
+      await tester.tap(find.text('Alerts'));
+      expect(opened, isTrue);
     });
 
     testWidgets('tablet uses the icon rail', (tester) async {

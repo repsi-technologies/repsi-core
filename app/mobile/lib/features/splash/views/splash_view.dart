@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../auth/post_sign_in.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
@@ -84,6 +85,7 @@ class _SplashViewState extends ConsumerState<SplashView> with SingleTickerProvid
     final from = RouteNames.returnTo(
         GoRouter.of(context).routerDelegate.currentConfiguration.uri);
     if (auth.isAuthenticated) {
+      if (from != null) takeReturnTo();
       context.go(from ?? RouteNames.roleDashboard(auth.user?.role));
     } else if (from != null) {
       context.go(Uri(path: RouteNames.login, queryParameters: {'from': from}).toString());
