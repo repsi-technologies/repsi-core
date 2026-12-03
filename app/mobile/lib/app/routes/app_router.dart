@@ -13,6 +13,8 @@ import '../../features/auth/views/signup_view.dart';
 import '../../features/auth/views/verify_otp_view.dart';
 import '../../features/dashboard/views/dashboard_view.dart';
 import '../../features/finance/views/owner_finance_view.dart';
+import '../../features/gym_admin/views/membership_plans_view.dart';
+import '../../features/gym_admin/views/payment_approvals_view.dart';
 import '../../features/member/presentation/views/exercise_library_view.dart';
 import '../../features/member/presentation/views/member_shell_view.dart';
 import '../../features/member/presentation/views/qr_attendance_view.dart';
@@ -95,7 +97,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // If user is member, restrict access to owner-only routes
       if (isMember &&
-          (location == RouteNames.ownerDashboard ||
+          (location == RouteNames.paymentApprovals ||
+              location == RouteNames.membershipPlans ||
+              location == RouteNames.ownerDashboard ||
               location == RouteNames.more ||
               location == RouteNames.operations ||
               location == RouteNames.finance)) {
@@ -104,7 +108,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // If user is trainer, restrict access to owner business/finance routes
       if (isTrainer &&
-          (location == RouteNames.ownerDashboard ||
+          (location == RouteNames.paymentApprovals ||
+              location == RouteNames.membershipPlans ||
+              location == RouteNames.ownerDashboard ||
               location == RouteNames.more ||
               location == RouteNames.finance)) {
         return RouteNames.trainerDashboard;
@@ -283,6 +289,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const AiInsightsView(),
+        ),
+      ),
+
+      GoRoute(
+        path: RouteNames.paymentApprovals,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: const PaymentApprovalsView(),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.membershipPlans,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: const MembershipPlansView(),
         ),
       ),
 

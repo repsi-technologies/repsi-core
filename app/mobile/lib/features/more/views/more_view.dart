@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
@@ -18,7 +17,6 @@ import '../../../shared/widgets/repsi_bottom_sheet.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/views/sign_out_dialog.dart';
 import '../../auth/widgets/my_profile_photo.dart';
-import '../../members/providers/member_detail_provider.dart';
 import '../../workspaces/providers/workspace_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/localization/locale_provider.dart';
@@ -82,7 +80,8 @@ class MoreView extends ConsumerWidget {
             _Item(Icons.insights_rounded, context.l10n.businessInsights, onTap: () => context.push(RouteNames.aiInsights)),
             _Item(Icons.notifications_none_rounded, context.l10n.commonNotifications, onTap: () => context.push(RouteNames.notifications)),
             _Item(Icons.store_mall_directory_outlined, context.l10n.branches, onTap: () => _showBranches(context)),
-            _Item(Icons.card_membership_outlined, context.l10n.membershipPlans, onTap: () => _showPlans(context)),
+            _Item(Icons.verified_outlined, 'Payment approvals', onTap: () => context.push(RouteNames.paymentApprovals)),
+            _Item(Icons.card_membership_outlined, context.l10n.membershipPlans, onTap: () => context.push(RouteNames.membershipPlans)),
             _Item(
               Icons.how_to_reg_outlined,
               context.l10n.trainerRequests,
@@ -167,39 +166,6 @@ class MoreView extends ConsumerWidget {
                       ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(context.l10n.editBranchesOnWeb, style: AppTypography.caption.copyWith(color: _secondary(d))),
-                  ],
-                ),
-              );
-        },
-      ),
-    );
-  }
-
-  void _showPlans(BuildContext context) {
-    final inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
-    RepsiBottomSheet.show<void>(
-      context: context,
-      title: context.l10n.membershipPlans,
-      child: Consumer(
-        builder: (context, ref, _) {
-          final d = Theme.of(context).brightness == Brightness.dark;
-          return ref.watch(membershipPlansProvider).when(
-                loading: () => const Padding(padding: EdgeInsets.all(AppSpacing.xl), child: Center(child: CircularProgressIndicator())),
-                error: (_, __) => Text(context.l10n.errorLoadPlans, style: AppTypography.bodySmall.copyWith(color: _secondary(d))),
-                data: (plans) => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (plans.isEmpty)
-                      Text(context.l10n.noPlansYet, style: AppTypography.bodySmall.copyWith(color: _secondary(d))),
-                    for (final p in plans)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(p.name, style: AppTypography.body.copyWith(color: _text(d), fontWeight: FontWeight.w600)),
-                        subtitle: Text(context.l10n.commonMonths(p.months),
-                            style: AppTypography.caption.copyWith(color: _secondary(d))),
-                        trailing: Text(inr.format(p.price),
-                            style: AppTypography.tabularNumber(fontSize: 15, fontWeight: FontWeight.w600, color: _text(d))),
-                      ),
                   ],
                 ),
               );

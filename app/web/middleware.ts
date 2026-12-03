@@ -84,6 +84,25 @@ export function middleware(request: NextRequest) {
     }
   }
 
+  // One app for signed-in users: the Flutter app at my.repsi.app. Log in / sign up on the
+  // marketing site hand over to it. `?web=1` keeps the classic web dashboard reachable for
+  // screens that haven't moved to the app yet (see docs/FLUTTER_WEB_MIGRATION.md).
+  const appUrl = process.env.NEXT_PUBLIC_REPSI_APP_URL || "https://my.repsi.app";
+  const handoff: Record<string, string> = { "/login": "/auth/login", "/signup": "/auth/signup" };
+  // `redirect=` means the visitor came from inside the web dashboard (expired session, invite,
+  // pay link): keep them on web so they land back where they were.
+  const staysOnWeb =
+    request.nextUrl.searchParams.get("web") === "1" || request.nextUrl.searchParams.has("redirect");
+  if (handoff[pathname] && !staysOnWeb) {
+    const target = new URL(handoff[pathname], appUrl);
+    // Carry referral / plan hints, but never an arbitrary redirect target.
+    for (const key of ["plan", "ref", "utm_source", "utm_medium", "utm_campaign"]) {
+      const value = request.nextUrl.searchParams.get(key);
+      if (value) target.searchParams.set(key, value);
+    }
+    return NextResponse.redirect(target, 307);
+  }
+
   // Split path into segments
   const segments = pathname.split("/").filter(Boolean);
 

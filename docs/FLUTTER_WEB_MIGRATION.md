@@ -4,6 +4,8 @@ Goal: one Flutter app (`app/mobile`) serves members, trainers, owners/staff, ind
 
 Starting point (2026-12-03): Next.js has ~100 workspace/app routes and a 3.5k-line `lib/api.ts`. Flutter already covers the member, trainer, personal and auth flows (~180 files, 25 routes), plus thin owner screens (dashboard, members, finance, staff, admin).
 
+**Decision (2026-12-03):** the Flutter app at my.repsi.app is the single signed-in experience. repsi.app's Log in / Sign up hand over to it (`app/web/middleware.ts`; `?web=1` or a `redirect=` param keeps the classic web login for screens not ported yet). The owner sidebar lists every web-only screen under "On the web" (`ClassicWeb` in `app/mobile/lib/core/web/classic_web.dart`); delete each link as its screen is ported, and delete the Next.js dashboard routes once the list is empty.
+
 Rule for every phase: a Next.js screen is deleted only after its Flutter replacement is at parity, tested, and used in production for one release.
 
 ## Phase 0 — Foundation (blocks everything)
@@ -31,8 +33,10 @@ Rule for every phase: a Next.js screen is deleted only after its Flutter replace
 ## Phase 1 — Owner daily operations (highest usage)
 - [ ] Owner dashboard (`/:ws/dashboard`) — KPIs, expiring memberships, dues, today's check-ins.
 - [ ] Members: directory, search/filter/sort, add member, duplicate detection, profile (notes, history, documents, status changes), CSV import/export.
-- [ ] Memberships: plans, assign/renew/extend/freeze/cancel, offers & coupons, history.
-- [ ] Payments: record manual/partial payment, invoices + receipts (PDF/print), refunds, manual proof review, finance view.
+- [x] Membership plans: create, edit, remove/deactivate, show inactive (`membership_plans_view.dart`).
+- [ ] Memberships: assign/renew/extend/freeze/cancel from the member page, offers & coupons, history.
+- [x] Manual payment review: list, search, receipt image, approve / reject with reason (`features/gym_admin/views/payment_approvals_view.dart`).
+- [ ] Payments: record manual/partial payment, invoices + receipts (PDF/print), refunds, receipts & day close.
 - [ ] Attendance: check-in (QR scanner + manual), kiosk display mode, history, reports.
 - [ ] Notifications inbox.
 
@@ -63,7 +67,7 @@ Rule for every phase: a Next.js screen is deleted only after its Flutter replace
 ## Phase 5 — Stays on the web stack
 - [ ] Marketing (`app/(marketing)`, ~36 routes): keep Next.js, or convert to a static site. Needs SEO.
 - [ ] Public gym sites (`/site/[slug]`) and payment pages (`/pay/*` — gateway redirects): keep as HTML.
-- [ ] Update marketing CTAs/login links to the Flutter dashboard URL.
+- [x] Log in / Sign up on repsi.app redirect to my.repsi.app (`/auth/login`, `/auth/signup`; plan/UTM params kept).
 
 ## Phase 6 — Cutover and cleanup
 - [ ] Redirect old Next dashboard URLs → Flutter URLs (Caddy rules) so bookmarks and email links keep working.

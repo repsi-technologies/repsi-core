@@ -1,0 +1,178 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/api_client.dart';
+import '../../../core/api/api_endpoints.dart';
+import '../../../core/api/api_error.dart';
+import '../../../core/providers/api_provider.dart';
+
+/// Owner/staff screens moved over from the web dashboard (payments review, plan management).
+/// Typed against the API's own field names (`duration_months`, `features` as text).
+
+class GymPlan {
+  final String id;
+  final String name;
+  final String? description;
+  final int durationMonths;
+  final double price;
+  final String? features; // one per line
+  final bool isActive;
+  final int? classCredits;
+  final int? guestPasses;
+
+  const GymPlan({
+    required this.id,
+    required this.name,
+    this.description,
+    required this.durationMonths,
+    required this.price,
+    this.features,
+    required this.isActive,
+    this.classCredits,
+    this.guestPasses,
+  });
+
+  factory GymPlan.fromJson(Map<String, dynamic> j) => GymPlan(
+        id: j['id'].toString(),
+        name: j['name']?.toString() ?? '',
+        description: j['description'] as String?,
+        durationMonths: (j['duration_months'] as num?)?.toInt() ?? 1,
+        price: (j['price'] as num?)?.toDouble() ?? 0,
+        features: j['features'] as String?,
+        isActive: j['is_active'] as bool? ?? true,
+        classCredits: (j['class_credits'] as num?)?.toInt(),
+        guestPasses: (j['guest_passes'] as num?)?.toInt(),
+      );
+}
+
+class PaymentSubmission {
+  final String id;
+  final String memberId;
+  final String? memberName;
+  final String? memberPhone;
+  final String? invoiceNumber;
+  final double? invoiceTotal;
+  final String? planName;
+  final double amount;
+  final String currency;
+  final String method;
+  final String? transactionRef;
+  final String? referenceCode;
+  final DateTime? paymentDate;
+  final DateTime? submittedAt;
+  final String? receiptFilename;
+  final String? receiptContentType;
+  final String status; // pending_review | approved | rejected | cancelled
+  final String? notes;
+  final String? rejectionReason;
+
+  const PaymentSubmission({
+    required this.id,
+    required this.memberId,
+    this.memberName,
+    this.memberPhone,
+    this.invoiceNumber,
+    this.invoiceTotal,
+    this.planName,
+    required this.amount,
+    required this.currency,
+    required this.method,
+    this.transactionRef,
+    this.referenceCode,
+    this.paymentDate,
+    this.submittedAt,
+    this.receiptFilename,
+    this.receiptContentType,
+    required this.status,
+    this.notes,
+    this.rejectionReason,
+  });
+
+  bool get hasReceipt => receiptFilename != null && receiptFilename!.isNotEmpty;
+  bool get isPending => status == 'pending_review';
+
+  factory PaymentSubmission.fromJson(Map<String, dynamic> j) => PaymentSubmission(
+        id: j['id'].toString(),
+        memberId: j['member_id']?.toString() ?? '',
+        memberName: j['member_name'] as String?,
+        memberPhone: j['member_phone'] as String?,
+        invoiceNumber: j['invoice_number'] as String?,
+        invoiceTotal: (j['invoice_total'] as num?)?.toDouble(),
+        planName: j['membership_plan_name'] as String?,
+        amount: (j['amount'] as num?)?.toDouble() ?? 0,
+        currency: j['currency']?.toString() ?? 'INR',
+        method: j['payment_method']?.toString() ?? '',
+        transactionRef: j['transaction_ref'] as String?,
+        referenceCode: j['reference_code'] as String?,
+        paymentDate: DateTime.tryParse(j['payment_date']?.toString() ?? '')?.toLocal(),
+        submittedAt: DateTime.tryParse(j['created_at']?.toString() ?? '')?.toLocal(),
+        receiptFilename: j['receipt_filename'] as String?,
+        receiptContentType: j['receipt_content_type'] as String?,
+        status: j['status']?.toString() ?? 'pending_review',
+        notes: j['notes'] as String?,
+        rejectionReason: j['rejection_reason'] as String?,
+      );
+}
+
+class GymAdminRepository {
+  GymAdminRepository(this._api);
+  final ApiClient _api;
+
+  Future<T> _guard<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  // Plans
+  Future<List<GymPlan>> plans() => _guard(() async {
+        final res = await _api.get(ApiEndpoints.membershipPlans);
+        return [for (final p in res.data as List) GymPlan.fromJson(Map<String, dynamic>.from(p as Map))];
+      });
+
+  Future<GymPlan> createPlan(Map<String, dynamic> body) => _guard(() async {
+        final res = await _api.post(ApiEndpoints.membershipPlans, data: body);
+        return GymPlan.fromJson(Map<String, dynamic>.from(res.data as Map));
+      });
+
+  Future<GymPlan> updatePlan(String id, Map<String, dynamic> body) => _guard(() async {
+        final res = await _api.dio.put('${ApiEndpoints.membershipPlans}/$id', data: body);
+        return GymPlan.fromJson(Map<String, dynamic>.from(res.data as Map));
+      });
+
+  /// Plans with membership history are deactivated by the server, never deleted. Returns its message.
+  Future<String> removePlan(String id) => _guard(() async {
+        final res = await _api.delete('${ApiEndpoints.membershipPlans}/$id');
+        return (res.data is Map ? (res.data as Map)['message']?.toString() : null) ?? 'Plan removed.';
+      });
+
+  // Manual payment submissions
+  Future<List<PaymentSubmission>> submissions({String? status, String? search}) => _guard(() async {
+        final res = await _api.get('/payments/submissions', queryParameters: {
+          if (status != null) 'status': status,
+          if (search != null && search.isNotEmpty) 'search': search,
+          'limit': 100,
+        });
+        return [for (final s in res.data as List) PaymentSubmission.fromJson(Map<String, dynamic>.from(s as Map))];
+      });
+
+  Future<List<int>> receipt(String id) => _guard(() async {
+        final res = await _api.dio.get<List<int>>('/payments/submissions/$id/receipt', options: Options(responseType: ResponseType.bytes));
+        return res.data ?? const [];
+      });
+
+  Future<void> approve(String id) => _guard(() => _api.post('/payments/submissions/$id/approve'));
+
+  Future<void> reject(String id, String reason) =>
+      _guard(() => _api.post('/payments/submissions/$id/reject', data: {'decision': 'reject', 'rejection_reason': reason}));
+}
+
+final gymAdminRepositoryProvider = Provider<GymAdminRepository>((ref) => GymAdminRepository(ref.watch(apiClientProvider)));
+
+final gymPlansProvider = FutureProvider.autoDispose<List<GymPlan>>((ref) => ref.watch(gymAdminRepositoryProvider).plans());
+
+final paymentSubmissionsProvider = FutureProvider.autoDispose.family<List<PaymentSubmission>, ({String? status, String search})>(
+  (ref, q) => ref.watch(gymAdminRepositoryProvider).submissions(status: q.status, search: q.search),
+);

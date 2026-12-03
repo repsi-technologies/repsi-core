@@ -25,7 +25,19 @@ class RepsiSideLink {
   final String label;
   final VoidCallback onTap;
 
-  const RepsiSideLink({required this.icon, required this.label, required this.onTap});
+  /// Section title shown above the first link of each group (labelled sidebar only).
+  final String? group;
+
+  /// Opens outside the app (the classic web dashboard): shown with an arrow so it's never a surprise.
+  final bool external;
+
+  const RepsiSideLink({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.group,
+    this.external = false,
+  });
 }
 
 /// One scaffold for every role shell: bottom bar on phones, icon rail on tablets,
@@ -159,20 +171,34 @@ class RepsiSideNav extends StatelessWidget {
                       activeColor: active,
                       onTap: () => onTap(i),
                     ),
-                  if (links.isNotEmpty) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(height: 1, color: palette.border),
+                  for (var i = 0; i < links.length; i++) ...[
+                    if (i == 0 || links[i].group != links[i - 1].group)
+                      extended && links[i].group != null
+                          ? Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 18, 12, 6),
+                              child: Text(
+                                links[i].group!.toUpperCase(),
+                                style: AppTypography.caption.copyWith(
+                                  fontSize: 11,
+                                  letterSpacing: 0.6,
+                                  fontWeight: FontWeight.w700,
+                                  color: palette.textMuted,
+                                ),
+                              ),
+                            )
+                          : Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Divider(height: 1, color: palette.border),
+                            ),
+                    _tile(
+                      context,
+                      icon: links[i].icon,
+                      label: links[i].label,
+                      selected: false,
+                      activeColor: active,
+                      onTap: links[i].onTap,
+                      external: links[i].external,
                     ),
-                    for (final link in links)
-                      _tile(
-                        context,
-                        icon: link.icon,
-                        label: link.label,
-                        selected: false,
-                        activeColor: active,
-                        onTap: link.onTap,
-                      ),
                   ],
                 ],
               ),
@@ -190,6 +216,7 @@ class RepsiSideNav extends StatelessWidget {
     required bool selected,
     required Color activeColor,
     required VoidCallback onTap,
+    bool external = false,
   }) {
     final palette = context.palette;
     final color = selected ? activeColor : palette.textSecondary;
@@ -219,6 +246,7 @@ class RepsiSideNav extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (external) Icon(Icons.north_east_rounded, size: 14, color: palette.textMuted),
               ],
             ],
           ),
@@ -230,7 +258,7 @@ class RepsiSideNav extends StatelessWidget {
       child: Semantics(
         selected: selected,
         button: true,
-        label: label,
+        label: external ? '$label (opens the web dashboard)' : label,
         excludeSemantics: true,
         child: extended ? tile : Tooltip(message: label, child: tile),
       ),

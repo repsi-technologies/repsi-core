@@ -74,6 +74,8 @@ class RouteNames {
   static const String memberDetail = '/members/:id';
   static const String addMember = '/members/add';
   static const String memberships = '/memberships';
+  static const String membershipPlans = '/memberships/plans';
+  static const String paymentApprovals = '/payments/approvals';
   static const String payments = '/payments';
   static const String recordPayment = '/payments/record';
   static const String expenses = '/expenses';
