@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/models/user_model.dart';
-import '../../../shared/navigation/repsi_bottom_nav.dart';
+import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
 import '../../workspaces/providers/workspace_provider.dart';
 import '../../../app/theme/repsi_palette.dart';
 
@@ -36,14 +36,12 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return RepsiAdaptiveScaffold(
       backgroundColor: context.palette.background,
       body: widget.navigationShell,
-      bottomNavigationBar: RepsiBottomNav(
-        currentIndex: widget.navigationShell.currentIndex,
-        onTap: _onTabSelected,
-        role: UserRole.owner,
-      ),
+      currentIndex: widget.navigationShell.currentIndex,
+      onTap: _onTabSelected,
+      role: UserRole.owner,
     );
   }
 }

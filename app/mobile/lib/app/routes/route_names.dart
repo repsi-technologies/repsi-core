@@ -17,6 +17,31 @@ class RouteNames {
   static const String ownerDashboard = '/dashboard';
   static const String adminDashboard = '/admin/dashboard';
 
+  /// `base?from=<target>` for a page the user asked for before they were signed in.
+  static String withReturnTo(String base, Uri target) {
+    final from = target.toString();
+    if (returnToTarget(from) == null) return base;
+    return Uri(path: base, queryParameters: {'from': from}).toString();
+  }
+
+  /// The `?from=` target on [uri], if it is a safe in-app page.
+  static String? returnTo(Uri uri) => returnToTarget(uri.queryParameters['from']);
+
+  /// Only same-app absolute paths: never another origin (`//evil.com`, `https:`), never back
+  /// into the sign-in flow or the splash (that would loop).
+  static String? returnToTarget(String? from) {
+    if (from == null || from.isEmpty) return null;
+    if (!from.startsWith('/') || from.startsWith('//') || from.contains('\\')) return null;
+    final path = Uri.tryParse(from)?.path ?? '';
+    if (path == '/' ||
+        path == splash ||
+        path == onboarding ||
+        path.startsWith('/auth')) {
+      return null;
+    }
+    return from;
+  }
+
   static String roleDashboard(String? role) {
     final clean = role?.replaceAll('_', '').toUpperCase();
     switch (clean) {

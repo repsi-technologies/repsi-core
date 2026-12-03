@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../shared/models/user_model.dart';
-import '../../../shared/navigation/repsi_bottom_nav.dart';
+import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
 import 'trainer_clients_view.dart';
 import '../../member/presentation/views/trainer_chat_view.dart';
 import 'trainer_home_view.dart';
@@ -33,13 +33,11 @@ class _TrainerShellViewState extends State<TrainerShellView> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _select(0);
       },
-      child: Scaffold(
+      child: RepsiAdaptiveScaffold(
         body: IndexedStack(index: _currentIndex, children: pages),
-        bottomNavigationBar: RepsiBottomNav(
-          currentIndex: _currentIndex,
-          onTap: _select,
-          role: UserRole.trainer,
-        ),
+        currentIndex: _currentIndex,
+        onTap: _select,
+        role: UserRole.trainer,
       ),
     );
   }

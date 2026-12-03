@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
 
   # State Management
   flutter_riverpod: ^2.6.1
@@ -49,6 +51,8 @@ dependencies:
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
   url_launcher: ^6.3.3
+  path_provider: ^2.1.6
+  web: ^1.1.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

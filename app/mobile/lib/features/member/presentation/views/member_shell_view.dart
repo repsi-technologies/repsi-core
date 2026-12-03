@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/models/user_model.dart';
 import '../../../../shared/navigation/repsi_bottom_nav.dart';
+import '../../../../shared/navigation/repsi_adaptive_scaffold.dart';
 import '../../../ai/views/ai_workout_coach_view.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../coaching/views/workout_plan_view.dart';
@@ -81,14 +82,12 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _select(0);
       },
-      child: Scaffold(
+      child: RepsiAdaptiveScaffold(
         body: IndexedStack(index: _currentIndex, children: pages),
-        bottomNavigationBar: RepsiBottomNav(
-          currentIndex: _currentIndex,
-          onTap: _select,
-          role: UserRole.user,
-          customItems: navItems,
-        ),
+        currentIndex: _currentIndex,
+        onTap: _select,
+        role: UserRole.user,
+        customItems: navItems,
       ),
     );
   }

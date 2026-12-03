@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_typography.dart';
+import '../../app/theme/repsi_palette.dart';
+import '../models/user_model.dart';
+import '../widgets/repsi_white_logo.dart';
+import 'repsi_bottom_nav.dart';
+
+/// Layout breakpoints shared by every shell and wide-screen screen.
+class RepsiBreakpoints {
+  /// From here up the shell shows a compact icon rail instead of the bottom bar.
+  static const double rail = 720;
+
+  /// From here up the rail expands into a labelled sidebar (desktop / web dashboard).
+  static const double sidebar = 1024;
+
+  static bool isWide(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= rail;
+}
+
+/// One scaffold for every role shell: bottom bar on phones, icon rail on tablets,
+/// labelled sidebar on desktop and the web dashboard. The pages stay the same.
+class RepsiAdaptiveScaffold extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final UserRole role;
+  final List<RepsiNavItem>? customItems;
+  final Widget body;
+  final Color? backgroundColor;
+
+  const RepsiAdaptiveScaffold({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+    required this.body,
+    this.role = UserRole.user,
+    this.customItems,
+    this.backgroundColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final items = customItems ?? RepsiBottomNav.getItemsForRole(context, role);
+
+    if (width < RepsiBreakpoints.rail) {
+      return Scaffold(
+        backgroundColor: backgroundColor,
+        body: body,
+        bottomNavigationBar: RepsiBottomNav(
+          currentIndex: currentIndex,
+          onTap: onTap,
+          role: role,
+          customItems: customItems,
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      body: Row(
+        children: [
+          RepsiSideNav(
+            items: items,
+            currentIndex: currentIndex,
+            onTap: onTap,
+            extended: width >= RepsiBreakpoints.sidebar,
+          ),
+          Expanded(child: body),
+        ],
+      ),
+    );
+  }
+}
+
+class RepsiSideNav extends StatelessWidget {
+  final List<RepsiNavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final bool extended;
+
+  const RepsiSideNav({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+    required this.extended,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final active = context.isDarkMode ? AppColors.primaryBright : AppColors.primary;
+
+    return Container(
+      width: extended ? 240 : 76,
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: Border(right: BorderSide(color: palette.border)),
+      ),
+      child: SafeArea(
+        right: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(extended ? 20 : 0, 20, 0, 24),
+              child: Align(
+                alignment: extended ? Alignment.centerLeft : Alignment.center,
+                child: RepsiWhiteLogo(
+                  height: extended ? 26 : null,
+                  width: extended ? null : 48,
+                  color: palette.text,
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: items.length,
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  final selected = index == currentIndex;
+                  final color = selected ? active : palette.textSecondary;
+                  final tile = Material(
+                    color: selected ? palette.primarySoft : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => onTap(index),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: extended ? 12 : 0,
+                          vertical: 11,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: extended
+                              ? MainAxisAlignment.start
+                              : MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              selected ? (item.activeIcon ?? item.icon) : item.icon,
+                              size: 20,
+                              color: color,
+                            ),
+                            if (extended) ...[
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  item.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.body.copyWith(
+                                    fontSize: 14,
+                                    color: color,
+                                    fontWeight:
+                                        selected ? FontWeight.w700 : FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Semantics(
+                      selected: selected,
+                      button: true,
+                      label: item.label,
+                      excludeSemantics: true,
+                      child: extended
+                          ? tile
+                          : Tooltip(message: item.label, child: tile),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

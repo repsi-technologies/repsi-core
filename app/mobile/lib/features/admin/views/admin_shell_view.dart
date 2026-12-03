@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../shared/models/user_model.dart';
-import '../../../shared/navigation/repsi_bottom_nav.dart';
+import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
 import 'admin_analytics_view.dart';
 import 'admin_dashboard_view.dart';
 import 'admin_gyms_view.dart';
@@ -27,16 +27,14 @@ class _AdminShellViewState extends State<AdminShellView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return RepsiAdaptiveScaffold(
       body: IndexedStack(
         index: _currentIndex,
         children: _pages,
       ),
-      bottomNavigationBar: RepsiBottomNav(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        role: UserRole.admin,
-      ),
+      currentIndex: _currentIndex,
+      onTap: (index) => setState(() => _currentIndex = index),
+      role: UserRole.admin,
     );
   }
 }

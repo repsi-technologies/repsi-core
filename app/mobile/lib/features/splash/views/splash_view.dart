@@ -80,8 +80,13 @@ class _SplashViewState extends ConsumerState<SplashView> with SingleTickerProvid
     }
 
     final auth = ref.read(authProvider);
+    // A deep link (refreshed tab, link from an email) waits here as `?from=`.
+    final from = RouteNames.returnTo(
+        GoRouter.of(context).routerDelegate.currentConfiguration.uri);
     if (auth.isAuthenticated) {
-      context.go(RouteNames.roleDashboard(auth.user?.role));
+      context.go(from ?? RouteNames.roleDashboard(auth.user?.role));
+    } else if (from != null) {
+      context.go(Uri(path: RouteNames.login, queryParameters: {'from': from}).toString());
     } else {
       context.go(RouteNames.onboarding);
     }

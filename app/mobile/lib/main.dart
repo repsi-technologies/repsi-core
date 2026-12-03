@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app/routes/app_router.dart';
 import 'app/theme/app_theme.dart';
@@ -15,6 +16,8 @@ import 'l10n/l10n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Real URLs on the web (/members/42, not /#/members/42): Caddy already falls back to index.html.
+  usePathUrlStrategy();
   try {
     await dotenv.load(fileName: 'assets/.env');
   } catch (e) {

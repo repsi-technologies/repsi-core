@@ -40,6 +40,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: RouteNames.splash,
+    // Unknown or stale URLs (old bookmarks, typos) go home instead of a red error screen.
+    onException: (context, state, router) => router.go(RouteNames.splash),
     refreshListenable: refresh,
     redirect: (context, state) {
       final auth = ref.read(authProvider);
@@ -49,15 +51,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // Only the initial session restore parks users on the splash; a sign-in attempt
       // (`loading`) must leave the login form on screen. If user proceeds to onboarding/login, allow it.
+      // A refreshed tab or a pasted link (/members/42) must land back on that page after the
+      // session restores or the user signs in, so the target rides along as `?from=`.
       if (auth.status == AuthStatus.initial) {
         if (isAuthRoute) return null;
-        return location == RouteNames.splash ? null : RouteNames.splash;
+        return location == RouteNames.splash
+            ? null
+            : RouteNames.withReturnTo(RouteNames.splash, state.uri);
       }
 
       if (!auth.isAuthenticated) {
-        return isAuthRoute || location == RouteNames.splash
-            ? null
-            : RouteNames.login;
+        if (isAuthRoute || location == RouteNames.splash) return null;
+        return RouteNames.withReturnTo(RouteNames.login, state.uri);
       }
 
       if (auth.isAuthenticated &&
@@ -67,7 +72,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         if (auth.user?.needsModeChoice == true) {
           return RouteNames.personalOnboarding;
         }
-        return RouteNames.roleDashboard(auth.user?.role);
+        return RouteNames.returnTo(state.uri) ??
+            RouteNames.roleDashboard(auth.user?.role);
       }
 
       // Enforce server-side role authorization
@@ -103,6 +109,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(path: '/', redirect: (_, __) => RouteNames.splash),
       GoRoute(
         path: RouteNames.splash,
         pageBuilder: (context, state) => buildRepsiPageTransition(
