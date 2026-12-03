@@ -20,18 +20,23 @@ import '../../../shared/widgets/repsi_text_field.dart';
 import '../../../shared/widgets/whatsapp_mark.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_layout.dart';
+import '../post_sign_in.dart';
 import 'verify_otp_view.dart';
 
 enum _Step { choose, emailDetails, emailCode }
 
-/// Free personal (independent) account sign-up, one decision per screen:
+/// Account sign-up for one journey ([accountType] `independent` or `gym_owner`), one decision
+/// per screen:
 /// 1. choose: mobile number → WhatsApp code (default), or Google, or email;
 /// 2. emailDetails: name, email, password;
 /// 3. emailCode: the 6-digit code sent to that email.
 /// The WhatsApp path continues on the shared verify-code and complete-profile screens.
 /// Gym members don't sign up here: their gym adds them, and they sign in with that number.
+/// Afterwards owners continue to gym setup and individuals to their fitness profile.
 class SignupView extends ConsumerStatefulWidget {
-  const SignupView({super.key});
+  final String accountType;
+
+  const SignupView({super.key, this.accountType = 'independent'});
 
   @override
   ConsumerState<SignupView> createState() => _SignupViewState();
@@ -39,6 +44,14 @@ class SignupView extends ConsumerStatefulWidget {
 
 class _SignupViewState extends ConsumerState<SignupView> {
   _Step _step = _Step.choose;
+
+  bool get _owner => widget.accountType == 'gym_owner';
+
+  @override
+  void initState() {
+    super.initState();
+    rememberSignupIntent(widget.accountType);
+  }
 
   final _detailsFormKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
@@ -119,8 +132,8 @@ class _SignupViewState extends ConsumerState<SignupView> {
   Future<void> _google() async {
     setState(() => _error = null);
     FocusScope.of(context).unfocus();
-    final ok = await ref.read(authProvider.notifier).loginWithGoogle(accountType: 'independent');
-    if (ok && mounted) context.go(RouteNames.personalOnboarding);
+    final ok = await ref.read(authProvider.notifier).loginWithGoogle(accountType: widget.accountType);
+    if (ok && mounted) goAfterSignup(context, ref.read(authProvider), widget.accountType);
   }
 
   // ─── Email ──────────────────────────────────────────────────────────────
@@ -160,9 +173,9 @@ class _SignupViewState extends ConsumerState<SignupView> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
           emailCode: code,
-          accountType: 'independent',
+          accountType: widget.accountType,
         );
-    if (ok && mounted) context.go(RouteNames.personalOnboarding);
+    if (ok && mounted) goAfterSignup(context, ref.read(authProvider), widget.accountType);
   }
 
   // ─── Layout ─────────────────────────────────────────────────────────────
@@ -178,7 +191,9 @@ class _SignupViewState extends ConsumerState<SignupView> {
     final link = isDark ? AppColors.darkPrimaryLight : p.primaryDark;
 
     final (title, subtitle) = switch (_step) {
-      _Step.choose => ('Create your free account', 'Track workouts, runs, steps and meals. No gym needed.'),
+      _Step.choose => _owner
+          ? ('Create your gym account', "Start with your account. Next you'll add your gym's details; it takes about 3 minutes.")
+          : ('Create your free account', 'Track workouts, runs, steps and meals. No gym needed.'),
       _Step.emailDetails => ('Sign up with email', 'We\'ll email you a 6-digit code to confirm it\'s you.'),
       _Step.emailCode => ('Check your email', 'Enter the code we sent to ${_emailController.text.trim()}.'),
     };
@@ -211,6 +226,15 @@ class _SignupViewState extends ConsumerState<SignupView> {
               ],
             ),
             if (_step == _Step.choose)
+              TextButton(
+                onPressed: () => context.pushReplacement(RouteNames.signupAs(_owner ? 'independent' : 'gym_owner')),
+                child: Text(
+                  _owner ? 'Just tracking your own fitness? Sign up as an individual' : 'Own a gym? Create a gym account instead',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(color: link, fontWeight: FontWeight.w600),
+                ),
+              ),
+            if (_step == _Step.choose && !_owner)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(

@@ -6,6 +6,7 @@ import '../../../app/routes/route_names.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/models/user_model.dart';
 import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
+import '../../../shared/navigation/sidebar_account_card.dart';
 import '../../workspaces/providers/workspace_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../../core/web/classic_web.dart';
@@ -78,6 +79,7 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
       onTap: _onTabSelected,
       role: UserRole.owner,
       maxBodyWidth: 1280,
+      sidebarFooter: const SidebarAccountCard(),
       sideLinks: _ownerLinks(context),
     );
   }

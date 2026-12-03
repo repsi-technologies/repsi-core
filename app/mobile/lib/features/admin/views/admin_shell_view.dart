@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../shared/models/user_model.dart';
 import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
+import '../../../shared/navigation/sidebar_account_card.dart';
 import 'admin_analytics_view.dart';
 import 'admin_dashboard_view.dart';
 import 'admin_gyms_view.dart';
@@ -36,6 +37,7 @@ class _AdminShellViewState extends State<AdminShellView> {
       onTap: (index) => setState(() => _currentIndex = index),
       role: UserRole.admin,
       maxBodyWidth: 1280,
+      sidebarFooter: const SidebarAccountCard(),
     );
   }
 }

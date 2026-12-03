@@ -1,6 +1,21 @@
 class RouteNames {
   static const String splash = '/splash';
+
+  /// Public landing page: what REPSI is, plus the gym-owner / individual entry points.
+  static const String welcome = '/welcome';
+
+  /// Legacy intro carousel URL; now redirects to [welcome].
   static const String onboarding = '/onboarding';
+
+  /// "How will you use REPSI?" Signed out: picks the sign-up journey. Signed in without a gym or
+  /// personal mode yet: picks gym setup, personal fitness or joining a gym.
+  static const String getStarted = '/get-started';
+
+  /// Gym owner setup wizard (business, hours & region, launch). Resumes from the server's state.
+  static const String ownerOnboarding = '/owner/onboarding';
+
+  /// Join a gym by code, without a code in the link.
+  static const String joinGym = '/join';
   static const String login = '/auth/login';
   static const String signup = '/auth/signup';
   static const String verifyEmail = '/auth/verify-email';
@@ -10,6 +25,10 @@ class RouteNames {
   static const String personalOnboarding = '/auth/personal-onboarding';
   static const String selectRole = '/auth/select-role';
   static const String selectWorkspace = '/auth/select-workspace';
+
+  /// Sign-up for one journey: `gym_owner` or `independent`.
+  static String signupAs(String accountType) =>
+      Uri(path: signup, queryParameters: {'as': accountType == 'gym_owner' ? 'owner' : 'individual'}).toString();
 
   // Role dashboards
   static const String userDashboard = '/member/dashboard';
@@ -35,7 +54,10 @@ class RouteNames {
     final path = Uri.tryParse(from)?.path ?? '';
     if (path == '/' ||
         path == splash ||
+        path == welcome ||
         path == onboarding ||
+        path == getStarted ||
+        path == ownerOnboarding ||
         path.startsWith('/auth')) {
       return null;
     }

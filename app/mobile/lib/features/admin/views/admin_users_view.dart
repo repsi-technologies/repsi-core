@@ -1,169 +1,119 @@
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
-import '../../../shared/animations/repsi_stagger.dart';
-import '../../../shared/widgets/repsi_card.dart';
-import '../../../shared/widgets/repsi_search_field.dart';
-import '../../../l10n/l10n.dart';
-import '../../../app/theme/repsi_palette.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
-class AdminUsersView extends StatefulWidget {
+import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/repsi_palette.dart';
+import '../../../core/api/api_error.dart';
+import '../../../shared/widgets/repsi_avatar.dart';
+import '../../../shared/widgets/repsi_data_table.dart';
+import '../../../shared/widgets/repsi_error_state.dart';
+import '../../../shared/widgets/repsi_badge.dart';
+import '../data/admin_api.dart';
+import 'admin_list_scaffold.dart';
+
+/// Every account on the platform (`/superadmin/users`): a table on desktop, cards on phones.
+class AdminUsersView extends StatelessWidget {
   const AdminUsersView({super.key});
 
   @override
-  State<AdminUsersView> createState() => _AdminUsersViewState();
+  Widget build(BuildContext context) {
+    return AdminListScaffold(
+      title: 'Users',
+      subtitle: 'Owners, staff, trainers, members and independent users.',
+      searchHint: 'Search name, email or phone',
+      builder: (context, q) => _UsersTable(query: q),
+    );
+  }
 }
 
-class _AdminUsersViewState extends State<AdminUsersView> {
-  int _selectedFilter = 0;
-  final List<String> _filters = ['All', 'Owner', 'Trainer', 'Member'];
+class _UsersTable extends ConsumerWidget {
+  final String query;
+  const _UsersTable({required this.query});
 
-  final List<Map<String, String>> _users = [
-    {'name': 'Nitheesh M', 'role': 'Owner', 'email': 'nitheesh@repsi.com', 'gym': 'Apex Fitness'},
-    {'name': 'Arun Kumar', 'role': 'Trainer', 'email': 'arun@repsi.com', 'gym': 'Apex Fitness'},
-    {'name': 'Rahul Kumar', 'role': 'Member', 'email': 'rahul@gmail.com', 'gym': 'Apex Fitness'},
-    {'name': 'David Miller', 'role': 'Owner', 'email': 'david@ironcore.com', 'gym': 'Iron Core Gym'},
-    {'name': 'Priya Nair', 'role': 'Trainer', 'email': 'priya@fitness.com', 'gym': 'Iron Core Gym'},
-  ];
+  static String _role(Map<String, dynamic> u) {
+    if (u['is_superadmin'] == true) return 'Platform admin';
+    final r = '${u['role'] ?? ''}'.replaceAll('_', ' ').toLowerCase();
+    return r.isEmpty ? '—' : r[0].toUpperCase() + r.substring(1);
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.palette.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          context.l10n.navUsers,
-          style: AppTypography.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
-        ),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pageHorizontalPadding,
-            vertical: 8,
-          ),
-          child: Column(
-            children: [
-              RepsiStaggerItem(
-                index: 0,
-                child: RepsiSearchField(hintText: context.l10n.searchUsersHint),
-              ),
-              const SizedBox(height: 14),
-              // Filter pills
-              RepsiStaggerItem(
-                index: 1,
-                child: Row(
-                  children: List.generate(_filters.length, (index) {
-                    final isSelected = _selectedFilter == index;
-                    return GestureDetector(
-                      onTap: () => setState(() => _selectedFilter = index),
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: isSelected ? AppColors.primary : Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isSelected ? AppColors.primary : context.palette.border,
-                          ),
-                        ),
-                        child: Text(
-                          _filters[index],
-                          style: AppTypography.caption.copyWith(
-                            color: isSelected ? Colors.white : context.palette.textSecondary,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView.separated(
-                  itemCount: _users.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final u = _users[index];
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final users = ref.watch(adminUsersProvider(query));
+    final date = DateFormat.yMMMd();
+    Widget status(Map<String, dynamic> u) => RepsiBadge(
+          label: u['is_active'] == false ? 'Inactive' : 'Active',
+          variant: u['is_active'] == false ? RepsiBadgeVariant.neutral : RepsiBadgeVariant.success,
+        );
 
-                    return RepsiStaggerItem(
-                      index: index + 2,
-                      child: RepsiCard(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 22,
-                              backgroundColor: context.palette.primarySoft,
-                              child: Text(
-                                u['name']![0],
-                                style: TextStyle(
-                                  color: context.palette.primaryDark,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        u['name']!,
-                                        style: AppTypography.headingSmall.copyWith(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w700,
-                                          color: context.palette.text,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: context.palette.surfaceSubtle,
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(color: context.palette.border),
-                                        ),
-                                        child: Text(
-                                          u['role']!,
-                                          style: AppTypography.caption.copyWith(
-                                            color: context.palette.textSecondary,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${u['email']} · ${u['gym']}',
-                                    style: AppTypography.caption.copyWith(
-                                      color: context.palette.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Icon(Icons.chevron_right_rounded, color: context.palette.textMuted, size: 20),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+    return users.when(
+      loading: () => const RepsiDataTable<Map<String, dynamic>>(columns: [], rows: [], rowId: _id, loading: true),
+      error: (e, _) => RepsiErrorState(
+        title: 'Couldn\'t load users',
+        message: e is ApiError ? e.message : 'Check your connection and try again.',
+        onRetry: () => ref.invalidate(adminUsersProvider(query)),
+      ),
+      data: (rows) => RepsiDataTable<Map<String, dynamic>>(
+        rows: rows,
+        rowId: _id,
+        empty: Text(query.isEmpty ? 'No users yet.' : 'No users match "$query".',
+            style: AppTypography.body.copyWith(color: p.textMuted)),
+        columns: [
+          RepsiColumn(
+            label: 'Name',
+            flex: 3,
+            cell: (c, u) => Row(children: [
+              RepsiAvatar(name: '${u['full_name']}', size: 30),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${u['full_name']}', overflow: TextOverflow.ellipsis, style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text)),
+                    Text('${u['email']}', overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.textMuted)),
+                  ],
                 ),
               ),
+            ]),
+          ),
+          RepsiColumn(label: 'Role', flex: 2, cell: (c, u) => Text(_role(u))),
+          RepsiColumn(label: 'Gym', flex: 2, cell: (c, u) => Text('${u['workspace_name'] ?? '—'}')),
+          RepsiColumn(label: 'Phone', flex: 2, cell: (c, u) => Text('${u['phone'] ?? '—'}')),
+          RepsiColumn(label: 'Status', cell: (c, u) => Align(alignment: Alignment.centerLeft, child: status(u))),
+          RepsiColumn(
+            label: 'Joined',
+            flex: 2,
+            cell: (c, u) => Text(DateTime.tryParse('${u['created_at']}') == null ? '—' : date.format(DateTime.parse('${u['created_at']}'))),
+          ),
+        ],
+        mobileRowBuilder: (c, u) => Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.border))),
+          child: Row(
+            children: [
+              RepsiAvatar(name: '${u['full_name']}', size: 36),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${u['full_name']}', style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text)),
+                    Text(
+                      [_role(u), u['workspace_name']].where((e) => e != null).join(' · '),
+                      style: AppTypography.caption.copyWith(color: p.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              status(u),
             ],
           ),
         ),
       ),
     );
   }
+
+  static String _id(Map<String, dynamic> u) => '${u['id']}';
 }

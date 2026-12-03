@@ -20,11 +20,58 @@ String? takeReturnTo() {
   return target;
 }
 
+/// Where a signed-in user's app starts, decided by the server's view of the account (role,
+/// gym, personal mode, unfinished setup), never by a choice the user makes again at sign-in.
+String homeFor(AuthState auth) {
+  final user = auth.user;
+  if (user == null) return RouteNames.welcome;
+  if (user.needsGymSetup) return RouteNames.ownerOnboarding;
+  if (user.needsModeChoice) return RouteNames.getStarted;
+  if (user.isIndependent && (auth.activeWorkspaceId ?? '').isEmpty) return RouteNames.userDashboard;
+  return RouteNames.roleDashboard(user.role);
+}
+
+/// Which sign-up journey the visitor picked on the landing page: `gym_owner` or `independent`.
+/// Kept across the WhatsApp code and complete-profile screens, which navigate on their own.
+String _signupIntent = 'independent';
+
+void rememberSignupIntent(String accountType) {
+  _signupIntent = accountType == 'gym_owner' ? 'gym_owner' : 'independent';
+}
+
+String get signupIntent => _signupIntent;
+
+/// After creating (or signing into) an account from a sign-up journey: owners set up their gym,
+/// individuals set up their fitness profile. An existing account with a gym or personal mode
+/// already goes home, so a returning user is never pushed through setup again.
+void goAfterSignup(BuildContext context, AuthState auth, String accountType) {
+  final user = auth.user;
+  if (user == null) return;
+  if (accountType == 'gym_owner' && (user.needsModeChoice || user.needsGymSetup)) {
+    context.go(RouteNames.ownerOnboarding);
+    return;
+  }
+  if (accountType == 'independent' && (user.needsModeChoice || (user.isIndependent && auth.activeWorkspaceId == null))) {
+    context.go(RouteNames.personalOnboarding);
+    return;
+  }
+  goAfterSignIn(context, auth);
+}
+
 void goAfterSignIn(BuildContext context, AuthState auth) {
   final user = auth.user;
-  if (user != null && (user.needsModeChoice || (user.isIndependent && auth.activeWorkspaceId == null))) {
-    // Independent users go straight to their dashboard (or onboarding via signup).
-    context.go(user.needsModeChoice ? RouteNames.personalOnboarding : RouteNames.userDashboard);
+  if (user != null && user.needsGymSetup) {
+    // An owner whose gym hasn't launched: resume setup where they left off.
+    context.go(RouteNames.ownerOnboarding);
+    return;
+  }
+  if (user != null && user.needsModeChoice) {
+    // Signed in, but neither a gym nor personal mode yet: ask once what they're here for.
+    context.go(RouteNames.getStarted);
+    return;
+  }
+  if (user != null && user.isIndependent && auth.activeWorkspaceId == null) {
+    context.go(takeReturnTo() ?? RouteNames.userDashboard);
     return;
   }
   final role = user?.role.toUpperCase();

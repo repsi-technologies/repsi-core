@@ -1,140 +1,165 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
-import '../../../shared/animations/repsi_stagger.dart';
-import '../../../shared/widgets/repsi_card.dart';
-import '../../../l10n/l10n.dart';
-import '../../../app/theme/repsi_palette.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
-class AdminAnalyticsView extends StatelessWidget {
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/repsi_palette.dart';
+import '../../../core/api/api_error.dart';
+import '../../../shared/widgets/repsi_data_table.dart';
+import '../../../shared/widgets/repsi_error_state.dart';
+import '../../../shared/widgets/repsi_skeleton.dart';
+import '../data/admin_api.dart';
+
+/// Platform (SaaS) revenue from `/superadmin/revenue`: collected per month and MRR by plan.
+class AdminAnalyticsView extends ConsumerWidget {
   const AdminAnalyticsView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final revenue = ref.watch(adminRevenueProvider);
+    final money = NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹', decimalDigits: 1);
+
     return Scaffold(
-      backgroundColor: context.palette.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          context.l10n.platformAnalytics,
-          style: AppTypography.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
-        ),
-      ),
+      backgroundColor: p.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pageHorizontalPadding,
-            vertical: 12,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: LayoutBuilder(builder: (context, box) {
+          final desktop = box.maxWidth >= 900;
+          final gutter = desktop ? 32.0 : 16.0;
+          return ListView(
+            padding: EdgeInsets.fromLTRB(gutter, desktop ? 28 : 16, gutter, 32),
             children: [
-              RepsiStaggerItem(
-                index: 0,
-                child: RepsiCard(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(context.l10n.platformMrrGrowth, style: AppTypography.caption),
-                      const SizedBox(height: 6),
-                      Text(
-                        '₹14,20,000',
-                        style: AppTypography.display.copyWith(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          color: context.palette.text,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      SizedBox(
-                        height: 140,
-                        child: LineChart(
-                          LineChartData(
-                            gridData: const FlGridData(show: false),
-                            titlesData: const FlTitlesData(show: false),
-                            borderData: FlBorderData(show: false),
-                            minY: 8,
-                            maxY: 16,
-                            lineBarsData: [
-                              LineChartBarData(
-                                spots: const [
-                                  FlSpot(0, 9.2),
-                                  FlSpot(1, 10.5),
-                                  FlSpot(2, 11.8),
-                                  FlSpot(3, 12.6),
-                                  FlSpot(4, 13.4),
-                                  FlSpot(5, 14.2),
-                                ],
-                                isCurved: true,
-                                curveSmoothness: 0.35,
-                                color: AppColors.primary,
-                                barWidth: 3,
-                                belowBarData: BarAreaData(
-                                  show: true,
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      AppColors.primary.withValues(alpha: 0.25),
-                                      AppColors.primary.withValues(alpha: 0.0),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Text('Revenue', style: AppTypography.heading.copyWith(fontSize: 26, fontWeight: FontWeight.w700, color: p.text)),
+              const SizedBox(height: 2),
+              Text('Subscription revenue collected by REPSI, last 12 months.',
+                  style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
               const SizedBox(height: 20),
-              RepsiStaggerItem(
-                index: 1,
-                child: RepsiCard(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(context.l10n.platformHealth, style: AppTypography.headingSmall.copyWith(fontSize: 16)),
-                      const SizedBox(height: 14),
-                      _HealthRow(label: context.l10n.apiResponseTime, value: '64 ms'),
-                      const Divider(height: 20),
-                      _HealthRow(label: context.l10n.activeGymLicences, value: '42 / 50'),
-                      const Divider(height: 20),
-                      _HealthRow(label: context.l10n.totalCheckinsToday, value: '1,428'),
-                    ],
-                  ),
+              revenue.when(
+                loading: () => const RepsiSkeleton(width: double.infinity, height: 240, borderRadius: BorderRadius.all(Radius.circular(16))),
+                error: (e, _) => RepsiErrorState(
+                  title: 'Couldn\'t load revenue',
+                  message: e is ApiError ? e.message : 'Check your connection and try again.',
+                  onRetry: () => ref.invalidate(adminRevenueProvider),
                 ),
+                data: (r) {
+                  final months = [for (final m in (r['months'] as List? ?? const [])) Map<String, dynamic>.from(m as Map)];
+                  final plans = [for (final m in (r['by_plan'] as List? ?? const [])) Map<String, dynamic>.from(m as Map)];
+                  final kpis = Wrap(spacing: 12, runSpacing: 12, children: [
+                    _Kpi('MRR', money.format((r['mrr'] as num?) ?? 0)),
+                    _Kpi('Collected (12 mo)', money.format((r['total_collected'] as num?) ?? 0)),
+                    _Kpi('Paying gyms', '${plans.fold<int>(0, (a, b) => a + ((b['paying'] as num?)?.toInt() ?? 0))}'),
+                  ]);
+                  final chart = _Card(title: 'Collected per month', child: _MonthBars(months: months, money: money));
+                  final table = RepsiDataTable<Map<String, dynamic>>(
+                    rows: plans,
+                    rowId: (m) => '${m['plan']}',
+                    columns: [
+                      RepsiColumn(label: 'Plan', flex: 2, cell: (c, m) => Text('${m['plan']}')),
+                      RepsiColumn(label: 'Gyms', numeric: true, cell: (c, m) => Text('${m['workspaces']}')),
+                      RepsiColumn(label: 'Paying', numeric: true, cell: (c, m) => Text('${m['paying']}')),
+                      RepsiColumn(label: 'MRR', numeric: true, cell: (c, m) => Text(money.format((m['mrr'] as num?) ?? 0))),
+                    ],
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      kpis,
+                      const SizedBox(height: 16),
+                      if (desktop)
+                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Expanded(flex: 3, child: chart),
+                          const SizedBox(width: 16),
+                          Expanded(flex: 2, child: table),
+                        ])
+                      else ...[chart, const SizedBox(height: 16), table],
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 24),
             ],
-          ),
-        ),
+          );
+        }),
       ),
     );
   }
 }
 
-class _HealthRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _HealthRow({required this.label, required this.value});
+class _Kpi extends StatelessWidget {
+  final String label, value;
+  const _Kpi(this.label, this.value);
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: AppTypography.caption.copyWith(fontSize: 13)),
-        Text(value, style: AppTypography.headingSmall.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
-      ],
+    final p = context.palette;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 180),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+        const SizedBox(height: 8),
+        Text(value, style: AppTypography.heading.copyWith(fontSize: 24, fontWeight: FontWeight.w700, color: p.text)),
+      ]),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  final String title;
+  final Widget child;
+  const _Card({required this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: p.text)),
+        const SizedBox(height: 14),
+        child,
+      ]),
+    );
+  }
+}
+
+class _MonthBars extends StatelessWidget {
+  final List<Map<String, dynamic>> months;
+  final NumberFormat money;
+  const _MonthBars({required this.months, required this.money});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    if (months.isEmpty) return Text('No payments yet.', style: AppTypography.bodySmall.copyWith(color: p.textMuted));
+    final max = months.map((m) => (m['collected'] as num?)?.toDouble() ?? 0).fold<double>(1, (a, b) => b > a ? b : a);
+    return SizedBox(
+      height: 200,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (final m in months)
+            Expanded(
+              child: Tooltip(
+                message: '${m['label']}: ${money.format((m['collected'] as num?) ?? 0)}',
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                    Container(
+                      height: 150 * (((m['collected'] as num?)?.toDouble() ?? 0) / max) + 2,
+                      decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(5)),
+                    ),
+                    const SizedBox(height: 6),
+                    Text('${m['label']}'.split(' ').first,
+                        maxLines: 1, overflow: TextOverflow.clip, style: AppTypography.caption.copyWith(fontSize: 10.5, color: p.textMuted)),
+                  ]),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

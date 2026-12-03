@@ -11,7 +11,7 @@ import 'package:mobile/features/auth/services/auth_service.dart';
 import 'package:mobile/features/auth/views/complete_profile_view.dart';
 import 'package:mobile/features/auth/views/login_view.dart';
 import 'package:mobile/features/auth/views/verify_otp_view.dart';
-import 'package:mobile/features/onboarding/views/onboarding_view.dart';
+import 'package:mobile/features/public/landing/landing_view.dart';
 import 'package:mobile/features/splash/views/splash_view.dart';
 import 'package:mobile/shared/widgets/repsi_white_logo.dart';
 
@@ -69,7 +69,9 @@ Widget _app(Widget home, {AuthState state = const AuthState(status: AuthStatus.u
   final router = GoRouter(routes: [
     GoRoute(path: '/', builder: (_, __) => home),
     GoRoute(path: '/auth/login', builder: (_, __) => const Scaffold(body: Text('login screen'))),
-    GoRoute(path: '/onboarding', builder: (_, __) => const Scaffold(body: Text('onboarding screen'))),
+    GoRoute(path: '/welcome', builder: (_, __) => const Scaffold(body: Text('welcome screen'))),
+    GoRoute(path: '/get-started', builder: (_, __) => const Scaffold(body: Text('get started screen'))),
+    GoRoute(path: '/auth/signup', builder: (_, s) => Scaffold(body: Text('signup as ${s.uri.queryParameters['as']}'))),
     GoRoute(path: '/auth/forgot-password', builder: (_, __) => const Scaffold(body: Text('forgot screen'))),
     GoRoute(path: '/auth/verify-otp', builder: (_, s) => VerifyOtpView(args: s.extra! as VerifyOtpArgs)),
     GoRoute(path: '/auth/complete-profile', builder: (_, s) => CompleteProfileView(args: s.extra! as CompleteProfileArgs)),
@@ -90,14 +92,14 @@ void _phone(WidgetTester tester, Size size) {
 }
 
 void main() {
-  testWidgets('splash shows the brand and sends a signed-out user to onboarding', (tester) async {
+  testWidgets('splash shows the brand and sends a signed-out user to the landing page', (tester) async {
     await tester.pumpWidget(_app(const SplashView()));
     expect(find.byType(RepsiWhiteLogo), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1300));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    expect(find.text('onboarding screen'), findsOneWidget);
+    expect(find.text('welcome screen'), findsOneWidget);
   });
 
   testWidgets('splash waits while the session is still being restored', (tester) async {
@@ -108,38 +110,48 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('onboarding walks through three slides and ends at login', (tester) async {
-    _phone(tester, const Size(360, 640)); // small phone
-
-    await tester.pumpWidget(_app(const OnboardingView()));
-    expect(find.byTooltip('Next'), findsOneWidget);
-    expect(find.byTooltip('Back'), findsNothing);
-    await tester.tap(find.byTooltip('Next'));
+  testWidgets('landing offers separate gym-owner and individual journeys', (tester) async {
+    _phone(tester, const Size(390, 844));
+    await tester.pumpWidget(_app(const LandingView()));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Back'), findsOneWidget);
-    await tester.tap(find.byTooltip('Next'));
-    await tester.pumpAndSettle();
-    expect(find.text('Get started'), findsOneWidget);
-    expect(find.text('Skip'), findsNothing);
+    expect(find.text('I\'m a Gym Owner'), findsOneWidget);
+    expect(find.text('I\'m an Individual'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Get started'));
+    await tester.tap(find.text('I\'m a Gym Owner'));
+    await tester.pumpAndSettle();
+    expect(find.text('signup as owner'), findsOneWidget);
+  });
+
+  testWidgets('landing: individual card starts the personal journey, Log in opens sign-in', (tester) async {
+    _phone(tester, const Size(390, 844));
+    await tester.pumpWidget(_app(const LandingView()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text("I'm an Individual"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("I'm an Individual"));
+    await tester.pumpAndSettle();
+    expect(find.text('signup as individual'), findsOneWidget);
+
+    await tester.pumpWidget(_app(const LandingView()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log in').first);
     await tester.pumpAndSettle();
     expect(find.text('login screen'), findsOneWidget);
   });
 
-  testWidgets('onboarding fits a short screen with large text', (tester) async {
-    _phone(tester, const Size(320, 568));
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
-    await tester.pumpWidget(_app(const OnboardingView()));
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byTooltip('Next'));
+  for (final size in const [Size(320, 568), Size(820, 1180), Size(1440, 900)]) {
+    testWidgets('landing lays out without overflow at ${size.width.toInt()}px', (tester) async {
+      _phone(tester, size);
+      tester.platformDispatcher.textScaleFactorTestValue = size.width < 400 ? 1.3 : 1.0;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(_app(const LandingView()));
       await tester.pumpAndSettle();
-    }
-    expect(tester.takeException(), isNull);
-  });
+      expect(tester.takeException(), isNull);
+      // Desktop shows Get started in the top bar; phones keep the two role cards as the CTA.
+      expect(find.text('Get started'), size.width >= 600 ? findsOneWidget : findsNothing);
+    });
+  }
 
   testWidgets('login validates the mobile number and sends a WhatsApp code', (tester) async {
     _phone(tester, const Size(360, 700));

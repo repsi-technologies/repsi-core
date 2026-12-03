@@ -1,178 +1,113 @@
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
-import '../../../shared/animations/repsi_stagger.dart';
-import '../../../shared/widgets/repsi_card.dart';
-import '../../../shared/widgets/repsi_search_field.dart';
-import '../../../l10n/l10n.dart';
-import '../../../app/theme/repsi_palette.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
-class AdminGymsView extends StatefulWidget {
+import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/repsi_palette.dart';
+import '../../../core/api/api_error.dart';
+import '../../../shared/widgets/repsi_data_table.dart';
+import '../../../shared/widgets/repsi_error_state.dart';
+import '../../../shared/widgets/repsi_badge.dart';
+import '../data/admin_api.dart';
+import 'admin_list_scaffold.dart';
+
+/// Every gym on the platform (`/superadmin/workspaces`): a table on desktop, cards on phones.
+class AdminGymsView extends StatelessWidget {
   const AdminGymsView({super.key});
 
   @override
-  State<AdminGymsView> createState() => _AdminGymsViewState();
+  Widget build(BuildContext context) {
+    return AdminListScaffold(
+      title: 'Gyms',
+      subtitle: 'Every gym on REPSI, with plan, members and owner.',
+      searchHint: 'Search gyms, cities or owners',
+      builder: (context, q) => _GymsTable(query: q),
+    );
+  }
 }
 
-class _AdminGymsViewState extends State<AdminGymsView> {
-  final List<Map<String, dynamic>> _gyms = [
-    {
-      'name': 'Apex Fitness',
-      'owner': 'Nitheesh M',
-      'members': '186',
-      'plan': 'Enterprise',
-      'status': 'Active',
-      'statusColor': AppColors.primary,
-    },
-    {
-      'name': 'Iron Core Gym',
-      'owner': 'David Miller',
-      'members': '342',
-      'plan': 'Pro',
-      'status': 'Active',
-      'statusColor': AppColors.primary,
-    },
-    {
-      'name': 'Velocity Athletic Club',
-      'owner': 'Sarah Jenkins',
-      'members': '98',
-      'plan': 'Starter',
-      'status': 'Trialing',
-      'statusColor': AppColors.warning,
-    },
-    {
-      'name': 'Spartan Power Gym',
-      'owner': 'Vikram Patel',
-      'members': '210',
-      'plan': 'Pro',
-      'status': 'Active',
-      'statusColor': AppColors.primary,
-    },
-  ];
+class _GymsTable extends ConsumerWidget {
+  final String query;
+  const _GymsTable({required this.query});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.palette.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          context.l10n.navGyms,
-          style: AppTypography.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
-        ),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pageHorizontalPadding,
-            vertical: 8,
-          ),
-          child: Column(
-            children: [
-              RepsiStaggerItem(
-                index: 0,
-                child: RepsiSearchField(hintText: context.l10n.searchGymsHint),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView.separated(
-                  itemCount: _gyms.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final gym = _gyms[index];
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final gyms = ref.watch(adminGymsProvider(query));
+    final money = NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹');
+    final date = DateFormat.yMMMd();
 
-                    return RepsiStaggerItem(
-                      index: index + 1,
-                      child: RepsiCard(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: context.palette.primarySoft,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(Icons.storefront_rounded, color: context.palette.primaryDark, size: 22),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        gym['name'] as String,
-                                        style: AppTypography.headingSmall.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: context.palette.text,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: (gym['statusColor'] as Color).withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          gym['status'] as String,
-                                          style: AppTypography.caption.copyWith(
-                                            color: gym['statusColor'] as Color,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 11,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    context.l10n.adminOwnerPlan('${gym['owner']}', '${gym['plan']}'),
-                                    style: AppTypography.caption.copyWith(
-                                      color: context.palette.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  gym['members'] as String,
-                                  style: AppTypography.headingSmall.copyWith(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.palette.text,
-                                  ),
-                                ),
-                                Text(
-                                  'members',
-                                  style: AppTypography.caption.copyWith(
-                                    fontSize: 11,
-                                    color: context.palette.textMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+    String status(Map<String, dynamic> g) =>
+        g['is_active'] == false ? 'Suspended' : (g['onboarding_completed'] == false ? 'Setting up' : 'Active');
+    Widget badge(Map<String, dynamic> g) => RepsiBadge(
+          label: status(g),
+          variant: g['is_active'] == false
+              ? RepsiBadgeVariant.error
+              : (g['onboarding_completed'] == false ? RepsiBadgeVariant.warning : RepsiBadgeVariant.success),
+        );
+
+    return gyms.when(
+      loading: () => const RepsiDataTable<Map<String, dynamic>>(columns: [], rows: [], rowId: _id, loading: true),
+      error: (e, _) => RepsiErrorState(
+        title: 'Couldn\'t load gyms',
+        message: e is ApiError ? e.message : 'Check your connection and try again.',
+        onRetry: () => ref.invalidate(adminGymsProvider(query)),
+      ),
+      data: (rows) => RepsiDataTable<Map<String, dynamic>>(
+        rows: rows,
+        rowId: _id,
+        empty: Text(query.isEmpty ? 'No gyms yet.' : 'No gyms match "$query".',
+            style: AppTypography.body.copyWith(color: p.textMuted)),
+        columns: [
+          RepsiColumn(
+            label: 'Gym',
+            flex: 3,
+            cell: (c, g) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('${g['name']}', style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text)),
+                Text('${g['slug']}', style: AppTypography.caption.copyWith(color: p.textMuted)),
+              ],
+            ),
+          ),
+          RepsiColumn(label: 'City', flex: 2, cell: (c, g) => Text('${g['city'] ?? '—'}')),
+          RepsiColumn(label: 'Owner', flex: 2, cell: (c, g) => Text('${g['owner_name'] ?? '—'}')),
+          RepsiColumn(label: 'Plan', cell: (c, g) => Text('${g['plan'] ?? '—'}')),
+          RepsiColumn(label: 'Members', numeric: true, cell: (c, g) => Text('${g['members_count'] ?? 0}')),
+          RepsiColumn(label: 'MRR', numeric: true, cell: (c, g) => Text(money.format((g['mrr'] as num?) ?? 0))),
+          RepsiColumn(label: 'Status', flex: 2, cell: (c, g) => Align(alignment: Alignment.centerLeft, child: badge(g))),
+          RepsiColumn(
+            label: 'Joined',
+            flex: 2,
+            cell: (c, g) => Text(DateTime.tryParse('${g['created_at']}') == null ? '—' : date.format(DateTime.parse('${g['created_at']}'))),
+          ),
+        ],
+        mobileRowBuilder: (c, g) => Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.border))),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${g['name']}', style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text)),
+                    const SizedBox(height: 2),
+                    Text(
+                      [g['city'], '${g['members_count'] ?? 0} members', g['plan']].where((e) => e != null).join(' · '),
+                      style: AppTypography.caption.copyWith(color: p.textSecondary),
+                    ),
+                  ],
                 ),
               ),
+              badge(g),
             ],
           ),
         ),
       ),
     );
   }
+
+  static String _id(Map<String, dynamic> g) => '${g['id']}';
 }
