@@ -1,5 +1,6 @@
 """GPS activity tracking: stream upload, server-derived map line, records validation, privacy."""
 import uuid
+from datetime import date
 
 from fastapi.testclient import TestClient
 
@@ -164,3 +165,93 @@ def test_legacy_clients_without_new_fields_still_work():
     assert res.status_code == 201
     out = res.json()
     assert out["visibility"] == "private" and out["has_stream"] is False and out["splits"] == []
+
+
+# ── Phase 3: history, stats, records ──────────────────────────────────────
+
+
+def _gps(headers, *, meters=5004, speed=3.0, started="2026-11-02T00:30:00Z", efforts=None, kind="running", **extra):
+    pts, times = _straight_run(meters, speed)
+    body = _payload(pts, times, started_at=started, activity_type=kind, best_efforts=efforts or {}, **extra)
+    res = client.post("/api/v1/personal/activities", json=body, headers=headers)
+    assert res.status_code == 201, res.text
+    return res.json()
+
+
+def test_records_improve_over_time_and_follow_deletes():
+    headers = _user()
+    first = _gps(headers, started="2026-10-01T00:30:00Z", efforts={"1k": 330, "5k": 1700})
+    second = _gps(headers, started="2026-10-08T00:30:00Z", efforts={"1k": 300, "5k": 1750})
+    # Manual (no stream) and indoor entries never set records, whatever they claim.
+    client.post("/api/v1/personal/activities", json={
+        "activity_type": "running", "title": "Typed", "duration_seconds": 600, "distance_meters": 42195,
+        "best_efforts": {"1k": 100},
+    }, headers=headers)
+
+    rec = client.get("/api/v1/personal/records", headers=headers).json()["sports"]["running"]
+    by_key = {r["key"]: r for r in rec}
+    assert by_key["1k"]["value"] == 300 and by_key["1k"]["activity_id"] == second["id"]
+    assert [h["value"] for h in by_key["1k"]["history"]] == [330, 300]
+    assert by_key["5k"]["value"] == 1700 and by_key["5k"]["activity_id"] == first["id"]
+    assert by_key["longest"]["value"] < 6000  # the typed 42 km doesn't count
+
+    mine = client.get(f"/api/v1/personal/activities/{second['id']}/records", headers=headers).json()["records"]
+    assert {(r["key"], r["is_current"]) for r in mine} >= {("1k", True)}
+
+    # Deleting the record holder hands the record back to the previous best.
+    client.delete(f"/api/v1/personal/activities/{second['id']}", headers=headers)
+    rec = client.get("/api/v1/personal/records", headers=headers).json()["sports"]["running"]
+    assert {r["key"]: r["value"] for r in rec}["1k"] == 330
+
+
+def test_records_are_private_to_the_owner():
+    owner, other = _user(), _user()
+    act = _gps(owner, efforts={"1k": 300})
+    assert client.get(f"/api/v1/personal/activities/{act['id']}/records", headers=other).status_code == 404
+    assert client.get("/api/v1/personal/records", headers=other).json() == {"sports": {}}
+
+
+def test_history_pages_without_gaps_or_repeats():
+    headers = _user()
+    ids = [
+        _gps(headers, meters=600, started=f"2026-11-{d:02d}T01:00:00Z")["id"]
+        for d in range(1, 8)
+    ]
+    seen, before = [], None
+    while True:
+        params = {"limit": 3, **({"before": before} if before else {})}
+        page = client.get("/api/v1/personal/activities/history", params=params, headers=headers).json()
+        seen += [i["id"] for i in page["items"]]
+        before = page["next_before"]
+        if not before:
+            break
+    assert seen == list(reversed(ids))
+    ride = client.get("/api/v1/personal/activities/history", params={"sport": "cycling"}, headers=headers).json()
+    assert ride["items"] == []
+
+
+def test_weekly_stats_streak_and_longest():
+    from app.services.activity_stats import ActivityStatsService
+    from tests.conftest import TestingSessionLocal as S
+
+    headers = _user()
+    # Mon 2026-11-16 and Mon 2026-11-23 (two consecutive weeks), plus a ride.
+    _gps(headers, meters=3000, started="2026-11-16T01:00:00Z")
+    _gps(headers, meters=5004, started="2026-11-23T01:00:00Z")
+    _gps(headers, meters=20000, speed=8, started="2026-11-24T01:00:00Z", kind="cycling")
+
+    me = client.get("/api/v1/auth/me", headers=headers).json()
+    user_id = me.get("id") or me.get("user", {}).get("id")
+    with S() as db:
+        stats = ActivityStatsService(db, user_id).stats(period="week", sport=None, today=date(2026, 11, 25))
+        runs = ActivityStatsService(db, user_id).stats(period="week", sport="running", today=date(2026, 11, 25))
+    assert len(stats["buckets"]) == 12
+    assert stats["buckets"][-1]["count"] == 2  # run + ride this week
+    assert stats["streak"] == {"current_weeks": 2, "best_weeks": 2}
+    assert stats["longest"]["activity_type"] == "cycling"
+    assert abs(runs["totals"]["distance_m"] - 8004) < 10
+    assert runs["buckets"][-1]["avg_pace_sec_per_km"] == 333
+
+    api = client.get("/api/v1/personal/activity-stats", params={"period": "month", "sport": "running"}, headers=headers)
+    assert api.status_code == 200 and len(api.json()["buckets"]) == 12
+    assert client.get("/api/v1/personal/activity-stats", params={"period": "day"}, headers=headers).status_code == 422

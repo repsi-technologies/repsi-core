@@ -1,6 +1,6 @@
 # REPSI Activity: GPS tracking, analytics and social fitness
 
-Status (2026-12-03): plan approved with MapTiler, gym members + independent users, default visibility `followers`. **Phase 2 implemented, awaiting real-device testing** (§6).
+Status (2026-12-03): plan approved with MapTiler, gym members + independent users, default visibility `followers`. **Phases 2 and 3 implemented, awaiting real-device testing** (§6, §7).
 
 ## 1. What already exists (audit)
 
@@ -124,3 +124,23 @@ Tests: `test/activity_engine_test.dart` (19), `test/activity_recorder_test.dart`
 - At most the last ~5 s of fixes are lost if the OS kills the app (journal flush interval).
 - No heart rate yet (Health Connect/HealthKit import is Phase 3); no lock-screen pause/finish buttons (notification is informational).
 - Leaderboards, PR history and social sharing are later phases; best efforts are stored per activity now so Phase 3 can build records from them.
+
+## 7. Phase 3: what was built
+
+| Piece | Where |
+|---|---|
+| `GET /personal/activities/history?before=&limit=&sport=`: keyset pages on `(started_at, id)`, legacy raw routes stripped from list rows | `app/api/app/services/activity_stats.py` |
+| `GET /personal/activity-stats?period=week|month|year&sport=`: 12 weeks / 12 months / 5 years of distance, moving time, count, elevation, avg pace (GPS foot sports only); totals; consistency; all-time per sport; longest GPS activity; weekly streak (current and best) | same |
+| `GET /personal/records` and `/personal/activities/{id}/records`: current bests per sport with improvement history; which records an activity set and whether they still stand | same |
+| History screen (filters, infinite scroll, pull-to-refresh, route-shape thumbnails drawn without map tiles), progress dashboard (bar chart, pace trend, streak tiles, all-time), records screen, PR badges on activity detail, Progress / Records / History links on the Activity tab | `app/mobile/lib/features/activity/views/` |
+
+**Change from the plan:** there is no `personal_records` table. Records are derived from each GPS activity's validated `best_efforts_json`, scanned oldest-first. Deleting an activity or its route can never leave a stale record behind, and there is no second copy to keep in sync. The scan reads only a few columns of the user's GPS activities, which is fine at personal-app scale. If it ever gets slow, add a per-user cache invalidated on activity create/delete.
+
+Records rules: GPS-sourced only, not indoor, known distances only, and only when the activity covers the distance at a believable speed (checked at upload). "Longest" uses GPS distance only, so typed-in distances can't win.
+
+Tests: `test_activity_tracking.py` now 11 API tests; `test/activity_screens_test.dart` 15 widget tests (history paging, progress, records, empty states at 320/412 px, light/dark).
+
+### Known limitations (Phase 3)
+- Stats bucket by `performed_on` (the activity's UTC date); a run at 00:30 IST counts on the previous day. Switching to the user's timezone needs a timezone on the personal profile.
+- Gym members reach recording and activity detail from their home screen, but the Progress/Records/History links live on the personal Activity tab; add them to the member shell when the navigation is reworked in Phase 4.
+- Heart-rate charts wait for Health Connect/HealthKit workout import.

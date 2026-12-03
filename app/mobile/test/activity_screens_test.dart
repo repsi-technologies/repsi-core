@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app/theme/app_theme.dart';
+import 'package:mobile/core/api/api_client.dart';
+import 'package:mobile/core/storage/secure_storage_service.dart';
+import 'package:mobile/features/activity/views/activity_history_view.dart';
+import 'package:mobile/features/activity/views/activity_progress_view.dart';
+import 'package:mobile/features/activity/views/personal_records_view.dart';
 import 'package:mobile/features/activity/data/activity_outbox.dart';
 import 'package:mobile/features/activity/data/local_store.dart';
 import 'package:mobile/features/activity/engine/activity_kind.dart';
@@ -78,6 +83,8 @@ Future<(MemoryTextStore, List<Map<String, dynamic>>)> _pump(WidgetTester tester,
 }
 
 void main() {
+  main3();
+
   testWidgets('saving uploads the activity with the chosen title, visibility and indoor distance', (tester) async {
     final (store, uploads) = await _pump(tester, _indoor());
     expect(find.text('Save activity'), findsWidgets);
@@ -118,4 +125,157 @@ void main() {
     expect(find.text('Pace'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+// ── Phase 3 screens ───────────────────────────────────────────────────────
+
+class _FakeHistory extends ActivityHistoryNotifier {
+  _FakeHistory(this.pages) : super(ApiClient(storage: SecureStorageService()), null);
+  final List<List<Map<String, dynamic>>> pages;
+  int served = 0;
+
+  @override
+  Future<void> refresh() async {
+    served = 1;
+    state = ActivityHistoryState(items: pages.first, nextBefore: pages.length > 1 ? 'x' : null, loadedOnce: true);
+  }
+
+  @override
+  Future<void> loadMore() async {
+    if (served >= pages.length) return;
+    state = ActivityHistoryState(
+      items: [...state.items, ...pages[served]],
+      nextBefore: served + 1 < pages.length ? 'x' : null,
+      loadedOnce: true,
+    );
+    served++;
+  }
+}
+
+Map<String, dynamic> _act(int i) => {
+      'id': 'a$i',
+      'title': 'Morning run with a rather long title number $i',
+      'activity_type': i.isEven ? 'running' : 'strength',
+      'started_at': '2026-11-${(i % 28) + 1}T01:00:00Z',
+      'distance_meters': i.isEven ? 5004.0 : null,
+      'moving_seconds': 1668,
+      'duration_seconds': 1700,
+      'avg_pace_sec_per_km': i.isEven ? 333 : null,
+      'total_volume_kg': i.isEven ? 0 : 4200,
+      'summary_polyline': i.isEven ? '_p~iF~ps|U_ulLnnqC_mqNvxq`@' : null,
+      'visibility': i % 3 == 0 ? 'private' : 'followers',
+      'metadata': <String, dynamic>{},
+    };
+
+Map<String, dynamic> _stats() => {
+      'period': 'week',
+      'sport': 'all',
+      'buckets': [
+        for (var i = 0; i < 12; i++)
+          {
+            'start': DateTime.utc(2026, 9, 7).add(Duration(days: 7 * i)).toIso8601String().substring(0, 10),
+            'distance_m': i * 4200.0,
+            'moving_s': i * 1500,
+            'count': i % 3,
+            'elevation_m': i * 12.0,
+            'avg_pace_sec_per_km': i.isEven ? 330 - i : null,
+          },
+      ],
+      'totals': {'distance_m': 277200.0, 'moving_s': 99000, 'count': 12, 'elevation_m': 792.0},
+      'consistency': 0.67,
+      'all_time': {
+        'running': {'distance_m': 512000.0, 'moving_s': 180000, 'count': 90, 'elevation_m': 3000.0},
+        'cycling': {'distance_m': 1200000.0, 'moving_s': 200000, 'count': 40, 'elevation_m': 9000.0},
+      },
+      'longest': {'activity_id': 'a2', 'title': 'Sunday long ride to Nandi Hills', 'distance_m': 120000.0, 'activity_type': 'cycling'},
+      'streak': {'current_weeks': 4, 'best_weeks': 11},
+    };
+
+Map<String, dynamic> _records() => {
+      'running': [
+        for (final k in ['400m', '1k', '1mi', '5k', '10k', 'half_marathon'])
+          {'key': k, 'unit': 'seconds', 'value': 1500, 'activity_id': 'a2', 'title': 'Run', 'achieved_at': '2026-11-02T01:00:00', 'history': [{}, {}]},
+        {'key': 'longest', 'unit': 'meters', 'value': 21300.0, 'activity_id': 'a2', 'title': 'Run', 'achieved_at': '2026-11-02T01:00:00', 'history': [{}]},
+      ],
+    };
+
+Widget _app(Widget home, {bool dark = false, List<Override> overrides = const []}) => ProviderScope(
+      key: UniqueKey(), // fresh container, so changed overrides take effect
+      overrides: overrides,
+      child: MaterialApp(theme: dark ? AppTheme.dark() : AppTheme.light(), home: home),
+    );
+
+void main3() {
+  for (final size in const [Size(320, 640), Size(412, 915)]) {
+    for (final dark in const [false, true]) {
+      final tag = '${size.width.toInt()}px${dark ? ' dark' : ''}';
+
+      testWidgets('history lists, pages and opens without overflow ($tag)', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final fake = _FakeHistory([
+          [for (var i = 0; i < 12; i++) _act(i)],
+          [for (var i = 12; i < 20; i++) _act(i)],
+        ]);
+        await tester.pumpWidget(_app(
+          const ActivityHistoryView(),
+          dark: dark,
+          overrides: [
+            activityHistoryProvider.overrideWith((ref, sport) => fake),
+            activityStoreProvider.overrideWith((ref) async => MemoryTextStore()),
+          ],
+        ));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.textContaining('number 0'), findsOneWidget);
+        await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
+        await tester.pumpAndSettle();
+        expect(fake.state.items.length, 20);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('progress dashboard renders charts, streak and all-time ($tag)', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(_app(
+          const ActivityProgressView(),
+          dark: dark,
+          overrides: [activityStatsProvider.overrideWith((ref, q) async => _stats())],
+        ));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Last 12 weeks'), findsOneWidget);
+        await tester.scrollUntilVisible(find.text('Personal records'), 300);
+        expect(find.text('week streak'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('records list and empty state ($tag)', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(_app(
+          const PersonalRecordsView(),
+          dark: dark,
+          overrides: [personalRecordsProvider.overrideWith((ref) async => _records())],
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text('Half marathon'), findsOneWidget);
+        await tester.scrollUntilVisible(find.text('21.30 km'), 200);
+        expect(find.text('21.30 km'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(_app(
+          const PersonalRecordsView(),
+          dark: dark,
+          overrides: [personalRecordsProvider.overrideWith((ref) async => <String, dynamic>{})],
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text('No records yet'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 }

@@ -34,6 +34,10 @@ class ApiEndpoints {
   static const String personalActivities = '/personal/activities';
   static String personalActivityDetail(String id) => '/personal/activities/$id';
   static String personalActivityStream(String id) => '/personal/activities/$id/stream';
+  static String personalActivityRecords(String id) => '/personal/activities/$id/records';
+  static const String personalActivityHistory = '/personal/activities/history';
+  static const String personalActivityStats = '/personal/activity-stats';
+  static const String personalRecords = '/personal/records';
   static const String personalActivitiesSync = '/personal/activities/sync';
   static String personalPreviousExercise(String key) => '/personal/activities/previous-exercise/$key';
   static const String personalMeasurements = '/personal/measurements';

@@ -11,6 +11,9 @@ import '../../health/providers/health_provider.dart';
 import '../../member/presentation/views/member_activity_view.dart';
 import '../../activity/engine/activity_kind.dart';
 import '../../activity/views/activity_detail_view.dart';
+import '../../activity/views/activity_history_view.dart';
+import '../../activity/views/activity_progress_view.dart';
+import '../../activity/views/personal_records_view.dart';
 import '../../activity/views/record_view.dart';
 import '../../activity/widgets/outbox_banner.dart';
 import '../providers/personal_provider.dart';
@@ -134,6 +137,34 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
               ),
             ),
             const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _HubLink(
+                    icon: LucideIcons.chartColumn,
+                    label: 'Progress',
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityProgressView())),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _HubLink(
+                    icon: LucideIcons.medal,
+                    label: 'Records',
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PersonalRecordsView())),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _HubLink(
+                    icon: LucideIcons.list,
+                    label: 'History',
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityHistoryView())),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             // Health Connect / Step Card
             RepsiCard(
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HealthStepsView())),
@@ -238,6 +269,29 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                 ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _HubLink extends StatelessWidget {
+  const _HubLink({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return RepsiCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      child: Column(
+        children: [
+          Icon(icon, size: 20, color: AppColors.primary),
+          const SizedBox(height: 4),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w600)),
+        ],
       ),
     );
   }

@@ -15,7 +15,9 @@ import '../engine/polyline_codec.dart';
 import '../engine/track_point.dart';
 import '../widgets/activity_format.dart';
 import '../widgets/activity_map.dart';
+import '../providers/activity_providers.dart';
 import '../widgets/activity_stats.dart';
+import 'personal_records_view.dart';
 
 /// Full stream of one of the user's own activities (owner-only endpoint).
 final _streamProvider = FutureProvider.autoDispose.family<Map<String, dynamic>?, String>((ref, id) async {
@@ -166,6 +168,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
             if (n('calories_kcal') != null) StatItem('Calories (est.)', n('calories_kcal')!.round().toString(), 'kcal'),
             if (n('avg_heart_rate') != null) StatItem('Avg heart rate', n('avg_heart_rate')!.toString(), 'bpm'),
           ]),
+          if (a['has_stream'] == true) _RecordBadges(activityId: _id),
           if (efforts.isNotEmpty) ...[
             const SectionTitle('Best efforts'),
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -252,3 +255,30 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
 }
 
 String _msg(Object e) => e is DioException ? ApiError.fromDioException(e).message : 'Something went wrong. Try again.';
+
+/// "Personal record" badges for records this activity set.
+class _RecordBadges extends ConsumerWidget {
+  const _RecordBadges({required this.activityId});
+  final String activityId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final records = ref.watch(activityRecordsProvider(activityId)).valueOrNull ?? const [];
+    if (records.isEmpty) return const SizedBox.shrink();
+    final palette = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final r in records)
+          Chip(
+            avatar: Icon(Icons.emoji_events_outlined, size: 18, color: r['is_current'] == true ? AppColors.primary : palette.textMuted),
+            label: Text(
+              '${r['is_current'] == true ? 'PR' : 'Former PR'} · ${recordLabel(r['key'] as String)} ${recordValue(r)}',
+            ),
+            backgroundColor: r['is_current'] == true ? palette.primarySoft : palette.surfaceSubtle,
+            side: BorderSide.none,
+          ),
+      ]),
+    );
+  }
+}

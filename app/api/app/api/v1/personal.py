@@ -1,12 +1,13 @@
 """Personal fitness API endpoints (accessible to independent users and gym members alike)."""
-from datetime import date
-from typing import Optional
+from datetime import date, datetime, timezone
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.middleware.tenant import TenantContext, get_current_tenant
+from app.services.activity_stats import ActivityStatsService
 from app.schemas.personal import (
     ActivityStreamOut,
     CalorieTargetRequest,
@@ -107,6 +108,51 @@ def list_personal_activities(
     db: Session = Depends(get_db),
 ):
     return PersonalFitnessService(db, tenant.user_id).list_activities(days=days, activity_type=activity_type)
+
+
+@router.get("/activities/history")
+def personal_activity_history(
+    before: Optional[datetime] = None,
+    limit: int = Query(default=20, ge=1, le=50),
+    sport: Optional[Literal["gps", "running", "walking", "hiking", "cycling", "strength", "swimming", "yoga", "hiit", "sports", "custom"]] = None,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """The caller's activities, newest first. Pass `next_before` back as `before` for the next page."""
+    if before is not None and before.tzinfo is not None:
+        before = before.astimezone(timezone.utc).replace(tzinfo=None)
+    return ActivityStatsService(db, tenant.user_id).history(before=before, limit=limit, sport=sport)
+
+
+@router.get("/activity-stats")
+def personal_activity_stats(
+    period: Literal["week", "month", "year"] = "week",
+    sport: Optional[Literal["all", "running", "walking", "hiking", "cycling"]] = None,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Totals per week/month/year, all-time per sport, longest activity, weekly streak."""
+    return ActivityStatsService(db, tenant.user_id).stats(period=period, sport=sport)
+
+
+@router.get("/records")
+def personal_records(
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Personal records from GPS activities, with each record's improvement history."""
+    return ActivityStatsService(db, tenant.user_id).records()
+
+
+@router.get("/activities/{activity_id}/records")
+def personal_activity_records(
+    activity_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Records this activity set (and whether they still stand)."""
+    PersonalFitnessService(db, tenant.user_id).get_activity(activity_id)  # 404 unless it's the caller's
+    return {"records": ActivityStatsService(db, tenant.user_id).records_for_activity(activity_id)}
 
 
 @router.get("/activities/previous-exercise/{exercise_key}")
