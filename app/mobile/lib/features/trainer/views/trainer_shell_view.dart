@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../shared/models/user_model.dart';
 import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
+import '../../../shared/navigation/sidebar_account_card.dart';
 import 'trainer_clients_view.dart';
 import '../../member/presentation/views/trainer_chat_view.dart';
 import 'trainer_home_view.dart';
@@ -39,6 +40,7 @@ class _TrainerShellViewState extends State<TrainerShellView> {
         onTap: _select,
         role: UserRole.trainer,
         maxBodyWidth: 1080,
+        sidebarFooter: const SidebarAccountCard(),
       ),
     );
   }

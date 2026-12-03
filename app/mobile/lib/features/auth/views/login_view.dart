@@ -9,7 +9,6 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/api/api_error.dart';
 import '../../../shared/widgets/google_logo_icon.dart';
-import '../../../shared/widgets/repsi_bottom_sheet.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_error_banner.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
@@ -159,39 +158,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
     );
   }
 
-  void _showOwnerSignup() {
-    RepsiBottomSheet.show<void>(
-      context: context,
-      title: context.l10n.setUpNewGym,
-      child: Builder(
-        builder: (ctx) {
-          final isDark = Theme.of(ctx).brightness == Brightness.dark;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                context.l10n.ownerSignupExplainer,
-                style: AppTypography.bodySecondary.copyWith(color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary),
-              ),
-              const SizedBox(height: AppSpacing.xxl),
-              RepsiButton(
-                text: context.l10n.copyRepsiLink,
-                isFullWidth: true,
-                leadingIcon: const Icon(Icons.link_rounded, size: 18, color: Colors.white),
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  Clipboard.setData(const ClipboardData(text: 'https://repsi.app'));
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.commonLinkCopied)));
-                },
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
   // ─── Layout ─────────────────────────────────────────────────────────────
 
   @override
@@ -218,18 +184,18 @@ class _LoginViewState extends ConsumerState<LoginView> {
         children: [
           _FooterLink(
             prompt: 'New to REPSI?',
-            action: 'Create a free account',
+            action: 'Create an account',
             color: secondary,
             linkColor: link,
-            onTap: busy ? null : () => context.push(RouteNames.signup),
+            onTap: busy ? null : () => context.push(RouteNames.getStarted),
           ),
           _FooterLink(
             prompt: context.l10n.setUpNewGymQuestion,
-            action: context.l10n.startOnRepsi,
+            action: 'Create a gym account',
             color: secondary,
             linkColor: link,
             small: true,
-            onTap: _showOwnerSignup,
+            onTap: busy ? null : () => context.push(RouteNames.signupAs('gym_owner')),
           ),
           if (kDebugMode) ...[
             const SizedBox(height: AppSpacing.sm),

@@ -25,7 +25,9 @@ import '../../features/members/views/member_detail_view.dart';
 import '../../features/members/views/members_list_view.dart';
 import '../../features/more/views/more_view.dart';
 import '../../features/notifications/views/notification_inbox_view.dart';
-import '../../features/onboarding/views/onboarding_view.dart';
+import '../../features/gym_owner/onboarding/owner_onboarding_view.dart';
+import '../../features/public/get_started/get_started_view.dart';
+import '../../features/public/landing/landing_view.dart';
 import '../../features/personal/views/personal_onboarding_view.dart';
 import '../../features/operations/views/operations_view.dart';
 import '../../features/shell/views/app_shell_view.dart';
@@ -35,6 +37,15 @@ import '../../features/trainer/views/trainer_shell_view.dart';
 import '../../features/workspaces/views/workspace_selection_view.dart';
 import '../../shared/animations/repsi_page_transition.dart';
 import 'route_names.dart';
+
+/// The owner's gym pages, closed until the gym's setup is finished.
+const _ownerShellRoutes = {
+  RouteNames.dashboard,
+  RouteNames.members,
+  RouteNames.operations,
+  RouteNames.finance,
+  RouteNames.more,
+};
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   // One router for the app's lifetime: rebuilding it on every auth change would reset the
@@ -53,8 +64,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
       // Keep `?from=` for sign-in steps that navigate themselves (OTP, Google, complete profile).
       rememberReturnTo(state.uri.queryParameters['from']);
-      final isAuthRoute =
-          location.startsWith('/auth') || location == RouteNames.onboarding;
+      final isAuthRoute = location.startsWith('/auth') ||
+          location == RouteNames.onboarding ||
+          location == RouteNames.welcome ||
+          location == RouteNames.getStarted;
 
       // Only the initial session restore parks users on the splash; a sign-in attempt
       // (`loading`) must leave the login form on screen. If user proceeds to onboarding/login, allow it.
@@ -72,16 +85,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return RouteNames.withReturnTo(RouteNames.login, state.uri);
       }
 
-      if (auth.isAuthenticated &&
-          (location == RouteNames.login ||
-              location == RouteNames.splash ||
-              location == RouteNames.selectRole)) {
-        if (auth.user?.needsModeChoice == true) {
-          return RouteNames.personalOnboarding;
-        }
+      final user = auth.user;
+      final home = homeFor(auth);
+      final needsSetup = user?.needsGymSetup == true || user?.needsModeChoice == true;
+
+      // Entry points for a signed-in user: the server's view of the account decides where to go.
+      // Nobody picks their role again at sign-in.
+      if (location == RouteNames.login ||
+          location == RouteNames.splash ||
+          location == RouteNames.selectRole ||
+          location == RouteNames.welcome ||
+          location == RouteNames.onboarding) {
+        if (needsSetup) return home;
         final from = RouteNames.returnTo(state.uri);
         if (from != null) takeReturnTo();
-        return from ?? RouteNames.roleDashboard(auth.user?.role);
+        return from ?? home;
+      }
+
+      // Setup screens only for accounts that still need them.
+      if (location == RouteNames.getStarted && user?.needsModeChoice != true) return home;
+      if (location == RouteNames.ownerOnboarding && !needsSetup) return home;
+
+      // An owner whose gym hasn't launched finishes setup before the gym dashboard.
+      if (user?.needsGymSetup == true && _ownerShellRoutes.contains(location)) {
+        return RouteNames.ownerOnboarding;
+      }
+      // No gym and no personal mode yet: the member dashboard would be empty, so ask first.
+      if (user?.needsModeChoice == true && location == RouteNames.userDashboard) {
+        return RouteNames.getStarted;
       }
 
       // Enforce server-side role authorization
@@ -133,11 +164,37 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: RouteNames.onboarding,
+        path: RouteNames.welcome,
         pageBuilder: (context, state) => buildRepsiPageTransition(
           context: context,
           state: state,
-          child: const OnboardingView(),
+          child: const LandingView(),
+        ),
+      ),
+      // Old intro-carousel links.
+      GoRoute(path: RouteNames.onboarding, redirect: (_, __) => RouteNames.welcome),
+      GoRoute(
+        path: RouteNames.getStarted,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: const GetStartedView(),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.ownerOnboarding,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: const OwnerOnboardingView(),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.joinGym,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: const JoinGymView(),
         ),
       ),
       GoRoute(
@@ -153,7 +210,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildRepsiPageTransition(
           context: context,
           state: state,
-          child: const SignupView(),
+          child: SignupView(
+            key: ValueKey(state.uri.queryParameters['as']),
+            accountType: state.uri.queryParameters['as'] == 'owner' ? 'gym_owner' : 'independent',
+          ),
         ),
       ),
       GoRoute(
@@ -176,11 +236,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: RouteNames.completeProfile,
-        redirect: (_, state) => state.extra is CompleteProfileArgs ? null : RouteNames.login,
+        // A failed submit changes the auth state, which re-runs redirects without `extra`; the
+        // remembered args keep the verified number on screen instead of bouncing to sign-in.
+        redirect: (_, state) {
+          final extra = state.extra;
+          if (extra is CompleteProfileArgs) CompleteProfileArgs.current = extra;
+          return CompleteProfileArgs.current != null ? null : RouteNames.login;
+        },
         pageBuilder: (context, state) => buildRepsiPageTransition(
           context: context,
           state: state,
-          child: CompleteProfileView(args: state.extra! as CompleteProfileArgs),
+          child: CompleteProfileView(args: (state.extra as CompleteProfileArgs?) ?? CompleteProfileArgs.current!),
         ),
       ),
       GoRoute(

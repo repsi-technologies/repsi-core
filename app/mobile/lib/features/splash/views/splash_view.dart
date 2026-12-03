@@ -86,11 +86,13 @@ class _SplashViewState extends ConsumerState<SplashView> with SingleTickerProvid
         GoRouter.of(context).routerDelegate.currentConfiguration.uri);
     if (auth.isAuthenticated) {
       if (from != null) takeReturnTo();
-      context.go(from ?? RouteNames.roleDashboard(auth.user?.role));
+      final home = homeFor(auth);
+      final setup = home == RouteNames.ownerOnboarding || home == RouteNames.getStarted;
+      context.go(setup ? home : (from ?? home));
     } else if (from != null) {
       context.go(Uri(path: RouteNames.login, queryParameters: {'from': from}).toString());
     } else {
-      context.go(RouteNames.onboarding);
+      context.go(RouteNames.welcome);
     }
   }
 

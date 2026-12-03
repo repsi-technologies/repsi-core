@@ -9,6 +9,7 @@ import '../../../core/providers/api_provider.dart';
 import '../../../core/providers/storage_provider.dart';
 import '../../../core/storage/secure_storage_service.dart';
 import '../../../shared/models/user_model.dart';
+import '../google/google_web_token.dart';
 import '../services/auth_service.dart';
 
 import '../../../l10n/l10n.dart';
@@ -157,6 +158,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
   }
 
+  /// Adopts a session the server issued mid-flow (e.g. gym setup re-scopes the token to the new
+  /// gym). The user and workspace come from the server's response, never from the client.
+  Future<void> adoptSession(Map<String, dynamic> json) async {
+    await _establishSession(AuthResponse.fromJson(json));
+  }
+
   Future<bool> _guarded(
       Future<void> Function() action, String fallbackMessage) async {
     state = state.copyWith(status: AuthStatus.loading, clearError: true);
@@ -192,16 +199,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (state.status == AuthStatus.loading) return false;
     state = state.copyWith(status: AuthStatus.loading, clearError: true);
     try {
-      final googleSignIn = GoogleSignIn(scopes: const ['email', 'profile']);
-      final account = await googleSignIn.signIn();
-      if (account == null) {
+      // The backend validates an OAuth *access* token with Google (tokeninfo), not an ID token.
+      String? token;
+      if (kIsWeb) {
+        token = await requestGoogleWebAccessToken();
+      } else {
+        final googleSignIn = GoogleSignIn(scopes: const ['email', 'profile']);
+        final account = await googleSignIn.signIn();
+        token = account == null ? null : (await account.authentication).accessToken ?? '';
+      }
+      if (token == null) {
+        // Closed the Google window: back to the form, no error.
         state = const AuthState(status: AuthStatus.unauthenticated);
         return false;
       }
-      final auth = await account.authentication;
-      // The backend validates an OAuth *access* token with Google (tokeninfo), not an ID token.
-      final token = auth.accessToken;
-      if (token == null || token.isEmpty) {
+      if (token.isEmpty) {
         throw ApiError(
             message:
                 L10n.current.authGoogleNoToken);
@@ -211,6 +223,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       return true;
     } on ApiError catch (e) {
       await _storage.clearAll();
+      state = AuthState(status: AuthStatus.error, errorMessage: e.message);
+      return false;
+    } on GoogleWebSignInError catch (e) {
       state = AuthState(status: AuthStatus.error, errorMessage: e.message);
       return false;
     } catch (e) {
@@ -407,7 +422,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       return L10n.current.authDeleteFailed;
     }
     try {
-      await GoogleSignIn().signOut();
+      if (!kIsWeb) await GoogleSignIn().signOut();
     } catch (_) {}
     await _storage.clearAll();
     state = const AuthState(status: AuthStatus.unauthenticated);
@@ -417,7 +432,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> logout() async {
     await _authService.logout();
     try {
-      await GoogleSignIn().signOut();
+      if (!kIsWeb) await GoogleSignIn().signOut();
     } catch (_) {}
     await _storage.clearAll();
     state = const AuthState(status: AuthStatus.unauthenticated);

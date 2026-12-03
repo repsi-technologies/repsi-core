@@ -25,7 +25,7 @@ import 'package:mobile/features/activity/providers/activity_providers.dart';
 import 'package:mobile/features/activity/recording/location_source.dart';
 import 'package:mobile/features/activity/views/record_view.dart';
 import 'package:mobile/features/member/presentation/views/workout_dashboard_view.dart';
-import 'package:mobile/features/onboarding/views/onboarding_view.dart';
+import 'package:mobile/features/public/landing/landing_view.dart';
 import 'package:mobile/l10n/l10n.dart';
 import 'package:mobile/shared/widgets/language_selector_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -213,7 +213,7 @@ void main() {
   group('layout with long translations', () {
     for (final lang in AppLanguage.values) {
       for (final size in const [Size(320, 640), Size(412, 915)]) {
-        testWidgets('${lang.code} at ${size.width.toInt()}px: sign-in, onboarding and the language sheet do not overflow', (tester) async {
+        testWidgets('${lang.code} at ${size.width.toInt()}px: sign-in, landing and the language sheet do not overflow', (tester) async {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
@@ -222,7 +222,7 @@ void main() {
 
           for (final screen in const [
             LoginView(),
-            OnboardingView(),
+            LandingView(),
             MemberMembershipView(),
             WorkoutDashboardView(),
             RecordView(),

@@ -1,341 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
-import '../../../app/routes/route_names.dart';
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
-import '../../../shared/widgets/repsi_white_logo.dart';
-import '../../../l10n/l10n.dart';
-import '../../../shared/widgets/language_selector_sheet.dart';
 
-/// Three-step introduction on the ink canvas. Each slide shows a small preview of the real
-/// product (drawn in Flutter, so it stays crisp and on-brand) instead of stock imagery.
-class OnboardingView extends StatefulWidget {
-  const OnboardingView({super.key});
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../l10n/l10n.dart';
 
-  @override
-  State<OnboardingView> createState() => _OnboardingViewState();
-}
+/// Small, crisp product illustrations drawn in Flutter (sample data, not stock imagery):
+/// a member's gym pass, the owner's members list and the owner's insights. Used on the landing
+/// page and the sign-in brand panel. Hidden from screen readers by [ProductPreviewFrame].
 
-class _OnboardingViewState extends State<OnboardingView> {
-  final PageController _pageController = PageController();
-  int _page = 0;
-
-  List<_Slide> get _slides {
-    final l = context.l10n;
-    return [
-      _Slide(lead: '${l.onboarding1Lead}\n', accent: l.onboarding1Accent, body: l.onboarding1Body, preview: const _PassPreview()),
-      _Slide(lead: '${l.onboarding2Lead}\n', accent: l.onboarding2Accent, tail: ' ${l.onboarding2Tail}', body: l.onboarding2Body, preview: const _MembersPreview()),
-      _Slide(lead: '${l.onboarding3Lead}\n', accent: l.onboarding3Accent, body: l.onboarding3Body, preview: const _InsightsPreview()),
-    ];
-  }
+/// Scales a preview as a whole (not by system text size) and hides its sample data from
+/// screen readers.
+class ProductPreviewFrame extends StatelessWidget {
+  final Widget child;
+  const ProductPreviewFrame({super.key, required this.child});
 
   @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  bool get _reduceMotion => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-
-  void _finish() => context.go(RouteNames.login);
-
-  void _goTo(int page) {
-    HapticFeedback.selectionClick();
-    if (_reduceMotion) {
-      _pageController.jumpToPage(page);
-    } else {
-      _pageController.animateToPage(page, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
-    }
-  }
-
-  void _next() => _page < _slides.length - 1 ? _goTo(_page + 1) : _finish();
-
-  @override
-  Widget build(BuildContext context) {
-    final isLast = _page == _slides.length - 1;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: AppColors.ink,
-      ),
-      child: Scaffold(
-        backgroundColor: AppColors.ink,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.sm, AppSpacing.sm, 0),
-                child: SizedBox(
-                  height: 48,
-                  child: Row(
-                    children: [
-                      const RepsiWhiteLogo(height: 34),
-                      const Spacer(),
-                      const LanguageButton(color: AppColors.inkText),
-                      if (!isLast)
-                        TextButton(
-                          onPressed: _finish,
-                          style:
-                              TextButton.styleFrom(foregroundColor: AppColors.inkText, minimumSize: const Size(56, 44)),
-                          child: Text(context.l10n.skip, style: AppTypography.button.copyWith(color: AppColors.inkTextSecondary)),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _slides.length,
-                  onPageChanged: (i) => setState(() => _page = i),
-                  itemBuilder: (context, i) => _SlidePage(slide: _slides[i], index: i, count: _slides.length),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.lg, AppSpacing.xxl, AppSpacing.xxl),
-                child: SizedBox(
-                  height: 56,
-                  child: Row(
-                    children: [
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 180),
-                        child: _page == 0
-                            ? const SizedBox(width: 0)
-                            : Padding(
-                                padding: const EdgeInsets.only(right: AppSpacing.lg),
-                                child: _RoundButton(
-                                  tooltip: context.l10n.commonBack,
-                                  icon: Icons.arrow_back_rounded,
-                                  filled: false,
-                                  onPressed: () => _goTo(_page - 1),
-                                ),
-                              ),
-                      ),
-                      Expanded(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          layoutBuilder: (current, previous) => Stack(
-                            alignment: Alignment.centerRight,
-                            children: [...previous, if (current != null) current],
-                          ),
-                          transitionBuilder: (child, anim) => FadeTransition(opacity: anim, child: child),
-                          child: isLast
-                              ? FilledButton.icon(
-                                  key: const ValueKey('start'),
-                                  onPressed: _finish,
-                                  iconAlignment: IconAlignment.end,
-                                  icon: const Icon(Icons.arrow_forward_rounded, size: 20),
-                                  label: Text(context.l10n.getStarted, maxLines: 1, overflow: TextOverflow.ellipsis),
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    foregroundColor: Colors.white,
-                                    minimumSize: const Size(0, 56),
-                                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                                    textStyle: AppTypography.buttonLarge,
-                                    shape: const StadiumBorder(),
-                                  ),
-                                )
-                              : _RoundButton(
-                                  key: const ValueKey('next'),
-                                  tooltip: context.l10n.next,
-                                  icon: Icons.arrow_forward_rounded,
-                                  filled: true,
-                                  onPressed: _next,
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: MediaQuery.withNoTextScaling(child: FittedBox(fit: BoxFit.contain, child: child)),
+      );
 }
-
-class _Slide {
-  final String lead;
-  final String accent;
-  final String tail;
-  final String body;
-  final Widget preview;
-
-  const _Slide({required this.lead, required this.accent, this.tail = '', required this.body, required this.preview});
-}
-
-class _SlidePage extends StatelessWidget {
-  final _Slide slide;
-  final int index;
-  final int count;
-
-  const _SlidePage({required this.slide, required this.index, required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final copy = Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.sm, AppSpacing.xxl, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _Progress(count: count, index: index),
-              const SizedBox(height: AppSpacing.xl),
-              Semantics(
-                header: true,
-                child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: slide.lead),
-                    TextSpan(text: slide.accent, style: const TextStyle(color: AppColors.primaryBright)),
-                    TextSpan(text: slide.tail),
-                  ]),
-                  // Indic scripts need taller lines and no negative tracking; their words are longer too.
-                  style: AppTypography.display.copyWith(
-                    fontSize: (constraints.maxHeight < 460 ? 28 : 34) - (AppTypography.isIndic ? 6 : 0),
-                    height: AppTypography.isIndic ? 1.4 : 1.1,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: AppTypography.isIndic ? 0 : -1.0,
-                    color: AppColors.inkText,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(slide.body, style: AppTypography.body.copyWith(color: AppColors.inkTextSecondary)),
-            ],
-          ),
-        );
-
-        // Very short screens (or very large text): a fixed, smaller preview and a scrolling page.
-        if (constraints.maxHeight < 440) {
-          return SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [SizedBox(height: 170, child: _PreviewStage(preview: slide.preview)), copy],
-            ),
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [Expanded(child: _PreviewStage(preview: slide.preview)), copy],
-        );
-      },
-    );
-  }
-}
-
-/// The preview on a soft glow, faded into the canvas at the bottom like a photo bleeding off the page.
-class _PreviewStage extends StatelessWidget {
-  final Widget preview;
-
-  const _PreviewStage({required this.preview});
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(0.2, 0.1),
-              radius: 0.75,
-              colors: [Color(0x33F15A24), Color(0x00101114)],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.xl, AppSpacing.xxl, AppSpacing.xxl),
-          // Sample data in an illustration: hidden from screen readers, and scaled as a whole
-          // rather than by the system text size.
-          child: ExcludeSemantics(
-            child: MediaQuery.withNoTextScaling(
-              child: FittedBox(fit: BoxFit.contain, child: preview),
-            ),
-          ),
-        ),
-        const Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 40,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x00101114), AppColors.ink],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Progress extends StatelessWidget {
-  final int count;
-  final int index;
-
-  const _Progress({required this.count, required this.index});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: context.l10n.onboardingStep(index + 1, count),
-      child: Row(
-        children: [
-          for (var i = 0; i < count; i++)
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
-              margin: const EdgeInsets.only(right: 6),
-              width: i == index ? 28 : 12,
-              height: 4,
-              decoration: BoxDecoration(
-                color: i <= index ? AppColors.primaryBright : AppColors.inkBorder,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RoundButton extends StatelessWidget {
-  final String tooltip;
-  final IconData icon;
-  final bool filled;
-  final VoidCallback onPressed;
-
-  const _RoundButton(
-      {super.key, required this.tooltip, required this.icon, required this.filled, required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      style: IconButton.styleFrom(
-        fixedSize: const Size.square(56),
-        backgroundColor: filled ? AppColors.primary : Colors.transparent,
-        foregroundColor: filled ? Colors.white : AppColors.inkText,
-        side: filled ? null : const BorderSide(color: AppColors.inkBorder),
-      ),
-      icon: Icon(icon, size: 22),
-    );
-  }
-}
-
-// ─── Product previews ────────────────────────────────────────────────────────
-// Fixed-size compositions scaled by FittedBox. Numbers and names are illustrative only.
 
 const _previewWidth = 320.0;
 
@@ -406,8 +89,8 @@ class _Initials extends StatelessWidget {
 }
 
 /// Slide 1: a member's gym pass with a check-in confirmation.
-class _PassPreview extends StatelessWidget {
-  const _PassPreview();
+class PassPreview extends StatelessWidget {
+  const PassPreview({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -520,8 +203,8 @@ class _QrPainter extends CustomPainter {
 }
 
 /// Slide 2: the member list with plan and status at a glance.
-class _MembersPreview extends StatelessWidget {
-  const _MembersPreview();
+class MembersPreview extends StatelessWidget {
+  const MembersPreview({super.key});
 
   static const _rows = [
     ('AK', 'Arjun Kumar', 'Monthly · 21 days left', 'Active', Color(0xFF34D399), Color(0xFF60A5FA)),
@@ -604,8 +287,8 @@ class _MembersPreview extends StatelessWidget {
 }
 
 /// Slide 3: the owner dashboard with key numbers and a week of check-ins.
-class _InsightsPreview extends StatelessWidget {
-  const _InsightsPreview();
+class InsightsPreview extends StatelessWidget {
+  const InsightsPreview({super.key});
 
   static const _week = [0.46, 0.62, 0.55, 0.78, 0.7, 0.92, 0.38];
   static const _days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];

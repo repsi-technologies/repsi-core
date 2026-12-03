@@ -67,6 +67,10 @@ class UserModel {
   final bool emailVerified;
   final bool phoneVerified;
 
+  /// Server says setup isn't finished: an owner whose gym hasn't launched, or a new account that
+  /// hasn't picked personal fitness or a gym yet (`onboarding_required` on /auth/me).
+  final bool onboardingRequired;
+
   UserModel({
     required this.id,
     required this.email,
@@ -82,6 +86,7 @@ class UserModel {
     this.fitnessMode,
     this.emailVerified = false,
     this.phoneVerified = false,
+    this.onboardingRequired = false,
   });
 
   bool get isIndependent =>
@@ -92,8 +97,16 @@ class UserModel {
       (fitnessMode != 'independent' &&
           (role.toUpperCase() == 'USER' || role.toUpperCase() == 'MEMBER'));
 
+  bool get isOwner => role.toUpperCase() == 'OWNER';
+
+  /// An owner whose gym exists but hasn't finished setup (business, hours, branch, launch).
+  bool get needsGymSetup => isOwner && onboardingRequired;
+
+  /// Signed in with no gym and no personal mode yet (e.g. a new Google account): the server marks
+  /// these `onboarding_required`. [hasGym] can't tell: it counts any non-independent USER as a member.
   bool get needsModeChoice =>
-      !hasGym &&
+      onboardingRequired &&
+      (workspaceId == null || workspaceId!.isEmpty) &&
       fitnessMode != 'independent' &&
       !isSuperadmin &&
       role.toUpperCase() == 'USER';
@@ -114,6 +127,7 @@ class UserModel {
       fitnessMode: json['fitness_mode']?.toString(),
       emailVerified: json['email_verified'] == true,
       phoneVerified: json['phone_verified'] == true,
+      onboardingRequired: json['onboarding_required'] == true,
     );
   }
 
@@ -133,6 +147,7 @@ class UserModel {
       'fitness_mode': fitnessMode,
       'email_verified': emailVerified,
       'phone_verified': phoneVerified,
+      'onboarding_required': onboardingRequired,
     };
   }
 
@@ -166,6 +181,7 @@ class UserModel {
       fitnessMode: fitnessMode ?? this.fitnessMode,
       emailVerified: emailVerified ?? this.emailVerified,
       phoneVerified: phoneVerified ?? this.phoneVerified,
+      onboardingRequired: onboardingRequired,
     );
   }
 }

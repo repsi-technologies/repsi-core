@@ -54,6 +54,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final gymName = ref.watch(workspaceProvider).activeWorkspace?.name ?? auth.user?.gymName ?? context.l10n.yourGym;
     final dash = ref.watch(dashboardProvider);
     final metrics = dash.metrics;
+    final desktop = MediaQuery.sizeOf(context).width >= 1024;
+    final gutter = desktop ? AppSpacing.xxxl : AppSpacing.xl;
 
     return Scaffold(
       backgroundColor: c.canvas,
@@ -65,7 +67,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.md, 0),
+                padding: EdgeInsets.fromLTRB(gutter, desktop ? AppSpacing.xxl : AppSpacing.md, desktop ? gutter : AppSpacing.md, 0),
                 sliver: SliverToBoxAdapter(
                   child: _Header(
                     gymName: gymName,
@@ -78,7 +80,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xxxl),
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxxl),
                 sliver: SliverList.list(
                   children: [
                     const _TrialBanner(),
@@ -90,30 +92,15 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                         message: dash.errorMessage ?? context.l10n.commonCheckConnection,
                         onRetry: _refresh,
                       )
-                    else ...[
-                      _RevenueCard(metrics: metrics, palette: c),
-                      const SizedBox(height: AppSpacing.md),
-                      _TodayStrip(metrics: metrics, palette: c),
-                      const SizedBox(height: AppSpacing.xxl),
-                      _QuickActions(palette: c),
-                      if (metrics.expiringMemberships > 0) ...[
-                        const SizedBox(height: AppSpacing.xxl),
-                        _SectionTitle(context.l10n.needsAttention, palette: c),
-                        _AttentionRow(
-                          icon: Icons.event_busy_rounded,
-                          tone: isDark ? AppColors.darkWarning : context.palette.warning,
-                          title: context.l10n.dashExpiringSoon(metrics.expiringMemberships),
-                          subtitle: context.l10n.remindToRenew,
-                          onTap: () => context.go(RouteNames.members),
-                          palette: c,
-                        ),
-                      ],
-                      const SizedBox(height: AppSpacing.xxl),
-                      _SectionTitle(context.l10n.checkIns, trailing: context.l10n.dashPeakHour(metrics.attendancePeakHour), palette: c),
-                      _AttendanceChart(points: metrics.attendanceChart, palette: c),
-                      const SizedBox(height: AppSpacing.xxl),
-                      _InsideNowSection(palette: c),
-                    ],
+                    else
+                      LayoutBuilder(
+                        builder: (context, box) => box.maxWidth >= 880
+                            ? _desktopGrid(metrics, c, isDark)
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: _phoneColumn(metrics, c, isDark),
+                              ),
+                      ),
                   ],
                 ),
               ),
@@ -123,6 +110,72 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       ),
     );
   }
+
+  /// Phones: one column, most important first.
+  List<Widget> _phoneColumn(DashboardMetricsModel metrics, _Palette c, bool isDark) => [
+        _RevenueCard(metrics: metrics, palette: c),
+        const SizedBox(height: AppSpacing.md),
+        _TodayStrip(metrics: metrics, palette: c),
+        const SizedBox(height: AppSpacing.xxl),
+        _QuickActions(palette: c),
+        ..._attention(metrics, c, isDark),
+        const SizedBox(height: AppSpacing.xxl),
+        _SectionTitle(context.l10n.checkIns, trailing: context.l10n.dashPeakHour(metrics.attendancePeakHour), palette: c),
+        _AttendanceChart(points: metrics.attendanceChart, palette: c),
+        const SizedBox(height: AppSpacing.xxl),
+        _InsideNowSection(palette: c),
+      ];
+
+  /// Desktop: money and trends on the left, today and actions on the right, so the whole day
+  /// fits on one screen instead of a phone column stretched across a monitor.
+  Widget _desktopGrid(DashboardMetricsModel metrics, _Palette c, bool isDark) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _RevenueCard(metrics: metrics, palette: c),
+                const SizedBox(height: AppSpacing.xxl),
+                _SectionTitle(context.l10n.checkIns,
+                    trailing: context.l10n.dashPeakHour(metrics.attendancePeakHour), palette: c),
+                _AttendanceChart(points: metrics.attendanceChart, palette: c),
+                const SizedBox(height: AppSpacing.xxl),
+                _InsideNowSection(palette: c),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xxl),
+          Expanded(
+            flex: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _TodayStrip(metrics: metrics, palette: c),
+                const SizedBox(height: AppSpacing.xxl),
+                _QuickActions(palette: c),
+                ..._attention(metrics, c, isDark),
+              ],
+            ),
+          ),
+        ],
+      );
+
+  List<Widget> _attention(DashboardMetricsModel metrics, _Palette c, bool isDark) => [
+        if (metrics.expiringMemberships > 0) ...[
+          const SizedBox(height: AppSpacing.xxl),
+          _SectionTitle(context.l10n.needsAttention, palette: c),
+          _AttentionRow(
+            icon: Icons.event_busy_rounded,
+            tone: isDark ? AppColors.darkWarning : context.palette.warning,
+            title: context.l10n.dashExpiringSoon(metrics.expiringMemberships),
+            subtitle: context.l10n.remindToRenew,
+            onTap: () => context.go(RouteNames.members),
+            palette: c,
+          ),
+        ],
+      ];
 
   List<Widget> _loading() => [
         const RepsiSkeleton(width: double.infinity, height: 148, borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusCard))),

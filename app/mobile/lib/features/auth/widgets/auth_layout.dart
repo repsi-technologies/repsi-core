@@ -6,6 +6,10 @@ import '../../../app/theme/app_typography.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/language_selector_sheet.dart';
+import '../../../app/routes/route_names.dart';
+import '../../../core/responsive/responsive.dart';
+import '../../../shared/widgets/repsi_white_logo.dart';
+import '../../public/landing/widgets/product_previews.dart';
 import '../../../app/theme/repsi_palette.dart';
 /// Shared frame for the sign-in screens: a quiet canvas with one warm wash in the corner, a
 /// predictable back button, and content that scrolls above the keyboard with [footer] kept at the
@@ -28,8 +32,8 @@ class AuthLayout extends StatelessWidget {
       child: Scaffold(
         backgroundColor: canvas,
         // A plain, quiet canvas: no glow or gradient wash, so the form carries the page.
-        body: SizedBox.expand(
-          child: SafeArea(
+        body: LayoutBuilder(builder: (context, outer) {
+          final form = SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -82,8 +86,81 @@ class AuthLayout extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          );
+          // Desktop: brand panel on the left, the form on the right. Phones/tablets: form only.
+          if (outer.maxWidth < Breakpoints.desktop) return SizedBox.expand(child: form);
+          return Row(
+            children: [
+              Expanded(flex: 5, child: AuthBrandPanel(dense: outer.maxWidth < 1280)),
+              Expanded(flex: 6, child: form),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// The left half of the desktop sign-in screens: what REPSI is, with a product preview, so a
+/// 1440px window is not a phone-width form floating in black.
+class AuthBrandPanel extends StatelessWidget {
+  final bool dense;
+  const AuthBrandPanel({super.key, this.dense = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final base = AppTypography.display.copyWith(
+      fontSize: dense ? 38 : 46,
+      height: 1.06,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -1.4,
+      color: AppColors.inkText,
+    );
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.ink,
+        gradient: RadialGradient(
+          center: Alignment(0.6, 0.5),
+          radius: 1.0,
+          colors: [Color(0x22F15A24), AppColors.ink],
         ),
+      ),
+      padding: EdgeInsets.fromLTRB(dense ? 40 : 56, 40, dense ? 40 : 56, 36),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: () => context.go(RouteNames.welcome),
+            borderRadius: BorderRadius.circular(8),
+            child: const Padding(padding: EdgeInsets.all(4), child: RepsiWhiteLogo(height: 26)),
+          ),
+          const Spacer(),
+          Text.rich(
+            TextSpan(children: [
+              const TextSpan(text: 'Your Fitness.\nYour Community.\n'),
+              TextSpan(text: 'Your Progress.', style: base.copyWith(color: AppColors.primaryBright)),
+            ]),
+            style: base,
+          ),
+          const SizedBox(height: 16),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Text(
+              'Run your gym, train your members and track your own progress, in one app.',
+              style: AppTypography.body.copyWith(fontSize: 16, height: 1.55, color: AppColors.inkTextSecondary),
+            ),
+          ),
+          const SizedBox(height: 32),
+          const Expanded(
+            flex: 3,
+            child: Align(alignment: Alignment.centerLeft, child: ProductPreviewFrame(child: InsightsPreview())),
+          ),
+          const Spacer(),
+          Text(
+            'Gym owners · trainers · members · individuals',
+            style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary, letterSpacing: 0.2),
+          ),
+        ],
       ),
     );
   }

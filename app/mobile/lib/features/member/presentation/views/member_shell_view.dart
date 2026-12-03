@@ -5,6 +5,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/models/user_model.dart';
 import '../../../../shared/navigation/repsi_bottom_nav.dart';
 import '../../../../shared/navigation/repsi_adaptive_scaffold.dart';
+import '../../../../shared/navigation/sidebar_account_card.dart';
 import '../../../ai/views/ai_workout_coach_view.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../coaching/views/workout_plan_view.dart';
@@ -89,6 +90,7 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
         role: UserRole.user,
         customItems: navItems,
         maxBodyWidth: 840,
+        sidebarFooter: const SidebarAccountCard(),
       ),
     );
   }

@@ -5,15 +5,16 @@ import '../../app/theme/app_typography.dart';
 import '../../app/theme/repsi_palette.dart';
 import '../models/user_model.dart';
 import '../widgets/repsi_white_logo.dart';
+import '../../core/responsive/responsive.dart';
 import 'repsi_bottom_nav.dart';
 
 /// Layout breakpoints shared by every shell and wide-screen screen.
 class RepsiBreakpoints {
-  /// From here up the shell shows a compact icon rail instead of the bottom bar.
-  static const double rail = 720;
+  /// From here up the shell shows a compact icon rail instead of the bottom bar (tablets).
+  static const double rail = Breakpoints.tablet;
 
   /// From here up the rail expands into a labelled sidebar (desktop / web dashboard).
-  static const double sidebar = 1024;
+  static const double sidebar = Breakpoints.desktop;
 
   static bool isWide(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= rail;
@@ -57,6 +58,10 @@ class RepsiAdaptiveScaffold extends StatelessWidget {
   /// centred and capped at this width. Null lets dashboard pages use the full width.
   final double? maxBodyWidth;
 
+  /// Pinned to the bottom of the rail/sidebar on wide screens (the shells pass
+  /// `SidebarAccountCard`: who is signed in, and the account menu).
+  final Widget? sidebarFooter;
+
   const RepsiAdaptiveScaffold({
     super.key,
     required this.currentIndex,
@@ -67,6 +72,7 @@ class RepsiAdaptiveScaffold extends StatelessWidget {
     this.backgroundColor,
     this.sideLinks = const [],
     this.maxBodyWidth,
+    this.sidebarFooter,
   });
 
   @override
@@ -97,6 +103,7 @@ class RepsiAdaptiveScaffold extends StatelessWidget {
             onTap: onTap,
             extended: width >= RepsiBreakpoints.sidebar,
             links: sideLinks,
+            footer: sidebarFooter,
           ),
           Expanded(
             child: maxBodyWidth == null
@@ -121,6 +128,7 @@ class RepsiSideNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final bool extended;
   final List<RepsiSideLink> links;
+  final Widget? footer;
 
   const RepsiSideNav({
     super.key,
@@ -129,6 +137,7 @@ class RepsiSideNav extends StatelessWidget {
     required this.onTap,
     required this.extended,
     this.links = const [],
+    this.footer,
   });
 
   @override
@@ -203,6 +212,10 @@ class RepsiSideNav extends StatelessWidget {
                 ],
               ),
             ),
+            if (footer != null) ...[
+              Divider(height: 1, color: palette.border),
+              footer!,
+            ],
           ],
         ),
       ),

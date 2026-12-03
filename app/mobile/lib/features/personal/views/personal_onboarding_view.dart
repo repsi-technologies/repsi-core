@@ -177,7 +177,11 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
 
   Future<void> _ensureIndependentActivated() async {
     final user = ref.read(authProvider).user;
-    if (user != null && user.needsModeChoice) {
+    // Anyone without a gym who isn't in personal mode yet (a fresh account picking "Individual").
+    if (user != null &&
+        user.fitnessMode != 'independent' &&
+        (user.workspaceId ?? '').isEmpty &&
+        !user.isSuperadmin) {
       await ref.read(authProvider.notifier).activateIndependentMode();
     }
   }
@@ -248,37 +252,16 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
     }
   }
 
+  /// First-run setup is split into short steps; editing later shows everything on one page.
+  int _stepIndex = 0;
+  static const _stepTitles = ['About you', 'Your goal', 'Experience', 'Preferences'];
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final previewCal = _previewCalories();
 
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        elevation: 0,
-        title: Text(
-          widget.editMode ? 'Fitness Profile' : 'Personalize Your Fitness',
-          style: AppTypography.headingMedium.copyWith(color: p.text),
-        ),
-        actions: [
-          if (!widget.editMode)
-            TextButton(
-              onPressed: _saving ? null : () => _save(skipToHome: true),
-              child: const Text('Skip'),
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 8, AppSpacing.pageHorizontalPadding, 32),
-          children: [
-            Text(
-              'No gym membership or subscription needed. Your personal fitness tools are completely free.',
-              style: AppTypography.bodySmall.copyWith(color: p.textSecondary),
-            ),
-            const SizedBox(height: 16),
+    final aboutYou = <Widget>[
             RepsiTextField(
               label: 'Display Name (Optional)',
               hintText: 'How should we greet you?',
@@ -286,6 +269,118 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
               prefixIcon: Icon(LucideIcons.user, size: 18, color: p.textMuted),
             ),
             const SizedBox(height: 18),
+            RepsiCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(LucideIcons.lock, size: 16, color: AppColors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Body Metrics (Optional & Private)',
+                          style: AppTypography.labelLarge.copyWith(color: p.text),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Used only to estimate daily calories (Mifflin-St Jeor) and track your personal progress.',
+                    style: AppTypography.caption.copyWith(color: p.textSecondary),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: RepsiTextField(
+                          label: 'Age',
+                          hintText: '26',
+                          controller: _ageCtrl,
+                          keyboardType: TextInputType.number,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          initialValue: _gender,
+                          isExpanded: true,
+                          decoration: const InputDecoration(labelText: 'Gender', border: OutlineInputBorder()),
+                          items: [for (final g in _genders) DropdownMenuItem(value: g.$1, child: Text(g.$2))],
+                          onChanged: (v) => setState(() => _gender = v),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: RepsiTextField(
+                          label: 'Weight (kg)',
+                          hintText: '70',
+                          controller: _weightCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: RepsiTextField(
+                          label: 'Height (cm)',
+                          hintText: '172',
+                          controller: _heightCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (previewCal != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: p.primarySoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(LucideIcons.flame, size: 18, color: AppColors.primary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Estimated daily target: $previewCal kcal/day (general fitness estimate, not medical advice)',
+                              style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  // Not a SwitchListTile: its ink would paint under this card's background.
+                  MergeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text('Keep body measurements private', style: AppTypography.bodySmall.copyWith(color: p.text)),
+                        ),
+                        Switch.adaptive(
+                          value: _measurementsPrivate,
+                          onChanged: (v) => setState(() => _measurementsPrivate = v),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    ];
+    final goal = <Widget>[
             Text('Primary Fitness Goal', style: AppTypography.labelLarge.copyWith(color: p.text)),
             const SizedBox(height: 8),
             Wrap(
@@ -315,7 +410,8 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                   ),
               ],
             ),
-            const SizedBox(height: 18),
+    ];
+    final experience = <Widget>[
             Text('Experience Level', style: AppTypography.labelLarge.copyWith(color: p.text)),
             const SizedBox(height: 8),
             SegmentedButton<String>(
@@ -323,7 +419,8 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
               selected: {_experience},
               onSelectionChanged: (s) => setState(() => _experience = s.first),
             ),
-            const SizedBox(height: 18),
+    ];
+    final preferences = <Widget>[
             Text('Preferred Workouts & Activities', style: AppTypography.labelLarge.copyWith(color: p.text)),
             const SizedBox(height: 8),
             Wrap(
@@ -404,124 +501,162 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
               label: '$_durationMinutes min',
               onChanged: (v) => setState(() => _durationMinutes = v.round()),
             ),
-            const SizedBox(height: 12),
-            RepsiCard(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    ];
+
+    if (widget.editMode) {
+      return Scaffold(
+        backgroundColor: p.background,
+        appBar: AppBar(
+          backgroundColor: p.background,
+          elevation: 0,
+          title: Text('Fitness Profile', style: AppTypography.headingMedium.copyWith(color: p.text)),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 8, AppSpacing.pageHorizontalPadding, 32),
                 children: [
-                  Row(
-                    children: [
-                      const Icon(LucideIcons.lock, size: 16, color: AppColors.primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Body Metrics (Optional & Private)',
-                          style: AppTypography.labelLarge.copyWith(color: p.text),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Used only to estimate daily calories (Mifflin-St Jeor) and track your personal progress.',
-                    style: AppTypography.caption.copyWith(color: p.textSecondary),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: RepsiTextField(
-                          label: 'Age',
-                          hintText: '26',
-                          controller: _ageCtrl,
-                          keyboardType: TextInputType.number,
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _gender,
-                          decoration: const InputDecoration(labelText: 'Gender', border: OutlineInputBorder()),
-                          items: [for (final g in _genders) DropdownMenuItem(value: g.$1, child: Text(g.$2))],
-                          onChanged: (v) => setState(() => _gender = v),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: RepsiTextField(
-                          label: 'Weight (kg)',
-                          hintText: '70',
-                          controller: _weightCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: RepsiTextField(
-                          label: 'Height (cm)',
-                          hintText: '172',
-                          controller: _heightCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (previewCal != null) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: p.primarySoft,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(LucideIcons.flame, size: 18, color: AppColors.primary),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Estimated daily target: $previewCal kcal/day (general fitness estimate, not medical advice)',
-                              style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 6),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    value: _measurementsPrivate,
-                    onChanged: (v) => setState(() => _measurementsPrivate = v),
-                    title: Text('Keep body measurements private', style: AppTypography.bodySmall.copyWith(color: p.text)),
+                  ...aboutYou,
+                  const SizedBox(height: 18),
+                  ...goal,
+                  const SizedBox(height: 18),
+                  ...experience,
+                  const SizedBox(height: 18),
+                  ...preferences,
+                  const SizedBox(height: 22),
+                  RepsiButton(
+                    text: 'Save Profile',
+                    isLoading: _saving,
+                    isFullWidth: true,
+                    size: RepsiButtonSize.large,
+                    onPressed: _saving ? null : () => _save(),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 22),
-            RepsiButton(
-              text: widget.editMode ? 'Save Profile' : 'Save & Start Training',
-              isLoading: _saving,
-              isFullWidth: true,
-              size: RepsiButtonSize.large,
-              onPressed: _saving ? null : () => _save(),
-            ),
-            if (!widget.editMode) ...[
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const JoinGymView())),
-                child: const Text('Have a gym invite code? Connect to a gym instead'),
+          ),
+        ),
+      );
+    }
+
+    final steps = [aboutYou, goal, experience, preferences];
+    final subtitles = [
+      'Optional. Used only to estimate your daily calories and track your progress.',
+      'What do you want REPSI to help you with?',
+      'So workouts start at the right level.',
+      'Home, gym or both: pick what you enjoy and what you have.',
+    ];
+    final last = _stepIndex == steps.length - 1;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+    return PopScope(
+      canPop: _stepIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _stepIndex--);
+      },
+      child: Scaffold(
+        backgroundColor: p.background,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, 8, 0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Step ${_stepIndex + 1} of ${steps.length} · ${_stepTitles[_stepIndex]}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(color: p.textSecondary),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _saving ? null : () => _save(skipToHome: true),
+                          child: const Text('Skip for now'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontalPadding),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(end: (_stepIndex + 1) / steps.length),
+                        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+                        builder: (context, v, _) => LinearProgressIndicator(
+                          value: v,
+                          minHeight: 4,
+                          backgroundColor: p.border,
+                          valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+                      child: ListView(
+                        key: ValueKey(_stepIndex),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 24, AppSpacing.pageHorizontalPadding, 24),
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              _stepIndex == 0 ? 'Let\'s personalise REPSI' : _stepTitles[_stepIndex],
+                              style: AppTypography.display.copyWith(fontSize: 28, letterSpacing: -0.6, color: p.text),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(subtitles[_stepIndex], style: AppTypography.body.copyWith(color: p.textSecondary)),
+                          const SizedBox(height: 24),
+                          ...steps[_stepIndex],
+                          if (_stepIndex == 0) ...[
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const JoinGymView())),
+                              child: const Text('Have a gym invite code? Connect to a gym instead'),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 8, AppSpacing.pageHorizontalPadding, 16),
+                    child: Row(
+                      children: [
+                        if (_stepIndex > 0) ...[
+                          RepsiButton(
+                            text: 'Back',
+                            variant: RepsiButtonVariant.outline,
+                            size: RepsiButtonSize.large,
+                            onPressed: _saving ? null : () => setState(() => _stepIndex--),
+                          ),
+                          const SizedBox(width: 12),
+                        ],
+                        Expanded(
+                          child: RepsiButton(
+                            text: last ? 'Save & start training' : 'Continue',
+                            isLoading: _saving,
+                            isFullWidth: true,
+                            size: RepsiButtonSize.large,
+                            onPressed: _saving ? null : (last ? () => _save() : () => setState(() => _stepIndex++)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ],
+            ),
+          ),
         ),
       ),
     );
