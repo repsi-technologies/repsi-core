@@ -8,9 +8,11 @@ from fastapi import HTTPException
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
+from app.core import polyline as route_codec
 from app.core.food_seed import seed_food_catalog
 from app.models.health import HealthDailyActivity
 from app.models.personal import (
+    PersonalActivityStream,
     PersonalActivitySession,
     PersonalFitnessProfile,
     PersonalFoodItem,
@@ -21,6 +23,7 @@ from app.models.personal import (
     PersonalWorkoutPlan,
 )
 from app.schemas.personal import (
+    ActivityStreamIn,
     CalorieTargetRequest,
     PersonalActivityCreate,
     PersonalActivityUpdate,
@@ -145,6 +148,39 @@ def compute_mifflin_st_jeor(
         "method": "Mifflin-St Jeor",
         "disclaimer": CALORIE_DISCLAIMER,
     }
+
+
+# Best-effort keys the app may report, per activity type (mirrors efforts.dart).
+_BEST_EFFORT_METERS: dict[str, dict[str, float]] = {
+    "running": {"400m": 400, "1k": 1000, "1mi": 1609.344, "5k": 5000, "10k": 10000,
+                "half_marathon": 21097.5, "marathon": 42195},
+    "cycling": {"5k": 5000, "10k": 10000, "20k": 20000, "40k": 40000},
+    "walking": {"1k": 1000, "5k": 5000},
+}
+# Fastest believable average speed per sport (m/s); anything faster is a GPS error.
+_MAX_SPEED_MPS = {"running": 12.5, "walking": 4.5, "hiking": 4.5, "cycling": 33.0}
+
+
+def _validated_stream(stream: ActivityStreamIn, duration_seconds: int) -> list[tuple[float, float]]:
+    """Decode and sanity-check an uploaded GPS track. 422 on anything inconsistent."""
+    try:
+        points = route_codec.decode(stream.polyline)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid GPS route: {exc}.") from exc
+    n = len(points)
+    if n < 2:
+        raise HTTPException(status_code=422, detail="A GPS route needs at least two points.")
+    if len(stream.times) != n:
+        raise HTTPException(status_code=422, detail="GPS route times do not match its points.")
+    for arr, name in ((stream.altitudes, "altitudes"), (stream.heart_rates, "heart rates")):
+        if arr is not None and len(arr) != n:
+            raise HTTPException(status_code=422, detail=f"GPS route {name} do not match its points.")
+    if any(t < 0 for t in stream.times) or any(b < a for a, b in zip(stream.times, stream.times[1:])):
+        raise HTTPException(status_code=422, detail="GPS route times must start at 0 and never go back.")
+    # Elapsed time includes pauses, so the track can't be longer than the activity (+1 min slack).
+    if duration_seconds and stream.times[-1] > duration_seconds + 60:
+        raise HTTPException(status_code=422, detail="GPS route is longer than the activity.")
+    return points
 
 
 def _streak_stats(dates_set: set[date], today: date) -> tuple[int, int]:
@@ -435,13 +471,21 @@ class PersonalFitnessService:
             row.title = data.title.strip()
         if data.notes is not None:
             row.notes = data.notes.strip() or None
-        if data.is_private is not None:
+        if data.visibility is not None:
+            row.visibility = data.visibility
+            row.is_private = data.visibility == "private"
+        elif data.is_private is not None:
             row.is_private = data.is_private
+            row.visibility = "private" if data.is_private else "followers"
+        if data.hide_route_ends_m is not None:
+            row.hide_route_ends_m = data.hide_route_ends_m
         if data.clear_route:
             meta = _json_loads_dict(row.metadata_json)
             meta.pop("route_points", None)
             meta["route_deleted"] = True
             row.metadata_json = json.dumps(meta)
+            row.summary_polyline = None
+            self._delete_stream(row.id)
         self.db.commit()
         self.db.refresh(row)
         return self._activity_out(row)
@@ -454,6 +498,7 @@ class PersonalFitnessService:
         )
         if not row:
             raise HTTPException(status_code=404, detail="Activity not found.")
+        self._delete_stream(row.id)  # SQLite doesn't enforce ON DELETE CASCADE
         self.db.delete(row)
         self.db.commit()
         return {"status": "deleted", "id": activity_id}
@@ -489,6 +534,10 @@ class PersonalFitnessService:
         if avg_speed is None and data.distance_meters and data.distance_meters > 0 and data.duration_seconds > 0:
             avg_speed = round((data.distance_meters / 1000.0) / (data.duration_seconds / 3600.0), 2)
 
+        points = _validated_stream(data.stream, data.duration_seconds) if data.stream else None
+        visibility = data.visibility or ("private" if data.is_private else "followers")
+        best_efforts = self._validated_best_efforts(data, points)
+
         row = PersonalActivitySession(
             user_id=self.user_id,
             plan_id=data.plan_id,
@@ -509,13 +558,78 @@ class PersonalFitnessService:
             sets_json=json.dumps(sets_payload) if sets_payload else None,
             metadata_json=json.dumps(data.metadata) if data.metadata else None,
             notes=(data.notes or "").strip() or None,
-            is_private=data.is_private,
+            is_private=visibility == "private",
             client_ref=data.client_ref,
+            moving_seconds=data.moving_seconds,
+            elevation_gain_m=data.elevation_gain_m,
+            max_speed_kmh=data.max_speed_kmh,
+            best_pace_sec_per_km=data.best_pace_sec_per_km,
+            avg_heart_rate=data.avg_heart_rate,
+            max_heart_rate=data.max_heart_rate,
+            visibility=visibility,
+            hide_route_ends_m=data.hide_route_ends_m,
+            # The map line is derived here, never trusted from the client: ~5 m tolerance keeps
+            # a 10 km run around 150–300 points.
+            summary_polyline=route_codec.encode(route_codec.simplify(points, 5.0)) if points else None,
+            splits_json=json.dumps([sp.model_dump() for sp in data.splits]) if data.splits else None,
+            best_efforts_json=json.dumps(best_efforts) if best_efforts else None,
+            source=data.source or ("gps" if points else None),
         )
         self.db.add(row)
+        if points:
+            self.db.flush()
+            self.db.add(PersonalActivityStream(
+                activity_id=row.id,
+                user_id=self.user_id,
+                polyline=data.stream.polyline,
+                times_json=json.dumps(data.stream.times),
+                altitudes_json=json.dumps(data.stream.altitudes) if data.stream.altitudes is not None else None,
+                heart_rates_json=json.dumps(data.stream.heart_rates) if data.stream.heart_rates is not None else None,
+                point_count=len(points),
+            ))
         self.db.commit()
         self.db.refresh(row)
         return self._activity_out(row), False
+
+    def _validated_best_efforts(self, data: PersonalActivityCreate, points) -> dict[str, int]:
+        """Keep only known distances the activity actually covers at a believable speed.
+        Records need a GPS route: manual and indoor entries never set one."""
+        if not data.best_efforts or not points or (data.session_type or "").lower() == "indoor":
+            return {}
+        known = _BEST_EFFORT_METERS.get(data.activity_type, {})
+        max_mps = _MAX_SPEED_MPS.get(data.activity_type, 12.5)
+        covered = data.distance_meters or 0
+        out: dict[str, int] = {}
+        for key, seconds in data.best_efforts.items():
+            meters = known.get(key)
+            if meters is None or seconds <= 0 or meters > covered + 1 or meters / seconds > max_mps:
+                continue
+            out[key] = int(seconds)
+        return out
+
+    def get_activity_stream(self, activity_id: str) -> dict[str, Any]:
+        """Full-resolution track. Owner only: other people get the trimmed summary polyline."""
+        stream = (
+            self.db.query(PersonalActivityStream)
+            .filter(PersonalActivityStream.activity_id == activity_id, PersonalActivityStream.user_id == self.user_id)
+            .first()
+        )
+        if not stream:
+            raise HTTPException(status_code=404, detail="This activity has no GPS route.")
+        return {
+            "activity_id": activity_id,
+            "polyline": stream.polyline,
+            "times": _json_loads_list(stream.times_json),
+            "altitudes": json.loads(stream.altitudes_json) if stream.altitudes_json else None,
+            "heart_rates": json.loads(stream.heart_rates_json) if stream.heart_rates_json else None,
+            "point_count": stream.point_count,
+        }
+
+    def _delete_stream(self, activity_id: str) -> None:
+        self.db.query(PersonalActivityStream).filter(
+            PersonalActivityStream.activity_id == activity_id,
+            PersonalActivityStream.user_id == self.user_id,
+        ).delete(synchronize_session=False)
 
     def sync_activities(self, sessions: list[PersonalActivityCreate]) -> dict[str, Any]:
         synced: list[dict[str, Any]] = []
@@ -587,6 +701,20 @@ class PersonalFitnessService:
             "is_private": bool(row.is_private) if row.is_private is not None else True,
             "client_ref": row.client_ref,
             "created_at": row.created_at,
+            "moving_seconds": row.moving_seconds,
+            "elevation_gain_m": row.elevation_gain_m,
+            "max_speed_kmh": row.max_speed_kmh,
+            "best_pace_sec_per_km": row.best_pace_sec_per_km,
+            "avg_heart_rate": row.avg_heart_rate,
+            "max_heart_rate": row.max_heart_rate,
+            "visibility": row.visibility or ("private" if row.is_private else "followers"),
+            "hide_route_ends_m": row.hide_route_ends_m if row.hide_route_ends_m is not None else 200,
+            "summary_polyline": row.summary_polyline,
+            "splits": _json_loads_list(row.splits_json),
+            "best_efforts": _json_loads_dict(row.best_efforts_json),
+            "source": row.source,
+            # A summary line is only stored alongside a stream, so no extra query per row.
+            "has_stream": row.summary_polyline is not None,
         }
 
     # ── Measurements ─────────────────────────────────────────────────────

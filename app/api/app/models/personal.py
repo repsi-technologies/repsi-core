@@ -86,6 +86,43 @@ class PersonalActivitySession(Base, TimestampMixin):
     notes = Column(Text, nullable=True)
     is_private = Column(Boolean, nullable=False, default=True)
     client_ref = Column(String(80), nullable=True)
+    # GPS activity summary (2026-12). Recomputed on the phone from the full track; the server
+    # re-derives the map polyline itself from the uploaded stream.
+    moving_seconds = Column(Integer, nullable=True)
+    elevation_gain_m = Column(Float, nullable=True)
+    max_speed_kmh = Column(Float, nullable=True)
+    best_pace_sec_per_km = Column(Integer, nullable=True)
+    avg_heart_rate = Column(Integer, nullable=True)
+    max_heart_rate = Column(Integer, nullable=True)
+    # private | followers | public. `is_private` stays in sync for older clients.
+    visibility = Column(String(16), nullable=False, default="private")
+    # Metres of route hidden at start and end for everyone but the owner (home/work privacy).
+    hide_route_ends_m = Column(Integer, nullable=False, default=200)
+    summary_polyline = Column(Text, nullable=True)  # simplified, untrimmed; trimmed on read for others
+    splits_json = Column(Text, nullable=True)
+    best_efforts_json = Column(Text, nullable=True)  # {"5k": seconds, ...}
+    source = Column(String(16), nullable=True)  # gps | manual | health | gym
+
+
+class PersonalActivityStream(Base, TimestampMixin):
+    """Full-resolution GPS track of one activity, kept apart so activity lists stay small.
+
+    One row per activity: an encoded polyline plus parallel arrays (seconds from start,
+    altitude, heart rate). Only the owner can read it.
+    """
+
+    __tablename__ = "personal_activity_streams"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    activity_id = Column(
+        String(64), ForeignKey("personal_activity_sessions.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    polyline = Column(Text, nullable=False)
+    times_json = Column(Text, nullable=False)  # seconds since start, one per point
+    altitudes_json = Column(Text, nullable=True)
+    heart_rates_json = Column(Text, nullable=True)
+    point_count = Column(Integer, nullable=False, default=0)
 
 
 class PersonalMeasurement(Base, TimestampMixin):

@@ -71,6 +71,7 @@ from app.models.communication import Broadcast, DeviceToken, MessageTemplate, No
 from app.models.personal import (
     GymJoinRequest,
     PersonalActivitySession,
+    PersonalActivityStream,
     PersonalFitnessProfile,
     PersonalFoodItem,
     PersonalFoodLog,

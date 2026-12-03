@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.middleware.tenant import TenantContext, get_current_tenant
 from app.schemas.personal import (
+    ActivityStreamOut,
     CalorieTargetRequest,
     PersonalActivityCreate,
     PersonalActivityOut,
@@ -124,6 +125,16 @@ def get_personal_activity(
     db: Session = Depends(get_db),
 ):
     return PersonalFitnessService(db, tenant.user_id).get_activity(activity_id)
+
+
+@router.get("/activities/{activity_id}/stream", response_model=ActivityStreamOut)
+def get_personal_activity_stream(
+    activity_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Full GPS track of the caller's own activity (owner only)."""
+    return PersonalFitnessService(db, tenant.user_id).get_activity_stream(activity_id)
 
 
 @router.post("/activities", response_model=PersonalActivityOut, status_code=201)

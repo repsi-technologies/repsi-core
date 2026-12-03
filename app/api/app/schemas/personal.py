@@ -160,6 +160,28 @@ class LoggedSetIn(BaseModel):
     completed: bool = True
 
 
+ActivityVisibility = Literal["private", "followers", "public"]
+
+# Upper bound on uploaded track points: 1 fix/s for 14 hours. Keeps one upload under ~2 MB.
+MAX_STREAM_POINTS = 50_000
+
+
+class ActivityStreamIn(BaseModel):
+    """Full GPS track: encoded polyline + one entry per point in each array."""
+
+    polyline: str = Field(min_length=1, max_length=600_000)
+    times: list[int] = Field(max_length=MAX_STREAM_POINTS)  # seconds since started_at, ascending
+    altitudes: Optional[list[Optional[float]]] = Field(default=None, max_length=MAX_STREAM_POINTS)
+    heart_rates: Optional[list[Optional[int]]] = Field(default=None, max_length=MAX_STREAM_POINTS)
+
+
+class ActivitySplitIn(BaseModel):
+    index: int = Field(ge=1, le=1000)
+    distance_m: float = Field(gt=0, le=2000)
+    seconds: float = Field(ge=0, le=86400)
+    elevation_delta_m: Optional[float] = Field(default=None, ge=-2000, le=2000)
+
+
 class PersonalActivityCreate(BaseModel):
     activity_type: ActivityType = "strength"
     title: str = Field(min_length=1, max_length=150)
@@ -180,12 +202,27 @@ class PersonalActivityCreate(BaseModel):
     notes: Optional[str] = Field(default=None, max_length=1000)
     is_private: bool = True
     client_ref: Optional[str] = Field(default=None, max_length=80)
+    # GPS activities (all optional so existing clients keep working)
+    moving_seconds: Optional[int] = Field(default=None, ge=0, le=86400)
+    elevation_gain_m: Optional[float] = Field(default=None, ge=0, le=20_000)
+    max_speed_kmh: Optional[float] = Field(default=None, ge=0, le=200)
+    best_pace_sec_per_km: Optional[int] = Field(default=None, ge=0, le=36000)
+    avg_heart_rate: Optional[int] = Field(default=None, ge=20, le=250)
+    max_heart_rate: Optional[int] = Field(default=None, ge=20, le=250)
+    visibility: Optional[ActivityVisibility] = None  # wins over is_private when given
+    hide_route_ends_m: int = Field(default=200, ge=0, le=1000)
+    source: Optional[Literal["gps", "manual", "health", "gym"]] = None
+    splits: list[ActivitySplitIn] = Field(default_factory=list, max_length=1000)
+    best_efforts: dict[str, int] = Field(default_factory=dict, max_length=20)
+    stream: Optional[ActivityStreamIn] = None
 
 
 class PersonalActivityUpdate(BaseModel):
     title: Optional[str] = Field(default=None, min_length=1, max_length=150)
     notes: Optional[str] = Field(default=None, max_length=1000)
     is_private: Optional[bool] = None
+    visibility: Optional[ActivityVisibility] = None
+    hide_route_ends_m: Optional[int] = Field(default=None, ge=0, le=1000)
     clear_route: bool = False
 
 
@@ -217,6 +254,28 @@ class PersonalActivityOut(BaseModel):
     is_private: bool = True
     client_ref: Optional[str] = None
     created_at: datetime
+    moving_seconds: Optional[int] = None
+    elevation_gain_m: Optional[float] = None
+    max_speed_kmh: Optional[float] = None
+    best_pace_sec_per_km: Optional[int] = None
+    avg_heart_rate: Optional[int] = None
+    max_heart_rate: Optional[int] = None
+    visibility: str = "private"
+    hide_route_ends_m: int = 200
+    summary_polyline: Optional[str] = None
+    splits: list[dict[str, Any]] = []
+    best_efforts: dict[str, int] = {}
+    source: Optional[str] = None
+    has_stream: bool = False
+
+
+class ActivityStreamOut(BaseModel):
+    activity_id: str
+    polyline: str
+    times: list[int]
+    altitudes: Optional[list[Optional[float]]] = None
+    heart_rates: Optional[list[Optional[int]]] = None
+    point_count: int
 
 
 class PersonalMeasurementCreate(BaseModel):

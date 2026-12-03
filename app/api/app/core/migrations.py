@@ -333,6 +333,19 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
     ])
     _add_missing_columns(conn, inspector, "personal_activity_sessions", [
         ("is_private", "BOOLEAN NOT NULL DEFAULT TRUE"),
+        # GPS activity tracking (2026-12). Existing rows stay private.
+        ("moving_seconds", "INTEGER"),
+        ("elevation_gain_m", "FLOAT"),
+        ("max_speed_kmh", "FLOAT"),
+        ("best_pace_sec_per_km", "INTEGER"),
+        ("avg_heart_rate", "INTEGER"),
+        ("max_heart_rate", "INTEGER"),
+        ("visibility", "VARCHAR(16) NOT NULL DEFAULT 'private'"),
+        ("hide_route_ends_m", "INTEGER NOT NULL DEFAULT 200"),
+        ("summary_polyline", "TEXT"),
+        ("splits_json", "TEXT"),
+        ("best_efforts_json", "TEXT"),
+        ("source", "VARCHAR(16)"),
     ])
 
     # Unique/lookup indexes. Created only when existing data allows it.

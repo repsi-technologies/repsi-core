@@ -823,6 +823,7 @@ class AuthService:
         from app.models.personal import (
             GymJoinRequest,
             PersonalActivitySession,
+            PersonalActivityStream,
             PersonalFitnessProfile,
             PersonalFoodItem,
             PersonalFoodLog,
@@ -843,6 +844,7 @@ class AuthService:
             PersonalWaterLog,
             PersonalMealTemplate,
             PersonalFoodItem,
+            PersonalActivityStream,  # GPS tracks before their activities
             PersonalActivitySession,
             PersonalWorkoutPlan,
             PersonalMeasurement,
