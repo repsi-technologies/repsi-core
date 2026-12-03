@@ -69,6 +69,10 @@
             android:value="2" />
     </application>
     <queries>
+        <!-- Voice cues during activity recording (flutter_tts). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <!-- Partner shop opens https links in the browser / partner app (url_launcher). -->
         <intent>
             <action android:name="android.intent.action.VIEW" />

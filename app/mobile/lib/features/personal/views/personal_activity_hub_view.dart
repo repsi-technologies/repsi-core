@@ -9,7 +9,10 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../shared/widgets/repsi_card.dart';
 import '../../health/providers/health_provider.dart';
 import '../../member/presentation/views/member_activity_view.dart';
-import '../../member/presentation/views/running_tracker_view.dart';
+import '../../activity/engine/activity_kind.dart';
+import '../../activity/views/activity_detail_view.dart';
+import '../../activity/views/record_view.dart';
+import '../../activity/widgets/outbox_banner.dart';
 import '../providers/personal_provider.dart';
 import 'health_steps_view.dart';
 
@@ -75,15 +78,16 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
         child: ListView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 8, AppSpacing.pageHorizontalPadding, 28),
           children: [
+            const OutboxBanner(),
             // GPS Start Banner
             RepsiCard(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Start Outdoor GPS Session', style: AppTypography.headingSmall.copyWith(color: p.text)),
+                  Text('Record an activity', style: AppTypography.headingSmall.copyWith(color: p.text)),
                   const SizedBox(height: 4),
-                  Text('Track distance, live route map, pace, and calories — free forever.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                  Text('Live route map, pace, splits and personal bests. Works offline and with the screen locked.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -92,7 +96,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                           style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: _gpsButtonPadding),
                           onPressed: () => Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'walking')),
+                            MaterialPageRoute(builder: (_) => const RecordView(initialKind: ActivityKind.walk)),
                           ),
                           icon: const Icon(LucideIcons.footprints, size: 16),
                           label: const Text('Walk'),
@@ -104,7 +108,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                           style: FilledButton.styleFrom(padding: _gpsButtonPadding),
                           onPressed: () => Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'running')),
+                            MaterialPageRoute(builder: (_) => const RecordView(initialKind: ActivityKind.run)),
                           ),
                           icon: const Icon(LucideIcons.zap, size: 16),
                           label: const Text('Run'),
@@ -118,7 +122,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: _gpsButtonPadding),
                           onPressed: () => Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (_) => const RunningTrackerView(initialActivityType: 'cycling')),
+                            MaterialPageRoute(builder: (_) => const RecordView(initialKind: ActivityKind.ride)),
                           ),
                           icon: const Icon(LucideIcons.bike, size: 16),
                           label: const Text('Ride'),
@@ -188,7 +192,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                   child: RepsiCard(
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const RunningTrackerView()),
+                      MaterialPageRoute(builder: (_) => ActivityDetailView(activity: act)),
                     ),
                     padding: const EdgeInsets.all(14),
                     child: Row(

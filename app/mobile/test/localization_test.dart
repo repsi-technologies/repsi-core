@@ -19,7 +19,11 @@ import 'package:mobile/features/auth/services/auth_service.dart';
 import 'package:mobile/features/auth/views/login_view.dart';
 import 'package:mobile/features/member/presentation/views/member_membership_view.dart';
 import 'package:mobile/features/member/presentation/views/progress_dashboard_view.dart';
-import 'package:mobile/features/member/presentation/views/running_tracker_view.dart';
+import 'package:mobile/features/activity/data/local_store.dart';
+import 'package:mobile/features/activity/engine/track_point.dart';
+import 'package:mobile/features/activity/providers/activity_providers.dart';
+import 'package:mobile/features/activity/recording/location_source.dart';
+import 'package:mobile/features/activity/views/record_view.dart';
 import 'package:mobile/features/member/presentation/views/workout_dashboard_view.dart';
 import 'package:mobile/features/onboarding/views/onboarding_view.dart';
 import 'package:mobile/l10n/l10n.dart';
@@ -57,7 +61,19 @@ List<Override> _overrides(SharedPreferences prefs, {List<Locale> device = const 
     authServiceProvider.overrideWithValue(service),
     authProvider.overrideWith((ref) => _Auth(service, storage)),
     localeNotifierProvider.overrideWith((ref) => LocaleNotifier(ref, deviceLocales: () => device)),
+    locationSourceProvider.overrideWithValue(_NoGps()),
+    activityStoreProvider.overrideWith((ref) async => MemoryTextStore()),
   ];
+}
+
+/// Record screen in tests: location not granted, so no platform channel and no map tiles needed.
+class _NoGps implements LocationSource {
+  @override
+  Future<LocationAccess> ensureAccess() async => LocationAccess.denied;
+  @override
+  Stream<TrackPoint> positions() => const Stream.empty();
+  @override
+  Future<void> openSettings(LocationAccess access) async {}
 }
 
 /// Mirrors RepsiApp's localization wiring around any screen.
@@ -209,7 +225,7 @@ void main() {
             OnboardingView(),
             MemberMembershipView(),
             WorkoutDashboardView(),
-            RunningTrackerView(),
+            RecordView(),
             ProgressDashboardView(),
           ]) {
             await tester.pumpWidget(ProviderScope(overrides: _overrides(prefs), child: _Localized(screen)));

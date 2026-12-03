@@ -16,7 +16,8 @@ import 'package:mobile/features/auth/providers/auth_provider.dart';
 import 'package:mobile/features/auth/services/auth_service.dart';
 import 'package:mobile/features/member/presentation/views/member_profile_view.dart';
 import 'package:mobile/features/member/presentation/views/member_shell_view.dart';
-import 'package:mobile/features/member/presentation/views/running_tracker_view.dart';
+import 'package:mobile/features/activity/engine/track_point.dart';
+import 'package:mobile/features/activity/widgets/activity_format.dart';
 import 'package:mobile/features/personal/views/activity_logger_view.dart';
 import 'package:mobile/features/personal/views/personal_onboarding_view.dart';
 import 'package:mobile/l10n/l10n.dart';
@@ -204,13 +205,14 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  test('GpsTrackerMath computes Haversine distance, pace, duration, and calories accurately', () {
+  test('activity formatting and distance helpers', () {
     // Approx 1.11 km between 13.00,80.00 and 13.01,80.00
-    final dist = GpsTrackerMath.haversineMeters(13.00, 80.00, 13.01, 80.00);
-    expect(dist, closeTo(1111.9, 15.0));
-    expect(GpsTrackerMath.formatDuration(65), '01:05');
-    expect(GpsTrackerMath.formatDuration(3665), '01:01:05');
-    expect(GpsTrackerMath.formatPaceSecPerKm(315), '5:15 /km');
-    expect(GpsTrackerMath.estimateCalories(activityType: 'running', distanceKm: 5.0, durationSeconds: 1500), 325);
+    expect(haversineMeters(13.00, 80.00, 13.01, 80.00), closeTo(1111.9, 15.0));
+    expect(formatClock(65), '01:05');
+    expect(formatClock(3665), '1:01:05');
+    expect(formatPace(315), '5:15');
+    expect(formatPace(null), '–:––');
+    expect(formatKm(5004), '5.00');
+    expect(spokenDuration(332), '5 minutes 32 seconds');
   });
 }

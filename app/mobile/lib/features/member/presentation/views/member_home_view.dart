@@ -37,7 +37,8 @@ import '../../../personal/views/partner_shop_view.dart';
 import '../../../personal/views/join_gym_sheet.dart';
 import '../../../personal/views/personal_nutrition_view.dart';
 import 'member_activity_view.dart';
-import 'running_tracker_view.dart';
+import '../../../activity/engine/activity_kind.dart';
+import '../../../activity/views/record_view.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/repsi_palette.dart';
 
@@ -139,8 +140,8 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
             (LucideIcons.dumbbell, l.navWorkout, widget.onOpenWorkouts ?? () => _push(const WorkoutPlanView())),
           ]
         : [
-            (LucideIcons.footprints, 'Start Walk', () => _push(const RunningTrackerView(initialActivityType: 'walking'))),
-            (LucideIcons.zap, 'Start Run', () => _push(const RunningTrackerView(initialActivityType: 'running'))),
+            (LucideIcons.footprints, 'Start Walk', () => _push(const RecordView(initialKind: ActivityKind.walk))),
+            (LucideIcons.zap, 'Start Run', () => _push(const RecordView(initialKind: ActivityKind.run))),
             (LucideIcons.dumbbell, 'Gym Workout', () => _push(const ActivityLoggerView())),
             (LucideIcons.utensils, 'Log Food', widget.onOpenNutrition ?? () => _push(const PersonalNutritionView())),
             (LucideIcons.droplets, '+250ml Water', () async {
@@ -224,7 +225,7 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
                   index: i++,
                   child: _PersonalHomeHeroSection(
                     onStartWorkout: () => _push(const ActivityLoggerView()),
-                    onOpenActivity: widget.onOpenActivity ?? () => _push(const RunningTrackerView()),
+                    onOpenActivity: widget.onOpenActivity ?? () => _push(const RecordView()),
                     onOpenWorkouts: widget.onOpenWorkouts ?? () => _push(const WorkoutPlanView()),
                     onOpenNutrition: widget.onOpenNutrition ?? () => _push(const PersonalNutritionView()),
                     onOpenAiCoach: widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView()),

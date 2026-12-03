@@ -1,6 +1,6 @@
 # REPSI Activity: GPS tracking, analytics and social fitness
 
-Status: **proposal, awaiting approval** (2026-12-03). Nothing below is built yet unless marked.
+Status (2026-12-03): plan approved with MapTiler, gym members + independent users, default visibility `followers`. **Phase 2 implemented, awaiting real-device testing** (§6).
 
 ## 1. What already exists (audit)
 
@@ -86,3 +86,41 @@ Navigation: the personal/member shell gets a centre **Record** action; Feed/Expl
 - I can run unit/widget tests and the API test suite here. Background tracking, screen-off behaviour, battery and real GPS quality **must be tested on a real Android phone (and an iPhone)**; that step is yours, and I will give a short test script.
 - Wear OS, Bluetooth HR straps and Garmin-style devices are out of scope until Phases 2–5 ship; heart rate comes from Health Connect/HealthKit only.
 - Android 14+ requires a Play Console declaration for foreground location; iOS review requires a clear reason for "Always" location.
+
+## 6. Phase 2: what was built
+
+| Piece | Where |
+|---|---|
+| Engine (filtering, distance, moving time, auto-pause, elevation, calories, splits, best efforts, polyline) | `app/mobile/lib/features/activity/engine/` |
+| Recorder (offline state machine, wall clock minus pauses, crash journal + restore) | `recording/activity_recorder.dart`, `recording/recording_journal.dart` |
+| GPS source (Android foreground service notification, iOS background location) | `recording/location_source.dart` |
+| Voice cues every km (5 km on rides), keep-screen-on toggle | `recording/voice_coach.dart`, `wakelock_plus` |
+| Outbox (on-disk, deleted only after server confirms; rejected uploads kept with reason) | `data/activity_outbox.dart`, `widgets/outbox_banner.dart` |
+| Screens: record (pre-start GPS check, live map + metrics, pause/resume/finish/discard), summary (map, stats, splits, pace + elevation charts, best efforts, title/notes, visibility, hide route ends), detail (same for saved activities, edit, delete, delete route only) | `views/` |
+| API: new activity columns, `personal_activity_streams`, `GET /personal/activities/{id}/stream`, stream validation, server-derived map polyline, best-effort validation | `app/api/app/services/personal.py`, `app/core/polyline.py` |
+| Platform: iOS location usage strings + `UIBackgroundModes` (location, audio for voice cues); Android TTS query | `ios/Runner/Info.plist`, `AndroidManifest.xml` |
+
+The old `running_tracker_view.dart` is removed; every Start Walk/Run/Ride button and the activity history open the new screens. Legacy activities with `metadata.route_points` still show their route in the detail screen.
+
+Tests: `test/activity_engine_test.dart` (19), `test/activity_recorder_test.dart` (10), `test/activity_screens_test.dart` (3), `app/api/tests/test_activity_tracking.py` (7).
+
+### Setup needed
+- Create a MapTiler key (free tier), restrict it to the app's package/bundle id and the web domains, and add it as the GitHub secret `MAPTILER_KEY` (used by `release.yml`). Local builds: `--dart-define=MAPTILER_KEY=...`. Without it the app uses public OSM tiles, which is acceptable only for development.
+
+### Real-device test script (Android first, then iPhone)
+1. Fresh install, open Activity → Record → Run. Allow location ("While using the app"). GPS chip should go green (±≤20 m) within ~30 s outdoors.
+2. Start. Walk/run 1 km with the **screen locked** and the phone in a pocket. Check the ongoing "Recording your activity" notification stays.
+3. Halfway, open another app (camera, WhatsApp call) for a minute, come back: the route has no gap.
+4. Stand still 30 s: "Auto-paused" appears; moving time stops; resume walking: it clears.
+5. Pause, walk 50 m, resume: that 50 m is not counted.
+6. Force-stop the app from Android settings mid-run, reopen Activity → Record: the run comes back **paused** with the restore message; resume and finish.
+7. Turn on airplane mode, finish and save: "Saved on this phone…" and the Activity tab shows "1 activity waiting to upload". Turn airplane mode off, pull to refresh: it uploads.
+8. Compare distance with a known route (a 400 m track: expect ±2%).
+9. Voice cue at 1 km; music keeps playing (ducked).
+10. On Xiaomi/Oppo/Vivo/Samsung: battery optimisation can still kill the service. Note which phones do, so we can add a "disable battery optimisation" prompt in Phase 7.
+
+### Known limitations (Phase 2)
+- New screens are English-only; Tamil/Hindi/Malayalam strings come with the l10n pass.
+- At most the last ~5 s of fixes are lost if the OS kills the app (journal flush interval).
+- No heart rate yet (Health Connect/HealthKit import is Phase 3); no lock-screen pause/finish buttons (notification is informational).
+- Leaderboards, PR history and social sharing are later phases; best efforts are stored per activity now so Phase 3 can build records from them.

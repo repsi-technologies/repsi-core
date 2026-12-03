@@ -74,7 +74,10 @@ jobs:
 
       - name: Build Android APK
         working-directory: app/mobile
-        run: flutter build apk --release --dart-define=API_BASE_URL=https://api.repsi.app/api/v1
+        # MAPTILER_KEY: public, app-restricted map tile key (activity maps). Empty → OSM fallback.
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
+        run: flutter build apk --release --dart-define=API_BASE_URL=https://api.repsi.app/api/v1 --dart-define=MAPTILER_KEY="$MAPTILER_KEY"
 
       - name: Verify APK signature
         run: |
@@ -108,9 +111,11 @@ jobs:
 
       - name: Build Flutter web
         working-directory: app/mobile
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
         run: |
           flutter pub get
-          flutter build web --release --dart-define=API_BASE_URL=https://api.repsi.app/api/v1
+          flutter build web --release --dart-define=API_BASE_URL=https://api.repsi.app/api/v1 --dart-define=MAPTILER_KEY="$MAPTILER_KEY"
 
       - name: Zip
         run: |

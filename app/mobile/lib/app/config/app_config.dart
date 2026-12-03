@@ -21,6 +21,16 @@ class AppConfig {
     return _productionBaseUrl;
   }
 
+  /// MapTiler key for activity maps (`--dart-define=MAPTILER_KEY=...`). A public, domain/app-
+  /// restricted client key, not a secret. Empty = development fallback to OSM tiles.
+  static const String _mapTilerKey = String.fromEnvironment('MAPTILER_KEY');
+
+  static String get mapTilerKey {
+    if (_mapTilerKey.isNotEmpty) return _mapTilerKey;
+    if (dotenv.isInitialized) return dotenv.env['MAPTILER_KEY'] ?? '';
+    return '';
+  }
+
   /// Release builds refuse cleartext transport; debug builds may talk to a local server.
   static String _normalize(String url) {
     final trimmed = url.trim().replaceAll(RegExp(r'/+$'), '');
