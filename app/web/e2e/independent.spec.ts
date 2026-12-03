@@ -3,12 +3,12 @@ import { loginUi, seed } from "./helpers";
 
 test.describe("independent fitness mode", () => {
   test("login and signup highlight free personal fitness and email-only OTP", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/login?web=1");
     const freeLink = page.getByRole("link", { name: "Start free personal fitness" });
     await expect(freeLink).toBeVisible();
     await expect(freeLink).toHaveAttribute("href", "/signup?mode=independent");
 
-    await page.goto("/signup?mode=independent");
+    await page.goto("/signup?mode=independent&web=1");
     await expect(page.getByRole("radio", { name: /Independent fitness/ })).toBeChecked();
 
     await page.getByLabel("Full name").fill("Kaviya Rajan");
@@ -22,7 +22,7 @@ test.describe("independent fitness mode", () => {
   });
 
   test("a phone entered at independent signup is verified on WhatsApp, not stored unverified", async ({ page }) => {
-    await page.goto("/signup?mode=independent");
+    await page.goto("/signup?mode=independent&web=1");
     await page.getByLabel("Full name").fill("Kaviya Rajan");
     await page.getByLabel("Email address").fill(`kaviya.phone.${Date.now()}@example.com`);
     await page.locator("#signup-phone").fill("9876543210");

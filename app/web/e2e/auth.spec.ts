@@ -41,15 +41,27 @@ test.describe("authentication and sessions", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
+  test("marketing log in / sign up hand over to the app at my.repsi.app", async ({ page }) => {
+    const login = await page.request.get("/login", { maxRedirects: 0 });
+    expect(login.status()).toBe(307);
+    expect(login.headers()["location"]).toBe("https://my.repsi.app/auth/login");
+    // Plan hints survive; arbitrary redirect targets don't.
+    const signup = await page.request.get("/signup?plan=growth&next=https://evil.example", { maxRedirects: 0 });
+    expect(signup.headers()["location"]).toBe("https://my.repsi.app/auth/signup?plan=growth");
+    // Coming from inside the web dashboard keeps the web login.
+    const inside = await page.request.get("/login?redirect=%2Fsome-gym%2Fdashboard", { maxRedirects: 0 });
+    expect(inside.status()).toBe(200);
+  });
+
   test("signup exposes the independent fitness path", async ({ page }) => {
-    await page.goto("/signup?mode=independent");
+    await page.goto("/signup?mode=independent&web=1");
     await expect(page.getByRole("radio", { name: /Independent fitness/ })).toBeChecked();
     await expect(page.getByText("Track workouts, activities, and progress without joining a gym.")).toBeVisible();
   });
 
   test("wrong password shows an error and stays on login", async ({ page }) => {
     const s = seed();
-    await page.goto("/login");
+    await page.goto("/login?web=1");
     await page.getByLabel("Email or phone").fill(s.accounts.owner.email);
     await page.getByLabel("Password", { exact: true }).fill("definitely-wrong");
     await page.getByRole("button", { name: "Sign in" }).click();

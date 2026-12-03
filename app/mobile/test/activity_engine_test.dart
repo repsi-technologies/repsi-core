@@ -129,6 +129,28 @@ void main() {
     });
   });
 
+  group('city GPS', () {
+    test('±40 m fixes are used for runs, and their noise does not inflate distance', () {
+      // A real 600 m run reported with 40 m error and ±8 m sideways scatter.
+      final acc = TrackAccumulator(ActivityKind.run);
+      for (var sec = 0; sec <= 200; sec++) {
+        acc.add(TrackPoint(
+          lat: 12.97 + 3 * sec / _mPerDegLat,
+          lng: 77.59 + ((sec % 2) * 2 - 1) * 8 / 108500,
+          time: _t0.add(Duration(seconds: sec)),
+          accuracy: 40,
+          speed: 3,
+        ));
+      }
+      expect(acc.distance, inInclusiveRange(560, 690));
+    });
+
+    test('fixes worse than 45 m are still ignored for runs', () {
+      final acc = TrackAccumulator(ActivityKind.run);
+      expect(acc.add(TrackPoint(lat: 12.97, lng: 77.59, time: _t0, accuracy: 60)), FixOutcome.inaccurate);
+    });
+  });
+
   group('pause and auto-pause', () {
     test('manual pause excludes distance and time travelled while paused', () {
       final pts = straight(speedMps: 3, seconds: 300);

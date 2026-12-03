@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -11,7 +13,6 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/providers/storage_provider.dart';
 import '../engine/activity_kind.dart';
-import '../engine/track_accumulator.dart';
 import '../providers/activity_providers.dart';
 import '../recording/activity_recorder.dart';
 import '../recording/location_source.dart';
@@ -38,6 +39,17 @@ class _RecordViewState extends ConsumerState<RecordView> {
   final _voice = VoiceCoach();
   bool _follow = true;
   bool _finishing = false;
+  bool _waitedLong = false;
+  Timer? _waitTimer;
+
+  /// After 20 s of searching, let the user start anyway (indoors, dense cities).
+  void _startWaiting() {
+    _waitTimer?.cancel();
+    _waitedLong = false;
+    _waitTimer = Timer(const Duration(seconds: 20), () {
+      if (mounted) setState(() => _waitedLong = true);
+    });
+  }
 
   bool get _voiceOn => ref.read(sharedPreferencesProvider)?.getBool(_voicePrefKey) ?? true;
   bool get _awakeOn => ref.read(sharedPreferencesProvider)?.getBool(_awakePrefKey) ?? false;
@@ -49,13 +61,17 @@ class _RecordViewState extends ConsumerState<RecordView> {
       final recorder = ref.read(activityRecorderProvider.notifier);
       // A recording killed by the OS comes back first; otherwise warm up the GPS.
       final restored = await recorder.restore();
-      if (!restored) await recorder.prepare(widget.initialKind);
+      if (!restored) {
+        _startWaiting();
+        await recorder.prepare(widget.initialKind);
+      }
       _applyWakelock();
     });
   }
 
   @override
   void dispose() {
+    _waitTimer?.cancel();
     WakelockPlus.disable();
     super.dispose();
   }
@@ -79,6 +95,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
   Future<void> _selectKind(ActivityKind kind) async {
     final recorder = ref.read(activityRecorderProvider.notifier);
     await recorder.cancelPrepare();
+    if (kind.usesGps && recorder.lastFix == null) setState(_startWaiting);
     await recorder.prepare(kind);
   }
 
@@ -228,6 +245,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
               ),
             ),
             _Panel(
+              waitedLong: _waitedLong,
               state: s,
               finishing: _finishing,
               voiceOn: _voiceOn,
@@ -274,8 +292,10 @@ class _Panel extends StatelessWidget {
     required this.onVoice,
     required this.onAwake,
     required this.onGrant,
+    this.waitedLong = false,
   });
 
+  final bool waitedLong;
   final RecorderState state;
   final bool finishing;
   final bool voiceOn;
@@ -314,73 +334,121 @@ class _Panel extends StatelessWidget {
     final palette = context.palette;
     final s = state;
     final needsPermission = s.status == RecorderStatus.needsPermission;
-    final ready = !s.kind.usesGps || s.gpsReady;
+    // Usable (≤ 50 m) is enough to start; after 20 s of searching the user may start anyway
+    // and the track fills in as the signal improves.
+    final canStart = !s.kind.usesGps || s.gpsUsable || waitedLong;
+    final verb = switch (s.kind) {
+      ActivityKind.run || ActivityKind.indoorRun => 'Running',
+      ActivityKind.walk => 'Walking',
+      ActivityKind.hike => 'Hiking',
+      ActivityKind.ride || ActivityKind.indoorRide => 'Riding',
+    };
+    String? hint;
+    if (s.kind.usesGps && !s.gpsReady) {
+      hint = s.gpsAccuracy == null
+          ? (waitedLong
+              ? 'Still no GPS signal. You can start now; the route fills in once the phone finds you.'
+              : 'Finding your location. Outdoors with a clear view of the sky is fastest.')
+          : s.gpsUsable
+              ? 'GPS is working (±${s.gpsAccuracy!.round()} m). It gets more precise in a minute outdoors.'
+              : 'Weak GPS signal (±${s.gpsAccuracy!.round()} m). Move away from tall buildings for a better start.';
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 40,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final k in ActivityKind.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(k.label),
-                    avatar: Icon(_kindIcon(k), size: 16),
-                    selected: k == s.kind,
-                    onSelected: (_) => onKind(k),
-                    selectedColor: palette.primarySoft,
-                    side: BorderSide(color: k == s.kind ? AppColors.primary : palette.border),
-                    showCheckmark: false,
-                  ),
-                ),
+        Text('Ready to move?', style: AppTypography.heading.copyWith(fontSize: 22, fontWeight: FontWeight.w700, color: palette.text)),
+        const SizedBox(height: 2),
+        Text('Choose your activity and get started.', style: AppTypography.body.copyWith(fontSize: 14, color: palette.textSecondary)),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            for (final k in const [ActivityKind.run, ActivityKind.walk, ActivityKind.hike, ActivityKind.ride]) ...[
+              if (k != ActivityKind.run) const SizedBox(width: 8),
+              Expanded(child: _KindTile(kind: k, selected: s.kind == k, onTap: () => onKind(k))),
             ],
-          ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final k in const [ActivityKind.indoorRun, ActivityKind.indoorRide])
+              ChoiceChip(
+                label: Text(k.label),
+                avatar: Icon(_kindIcon(k), size: 15),
+                selected: s.kind == k,
+                onSelected: (_) => onKind(k),
+                selectedColor: palette.primarySoft,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                side: BorderSide(color: s.kind == k ? AppColors.primary : palette.border),
+              ),
+          ],
         ),
         const SizedBox(height: 12),
         if (needsPermission) ...[
-          Text(
-            s.access == LocationAccess.serviceOff
-                ? 'Turn on location services to record your route.'
-                : 'REPSI needs location access to record your route, distance and pace.',
-            style: AppTypography.body.copyWith(color: palette.textSecondary),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [
+              Icon(LucideIcons.mapPinOff, size: 20, color: palette.warningDark),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  switch (s.access) {
+                    LocationAccess.serviceOff => 'Location is turned off on this phone. Turn it on to record your route.',
+                    LocationAccess.deniedForever => 'Location access is blocked for REPSI. Allow it in Settings → Permissions → Location.',
+                    _ => 'REPSI needs your location to record route, distance and pace. Only while you record.',
+                  },
+                  style: AppTypography.body.copyWith(fontSize: 14, color: palette.warningDark),
+                ),
+              ),
+            ]),
           ),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: onGrant,
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(52)),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(54), shape: const StadiumBorder()),
             child: Text(s.access == LocationAccess.denied ? 'Allow location' : 'Open settings'),
           ),
         ] else ...[
-          Row(
-            children: [
-              Expanded(child: _Toggle(icon: LucideIcons.volume2, label: 'Voice cues', value: voiceOn, onChanged: onVoice)),
-              const SizedBox(width: 8),
-              Expanded(child: _Toggle(icon: LucideIcons.sun, label: 'Screen on', value: awakeOn, onChanged: onAwake)),
-            ],
+          Container(
+            decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(14)),
+            child: Column(children: [
+              _Toggle(icon: LucideIcons.volume2, label: 'Voice cues', value: voiceOn, onChanged: onVoice),
+              Divider(height: 1, color: palette.borderLight),
+              _Toggle(icon: LucideIcons.sun, label: 'Keep screen on', value: awakeOn, onChanged: onAwake),
+            ]),
           ),
           const SizedBox(height: 14),
           FilledButton.icon(
-            onPressed: ready ? onStart : null,
+            onPressed: canStart ? onStart : null,
             icon: const Icon(LucideIcons.play, size: 20),
-            label: Text(ready ? 'Start ${s.kind.label.toLowerCase()}' : 'Waiting for GPS…'),
+            label: Text(canStart
+                ? (s.kind.usesGps && !s.gpsUsable ? 'Start anyway' : 'Start $verb')
+                : 'Finding GPS…'),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
               minimumSize: const Size.fromHeight(56),
-              textStyle: AppTypography.button.copyWith(fontSize: 17),
+              shape: const StadiumBorder(),
+              textStyle: AppTypography.button.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
-          if (!ready)
+          if (hint != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                'Step outside with a clear view of the sky. Starting before GPS is locked makes the first metres inaccurate.',
-                textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(color: palette.textMuted),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(LucideIcons.info, size: 14, color: palette.textMuted),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(hint, textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: palette.textMuted)),
+                  ),
+                ],
               ),
             ),
         ],
@@ -541,11 +609,9 @@ class _Toggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
       onTap: () => onChanged(!value),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(10)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         child: Row(
           children: [
             Icon(icon, size: 18, color: palette.textSecondary),
@@ -589,11 +655,15 @@ class _GpsChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final acc = state.gpsAccuracy;
-    final (label, color) = acc == null
-        ? ('Searching for GPS', const Color(0xFF6B7280))
-        : state.lastOutcome == FixOutcome.inaccurate || acc > 25
-            ? ('Weak GPS ±${acc.round()} m', const Color(0xFFD97706))
-            : ('GPS ±${acc.round()} m', const Color(0xFF16A34A));
+    final (label, color) = state.signalLost
+        ? ('GPS signal lost', const Color(0xFFDC2626))
+        : acc == null
+            ? ('Searching for GPS…', const Color(0xFF6B7280))
+            : acc <= 20
+                ? ('GPS locked ±${acc.round()} m', const Color(0xFF16A34A))
+                : acc <= 50
+                    ? ('GPS OK ±${acc.round()} m', const Color(0xFFD97706))
+                    : ('Weak GPS ±${acc.round()} m', const Color(0xFFDC2626));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -608,6 +678,50 @@ class _GpsChip extends StatelessWidget {
           const SizedBox(width: 6),
           Text(label, style: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: context.palette.text)),
         ],
+      ),
+    );
+  }
+}
+
+/// Large, equal-width activity picker (no horizontal scrolling).
+class _KindTile extends StatelessWidget {
+  const _KindTile({required this.kind, required this.selected, required this.onTap});
+  final ActivityKind kind;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final fg = selected ? AppColors.primary : palette.textSecondary;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: kind.label,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? palette.primarySoft : palette.surfaceSubtle,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: selected ? AppColors.primary : palette.border, width: selected ? 1.5 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(_kindIcon(kind), size: 24, color: fg),
+              const SizedBox(height: 6),
+              Text(
+                kind == ActivityKind.ride ? 'Cycle' : kind.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption.copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: selected ? palette.text : palette.textSecondary),
+              ),
+            ]),
+          ),
+        ),
       ),
     );
   }

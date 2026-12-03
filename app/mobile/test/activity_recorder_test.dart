@@ -120,6 +120,29 @@ void main() {
     revived.dispose();
   });
 
+  test('GPS states: usable at 40 m, ready at 15 m, signal lost after 15 s without fixes', () async {
+    final r = newRecorder();
+    await r.prepare(ActivityKind.run);
+    gps.controller.add(fixAt(clock.now, 0, accuracy: 40));
+    await Future<void>.delayed(Duration.zero);
+    expect(r.state.gpsUsable, isTrue);
+    expect(r.state.gpsReady, isFalse);
+    gps.controller.add(fixAt(clock.now.add(const Duration(seconds: 1)), 0, accuracy: 15));
+    await Future<void>.delayed(Duration.zero);
+    expect(r.state.gpsReady, isTrue);
+
+    await r.start();
+    await runFor(r, 5, 0);
+    expect(r.state.signalLost, isFalse);
+    clock.now = clock.now.add(const Duration(seconds: 20)); // tunnel: no fixes
+    r.pause();
+    r.resume();
+    expect(r.state.signalLost, isTrue);
+    await runFor(r, 1, 100);
+    expect(r.state.signalLost, isFalse);
+    r.dispose();
+  });
+
   test('denied permission is reported, not recorded', () async {
     gps.access = LocationAccess.deniedForever;
     final r = newRecorder();

@@ -48,12 +48,19 @@ class RecorderState {
     this.recovered = false,
     this.access,
     this.routeVersion = 0,
+    this.signalLost = false,
   });
 
   bool get isActive => status == RecorderStatus.recording || status == RecorderStatus.paused || status == RecorderStatus.acquiring;
 
-  /// Good enough to start: accuracy ≤ 20 m. The UI shows "waiting for GPS" until then.
+  /// Precise fix: green chip.
   bool get gpsReady => gpsAccuracy != null && gpsAccuracy! <= 20;
+
+  /// Good enough to start (amber chip). The first metres may be a little off, nothing worse.
+  bool get gpsUsable => gpsAccuracy != null && gpsAccuracy! <= 50;
+
+  /// No fix for 15 s while recording (tunnel, building, phone throttling GPS).
+  final bool signalLost;
 }
 
 /// Everything the summary and the upload need once the user taps Finish.
@@ -261,12 +268,14 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
   }
 
   TrackPoint? _lastFix;
+  DateTime? _lastFixAt; // wall clock, not the fix's own timestamp
 
   /// Most recent fix (even before Start), for the "you are here" dot.
   TrackPoint? get lastFix => _lastFix;
 
   void _onFix(TrackPoint p) {
     _lastFix = p;
+    _lastFixAt = _now();
     final track = _track;
     if (track == null) {
       _warmupAccuracy = p.accuracy;
@@ -330,6 +339,9 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
       recovered: recovered ?? state.recovered,
       access: state.access,
       routeVersion: _routeVersion,
+      signalLost: track.kind.usesGps &&
+          status == RecorderStatus.recording &&
+          (_lastFixAt == null || _now().difference(_lastFixAt!) > const Duration(seconds: 15)),
     );
   }
 
