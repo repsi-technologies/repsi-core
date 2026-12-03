@@ -80,6 +80,7 @@ class MoreView extends ConsumerWidget {
             _Item(Icons.insights_rounded, context.l10n.businessInsights, onTap: () => context.push(RouteNames.aiInsights)),
             _Item(Icons.notifications_none_rounded, context.l10n.commonNotifications, onTap: () => context.push(RouteNames.notifications)),
             _Item(Icons.store_mall_directory_outlined, context.l10n.branches, onTap: () => _showBranches(context)),
+            _Item(Icons.qr_code_2_rounded, 'Gym code & join requests', onTap: () => context.push(RouteNames.gymJoin)),
             _Item(Icons.verified_outlined, 'Payment approvals', onTap: () => context.push(RouteNames.paymentApprovals)),
             _Item(Icons.card_membership_outlined, context.l10n.membershipPlans, onTap: () => context.push(RouteNames.membershipPlans)),
             _Item(

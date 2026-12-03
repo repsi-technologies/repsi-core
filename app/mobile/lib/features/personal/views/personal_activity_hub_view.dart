@@ -15,6 +15,8 @@ import '../../activity/views/activity_history_view.dart';
 import '../../activity/views/activity_progress_view.dart';
 import '../../activity/views/personal_records_view.dart';
 import '../../activity/views/record_view.dart';
+import '../../activity/widgets/activity_format.dart';
+import '../../activity/widgets/route_thumbnail.dart';
 import '../../activity/widgets/outbox_banner.dart';
 import '../providers/personal_provider.dart';
 import 'health_steps_view.dart';
@@ -107,8 +109,8 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: FilledButton.tonalIcon(
-                          style: FilledButton.styleFrom(padding: _gpsButtonPadding),
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: _gpsButtonPadding),
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(builder: (_) => const RecordView(initialKind: ActivityKind.run)),
@@ -121,8 +123,8 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                       // Expanded is required: the theme gives OutlinedButton an infinite minimum width,
                       // which made this whole row fail layout and hid all three buttons.
                       Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: _gpsButtonPadding),
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(0, 40), padding: _gpsButtonPadding),
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(builder: (_) => const RecordView(initialKind: ActivityKind.ride)),
@@ -228,17 +230,12 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(10)),
-                          child: Icon(
-                            const {'walking', 'running', 'hiking', 'cycling'}.contains(act['activity_type'])
-                                ? LucideIcons.mapPin
-                                : LucideIcons.dumbbell,
-                            size: 18,
-                            color: AppColors.primary,
-                          ),
+                        RouteThumbnail(
+                          polyline: act['summary_polyline'] as String?,
+                          size: 48,
+                          icon: const {'walking', 'running', 'jogging', 'hiking', 'cycling'}.contains(act['activity_type'])
+                              ? LucideIcons.mapPin
+                              : LucideIcons.dumbbell,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -247,7 +244,9 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                             children: [
                               Text(act['title']?.toString() ?? 'Session', style: AppTypography.labelLarge.copyWith(color: p.text)),
                               Text(
-                                '${act['activity_type']} • ${act['performed_on']} • ${((act['duration_seconds'] as num?)?.toInt() ?? 0) ~/ 60} min',
+                                _activitySubtitle(context, act),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: AppTypography.caption.copyWith(color: p.textSecondary),
                               ),
                             ],
@@ -295,4 +294,27 @@ class _HubLink extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Run · 3 Dec · 18:42 · 7:38 /km": real numbers only, seconds shown for short sessions.
+String _activitySubtitle(BuildContext context, Map<String, dynamic> act) {
+  final type = act['activity_type']?.toString() ?? '';
+  final label = switch (type) {
+    'running' || 'jogging' => 'Run',
+    'walking' => 'Walk',
+    'hiking' => 'Hike',
+    'cycling' => 'Ride',
+    'strength' => 'Gym',
+    _ => type.isEmpty ? 'Activity' : type[0].toUpperCase() + type.substring(1),
+  };
+  final started = DateTime.tryParse(act['started_at']?.toString() ?? '')?.toLocal();
+  final seconds = ((act['moving_seconds'] ?? act['duration_seconds']) as num?)?.toInt() ?? 0;
+  final pace = (act['avg_pace_sec_per_km'] as num?)?.toInt();
+  final dist = (act['distance_meters'] as num?) ?? 0;
+  return [
+    label,
+    if (started != null) MaterialLocalizations.of(context).formatShortMonthDay(started),
+    if (seconds > 0) formatClock(seconds),
+    if (type != 'cycling' && pace != null && dist > 0) '${formatPace(pace)} /km',
+  ].join(' · ');
 }

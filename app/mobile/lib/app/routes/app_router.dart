@@ -13,7 +13,9 @@ import '../../features/auth/views/signup_view.dart';
 import '../../features/auth/views/verify_otp_view.dart';
 import '../../features/dashboard/views/dashboard_view.dart';
 import '../../features/finance/views/owner_finance_view.dart';
+import '../../features/gym_admin/views/gym_join_view.dart';
 import '../../features/gym_admin/views/membership_plans_view.dart';
+import '../../features/personal/views/join_gym_sheet.dart';
 import '../../features/gym_admin/views/payment_approvals_view.dart';
 import '../../features/member/presentation/views/exercise_library_view.dart';
 import '../../features/member/presentation/views/member_shell_view.dart';
@@ -98,6 +100,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // If user is member, restrict access to owner-only routes
       if (isMember &&
           (location == RouteNames.paymentApprovals ||
+              location == RouteNames.gymJoin ||
               location == RouteNames.membershipPlans ||
               location == RouteNames.ownerDashboard ||
               location == RouteNames.more ||
@@ -109,6 +112,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // If user is trainer, restrict access to owner business/finance routes
       if (isTrainer &&
           (location == RouteNames.paymentApprovals ||
+              location == RouteNames.gymJoin ||
               location == RouteNames.membershipPlans ||
               location == RouteNames.ownerDashboard ||
               location == RouteNames.more ||
@@ -298,6 +302,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const PaymentApprovalsView(),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.gymJoin,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: const GymJoinView(),
+        ),
+      ),
+      // Public join link / QR: signed-out visitors sign in first (?from=) and land back here.
+      GoRoute(
+        path: RouteNames.joinByLink,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: JoinGymView(initialCode: state.pathParameters['code']),
         ),
       ),
       GoRoute(

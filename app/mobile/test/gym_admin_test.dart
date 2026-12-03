@@ -6,6 +6,7 @@ import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/core/storage/secure_storage_service.dart';
 import 'package:mobile/core/web/classic_web.dart';
 import 'package:mobile/features/gym_admin/data/gym_admin_repository.dart';
+import 'package:mobile/features/gym_admin/views/gym_join_view.dart';
 import 'package:mobile/features/gym_admin/views/membership_plans_view.dart';
 import 'package:mobile/features/gym_admin/views/payment_approvals_view.dart';
 
@@ -27,6 +28,12 @@ class _FakeRepo extends GymAdminRepository {
     calls.add('create:${body['name']}:${body['duration_months']}:${body['price']}');
     return GymPlan(id: 'new', name: body['name'] as String, durationMonths: body['duration_months'] as int, price: body['price'] as double, isActive: true);
   }
+
+  @override
+  Future<void> approveJoin(String id) async => calls.add('approveJoin:$id');
+
+  @override
+  Future<void> declineJoin(String id) async => calls.add('declineJoin:$id');
 
   @override
   Future<String> removePlan(String id) async {
@@ -67,6 +74,10 @@ Future<_FakeRepo> _pump(WidgetTester tester, Widget screen, Size size, {bool dar
       gymAdminRepositoryProvider.overrideWithValue(repo),
       paymentSubmissionsProvider.overrideWith((ref, q) async => q.status == 'approved' ? const [] : const [_sub]),
       gymPlansProvider.overrideWith((ref) async => _plans),
+      activeGymCodeProvider.overrideWithValue('nitheesh-gym'),
+      joinRequestsProvider.overrideWith((ref) async => const [
+            JoinRequest(id: 'j1', name: 'Muthu Kumar', phone: '+919876500001', message: 'I train here in the mornings'),
+          ]),
     ],
     child: MaterialApp(theme: dark ? AppTheme.dark() : AppTheme.light(), home: screen),
   ));
@@ -81,8 +92,23 @@ void main() {
     expect(ClassicWeb.pageUri(null, 'crm').queryParameters['redirect'], '/crm');
   });
 
+  test('join link carries the gym code as its last path segment', () {
+    expect(gymJoinLink('nitheesh-gym'), 'https://my.repsi.app/join/nitheesh-gym');
+  });
+
   for (final size in const [Size(360, 740), Size(1280, 800)]) {
     final tag = '${size.width.toInt()}px';
+
+    testWidgets('gym code screen shows the code and approves a join request ($tag)', (tester) async {
+      final repo = await _pump(tester, const GymJoinView(), Size(size.width, 1800));
+      expect(tester.takeException(), isNull);
+      expect(find.text('nitheesh-gym'), findsOneWidget);
+      expect(find.text('Muthu Kumar'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Approve'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, ['approveJoin:j1']);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('payment approvals: list, review and approve ($tag)', (tester) async {
       final repo = await _pump(tester, const PaymentApprovalsView(), size);

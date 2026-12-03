@@ -50,6 +50,7 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
         );
     return [
       RepsiSideLink(icon: LucideIcons.userPlus, label: context.l10n.addMember, group: 'Quick actions', onTap: () => context.push(RouteNames.addMember)),
+      RepsiSideLink(icon: LucideIcons.qrCode, label: 'Gym code & join requests', group: 'Quick actions', onTap: () => context.push(RouteNames.gymJoin)),
       RepsiSideLink(icon: LucideIcons.badgeCheck, label: 'Payment approvals', group: 'Gym', onTap: () => context.push(RouteNames.paymentApprovals)),
       RepsiSideLink(icon: LucideIcons.creditCard, label: context.l10n.membershipPlans, group: 'Gym', onTap: () => context.push(RouteNames.membershipPlans)),
       RepsiSideLink(icon: LucideIcons.lightbulb, label: context.l10n.businessInsights, group: 'Gym', onTap: () => context.push(RouteNames.aiInsights)),

@@ -19,7 +19,10 @@ import '../providers/personal_provider.dart';
 /// Allows independent or multi-gym users to join a gym via invite code / QR scan,
 /// view pending join requests, and switch between Personal Fitness and linked gyms.
 class JoinGymView extends ConsumerStatefulWidget {
-  const JoinGymView({super.key});
+  const JoinGymView({super.key, this.initialCode});
+
+  /// From a gym's join link / QR (`my.repsi.app/join/<code>`): pre-filled, the user confirms.
+  final String? initialCode;
 
   @override
   ConsumerState<JoinGymView> createState() => _JoinGymViewState();
@@ -39,6 +42,8 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
   @override
   void initState() {
     super.initState();
+    final code = widget.initialCode?.trim();
+    if (code != null && code.isNotEmpty) _codeCtrl.text = code;
     Future.microtask(_loadContextData);
   }
 

@@ -167,7 +167,41 @@ class GymAdminRepository {
 
   Future<void> reject(String id, String reason) =>
       _guard(() => _api.post('/payments/submissions/$id/reject', data: {'decision': 'reject', 'rejection_reason': reason}));
+
+  // Join requests (someone scanned the gym's code)
+  Future<List<JoinRequest>> pendingJoinRequests() => _guard(() async {
+        final res = await _api.get('/invitations/join-requests', queryParameters: {'status_filter': 'pending'});
+        final items = (res.data as Map)['items'] as List? ?? const [];
+        return [for (final r in items) JoinRequest.fromJson(Map<String, dynamic>.from(r as Map))];
+      });
+
+  Future<void> approveJoin(String id) => _guard(() => _api.post('/invitations/join-requests/$id/approve'));
+
+  Future<void> declineJoin(String id) => _guard(() => _api.post('/invitations/join-requests/$id/decline'));
 }
+
+class JoinRequest {
+  final String id;
+  final String? name;
+  final String? email;
+  final String? phone;
+  final String? message;
+  final DateTime? createdAt;
+
+  const JoinRequest({required this.id, this.name, this.email, this.phone, this.message, this.createdAt});
+
+  factory JoinRequest.fromJson(Map<String, dynamic> j) => JoinRequest(
+        id: j['id'].toString(),
+        name: j['user_name'] as String?,
+        email: j['user_email'] as String?,
+        phone: j['user_phone'] as String?,
+        message: j['message'] as String?,
+        createdAt: DateTime.tryParse(j['created_at']?.toString() ?? '')?.toLocal(),
+      );
+}
+
+final joinRequestsProvider =
+    FutureProvider.autoDispose<List<JoinRequest>>((ref) => ref.watch(gymAdminRepositoryProvider).pendingJoinRequests());
 
 final gymAdminRepositoryProvider = Provider<GymAdminRepository>((ref) => GymAdminRepository(ref.watch(apiClientProvider)));
 

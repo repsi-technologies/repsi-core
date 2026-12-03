@@ -245,7 +245,7 @@ class _PreviewStage extends StatelessWidget {
             gradient: RadialGradient(
               center: Alignment(0.2, 0.1),
               radius: 0.75,
-              colors: [Color(0x33E25822), Color(0x00101114)],
+              colors: [Color(0x33F15A24), Color(0x00101114)],
             ),
           ),
         ),

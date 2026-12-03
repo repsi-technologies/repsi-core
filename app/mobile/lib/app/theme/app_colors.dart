@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 /// Derived directly from REPSI's authoritative design tokens (DESIGN.md / globals.css).
 class AppColors {
   // ─── Brand & Accent (Flame Orange) ──────────────────────────────────────────
-  static const Color primary = Color(0xFFE25822);
+  static const Color primary = Color(0xFFF15A24); // REPSI Flame Orange
   static const Color primaryHover = Color(0xFFC94715);
   static const Color primaryDark = Color(0xFFAC3A0E); // Link / accent text
   static const Color primarySoft = Color(0xFFFDF1EB);
@@ -64,22 +64,22 @@ class AppColors {
   static const Color infoLight = Color(0xFFF1F5F9);
 
   // ─── Dark Theme ─────────────────────────────────────────────────────────────
-  static const Color darkBackground = Color(0xFF0E0F12);
-  static const Color darkSurface = Color(0xFF17191D);
-  static const Color darkSurfaceSecondary = Color(0xFF20232A);
+  static const Color darkBackground = Color(0xFF101114);
+  static const Color darkSurface = Color(0xFF1C1D21);
+  static const Color darkSurfaceSecondary = Color(0xFF25262B);
   static const Color darkSurfaceElevated = Color(0xFF242830);
-  static const Color darkSurfaceSoft = Color(0xFF20232A);
+  static const Color darkSurfaceSoft = Color(0xFF25262B);
 
-  static const Color darkPrimary = Color(0xFFE25822);
+  static const Color darkPrimary = Color(0xFFF15A24);
   static const Color darkPrimaryHover = Color(0xFFFF7A3D);
   static const Color darkPrimaryDark = Color(0xFFFF8A4F);
   static const Color darkPrimaryLight = Color(0xFFFF8A4F);
-  static const Color darkPrimarySoft = Color(0x2EFF6B1A); // 18% orange tint
+  static const Color darkPrimarySoft = Color(0x2EF15A24); // 18% Flame Orange tint
   static const Color darkOnPrimary = Color(0xFFFFFFFF);
 
-  static const Color darkText = Color(0xFFF5F5F4);
-  static const Color darkTextPrimary = Color(0xFFF5F5F4);
-  static const Color darkTextSecondary = Color(0xFFA9ACB3);
+  static const Color darkText = Color(0xFFF5F5F5);
+  static const Color darkTextPrimary = Color(0xFFF5F5F5);
+  static const Color darkTextSecondary = Color(0xFF92949C);
   static const Color darkTextMuted = Color(0xFF8C9099);
   static const Color darkTextDisabled = Color(0xFF70747A);
   static const Color darkTextTertiary = darkTextMuted;
