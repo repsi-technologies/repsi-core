@@ -111,8 +111,34 @@ def clean_list(values: Any, max_items: int, max_len: int) -> list[str]:
     return [v for v in out if v]
 
 
+@dataclass
+class _Provider:
+    name: str
+    url: str
+    key: str
+    model: str
+    vision_model: Optional[str]
+
+
+def platform_providers(images: bool = False) -> list[_Provider]:
+    """REPSI's own OpenAI-compatible fallbacks, in order, that have a key (and can see images if needed)."""
+    out = []
+    for name, url, key, model, vision in (
+        ("groq", "https://api.groq.com/openai/v1", settings.GROQ_API_KEY, settings.GROQ_MODEL, settings.GROQ_VISION_MODEL),
+        ("openrouter", "https://openrouter.ai/api/v1", settings.OPENROUTER_API_KEY, settings.OPENROUTER_MODEL,
+         settings.OPENROUTER_VISION_MODEL),
+        ("cerebras", "https://api.cerebras.ai/v1", settings.CEREBRAS_API_KEY, settings.CEREBRAS_MODEL, None),
+        ("mistral", "https://api.mistral.ai/v1", settings.MISTRAL_API_KEY, settings.MISTRAL_MODEL,
+         settings.MISTRAL_VISION_MODEL),
+    ):
+        if not key or (images and not vision):
+            continue
+        out.append(_Provider(name, url, key, vision if images else model, vision))
+    return out
+
+
 def ai_configured() -> bool:
-    return bool(settings.AI_ENABLED and settings.GEMINI_API_KEY)
+    return bool(settings.AI_ENABLED and (settings.GEMINI_API_KEY or platform_providers()))
 
 
 def cache_key(feature: str, scope: Optional[str], payload: Any) -> str:
@@ -337,15 +363,32 @@ def run(
         log_usage(db, ctx, feature, "quota")
         return AiResult(fallback(), "fallback", notice=reason)
 
-    models = [settings.GEMINI_MODEL] + ([settings.GEMINI_FALLBACK_MODEL] if settings.GEMINI_FALLBACK_MODEL else [])
+    # Gemini first, then each free fallback provider. A billing/quota/outage error moves on to the
+    # next one; a safety block stops the chain (another model shouldn't be asked to work around it).
+    from app.services import ai_connection
+
+    chain: list[tuple[str, Callable[[], tuple[dict, dict]]]] = []
+    if settings.GEMINI_API_KEY:
+        for m in [settings.GEMINI_MODEL] + ([settings.GEMINI_FALLBACK_MODEL] if settings.GEMINI_FALLBACK_MODEL else []):
+            chain.append((m, lambda m=m: _gemini_once(m, system, prompt, max_tokens, temperature, images)))
+    for p in platform_providers(images=bool(images)):
+        def _call(p=p):
+            try:
+                return ai_connection.openai_chat(p.url, p.key, p.model, f"{GUARD}\n\n{system}", prompt,
+                                                 max_tokens, temperature, images)
+            except ai_connection.ProviderError as exc:
+                raise AiUnavailable("retryable" if exc.status in ("retryable", "error") else exc.status,
+                                    f"{p.name} {exc}") from exc
+        chain.append((f"{p.name}:{p.model}"[:60], _call))
+    models = [label for label, _ in chain] or ["none"]
     started = time.perf_counter()
     last_error: Optional[AiUnavailable] = None
-    for model in models:
+    for model, attempt in chain:
         try:
-            raw, usage = _gemini_once(model, system, prompt, max_tokens, temperature, images)
+            raw, usage = attempt()
         except AiUnavailable as exc:
             last_error = exc
-            if exc.status == "retryable":
+            if exc.status in ("retryable", "error", "invalid_output"):
                 continue
             break
         latency = int((time.perf_counter() - started) * 1000)

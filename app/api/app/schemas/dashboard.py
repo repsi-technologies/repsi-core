@@ -17,3 +17,9 @@ class DashboardMetricsResponse(BaseModel):
     recent_checkins_count: int
     revenue_chart: List[ChartDataPoint]
     attendance_chart: List[ChartDataPoint]
+    # Added for the owner dashboard's "needs you" and week-over-week tiles (defaults keep old clients happy).
+    pending_join_requests: int = 0
+    inside_now: int = 0
+    new_members_this_month: int = 0
+    checkins_this_week: int = 0
+    checkins_last_week: int = 0

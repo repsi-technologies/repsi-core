@@ -158,6 +158,14 @@ export interface PersonalProgress {
   measurements: { id: string; measured_on: string; metric: string; value: number; unit: string }[];
 }
 
+export interface FoodPhotoItem {
+  name: string;
+  grams: number;
+  confidence: "high" | "medium" | "low";
+  food: PersonalFoodItem | null;
+  alternatives: PersonalFoodItem[];
+}
+
 export interface PersonalFoodItem {
   id: string;
   user_id?: string | null;
@@ -362,6 +370,9 @@ export const personalApi = {
       fat_target_g: number;
       disclaimer: string;
     }>("/personal/nutrition/calculate-targets", "POST", data, "Couldn't calculate calorie targets"),
+  foodPhoto: (image_base64: string, mime_type = "image/jpeg") =>
+    memberRequest<{ items: FoodPhotoItem[]; ai: boolean; notice: string | null }>(
+      "/ai/food-photo", "POST", { image_base64, mime_type }, "Couldn't read that photo"),
   logFood: (data: {
     logged_on?: string;
     meal_slot: "breakfast" | "lunch" | "dinner" | "snacks";

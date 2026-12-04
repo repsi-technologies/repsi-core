@@ -188,26 +188,35 @@ def _gemini(row: UserAiConnection, key: str, system: str, prompt: str, max_token
 
 def _openai(row: UserAiConnection, key: str, system: str, prompt: str, max_tokens: int, temperature: float,
             images: Optional[list[tuple[str, str]]]) -> tuple[dict, dict]:
+    url = validate_base_url(row.base_url or "")  # re-checked on every call (DNS can change)
+    return openai_chat(url, key, row.model, system, prompt, max_tokens, temperature, images)
+
+
+def openai_chat(url: str, key: str, model: str, system: str, prompt: str, max_tokens: int, temperature: float,
+                images: Optional[list[tuple[str, str]]] = None, extra_headers: Optional[dict] = None,
+                ) -> tuple[dict, dict]:
+    """One /chat/completions call that must return a JSON object. `url` must already be trusted."""
     user_content: Any = prompt
     if images:
         user_content = [{"type": "text", "text": prompt}] + [
             {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{data}"}} for mime, data in images
         ]
     body = {
-        "model": row.model,
+        "model": model,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user_content}],
         "max_tokens": max_tokens,
         "temperature": temperature,
         "response_format": {"type": "json_object"},
     }
-    url = validate_base_url(row.base_url or "")  # re-checked on every call (DNS can change)
     try:
-        resp = httpx.post(f"{url}/chat/completions", headers={"Authorization": f"Bearer {key}"},
+        resp = httpx.post(f"{url.rstrip('/')}/chat/completions",
+                          headers={"Authorization": f"Bearer {key}", **(extra_headers or {})},
                           json=body, timeout=TIMEOUT_SECONDS, follow_redirects=False)
     except httpx.HTTPError as exc:
         raise ProviderError("error", f"Request failed: {type(exc).__name__}") from exc
     if resp.status_code >= 400:
-        raise ProviderError("error", f"Endpoint HTTP {resp.status_code}")
+        raise ProviderError("retryable" if resp.status_code in (402, 404, 408, 429, 500, 502, 503, 504) else "error",
+                            f"Endpoint HTTP {resp.status_code}")
     try:
         data = resp.json()
         text = data["choices"][0]["message"]["content"]

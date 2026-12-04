@@ -175,6 +175,21 @@ class Settings(BaseSettings):
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     GEMINI_FALLBACK_MODEL: str = "gemini-2.5-flash-lite"
     GEMINI_TIMEOUT_SECONDS: float = 20.0
+    # Free fallback providers (OpenAI-compatible), tried in this order when Gemini fails (402 billing,
+    # 429 quota, outage) or has no key. Each needs only its key; leave a key empty to skip it.
+    #   Groq: console.groq.com (free tier)   OpenRouter: openrouter.ai, ":free" models
+    #   Cerebras: cloud.cerebras.ai (free tier)   Mistral: console.mistral.ai (free "Experiment" plan)
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_VISION_MODEL: str = "meta-llama/llama-4-scout-17b-16e-instruct"
+    OPENROUTER_API_KEY: str = ""
+    OPENROUTER_MODEL: str = "meta-llama/llama-3.3-70b-instruct:free"
+    OPENROUTER_VISION_MODEL: str = "google/gemma-3-27b-it:free"
+    CEREBRAS_API_KEY: str = ""
+    CEREBRAS_MODEL: str = "llama-3.3-70b"
+    MISTRAL_API_KEY: str = ""
+    MISTRAL_MODEL: str = "mistral-small-latest"
+    MISTRAL_VISION_MODEL: str = "pixtral-12b-2409"
     # Platform-wide Gemini calls (keep under the key's free-tier requests/day and requests/minute)
     AI_GLOBAL_DAILY_CALLS: int = 800
     AI_GLOBAL_CALLS_PER_MINUTE: int = 10

@@ -32,17 +32,15 @@ class AttendanceService {
     return MemberAttendance.fromJson(response.data as Map<String, dynamic>);
   }
 
-  /// Member self check-in with the rotating token from the gym's entrance QR.
-  Future<VisitModel> selfCheckIn(String gymQrToken) async {
+  /// Member self check-in by the gym's entrance QR. The server finds the gym from the QR, so this
+  /// works from personal mode or while another gym is selected, as long as the user is a member.
+  Future<VisitModel> selfCheckIn(String qrPayload) async {
     final response = await _apiClient.post(
-      ApiEndpoints.attendanceCheckIn,
-      data: {
-        'qr_token': gymQrToken,
-        'method': 'qr',
-        'terminal_id': 'MEMBER_APP'
-      },
+      ApiEndpoints.attendanceQrCheckIn,
+      data: {'qr': qrPayload},
     );
-    return VisitModel.fromJson(response.data as Map<String, dynamic>);
+    final data = response.data as Map<String, dynamic>;
+    return VisitModel.fromJson(data['attendance'] as Map<String, dynamic>);
   }
 
   Future<void> selfCheckOut() async {

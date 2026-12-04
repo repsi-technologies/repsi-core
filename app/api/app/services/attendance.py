@@ -200,19 +200,16 @@ class AttendanceService:
         # Parse URI payload if formatted like repsi://gym/checkin?...
         if clean.startswith("repsi://gym/checkin") or "?" in clean:
             try:
-                parsed = urlparse(clean)
-                qs = parse_qs(parsed.query)
-                if "token" in qs:
-                    token = qs["token"][0]
-                if "gym_id" in qs:
-                    payload_ws = qs["gym_id"][0]
-                    if payload_ws != self.workspace_id:
-                        raise HTTPException(
-                            status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="QR code belongs to a different gym location or workspace.",
-                        )
-            except Exception:
-                pass
+                qs = parse_qs(urlparse(clean).query)
+            except ValueError:
+                qs = {}
+            if "token" in qs:
+                token = qs["token"][0]
+            if "gym_id" in qs and qs["gym_id"][0] != self.workspace_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="This QR code belongs to a different gym.",
+                )
 
         qr = self.db.query(AttendanceQR).filter(
             AttendanceQR.token == token,

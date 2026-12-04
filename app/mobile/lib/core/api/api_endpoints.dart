@@ -78,6 +78,7 @@ class ApiEndpoints {
   static const String checkIn = '/attendance/check-in';
   static const String checkOut = '/attendance/check-out';
   static const String attendanceCheckIn = checkIn;
+  static const String attendanceQrCheckIn = '/attendance/qr-check-in';
   static const String attendanceCheckOut = checkOut;
   static const String attendanceSummary = '/attendance/summary';
   static const String attendanceCurrentlyInside = '/attendance/currently-inside';

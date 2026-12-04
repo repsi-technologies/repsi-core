@@ -273,6 +273,17 @@ function getAuthCookie(): string | null {
   return match ? decodeURIComponent(match[2]) : null;
 }
 
+export interface JoinRequest {
+  id: string;
+  user_id: string;
+  user_name: string | null;
+  user_email: string | null;
+  user_phone: string | null;
+  status: string;
+  message: string | null;
+  created_at: string;
+}
+
 function getAuthHeader(): Record<string, string> {
   if (typeof window === "undefined") return {};
   const token = localStorage.getItem("repsi_auth_token") || getAuthCookie();
@@ -1523,6 +1534,38 @@ export const repsiApi = {
     if (!res.ok) {
       const err = await res.json();
       throw new Error(err.detail || "Failed to seed demo data");
+    }
+  },
+
+  // Gym join requests (people who asked to join by code, link or QR)
+  async listJoinRequests(): Promise<JoinRequest[]> {
+    const res = await fetch(`${API_BASE}/invitations/join-requests?status_filter=pending`, {
+      headers: getAuthHeader(),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error("Couldn't load join requests");
+    return ((await res.json()).items ?? []) as JoinRequest[];
+  },
+
+  async approveJoinRequest(id: string): Promise<void> {
+    const res = await fetch(`${API_BASE}/invitations/join-requests/${encodeURIComponent(id)}/approve`, {
+      method: "POST",
+      headers: getAuthHeader(),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(typeof err.detail === "string" ? err.detail : "Couldn't approve this request");
+    }
+  },
+
+  async declineJoinRequest(id: string): Promise<void> {
+    const res = await fetch(`${API_BASE}/invitations/join-requests/${encodeURIComponent(id)}/decline`, {
+      method: "POST",
+      headers: getAuthHeader(),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(typeof err.detail === "string" ? err.detail : "Couldn't decline this request");
     }
   },
 

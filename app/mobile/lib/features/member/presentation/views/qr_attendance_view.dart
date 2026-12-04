@@ -18,6 +18,7 @@ import '../../../../shared/widgets/repsi_card.dart';
 import '../../../../shared/widgets/repsi_error_state.dart';
 import '../../../attendance/providers/attendance_provider.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../personal/views/join_gym_sheet.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/repsi_palette.dart';
 
@@ -230,6 +231,7 @@ class _MemberCheckInState extends ConsumerState<_MemberCheckIn> {
   bool _busy = false;
   String? _message;
   bool _messageIsError = false;
+  String? _joinCode; // set when the scanned gym doesn't know this user yet
 
   Future<void> _onCode(String raw) async {
     if (_busy) return;
@@ -245,9 +247,10 @@ class _MemberCheckInState extends ConsumerState<_MemberCheckIn> {
     setState(() {
       _busy = true;
       _message = null;
+      _joinCode = null;
     });
     try {
-      await ref.read(attendanceServiceProvider).selfCheckIn(token);
+      await ref.read(attendanceServiceProvider).selfCheckIn(raw.trim());
       HapticFeedback.heavyImpact();
       ref.invalidate(myAttendanceProvider);
       if (mounted) {
@@ -261,6 +264,11 @@ class _MemberCheckInState extends ConsumerState<_MemberCheckIn> {
         setState(() {
           _message = e.message;
           _messageIsError = true;
+          if (e.code == 'not_a_member') {
+            final d = e.details;
+            _joinCode = d is Map ? d['join_code']?.toString() : null;
+            _joinCode ??= Uri.tryParse(raw.trim())?.queryParameters['gym_id'];
+          }
         });
       }
     } finally {
@@ -366,6 +374,18 @@ class _MemberCheckInState extends ConsumerState<_MemberCheckIn> {
                 ),
               ),
             ),
+            if (_joinCode != null) ...[
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => JoinGymView(initialCode: _joinCode))),
+                icon: const Icon(Icons.group_add_outlined, size: 18),
+                label: const Text('Request to join this gym'),
+                style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    minimumSize: const Size.fromHeight(46)),
+              ),
+            ],
           ],
           const SizedBox(height: 16),
           if (attendance.valueOrNull case final a?)

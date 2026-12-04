@@ -31,10 +31,16 @@ class _Preset {
 }
 
 const _presets = [
-  _Preset('Google Gemini', 'gemini', null, 'gemini-2.5-flash', 'Free key from aistudio.google.com → Get API key'),
-  _Preset('OpenAI', 'openai_compatible', 'https://api.openai.com/v1', 'gpt-4o-mini', 'platform.openai.com → API keys'),
-  _Preset('Groq', 'openai_compatible', 'https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile', 'console.groq.com → API keys'),
-  _Preset('OpenRouter', 'openai_compatible', 'https://openrouter.ai/api/v1', 'google/gemini-2.5-flash', 'openrouter.ai → Keys'),
+  _Preset('Google Gemini · free', 'gemini', null, 'gemini-2.5-flash', 'Free key: aistudio.google.com → Get API key. Reads meal photos.'),
+  _Preset('Groq · free', 'openai_compatible', 'https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile',
+      'Free key: console.groq.com → API keys. Very fast. For meal photos use meta-llama/llama-4-scout-17b-16e-instruct.'),
+  _Preset('OpenRouter · free models', 'openai_compatible', 'https://openrouter.ai/api/v1', 'meta-llama/llama-3.3-70b-instruct:free',
+      'Free key: openrouter.ai → Keys. Any model ending in ":free" costs nothing.'),
+  _Preset('Cerebras · free', 'openai_compatible', 'https://api.cerebras.ai/v1', 'llama-3.3-70b',
+      'Free key: cloud.cerebras.ai → API keys. Text only (no meal photos).'),
+  _Preset('Mistral · free tier', 'openai_compatible', 'https://api.mistral.ai/v1', 'mistral-small-latest',
+      'Free "Experiment" plan: console.mistral.ai → API keys. For meal photos use pixtral-12b-2409.'),
+  _Preset('OpenAI', 'openai_compatible', 'https://api.openai.com/v1', 'gpt-4o-mini', 'Paid: platform.openai.com → API keys'),
   _Preset('Other (OpenAI-compatible)', 'openai_compatible', '', '', 'Any endpoint that speaks /chat/completions'),
 ];
 

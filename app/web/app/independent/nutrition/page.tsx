@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { MealPhotoCapture } from "@/features/independent/meal-photo-capture";
 import { localDateKey, personalApi, type PersonalFoodItem, type PersonalMealTemplate, type PersonalNutritionDay } from "@/lib/personal-api";
 
 const SLOTS = ["breakfast", "lunch", "dinner", "snacks"] as const;
@@ -232,6 +233,14 @@ export default function IndependentNutritionPage() {
               {SLOTS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
+          <MealPhotoCapture
+            slot={slot}
+            loggedOn={selectedDate}
+            onLogged={async (msg) => {
+              setNotice(msg);
+              await loadAll();
+            }}
+          />
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search Idli, Dosa, Pongal, Sambar, Chapati, Chicken…" className="pl-9" />

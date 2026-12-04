@@ -32,6 +32,11 @@ class DashboardMetricsModel {
   final int recentCheckinsCount;
   final List<ChartDataPointModel> revenueChart;
   final List<ChartDataPointModel> attendanceChart;
+  final int pendingJoinRequests;
+  final int insideNow;
+  final int newMembersThisMonth;
+  final int checkinsThisWeek;
+  final int checkinsLastWeek;
 
   const DashboardMetricsModel({
     required this.activeMembers,
@@ -43,7 +48,16 @@ class DashboardMetricsModel {
     this.recentCheckinsCount = 0,
     this.revenueChart = const [],
     this.attendanceChart = const [],
+    this.pendingJoinRequests = 0,
+    this.insideNow = 0,
+    this.newMembersThisMonth = 0,
+    this.checkinsThisWeek = 0,
+    this.checkinsLastWeek = 0,
   });
+
+  /// Week-over-week change in check-ins, or null when last week had none.
+  double? get checkinsTrendPct =>
+      checkinsLastWeek > 0 ? (checkinsThisWeek - checkinsLastWeek) * 100 / checkinsLastWeek : null;
 
   factory DashboardMetricsModel.fromJson(Map<String, dynamic> json) {
     final revList = (json['revenue_chart'] as List<dynamic>?)
@@ -65,6 +79,11 @@ class DashboardMetricsModel {
       recentCheckinsCount: (json['recent_checkins_count'] as num?)?.toInt() ?? 0,
       revenueChart: revList,
       attendanceChart: attList,
+      pendingJoinRequests: (json['pending_join_requests'] as num?)?.toInt() ?? 0,
+      insideNow: (json['inside_now'] as num?)?.toInt() ?? 0,
+      newMembersThisMonth: (json['new_members_this_month'] as num?)?.toInt() ?? 0,
+      checkinsThisWeek: (json['checkins_this_week'] as num?)?.toInt() ?? 0,
+      checkinsLastWeek: (json['checkins_last_week'] as num?)?.toInt() ?? 0,
     );
   }
 

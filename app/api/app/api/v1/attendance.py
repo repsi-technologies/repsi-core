@@ -33,7 +33,10 @@ from app.core.config import settings
 from app.core.permissions import has_permission, require_permission
 from app.core.rate_limit import enforce_rate_limit
 from app.core.audit import record_audit
-from app.models.attendance import Attendance, AttendanceCorrection, AttendanceMethod
+from app.models.attendance import Attendance, AttendanceCorrection, AttendanceMethod, AttendanceQR
+from app.models.user import Workspace, WorkspaceMember
+from pydantic import BaseModel, Field
+from urllib.parse import parse_qs, urlparse
 
 router = APIRouter(prefix="/attendance", tags=["Attendance"])
 
@@ -129,6 +132,74 @@ def check_in(
 
     _require(db, tenant, "attendance.record")
     return _staff_check_in(svc, db, tenant, req)
+
+
+class QrCheckInRequest(BaseModel):
+    qr: str = Field(..., min_length=4, max_length=1024)
+
+
+def _qr_token_from_payload(raw: str) -> str:
+    clean = raw.strip()
+    if "?" in clean:
+        try:
+            qs = parse_qs(urlparse(clean).query)
+        except ValueError:
+            qs = {}
+        if qs.get("token"):
+            return qs["token"][0]
+    return clean
+
+
+@router.post("/qr-check-in", status_code=status.HTTP_201_CREATED)
+def qr_check_in(
+    req: QrCheckInRequest,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Check in by scanning a gym's entrance QR from any app mode (personal or another gym).
+
+    The gym comes from the QR itself, never from the request: the caller must already be an
+    active member (or trainer) of that gym. Non-members get `not_a_member` with the gym's join code
+    so the app can offer a join request; access is never granted here.
+    """
+    enforce_rate_limit(f"attendance-qr-self:{tenant.user_id}", 20, 60)
+    token = _qr_token_from_payload(req.qr)
+    qr = db.query(AttendanceQR).filter(AttendanceQR.token == token, AttendanceQR.is_active.is_(True)).first()
+    if not qr:
+        raise HTTPException(status_code=400, detail="This isn't an active REPSI gym check-in code.")
+    ws = db.get(Workspace, qr.workspace_id)
+    link = db.query(WorkspaceMember).filter(
+        WorkspaceMember.workspace_id == qr.workspace_id,
+        WorkspaceMember.user_id == tenant.user_id,
+        WorkspaceMember.is_active.is_(True),
+    ).first()
+    if not link:
+        from app.models.personal import GymJoinRequest
+
+        waiting = db.query(GymJoinRequest.id).filter(
+            GymJoinRequest.workspace_id == qr.workspace_id, GymJoinRequest.user_id == tenant.user_id,
+            GymJoinRequest.status == "pending",
+        ).first()
+        gym = ws.name if ws else "this gym"
+        raise HTTPException(status_code=403, detail={
+            "code": "join_pending" if waiting else "not_a_member",
+            "error_code": "join_pending" if waiting else "not_a_member",
+            "message": (f"Your request to join {gym} is waiting for approval. Ask the front desk to approve it."
+                        if waiting else f"You're not a member of {gym} yet. Send a join request first."),
+            "gym_name": ws.name if ws else None,
+            "join_code": ws.slug if ws else None,
+        })
+    role = link.role.value if hasattr(link.role, "value") else str(link.role)
+    if role not in SELF_SERVICE_ROLES:
+        raise HTTPException(status_code=403, detail="Staff check people in from the front desk scanner.")
+    ctx = TenantContext(workspace_id=qr.workspace_id, user_id=tenant.user_id, role=role)
+    svc = AttendanceService(db, qr.workspace_id)
+    row = _self_check_in(svc, ctx, CheckInRequest(qr_token=token, method=AttendanceMethod.QR, terminal_id="MEMBER_APP"))
+    return {
+        "attendance": AttendanceResponse.model_validate(row, from_attributes=True).model_dump(mode="json"),
+        "workspace_id": qr.workspace_id,
+        "gym_name": ws.name if ws else None,
+    }
 
 
 @router.post("/check-out", response_model=AttendanceResponse)

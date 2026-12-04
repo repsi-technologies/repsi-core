@@ -127,3 +127,43 @@ def test_food_search_finds_local_names():
     # A cuisine chip that doesn't have the dish still finds it.
     assert "Ven Pongal" in names("pongal", region="kerala")
     assert any("Pizza" in n for n in names("pizza"))
+
+
+def test_platform_falls_back_to_free_provider_when_gemini_fails(monkeypatch):
+    """Gemini billing error (402) -> Groq answers; with no key at all, the standard answer is used."""
+    from app.core.config import settings
+    from app.services import ai_core
+
+    monkeypatch.setattr(settings, "AI_ENABLED", True)
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "platform-gemini")
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "platform-groq")
+    for k in ("OPENROUTER_API_KEY", "CEREBRAS_API_KEY", "MISTRAL_API_KEY"):
+        monkeypatch.setattr(settings, k, "")
+    calls = []
+
+    def fake_post(url, headers=None, json=None, timeout=None, **kw):
+        calls.append(url)
+        if "generativelanguage" in url:
+            return _Resp(402, {})
+        assert url == "https://api.groq.com/openai/v1/chat/completions"
+        assert headers["Authorization"] == "Bearer platform-groq"
+        return _Resp(200, {"choices": [{"message": {"content": '{"tip": "Drink water"}'}}],
+                           "usage": {"prompt_tokens": 5, "completion_tokens": 3}})
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    db = TestingSessionLocal()
+    try:
+        ctx = ai_core.AiContext(workspace_id=None, user_id=None, role="owner")
+        res = ai_core.run(db, ctx, "test_feature", system="Answer in JSON.", prompt="tip?",
+                          validate=lambda d: {"tip": str(d["tip"])}, fallback=lambda: {"tip": "standard"})
+        assert res.source == "ai" and res.data == {"tip": "Drink water"}
+        assert res.model.startswith("groq:")
+        assert sum("generativelanguage" in c for c in calls) == 2  # both Gemini models tried first
+
+        monkeypatch.setattr(settings, "GEMINI_API_KEY", "")
+        monkeypatch.setattr(settings, "GROQ_API_KEY", "")
+        res = ai_core.run(db, ctx, "test_feature", system="JSON", prompt="tip?",
+                          validate=lambda d: d, fallback=lambda: {"tip": "standard"})
+        assert res.source == "fallback" and res.data == {"tip": "standard"}
+    finally:
+        db.close()

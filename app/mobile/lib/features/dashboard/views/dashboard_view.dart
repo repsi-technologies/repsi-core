@@ -116,9 +116,11 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         _RevenueCard(metrics: metrics, palette: c),
         const SizedBox(height: AppSpacing.md),
         _TodayStrip(metrics: metrics, palette: c),
+        const SizedBox(height: AppSpacing.md),
+        _PulseStrip(metrics: metrics, palette: c),
+        ..._attention(metrics, c, isDark),
         const SizedBox(height: AppSpacing.xxl),
         _QuickActions(palette: c),
-        ..._attention(metrics, c, isDark),
         const SizedBox(height: AppSpacing.xxl),
         _SectionTitle(context.l10n.checkIns, trailing: context.l10n.dashPeakHour(metrics.attendancePeakHour), palette: c),
         _AttendanceChart(points: metrics.attendanceChart, palette: c),
@@ -153,9 +155,11 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _TodayStrip(metrics: metrics, palette: c),
+                const SizedBox(height: AppSpacing.md),
+                _PulseStrip(metrics: metrics, palette: c),
+                ..._attention(metrics, c, isDark),
                 const SizedBox(height: AppSpacing.xxl),
                 _QuickActions(palette: c),
-                ..._attention(metrics, c, isDark),
               ],
             ),
           ),
@@ -163,9 +167,24 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
       );
 
   List<Widget> _attention(DashboardMetricsModel metrics, _Palette c, bool isDark) => [
-        if (metrics.expiringMemberships > 0) ...[
+        if (metrics.expiringMemberships > 0 || metrics.pendingJoinRequests > 0) ...[
           const SizedBox(height: AppSpacing.xxl),
           _SectionTitle(context.l10n.needsAttention, palette: c),
+        ],
+        if (metrics.pendingJoinRequests > 0) ...[
+          _AttentionRow(
+            icon: Icons.how_to_reg_rounded,
+            tone: AppColors.primary,
+            title: metrics.pendingJoinRequests == 1
+                ? '1 person wants to join'
+                : '${metrics.pendingJoinRequests} people want to join',
+            subtitle: 'Review and approve join requests',
+            onTap: () => context.push(RouteNames.gymJoin),
+            palette: c,
+          ),
+          if (metrics.expiringMemberships > 0) const SizedBox(height: AppSpacing.sm),
+        ],
+        if (metrics.expiringMemberships > 0) ...[
           _AttentionRow(
             icon: Icons.event_busy_rounded,
             tone: isDark ? AppColors.darkWarning : context.palette.warning,
@@ -483,6 +502,69 @@ class _TodayStrip extends StatelessWidget {
   }
 }
 
+/// Live pulse: who's inside right now, new members this month, and check-ins this week with the
+/// change from last week.
+class _PulseStrip extends StatelessWidget {
+  final DashboardMetricsModel metrics;
+  final _Palette palette;
+
+  const _PulseStrip({required this.metrics, required this.palette});
+
+  @override
+  Widget build(BuildContext context) {
+    final trend = metrics.checkinsTrendPct;
+    Widget cell(IconData icon, String value, String label, {Widget? badge}) => Expanded(
+          child: Semantics(
+            label: '$label: $value',
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.sm),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Icon(icon, size: 16, color: palette.accentText),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(value,
+                          style: AppTypography.tabularNumber(fontSize: 20, fontWeight: FontWeight.w700, color: palette.text)),
+                    ),
+                    if (badge != null) ...[const SizedBox(width: 4), badge],
+                  ]),
+                  const SizedBox(height: 2),
+                  Text(label, maxLines: 2, style: AppTypography.caption.copyWith(color: palette.secondary)),
+                ]),
+              ),
+            ),
+          ),
+        );
+    Widget divider() => Container(width: 1, height: 40, color: palette.border);
+    final up = (trend ?? 0) >= 0;
+    return _Surface(
+      palette: palette,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      child: IntrinsicHeight(
+        child: Row(children: [
+          cell(Icons.sensor_door_outlined, '${metrics.insideNow}', 'Inside now'),
+          divider(),
+          cell(Icons.person_add_alt_rounded, '${metrics.newMembersThisMonth}', 'New this month'),
+          divider(),
+          cell(
+            Icons.calendar_view_week_rounded,
+            '${metrics.checkinsThisWeek}',
+            'Check-ins, 7 days',
+            badge: trend == null
+                ? null
+                : Text(
+                    '${up ? '↑' : '↓'}${trend.abs().round()}%',
+                    style: AppTypography.caption.copyWith(
+                        color: up ? AppColors.success : AppColors.error, fontWeight: FontWeight.w700),
+                  ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
 class _QuickActions extends StatelessWidget {
   final _Palette palette;
 
@@ -495,6 +577,7 @@ class _QuickActions extends StatelessWidget {
       (Icons.how_to_reg_rounded, context.l10n.commonAttendance, () => context.go(RouteNames.operations)),
       (Icons.payments_rounded, context.l10n.commonPayments, () => context.go(RouteNames.finance)),
       (Icons.groups_rounded, context.l10n.commonMembers, () => context.go(RouteNames.members)),
+      (Icons.qr_code_2_rounded, 'Join QR', () => context.push(RouteNames.gymJoin)),
     ];
     return Row(
       children: [

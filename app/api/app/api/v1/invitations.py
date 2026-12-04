@@ -594,6 +594,12 @@ class JoinByCodeRequest(BaseModel):
 def _extract_invite_or_gym_code(raw_code: str) -> tuple[Optional[str], str]:
     """Extracts either an explicit invitation token or normalized gym slug/code from QR or text input."""
     cleaned = raw_code.strip()
+    if cleaned.lower().startswith("repsi://gym/checkin"):
+        # The gym's entrance (attendance) QR: join the gym it belongs to, never use its token here.
+        from urllib.parse import parse_qs, urlparse
+
+        gym_ids = parse_qs(urlparse(cleaned).query).get("gym_id")
+        return None, (gym_ids[0].strip() if gym_ids else "")
     if "token=" in cleaned:
         from urllib.parse import parse_qs, urlparse
 

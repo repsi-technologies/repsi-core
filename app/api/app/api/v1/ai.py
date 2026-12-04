@@ -244,6 +244,7 @@ def platform_ai_usage(
     return {
         "config": {
             "configured": ai_core.ai_configured(), "model": settings.GEMINI_MODEL,
+            "fallback_providers": [p.name for p in ai_core.platform_providers()],
             "fallback_model": settings.GEMINI_FALLBACK_MODEL, "global_daily_calls": settings.AI_GLOBAL_DAILY_CALLS,
             "global_calls_per_minute": settings.AI_GLOBAL_CALLS_PER_MINUTE,
             "member_daily_calls": settings.AI_MEMBER_DAILY_CALLS, "staff_daily_calls": settings.AI_STAFF_DAILY_CALLS,

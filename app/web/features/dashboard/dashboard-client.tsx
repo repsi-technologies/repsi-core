@@ -14,6 +14,7 @@ import { RepsiMascot } from "@/components/ui/repsi-mascot";
 import { GettingStartedDialog } from "@/components/layout/getting-started-dialog";
 import { TrialCountdownCard } from "@/features/dashboard/trial-countdown-card";
 import { PaymentCollectionCard } from "@/features/dashboard/payment-collection-card";
+import { JoinRequestsCard } from "@/features/dashboard/join-requests-card";
 import { repsiApi } from "@/lib/api";
 import { getAuthUser } from "@/lib/auth";
 import { DashboardSkeleton } from "@/components/ui/dashboard-skeleton";
@@ -32,6 +33,38 @@ interface DashboardMetrics {
   recent_checkins_count: number;
   revenue_chart: Array<{ label: string; value: number }>;
   attendance_chart: Array<{ label: string; value: number }>;
+  pending_join_requests?: number;
+  inside_now?: number;
+  new_members_this_month?: number;
+  checkins_this_week?: number;
+  checkins_last_week?: number;
+}
+
+function PulseStrip({ m }: { m: DashboardMetrics }) {
+  const last = m.checkins_last_week ?? 0;
+  const week = m.checkins_this_week ?? 0;
+  const trend = last > 0 ? Math.round(((week - last) * 100) / last) : null;
+  const items: Array<{ label: string; value: number; note?: string; tone?: string }> = [
+    { label: "Inside right now", value: m.inside_now ?? 0 },
+    { label: "New members this month", value: m.new_members_this_month ?? 0 },
+    {
+      label: "Check-ins, last 7 days",
+      value: week,
+      note: trend === null ? undefined : `${trend >= 0 ? "↑" : "↓"} ${Math.abs(trend)}% vs previous week`,
+      tone: trend === null ? undefined : trend >= 0 ? "text-[var(--success)]" : "text-[var(--error)]",
+    },
+  ];
+  return (
+    <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--border)] sm:grid-cols-3">
+      {items.map((it) => (
+        <div key={it.label} className="bg-[var(--surface)] px-5 py-4">
+          <p className="text-2xl font-bold tabular-nums text-[var(--text)]">{it.value.toLocaleString("en-IN")}</p>
+          <p className="text-xs text-[var(--text-muted)]">{it.label}</p>
+          {it.note && <p className={`mt-1 text-xs font-semibold ${it.tone}`}>{it.note}</p>}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 // ─── Client-Side In-Memory Cache (30s Stale Time for 0ms Navigation) ──────────────
@@ -311,6 +344,10 @@ export function DashboardClient({ workspace }: { workspace: string }) {
               iconName="alert-triangle"
             />
           </div>
+
+          {metrics && <PulseStrip m={metrics} />}
+
+          <JoinRequestsCard onChange={() => fetchMetrics(true)} />
 
           {/* Quick Actions (Positioned directly below stats) */}
           <QuickActions workspace={workspace} />

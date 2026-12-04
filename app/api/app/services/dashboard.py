@@ -1,7 +1,7 @@
 import time
 import logging
 from collections import Counter
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from app.repositories.member import MemberRepository
@@ -9,6 +9,8 @@ from app.repositories.attendance import AttendanceRepository
 from app.repositories.finance import FinanceRepository
 from app.models.finance import Payment, PaymentStatus
 from app.models.attendance import Attendance
+from app.models.member import Member
+from app.models.personal import GymJoinRequest
 from app.schemas.dashboard import DashboardMetricsResponse, ChartDataPoint
 
 logger = logging.getLogger(__name__)
@@ -107,6 +109,30 @@ class DashboardService:
             )
             days_labels.append(ChartDataPoint(label=d_name, value=count_d))
 
+        week_ago = datetime.combine(today - timedelta(days=6), datetime.min.time())
+        two_weeks_ago = datetime.combine(today - timedelta(days=13), datetime.min.time())
+        checkins_this_week = sum(1 for a in raw_attendance if a.check_in_time and a.check_in_time >= week_ago)
+        checkins_last_week = sum(
+            1 for a in raw_attendance if a.check_in_time and two_weeks_ago <= a.check_in_time < week_ago
+        )
+        pending_join = (
+            self.db.query(func.count(GymJoinRequest.id))
+            .filter(GymJoinRequest.workspace_id == self.workspace_id, GymJoinRequest.status == "pending")
+            .scalar() or 0
+        )
+        since = datetime.now(timezone.utc) - timedelta(hours=16)  # visits left open overnight don't count as inside
+        inside_now = (
+            self.db.query(func.count(Attendance.id))
+            .filter(Attendance.workspace_id == self.workspace_id, Attendance.check_out_time.is_(None),
+                    Attendance.check_in_time >= since)
+            .scalar() or 0
+        )
+        new_members = (
+            self.db.query(func.count(Member.id))
+            .filter(Member.workspace_id == self.workspace_id, Member.joined_date >= this_month_start)
+            .scalar() or 0
+        )
+
         hour_counts = Counter(a.check_in_time.hour for a in raw_attendance if a.check_in_time)
         peak_hour = _format_hour_window(hour_counts.most_common(1)[0][0]) if hour_counts else "N/A"
 
@@ -124,4 +150,9 @@ class DashboardService:
             recent_checkins_count=today_attendance,
             revenue_chart=months_labels,
             attendance_chart=days_labels,
+            pending_join_requests=int(pending_join),
+            inside_now=int(inside_now),
+            new_members_this_month=int(new_members),
+            checkins_this_week=checkins_this_week,
+            checkins_last_week=checkins_last_week,
         )
