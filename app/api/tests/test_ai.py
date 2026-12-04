@@ -382,3 +382,102 @@ def test_diet_ai_personalises_but_keeps_shape(gym, gemini):
     assert plan["name"] == "Custom veg plan" and plan["meals"][0]["items"][0]["food"] == "Besan chilla"
     # Targets still come from the rules, not the model.
     assert plan["protein_target"] == 140.0
+
+
+# ─── Free monthly credits, budget, backend-first answers ────────────────
+
+
+def _solo(email_prefix: str) -> dict[str, str]:
+    res = client.post("/api/v1/auth/register/member", json={
+        "full_name": "Solo Lifter", "email": f"{email_prefix}.{uuid.uuid4().hex[:6]}@example.com",
+        "password": "Password123!", "account_type": "independent",
+    })
+    assert res.status_code == 201, res.text
+    return {"Authorization": f"Bearer {res.json()['access_token']}"}
+
+
+def _superadmin_headers() -> dict[str, str]:
+    db = TestingSessionLocal()
+    try:
+        admin = User(email=f"limits.{uuid.uuid4().hex[:6]}@example.com", full_name="Limits Admin",
+                     hashed_password=get_password_hash("x"), is_superadmin=True, is_active=True)
+        db.add(admin)
+        db.commit()
+        return {"Authorization": f"Bearer {create_access_token(admin.id, None, 'SUPER_ADMIN')}"}
+    finally:
+        db.close()
+
+
+@pytest.fixture
+def roomy(monkeypatch):
+    monkeypatch.setattr(settings, "AI_MEMBER_DAILY_CALLS", 50)
+    monkeypatch.setattr(settings, "AI_GLOBAL_CALLS_PER_MINUTE", 1000)
+    yield
+    from app.models.ai import AiPlatformSetting
+    db = TestingSessionLocal()
+    try:
+        db.query(AiPlatformSetting).delete()
+        db.commit()
+    finally:
+        db.close()
+
+
+COACH_REPLY = {"answer": "Keep your back flat and brace before each rep.", "tips": ["Film one set"]}
+
+
+def test_monthly_chat_credits_run_out_per_person(gemini, roomy, monkeypatch):
+    monkeypatch.setattr(settings, "AI_FREE_MONTHLY_CREDITS", {**settings.AI_FREE_MONTHLY_CREDITS, "chat": 2})
+    fake = gemini(reply=COACH_REPLY)
+    me, other = _solo("credits-a"), _solo("credits-b")
+    for q in ("How do I brace for squats?", "Is it fine to train legs twice a week?"):
+        body = client.post(f"{API}/coach/ask", headers=me, json={"question": q}).json()
+        assert body["source"] == "ai", body
+    out = client.post(f"{API}/coach/ask", headers=me, json={"question": "What tempo for bench press?"}).json()
+    assert out["source"] == "fallback" and "2 free AI coach questions" in out["notice"]
+    assert len(fake.calls) == 2
+    chat = next(c for c in client.get(f"{API}/status", headers=me).json()["credits"] if c["key"] == "chat")
+    assert chat == {"key": "chat", "label": "AI coach questions", "used": 2, "limit": 2, "remaining": 0}
+    # Another person's credits are their own.
+    assert client.post(f"{API}/coach/ask", headers=other, json={"question": "What tempo for bench press?"}).json()["source"] == "ai"
+    # A repeated question is served from the cache and doesn't need a credit.
+    again = client.post(f"{API}/coach/ask", headers=me, json={"question": "How do I brace for squats?"}).json()
+    assert again["source"] == "cached"
+
+
+def test_own_numbers_are_answered_from_the_log_not_the_model(gemini, roomy):
+    fake = gemini(reply=COACH_REPLY)
+    me = _solo("stats")
+    body = client.post(f"{API}/coach/ask", headers=me, json={"question": "How many calories did I burn this week?"}).json()
+    assert body["source"] == "rules" and "0 kcal this week" in body["answer"]
+    body = client.post(f"{API}/coach/ask", headers=me, json={"question": "What's my streak?"}).json()
+    assert body["source"] == "rules" and "streak" in body["answer"]
+    assert len(fake.calls) == 0
+    advice = client.post(f"{API}/coach/ask", headers=me, json={"question": "How much weight should I lift for my squats?"}).json()
+    assert advice["source"] == "ai" and len(fake.calls) == 1
+
+
+def test_monthly_budget_stops_model_calls(gemini, roomy, monkeypatch):
+    fake = gemini(reply=COACH_REPLY)
+    monkeypatch.setattr(settings, "AI_MONTHLY_BUDGET_INR", 0.0)
+    body = client.post(f"{API}/coach/ask", headers=_solo("budget"), json={"question": "Best warm-up for deadlifts?"}).json()
+    assert body["source"] == "fallback" and "budget" in body["notice"] and len(fake.calls) == 0
+
+
+def test_superadmin_edits_limits_and_sees_cost(gym, gemini, roomy):
+    gemini(reply=COACH_REPLY)
+    me = _solo("limits")
+    assert client.post(f"{API}/coach/ask", headers=me, json={"question": "Best warm-up for deadlifts?"}).json()["source"] == "ai"
+    admin = _superadmin_headers()
+    assert client.put(f"{API}/admin/limits", headers=me, json={"monthly_budget_inr": 1}).status_code == 403
+    assert client.put(f"{API}/admin/limits", headers=admin, json={"free_monthly_credits": {"nope": 3}}).status_code == 422
+    res = client.put(f"{API}/admin/limits", headers=admin, json={"free_monthly_credits": {"chat": 1}, "monthly_budget_inr": 900})
+    assert res.status_code == 200, res.text
+    assert res.json()["free_monthly_credits"]["chat"] == 1 and res.json()["free_monthly_credits"]["workout"] == 2
+    out = client.post(f"{API}/coach/ask", headers=me, json={"question": "How long should I rest between sets?"}).json()
+    assert out["source"] == "fallback" and "1 free AI coach questions" in out["notice"]
+
+    usage = client.get(f"{API}/admin/usage", headers=admin).json()
+    assert usage["config"]["monthly_budget_inr"] == 900 and usage["config"]["free_monthly_credits"]["chat"] == 1
+    assert usage["month"]["spend_inr"] > 0 and usage["period"]["cost_inr"] > 0
+    assert any(f["feature"] == "coach_qa" and f["cost_inr"] > 0 for f in usage["feature_cost"])
+    assert usage["by_mode"]["independent"]["model_calls"] >= 1 and usage["active_users"] >= 1

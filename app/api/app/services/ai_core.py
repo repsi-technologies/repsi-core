@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.rate_limit import enforce_rate_limit
-from app.models.ai import BILLABLE_STATUSES, AiResponseCache, AiUsageLog
+from app.models.ai import BILLABLE_STATUSES, AiPlatformSetting, AiResponseCache, AiUsageLog
 
 logger = logging.getLogger(__name__)
 
@@ -192,6 +192,90 @@ def _workspace_override(db: Session, workspace_id: Optional[str]) -> Optional[in
     return db.scalar(select(GymSubscription.custom_ai_daily_calls).where(GymSubscription.workspace_id == workspace_id))
 
 
+# ─── Free monthly credits + spend budget ───────────────────────────────
+
+# Which credit each model-backed feature uses. Owner/staff features (insights, reports) use the
+# gym's daily allowance instead.
+FEATURE_CREDIT = {
+    "workout": "workout", "diet": "meal_plan", "coach_qa": "chat", "coach_substitution": "chat",
+    "assistant": "chat", "coach_progress": "progress_report", "food_photo": "food_photo",
+}
+CREDIT_LABELS = {
+    "workout": "AI workout plans", "meal_plan": "AI meal plans", "chat": "AI coach questions",
+    "progress_report": "AI progress reports", "food_photo": "meal photo scans",
+}
+
+
+def _setting(db: Session, key: str, default: Any) -> Any:
+    row = db.get(AiPlatformSetting, key)
+    if row is None:
+        return default
+    try:
+        return json.loads(row.value)
+    except ValueError:
+        return default
+
+
+def save_setting(db: Session, key: str, value: Any) -> None:
+    row = db.get(AiPlatformSetting, key)
+    if row is None:
+        row = AiPlatformSetting(key=key, value="null")
+        db.add(row)
+    row.value = json.dumps(value)
+    db.commit()
+
+
+def credit_limits(db: Session) -> dict[str, int]:
+    limits = {k: int(v) for k, v in settings.AI_FREE_MONTHLY_CREDITS.items()}
+    override = _setting(db, "free_monthly_credits", {})
+    if isinstance(override, dict):
+        for k, v in override.items():
+            if k in limits and isinstance(v, (int, float)) and v >= 0:
+                limits[k] = int(v)
+    return limits
+
+
+def monthly_budget_inr(db: Session) -> float:
+    value = _setting(db, "monthly_budget_inr", settings.AI_MONTHLY_BUDGET_INR)
+    return float(value) if isinstance(value, (int, float)) and value >= 0 else settings.AI_MONTHLY_BUDGET_INR
+
+
+def estimate_cost_inr(input_tokens: int, output_tokens: int) -> float:
+    usd = (input_tokens * settings.AI_INPUT_USD_PER_MILLION + output_tokens * settings.AI_OUTPUT_USD_PER_MILLION) / 1e6
+    return round(usd * settings.AI_USD_TO_INR, 2)
+
+
+def month_spend_inr(db: Session) -> float:
+    """Estimated spend on REPSI's shared AI this month (a person's own key isn't counted)."""
+    tin, tout = db.query(
+        func.coalesce(func.sum(AiUsageLog.input_tokens), 0), func.coalesce(func.sum(AiUsageLog.output_tokens), 0),
+    ).filter(AiUsageLog.created_at >= _month_start(), AiUsageLog.status.in_(BILLABLE_STATUSES)).one()
+    return estimate_cost_inr(int(tin), int(tout))
+
+
+def _next_month_start() -> datetime:
+    m = _month_start()
+    return m.replace(year=m.year + 1, month=1) if m.month == 12 else m.replace(month=m.month + 1)
+
+
+def credits_status(db: Session, ctx: AiContext) -> list[dict]:
+    """This month's free credits per feature group for a member or independent user; [] for staff."""
+    if not ctx.user_id or ctx.role not in MEMBER_ROLES:
+        return []
+    rows = db.query(AiUsageLog.feature, func.count(AiUsageLog.id)).filter(
+        AiUsageLog.user_id == ctx.user_id, AiUsageLog.created_at >= _month_start(),
+        AiUsageLog.status.in_(BILLABLE_STATUSES), AiUsageLog.feature.in_(list(FEATURE_CREDIT)),
+    ).group_by(AiUsageLog.feature).all()
+    used: dict[str, int] = {}
+    for feature, n in rows:
+        used[FEATURE_CREDIT[feature]] = used.get(FEATURE_CREDIT[feature], 0) + n
+    return [
+        {"key": k, "label": CREDIT_LABELS.get(k, k), "used": used.get(k, 0), "limit": limit,
+         "remaining": max(0, limit - used.get(k, 0))}
+        for k, limit in credit_limits(db).items()
+    ]
+
+
 def quota_status(db: Session, ctx: AiContext) -> dict:
     person_limit = settings.AI_MEMBER_DAILY_CALLS if ctx.role in MEMBER_ROLES else settings.AI_STAFF_DAILY_CALLS
     person_monthly_limit = (
@@ -207,13 +291,23 @@ def quota_status(db: Session, ctx: AiContext) -> dict:
         "person_monthly_limit": person_monthly_limit,
         "workspace_used": _billable_count(db, AiUsageLog.workspace_id == ctx.workspace_id) if ctx.workspace_id else 0,
         "workspace_limit": ws_limit,
+        "credits": credits_status(db, ctx),
+        "credits_reset_at": _next_month_start().isoformat() + "Z",
     }
 
 
-def _check_quota(db: Session, ctx: AiContext) -> Optional[str]:
+def _check_quota(db: Session, ctx: AiContext, feature: Optional[str] = None) -> Optional[str]:
     """Returns a user-facing reason when a Gemini call is not allowed right now, else None."""
     if _billable_count(db) >= settings.AI_GLOBAL_DAILY_CALLS:
         return "REPSI's AI capacity for today is used up. Showing the standard answer instead."
+    if month_spend_inr(db) >= monthly_budget_inr(db):
+        return "REPSI's AI budget for this month is used up. Showing the standard answer instead."
+    group = FEATURE_CREDIT.get(feature or "")
+    if group:
+        credit = next((c for c in credits_status(db, ctx) if c["key"] == group), None)
+        if credit and credit["remaining"] <= 0:
+            return (f"You've used this month's {credit['limit']} free {credit['label']}. Showing the standard "
+                    "answer; credits reset on the 1st, or connect your own free AI key for unlimited answers.")
     q = quota_status(db, ctx)
     if ctx.workspace_id and q["workspace_used"] >= q["workspace_limit"]:
         return f"Your gym has used today's {q['workspace_limit']} AI requests. Showing the standard answer instead."
@@ -358,7 +452,7 @@ def run(
         log_usage(db, ctx, feature, "disabled")
         return AiResult(fallback(), "fallback", notice="AI is not set up for REPSI yet, so this is the standard answer.")
 
-    reason = _check_quota(db, ctx)
+    reason = _check_quota(db, ctx, feature)
     if reason:
         log_usage(db, ctx, feature, "quota")
         return AiResult(fallback(), "fallback", notice=reason)

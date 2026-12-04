@@ -1363,7 +1363,7 @@ class PersonalFitnessService:
         consistency_pct = min(100, round((completed_sessions / planned_sessions) * 100))
 
         weekly_buckets: dict[date, dict[str, Any]] = defaultdict(
-            lambda: {"sessions": 0, "volume_kg": 0.0, "duration_minutes": 0, "distance_km": 0.0}
+            lambda: {"sessions": 0, "volume_kg": 0.0, "duration_minutes": 0, "distance_km": 0.0, "calories_kcal": 0}
         )
         by_type: dict[str, dict[str, Any]] = defaultdict(lambda: {"sessions": 0, "duration_minutes": 0, "distance_km": 0.0})
         prs: dict[str, dict[str, Any]] = {}
@@ -1394,6 +1394,7 @@ class PersonalFitnessService:
             total_duration_sec += int(r.duration_seconds or 0)
             total_distance_m += float(r.distance_meters or 0.0)
             total_calories += float(r.calories_kcal or 0.0)
+            b["calories_kcal"] += round(float(r.calories_kcal or 0.0))
 
             for s in _json_loads_list(r.sets_json):
                 if s.get("completed") is False or s.get("set_type") == "warmup":

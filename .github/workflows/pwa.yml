@@ -49,6 +49,12 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT || 22 }}
         run: |
           set -euo pipefail
+          missing=""
+          for v in VPS_HOST VPS_USERNAME VPS_SSH_KEY; do [ -n "${!v}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "::error title=Deploy secrets missing::Set$missing under Settings > Environments > production > Secrets (or repository secrets)."
+            exit 1
+          fi
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key

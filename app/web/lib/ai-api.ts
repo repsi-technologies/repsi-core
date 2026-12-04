@@ -117,4 +117,10 @@ export const aiApi = {
   adminUsage<T = unknown>(days = 30): Promise<T> {
     return memberRequest(`/ai/admin/usage?days=${days}`, "GET", undefined, "Could not load AI usage");
   },
+  adminSetLimits(body: { free_monthly_credits?: Record<string, number>; monthly_budget_inr?: number }): Promise<{
+    free_monthly_credits: Record<string, number>;
+    monthly_budget_inr: number;
+  }> {
+    return memberRequest("/ai/admin/limits", "PUT", body, "Could not save AI limits");
+  },
 };

@@ -173,7 +173,7 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     GEMINI_API_URL: str = "https://generativelanguage.googleapis.com/v1beta"
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
-    GEMINI_FALLBACK_MODEL: str = "gemini-2.5-flash-lite"
+    GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"
     GEMINI_TIMEOUT_SECONDS: float = 20.0
     # Free fallback providers (OpenAI-compatible), tried in this order when Gemini fails (402 billing,
     # 429 quota, outage) or has no key. Each needs only its key; leave a key empty to skip it.
@@ -198,6 +198,17 @@ class Settings(BaseSettings):
     AI_STAFF_DAILY_CALLS: int = 20
     AI_MEMBER_MONTHLY_CALLS: int = 80
     AI_STAFF_MONTHLY_CALLS: int = 300
+    # Free monthly AI credits per member / independent user, by feature group. Cached and
+    # knowledge-base answers, and a person's own connected key, use no credits. Super admins can
+    # override these (and the budget) in Super admin > AI without a redeploy.
+    AI_FREE_MONTHLY_CREDITS: dict[str, int] = {
+        "workout": 2, "meal_plan": 2, "chat": 10, "progress_report": 4, "food_photo": 20,
+    }
+    # Spend cap for REPSI's shared AI per calendar month, estimated from token counts.
+    AI_MONTHLY_BUDGET_INR: float = 500.0
+    AI_INPUT_USD_PER_MILLION: float = 0.10
+    AI_OUTPUT_USD_PER_MILLION: float = 0.40
+    AI_USD_TO_INR: float = 88.0
 
     # Hard cap on request bodies (largest upload is a 10 MB payment proof)
     MAX_REQUEST_BYTES: int = 12 * 1024 * 1024

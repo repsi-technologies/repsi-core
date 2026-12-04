@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, Optional
 
@@ -17,6 +18,7 @@ from app.services import ai_connection, ai_core, ai_features
 from app.services.billing import BillingService
 
 router = APIRouter(prefix="/ai", tags=["AI"])
+logger = logging.getLogger(__name__)
 ANALYTICS_ROLES = ("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")
 
 
@@ -228,13 +230,33 @@ def platform_ai_usage(
             func.coalesce(func.sum(AiUsageLog.input_tokens), 0), func.coalesce(func.sum(AiUsageLog.output_tokens), 0),
         ).filter(AiUsageLog.created_at >= start).one()
         return {"requests": row[0], "model_calls": int(row[1]), "input_tokens": int(row[2]), "output_tokens": int(row[3]),
-                "free_answers": row[0] - int(row[1])}
+                "free_answers": row[0] - int(row[1]), "cost_inr": ai_core.estimate_cost_inr(int(row[2]), int(row[3]))}
 
     by_feature = [
         {"feature": f, "status": s, "count": c}
         for f, s, c in db.query(AiUsageLog.feature, AiUsageLog.status, func.count(AiUsageLog.id))
         .filter(AiUsageLog.created_at >= since).group_by(AiUsageLog.feature, AiUsageLog.status).all()
     ]
+    shared = AiUsageLog.status.in_(BILLABLE_STATUSES)  # REPSI's own key; a person's own key costs REPSI nothing
+    feature_cost = sorted((
+        {"feature": f, "model_calls": int(n), "input_tokens": int(i), "output_tokens": int(o),
+         "cost_inr": ai_core.estimate_cost_inr(int(i), int(o))}
+        for f, n, i, o in db.query(
+            AiUsageLog.feature, func.count(AiUsageLog.id),
+            func.coalesce(func.sum(AiUsageLog.input_tokens), 0), func.coalesce(func.sum(AiUsageLog.output_tokens), 0),
+        ).filter(AiUsageLog.created_at >= since, shared).group_by(AiUsageLog.feature).all()
+    ), key=lambda r: -r["cost_inr"])
+    failed = db.query(func.count(AiUsageLog.id)).filter(
+        AiUsageLog.created_at >= since, AiUsageLog.status.in_(("error", "invalid_output", "blocked", "own_error"))).scalar() or 0
+    by_mode = {
+        ("independent" if independent else "gym"): {"requests": int(r), "model_calls": int(n or 0)}
+        for independent, r, n in db.query(
+            AiUsageLog.workspace_id.is_(None), func.count(AiUsageLog.id), func.sum(billable),
+        ).filter(AiUsageLog.created_at >= since).group_by(AiUsageLog.workspace_id.is_(None)).all()
+    }
+    active_users = db.query(func.count(func.distinct(AiUsageLog.user_id))).filter(
+        AiUsageLog.created_at >= since, AiUsageLog.user_id.isnot(None)).scalar() or 0
+    month_spend = ai_core.month_spend_inr(db)
     top = (
         db.query(AiUsageLog.workspace_id, func.sum(billable).label("calls"), func.count(AiUsageLog.id))
         .filter(AiUsageLog.created_at >= since, AiUsageLog.workspace_id.isnot(None))
@@ -249,12 +271,47 @@ def platform_ai_usage(
             "global_calls_per_minute": settings.AI_GLOBAL_CALLS_PER_MINUTE,
             "member_daily_calls": settings.AI_MEMBER_DAILY_CALLS, "staff_daily_calls": settings.AI_STAFF_DAILY_CALLS,
             "plan_daily_calls": ai_core.PLAN_DAILY_AI_CALLS,
+            "free_monthly_credits": ai_core.credit_limits(db),
+            "credit_labels": ai_core.CREDIT_LABELS,
+            "monthly_budget_inr": ai_core.monthly_budget_inr(db),
+            "pricing": {"input_usd_per_million": settings.AI_INPUT_USD_PER_MILLION,
+                        "output_usd_per_million": settings.AI_OUTPUT_USD_PER_MILLION, "usd_to_inr": settings.AI_USD_TO_INR},
         },
         "today": summary(today),
         "period": {"days": days, **summary(since)},
+        "month": {"spend_inr": month_spend, "budget_inr": ai_core.monthly_budget_inr(db)},
+        "active_users": int(active_users),
+        "cost_per_active_user_inr": round(summary(since)["cost_inr"] / active_users, 2) if active_users else 0.0,
+        "failed_requests": int(failed),
+        "by_mode": by_mode,
+        "feature_cost": feature_cost,
         "by_feature": by_feature,
         "top_workspaces": [{"workspace_id": w, "name": names.get(w, w), "model_calls": int(c or 0), "requests": r} for w, c, r in top],
     }
+
+
+class AiLimitsUpdate(BaseModel):
+    # Only the keys sent change; credits per person per month by group (workout, meal_plan, chat, ...).
+    free_monthly_credits: Optional[dict[str, int]] = None
+    monthly_budget_inr: Optional[float] = Field(default=None, ge=0, le=10_000_000)
+
+
+@router.put("/admin/limits")
+def set_ai_limits(data: AiLimitsUpdate, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    """Super admin: free monthly AI credits per feature and REPSI's monthly AI spend cap."""
+    from app.api.v1.superadmin import check_superadmin
+
+    admin = check_superadmin(tenant, db)
+    if data.free_monthly_credits is not None:
+        known = set(settings.AI_FREE_MONTHLY_CREDITS)
+        bad = [k for k, v in data.free_monthly_credits.items() if k not in known or not 0 <= v <= 10_000]
+        if bad:
+            raise HTTPException(status_code=422, detail=f"Unknown credit or out-of-range value: {', '.join(bad)}")
+        ai_core.save_setting(db, "free_monthly_credits", {**ai_core.credit_limits(db), **data.free_monthly_credits})
+    if data.monthly_budget_inr is not None:
+        ai_core.save_setting(db, "monthly_budget_inr", data.monthly_budget_inr)
+    logger.info("AI limits changed by %s: %s", admin.id, data.model_dump(exclude_none=True))
+    return {"free_monthly_credits": ai_core.credit_limits(db), "monthly_budget_inr": ai_core.monthly_budget_inr(db)}
 
 
 class AiBudgetUpdate(BaseModel):

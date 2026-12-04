@@ -54,24 +54,24 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
   };
 
   Map<String, String> get _goalLabels => {
-    'hypertrophy': context.l10n.goalMuscleGain,
-    'fat_loss': context.l10n.goalFatLoss,
-    'strength': context.l10n.goalStrength,
-    'endurance': context.l10n.goalEndurance,
-    'general_fitness': context.l10n.goalWellness,
-  };
+        'hypertrophy': context.l10n.goalMuscleGain,
+        'fat_loss': context.l10n.goalFatLoss,
+        'strength': context.l10n.goalStrength,
+        'endurance': context.l10n.goalEndurance,
+        'general_fitness': context.l10n.goalWellness,
+      };
 
   Map<String, String> get _expLabels => {
-    'beginner': context.l10n.expBeginner,
-    'intermediate': context.l10n.expIntermediate,
-    'advanced': context.l10n.expAdvanced,
-  };
+        'beginner': context.l10n.expBeginner,
+        'intermediate': context.l10n.expIntermediate,
+        'advanced': context.l10n.expAdvanced,
+      };
 
   Map<String, String> get _equipLabels => {
-    'full_gym': context.l10n.equipFullGym,
-    'dumbbells': context.l10n.equipDumbbells,
-    'bodyweight': context.l10n.equipBodyweight,
-  };
+        'full_gym': context.l10n.equipFullGym,
+        'dumbbells': context.l10n.equipDumbbells,
+        'bodyweight': context.l10n.equipBodyweight,
+      };
 
   final Map<String, String> _dietTypeLabels = const {
     'non_veg': 'Non-Vegetarian (Chicken, Fish, Eggs)',
@@ -215,9 +215,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary
-              : Colors.transparent,
+          color: isSelected ? AppColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
           boxShadow: isSelected
               ? [
@@ -235,9 +233,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
             Icon(
               icon,
               size: 15,
-              color: isSelected
-                  ? Colors.white
-                  : (isDark ? AppColors.darkTextSecondary : context.palette.textSecondary),
+              color: isSelected ? Colors.white : (isDark ? AppColors.darkTextSecondary : context.palette.textSecondary),
             ),
             const SizedBox(width: 5),
             Flexible(
@@ -248,9 +244,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                  color: isSelected
-                      ? Colors.white
-                      : (isDark ? AppColors.darkText : context.palette.text),
+                  color: isSelected ? Colors.white : (isDark ? AppColors.darkText : context.palette.text),
                 ),
               ),
             ),
@@ -377,9 +371,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                           child: Text(
                             '$day d',
                             style: TextStyle(
-                              color: isSelected
-                                  ? Colors.white
-                                  : (isDark ? AppColors.darkText : context.palette.text),
+                              color: isSelected ? Colors.white : (isDark ? AppColors.darkText : context.palette.text),
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),
@@ -443,8 +435,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
         const SizedBox(height: 20),
 
         // Generated Plan Results
-        if (state.suggestion != null)
-          _buildRoutineResult(context, state.suggestion!, isDark),
+        if (state.suggestion != null) _buildRoutineResult(context, state.suggestion!, isDark),
       ],
     );
   }
@@ -484,11 +475,9 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   );
                 }).toList(),
               ),
-
               const SizedBox(height: 16),
               const Divider(height: 1),
               const SizedBox(height: 16),
-
               _buildSectionHeader('Nutrition Goal'),
               const SizedBox(height: 10),
               Wrap(
@@ -503,11 +492,9 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   );
                 }).toList(),
               ),
-
               const SizedBox(height: 16),
               const Divider(height: 1),
               const SizedBox(height: 16),
-
               _buildSectionHeader('Current Body Weight (kg)'),
               const SizedBox(height: 10),
               Row(
@@ -540,9 +527,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                           child: Text(
                             '$w kg',
                             style: TextStyle(
-                              color: isSelected
-                                  ? Colors.white
-                                  : (isDark ? AppColors.darkText : context.palette.text),
+                              color: isSelected ? Colors.white : (isDark ? AppColors.darkText : context.palette.text),
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                             ),
@@ -553,11 +538,9 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   );
                 }).toList(),
               ),
-
               const SizedBox(height: 16),
               const Divider(height: 1),
               const SizedBox(height: 16),
-
               _buildSectionHeader('Daily Meal Frequency'),
               const SizedBox(height: 10),
               Row(
@@ -589,9 +572,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                           child: Text(
                             '$m Meals / Day',
                             style: TextStyle(
-                              color: isSelected
-                                  ? Colors.white
-                                  : (isDark ? AppColors.darkText : context.palette.text),
+                              color: isSelected ? Colors.white : (isDark ? AppColors.darkText : context.palette.text),
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                             ),
@@ -602,9 +583,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   );
                 }).toList(),
               ),
-
               const SizedBox(height: 22),
-
               Row(
                 children: [
                   Expanded(
@@ -630,11 +609,8 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
             ],
           ),
         ),
-
         const SizedBox(height: 20),
-
-        if (state.dietPlan != null)
-          _buildDietPlanResult(context, state.dietPlan!, isDark),
+        if (state.dietPlan != null) _buildDietPlanResult(context, state.dietPlan!, isDark),
       ],
     );
   }
@@ -1137,9 +1113,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
         child: Text(
           label,
           style: AppTypography.caption.copyWith(
-            color: isSelected
-                ? context.palette.primaryDark
-                : (isDark ? AppColors.darkText : context.palette.text),
+            color: isSelected ? context.palette.primaryDark : (isDark ? AppColors.darkText : context.palette.text),
             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
             fontSize: 12,
           ),
@@ -1168,19 +1142,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
             padding: const EdgeInsets.only(bottom: 12),
             child: RepsiCard(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                children: [
-                  const Icon(LucideIcons.sparkles, size: 16, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Daily AI: ${quota['person_used'] ?? 0}/${quota['person_limit'] ?? 5} • '
-                      'Monthly: ${quota['person_monthly_used'] ?? 0}/${quota['person_monthly_limit'] ?? 80}',
-                      style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
+              child: _AiCreditsSummary(quota: quota),
             ),
           ),
         RepsiCard(
@@ -1226,7 +1188,8 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
                       ),
-                      onPressed: state.isAskingCoach ? null : () => notifier.askCoach(mode: 'progress_summary', days: 30),
+                      onPressed:
+                          state.isAskingCoach ? null : () => notifier.askCoach(mode: 'progress_summary', days: 30),
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -1330,7 +1293,8 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   if (res['source'] == 'fallback') ...[
                     const SizedBox(height: 10),
                     OutlinedButton.icon(
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiConnectionView())),
+                      onPressed: () =>
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const AiConnectionView())),
                       icon: const Icon(LucideIcons.plugZap, size: 18),
                       label: const Text('Get real AI answers: connect a free key'),
                       style: OutlinedButton.styleFrom(
@@ -1347,5 +1311,68 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
         ],
       ],
     );
+  }
+}
+
+/// This month's free AI credits ("AI coach questions: 8 of 10 left"), or "unlimited" with your own key.
+class _AiCreditsSummary extends StatelessWidget {
+  final Map<String, dynamic> quota;
+  const _AiCreditsSummary({required this.quota});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final own = (quota['own_connection'] as Map?)?['connected'] == true;
+    final credits = (quota['credits'] as List? ?? const []).whereType<Map>().toList();
+    final style = AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600);
+    if (own || credits.isEmpty) {
+      return Row(children: [
+        const Icon(LucideIcons.sparkles, size: 16, color: AppColors.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            own
+                ? 'Using your own AI key: unlimited answers.'
+                : 'AI today: ${quota['person_used'] ?? 0} of ${quota['person_limit'] ?? 5} used',
+            style: style,
+          ),
+        ),
+      ]);
+    }
+    final reset = DateTime.tryParse(quota['credits_reset_at']?.toString() ?? '')?.toLocal();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        const Icon(LucideIcons.sparkles, size: 16, color: AppColors.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Free AI this month${reset == null ? '' : ' · resets ${reset.day}/${reset.month}'}',
+            style: style.copyWith(color: p.text),
+          ),
+        ),
+      ]),
+      const SizedBox(height: 8),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final c in credits)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: (c['remaining'] as num? ?? 0) > 0 ? p.primarySoft : p.surfaceSecondary,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              '${c['label']}: ${c['remaining']} of ${c['limit']} left',
+              style: AppTypography.caption.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: (c['remaining'] as num? ?? 0) > 0 ? AppColors.primary : p.textMuted,
+              ),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 6),
+      Text('Questions about your own numbers and repeated questions are free.',
+          style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
+    ]);
   }
 }

@@ -888,6 +888,49 @@ def diet_suggestion(db: Session, ctx: AiContext, answers: dict, use_ai: bool) ->
     return {"plan": result.data, "safety_message": None, "disclaimer": DISCLAIMER, "source": result.source, "notice": result.notice}
 
 
+_STATS_ASK = ("how many", "how much", "how far", "how long", "total", "my streak", "did i", "have i")
+_STATS_METRICS = (
+    # (words, weekly-bucket key, label, unit)
+    (("calorie", "kcal"), "calories_kcal", "burned", "kcal"),
+    (("km", "distance", "how far", "kilomet"), "distance_km", "covered", "km"),
+    (("volume", "lift", "kg"), "volume_kg", "lifted", "kg of total volume"),
+    (("minute", "hour", "how long", "time"), "duration_minutes", "trained for", "min"),
+    (("session", "workout", "times", "train"), "sessions", "completed", "sessions"),
+)
+
+
+def _stats_answer(q: str, prog: dict) -> Optional[dict]:
+    """Answers "how many calories did I burn this week?"-style questions from the person's own log."""
+    # Only questions about what the person has already done ("did I", "my"), never advice
+    # ("how much should I lift?"), which still goes to the coach.
+    about_self = any(w in q for w in ("did i", "have i", "i've", "i have", "my "))
+    if not about_self or any(w in q for w in ("should", "how to", "can i", "best", "need")):
+        return None
+    if not any(w in q for w in _STATS_ASK) and "streak" not in q:
+        return None
+    c, totals = prog["consistency"], prog["totals"]
+    if "streak" in q:
+        return {"answer": f"Your current streak is {c['current_streak_days']} days (best: {c['longest_streak_days']}).",
+                "alternatives": [], "tips": ["Even a 20-minute session keeps the streak going."]}
+    metric = next((m for m in _STATS_METRICS if any(w in q for w in m[0])), None)
+    if metric is None:
+        return None
+    _, key, verb, unit = metric
+    if "week" in q:
+        monday = (date.today() - timedelta(days=date.today().weekday())).isoformat()
+        bucket = next((w for w in prog["weekly_series"] if w["week_start"] == monday), {})
+        value, period = bucket.get(key, 0), "this week"
+    else:
+        value = c["completed_sessions"] if key == "sessions" else totals.get(key, 0)
+        period = f"in the last {prog['days']} days"
+    shown = f"{value:,.0f}" if isinstance(value, (int, float)) and key != "distance_km" else f"{value}"
+    return {
+        "answer": f"You {verb} {shown} {unit} {period}, from the sessions you've logged in REPSI.",
+        "alternatives": [],
+        "tips": ["Numbers only include logged sessions, so log every workout and walk to keep them accurate."],
+    }
+
+
 def coach_ask(
     db: Session,
     ctx: AiContext,
@@ -1089,6 +1132,13 @@ def coach_ask(
 
     if len(cleaned_q) < 2:
         raise HTTPException(status_code=422, detail="Ask a fitness or workout question.")
+
+    # Questions about the person's own numbers are answered from their log: exact, instant, no credit.
+    stats = _stats_answer(lower_q, prog)
+    if stats:
+        ai_core.log_usage(db, ctx, "coach_qa", "rules")
+        return {**stats, "mode": "general", "metrics": compact_context, "source": "rules", "notice": None,
+                "disclaimer": DISCLAIMER}
 
     def fallback_general() -> dict:
         return {

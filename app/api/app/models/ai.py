@@ -68,3 +68,12 @@ class UserAiConnection(Base, TimestampMixin):
     is_enabled = Column(Boolean, nullable=False, default=True)
     last_tested_at = Column(DateTime, nullable=True)
     last_test_ok = Column(Boolean, nullable=True)
+
+
+class AiPlatformSetting(Base, TimestampMixin):
+    """Super-admin overrides for AI limits (one row per key, JSON value). The env settings are the defaults."""
+
+    __tablename__ = "ai_platform_settings"
+
+    key = Column(String(60), primary_key=True)  # free_monthly_credits | monthly_budget_inr
+    value = Column(Text, nullable=False)
