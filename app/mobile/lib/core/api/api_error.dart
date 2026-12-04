@@ -42,8 +42,12 @@ class ApiError implements Exception {
       if (data.containsKey('detail')) {
         final detail = data['detail'];
         if (detail is String) {
+          // Unhandled server errors carry a request id: show a short reference so a user can
+          // report it and the exact failure can be found in the API logs.
+          final rid = data['request_id']?.toString();
+          final ref = (response.statusCode ?? 0) >= 500 && rid != null && rid.length >= 8 ? ' (ref ${rid.substring(0, 8)})' : '';
           return ApiError(
-            message: detail,
+            message: '$detail$ref',
             statusCode: response.statusCode,
             code: 'API_ERROR',
           );
