@@ -24,6 +24,7 @@ import '../../personal/providers/personal_provider.dart';
 import '../../personal/views/activity_logger_view.dart';
 import 'goal_setup_view.dart';
 import 'workout_runner_view.dart';
+import '../../../shared/widgets/dash_widgets.dart';
 
 /// Interactive workout view for members: supports both personalized gym/goal programs
 /// and curated workout templates (Beginner, Intermediate, and Chest Specialization).
@@ -412,10 +413,15 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
               Text('My Custom Plans', style: AppTypography.sectionHeading.copyWith(color: palette.text)),
               const SizedBox(height: 8),
               for (final plan in personalState.plans)
-                Card(
+                Container(
                   margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: palette.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: palette.border),
+                  ),
                   child: ListTile(
-                    leading: const Icon(LucideIcons.dumbbell, color: AppColors.primary),
+                    leading: const DashIconBox(icon: LucideIcons.dumbbell),
                     title: Text(plan['title']?.toString() ?? 'Custom Plan'),
                     subtitle: Text('${(plan['days'] as List? ?? const []).length} day(s)'),
                     trailing: TextButton(
@@ -661,11 +667,8 @@ class _TabButton extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         decoration: BoxDecoration(
-          color: selected ? palette.surface : Colors.transparent,
+          color: selected ? AppColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          boxShadow: selected
-              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4, offset: const Offset(0, 1))]
-              : null,
         ),
         alignment: Alignment.center,
         child: Row(
@@ -674,7 +677,7 @@ class _TabButton extends StatelessWidget {
             Icon(
               icon,
               size: 15,
-              color: selected ? AppColors.primary : palette.textMuted,
+              color: selected ? Colors.white : palette.textMuted,
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -685,7 +688,7 @@ class _TabButton extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? palette.text : palette.textSecondary,
+                  color: selected ? Colors.white : palette.textSecondary,
                 ),
               ),
             ),
@@ -764,7 +767,7 @@ class _TemplateMiniCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final isChest = template.key == 'chest_hypertrophy_sculpt';
-    const roseColor = Color(0xFFE11D48);
+    const roseColor = AppColors.primary;
 
     return RepsiPress(
       onTap: onTap,
@@ -845,8 +848,8 @@ class GoalHeroCard extends StatelessWidget {
                   end: Alignment.topRight,
                   colors: [
                     Colors.black.withValues(alpha: 0.88),
-                    Colors.black.withValues(alpha: 0.55),
-                    goal.color.withValues(alpha: 0.25),
+                    Colors.black.withValues(alpha: 0.45),
+                    AppColors.primary.withValues(alpha: 0.45),
                   ],
                   stops: const [0, 0.55, 1],
                 ),

@@ -6,7 +6,6 @@ import '../../../../app/routes/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../shared/animations/repsi_stagger.dart';
-import '../../../../shared/widgets/repsi_card.dart';
 import '../../../ai/views/ai_workout_coach_view.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/views/account_security_dialogs.dart';
@@ -27,6 +26,8 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/language_selector_sheet.dart';
 import '../../../../app/theme/repsi_palette.dart';
 
+import '../../../../shared/widgets/dash_widgets.dart';
+import '../../../../app/theme/app_colors.dart';
 class MemberProfileView extends ConsumerWidget {
   const MemberProfileView({super.key});
 
@@ -140,59 +141,127 @@ class MemberProfileView extends ConsumerWidget {
         (user?.fullName.isNotEmpty == true) ? user!.fullName : context.l10n.commonMember;
     final userEmail = user?.email ?? '';
 
+    void open(String route) {
+    if (route == 'personalProfile') {
+      Navigator.push(
+          context, MaterialPageRoute(builder: (_) => const PersonalOnboardingView(editMode: true)));
+    } else if (route == 'progress') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const MemberActivityView()));
+    } else if (route == 'healthSteps') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const HealthStepsView()));
+    } else if (route == 'achievements') {
+      _showAchievementsSheet(context, ref);
+    } else if (route == 'joinGym') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const JoinGymView()));
+    } else if (route == 'trainer') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const MyTrainerView()));
+    } else if (route == 'messages') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainerChatView()));
+    } else if (route == 'goal') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const WorkoutPlanView()));
+    } else if (route == 'theme') {
+      ThemeModeSheet.show(context);
+    } else if (route == 'aiCoach') {
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => const AiWorkoutCoachView()));
+    } else if (route == 'notifications') {
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  const NotificationInboxView()));
+    } else if (route == 'payments') {
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => const MembershipPaymentsView()));
+    } else if (route == 'attendance') {
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => const QrAttendanceView()));
+    } else if (route == 'language') {
+      LanguageSelectorSheet.show(context);
+    } else if (route == 'password') {
+      showChangePasswordDialog(context, ref);
+    } else if (route == 'delete') {
+      showDeleteAccountDialog(context, ref);
+    }
+    }
+
+    final palette = context.palette;
+    const settingsRoutes = {'notifications', 'language', 'theme', 'password', 'delete'};
+    final fitness = menuItems.where((m) => !settingsRoutes.contains(m['route'])).toList();
+    final settings = menuItems.where((m) => settingsRoutes.contains(m['route'])).toList();
+
+    Widget group(List<Map<String, Object?>> items) => DashCard(
+          padding: EdgeInsets.zero,
+          child: Column(children: [
+            for (final (i, item) in items.indexed) ...[
+              if (i > 0) Divider(height: 1, indent: 46, color: palette.border),
+              DashListRow(
+                icon: item['icon'] as IconData,
+                title: item['title'] as String,
+                trailing: item['badge'] == null ? null : DashPill(item['badge'] as String),
+                onTap: () => open(item['route'] as String),
+              ),
+            ],
+          ]),
+        );
+
+    Widget label(String text) => Padding(
+          padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+          child: Text(text, style: AppTypography.labelLarge.copyWith(color: palette.text, fontWeight: FontWeight.w700, fontSize: 16)),
+        );
+
     return Scaffold(
-      backgroundColor: context.palette.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          context.l10n.commonMore,
-          style: AppTypography.heading
-              .copyWith(fontSize: 20, fontWeight: FontWeight.w700),
-        ),
-      ),
+      backgroundColor: palette.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pageHorizontalPadding,
-            vertical: 12,
-          ),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // User summary card
+              DashPageHeader('Profile', actions: [
+                DashHeaderAction(icon: LucideIcons.settings, tooltip: context.l10n.appearance, onTap: () => ThemeModeSheet.show(context)),
+              ]),
               RepsiStaggerItem(
                 index: 0,
-                child: RepsiCard(
-                  padding: const EdgeInsets.all(16),
+                child: DashCard(
+                  onTap: () => open('personalProfile'),
                   child: Row(
                     children: [
-                      const MyProfilePhoto(size: 52),
+                      Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
+                        child: const MyProfilePhoto(size: 60),
+                      ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              userName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.headingSmall.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: context.palette.text,
+                            Text(userName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.headingSmall.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: palette.text)),
+                            if (userEmail.isNotEmpty)
+                              Text(userEmail,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.caption.copyWith(color: palette.textSecondary, fontSize: 13)),
+                            const SizedBox(height: 4),
+                            Row(children: [
+                              Flexible(
+                                child: Text('Edit Profile',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              userEmail,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.caption.copyWith(
-                                color: context.palette.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
+                              const Icon(LucideIcons.chevronRight, size: 14, color: AppColors.primary),
+                            ]),
                           ],
                         ),
                       ),
@@ -200,144 +269,28 @@ class MemberProfileView extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
-
-              // Menu Options
-              ...List.generate(menuItems.length, (index) {
-                final item = menuItems[index];
-                final badge = item['badge'];
-
-                return RepsiStaggerItem(
-                  index: index + 1,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: RepsiCard(
-                      onTap: () {
-                        final route = item['route'];
-                        if (route == 'personalProfile') {
-                          Navigator.push(
-                              context, MaterialPageRoute(builder: (_) => const PersonalOnboardingView(editMode: true)));
-                        } else if (route == 'progress') {
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => const MemberActivityView()));
-                        } else if (route == 'healthSteps') {
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => const HealthStepsView()));
-                        } else if (route == 'achievements') {
-                          _showAchievementsSheet(context, ref);
-                        } else if (route == 'joinGym') {
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => const JoinGymView()));
-                        } else if (route == 'trainer') {
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => const MyTrainerView()));
-                        } else if (route == 'messages') {
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainerChatView()));
-                        } else if (route == 'goal') {
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => const WorkoutPlanView()));
-                        } else if (route == 'theme') {
-                          ThemeModeSheet.show(context);
-                        } else if (route == 'aiCoach') {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const AiWorkoutCoachView()));
-                        } else if (route == 'notifications') {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const NotificationInboxView()));
-                        } else if (route == 'payments') {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const MembershipPaymentsView()));
-                        } else if (route == 'attendance') {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const QrAttendanceView()));
-                        } else if (route == 'language') {
-                          LanguageSelectorSheet.show(context);
-                        } else if (route == 'password') {
-                          showChangePasswordDialog(context, ref);
-                        } else if (route == 'delete') {
-                          showDeleteAccountDialog(context, ref);
-                        }
-                      },
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 15),
-                      child: Row(
-                        children: [
-                          Icon(item['icon'] as IconData,
-                              size: 20, color: context.palette.textSecondary),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              item['title'] as String,
-                              style: AppTypography.headingSmall.copyWith(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                color: context.palette.text,
-                              ),
-                            ),
-                          ),
-                          if (badge != null) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: context.palette.primarySoft,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                badge as String,
-                                style: TextStyle(
-                                  color: context.palette.primaryDark,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Icon(Icons.chevron_right_rounded,
-                              size: 20, color: context.palette.textMuted),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }),
-              const SizedBox(height: 12),
-
-              // Sign Out button
+              label('My Fitness'),
+              RepsiStaggerItem(index: 1, child: group(fitness)),
+              label('App Settings'),
+              RepsiStaggerItem(index: 2, child: group(settings)),
+              const SizedBox(height: 16),
               RepsiStaggerItem(
-                index: menuItems.length + 1,
-                child: RepsiCard(
-                  onTap: () async {
+                index: 3,
+                child: OutlinedButton.icon(
+                  onPressed: () async {
                     await ref.read(authProvider.notifier).logout();
-                    if (context.mounted) {
-                      context.go(RouteNames.login);
-                    }
+                    if (context.mounted) context.go(RouteNames.login);
                   },
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                  child: Row(
-                    children: [
-                      Icon(Icons.logout_rounded,
-                          size: 20, color: context.palette.error),
-                      const SizedBox(width: 14),
-                      Text(
-                        context.l10n.commonSignOut,
-                        style: AppTypography.headingSmall.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: context.palette.error,
-                        ),
-                      ),
-                    ],
+                  icon: const Icon(LucideIcons.logOut, size: 18),
+                  label: Text(context.l10n.commonSignOut),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: palette.error,
+                    side: BorderSide(color: palette.border),
+                    minimumSize: const Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -374,7 +327,7 @@ class MemberProfileView extends ConsumerWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
                     m['earned'] == true ? LucideIcons.circleCheck : LucideIcons.circle,
-                    color: m['earned'] == true ? const Color(0xFF047857) : context.palette.textMuted,
+                    color: m['earned'] == true ? AppColors.primary : context.palette.textMuted,
                   ),
                   title: Text(m['title']?.toString() ?? ''),
                   subtitle: Text('${m['description']} (${m['progress']} / ${m['target']})'),

@@ -26,6 +26,10 @@ class FakeLocation implements LocationSource {
 
   @override
   Future<void> openSettings(LocationAccess access) async {}
+
+  final quick = StreamController<TrackPoint>.broadcast();
+  @override
+  Stream<TrackPoint> quickFixes() => quick.stream;
 }
 
 class Clock {
@@ -260,5 +264,23 @@ void main() {
     await store.append(RecordingJournal.fileName, '{"e":"fix","la":12.9'); // crash mid-write
     final events = await j.load();
     expect(events, hasLength(2));
+  });
+
+  test('quick first fix shows a position and allows start without entering the track', () async {
+    final r = newRecorder();
+    await r.prepare(ActivityKind.run);
+    gps.quick.add(fixAt(clock.now, 0, accuracy: 9999)); // cached last-known
+    await Future<void>.delayed(Duration.zero);
+    expect(r.lastFix, isNotNull);
+    expect(r.state.gpsAccuracy, isNull); // stale fix never counts as accuracy
+    gps.quick.add(fixAt(clock.now, 0, accuracy: 40));
+    await Future<void>.delayed(Duration.zero);
+    expect(r.state.gpsAccuracy, 40);
+    gps.controller.add(fixAt(clock.now, 0, accuracy: 6));
+    await Future<void>.delayed(Duration.zero);
+    expect(r.state.gpsAccuracy, 6);
+    await r.start();
+    expect(r.state.distance, 0);
+    r.dispose();
   });
 }

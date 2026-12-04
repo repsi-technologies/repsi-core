@@ -12,6 +12,10 @@ abstract class LocationSource {
   Future<LocationAccess> ensureAccess();
   Stream<TrackPoint> positions();
   Future<void> openSettings(LocationAccess access);
+
+  /// A fast first position (cached last-known, then a quick network/GPS fix) so the map can
+  /// centre on the user right away. Never added to a track. Null when nothing is available.
+  Stream<TrackPoint> quickFixes();
 }
 
 /// Real GPS through geolocator.
@@ -45,6 +49,31 @@ class GeolocatorLocationSource implements LocationSource {
       await Geolocator.openAppSettings();
     }
   }
+
+  @override
+  Stream<TrackPoint> quickFixes() async* {
+    if (!kIsWeb) {
+      try {
+        final last = await Geolocator.getLastKnownPosition();
+        if (last != null) yield _toPoint(last, stale: true);
+      } catch (_) {/* not supported */}
+    }
+    try {
+      // Medium accuracy uses Wi-Fi/cell too: answers in a second or two, even indoors.
+      final quick = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 8)),
+      );
+      yield _toPoint(quick);
+    } catch (_) {/* timeout or no provider: the main stream keeps going */}
+  }
+
+  TrackPoint _toPoint(Position p, {bool stale = false}) => TrackPoint(
+        lat: p.latitude,
+        lng: p.longitude,
+        time: p.timestamp.toUtc(),
+        // A cached fix may be far from here now: never let it count as "GPS ready".
+        accuracy: stale ? 9999 : p.accuracy,
+      );
 
   LocationSettings _settings() {
     if (kIsWeb) return const LocationSettings(accuracy: LocationAccuracy.best);

@@ -128,7 +128,13 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
 
   Future<void> openLocationSettings() => _location.openSettings(state.access ?? LocationAccess.denied);
 
+  StreamSubscription<TrackPoint>? _quickSub;
+
   void _listen() {
+    if (_sub == null && _lastFix == null) {
+      _quickSub?.cancel();
+      _quickSub = _location.quickFixes().listen(_onQuickFix, onError: (_) {});
+    }
     _sub ??= _location.positions().listen(_onFix, onError: (_) {
       // Stream errors (permission revoked mid-run, service off) keep the recording; the GPS chip
       // shows "no signal" because fixes stop arriving.
@@ -273,14 +279,27 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
   /// Most recent fix (even before Start), for the "you are here" dot.
   TrackPoint? get lastFix => _lastFix;
 
+  /// Rough position for the map only: a real GPS fix always wins.
+  void _onQuickFix(TrackPoint p) {
+    if (_lastFixAt != null) return;
+    _lastFix = p;
+    if (_track == null && state.status == RecorderStatus.acquiring) {
+      final acc = p.accuracy < 9999 ? p.accuracy : null;
+      _warmupAccuracy ??= acc;
+      state = RecorderState(kind: state.kind, status: RecorderStatus.acquiring, gpsAccuracy: _warmupAccuracy, routeVersion: state.routeVersion + 1);
+    }
+  }
+
   void _onFix(TrackPoint p) {
+    _quickSub?.cancel();
+    _quickSub = null;
     _lastFix = p;
     _lastFixAt = _now();
     final track = _track;
     if (track == null) {
       _warmupAccuracy = p.accuracy;
       if (state.status == RecorderStatus.acquiring) {
-        state = RecorderState(kind: state.kind, status: RecorderStatus.acquiring, gpsAccuracy: p.accuracy);
+        state = RecorderState(kind: state.kind, status: RecorderStatus.acquiring, gpsAccuracy: p.accuracy, routeVersion: state.routeVersion + 1);
       }
       return;
     }
@@ -304,6 +323,8 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
     _flusher = null;
     await _sub?.cancel();
     _sub = null;
+    await _quickSub?.cancel();
+    _quickSub = null;
   }
 
   int _elapsed(DateTime now) {
@@ -357,6 +378,7 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
     _ticker?.cancel();
     _flusher?.cancel();
     _sub?.cancel();
+    _quickSub?.cancel();
     _journal?.flush();
     super.dispose();
   }

@@ -40,13 +40,14 @@ class _RecordViewState extends ConsumerState<RecordView> {
   bool _follow = true;
   bool _finishing = false;
   bool _waitedLong = false;
+  bool _centered = false;
   Timer? _waitTimer;
 
-  /// After 20 s of searching, let the user start anyway (indoors, dense cities).
+  /// After 6 s of searching, let the user start anyway (indoors, dense cities).
   void _startWaiting() {
     _waitTimer?.cancel();
     _waitedLong = false;
-    _waitTimer = Timer(const Duration(seconds: 20), () {
+    _waitTimer = Timer(const Duration(seconds: 6), () {
       if (mounted) setState(() => _waitedLong = true);
     });
   }
@@ -172,7 +173,9 @@ class _RecordViewState extends ConsumerState<RecordView> {
       final fix = recorder.lastFix;
       if (_follow && fix != null && prev?.routeVersion != next.routeVersion) {
         try {
-          _map.move(LatLng(fix.lat, fix.lng), _map.camera.zoom);
+          final first = !_centered;
+          _centered = true;
+          _map.move(LatLng(fix.lat, fix.lng), first ? 16 : _map.camera.zoom);
         } catch (_) {/* map not laid out yet */}
       }
     });
@@ -334,9 +337,9 @@ class _Panel extends StatelessWidget {
     final palette = context.palette;
     final s = state;
     final needsPermission = s.status == RecorderStatus.needsPermission;
-    // Usable (≤ 50 m) is enough to start; after 20 s of searching the user may start anyway
-    // and the track fills in as the signal improves.
-    final canStart = !s.kind.usesGps || s.gpsUsable || waitedLong;
+    // Never block on GPS: any position (or 6 s of searching) is enough to start. The recorder
+    // drops imprecise fixes, so the route simply begins once the signal is good.
+    final canStart = !s.kind.usesGps || s.gpsAccuracy != null || waitedLong;
     final verb = switch (s.kind) {
       ActivityKind.run || ActivityKind.indoorRun => 'Running',
       ActivityKind.walk => 'Walking',
@@ -347,11 +350,11 @@ class _Panel extends StatelessWidget {
     if (s.kind.usesGps && !s.gpsReady) {
       hint = s.gpsAccuracy == null
           ? (waitedLong
-              ? 'Still no GPS signal. You can start now; the route fills in once the phone finds you.'
+              ? 'You can start now. Your route draws as soon as GPS locks on.'
               : 'Finding your location. Outdoors with a clear view of the sky is fastest.')
           : s.gpsUsable
               ? 'GPS is working (±${s.gpsAccuracy!.round()} m). It gets more precise in a minute outdoors.'
-              : 'Weak GPS signal (±${s.gpsAccuracy!.round()} m). Move away from tall buildings for a better start.';
+              : 'Rough location found (±${s.gpsAccuracy!.round()} m). Start now; GPS sharpens as you move.';
     }
 
     return Column(
@@ -427,7 +430,7 @@ class _Panel extends StatelessWidget {
             onPressed: canStart ? onStart : null,
             icon: const Icon(LucideIcons.play, size: 20),
             label: Text(canStart
-                ? (s.kind.usesGps && !s.gpsUsable ? 'Start anyway' : 'Start $verb')
+                ? 'Start $verb'
                 : 'Finding GPS…'),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,

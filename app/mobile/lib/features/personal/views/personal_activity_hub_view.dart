@@ -6,7 +6,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
-import '../../../shared/widgets/repsi_card.dart';
+import '../../../shared/widgets/dash_widgets.dart';
 import '../../health/providers/health_provider.dart';
 import '../../member/presentation/views/member_activity_view.dart';
 import '../../activity/engine/activity_kind.dart';
@@ -23,8 +23,6 @@ import 'health_steps_view.dart';
 
 /// Independent Activity Tab: unifies Strava-style GPS tracking (Walk/Run/Hike/Cycle),
 /// Health Connect & Step tracking, and complete Activity History & Progress.
-/// Three GPS buttons share one row on a 360-px phone; default padding wrapped "Walk" onto two lines.
-const _gpsButtonPadding = EdgeInsets.symmetric(horizontal: 8);
 
 class PersonalActivityHubView extends ConsumerStatefulWidget {
   const PersonalActivityHubView({super.key});
@@ -59,214 +57,155 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
       return true;
     }).toList();
 
+    void open(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+    final goal = stepGoal <= 0 ? 10000 : stepGoal;
+
     return Scaffold(
       backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        elevation: 0,
-        title: Text('Activity & GPS', style: AppTypography.headingMedium.copyWith(color: p.text)),
-        actions: [
-          TextButton.icon(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MemberActivityView())),
-            icon: const Icon(LucideIcons.trendingUp, size: 16),
-            label: const Text('Analytics'),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          await Future.wait([
-            ref.read(healthProvider.notifier).load(),
-            ref.read(personalFitnessProvider.notifier).refreshAll(),
-          ]);
-        },
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 8, AppSpacing.pageHorizontalPadding, 28),
-          children: [
-            const OutboxBanner(),
-            // GPS Start Banner
-            RepsiCard(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Record an activity', style: AppTypography.headingSmall.copyWith(color: p.text)),
-                  const SizedBox(height: 4),
-                  Text('Live route map, pace, splits and personal bests. Works offline and with the screen locked.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: _gpsButtonPadding),
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const RecordView(initialKind: ActivityKind.walk)),
-                          ),
-                          icon: const Icon(LucideIcons.footprints, size: 16),
-                          label: const Text('Walk'),
-                        ),
-                      ),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await Future.wait([
+              ref.read(healthProvider.notifier).load(),
+              ref.read(personalFitnessProvider.notifier).refreshAll(),
+            ]);
+          },
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 28),
+            children: [
+              DashPageHeader('Activity & GPS', actions: [
+                DashHeaderAction(
+                  icon: LucideIcons.trendingUp,
+                  tooltip: 'Analytics',
+                  label: 'Analytics',
+                  onTap: () => open(const MemberActivityView()),
+                ),
+              ]),
+              const OutboxBanner(),
+              DashCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Record an activity', style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text('Track routes, pace, distance and personal bests.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      Expanded(child: DashChoiceTile(icon: LucideIcons.footprints, label: 'Run', filled: true, onTap: () => open(const RecordView(initialKind: ActivityKind.run)))),
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: _gpsButtonPadding),
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const RecordView(initialKind: ActivityKind.run)),
-                          ),
-                          icon: const Icon(LucideIcons.zap, size: 16),
-                          label: const Text('Run'),
-                        ),
-                      ),
+                      Expanded(child: DashChoiceTile(icon: LucideIcons.personStanding, label: 'Walk', onTap: () => open(const RecordView(initialKind: ActivityKind.walk)))),
                       const SizedBox(width: 8),
-                      // Expanded is required: the theme gives OutlinedButton an infinite minimum width,
-                      // which made this whole row fail layout and hid all three buttons.
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(0, 40), padding: _gpsButtonPadding),
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const RecordView(initialKind: ActivityKind.ride)),
-                          ),
-                          icon: const Icon(LucideIcons.bike, size: 16),
-                          label: const Text('Ride'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _HubLink(
-                    icon: LucideIcons.chartColumn,
-                    label: 'Progress',
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityProgressView())),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _HubLink(
-                    icon: LucideIcons.medal,
-                    label: 'Records',
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PersonalRecordsView())),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _HubLink(
-                    icon: LucideIcons.list,
-                    label: 'History',
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityHistoryView())),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            // Health Connect / Step Card
-            RepsiCard(
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HealthStepsView())),
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(12)),
-                    child: const Icon(LucideIcons.heartPulse, color: AppColors.primary, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Daily Steps & Health Connect', style: AppTypography.labelLarge.copyWith(color: p.text)),
-                        Text(
-                          '$todaySteps / $stepGoal steps today • ${health.connected ? 'Health Connect synced' : 'Tap to connect or log'}',
-                          style: AppTypography.caption.copyWith(color: p.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(LucideIcons.chevronRight, color: p.textMuted),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Activity History', style: AppTypography.headingSmall.copyWith(color: p.text)),
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'all', label: Text('All')),
-                    ButtonSegment(value: 'outdoor', label: Text('Outdoor')),
-                    ButtonSegment(value: 'gym', label: Text('Gym')),
+                      Expanded(child: DashChoiceTile(icon: LucideIcons.bike, label: 'Ride', onTap: () => open(const RecordView(initialKind: ActivityKind.ride)))),
+                    ]),
                   ],
-                  selected: {_filter},
-                  onSelectionChanged: (s) => setState(() => _filter = s.first),
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (filtered.isEmpty)
-              RepsiCard(
-                padding: const EdgeInsets.all(16),
-                child: Text('No activities logged yet in this category.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
-              )
-            else
-              for (final act in filtered)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: RepsiCard(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => ActivityDetailView(activity: act)),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(child: _HubLink(icon: LucideIcons.chartColumn, label: 'Progress', onTap: () => open(const ActivityProgressView()))),
+                  const SizedBox(width: 10),
+                  Expanded(child: _HubLink(icon: LucideIcons.medal, label: 'Records', onTap: () => open(const PersonalRecordsView()))),
+                  const SizedBox(width: 10),
+                  Expanded(child: _HubLink(icon: LucideIcons.history, label: 'History', onTap: () => open(const ActivityHistoryView()))),
+                ],
+              ),
+              const SizedBox(height: 12),
+              DashCard(
+                onTap: () => open(const HealthStepsView()),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Expanded(child: Text('Daily Steps & Health Connect', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700))),
+                    DashPill(health.connected ? 'Synced' : 'Not connected', icon: health.connected ? LucideIcons.check : LucideIcons.link, active: health.connected),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                    AnimatedCount(value: todaySteps, style: AppTypography.heading.copyWith(fontSize: 28, fontWeight: FontWeight.w800, color: p.text)),
+                    const SizedBox(width: 6),
+                    Text('/ $goal steps', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                  ]),
+                  const SizedBox(height: 10),
+                  DashBar(value: todaySteps / goal, height: 6),
+                ]),
+              ),
+              const SizedBox(height: 20),
+              DashSectionHeader('Activity History', action: 'See All', onAction: () => open(const ActivityHistoryView())),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: [
+                  for (final (v, l) in const [('all', 'All'), ('outdoor', 'Outdoor'), ('gym', 'Gym')])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(l),
+                        selected: _filter == v,
+                        showCheckmark: false,
+                        onSelected: (_) => setState(() => _filter = v),
+                        selectedColor: AppColors.primary,
+                        labelStyle: AppTypography.caption.copyWith(
+                            color: _filter == v ? Colors.white : p.text, fontWeight: FontWeight.w700),
+                        backgroundColor: p.surface,
+                        side: BorderSide(color: _filter == v ? AppColors.primary : p.border),
+                        shape: const StadiumBorder(),
+                      ),
                     ),
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        RouteThumbnail(
-                          polyline: act['summary_polyline'] as String?,
-                          size: 48,
-                          icon: const {'walking', 'running', 'jogging', 'hiking', 'cycling'}.contains(act['activity_type'])
-                              ? LucideIcons.mapPin
-                              : LucideIcons.dumbbell,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(act['title']?.toString() ?? 'Session', style: AppTypography.labelLarge.copyWith(color: p.text)),
-                              Text(
-                                _activitySubtitle(context, act),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption.copyWith(color: p.textSecondary),
-                              ),
-                            ],
+                ]),
+              ),
+              const SizedBox(height: 10),
+              if (filtered.isEmpty)
+                DashCard(
+                  child: Text('No activities logged yet in this category.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+                )
+              else
+                for (final act in filtered)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: DashCard(
+                      padding: const EdgeInsets.all(12),
+                      onTap: () => open(ActivityDetailView(activity: act)),
+                      child: Row(
+                        children: [
+                          RouteThumbnail(
+                            polyline: act['summary_polyline'] as String?,
+                            size: 52,
+                            icon: const {'walking', 'running', 'jogging', 'hiking', 'cycling'}.contains(act['activity_type'])
+                                ? LucideIcons.mapPin
+                                : LucideIcons.dumbbell,
                           ),
-                        ),
-                        if ((act['distance_meters'] as num?) != null && (act['distance_meters'] as num) > 0)
-                          Text(
-                            '${((act['distance_meters'] as num).toDouble() / 1000).toStringAsFixed(2)} km',
-                            style: AppTypography.labelLarge.copyWith(color: AppColors.primary),
-                          )
-                        else if ((act['total_volume_kg'] as num?) != null && (act['total_volume_kg'] as num) > 0)
-                          Text(
-                            '${(act['total_volume_kg'] as num).round()} kg',
-                            style: AppTypography.labelLarge.copyWith(color: AppColors.primary),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(act['title']?.toString() ?? 'Session',
+                                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                                Text(
+                                  _activitySubtitle(context, act),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.caption.copyWith(color: p.textSecondary),
+                                ),
+                              ],
+                            ),
                           ),
-                      ],
+                          if ((act['distance_meters'] as num?) != null && (act['distance_meters'] as num) > 0)
+                            Text(
+                              '${((act['distance_meters'] as num).toDouble() / 1000).toStringAsFixed(2)} km',
+                              style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+                            )
+                          else if ((act['total_volume_kg'] as num?) != null && (act['total_volume_kg'] as num) > 0)
+                            Text(
+                              '${(act['total_volume_kg'] as num).round()} kg',
+                              style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -282,13 +221,13 @@ class _HubLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return RepsiCard(
+    return DashCard(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       child: Column(
         children: [
-          Icon(icon, size: 20, color: AppColors.primary),
-          const SizedBox(height: 4),
+          Icon(icon, size: 22, color: AppColors.primary),
+          const SizedBox(height: 6),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w600)),
         ],
       ),
