@@ -21,6 +21,8 @@ class AppColors {
   // and links on light surfaces keep `primary`.
   static const Color primaryBright = Color(0xFFFF6B1A);
   static const Color whatsapp = Color(0xFF25D366);
+  // Soft blue for water and hydration only (bottle, +250 ml).
+  static const Color water = Color(0xFF4FA3E8);
 
   // ─── Light Surfaces & Neutrals ──────────────────────────────────────────────
   static const Color background = Color(0xFFF6F6F3);

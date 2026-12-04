@@ -24,6 +24,14 @@ class AppTheme {
         onPrimary: Colors.white,
         primaryContainer: AppColors.primarySoft,
         onPrimaryContainer: AppColors.primaryDark,
+        // Without these Material falls back to its teal secondary, which showed on selected
+        // chips and segmented buttons. One accent: Flame Orange.
+        secondary: AppColors.primary,
+        onSecondary: Colors.white,
+        secondaryContainer: AppColors.primarySoft,
+        onSecondaryContainer: AppColors.primaryDark,
+        tertiary: AppColors.primary,
+        onTertiary: Colors.white,
         surface: AppColors.surface,
         onSurface: AppColors.text,
         error: AppColors.error,
@@ -170,6 +178,13 @@ class AppTheme {
         onPrimary: Colors.white,
         primaryContainer: AppColors.darkSurfaceElevated,
         onPrimaryContainer: AppColors.darkPrimaryLight,
+        // Without these Material falls back to its teal secondary (#03DAC6).
+        secondary: AppColors.darkPrimary,
+        onSecondary: Colors.white,
+        secondaryContainer: AppColors.darkPrimarySoft,
+        onSecondaryContainer: AppColors.darkPrimaryLight,
+        tertiary: AppColors.darkPrimary,
+        onTertiary: Colors.white,
         surface: AppColors.darkSurface,
         onSurface: AppColors.darkText,
         error: AppColors.darkError,

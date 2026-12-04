@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../../app/theme/repsi_palette.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/models/user_model.dart';
 import '../../../../shared/navigation/repsi_bottom_nav.dart';
@@ -77,6 +78,11 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
             const PersonalNutritionView(embedded: true),
             const MemberProfileView(),
           ];
+    // On laptops the home dashboard spreads over two columns; the other tabs are reading
+    // lists and stay a comfortable single column, centred.
+    final shaped = [
+      for (final (i, page) in pages.indexed) i == 0 ? page : _ReadingWidth(child: page),
+    ];
 
     return PopScope(
       canPop: _currentIndex == 0,
@@ -84,14 +90,27 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
         if (!didPop) _select(0);
       },
       child: RepsiAdaptiveScaffold(
-        body: IndexedStack(index: _currentIndex, children: pages),
+        body: IndexedStack(index: _currentIndex, children: shaped),
+        backgroundColor: context.palette.background,
         currentIndex: _currentIndex,
         onTap: _select,
         role: UserRole.user,
         customItems: navItems,
-        maxBodyWidth: 840,
+        maxBodyWidth: 1240,
         sidebarFooter: const SidebarAccountCard(),
       ),
     );
   }
+}
+
+/// Keeps list-style tabs at a readable width inside the wide shell.
+class _ReadingWidth extends StatelessWidget {
+  final Widget child;
+  const _ReadingWidth({required this.child});
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 860), child: child),
+      );
 }

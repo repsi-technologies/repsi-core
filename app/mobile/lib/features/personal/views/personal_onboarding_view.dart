@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -262,6 +263,8 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
     final previewCal = _previewCalories();
 
     final aboutYou = <Widget>[
+            const _StepImage(asset: 'assets/images/goals/general_fitness.jpg', caption: 'Built around you'),
+            const SizedBox(height: 18),
             RepsiTextField(
               label: 'Display Name (Optional)',
               hintText: 'How should we greet you?',
@@ -297,7 +300,7 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                       Expanded(
                         child: RepsiTextField(
                           label: 'Age',
-                          hintText: '26',
+                          hintText: 'e.g. 26',
                           controller: _ageCtrl,
                           keyboardType: TextInputType.number,
                           onChanged: (_) => setState(() {}),
@@ -305,12 +308,21 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _gender,
-                          isExpanded: true,
-                          decoration: const InputDecoration(labelText: 'Gender', border: OutlineInputBorder()),
-                          items: [for (final g in _genders) DropdownMenuItem(value: g.$1, child: Text(g.$2))],
-                          onChanged: (v) => setState(() => _gender = v),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Same label-above layout as the text fields beside it.
+                            Text('Gender', style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: AppSpacing.sm),
+                            DropdownButtonFormField<String>(
+                              initialValue: _gender,
+                              isExpanded: true,
+                              hint: Text('Select', style: AppTypography.bodySmall.copyWith(color: p.textMuted)),
+                              decoration: InputDecoration(fillColor: p.surface),
+                              items: [for (final g in _genders) DropdownMenuItem(value: g.$1, child: Text(g.$2))],
+                              onChanged: (v) => setState(() => _gender = v),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -321,7 +333,7 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                       Expanded(
                         child: RepsiTextField(
                           label: 'Weight (kg)',
-                          hintText: '70',
+                          hintText: 'e.g. 70',
                           controller: _weightCtrl,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           onChanged: (_) => setState(() {}),
@@ -331,7 +343,7 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                       Expanded(
                         child: RepsiTextField(
                           label: 'Height (cm)',
-                          hintText: '172',
+                          hintText: 'e.g. 172',
                           controller: _heightCtrl,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           onChanged: (_) => setState(() {}),
@@ -381,46 +393,70 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
             ),
     ];
     final goal = <Widget>[
-            Text('Primary Fitness Goal', style: AppTypography.labelLarge.copyWith(color: p.text)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final g in _goals)
-                  ChoiceChip(
-                    label: Text(g.$2),
-                    selected: _goal == g.$1,
-                    onSelected: (_) => setState(() => _goal = g.$1),
-                  ),
-              ],
-            ),
+            _StepImage(asset: _goalImage(_goal), caption: _goals.firstWhere((g) => g.$1 == _goal, orElse: () => _goals.first).$2),
             const SizedBox(height: 18),
+            Text('Primary Fitness Goal', style: AppTypography.labelLarge.copyWith(color: p.text)),
+            const SizedBox(height: 10),
+            LayoutBuilder(builder: (context, c) {
+              final w = (c.maxWidth - 10) / 2;
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final g in _goals)
+                    SizedBox(
+                      width: w,
+                      child: _OptionTile(
+                        icon: _goalIcon(g.$1),
+                        title: g.$2,
+                        selected: _goal == g.$1,
+                        onTap: () => setState(() => _goal = g.$1),
+                      ),
+                    ),
+                ],
+              );
+            }),
+            const SizedBox(height: 22),
             Text('Activity Level', style: AppTypography.labelLarge.copyWith(color: p.text)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final lvl in _activityLevels)
-                  ChoiceChip(
-                    label: Text(lvl.$2),
-                    selected: _activityLevel == lvl.$1,
-                    onSelected: (_) => setState(() => _activityLevel = lvl.$1),
-                  ),
-              ],
-            ),
+            const SizedBox(height: 10),
+            for (final lvl in _activityLevels) ...[
+              _OptionTile(
+                icon: _activityIcon(lvl.$1),
+                title: lvl.$2,
+                subtitle: _activityHint(lvl.$1),
+                selected: _activityLevel == lvl.$1,
+                onTap: () => setState(() => _activityLevel = lvl.$1),
+              ),
+              const SizedBox(height: 8),
+            ],
     ];
     final experience = <Widget>[
+            const _StepImage(asset: 'assets/images/goals/strength.jpg', caption: 'Train at your level'),
+            const SizedBox(height: 18),
             Text('Experience Level', style: AppTypography.labelLarge.copyWith(color: p.text)),
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
-              segments: [for (final e in _experiences) ButtonSegment(value: e.$1, label: Text(e.$2))],
-              selected: {_experience},
-              onSelectionChanged: (s) => setState(() => _experience = s.first),
-            ),
+            const SizedBox(height: 10),
+            for (final e in _experiences) ...[
+              _OptionTile(
+                icon: switch (e.$1) {
+                  'beginner' => LucideIcons.sprout,
+                  'intermediate' => LucideIcons.dumbbell,
+                  _ => LucideIcons.trophy,
+                },
+                title: e.$2,
+                subtitle: switch (e.$1) {
+                  'beginner' => 'New to training or coming back after a break',
+                  'intermediate' => 'Training regularly for 6+ months',
+                  _ => 'Years of consistent, structured training',
+                },
+                selected: _experience == e.$1,
+                onTap: () => setState(() => _experience = e.$1),
+              ),
+              const SizedBox(height: 8),
+            ],
     ];
     final preferences = <Widget>[
+            const _StepImage(asset: 'assets/images/goals/endurance.jpg', caption: 'Workouts you enjoy'),
+            const SizedBox(height: 18),
             Text('Preferred Workouts & Activities', style: AppTypography.labelLarge.copyWith(color: p.text)),
             const SizedBox(height: 8),
             Wrap(
@@ -656,6 +692,155 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+String _goalImage(String goal) => switch (goal) {
+      'fat_loss' => 'assets/images/goals/fat_loss.jpg',
+      'muscle_gain' => 'assets/images/goals/muscle_gain.jpg',
+      'strength' => 'assets/images/goals/strength.jpg',
+      'endurance' => 'assets/images/goals/endurance.jpg',
+      'flexibility' => 'assets/images/goals/mobility.jpg',
+      _ => 'assets/images/goals/general_fitness.jpg',
+    };
+
+IconData _goalIcon(String goal) => switch (goal) {
+      'fat_loss' => LucideIcons.flame,
+      'muscle_gain' => LucideIcons.dumbbell,
+      'strength' => LucideIcons.weight,
+      'endurance' => LucideIcons.footprints,
+      'weight_maintenance' => LucideIcons.scale,
+      'flexibility' => LucideIcons.personStanding,
+      'healthy_lifestyle' => LucideIcons.heartPulse,
+      _ => LucideIcons.activity,
+    };
+
+IconData _activityIcon(String level) => switch (level) {
+      'sedentary' => LucideIcons.armchair,
+      'lightly_active' => LucideIcons.footprints,
+      'moderately_active' => LucideIcons.bike,
+      'very_active' => LucideIcons.zap,
+      _ => LucideIcons.trophy,
+    };
+
+String _activityHint(String level) => switch (level) {
+      'sedentary' => 'Mostly sitting, little exercise',
+      'lightly_active' => 'Light exercise 1-3 days a week',
+      'moderately_active' => 'Exercise 3-5 days a week',
+      'very_active' => 'Hard exercise 6-7 days a week',
+      _ => 'Training twice a day or a physical job',
+    };
+
+/// Photo banner at the top of an onboarding step, darkened at the bottom for the caption.
+class _StepImage extends StatelessWidget {
+  final String asset;
+  final String caption;
+  const _StepImage({required this.asset, required this.caption});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: SizedBox(
+        height: 132,
+        child: Stack(fit: StackFit.expand, children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            // The default switcher layout centres its child at natural size; fill the banner.
+            layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
+            child: Image.asset(asset,
+                width: double.infinity,
+                height: double.infinity,
+                key: ValueKey(asset),
+                fit: BoxFit.cover,
+                cacheWidth: 900,
+                errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.ink)),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.black.withValues(alpha: 0.05), Colors.black.withValues(alpha: 0.75)],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            bottom: 12,
+            right: 16,
+            child: Row(children: [
+              Container(width: 4, height: 18, decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(2))),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A selectable card: orange icon, title, optional hint; orange border and check when selected.
+class _OptionTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+  const _OptionTile({required this.icon, required this.title, required this.selected, required this.onTap, this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? p.primarySoft : p.surface,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: selected ? AppColors.primary : p.border, width: selected ? 1.6 : 1),
+            ),
+            child: Row(children: [
+              Icon(icon, size: 20, color: AppColors.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                  if (subtitle != null)
+                    Text(subtitle!, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                ]),
+              ),
+              if (selected) ...[
+                const SizedBox(width: 6),
+                const Icon(LucideIcons.circleCheck, size: 18, color: AppColors.primary),
+              ],
+            ]),
           ),
         ),
       ),

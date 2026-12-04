@@ -11,6 +11,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_card.dart';
+import '../../../core/api/api_error.dart';
 import '../data/personal_repository.dart';
 import '../providers/personal_provider.dart';
 import '../../../shared/widgets/dash_widgets.dart';
@@ -71,7 +72,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = e is ApiError ? e.message : 'Check your connection and try again.';
         _loading = false;
       });
     }
@@ -641,13 +642,25 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
           ? const Center(child: CircularProgressIndicator())
           : _error != null
               ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!, textAlign: TextAlign.center),
-                      const SizedBox(height: 10),
-                      ElevatedButton(onPressed: _load, child: const Text('Retry')),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.pageHorizontalPadding),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const DashIconBox(icon: LucideIcons.cloudOff),
+                        const SizedBox(height: 14),
+                        Text("Couldn't load your nutrition", style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 6),
+                        Text(_error!, textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: _load,
+                          icon: const Icon(LucideIcons.refreshCw, size: 16),
+                          label: const Text('Try again'),
+                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(160, 46), shape: const StadiumBorder()),
+                        ),
+                      ],
+                    ),
                   ),
                 )
               : RefreshIndicator(
