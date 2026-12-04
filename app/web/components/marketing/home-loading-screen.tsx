@@ -9,9 +9,9 @@ import { useTranslation } from "@/lib/i18n";
 let hasShownHomeSplash = false;
 
 /**
- * Premium Repsi Icon Loading Page for the marketing homepage.
- * Displays the animated REPSI "R" icon mark with Flame Orange slash and a
- * smooth progress indicator until the page finishes loading.
+ * Repsi Icon Loading Page for the marketing homepage.
+ * Displays the single animated REPSI "R" icon mark with Flame Orange slash
+ * and a smooth progress track until the page finishes loading.
  */
 export function HomeLoadingScreen() {
   const { t } = useTranslation();
@@ -31,7 +31,7 @@ export function HomeLoadingScreen() {
       setIsExiting(true);
       const unmountTimer = setTimeout(() => {
         setVisible(false);
-      }, 380);
+      }, 360);
       timersRef.current.push(unmountTimer);
     }, 180);
 
@@ -61,7 +61,7 @@ export function HomeLoadingScreen() {
     const triggerReady = () => {
       if (cancelled || readyRef.current) return;
       const elapsed = Date.now() - startTime;
-      const minShowcaseMs = 820;
+      const minShowcaseMs = 800;
       const delay = Math.max(0, minShowcaseMs - elapsed);
 
       const tId = setTimeout(() => {
@@ -122,71 +122,26 @@ export function HomeLoadingScreen() {
       role="status"
       aria-live="polite"
       aria-label={t("common.loadingApp", "Loading REPSI")}
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center select-none cursor-pointer bg-[#FAF9F6] dark:bg-[#17191C] text-[#17191C] dark:text-[#FAF9F6] transition-all duration-400 ease-out ${
-        isExiting ? "opacity-0 scale-[1.02] pointer-events-none" : "opacity-100 scale-100"
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center select-none cursor-pointer bg-[#FAF9F6] dark:bg-[#17191C] text-[#17191C] dark:text-[#FAF9F6] transition-opacity duration-300 ease-out ${
+        isExiting ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      {/* Subtle architectural dot backdrop */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-[0.18]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
-          backgroundSize: "24px 24px",
-          maskImage: "radial-gradient(ellipse 60% 55% at 50% 50%, #000 10%, transparent 100%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 60% 55% at 50% 50%, #000 10%, transparent 100%)",
-        }}
-      />
-
-      {/* Ambient Flame Orange aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute w-72 h-72 rounded-full bg-[#E25822]/15 dark:bg-[#E25822]/20 blur-[90px]"
-      />
-
       <div className="relative z-10 flex flex-col items-center px-6 text-center">
-        {/* Elevated Repsi Icon Tile */}
-        <div className="relative flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-[28px] bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] shadow-[0_24px_60px_-15px_rgba(23,25,28,0.12)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.6)]">
-          {/* Corner accent glow */}
-          <div
-            aria-hidden="true"
-            className="absolute -inset-px rounded-[28px] bg-gradient-to-br from-[#E25822]/25 via-transparent to-transparent opacity-60 pointer-events-none"
-          />
-          <div className="relative z-10 flex items-center justify-center">
-            <RepsiRLogo
-              size={78}
-              variant="light"
-              animated
-              priority
-              className="dark:hidden"
-            />
-            <RepsiRLogo
-              size={78}
-              variant="dark"
-              animated
-              priority
-              className="hidden dark:inline-flex"
-            />
+        {/* Single centered REPSI R icon (pure visibility wrappers, no display collision) */}
+        <div className="flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-[28px] bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] shadow-[0_20px_50px_-15px_rgba(23,25,28,0.12)] dark:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.55)]">
+          <div className="dark:hidden">
+            <RepsiRLogo size={84} variant="light" animated priority />
+          </div>
+          <div className="hidden dark:block">
+            <RepsiRLogo size={84} variant="dark" animated priority />
           </div>
         </div>
 
-        {/* Minimal Wordmark & Tag */}
-        <div className="mt-6 flex flex-col items-center animate-repsi-brand-reveal">
-          <span className="font-heading font-extrabold text-base tracking-[0.34em] pl-[0.34em] text-[#17191C] dark:text-[#FAF9F6] uppercase">
-            REPSI
-          </span>
-          <span className="mt-1.5 font-mono text-[10px] font-semibold tracking-[0.22em] pl-[0.22em] text-[#6B6F76] dark:text-[#A6A8AC] uppercase">
-            {t("ui.gym_management_platform", "GYM MANAGEMENT PLATFORM")}
-          </span>
-        </div>
-
         {/* Sleek Progress Track */}
-        <div className="mt-6 flex flex-col items-center gap-2 animate-repsi-indicator-reveal">
+        <div className="mt-7 flex flex-col items-center animate-repsi-indicator-reveal">
           <div className="w-44 sm:w-52 h-1.5 rounded-full overflow-hidden bg-[#E7E4DE] dark:bg-[#2E3237] relative">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#FF7A45] to-[#E25822] transition-[width] duration-200 ease-out shadow-[0_0_10px_rgba(226,88,34,0.45)]"
+              className="h-full rounded-full bg-gradient-to-r from-[#FF7A45] to-[#E25822] transition-[width] duration-200 ease-out shadow-[0_0_8px_rgba(226,88,34,0.4)]"
               style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
             />
           </div>
