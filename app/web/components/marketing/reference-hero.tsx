@@ -1,9 +1,7 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
+import React, { useState } from "react";
 import Link from "next/link";
-import { ImageWithSkeleton } from "@/components/ui/image-skeleton";
 import {
   Users,
   CalendarCheck,
@@ -18,12 +16,20 @@ import {
   ShieldCheck,
   Wifi,
   Battery,
+  Smartphone,
+  Globe2,
+  MessageSquare,
+  Building2,
+  Zap,
 } from "lucide-react";
-
+import { RepsiRLogo } from "@/components/ui/repsi-r-logo";
 import { useTranslation } from "@/lib/i18n";
+
+type HeroTab = "overview" | "checkins" | "payments";
 
 export function ReferenceHero() {
   const { t } = useTranslation();
+  const [activeTab, setActiveTab] = useState<HeroTab>("overview");
 
   const handleScrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -34,308 +40,321 @@ export function ReferenceHero() {
   };
 
   return (
-    <section className="relative w-full bg-[#FAF9F6] text-[#191919] pt-24 sm:pt-28 lg:pt-32 pb-14 sm:pb-20 border-b border-[#E7E4DE] overflow-hidden">
-      {/* ───────────────────────────────────────────────────────────── */}
-      {/* 01. UPPER-RIGHT CINEMATIC RECEPTION PHOTOGRAPH WITH S-CURVE    */}
-      {/* Extends to top-0 behind the transparent navbar overlay        */}
-      {/* ───────────────────────────────────────────────────────────── */}
-      <div className="hidden lg:block absolute right-0 top-0 w-[50%] xl:w-[48%] h-[480px] lg:h-[510px] xl:h-[550px] pointer-events-none select-none z-0">
-        {/* Organic SVG Clipped Container */}
-        <div
-          className="relative w-full h-full"
-          style={{
-            clipPath: "url(#hero-organic-clip)",
-          }}
-        >
-          <ImageWithSkeleton
-            src="/images/hero-test.jpg"
-            alt="REPSI Fitness Center Reception & Operations Hub"
-            fill
-            priority
-            sizes="50vw"
-            className="object-cover object-[60%_35%]"
-          />
+    <section className="relative w-full bg-[#FAF9F6] dark:bg-[#17191C] text-[#17191C] dark:text-[#F7F7F5] pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 lg:pb-20 border-b border-[#E4E2DC] dark:border-[#3A3F45] overflow-hidden">
+      {/* Subtle Architectural Grid & Warm Radial Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.45] dark:opacity-[0.18]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(228,226,220,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(228,226,220,0.45) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage: "radial-gradient(ellipse 85% 65% at 50% 18%, #000 10%, transparent 100%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 85% 65% at 50% 18%, #000 10%, transparent 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[760px] h-[380px] rounded-full bg-[#E25822]/10 dark:bg-[#E25822]/16 blur-[120px]"
+      />
 
-          {/* Gentle top scrim for navbar contrast + ambient gradient for smooth integration */}
-          <div className="absolute inset-0 bg-gradient-to-b from-white/35 via-transparent to-black/20 pointer-events-none" />
-
-        </div>
-
-        {/* Coral Orange Border along the Organic Boundary */}
-        <svg
-          className="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M 10,0 C 4,18 -1,36 2,52 C 5,68 22,80 42,86 C 65,92 82,88 94,96 C 98,98 100,100 100,100"
-            fill="none"
-            stroke="#E25822"
-            strokeWidth="3.5"
-            vectorEffect="non-scaling-stroke"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="drop-shadow-[0_0_8px_rgba(226, 88, 34,0.4)]"
-          />
-        </svg>
-      </div>
-
-      {/* SVG Clip Path Definition for Organic Boundary */}
-      <svg width="0" height="0" className="absolute">
-        <defs>
-          <clipPath id="hero-organic-clip" clipPathUnits="objectBoundingBox">
-            <path d="M 0.10,0 C 0.04,0.18 -0.01,0.36 0.02,0.52 C 0.05,0.68 0.22,0.80 0.42,0.86 C 0.65,0.92 0.82,0.88 0.94,0.96 C 0.98,0.98 1,1 1,1 L 1,0 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 w-full">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* ───────────────────────────────────────────────────────────── */}
-        {/* 02. TOP ROW: LEFT HEADLINE, SUPPORTING COPY & CTAS            */}
+        {/* 01. CENTERED SAAS EDITORIAL HEADER                            */}
         {/* ───────────────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-6 sm:mb-8">
-          {/* Left Text Column */}
-          <div className="lg:col-span-7 xl:col-span-7 max-w-2xl pt-2 sm:pt-4">
-            {/* Headline — rendered visible on the server (no fade-in) because it is the LCP element.
-                The page topic for search engines lives in a visually hidden span inside the h1. */}
-            <h1
-              className="display-heading font-heading font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-[40px] xl:text-[46px] 2xl:text-[50px] text-[#191919] leading-[1.08] tracking-tight mb-3 sm:mb-3.5"
-            >
-              <span className="sr-only">{t("hero.seo_h1", "Gym management software for gyms, studios & personal trainers")}: </span>
-              {t("hero.headline_part1", "You run your")} <br />
-              {t("hero.headline_part2", "fitness business,")} <br />
-              <span className="text-[#E25822]">
-                {t("hero.headline_part3", "we handle the")}{" "}
-                <span className="relative inline-block whitespace-nowrap">
-                  {t("hero.headline_accent", "rest.")}
-                  <svg
-                    className="absolute -bottom-1.5 sm:-bottom-2 left-0 w-full h-2.5 sm:h-3 text-[#E25822] overflow-visible pointer-events-none"
-                    viewBox="0 0 100 12"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M 2 8 L 14 2 L 26 10 L 38 2 L 50 10 L 62 2 L 74 10 L 86 2 L 98 8"
-                      stroke="currentColor"
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
+        <div className="max-w-3xl mx-auto text-center">
+          {/* Top Eyebrow Pill */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] shadow-2xs text-xs font-medium text-[#6B6F76] dark:text-[#A6A8AC] mb-5 sm:mb-6">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E25822] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E25822]" />
+            </span>
+            <span>{t("hero.built_for", "Built for fitness business owners")}</span>
+            <span className="text-[#C9C7C1] dark:text-[#4B5158]" aria-hidden>·</span>
+            <span className="font-semibold text-[#E25822]">v2.0</span>
+          </div>
+
+          {/* LCP Headline — server-rendered visible immediately */}
+          <h1 className="display-heading font-heading font-extrabold text-[34px] xs:text-4xl sm:text-5xl lg:text-[56px] xl:text-[62px] text-[#17191C] dark:text-[#F7F7F5] leading-[1.06] tracking-[-0.03em] mb-4 sm:mb-5">
+            <span className="sr-only">
+              {t("hero.seo_h1", "Gym management software for gyms, studios & personal trainers")}:{" "}
+            </span>
+            {t("hero.headline_part1", "You run your")}{" "}
+            {t("hero.headline_part2", "fitness business,")}{" "}
+            <span className="block sm:inline text-[#E25822]">
+              {t("hero.headline_part3", "we handle the")}{" "}
+              <span className="relative inline-block whitespace-nowrap">
+                {t("hero.headline_accent", "rest.")}
+                <svg
+                  className="absolute -bottom-1.5 sm:-bottom-2 left-0 w-full h-2.5 sm:h-3 text-[#E25822] overflow-visible pointer-events-none"
+                  viewBox="0 0 100 12"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M 2 8 L 14 2 L 26 10 L 38 2 L 50 10 L 62 2 L 74 10 L 86 2 L 98 8"
+                    stroke="currentColor"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </span>
-            </h1>
+            </span>
+          </h1>
 
-            {/* Supporting Copy */}
-            <p
-              className="text-xs sm:text-sm lg:text-[13px] xl:text-sm text-[#62666D] leading-relaxed max-w-xl mb-4 sm:mb-5 font-normal"
+          {/* Supporting Copy */}
+          <p className="text-sm sm:text-base lg:text-lg text-[#6B6F76] dark:text-[#A6A8AC] leading-relaxed max-w-2xl mx-auto mb-6 sm:mb-7 font-normal">
+            {t(
+              "hero.subheading",
+              "Members, attendance, memberships and payments. Everything in one place, so you can focus on growing your business."
+            )}
+          </p>
+
+          {/* Primary & Secondary CTAs */}
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-5">
+            <Link
+              href="/signup"
+              className="group inline-flex items-center justify-center gap-2 h-11 sm:h-12 px-6 sm:px-7 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold transition-all duration-200 shadow-md shadow-[#E25822]/25 hover:shadow-lg hover:shadow-[#E25822]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
             >
-              {t("hero.subheading", "Members, attendance, memberships and payments. Everything in one place, so you can focus on growing your business.")}
-            </p>
+              <span>{t("hero.cta_primary", "Get Started Free")}</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
 
-            {/* CTA Buttons Row: Side by Side on all screen sizes */}
-            <div
-              className="flex flex-row items-center gap-2 sm:gap-3 mb-4 sm:mb-5 max-w-full"
+            <a
+              href="#how-it-works"
+              onClick={(e) => handleScrollToSection(e, "how-it-works")}
+              className="group inline-flex items-center justify-center gap-2 h-11 sm:h-12 px-5 sm:px-6 rounded-full bg-white dark:bg-[#24272B] hover:bg-[#EFEEEA] dark:hover:bg-[#2E3237] border border-[#E4E2DC] dark:border-[#3A3F45] text-[#17191C] dark:text-[#F7F7F5] text-sm font-semibold shadow-2xs hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0"
             >
-              {/* Primary CTA: Solid Coral Orange */}
-              <Link
-                href="/signup"
-                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3.5 sm:px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap transition-all duration-200 shadow-sm shadow-[#E25822]/30 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
-              >
-                <span>{t("hero.cta_primary", "Get Started Free")}</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
-
-              {/* Secondary CTA: White Pill */}
-              <a
-                href="#how-it-works"
-                onClick={(e) => handleScrollToSection(e, "how-it-works")}
-                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 sm:px-5 rounded-full bg-white hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap shadow-2xs hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0 active:scale-[0.98]"
-              >
-                <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-[#E25822] text-white flex items-center justify-center text-[8px] sm:text-[9px] pl-0.5 transition-transform duration-200 group-hover:scale-110">
-                  ▶
-                </span>
-                <span>{t("hero.cta_secondary", "See how it works")}</span>
-              </a>
-            </div>
-
-            {/* Social-Proof Row: Compact, Authentic & Aligned beneath CTA buttons */}
-            <div
-              className="flex items-center gap-3 pt-1 sm:pt-2 flex-wrap"
-            >
-              <Link
-                href="/download"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#191919] underline-offset-4 hover:text-[#E25822] hover:underline"
-              >
-                {t("hero.get_android_app", "Get the Android app")}
-                <ArrowRight className="w-3 h-3" aria-hidden />
-              </Link>
-              <span className="h-3 w-px bg-[#E7E4DE]" aria-hidden />
-              <span className="text-xs text-[#62666D]">
-                {t("hero.free_trial_note", "14-day free trial · No card needed")}
+              <span className="w-5 h-5 rounded-full bg-[#FDF1EB] dark:bg-[#E25822]/20 text-[#E25822] flex items-center justify-center text-[9px] pl-0.5 transition-transform duration-200 group-hover:scale-110">
+                ▶
               </span>
-            </div>
+              <span>{t("hero.cta_secondary", "See how it works")}</span>
+            </a>
+          </div>
+
+          {/* Compact Trust & Android App Strip */}
+          <div className="flex items-center justify-center gap-3 sm:gap-4 flex-wrap text-xs text-[#6B6F76] dark:text-[#A6A8AC] mb-10 sm:mb-12">
+            <span>{t("hero.free_trial_note", "14-day free trial · No card needed")}</span>
+            <span className="h-3 w-px bg-[#E4E2DC] dark:bg-[#3A3F45]" aria-hidden />
+            <Link
+              href="/download"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#17191C] dark:text-[#F7F7F5] hover:text-[#E25822] dark:hover:text-[#E25822] transition-colors"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-[#E25822]" aria-hidden />
+              <span>{t("hero.get_android_app", "Get the Android app")}</span>
+              <ArrowRight className="w-3 h-3" aria-hidden />
+            </Link>
           </div>
         </div>
 
         {/* ───────────────────────────────────────────────────────────── */}
-        {/* 03. LOWER ROW: NOTICEABLY TALLER MONITOR & TALLER IPHONE      */}
+        {/* 02. INTERACTIVE SAAS PRODUCT SHOWCASE (DESKTOP + MOBILE PASS) */}
         {/* ───────────────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch pt-2">
-          {/* Left Column: Balanced Desktop Monitor Chassis & Foreground iPhone */}
-          <div className="lg:col-span-7 bg-[#F5F2ED] border border-[#E7E4DE] rounded-[28px] sm:rounded-[32px] p-4 sm:p-5 lg:p-6 pb-6 sm:pb-7 relative shadow-sm flex flex-col justify-between">
-            {/* Side-by-Side layout on mobile, docked overlay on desktop */}
-            <div className="relative w-full flex flex-row items-end gap-2 xs:gap-3 sm:block sm:relative">
-              {/* 1. BALANCED DESKTOP MONITOR MOCKUP CHASSIS */}
-              <div className="flex-1 min-w-0 sm:w-full">
-                {/* Monitor Screen Frame */}
-                <div className="rounded-[16px] sm:rounded-[22px] border-[4px] sm:border-[7px] border-[#222429] bg-[#1E2024] shadow-[0_20px_45px_-10px_rgba(0,0,0,0.2)] overflow-hidden relative">
-                  {/* Monitor Top Bezel with Camera Dot */}
-                  <div className="w-full bg-[#222429] py-0.5 sm:py-1 flex items-center justify-center">
-                    <div className="w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full bg-[#4A4D55] ring-1 ring-black/50" />
+        <div className="relative rounded-[28px] sm:rounded-[34px] bg-white/80 dark:bg-[#24272B]/70 backdrop-blur-md border border-[#E4E2DC] dark:border-[#3A3F45] p-3 sm:p-5 lg:p-6 shadow-[0_32px_70px_-20px_rgba(23,25,28,0.12)] dark:shadow-[0_32px_70px_-20px_rgba(0,0,0,0.55)]">
+          {/* Interactive View Switcher Bar */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3 sm:pb-4 px-1">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-[#FAF9F6] dark:bg-[#17191C] border border-[#E4E2DC] dark:border-[#3A3F45] flex items-center justify-center">
+                <RepsiRLogo size={18} variant="light" animated={false} className="dark:hidden" />
+                <RepsiRLogo size={18} variant="dark" animated={false} className="hidden dark:inline-flex" />
+              </div>
+              <span className="text-xs font-semibold text-[#17191C] dark:text-[#F7F7F5]">
+                REPSI Workspace
+              </span>
+              <span className="hidden md:inline-block text-[11px] text-[#6B6F76] dark:text-[#A6A8AC] border-l border-[#E4E2DC] dark:border-[#3A3F45] pl-2">
+                {t("hero.monitor_branch", "Central Branch • Main Facility")}
+              </span>
+            </div>
+
+            {/* Interactive Tab Switcher */}
+            <div
+              role="tablist"
+              aria-label="Preview workspace views"
+              className="inline-flex items-center p-1 rounded-full bg-[#EFEEEA] dark:bg-[#17191C] border border-[#E4E2DC] dark:border-[#3A3F45]"
+            >
+              {[
+                { id: "overview" as const, label: "Overview" },
+                { id: "checkins" as const, label: "QR Check-ins" },
+                { id: "payments" as const, label: "UPI & Dues" },
+              ].map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-3 sm:px-4 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      active
+                        ? "bg-white dark:bg-[#24272B] text-[#17191C] dark:text-[#F7F7F5] shadow-xs"
+                        : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden sm:flex items-center gap-1.5 bg-[#FAF9F6] dark:bg-[#17191C] px-2.5 py-1 rounded-full border border-[#E4E2DC] dark:border-[#3A3F45]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+              <span className="text-[11px] font-semibold text-[#17191C] dark:text-[#F7F7F5] tabular-nums">
+                {t("hero.monitor_live_full", "Live: 342 active")}
+              </span>
+            </div>
+          </div>
+
+          {/* Main Showcase Grid: Desktop App Window (8 cols) + Member Mobile Pass (4 cols) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+            {/* LEFT: Clean Desktop SaaS Application Frame */}
+            <div className="lg:col-span-8 rounded-2xl border border-[#E4E2DC] dark:border-[#3A3F45] bg-[#FAF9F6] dark:bg-[#17191C] overflow-hidden flex flex-col justify-between shadow-sm">
+              {/* App Window Chrome */}
+              <div className="flex items-center justify-between px-3.5 py-2.5 bg-white dark:bg-[#24272B] border-b border-[#E4E2DC] dark:border-[#3A3F45]">
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]/90" />
                   </div>
+                  <span className="text-[11px] font-mono text-[#6B6F76] dark:text-[#A6A8AC] ml-2 hidden xs:inline">
+                    my.repsi.app/dashboard
+                  </span>
+                </div>
 
-                  {/* Monitor Screen: Actual Light-Theme REPSI Dashboard */}
-                  <div className="bg-white p-2 sm:p-3 text-[#191919] select-none">
-                  {/* Dashboard Header Bar - 100% Unobstructed across entire width */}
-                  <div className="flex items-center justify-between border-b border-[#E7E4DE] pb-2 mb-2.5">
-                    <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-1.5 mr-1">
-                        <span className="w-2 h-2 rounded-full bg-[#FF5F56] border border-[#E0443E]" />
-                        <span className="w-2 h-2 rounded-full bg-[#FFBD2E] border border-[#DEA123]" />
-                        <span className="w-2 h-2 rounded-full bg-[#27C93F] border border-[#1AAB29]" />
-                      </div>
-                      <span className="font-heading font-extrabold text-xs tracking-wider text-[#191919]">
-                        REPSI
-                      </span>
-                      <span className="hidden sm:inline-block text-[10px] text-[#858890] font-medium border-l border-[#E7E4DE] pl-2">
-                        {t("hero.monitor_branch", "Central Branch • Main Facility")}
-                      </span>
-                    </div>
+                <div className="flex items-center gap-1.5 bg-[#FAF9F6] dark:bg-[#17191C] border border-[#E4E2DC] dark:border-[#3A3F45] rounded-lg px-2.5 py-1 text-[11px] text-[#6B6F76] dark:text-[#A6A8AC] w-44 sm:w-56">
+                  <Search className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{t("hero.monitor_search", "Search members, dues...")}</span>
+                </div>
+              </div>
 
-                    {/* Quick Search Bar */}
-                    <div className="hidden sm:flex items-center gap-1.5 bg-[#FAF9F6] border border-[#E7E4DE] rounded-md px-2 py-1 text-[10px] text-[#62666D] w-32 md:w-36 lg:w-40">
-                      <Search className="w-3 h-3 text-[#858890]" />
-                      <span className="truncate">{t("hero.monitor_search", "Search members, dues...")}</span>
-                    </div>
+              {/* App Body */}
+              <div className="grid grid-cols-12 flex-1">
+                {/* Sidebar */}
+                <div className="hidden sm:flex sm:col-span-3 flex-col gap-1 border-r border-[#E4E2DC] dark:border-[#3A3F45] bg-white dark:bg-[#24272B] p-2.5">
+                  {[
+                    { icon: LayoutDashboard, label: "Overview", tab: "overview" as const },
+                    { icon: Users, label: "Members", badge: "342", tab: "overview" as const },
+                    { icon: CalendarCheck, label: "Attendance", dot: true, tab: "checkins" as const },
+                    { icon: CreditCard, label: "Payments", tab: "payments" as const },
+                    { icon: BarChart3, label: "Analytics", tab: "overview" as const },
+                    { icon: Settings, label: "Settings", tab: "overview" as const },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    const isSelected =
+                      (activeTab === "overview" && item.label === "Overview") ||
+                      (activeTab === "checkins" && item.label === "Attendance") ||
+                      (activeTab === "payments" && item.label === "Payments");
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => setActiveTab(item.tab)}
+                        className={`w-full text-left text-[11px] font-medium px-2.5 py-1.5 rounded-lg flex items-center justify-between transition-colors cursor-pointer ${
+                          isSelected
+                            ? "bg-[#FDF1EB] dark:bg-[#E25822]/15 text-[#AC3A0E] dark:text-[#FF8A5B] font-semibold"
+                            : "text-[#6B6F76] dark:text-[#A6A8AC] hover:bg-[#EFEEEA] dark:hover:bg-[#2E3237]"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Icon className="w-3.5 h-3.5 shrink-0" />
+                          <span>{item.label}</span>
+                        </span>
+                        {item.badge && (
+                          <span className="text-[9px] font-mono font-bold bg-[#EFEEEA] dark:bg-[#17191C] text-[#17191C] dark:text-[#F7F7F5] px-1.5 py-0.5 rounded">
+                            {item.badge}
+                          </span>
+                        )}
+                        {item.dot && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+                      </button>
+                    );
+                  })}
 
-                    {/* Live Status Indicator */}
-                    <div className="flex items-center gap-1 bg-[#FAF9F6] px-1.5 sm:px-2 py-0.5 rounded-full border border-[#E7E4DE] shrink-0 whitespace-nowrap">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                      <span className="text-[8px] sm:text-[9.5px] font-semibold text-[#191919] whitespace-nowrap">
-                        <span className="sm:hidden">{t("hero.monitor_live", "342 live")}</span>
-                        <span className="hidden sm:inline">{t("hero.monitor_live_full", "Live: 342 active")}</span>
-                      </span>
-                    </div>
+                  <div className="mt-auto pt-2.5 border-t border-[#E4E2DC] dark:border-[#3A3F45] text-[10px] text-[#6B6F76] dark:text-[#A6A8AC] flex items-center gap-1.5 px-1">
+                    <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>Cloud Synced</span>
                   </div>
+                </div>
 
-                  {/* Dashboard Body: Sidebar + Main Content Panels */}
-                  <div className="grid grid-cols-12 gap-2 sm:gap-2.5">
-                    {/* Mini Sidebar Navigation */}
-                    <div className="hidden sm:flex sm:col-span-3 flex-col gap-0.5 border-r border-[#E7E4DE] pr-2">
-                      <div className="bg-[#E25822] text-white text-[9.5px] font-semibold px-2 py-1 rounded-lg flex items-center justify-between shadow-2xs">
-                        <div className="flex items-center gap-1.5">
-                          <LayoutDashboard className="w-3 h-3" />
-                          <span>Overview</span>
-                        </div>
-                      </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
-                        <div className="flex items-center gap-1.5">
-                          <Users className="w-3 h-3" />
-                          <span>Members</span>
-                        </div>
-                        <span className="text-[7.5px] font-mono font-bold bg-[#FAF9F6] px-1 rounded">342</span>
-                      </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
-                        <div className="flex items-center gap-1.5">
-                          <CalendarCheck className="w-3 h-3" />
-                          <span>Attendance</span>
-                        </div>
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
-                        <div className="flex items-center gap-1.5">
-                          <CreditCard className="w-3 h-3" />
-                          <span>Payments</span>
-                        </div>
-                      </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
-                        <div className="flex items-center gap-1.5">
-                          <BarChart3 className="w-3 h-3" />
-                          <span>Analytics</span>
-                        </div>
-                      </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
-                        <div className="flex items-center gap-1.5">
-                          <Settings className="w-3 h-3" />
-                          <span>Settings</span>
-                        </div>
-                      </div>
-
-                      {/* Sidebar Footer Status */}
-                      <div className="mt-auto pt-2 border-t border-[#F0EDE7] text-[7.5px] text-[#858890] flex items-center gap-1">
-                        <ShieldCheck className="w-2.5 h-2.5 text-emerald-600" />
-                        <span>Cloud Synced</span>
-                      </div>
-                    </div>
-
-                    {/* Main Content Area */}
-                    <div className="col-span-12 sm:col-span-9 space-y-1.5 sm:space-y-2">
-                      {/* Metric Cards Row - 3 beautifully spaced cards with 100% visibility */}
-                      <div className="grid grid-cols-3 gap-1 sm:gap-1.5 w-full sm:max-w-[64%]">
-                        <div className="bg-[#FAF9F6] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border border-[#E7E4DE]">
-                          <div className="text-[7.5px] sm:text-[8.5px] text-[#62666D]">{t("hero.monitor_members", "Members")}</div>
-                          <div className="text-[11px] sm:text-[13px] font-bold font-heading text-[#191919]">342</div>
-                          <span className="text-[6.5px] sm:text-[7.5px] font-bold text-emerald-700">+12%</span>
-                        </div>
-                        <div className="bg-[#FAF9F6] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border border-[#E7E4DE]">
-                          <div className="text-[7.5px] sm:text-[8.5px] text-[#62666D]">{t("hero.monitor_checkins", "Check-ins")}</div>
-                          <div className="text-[11px] sm:text-[13px] font-bold font-heading text-[#191919]">118</div>
-                          <span className="text-[6.5px] sm:text-[7.5px] font-bold text-emerald-700">{t("hero.phone_active", "Live")}</span>
-                        </div>
-                        <div className="bg-[#FAF9F6] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border border-[#E7E4DE]">
-                          <div className="text-[7.5px] sm:text-[8.5px] text-[#62666D]">{t("hero.monitor_collection", "Collection")}</div>
-                          <div className="text-[11px] sm:text-[13px] font-bold font-heading text-[#191919]">₹48.5K</div>
-                          <span className="text-[6.5px] sm:text-[7.5px] font-bold text-emerald-700">{t("hero.monitor_today", "Today")}</span>
-                        </div>
-                      </div>
-
-                      {/* Growth Trendline & Real-Time Sync Stream */}
-                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-0.5">
-                        {/* Attendance Chart */}
-                        <div className="sm:col-span-7 bg-[#FAF9F6] p-1.5 sm:p-2 rounded-xl border border-[#E7E4DE] flex flex-col justify-between">
-                          <div className="flex items-center justify-between text-[8px] sm:text-[9px] mb-1">
-                            <span className="font-bold text-[#191919] truncate">{t("hero.monitor_attendance", "Attendance")}</span>
-                            <span className="text-[#E25822] font-mono font-bold text-[7.5px] sm:text-[9px] shrink-0">{t("hero.monitor_attendance_change", "+28 today")}</span>
+                {/* Dynamic Tab Content */}
+                <div className="col-span-12 sm:col-span-9 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
+                  {activeTab === "overview" && (
+                    <>
+                      {/* 3 Full-Width Metric Cards */}
+                      <div className="grid grid-cols-3 gap-2.5">
+                        <div className="bg-white dark:bg-[#24272B] p-2.5 sm:p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45]">
+                          <div className="text-[10px] sm:text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">
+                            {t("hero.monitor_members", "Members")}
                           </div>
-                          <div className="h-12 sm:h-18 w-full relative">
-                            <svg className="w-full h-full overflow-visible" viewBox="0 0 200 65">
+                          <div className="flex items-baseline justify-between gap-1 mt-1">
+                            <span className="text-base sm:text-xl font-bold font-heading tabular-nums">342</span>
+                            <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 px-1.5 py-0.5 rounded-md">
+                              +12%
+                            </span>
+                          </div>
+                        </div>
+                        <div className="bg-white dark:bg-[#24272B] p-2.5 sm:p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45]">
+                          <div className="text-[10px] sm:text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">
+                            {t("hero.monitor_checkins", "Check-ins")}
+                          </div>
+                          <div className="flex items-baseline justify-between gap-1 mt-1">
+                            <span className="text-base sm:text-xl font-bold font-heading tabular-nums">118</span>
+                            <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 px-1.5 py-0.5 rounded-md">
+                              {t("hero.phone_active", "Active")}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="bg-white dark:bg-[#24272B] p-2.5 sm:p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45]">
+                          <div className="text-[10px] sm:text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">
+                            {t("hero.monitor_collection", "Collection")}
+                          </div>
+                          <div className="flex items-baseline justify-between gap-1 mt-1">
+                            <span className="text-base sm:text-xl font-bold font-heading tabular-nums">₹48.5K</span>
+                            <span className="text-[10px] font-semibold text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 px-1.5 py-0.5 rounded-md">
+                              {t("hero.monitor_today", "Today")}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Chart + Live Turnstile Stream */}
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1">
+                        <div className="md:col-span-7 bg-white dark:bg-[#24272B] p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45] flex flex-col justify-between">
+                          <div className="flex items-center justify-between text-xs mb-2">
+                            <span className="font-semibold">{t("hero.monitor_attendance", "Attendance")}</span>
+                            <span className="text-[#E25822] font-mono font-bold text-[11px]">
+                              {t("hero.monitor_attendance_change", "+28 today")}
+                            </span>
+                          </div>
+                          <div className="h-24 sm:h-28 w-full relative">
+                            <svg className="w-full h-full overflow-visible" viewBox="0 0 240 80" preserveAspectRatio="none">
                               <defs>
-                                <linearGradient id="heroGradient" x1="0" y1="0" x2="0" y2="1">
-                                  <stop offset="0%" stopColor="#E25822" stopOpacity="0.3" />
+                                <linearGradient id="heroAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="#E25822" stopOpacity="0.28" />
                                   <stop offset="100%" stopColor="#E25822" stopOpacity="0.0" />
                                 </linearGradient>
                               </defs>
-                              <line x1="0" y1="15" x2="200" y2="15" stroke="#E7E4DE" strokeDasharray="3 3" />
-                              <line x1="0" y1="35" x2="200" y2="35" stroke="#E7E4DE" strokeDasharray="3 3" />
-                              <line x1="0" y1="55" x2="200" y2="55" stroke="#E7E4DE" strokeDasharray="3 3" />
-
+                              <line x1="0" y1="20" x2="240" y2="20" stroke="currentColor" strokeOpacity="0.08" strokeDasharray="3 3" />
+                              <line x1="0" y1="45" x2="240" y2="45" stroke="currentColor" strokeOpacity="0.08" strokeDasharray="3 3" />
+                              <line x1="0" y1="70" x2="240" y2="70" stroke="currentColor" strokeOpacity="0.08" strokeDasharray="3 3" />
                               <path
-                                d="M 0,50 Q 30,44 60,32 T 120,22 T 160,15 T 200,8 L 200,65 L 0,65 Z"
-                                fill="url(#heroGradient)"
+                                d="M 0,62 Q 35,54 70,40 T 140,28 T 190,18 T 240,10 L 240,80 L 0,80 Z"
+                                fill="url(#heroAreaGrad)"
                               />
                               <path
-                                d="M 0,50 Q 30,44 60,32 T 120,22 T 160,15 T 200,8"
+                                d="M 0,62 Q 35,54 70,40 T 140,28 T 190,18 T 240,10"
                                 fill="none"
                                 stroke="#E25822"
                                 strokeWidth="2.5"
+                                strokeLinecap="round"
                               />
-                              <circle cx="200" cy="8" r="2.5" fill="#E25822" />
+                              <circle cx="240" cy="10" r="3.5" fill="#E25822" />
                             </svg>
                           </div>
-                          <div className="flex justify-between text-[6px] sm:text-[6.5px] text-[#858890] font-mono pt-1 border-t border-[#E7E4DE]">
+                          <div className="flex justify-between text-[10px] text-[#6B6F76] dark:text-[#A6A8AC] font-mono pt-1.5 border-t border-[#E4E2DC] dark:border-[#3A3F45]">
                             <span>Mon</span>
                             <span>Wed</span>
                             <span>Fri</span>
@@ -343,66 +362,172 @@ export function ReferenceHero() {
                           </div>
                         </div>
 
-                        {/* Recent Operations Panel (desktop only to keep mobile side-by-side heights balanced) */}
-                        <div className="hidden sm:flex sm:col-span-5 bg-[#FAF9F6] p-2 rounded-xl border border-[#E7E4DE] space-y-1.5 text-[8.5px] flex-col justify-between">
-                          <span className="font-bold text-[#191919] block text-[9.5px]">{t("hero.monitor_turnstile_live", "Turnstile 01 Live")}</span>
-                          <div className="space-y-1">
-                            <div className="flex justify-between items-center text-[#191919]">
-                              <span className="truncate font-medium">Arjun Kumar</span>
-                              <span className="text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.2 rounded text-[7.5px]">{t("hero.monitor_pass_verified", "Pass Verified")}</span>
+                        <div className="md:col-span-5 bg-white dark:bg-[#24272B] p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45] flex flex-col justify-between gap-2">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-xs">
+                              {t("hero.monitor_turnstile_live", "Turnstile 01 Live")}
+                            </span>
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                          </div>
+                          <div className="space-y-2 text-[11px]">
+                            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#E4E2DC]/60 dark:border-[#3A3F45]">
+                              <span className="font-medium truncate">Arjun Kumar</span>
+                              <span className="text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-500/15 px-1.5 py-0.5 rounded text-[10px] shrink-0">
+                                {t("hero.monitor_pass_verified", "Pass Verified")}
+                              </span>
                             </div>
-                            <div className="flex justify-between items-center text-[#191919]">
-                              <span className="truncate font-medium">Pooja V.</span>
-                              <span className="text-[#E25822] font-semibold bg-[#FDF1EB] px-1.5 py-0.2 rounded text-[7.5px]">{t("hero.monitor_renewed", "Renewed")}</span>
+                            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#E4E2DC]/60 dark:border-[#3A3F45]">
+                              <span className="font-medium truncate">Pooja V.</span>
+                              <span className="text-[#E25822] font-semibold bg-[#FDF1EB] dark:bg-[#E25822]/15 px-1.5 py-0.5 rounded text-[10px] shrink-0">
+                                {t("hero.monitor_renewed", "Renewed")}
+                              </span>
                             </div>
-                            <div className="flex justify-between items-center text-[#191919]">
-                              <span className="truncate font-medium">Rahul M.</span>
-                              <span className="text-amber-700 font-semibold bg-amber-50 px-1.5 py-0.2 rounded text-[7.5px]">{t("hero.monitor_due", "Due 3d")}</span>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-medium truncate">Rahul M.</span>
+                              <span className="text-amber-700 dark:text-amber-300 font-semibold bg-amber-50 dark:bg-amber-500/15 px-1.5 py-0.5 rounded text-[10px] shrink-0">
+                                {t("hero.monitor_due", "Due 3d")}
+                              </span>
                             </div>
                           </div>
-                          <div className="text-[6.5px] text-[#858890] text-center pt-0.5 border-t border-[#E7E4DE]">
-                            {t("hero.monitor_instant_sync", "Instant Mobile Sync Active")}
+                          <div className="text-[10px] text-[#6B6F76] dark:text-[#A6A8AC] pt-1.5 border-t border-[#E4E2DC] dark:border-[#3A3F45] flex items-center justify-between">
+                            <span>{t("hero.monitor_instant_sync", "Instant Mobile Sync Active")}</span>
                           </div>
                         </div>
                       </div>
+                    </>
+                  )}
 
-                      {/* Operational Quick Status Strip (desktop only) */}
-                      <div className="hidden sm:flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 text-[7.5px] w-full sm:max-w-[65%]">
-                        <div className="bg-[#FAF9F6] px-2 py-0.5 rounded-lg border border-[#E7E4DE] flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                          <span className="truncate font-medium text-[#191919]">{t("hero.monitor_turnstile_online", "Gate 01: Turnstile Online")}</span>
+                  {activeTab === "checkins" && (
+                    <div className="flex flex-col justify-between gap-3 h-full">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div className="bg-white dark:bg-[#24272B] p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45]">
+                          <div className="text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">Gate Speed</div>
+                          <div className="text-lg font-bold font-heading tabular-nums mt-0.5">0.28s</div>
                         </div>
-                        <div className="bg-[#FAF9F6] px-2 py-0.5 rounded-lg border border-[#E7E4DE] flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                          <span className="truncate font-medium text-[#191919]">{t("hero.monitor_reminders_sent", "5 Due Reminders Sent")}</span>
+                        <div className="bg-white dark:bg-[#24272B] p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45]">
+                          <div className="text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">Floor Occupancy</div>
+                          <div className="text-lg font-bold font-heading tabular-nums mt-0.5">59% (118/200)</div>
                         </div>
+                        <div className="col-span-2 sm:col-span-1 bg-white dark:bg-[#24272B] p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45]">
+                          <div className="text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">Gate Status</div>
+                          <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400 mt-1 flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                            <span>{t("hero.monitor_turnstile_online", "Gate 01: Turnstile Online")}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="bg-white dark:bg-[#24272B] p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45] space-y-2.5">
+                        <div className="flex items-center justify-between text-xs font-semibold">
+                          <span>Recent QR Pass Scans</span>
+                          <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400">Anti-Screenshot Active</span>
+                        </div>
+                        {[
+                          { name: "Arjun Kumar", plan: "Annual All-Access", time: "08:42 AM", ok: true },
+                          { name: "Sneha Iyer", plan: "Quarterly Strength", time: "08:39 AM", ok: true },
+                          { name: "Vikram S.", plan: "Expired 2d ago · Blocked", time: "08:36 AM", ok: false },
+                        ].map((row) => (
+                          <div
+                            key={row.name}
+                            className="flex items-center justify-between text-xs py-1.5 border-b last:border-b-0 border-[#E4E2DC]/60 dark:border-[#3A3F45]"
+                          >
+                            <div>
+                              <span className="font-semibold">{row.name}</span>
+                              <span className="text-[11px] text-[#6B6F76] dark:text-[#A6A8AC] ml-2">{row.plan}</span>
+                            </div>
+                            <span
+                              className={`font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                                row.ok
+                                  ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                                  : "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400"
+                              }`}
+                            >
+                              {row.ok ? `✓ ${row.time}` : "Renew prompt"}
+                            </span>
+                          </div>
+                        ))}
                       </div>
                     </div>
+                  )}
+
+                  {activeTab === "payments" && (
+                    <div className="flex flex-col justify-between gap-3 h-full">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div className="bg-white dark:bg-[#24272B] p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45]">
+                          <div className="text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">UPI & Cashfree</div>
+                          <div className="text-lg font-bold font-heading tabular-nums mt-0.5">₹38,200</div>
+                        </div>
+                        <div className="bg-white dark:bg-[#24272B] p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45]">
+                          <div className="text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">Cash / Direct</div>
+                          <div className="text-lg font-bold font-heading tabular-nums mt-0.5">₹10,300</div>
+                        </div>
+                        <div className="col-span-2 sm:col-span-1 bg-white dark:bg-[#24272B] p-3 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45]">
+                          <div className="text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">WhatsApp Queue</div>
+                          <div className="text-sm font-bold text-[#E25822] mt-1">
+                            {t("hero.monitor_reminders_sent", "5 Due Reminders Sent")}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="bg-white dark:bg-[#24272B] p-3.5 rounded-xl border border-[#E4E2DC] dark:border-[#3A3F45] space-y-2.5">
+                        <div className="flex items-center justify-between text-xs font-semibold">
+                          <span>Automated Ledger & Receipts</span>
+                          <span className="text-[11px] font-mono text-[#6B6F76] dark:text-[#A6A8AC]">GST Ready</span>
+                        </div>
+                        {[
+                          { name: "Pooja V.", mode: "UPI Auto-Pay", amt: "₹7,500", status: "Receipt Sent" },
+                          { name: "Karthik R.", mode: "Cash at Desk", amt: "₹2,500", status: "Verified" },
+                          { name: "Rahul M.", mode: "Expiring in 3d", amt: "₹4,500", status: "Reminder Sent" },
+                        ].map((row) => (
+                          <div
+                            key={row.name}
+                            className="flex items-center justify-between text-xs py-1.5 border-b last:border-b-0 border-[#E4E2DC]/60 dark:border-[#3A3F45]"
+                          >
+                            <div>
+                              <span className="font-semibold">{row.name}</span>
+                              <span className="text-[11px] text-[#6B6F76] dark:text-[#A6A8AC] ml-2">{row.mode}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono font-bold tabular-nums">{row.amt}</span>
+                              <span className="text-[10px] font-semibold bg-[#FDF1EB] dark:bg-[#E25822]/15 text-[#E25822] px-2 py-0.5 rounded-md">
+                                {row.status}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Footer Operational Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B6F76] dark:text-[#A6A8AC]">
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span>{t("hero.monitor_turnstile_online", "Gate 01: Turnstile Online")}</span>
+                      </span>
+                      <span className="hidden sm:inline-flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#E25822]" />
+                        <span>{t("hero.monitor_reminders_sent", "5 Due Reminders Sent")}</span>
+                      </span>
+                    </div>
+                    <span className="font-mono text-[10px]">Zero spreadsheet sync</span>
                   </div>
                 </div>
               </div>
-
-              {/* Monitor Stand: Desktop only, keeps bottom aligned on mobile side-by-side */}
-              <div className="hidden sm:flex flex-col items-center">
-                {/* Stand Neck */}
-                <div className="w-12 sm:w-16 h-3 sm:h-3.5 bg-gradient-to-b from-[#B8B5AD] to-[#9C9992] shadow-inner" />
-                {/* Stand Base */}
-                <div className="w-36 sm:w-48 h-2 sm:h-2.5 bg-gradient-to-r from-[#D5D2CA] via-[#ECE9E2] to-[#D5D2CA] rounded-full shadow-xs border-t border-white/60" />
-              </div>
             </div>
 
-              {/* 2. HARMONIZED FOREGROUND IPHONE MOCKUP */}
-              {/* Perfectly proportioned, placed side-by-side on mobile, anchored at lower right on desktop */}
-              <div className="w-[120px] xs:w-[135px] sm:w-[165px] md:w-[180px] lg:w-[195px] shrink-0 sm:absolute sm:right-2 md:right-3 lg:right-4 sm:-bottom-1.5 md:-bottom-2 lg:-bottom-2.5 rounded-[24px] sm:rounded-[38px] border-[4px] sm:border-[6px] border-[#222429] bg-white shadow-[0_24px_50px_-10px_rgba(0,0,0,0.32)] z-20 overflow-hidden text-[#191919] ring-1 ring-black/10 select-none">
-                {/* Dynamic Island & Speaker */}
-                <div className="w-full pt-1.5 pb-1 flex justify-center bg-white">
-                  <div className="w-14 h-2 bg-[#1A1A1A] rounded-full flex items-center justify-end pr-1">
-                    <div className="w-1 h-1 rounded-full bg-[#333]" />
+            {/* RIGHT: Member Mobile Pass Frame */}
+            <div className="lg:col-span-4 rounded-2xl border border-[#E4E2DC] dark:border-[#3A3F45] bg-gradient-to-b from-[#FAF9F6] to-[#EFEEEA] dark:from-[#1B1E22] dark:to-[#17191C] p-4 sm:p-5 flex flex-col items-center justify-center relative overflow-hidden">
+              {/* Mobile Device Frame */}
+              <div className="w-full max-w-[238px] rounded-[30px] border-[5px] border-[#17191C] dark:border-[#3A3F45] bg-white dark:bg-[#24272B] shadow-[0_20px_45px_-12px_rgba(23,25,28,0.28)] overflow-hidden text-[#17191C] dark:text-[#F7F7F5] select-none">
+                {/* Dynamic Island */}
+                <div className="w-full pt-2 pb-1 flex justify-center">
+                  <div className="w-16 h-2.5 bg-[#17191C] rounded-full flex items-center justify-end pr-1.5">
+                    <div className="w-1 h-1 rounded-full bg-[#3A3F45]" />
                   </div>
                 </div>
 
                 {/* Status Bar */}
-                <div className="px-3 flex items-center justify-between text-[7px] text-[#62666D] font-semibold">
+                <div className="px-4 flex items-center justify-between text-[9px] text-[#6B6F76] dark:text-[#A6A8AC] font-semibold">
                   <span>9:41</span>
                   <div className="flex items-center gap-1">
                     <Wifi className="w-2.5 h-2.5" />
@@ -410,131 +535,95 @@ export function ReferenceHero() {
                   </div>
                 </div>
 
-                {/* iPhone App Content (High Legibility Member Pass) */}
-                <div className="p-1.5 sm:p-2.5 space-y-1.5 sm:space-y-2">
+                {/* App Pass Content */}
+                <div className="p-3 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[8px] sm:text-[9.5px] text-[#191919]">{t("hero.phone_digital_pass", "Digital Pass")}</span>
-                    <span className="text-[6px] sm:text-[7px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-full">
+                    <span className="font-bold text-xs">{t("hero.phone_digital_pass", "Digital Pass")}</span>
+                    <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 rounded-full">
                       {t("hero.phone_active", "Active")}
                     </span>
                   </div>
 
-                  {/* QR Card */}
-                  <div className="bg-[#FAF9F6] border border-[#E7E4DE] rounded-xl p-1.5 sm:p-2 text-center space-y-0.5 sm:space-y-1">
-                    <div className="w-10 h-10 sm:w-14 sm:h-14 mx-auto bg-white border border-[#E7E4DE] rounded-lg p-0.5 sm:p-1 flex items-center justify-center shadow-2xs">
-                      <QrCode className="w-8 h-8 sm:w-11 sm:h-11 text-[#191919]" />
+                  {/* QR Box */}
+                  <div className="bg-[#FAF9F6] dark:bg-[#17191C] border border-[#E4E2DC] dark:border-[#3A3F45] rounded-xl p-2.5 text-center space-y-1">
+                    <div className="w-16 h-16 mx-auto bg-white rounded-lg p-1.5 flex items-center justify-center border border-[#E4E2DC] shadow-2xs">
+                      <QrCode className="w-12 h-12 text-[#17191C]" />
                     </div>
-                    <div className="text-[10px] font-bold text-[#191919] leading-tight pt-0.5">Arjun Kumar</div>
-                    <div className="text-[7.5px] text-[#62666D]">REP-8842 • {t("hero.phone_pass_type", "Annual Pass")}</div>
-                    <div className="text-[6.5px] text-emerald-700 font-medium">{t("hero.phone_valid_thru", "Valid thru Nov 2026")}</div>
+                    <div className="text-xs font-bold leading-tight pt-1">Arjun Kumar</div>
+                    <div className="text-[9px] text-[#6B6F76] dark:text-[#A6A8AC]">
+                      REP-8842 · {t("hero.phone_pass_type", "Annual Pass")}
+                    </div>
+                    <div className="text-[8.5px] text-emerald-700 dark:text-emerald-400 font-semibold">
+                      {t("hero.phone_valid_thru", "Valid thru Nov 2026")}
+                    </div>
                   </div>
 
-                  {/* Verified Entry Badge */}
-                  <div className="bg-emerald-50 border border-emerald-200 p-1.5 rounded-lg flex items-center justify-between text-[7px] text-emerald-800 font-medium">
+                  {/* Verified Badge */}
+                  <div className="bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-2.5 py-1.5 rounded-lg flex items-center justify-between text-[9px] text-emerald-800 dark:text-emerald-300 font-semibold">
                     <span className="flex items-center gap-1">
-                      <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                       <span>{t("hero.phone_verified_entry", "Turnstile 01 Verified")}</span>
                     </span>
-                    <span className="font-mono text-[7px]">08:42 AM</span>
+                    <span className="font-mono">08:42</span>
                   </div>
 
-                  {/* Member Stats Snippet */}
-                  <div className="grid grid-cols-2 gap-1 text-center pt-0.5">
-                    <div className="bg-[#FAF9F6] p-1 rounded border border-[#E7E4DE]">
-                      <div className="text-[6.5px] text-[#858890]">{t("hero.phone_workouts", "Workouts")}</div>
-                      <div className="text-[8.5px] font-bold text-[#191919]">{t("hero.phone_workouts_count", "4 this wk")}</div>
+                  {/* Stats */}
+                  <div className="grid grid-cols-2 gap-1.5 text-center">
+                    <div className="bg-[#FAF9F6] dark:bg-[#17191C] p-1.5 rounded-lg border border-[#E4E2DC] dark:border-[#3A3F45]">
+                      <div className="text-[8px] text-[#6B6F76] dark:text-[#A6A8AC]">
+                        {t("hero.phone_workouts", "Workouts")}
+                      </div>
+                      <div className="text-[10px] font-bold">
+                        {t("hero.phone_workouts_count", "4 this wk")}
+                      </div>
                     </div>
-                    <div className="bg-[#FAF9F6] p-1 rounded border border-[#E7E4DE]">
-                      <div className="text-[6.5px] text-[#858890]">{t("hero.phone_dues", "Dues")}</div>
-                      <div className="text-[8.5px] font-bold text-emerald-700">{t("hero.phone_dues_paid", "₹0 (Paid)")}</div>
+                    <div className="bg-[#FAF9F6] dark:bg-[#17191C] p-1.5 rounded-lg border border-[#E4E2DC] dark:border-[#3A3F45]">
+                      <div className="text-[8px] text-[#6B6F76] dark:text-[#A6A8AC]">
+                        {t("hero.phone_dues", "Dues")}
+                      </div>
+                      <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                        {t("hero.phone_dues_paid", "₹0 (Paid)")}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Mobile Nav Tabs */}
-                  <div className="flex items-center justify-around pt-1 border-t border-[#E7E4DE] text-[7.5px] text-[#858890]">
+                  {/* Mini Tab Bar */}
+                  <div className="flex items-center justify-around pt-1.5 border-t border-[#E4E2DC] dark:border-[#3A3F45] text-[9px] text-[#6B6F76] dark:text-[#A6A8AC]">
                     <span className="font-bold text-[#E25822]">{t("hero.phone_tab_pass", "Pass")}</span>
                     <span>{t("hero.phone_tab_activity", "Activity")}</span>
                     <span>{t("hero.phone_tab_workouts", "Workouts")}</span>
                     <span>{t("hero.phone_tab_profile", "Profile")}</span>
                   </div>
                 </div>
-
-                {/* iPhone Bottom Home Indicator Bar */}
-                <div className="w-full pb-1.5 pt-0.5 flex justify-center bg-white">
-                  <div className="w-16 h-0.5 bg-[#1A1A1A]/70 rounded-full" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Primary Coral Orange Promotional Card */}
-          <div className="lg:col-span-5 bg-[#E25822] rounded-[28px] sm:rounded-[32px] p-5 sm:p-6 lg:p-6 xl:p-7 text-white shadow-md flex flex-col justify-between relative overflow-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center h-full">
-              {/* Text Area */}
-              <div className="md:col-span-7 space-y-3">
-
-                <h3 className="font-heading font-extrabold text-xl sm:text-2xl lg:text-[23px] xl:text-[26px] leading-tight text-white">
-                  {t("hero.promo_headline_1", "Run your")} <br />
-                  {t("hero.promo_headline_2", "fitness business")} <br />
-                  <span className="italic font-serif font-normal text-[#FDF1EB]">{t("hero.promo_headline_smarter", "smarter.")}</span>
-                </h3>
-
-                <p className="text-xs text-white/90 leading-relaxed font-normal">
-                  {t("hero.promo_desc", "Less manual work, fewer missed payments, and happier members — all with REPSI.")}
-                </p>
-
-                {/* 3 Verified Operational Capabilities */}
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/20">
-                  <div>
-                    <div className="text-xs sm:text-sm font-bold font-heading text-white">{t("hero.promo_feat_allinone", "All-in-One")}</div>
-                    <div className="text-[9px] text-white/80 leading-tight">{t("hero.promo_feat_allinone_desc", "Members & dues")}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs sm:text-sm font-bold font-heading text-white">{t("hero.promo_feat_digital", "100% Digital")}</div>
-                    <div className="text-[9px] text-white/80 leading-tight">{t("hero.promo_feat_digital_desc", "QR check-ins")}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs sm:text-sm font-bold font-heading text-white">{t("hero.promo_feat_cloud", "Cloud Sync")}</div>
-                    <div className="text-[9px] text-white/80 leading-tight">{t("hero.promo_feat_cloud_desc", "Instant updates")}</div>
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  <Link
-                    href="/signup"
-                    className="inline-flex items-center gap-1.5 bg-white text-[#E25822] px-5 py-2 rounded-full font-bold text-xs hover:bg-[#FAF9F6] transition-all shadow-sm active:scale-95 group"
-                  >
-                    <span>{t("hero.promo_cta", "Explore REPSI")}</span>
-                    <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Gym Sunset Weights Photo */}
-              <div className="md:col-span-5 h-[180px] sm:h-[205px] lg:h-[230px] xl:h-[255px] rounded-2xl overflow-hidden relative shadow-md">
-                <Image
-                  src="/images/gym-sunset-weights.jpg"
-                  alt="Modern Gym Weights Sunset Interior"
-                  fill
-                  className="object-cover object-center"
-                />
-
-                {/* Floating Bottom Badge */}
-                <div className="absolute bottom-2.5 left-2.5 right-2.5 bg-white/95 backdrop-blur-md p-2 rounded-xl shadow-sm border border-black/5 flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-[#FDF1EB] text-[#E25822] flex items-center justify-center shrink-0 border border-[#FACBB7]">
-                    <BarChart3 className="w-3.5 h-3.5 text-[#E25822]" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-bold text-[#191919] leading-tight">{t("hero.promo_growth", "Real growth")}</div>
-                    <div className="text-[9px] text-[#62666D] leading-tight">{t("hero.promo_results", "Real results")}</div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
+        {/* ───────────────────────────────────────────────────────────── */}
+        {/* 03. FACTUAL CAPABILITY TRUST STRIP                            */}
+        {/* ───────────────────────────────────────────────────────────── */}
+        <div className="mt-8 sm:mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs text-[#6B6F76] dark:text-[#A6A8AC]">
+          {[
+            { icon: Zap, label: "0.3s QR Turnstile Entry" },
+            { icon: CreditCard, label: "UPI, Cashfree & GST Receipts" },
+            { icon: MessageSquare, label: "WhatsApp Renewal Alerts" },
+            { icon: Building2, label: "Multi-Branch Role Access" },
+            { icon: Globe2, label: "English, Tamil, Hindi & Malayalam" },
+          ].map((cap) => {
+            const Icon = cap.icon;
+            return (
+              <div
+                key={cap.label}
+                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white/70 dark:bg-[#24272B]/60 border border-[#E4E2DC] dark:border-[#3A3F45]"
+              >
+                <Icon className="w-3.5 h-3.5 text-[#E25822] shrink-0" aria-hidden />
+                <span className="font-medium text-[#17191C] dark:text-[#F7F7F5] truncate">{cap.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 }

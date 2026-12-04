@@ -19,33 +19,39 @@ const FEATURES = [
 export function IndependentSection() {
   const reduce = useReducedMotion();
   return (
-    <section id="personal" className="w-full bg-white py-20 sm:py-28 border-b border-[#E7E4DE]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+    <section
+      id="personal"
+      className="w-full bg-white dark:bg-[#24272B] py-16 sm:py-24 lg:py-28 border-b border-[#E4E2DC] dark:border-[#3A3F45]"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7, ease: EASE }}
+          transition={{ duration: 0.6, ease: EASE }}
           className="lg:col-span-5 lg:sticky lg:top-28"
         >
-          <h2 className="font-heading font-extrabold text-3xl sm:text-4xl md:text-5xl text-[#191919] tracking-tight leading-[1.1]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+            Personal Mode
+          </span>
+          <h2 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-[#17191C] dark:text-[#F7F7F5] tracking-tight leading-[1.1]">
             Training on your own? <span className="text-[#E25822]">REPSI works without a gym.</span>
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#62666D] leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base lg:text-lg text-[#6B6F76] dark:text-[#A6A8AC] leading-relaxed">
             Personal mode gives you the same workout, nutrition and progress tools gym members get. Join a gym later and
             your history comes with you.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href="/signup?mode=independent"
-              className="group inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-[background-color,box-shadow] duration-200 hover:shadow-md"
+              className="group inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-all duration-200 hover:shadow-md"
             >
-              Start personal fitness
+              <span>Start personal fitness</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
             </Link>
             <Link
               href="#download"
-              className="inline-flex items-center h-11 px-6 rounded-full border border-[#E7E4DE] bg-[#FAF9F6] hover:bg-[#F5F2ED] text-[#191919] text-sm font-semibold transition-colors"
+              className="inline-flex items-center h-11 px-6 rounded-full border border-[#E4E2DC] dark:border-[#3A3F45] bg-[#FAF9F6] dark:bg-[#17191C] hover:bg-[#EFEEEA] dark:hover:bg-[#2E3237] text-[#17191C] dark:text-[#F7F7F5] text-sm font-semibold transition-colors"
             >
               Get the app
             </Link>
@@ -58,17 +64,21 @@ export function IndependentSection() {
             return (
               <motion.div
                 key={f.title}
-                initial={reduce ? false : { opacity: 0, y: 20 }}
+                initial={reduce ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.6, delay: (i % 2) * 0.08, ease: EASE }}
-                className="group rounded-[24px] bg-[#FAF9F6] border border-[#E7E4DE] p-6 transition-[background-color,box-shadow,transform] duration-300 hover:bg-white hover:shadow-lg hover:-translate-y-1"
+                transition={{ duration: 0.5, delay: (i % 2) * 0.06, ease: EASE }}
+                className="group rounded-3xl bg-[#FAF9F6] dark:bg-[#17191C] border border-[#E4E2DC] dark:border-[#3A3F45] p-6 transition-all duration-200 hover:bg-white dark:hover:bg-[#2E3237] hover:shadow-lg hover:-translate-y-0.5"
               >
-                <span className="w-11 h-11 rounded-xl bg-white border border-[#E7E4DE] text-[#E25822] flex items-center justify-center transition-colors duration-300 group-hover:bg-[#E25822] group-hover:text-white group-hover:border-[#E25822]">
+                <span className="w-11 h-11 rounded-xl bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] text-[#E25822] flex items-center justify-center transition-colors duration-200 group-hover:bg-[#E25822] group-hover:text-white group-hover:border-[#E25822]">
                   <Icon className="w-5 h-5" aria-hidden />
                 </span>
-                <h3 className="mt-4 font-heading font-bold text-base text-[#191919]">{f.title}</h3>
-                <p className="mt-1.5 text-sm text-[#62666D] leading-relaxed">{f.body}</p>
+                <h3 className="mt-4 font-heading font-bold text-base text-[#17191C] dark:text-[#F7F7F5]">
+                  {f.title}
+                </h3>
+                <p className="mt-1.5 text-sm text-[#6B6F76] dark:text-[#A6A8AC] leading-relaxed">
+                  {f.body}
+                </p>
               </motion.div>
             );
           })}

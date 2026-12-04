@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HomeLoadingScreen } from "@/components/marketing/home-loading-screen";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { ReferenceHero } from "@/components/marketing/reference-hero";
 import { ProblemsSection } from "@/components/marketing/problems-section";
@@ -35,6 +36,7 @@ export default function MarketingLandingPage() {
       <JsonLd data={getWebsiteSchema()} />
       <JsonLd data={getFaqSchema(HOME_FAQS)} />
 
+      <HomeLoadingScreen />
       <MarketingNav />
       <main>
         <ReferenceHero />
