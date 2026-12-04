@@ -25,6 +25,27 @@ mkdir -p "$DEST"
 python3 -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$TMP/pwa.zip" "$DEST"
 test -f "$DEST/index.html" || { echo "index.html missing from the zip"; exit 1; }
 
+# Serve this release's code and assets from /r/$STAMP/ (a URL that never changes, so no browser,
+# home-screen app or Cloudflare edge can hold a stale main.dart.js), and stamp the release id
+# into index.html for the in-app "new version" check.
+BASE="/r/$STAMP/"
+python3 - "$DEST" "$STAMP" "$BASE" <<'PYFIX'
+import pathlib, sys
+dest, stamp, base = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+boot = dest / "flutter_bootstrap.js"
+b = boot.read_text()
+marker = "_flutter.loader.load({"
+assert marker in b, "flutter_bootstrap.js has no loader call"
+b = b.replace(marker, marker + '\n  ' + f'config: {{ entrypointBaseUrl: "{base}", assetBase: "{base}" }},', 1)
+boot.write_text(b)
+idx = dest / "index.html"
+h = idx.read_text()
+assert 'src="flutter_bootstrap.js"' in h, "index.html does not load flutter_bootstrap.js"
+h = h.replace('src="flutter_bootstrap.js"', f'src="{base}flutter_bootstrap.js"').replace("__REPSI_RELEASE__", stamp)
+idx.write_text(h)
+(dest / "release.txt").write_text(stamp + "\n")
+PYFIX
+
 ln -sfn "$DEST" "$ROOT/current.new"
 mv -Tf "$ROOT/current.new" "$ROOT/current"
 ls -1dt "$ROOT"/releases/* | tail -n +6 | xargs -r rm -rf

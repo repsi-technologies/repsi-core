@@ -58,6 +58,34 @@
       setTimeout(function () { s.remove(); }, 400);
     });
   </script>
+  <script>
+    // Auto-update. deploy/pwa.sh stamps the release id below; when the server has a newer
+    // one (checked whenever the app comes back to the foreground), a bar offers to reload.
+    (function () {
+      var current = "__REPSI_RELEASE__";
+      if (current.indexOf("__") === 0) return; // local/dev build
+      var shown = false;
+      function offer() {
+        if (shown) return; shown = true;
+        var bar = document.createElement("button");
+        bar.type = "button";
+        bar.textContent = "A new version of REPSI is ready — tap to update";
+        bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);" +
+          "z-index:20;border:0;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;" +
+          "background:#F15A24;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer";
+        bar.onclick = function () { location.reload(); };
+        document.body.appendChild(bar);
+      }
+      function check() {
+        fetch("/release.txt?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.text() : ""; })
+          .then(function (t) { t = (t || "").trim(); if (t && t !== current) offer(); })
+          .catch(function () {});
+      }
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") check(); });
+      setInterval(check, 15 * 60 * 1000);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

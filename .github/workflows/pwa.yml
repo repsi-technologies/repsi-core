@@ -1,0 +1,68 @@
+# Keeps my.repsi.app (the iPhone/iPad web app) current: every push to master that changes the
+# Flutter app is built and published to the VPS with deploy/pwa.sh. Open apps show an
+# "update" bar; the next launch loads the new release.
+name: Deploy my.repsi.app
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'app/mobile/**'
+      - 'deploy/pwa.sh'
+      - '.github/workflows/pwa.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pwa-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy-pwa:
+    name: Build and publish the web app
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Build Flutter web
+        working-directory: app/mobile
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
+        run: |
+          flutter pub get
+          flutter build web --release --dart-define=API_BASE_URL=https://api.repsi.app/api/v1 --dart-define=MAPTILER_KEY="$MAPTILER_KEY"
+          (cd build/web && zip -qr "$GITHUB_WORKSPACE/Repsi-pwa.zip" .)
+          cp "$GITHUB_WORKSPACE/deploy/pwa.sh" "$GITHUB_WORKSPACE/pwa.sh"
+
+      - name: Upload to the VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          passphrase: ${{ secrets.VPS_PASSPHRASE }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          source: "Repsi-pwa.zip,pwa.sh"
+          target: /tmp/repsi-pwa-${{ github.run_id }}
+
+      - name: Publish
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          passphrase: ${{ secrets.VPS_PASSPHRASE }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+            D=/tmp/repsi-pwa-${{ github.run_id }}
+            bash "$D/pwa.sh" "$D/Repsi-pwa.zip"
+            rm -rf "$D"
+            curl -fsS https://my.repsi.app/release.txt

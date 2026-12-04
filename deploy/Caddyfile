@@ -7,15 +7,10 @@ api.repsi.app {
 }
 
 # iPhone/iPad web app (Flutter PWA). Files are published by deploy/pwa.sh.
+# Each release lives at /r/<release>/ (never changes, cached for a year, Cloudflare too);
+# index.html and release.txt are never cached, so the next open always loads the newest release.
 my.repsi.app {
-	root * /var/www/my.repsi.app/current
 	encode gzip zstd
-
-	# Always revalidate the entry points so a new release reaches installed home-screen apps.
-	@entry path / /index.html /flutter_service_worker.js /flutter_bootstrap.js /manifest.json /version.json
-	header @entry Cache-Control "no-cache"
-	# Everything else is safe to cache for a day (Flutter fingerprints main.dart.js via the service worker).
-	header Cache-Control "public, max-age=86400"
 
 	header {
 		X-Content-Type-Options nosniff
@@ -23,7 +18,17 @@ my.repsi.app {
 		Permissions-Policy "geolocation=(self), camera=(self), microphone=()"
 	}
 
-	# Hash-based routing (/#/...), but fall back to index.html for any deep link.
-	try_files {path} /index.html
-	file_server
+	handle_path /r/* {
+		root * /var/www/my.repsi.app/releases
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle {
+		root * /var/www/my.repsi.app/current
+		header Cache-Control "no-cache, no-store, must-revalidate"
+		# Path-based routing: any deep link falls back to index.html.
+		try_files {path} /index.html
+		file_server
+	}
 }
