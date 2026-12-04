@@ -9,6 +9,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../personal/data/personal_repository.dart';
 import '../../personal/providers/personal_provider.dart';
+import '../exercise_demo.dart';
 import '../routine_library.dart';
 import '../routines_data.dart';
 
@@ -276,9 +277,21 @@ class _ExerciseRow extends StatelessWidget {
       decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
+          Semantics(
+            button: true,
+            label: 'How to do ${value.name}',
+            child: GestureDetector(
+              onTap: () => showExerciseGuide(context, value.name),
+              child: ExerciseDemo(name: value.name, size: 52),
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(
-            child: Text(value.name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+            child: InkWell(
+              onTap: () => showExerciseGuide(context, value.name),
+              child: Text(value.name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+            ),
           ),
           if (pr != null && pr! > 0)
             Padding(
@@ -471,8 +484,20 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                 ),
               for (final e in list)
                 ListTile(
+                  leading: GestureDetector(
+                    onTap: () => showExerciseGuide(context, e),
+                    child: ExerciseDemo(name: e, size: 44, animate: false, radius: BorderRadius.circular(10)),
+                  ),
                   title: Text(e),
-                  trailing: const Icon(LucideIcons.plus, size: 18),
+                  subtitle: guideFor(e) == null ? null : Text(_levelLabel(guideFor(e)!.level)),
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(
+                      tooltip: 'How to do $e',
+                      icon: const Icon(LucideIcons.circlePlay, size: 20),
+                      onPressed: () => showExerciseGuide(context, e),
+                    ),
+                    const Icon(LucideIcons.plus, size: 18),
+                  ]),
                   onTap: () => Navigator.pop(context, e),
                 ),
             ]),
@@ -482,3 +507,9 @@ class _ExercisePickerState extends State<_ExercisePicker> {
     );
   }
 }
+
+String _levelLabel(String level) => switch (level) {
+      'beginner' => 'Beginner',
+      'intermediate' => 'Intermediate',
+      _ => 'Advanced',
+    };

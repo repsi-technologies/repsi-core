@@ -74,11 +74,11 @@ class RoutineExercise {
       );
 }
 
-Map<String, dynamic> newRoutinePayload(String key, String name, List<LibraryExercise> exercises) => {
+Map<String, dynamic> newRoutinePayload(String key, String name, List<LibraryExercise> exercises, {String? level}) => {
       'title': name,
       'goal': 'routine',
       'client_ref': key,
-      'description': 'My $name',
+      'description': level == null || level.isEmpty ? 'My $name' : '$level · $name',
       'days': [
         {
           'day_index': 1,

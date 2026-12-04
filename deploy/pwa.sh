@@ -44,6 +44,23 @@ assert 'src="flutter_bootstrap.js"' in h, "index.html does not load flutter_boot
 h = h.replace('src="flutter_bootstrap.js"', f'src="{base}flutter_bootstrap.js"').replace("__REPSI_RELEASE__", stamp)
 idx.write_text(h)
 (dest / "release.txt").write_text(stamp + "\n")
+# Phones that installed an old build still run its offline-first service worker, which keeps
+# serving the old app from its cache. Browsers re-fetch this script on each visit; this version
+# deletes every cache, unregisters itself and reloads open tabs onto the current release.
+(dest / "flutter_service_worker.js").write_text("""'use strict';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    try { for (const key of await caches.keys()) await caches.delete(key); } catch (e) {}
+    try { await self.registration.unregister(); } catch (e) {}
+    try {
+      for (const client of await self.clients.matchAll({ type: 'window' })) {
+        if ('navigate' in client) client.navigate(client.url);
+      }
+    } catch (e) {}
+  })());
+});
+""")
 PYFIX
 
 ln -sfn "$DEST" "$ROOT/current.new"

@@ -201,19 +201,33 @@ class DashCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Material(
-      color: p.surface,
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: p.border),
+    final light = Theme.of(context).brightness == Brightness.light;
+    // Light mode: white cards on a warm off-white page need a soft lift, not just a hairline,
+    // or the page reads flat and washed out. Dark mode keeps the border only.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: light
+            ? const [
+                BoxShadow(color: Color(0x0A17191C), blurRadius: 2, offset: Offset(0, 1)),
+                BoxShadow(color: Color(0x0F17191C), blurRadius: 18, offset: Offset(0, 6)),
+              ]
+            : null,
+      ),
+      child: Material(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: light ? p.border.withValues(alpha: 0.7) : p.border),
+            ),
+            child: child,
           ),
-          child: child,
         ),
       ),
     );

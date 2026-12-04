@@ -328,9 +328,10 @@ class HomeStatTiles extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800, fontSize: 16)),
                 Text(label,
-                    maxLines: 1,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
+                    style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11, height: 1.2)),
               ]);
             }),
           ),

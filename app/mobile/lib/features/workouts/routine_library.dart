@@ -145,3 +145,94 @@ IconData routineIcon(String? key, String name) {
   if (n.contains('cardio') || n.contains('run')) return LucideIcons.heartPulse;
   return LucideIcons.dumbbell;
 }
+
+/// How hard the suggested days are. Intermediate is the base list above; the others adapt it.
+enum WorkoutLevel { beginner, intermediate, advanced }
+
+extension WorkoutLevelText on WorkoutLevel {
+  String get label => switch (this) {
+        WorkoutLevel.beginner => 'Beginner',
+        WorkoutLevel.intermediate => 'Intermediate',
+        WorkoutLevel.advanced => 'Advanced',
+      };
+
+  String get blurb => switch (this) {
+        WorkoutLevel.beginner => 'New or returning: machines and dumbbells, 3 sets of 12, about 35 min.',
+        WorkoutLevel.intermediate => '6+ months of training: free weights, 3–4 sets of 8–12, about 50 min.',
+        WorkoutLevel.advanced => 'Years of training: heavier compounds, more volume, about 65 min.',
+      };
+}
+
+/// Easier versions beginners can learn safely; the harder lift comes back once they're ready.
+const _beginnerSwaps = <String, String>{
+  'Barbell Squat': 'Goblet Squat',
+  'Deadlift': 'Hyperextension',
+  'Romanian Deadlift': 'Glute Bridge',
+  'Flat Bench Press': 'Machine Chest Press',
+  'Incline Dumbbell Press': 'Dumbbell Bench Press',
+  'Chest Dips': 'Push-ups',
+  'Pull-ups': 'Lat Pulldown',
+  'Barbell Row': 'Seated Cable Row',
+  'Overhead Press': 'Dumbbell Shoulder Press',
+  'Arnold Press': 'Dumbbell Shoulder Press',
+  'Skull Crushers': 'Overhead Tricep Extension',
+  'Hanging Leg Raise': 'Lying Leg Raise',
+  'Russian Twist': 'Dead Bug',
+  'Burpees': 'Jumping Jacks',
+  'Preacher Curl': 'Dumbbell Curl',
+};
+
+/// One extra movement per day for advanced lifters.
+const _advancedExtras = <String, LibraryExercise>{
+  'legs': LibraryExercise('Bulgarian Split Squat', sets: 3, reps: '10'),
+  'chest': LibraryExercise('Dumbbell Fly', sets: 3, reps: '12'),
+  'back': LibraryExercise('Pull-ups', sets: 4, reps: '8'),
+  'shoulders': LibraryExercise('Upright Row', sets: 3, reps: '10'),
+  'arms': LibraryExercise('Close-grip Bench Press', sets: 3, reps: '8'),
+  'abs': LibraryExercise('Ab Wheel Rollout', sets: 3, reps: '10'),
+  'push': LibraryExercise('Chest Dips', sets: 3, reps: '10'),
+  'pull': LibraryExercise('Hammer Curl', sets: 3, reps: '12'),
+  'full': LibraryExercise('Romanian Deadlift', sets: 3, reps: '8'),
+  'cardio': LibraryExercise('Battle Ropes', sets: 4, reps: '30s'),
+};
+
+/// The suggested exercises for [r] at [level].
+List<LibraryExercise> exercisesFor(SuggestedRoutine r, WorkoutLevel level) {
+  switch (level) {
+    case WorkoutLevel.intermediate:
+      return r.exercises;
+    case WorkoutLevel.beginner:
+      final seen = <String>{};
+      final out = <LibraryExercise>[];
+      for (final e in r.exercises) {
+        final name = _beginnerSwaps[e.name] ?? e.name;
+        if (!seen.add(name)) continue;
+        final n = int.tryParse(e.reps);
+        final reps = n == null ? (e.reps == '45s' ? '30s' : e.reps) : (n < 12 ? '12' : e.reps);
+        out.add(LibraryExercise(name, sets: e.sets > 3 ? 3 : e.sets, reps: reps));
+        if (out.length == 4) break;
+      }
+      return out;
+    case WorkoutLevel.advanced:
+      final out = <LibraryExercise>[
+        for (final (i, e) in r.exercises.indexed)
+          if (i < 2 && int.tryParse(e.reps) != null)
+            LibraryExercise(e.name, sets: e.sets >= 5 ? 5 : e.sets + 1, reps: '${(int.parse(e.reps) - 2).clamp(5, 20)}')
+          else
+            e,
+      ];
+      final extra = _advancedExtras[r.key];
+      if (extra != null && !out.any((e) => e.name == extra.name)) out.add(extra);
+      return out;
+  }
+}
+
+/// Rough session length: about 2.5 minutes per set including rest, or the stated minutes.
+int estimatedMinutes(List<LibraryExercise> exercises) {
+  var total = 0.0;
+  for (final e in exercises) {
+    final mins = RegExp(r'^(\d+) min$').firstMatch(e.reps);
+    total += mins != null ? int.parse(mins.group(1)!) * e.sets : e.sets * 2.5;
+  }
+  return (total / 5).round() * 5;
+}

@@ -1327,6 +1327,19 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                 if (res['notice'] != null) ...[
                   const SizedBox(height: 8),
                   Text(res['notice'].toString(), style: AppTypography.caption.copyWith(color: AppColors.warning)),
+                  if (res['source'] == 'fallback') ...[
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiConnectionView())),
+                      icon: const Icon(LucideIcons.plugZap, size: 18),
+                      label: const Text('Get real AI answers: connect a free key'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.primary),
+                        minimumSize: const Size.fromHeight(44),
+                      ),
+                    ),
+                  ],
                 ],
               ],
             ),

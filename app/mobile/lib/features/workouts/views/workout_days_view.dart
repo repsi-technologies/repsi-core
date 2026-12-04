@@ -12,6 +12,7 @@ import '../../../shared/widgets/dash_widgets.dart';
 import '../../ai/views/ai_workout_coach_view.dart';
 import '../../personal/data/personal_repository.dart';
 import '../../personal/providers/personal_provider.dart';
+import '../exercise_demo.dart';
 import '../routine_library.dart';
 import '../routines_data.dart';
 import 'routine_detail_view.dart';
@@ -50,12 +51,14 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
     setState(() => _busy.add(r.id));
     final values = [for (final e in r.exercises) ins.prefill(e)];
     try {
-      final online = await ref.read(personalFitnessProvider.notifier).logActivity(routineLogPayload(r, values, _selected));
+      final online =
+          await ref.read(personalFitnessProvider.notifier).logActivity(routineLogPayload(r, values, _selected));
       ref.invalidate(strengthHistoryProvider);
       if (!mounted) return;
       final when = DateUtils.isSameDay(_selected, DateTime.now()) ? 'today' : DateFormat.MMMd().format(_selected);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(online ? '${r.name} done $when ✓' : '${r.name} saved offline. It syncs when you are back online.'),
+        content:
+            Text(online ? '${r.name} done $when ✓' : '${r.name} saved offline. It syncs when you are back online.'),
         action: SnackBarAction(label: 'Edit', onPressed: () => _open(r)),
       ));
     } catch (e) {
@@ -67,7 +70,8 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
 
   Future<void> _undo(Routine r, WorkoutInsights ins) async {
     final sessions = (ins.byDay[dayKey(_selected)] ?? const [])
-        .where((s) => s['plan_id']?.toString() == r.id || (s['title']?.toString() ?? '').toLowerCase() == r.name.toLowerCase())
+        .where((s) =>
+            s['plan_id']?.toString() == r.id || (s['title']?.toString() ?? '').toLowerCase() == r.name.toLowerCase())
         .toList();
     final online = sessions.where((s) => s['_offline'] != true && s['id'] != null).toList();
     if (online.isEmpty) return;
@@ -102,9 +106,9 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _PickDaysSheet(existingKeys: {for (final r in existing) r.key ?? ''}, existingNames: {
-        for (final r in existing) r.name.toLowerCase()
-      }),
+      builder: (_) => _PickDaysSheet(
+          existingKeys: {for (final r in existing) r.key ?? ''},
+          existingNames: {for (final r in existing) r.name.toLowerCase()}),
     );
     if (picked == null || picked.isEmpty) return;
     final repo = ref.read(personalRepositoryProvider);
@@ -114,6 +118,7 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
           s.key.startsWith('custom-') ? 'routine-${s.key}' : 'routine-${s.key}',
           s.name,
           s.exercises,
+          level: s.blurb,
         ));
       }
       await ref.read(personalFitnessProvider.notifier).refreshAll();
@@ -126,7 +131,10 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final state = ref.watch(personalFitnessProvider);
-    final routines = [for (final pl in state.plans) if (Routine.isRoutine(pl)) Routine.fromPlan(pl)];
+    final routines = [
+      for (final pl in state.plans)
+        if (Routine.isRoutine(pl)) Routine.fromPlan(pl)
+    ];
     final history = ref.watch(strengthHistoryProvider);
     final ins = WorkoutInsights.from(history.valueOrNull ?? const []);
     final selectedSessions = ins.byDay[dayKey(_selected)] ?? const [];
@@ -138,7 +146,8 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
         child: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 28),
+            padding:
+                const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 28),
             children: [
               DashPageHeader('Workouts', actions: [
                 DashHeaderAction(
@@ -163,7 +172,9 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
               ),
               const SizedBox(height: 16),
               Text(
-                isToday ? 'What did you train today?' : 'What did you train on ${DateFormat.MMMEd().format(_selected)}?',
+                isToday
+                    ? 'What did you train today?'
+                    : 'What did you train on ${DateFormat.MMMEd().format(_selected)}?',
                 style: AppTypography.sectionHeading.copyWith(fontSize: 17, color: p.text),
               ),
               const SizedBox(height: 4),
@@ -171,11 +182,13 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
                 selectedSessions.isEmpty
                     ? 'Tap the tick to log it with last time\'s weights. Tap the card to change anything.'
                     : 'Done: ${selectedSessions.map((s) => s['title']).toSet().join(', ')}',
-                style: AppTypography.caption.copyWith(color: selectedSessions.isEmpty ? p.textSecondary : AppColors.primary, fontWeight: FontWeight.w600),
+                style: AppTypography.caption.copyWith(
+                    color: selectedSessions.isEmpty ? p.textSecondary : AppColors.primary, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
               if (state.loading && routines.isEmpty)
-                const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+                const Padding(
+                    padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
               else if (routines.isEmpty)
                 _FirstRun(onPick: () => _addDays(routines))
               else
@@ -208,7 +221,8 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
 
   void _showRecords(BuildContext context, WorkoutInsights ins) {
     final p = context.palette;
-    final rows = ins.prByExercise.entries.where((e) => e.value > 0).toList()..sort((a, b) => b.value.compareTo(a.value));
+    final rows = ins.prByExercise.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
@@ -216,19 +230,24 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
       builder: (_) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.6,
-        builder: (_, scroll) => ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
-          Text('Personal records', style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+        builder: (_, scroll) =>
+            ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+          Text('Personal records',
+              style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text('Heaviest weight you have logged for each exercise.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+          Text('Heaviest weight you have logged for each exercise.',
+              style: AppTypography.caption.copyWith(color: p.textSecondary)),
           const SizedBox(height: 12),
           if (rows.isEmpty)
-            Text('Log a workout with weights and your PRs show up here.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary))
+            Text('Log a workout with weights and your PRs show up here.',
+                style: AppTypography.bodySmall.copyWith(color: p.textSecondary))
           else
             for (final e in rows)
               DashListRow(
                 icon: LucideIcons.trophy,
                 title: _titleCase(e.key),
-                trailing: Text('${_kg(e.value)} kg', style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                trailing: Text('${_kg(e.value)} kg',
+                    style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
               ),
         ]),
       ),
@@ -255,16 +274,23 @@ class _StreakRow extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800, fontSize: 16)),
-                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
+                  Text(value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800, fontSize: 16)),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
                 ]),
               ),
             ]),
           ),
         );
     return Row(children: [
-      tile(LucideIcons.flame, streak > 0 ? '$streak day${streak == 1 ? '' : 's'}' : 'Start today', 'Workout streak', hot: streak > 0),
+      tile(LucideIcons.flame, streak > 0 ? '$streak day${streak == 1 ? '' : 's'}' : 'Start today', 'Workout streak',
+          hot: streak > 0),
       const SizedBox(width: 10),
       tile(LucideIcons.calendarCheck, '$thisWeek', 'This week', hot: thisWeek > 0),
     ]);
@@ -277,7 +303,12 @@ class _MonthCalendar extends StatelessWidget {
   final Set<String> doneDays;
   final ValueChanged<DateTime> onMonth;
   final ValueChanged<DateTime> onSelect;
-  const _MonthCalendar({required this.month, required this.selected, required this.doneDays, required this.onMonth, required this.onSelect});
+  const _MonthCalendar(
+      {required this.month,
+      required this.selected,
+      required this.doneDays,
+      required this.onMonth,
+      required this.onSelect});
 
   @override
   Widget build(BuildContext context) {
@@ -298,7 +329,8 @@ class _MonthCalendar extends StatelessWidget {
           ),
           Expanded(
             child: Text(DateFormat.yMMMM().format(month),
-                textAlign: TextAlign.center, style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+                textAlign: TextAlign.center,
+                style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800)),
           ),
           IconButton(
             tooltip: 'Next month',
@@ -308,7 +340,10 @@ class _MonthCalendar extends StatelessWidget {
         ]),
         Row(children: [
           for (final d in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
-            Expanded(child: Center(child: Text(d, style: AppTypography.caption.copyWith(color: p.textMuted, fontWeight: FontWeight.w700)))),
+            Expanded(
+                child: Center(
+                    child: Text(d,
+                        style: AppTypography.caption.copyWith(color: p.textMuted, fontWeight: FontWeight.w700)))),
         ]),
         const SizedBox(height: 6),
         for (var week = 0; week * 7 < lead + daysIn; week++)
@@ -374,7 +409,13 @@ class _RoutineCard extends StatelessWidget {
   final Map<String, dynamic>? last;
   final VoidCallback onOpen;
   final VoidCallback onTick;
-  const _RoutineCard({required this.routine, required this.done, required this.busy, required this.last, required this.onOpen, required this.onTick});
+  const _RoutineCard(
+      {required this.routine,
+      required this.done,
+      required this.busy,
+      required this.last,
+      required this.onOpen,
+      required this.onTick});
 
   @override
   Widget build(BuildContext context) {
@@ -424,11 +465,15 @@ class _RoutineCard extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 12),
-            Text(routine.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+            Text(routine.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800, fontSize: 16)),
             const SizedBox(height: 2),
             Text('${routine.exercises.length} exercises · $ago',
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
           ]),
         ),
       ),
@@ -482,7 +527,8 @@ class _FirstRun extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const DashIconBox(icon: LucideIcons.dumbbell),
         const SizedBox(height: 12),
-        Text('What do you train?', style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+        Text('What do you train?',
+            style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
         Text(
           'Pick your days: Leg Day, Chest Day, Back Day… Each comes with suggested exercises you can change, '
@@ -513,6 +559,7 @@ class _PickDaysSheet extends StatefulWidget {
 
 class _PickDaysSheetState extends State<_PickDaysSheet> {
   final _picked = <String>{};
+  var _level = WorkoutLevel.beginner;
   final _custom = TextEditingController();
 
   @override
@@ -525,51 +572,141 @@ class _PickDaysSheetState extends State<_PickDaysSheet> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final available = suggestedRoutines
-        .where((s) => !widget.existingKeys.contains('routine-${s.key}') && !widget.existingNames.contains(s.name.toLowerCase()))
+        .where((s) =>
+            !widget.existingKeys.contains('routine-${s.key}') && !widget.existingNames.contains(s.name.toLowerCase()))
         .toList();
     void done() {
-      final out = [for (final s in available) if (_picked.contains(s.key)) s];
+      final out = [
+        for (final s in available)
+          if (_picked.contains(s.key)) SuggestedRoutine(s.key, s.name, s.icon, _level.label, exercisesFor(s, _level)),
+      ];
       final name = _custom.text.trim();
       if (name.length >= 2) {
-        out.add(SuggestedRoutine('custom-${DateTime.now().millisecondsSinceEpoch}', name, LucideIcons.dumbbell, '', const []));
+        out.add(SuggestedRoutine(
+            'custom-${DateTime.now().millisecondsSinceEpoch}', name, LucideIcons.dumbbell, '', const []));
       }
       Navigator.pop(context, out);
     }
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Add workout days', style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        Text('Each comes with suggested exercises. Change them any time.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
-        const SizedBox(height: 14),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final s in available)
-            FilterChip(
-              avatar: Icon(s.icon, size: 16, color: _picked.contains(s.key) ? Colors.white : AppColors.primary),
-              label: Text(s.name),
-              selected: _picked.contains(s.key),
-              showCheckmark: false,
-              selectedColor: AppColors.primary,
-              labelStyle: AppTypography.caption.copyWith(
-                  color: _picked.contains(s.key) ? Colors.white : p.text, fontWeight: FontWeight.w700),
-              onSelected: (v) => setState(() => v ? _picked.add(s.key) : _picked.remove(s.key)),
+    final pickedRoutines = [
+      for (final s in available)
+        if (_picked.contains(s.key)) s
+    ];
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Add workout days',
+              style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text('Pick your level, then the days you train. Change any exercise later.',
+              style: AppTypography.caption.copyWith(color: p.textSecondary)),
+          const SizedBox(height: 14),
+          SegmentedButton<WorkoutLevel>(
+            segments: [
+              for (final l in WorkoutLevel.values) ButtonSegment(
+                  value: l,
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(l.label, maxLines: 1, softWrap: false)),
+                ),
+            ],
+            selected: {_level},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => setState(() => _level = v.first),
+            style: SegmentedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              selectedBackgroundColor: AppColors.primary,
+              selectedForegroundColor: Colors.white,
             ),
+          ),
+          const SizedBox(height: 6),
+          Text(_level.blurb, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+          const SizedBox(height: 14),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final s in available)
+              FilterChip(
+                avatar: Icon(s.icon, size: 16, color: _picked.contains(s.key) ? Colors.white : AppColors.primary),
+                label: Text(s.name),
+                selected: _picked.contains(s.key),
+                showCheckmark: false,
+                selectedColor: AppColors.primary,
+                labelStyle: AppTypography.caption
+                    .copyWith(color: _picked.contains(s.key) ? Colors.white : p.text, fontWeight: FontWeight.w700),
+                onSelected: (v) => setState(() => v ? _picked.add(s.key) : _picked.remove(s.key)),
+              ),
+          ]),
+          for (final s in pickedRoutines) ...[
+            const SizedBox(height: 12),
+            _LevelPreview(routine: s, level: _level),
+          ],
+          const SizedBox(height: 16),
+          TextField(
+            controller: _custom,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(
+                labelText: 'Or name your own (e.g. Glutes & Hams)', prefixIcon: Icon(LucideIcons.pencil, size: 18)),
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => done(),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _picked.isEmpty && _custom.text.trim().length < 2 ? null : done,
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(48)),
+            child: Text(_picked.isEmpty && _custom.text.trim().length < 2
+                ? 'Pick at least one'
+                : 'Add ${_picked.length + (_custom.text.trim().length >= 2 ? 1 : 0)}'),
+          ),
         ]),
-        const SizedBox(height: 16),
-        TextField(
-          controller: _custom,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Or name your own (e.g. Glutes & Hams)', prefixIcon: Icon(LucideIcons.pencil, size: 18)),
-          onChanged: (_) => setState(() {}),
-          onSubmitted: (_) => done(),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _picked.isEmpty && _custom.text.trim().length < 2 ? null : done,
-          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(48)),
-          child: Text(_picked.isEmpty && _custom.text.trim().length < 2 ? 'Pick at least one' : 'Add ${_picked.length + (_custom.text.trim().length >= 2 ? 1 : 0)}'),
-        ),
+      ),
+    );
+  }
+}
+
+/// What a picked day looks like at the chosen level: exercises with demos, sets × reps, time.
+class _LevelPreview extends StatelessWidget {
+  final SuggestedRoutine routine;
+  final WorkoutLevel level;
+  const _LevelPreview({required this.routine, required this.level});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final list = exercisesFor(routine, level);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(routine.icon, size: 16, color: AppColors.primary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(routine.name,
+                style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+          ),
+          Text('${level.label} · ${list.length} exercises · ~${estimatedMinutes(list)} min',
+              style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
+        ]),
+        const SizedBox(height: 8),
+        for (final e in list)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: InkWell(
+              onTap: () => showExerciseGuide(context, e.name),
+              borderRadius: BorderRadius.circular(8),
+              child: Row(children: [
+                ExerciseDemo(name: e.name, size: 36, animate: false, radius: BorderRadius.circular(8)),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: Text(e.name,
+                        style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w600))),
+                Text('${e.sets} × ${e.reps}', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+              ]),
+            ),
+          ),
       ]),
     );
   }
