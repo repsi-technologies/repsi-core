@@ -21,8 +21,16 @@ class FakeLocation implements LocationSource {
   @override
   Future<LocationAccess> ensureAccess() async => access;
 
+  final rawRequests = <bool>[];
   @override
-  Stream<TrackPoint> positions() => controller.stream;
+  Stream<TrackPoint> positions({bool rawGps = false}) {
+    rawRequests.add(rawGps);
+    return controller.stream;
+  }
+
+  TrackPoint? nextFix;
+  @override
+  Future<TrackPoint?> currentFix() async => nextFix;
 
   @override
   Future<void> openSettings(LocationAccess access) async {}
@@ -282,5 +290,23 @@ void main() {
     await r.start();
     expect(r.state.distance, 0);
     r.dispose();
+  });
+
+  test('a silent GPS stream is polled, then restarted on the other provider', () async {
+    final r = newRecorder();
+    await r.prepare(ActivityKind.run);
+    await r.start();
+    clock.now = clock.now.add(const Duration(seconds: 7));
+    gps.nextFix = fixAt(clock.now, 0, accuracy: 8);
+    await r.checkSignal();
+    expect(r.lastFix, isNotNull, reason: 'the one-shot poll fills in for the stalled stream');
+    expect(r.state.signalLost, isFalse);
+
+    gps.nextFix = null;
+    clock.now = clock.now.add(const Duration(seconds: 13));
+    await r.checkSignal();
+    expect(r.restarts, 1);
+    expect(gps.rawRequests.last, isTrue, reason: 'second attempt uses raw satellite GPS');
+    await r.discard();
   });
 }

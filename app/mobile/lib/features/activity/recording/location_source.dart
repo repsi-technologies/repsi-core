@@ -10,7 +10,13 @@ enum LocationAccess { granted, denied, deniedForever, serviceOff }
 /// Where fixes come from. The recorder only sees [TrackPoint]s, so tests feed a fake.
 abstract class LocationSource {
   Future<LocationAccess> ensureAccess();
-  Stream<TrackPoint> positions();
+
+  /// Continuous fixes. [rawGps] asks Android for the satellite receiver directly instead of
+  /// Google's fused provider; the recorder alternates between the two when one goes quiet.
+  Stream<TrackPoint> positions({bool rawGps = false});
+
+  /// One fresh high-accuracy fix, used when the stream stalls. Null on timeout.
+  Future<TrackPoint?> currentFix();
   Future<void> openSettings(LocationAccess access);
 
   /// A fast first position (cached last-known, then a quick network/GPS fix) so the map can
@@ -75,7 +81,19 @@ class GeolocatorLocationSource implements LocationSource {
         accuracy: stale ? 9999 : p.accuracy,
       );
 
-  LocationSettings _settings() {
+  @override
+  Future<TrackPoint?> currentFix() async {
+    try {
+      final p = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.best, timeLimit: Duration(seconds: 6)),
+      );
+      return _fromPosition(p);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  LocationSettings _settings(bool rawGps) {
     if (kIsWeb) return const LocationSettings(accuracy: LocationAccuracy.best);
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -83,6 +101,7 @@ class GeolocatorLocationSource implements LocationSource {
           accuracy: LocationAccuracy.bestForNavigation,
           distanceFilter: 0,
           intervalDuration: const Duration(seconds: 1),
+          forceLocationManager: rawGps,
           foregroundNotificationConfig: const ForegroundNotificationConfig(
             notificationTitle: 'Recording your activity',
             notificationText: 'REPSI is tracking your route. Open the app to pause or finish.',
@@ -107,15 +126,16 @@ class GeolocatorLocationSource implements LocationSource {
   }
 
   @override
-  Stream<TrackPoint> positions() => Geolocator.getPositionStream(locationSettings: _settings()).map(
-        (p) => TrackPoint(
+  Stream<TrackPoint> positions({bool rawGps = false}) =>
+      Geolocator.getPositionStream(locationSettings: _settings(rawGps)).map(_fromPosition);
+
+  TrackPoint _fromPosition(Position p) => TrackPoint(
           lat: p.latitude,
           lng: p.longitude,
           time: p.timestamp.toUtc(),
           accuracy: p.accuracy,
           altitude: p.altitude == 0 ? null : p.altitude,
           altitudeAccuracy: p.altitudeAccuracy > 0 ? p.altitudeAccuracy : null,
-          speed: p.speed >= 0 && p.speedAccuracy > 0 && p.speedAccuracy < 2 ? p.speed : null,
-        ),
+        speed: p.speed >= 0 && p.speedAccuracy > 0 && p.speedAccuracy < 2 ? p.speed : null,
       );
 }

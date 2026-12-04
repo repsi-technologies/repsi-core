@@ -4,7 +4,6 @@ import '../../staff/views/staff_admin_views.dart';
 import '../../coaching/views/trainer_requests_view.dart';
 import '../../../shared/widgets/theme_mode_sheet.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/routes/route_names.dart';
@@ -17,6 +16,7 @@ import '../../../shared/widgets/repsi_bottom_sheet.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/views/sign_out_dialog.dart';
 import '../../auth/widgets/my_profile_photo.dart';
+import '../../owner_tools/owner_tools.dart';
 import '../../workspaces/providers/workspace_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/localization/locale_provider.dart';
@@ -109,17 +109,12 @@ class MoreView extends ConsumerWidget {
               subtitle: ThemeModeSheet.label(context.l10n, theme),
               onTap: () => ThemeModeSheet.show(context),
             ),
+            _Item(LucideIcons.settings, 'Settings', subtitle: "Updates, what's new, account", onTap: () => context.push(RouteNames.settings)),
           ]),
-          _Group(title: context.l10n.onTheWeb, items: [
-            _Item(
-              Icons.open_in_new_rounded,
-              context.l10n.onTheWebTitle,
-              subtitle: context.l10n.manageOnWeb,
-              onTap: () {
-                Clipboard.setData(const ClipboardData(text: 'https://repsi.app'));
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.commonLinkCopied)));
-              },
-            ),
+          _Group(title: 'Manage', items: [
+            for (final t in ownerTools)
+              _Item(t.icon, t.label,
+                  subtitle: t.subtitle, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => t.page))),
           ]),
           const SizedBox(height: AppSpacing.sm),
           OutlinedButton.icon(

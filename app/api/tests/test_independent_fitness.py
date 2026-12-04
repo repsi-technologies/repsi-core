@@ -648,3 +648,23 @@ def test_personal_nutrition_indian_foods_gps_privacy_achievements_and_ai_guardra
     assert client.delete(f"/api/v1/personal/nutrition/food-logs/{flog_id}", headers=h_a).status_code == 200
     assert client.delete(f"/api/v1/personal/nutrition/water/{water.json()['id']}", headers=h_a).status_code == 200
     assert client.delete(f"/api/v1/personal/activities/{act_id}", headers=h_a).status_code == 200
+
+
+def test_weekly_schedule_saves_several_workouts_per_day_without_touching_other_goals():
+    auth = _register_independent("week-planner@example.com")
+    headers = _auth_headers(auth["access_token"])
+    res = client.put("/api/v1/personal/profile", headers=headers, json={"daily_water_goal_ml": 3000, "goal": "muscle_gain"})
+    assert res.status_code == 200, res.text
+
+    res = client.put(
+        "/api/v1/personal/profile",
+        headers=headers,
+        json={"weekly_schedule": {"1": ["plan-chest", "plan-arms", "plan-chest"], "3": ["plan-legs"]}},
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["weekly_schedule"] == {"1": ["plan-chest", "plan-arms"], "3": ["plan-legs"]}
+    assert body["daily_water_goal_ml"] == 3000
+
+    bad = client.put("/api/v1/personal/profile", headers=headers, json={"weekly_schedule": {"8": ["x"]}})
+    assert bad.status_code == 422

@@ -330,6 +330,7 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("daily_calorie_goal", "INTEGER"),
         ("onboarding_completed", false_default),
         ("reminder_settings_json", "TEXT"),
+        ("weekly_schedule_json", "TEXT"),
     ])
     _add_missing_columns(conn, inspector, "personal_activity_sessions", [
         ("is_private", "BOOLEAN NOT NULL DEFAULT TRUE"),

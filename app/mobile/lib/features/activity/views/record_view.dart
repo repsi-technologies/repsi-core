@@ -13,6 +13,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../core/platform/power_settings.dart';
 import '../../../core/providers/storage_provider.dart';
 import '../engine/activity_kind.dart';
 import '../providers/activity_providers.dart';
@@ -47,6 +48,12 @@ class _RecordViewState extends ConsumerState<RecordView> {
 
   bool _batterySaver = false;
   bool _batteryDismissed = false;
+  bool _restricted = false; // Android battery optimisation can stop GPS with the screen off
+
+  Future<void> _checkRestricted() async {
+    final free = await PowerSettings.isUnrestricted();
+    if (mounted && free == _restricted) setState(() => _restricted = !free);
+  }
 
   /// Battery saver throttles GPS on Android and iOS (Low Power Mode): fixes arrive late or not at
   /// all, which is the usual reason a recording "can't find GPS". Unsupported platforms say no.
@@ -68,7 +75,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
   }
 
   bool get _voiceOn => ref.read(sharedPreferencesProvider)?.getBool(_voicePrefKey) ?? true;
-  bool get _awakeOn => ref.read(sharedPreferencesProvider)?.getBool(_awakePrefKey) ?? false;
+  bool get _awakeOn => ref.read(sharedPreferencesProvider)?.getBool(_awakePrefKey) ?? kIsWeb;
 
   @override
   void initState() {
@@ -77,6 +84,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
       final recorder = ref.read(activityRecorderProvider.notifier);
       _startWaiting();
       unawaited(_checkBatterySaver());
+      unawaited(_checkRestricted());
       // A recording killed by the OS comes back first; otherwise warm up the GPS. A broken local
       // journal must never leave the screen stuck, so failures fall through to a fresh start.
       var restored = false;
@@ -273,6 +281,12 @@ class _RecordViewState extends ConsumerState<RecordView> {
               waitedLong: _waitedLong,
               batterySaver: _batterySaver && !_batteryDismissed,
               onDismissBattery: () => setState(() => _batteryDismissed = true),
+              restricted: _restricted,
+              onAllowBackground: () async {
+                await PowerSettings.openBatterySettings();
+                await Future<void>.delayed(const Duration(seconds: 1));
+                _checkRestricted();
+              },
               onStartWithoutGps: _start,
               state: s,
               finishing: _finishing,
@@ -323,12 +337,16 @@ class _Panel extends StatelessWidget {
     this.waitedLong = false,
     this.batterySaver = false,
     this.onDismissBattery,
+    this.restricted = false,
+    this.onAllowBackground,
     this.onStartWithoutGps,
   });
 
   final bool waitedLong;
   final bool batterySaver;
   final VoidCallback? onDismissBattery;
+  final bool restricted;
+  final VoidCallback? onAllowBackground;
   final VoidCallback? onStartWithoutGps;
   final RecorderState state;
   final bool finishing;
@@ -421,6 +439,24 @@ class _Panel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
+        if (restricted && s.kind.usesGps) ...[
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [
+              Icon(LucideIcons.batteryWarning, size: 20, color: palette.warningDark),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Your phone may stop GPS when the screen is off. Set REPSI battery to "Unrestricted" so runs record fully.',
+                  style: AppTypography.body.copyWith(fontSize: 13, color: palette.warningDark),
+                ),
+              ),
+              TextButton(onPressed: onAllowBackground, child: const Text('Allow')),
+            ]),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (batterySaver && s.kind.usesGps) ...[
           Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
@@ -524,6 +560,10 @@ class _Panel extends StatelessWidget {
       banner = 'REPSI was closed by your phone. Your activity was restored: resume or finish.';
     } else if (paused) {
       banner = 'Paused';
+    } else if (s.signalLost && s.kind.usesGps) {
+      banner = restricted
+          ? 'Reconnecting GPS… your phone is limiting REPSI. Tap Allow above, then keep moving.'
+          : 'Reconnecting GPS… time keeps recording. Stay outdoors and keep moving.';
     } else if (s.autoPaused) {
       banner = 'Auto-paused: you seem to be stopped';
     }
@@ -532,6 +572,15 @@ class _Panel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (restricted && s.kind.usesGps && s.signalLost)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: onAllowBackground,
+              icon: const Icon(LucideIcons.batteryCharging, size: 16),
+              label: const Text('Allow'),
+            ),
+          ),
         if (banner != null)
           Container(
             margin: const EdgeInsets.only(bottom: 12),

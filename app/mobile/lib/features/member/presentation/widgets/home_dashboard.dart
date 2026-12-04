@@ -12,6 +12,7 @@ import '../../../../app/theme/repsi_palette.dart';
 import '../../../activity/engine/activity_kind.dart';
 import '../../../activity/providers/activity_providers.dart';
 import '../../../activity/widgets/activity_format.dart';
+import '../../../personal/views/water_edit_sheet.dart';
 import '../../../../shared/widgets/dash_widgets.dart';
 
 /// Home dashboard pieces. One accent (Flame Orange) on neutral surfaces: icons are orange,
@@ -457,9 +458,14 @@ class _WaterTileState extends State<_WaterTile> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final ml = widget.waterMl + _optimistic;
-    return Container(
+    return Material(
+      color: p.surfaceSubtle.withValues(alpha: 0.6),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => showWaterEditSheet(context),
+      child: Padding(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: p.surfaceSubtle.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
       child: Row(children: [
         Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
           WaterBottle(fill: ml / widget.goal, width: 34, height: 64),
@@ -506,9 +512,12 @@ class _WaterTileState extends State<_WaterTile> {
                 ),
               ),
             ),
+            Text('Tap to edit', style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 10)),
           ]),
         ),
       ]),
+      ),
+      ),
     );
   }
 }

@@ -257,6 +257,7 @@ class PersonalFitnessService:
                 "onboarding_completed": False,
                 "reminder_settings": ReminderSettings().model_dump(),
                 "measurements_private": True,
+                "weekly_schedule": {},
                 "updated_at": None,
             }
         return self._profile_out(row)
@@ -315,6 +316,8 @@ class PersonalFitnessService:
             row.reminder_settings_json = json.dumps(data.reminder_settings.model_dump())
         if given("measurements_private"):
             row.measurements_private = data.measurements_private
+        if data.weekly_schedule is not None:
+            row.weekly_schedule_json = json.dumps(data.weekly_schedule)
         self.db.commit()
         self.db.refresh(row)
         return self._profile_out(row)
@@ -351,6 +354,7 @@ class PersonalFitnessService:
             "onboarding_completed": bool(row.onboarding_completed),
             "reminder_settings": reminders,
             "measurements_private": row.measurements_private,
+            "weekly_schedule": _json_loads_dict(row.weekly_schedule_json),
             "updated_at": row.updated_at,
         }
 

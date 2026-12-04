@@ -1,3 +1,4 @@
+import '../../owner_tools/owner_tools.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -122,6 +123,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         const SizedBox(height: AppSpacing.xxl),
         _QuickActions(palette: c),
         const SizedBox(height: AppSpacing.xxl),
+        _SectionTitle('Manage your gym', palette: c),
+        _ManageGrid(palette: c),
+        const SizedBox(height: AppSpacing.xxl),
         _SectionTitle(context.l10n.checkIns, trailing: context.l10n.dashPeakHour(metrics.attendancePeakHour), palette: c),
         _AttendanceChart(points: metrics.attendanceChart, palette: c),
         const SizedBox(height: AppSpacing.xxl),
@@ -160,6 +164,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 ..._attention(metrics, c, isDark),
                 const SizedBox(height: AppSpacing.xxl),
                 _QuickActions(palette: c),
+                const SizedBox(height: AppSpacing.xxl),
+                _SectionTitle('Manage your gym', palette: c),
+                _ManageGrid(palette: c),
               ],
             ),
           ),
@@ -619,6 +626,55 @@ class _QuickActions extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Every owner tool as a tile: two per row, icon, name and what it's for.
+class _ManageGrid extends StatelessWidget {
+  final _Palette palette;
+  const _ManageGrid({required this.palette});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        const gap = AppSpacing.sm;
+        final w = (c.maxWidth - gap) / 2;
+        return Wrap(spacing: gap, runSpacing: gap, children: [
+          for (final t in ownerTools)
+            SizedBox(
+              width: w,
+              child: Material(
+                color: palette.surface,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusDefault),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusDefault),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => t.page)),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusDefault),
+                      border: Border.all(color: palette.border),
+                    ),
+                    child: Row(children: [
+                      Icon(t.icon, size: 20, color: palette.accentText),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(t.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.caption.copyWith(color: palette.text, fontWeight: FontWeight.w700, fontSize: 13)),
+                          Text(t.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.caption.copyWith(color: palette.secondary, fontSize: 11)),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+        ]);
+      });
 }
 
 class _SectionTitle extends StatelessWidget {

@@ -11,7 +11,7 @@ class AssignApi {
 
   Future<List<WorkoutProgramSummary>> programs() async {
     final res = await _api.get<Map<String, dynamic>>('/fitness/programs',
-        queryParameters: {'status_filter': 'published', 'page_size': 50});
+        queryParameters: {'status': 'published', 'page_size': 50});
     return ((res.data?['items'] as List?) ?? const [])
         .map((e) => WorkoutProgramSummary.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();

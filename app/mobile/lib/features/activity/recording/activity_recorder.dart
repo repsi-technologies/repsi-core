@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/activity_kind.dart';
@@ -135,10 +136,53 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
       _quickSub?.cancel();
       _quickSub = _location.quickFixes().listen(_onQuickFix, onError: (_) {});
     }
-    _sub ??= _location.positions().listen(_onFix, onError: (_) {
-      // Stream errors (permission revoked mid-run, service off) keep the recording; the GPS chip
-      // shows "no signal" because fixes stop arriving.
-    });
+    _subscribe();
+    _watchdog ??= Timer.periodic(const Duration(seconds: 3), (_) => checkSignal());
+  }
+
+  // Phones throttle or silently kill location streams (battery savers, OEM task killers, the
+  // fused provider giving up indoors). Like Strava, never trust one stream: poll a single fix
+  // when it goes quiet, then restart it, alternating fused and raw satellite GPS on Android.
+  Timer? _watchdog;
+  bool _rawGps = false;
+  bool _polling = false;
+  DateTime? _streamStartedAt;
+  int restarts = 0;
+
+  void _subscribe() {
+    if (_sub != null) return;
+    _streamStartedAt = _now();
+    _sub = _location.positions(rawGps: _rawGps).listen(
+      _onFix,
+      onError: (_) => _restartStream(),
+      onDone: _restartStream,
+    );
+  }
+
+  void _restartStream() {
+    _sub?.cancel();
+    _sub = null;
+    if (_watchdog == null) return; // stopped on purpose
+    _rawGps = !_rawGps;
+    restarts++;
+    _subscribe();
+  }
+
+  @visibleForTesting
+  Future<void> checkSignal() async {
+    final now = _now();
+    final since = _lastFixAt ?? _streamStartedAt ?? now;
+    final quiet = now.difference(since);
+    if (quiet >= const Duration(seconds: 6) && !_polling) {
+      _polling = true;
+      final fix = await _location.currentFix();
+      _polling = false;
+      if (fix != null && (_lastFixAt == null || _now().difference(_lastFixAt!) >= const Duration(seconds: 2))) {
+        _onFix(fix);
+      }
+    }
+    final streamAge = now.difference(_streamStartedAt ?? now);
+    if (quiet >= const Duration(seconds: 12) && streamAge >= const Duration(seconds: 12)) _restartStream();
   }
 
   Future<void> start() async {
@@ -325,6 +369,8 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
   }
 
   Future<void> _stopStreams() async {
+    _watchdog?.cancel();
+    _watchdog = null;
     _ticker?.cancel();
     _flusher?.cancel();
     _ticker = null;
@@ -383,6 +429,7 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
 
   @override
   void dispose() {
+    _watchdog?.cancel();
     _ticker?.cancel();
     _flusher?.cancel();
     _sub?.cancel();

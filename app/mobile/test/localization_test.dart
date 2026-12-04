@@ -71,7 +71,9 @@ class _NoGps implements LocationSource {
   @override
   Future<LocationAccess> ensureAccess() async => LocationAccess.denied;
   @override
-  Stream<TrackPoint> positions() => const Stream.empty();
+  Stream<TrackPoint> positions({bool rawGps = false}) => const Stream.empty();
+  @override
+  Future<TrackPoint?> currentFix() async => null;
   @override
   Future<void> openSettings(LocationAccess access) async {}
   @override

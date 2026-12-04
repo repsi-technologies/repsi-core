@@ -35,6 +35,8 @@ class PersonalFitnessProfile(Base, TimestampMixin):
     daily_calorie_goal = Column(Integer, nullable=True)
     onboarding_completed = Column(Boolean, nullable=False, default=False)
     reminder_settings_json = Column(Text, nullable=True)
+    # {"1": [plan_id, ...], ..., "7": [...]}: workout days planned per weekday (Mon=1). Several per day.
+    weekly_schedule_json = Column(Text, nullable=True)
     measurements_private = Column(Boolean, nullable=False, default=True)
 
 

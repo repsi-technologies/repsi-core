@@ -1,3 +1,4 @@
+import '../../../updates/update_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -91,7 +92,7 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _select(0);
       },
-      child: RepsiAdaptiveScaffold(
+      child: UpdateGate(child: RepsiAdaptiveScaffold(
         body: IndexedStack(index: _currentIndex, children: shaped),
         backgroundColor: context.palette.background,
         currentIndex: _currentIndex,
@@ -100,7 +101,7 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
         customItems: navItems,
         maxBodyWidth: 1240,
         sidebarFooter: const SidebarAccountCard(),
-      ),
+      )),
     );
   }
 }

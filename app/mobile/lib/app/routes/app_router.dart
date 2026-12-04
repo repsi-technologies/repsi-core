@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/settings/settings_view.dart';
 import '../../features/admin/views/admin_shell_view.dart';
 import '../../features/ai/views/ai_insights_view.dart';
 import '../../features/ai/views/ai_workout_coach_view.dart';
@@ -407,6 +408,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             child: MemberDetailView(memberId: id),
           );
         },
+      ),
+
+      GoRoute(
+        path: RouteNames.settings,
+        pageBuilder: (context, state) => buildRepsiPageTransition(context: context, state: state, child: const SettingsView()),
       ),
 
       // Owner App Shell Route

@@ -1,3 +1,4 @@
+import '../../updates/update_gate.dart';
 import 'package:flutter/material.dart';
 import '../../../shared/models/user_model.dart';
 import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
@@ -28,7 +29,7 @@ class _AdminShellViewState extends State<AdminShellView> {
 
   @override
   Widget build(BuildContext context) {
-    return RepsiAdaptiveScaffold(
+    return UpdateGate(child: RepsiAdaptiveScaffold(
       body: IndexedStack(
         index: _currentIndex,
         children: _pages,
@@ -38,6 +39,6 @@ class _AdminShellViewState extends State<AdminShellView> {
       role: UserRole.admin,
       maxBodyWidth: 1280,
       sidebarFooter: const SidebarAccountCard(),
-    );
+    ));
   }
 }

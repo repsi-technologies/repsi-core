@@ -14,6 +14,7 @@ import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_card.dart';
 import '../../coaching/data/coaching_models.dart';
 import '../../coaching/views/workout_runner_view.dart';
+import '../../workouts/routine_library.dart';
 import '../models/workout_plan_model.dart';
 import '../providers/ai_coach_provider.dart';
 import 'ai_connection_view.dart';
@@ -29,8 +30,7 @@ class AiWorkoutCoachView extends ConsumerStatefulWidget {
 
 class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
   String _activeTab = 'ask'; // 'ask', 'workout', or 'diet'
-  final _questionCtrl = TextEditingController();
-  final _subExerciseCtrl = TextEditingController();
+  String? _asked; // the option the person tapped, shown above the answer
 
   @override
   void initState() {
@@ -40,8 +40,6 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
 
   @override
   void dispose() {
-    _questionCtrl.dispose();
-    _subExerciseCtrl.dispose();
     super.dispose();
   }
 
@@ -1145,104 +1143,14 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
               child: _AiCreditsSummary(quota: quota),
             ),
           ),
-        RepsiCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Context-Aware AI Coach', style: AppTypography.headingSmall.copyWith(color: p.text)),
-              const SizedBox(height: 6),
-              Text(
-                'Uses your goal, equipment, and backend-computed volume, consistency & PRs without sharing raw personal data.',
-                style: AppTypography.caption.copyWith(color: p.textSecondary),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _questionCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Ask a training or form question',
-                  hintText: 'e.g. How should I progress my squat if my lower back gets tight?',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: RepsiButton(
-                      text: 'Ask Coach',
-                      isFullWidth: true,
-                      isLoading: state.isAskingCoach,
-                      onPressed: state.isAskingCoach
-                          ? null
-                          : () {
-                              if (_questionCtrl.text.trim().length < 2) return;
-                              notifier.askCoach(mode: 'general', question: _questionCtrl.text);
-                            },
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-                      ),
-                      onPressed:
-                          state.isAskingCoach ? null : () => notifier.askCoach(mode: 'progress_summary', days: 30),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(LucideIcons.trendingUp, size: 15),
-                          SizedBox(width: 5),
-                          Flexible(child: Text('Progress', maxLines: 1, overflow: TextOverflow.ellipsis)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        RepsiCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Quick Exercise Substitution', style: AppTypography.headingSmall.copyWith(color: p.text)),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _subExerciseCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Exercise to swap',
-                        hintText: 'e.g. Barbell Bench Press',
-                        isDense: true,
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 92,
-                    child: FilledButton(
-                      onPressed: state.isAskingCoach
-                          ? null
-                          : () {
-                              if (_subExerciseCtrl.text.trim().isEmpty) return;
-                              notifier.askCoach(mode: 'substitution', exerciseName: _subExerciseCtrl.text);
-                            },
-                      child: const Text('Swap'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+        _CoachOptions(
+          busy: state.isAskingCoach,
+          asked: _asked,
+          onAsk: (label, mode, {question, exercise}) {
+            HapticFeedback.selectionClick();
+            setState(() => _asked = label);
+            notifier.askCoach(mode: mode, question: question, exerciseName: exercise, days: 30);
+          },
         ),
         if (res != null) ...[
           const SizedBox(height: 14),
@@ -1255,7 +1163,10 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   children: [
                     const Icon(LucideIcons.bot, size: 18, color: AppColors.primary),
                     const SizedBox(width: 8),
-                    Text('Coach Response', style: AppTypography.headingSmall.copyWith(color: p.text)),
+                    Expanded(
+                      child: Text(_asked ?? 'Coach answer',
+                          maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.headingSmall.copyWith(color: p.text)),
+                    ),
                     const Spacer(),
                     Chip(label: Text((res['source']?.toString() ?? 'ai').toUpperCase())),
                   ],
@@ -1373,6 +1284,155 @@ class _AiCreditsSummary extends StatelessWidget {
       const SizedBox(height: 6),
       Text('Questions about your own numbers and repeated questions are free.',
           style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
+    ]);
+  }
+}
+
+
+typedef _Ask = void Function(String label, String mode, {String? question, String? exercise});
+
+/// Tap-to-ask coaching: no typing, no chat. Each option sends a fixed, well-formed question, so
+/// answers stay on topic and cheap (answers about the person's own numbers come from their log).
+class _CoachOptions extends StatefulWidget {
+  const _CoachOptions({required this.busy, required this.asked, required this.onAsk});
+  final bool busy;
+  final String? asked;
+  final _Ask onAsk;
+
+  @override
+  State<_CoachOptions> createState() => _CoachOptionsState();
+}
+
+class _CoachOptionsState extends State<_CoachOptions> {
+  static const _topics = <(String, IconData, List<String>)>[
+    ('Training', LucideIcons.dumbbell, [
+      'How do I add weight safely each week?',
+      'I am stuck on the same weights. What should I change?',
+      'How long should I rest between sets?',
+      'How do I warm up before lifting?',
+      'How many sets per muscle per week?',
+    ]),
+    ('Fat loss', LucideIcons.flame, [
+      'How do I lose fat without losing muscle?',
+      'Is cardio or weights better for fat loss?',
+      'How many steps a day should I aim for?',
+    ]),
+    ('Muscle gain', LucideIcons.bicepsFlexed, [
+      'How much protein do I need a day?',
+      'What should I eat after a workout?',
+      'How do I build bigger arms?',
+    ]),
+    ('Recovery', LucideIcons.bedDouble, [
+      'My muscles are sore. Should I train or rest?',
+      'How much sleep do I need to recover?',
+      'I missed a week. How do I get back on track?',
+    ]),
+  ];
+
+  int _topic = 0;
+  String? _swap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final (_, _, questions) = _topics[_topic];
+    final allExercises = {for (final l in exerciseLibrary.values) ...l}.toList()..sort();
+
+    Widget option(String label, VoidCallback onTap, {IconData icon = LucideIcons.messageCircleQuestion}) {
+      final active = widget.asked == label;
+      return Material(
+        color: active ? p.primarySoft : p.surfaceSubtle,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: widget.busy ? null : onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: active ? AppColors.primary : p.border),
+            ),
+            child: Row(children: [
+              Icon(icon, size: 16, color: AppColors.primary),
+              const SizedBox(width: 10),
+              Expanded(child: Text(label, style: AppTypography.bodyMedium.copyWith(color: p.text, fontWeight: FontWeight.w600))),
+              if (widget.busy && active)
+                const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              else
+                Icon(LucideIcons.chevronRight, size: 16, color: p.textMuted),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      RepsiCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Ask your coach', style: AppTypography.headingSmall.copyWith(color: p.text)),
+          const SizedBox(height: 4),
+          Text('Pick a question. Answers use your goal, equipment and logged workouts.',
+              style: AppTypography.caption.copyWith(color: p.textSecondary)),
+          const SizedBox(height: 12),
+          option('How am I doing this month?', () => widget.onAsk('How am I doing this month?', 'progress_summary'),
+              icon: LucideIcons.trendingUp),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 38,
+            child: ListView(scrollDirection: Axis.horizontal, children: [
+              for (final (i, (name, icon, _)) in _topics.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    avatar: Icon(icon, size: 15, color: i == _topic ? Colors.white : p.textSecondary),
+                    label: Text(name),
+                    selected: i == _topic,
+                    showCheckmark: false,
+                    selectedColor: AppColors.primary,
+                    labelStyle: AppTypography.caption.copyWith(color: i == _topic ? Colors.white : p.text, fontWeight: FontWeight.w700),
+                    onSelected: (_) => setState(() => _topic = i),
+                  ),
+                ),
+            ]),
+          ),
+          const SizedBox(height: 10),
+          for (final q in questions) ...[
+            option(q, () => widget.onAsk(q, 'general', question: q)),
+            const SizedBox(height: 8),
+          ],
+        ]),
+      ),
+      const SizedBox(height: 12),
+      RepsiCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Swap an exercise', style: AppTypography.headingSmall.copyWith(color: p.text)),
+          const SizedBox(height: 4),
+          Text('Machine taken or something hurts? Pick the exercise and get safe alternatives.',
+              style: AppTypography.caption.copyWith(color: p.textSecondary)),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                isExpanded: true,
+                initialValue: _swap,
+                hint: const Text('Choose exercise'),
+                decoration: const InputDecoration(isDense: true, border: OutlineInputBorder()),
+                items: [for (final e in allExercises) DropdownMenuItem(value: e, child: Text(e, overflow: TextOverflow.ellipsis))],
+                onChanged: (v) => setState(() => _swap = v),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              onPressed: widget.busy || _swap == null
+                  ? null
+                  : () => widget.onAsk('Alternatives to $_swap', 'substitution', exercise: _swap),
+              child: const Text('Swap'),
+            ),
+          ]),
+        ]),
+      ),
     ]);
   }
 }

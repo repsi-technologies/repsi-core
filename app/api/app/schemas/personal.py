@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ActivityType = Literal[
     "strength",
@@ -72,6 +72,21 @@ class PersonalProfileUpdate(BaseModel):
     onboarding_completed: Optional[bool] = None
     reminder_settings: Optional[ReminderSettings] = None
     measurements_private: bool = True
+    weekly_schedule: Optional[dict[str, list[str]]] = None
+
+    @field_validator("weekly_schedule")
+    @classmethod
+    def _valid_schedule(cls, v: Optional[dict[str, list[str]]]) -> Optional[dict[str, list[str]]]:
+        if v is None:
+            return v
+        out: dict[str, list[str]] = {}
+        for day, ids in v.items():
+            if day not in {"1", "2", "3", "4", "5", "6", "7"}:
+                raise ValueError("weekly_schedule keys are weekdays 1 (Mon) to 7 (Sun).")
+            if len(ids) > 6 or any(not i or len(i) > 64 for i in ids):
+                raise ValueError("Up to 6 workouts per day.")
+            out[day] = list(dict.fromkeys(ids))
+        return out
 
 
 class PersonalProfileOut(BaseModel):
@@ -96,6 +111,7 @@ class PersonalProfileOut(BaseModel):
     onboarding_completed: bool = False
     reminder_settings: ReminderSettings = ReminderSettings()
     measurements_private: bool = True
+    weekly_schedule: dict[str, list[str]] = {}
     updated_at: Optional[datetime] = None
 
 

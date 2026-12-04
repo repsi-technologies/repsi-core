@@ -16,6 +16,7 @@ import '../exercise_demo.dart';
 import '../routine_library.dart';
 import '../routines_data.dart';
 import 'routine_detail_view.dart';
+import 'week_plan.dart';
 
 /// Workouts, the way people talk about them: "Today I did leg day." Pick the day on the calendar,
 /// tap the workout, done. Each day type (Leg Day, Chest Day…) is the person's own list of
@@ -139,6 +140,10 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
     final ins = WorkoutInsights.from(history.valueOrNull ?? const []);
     final selectedSessions = ins.byDay[dayKey(_selected)] ?? const [];
     final isToday = DateUtils.isSameDay(_selected, DateTime.now());
+    final plannedIds = weekScheduleFrom(state.profile, routines)[_selected.weekday] ?? const <String>[];
+    final planned = [for (final id in plannedIds) ...routines.where((r) => r.id == id)];
+    // Planned days first, in plan order, so today's workout is the first card.
+    final ordered = [...planned, ...routines.where((r) => !plannedIds.contains(r.id))];
 
     return Scaffold(
       backgroundColor: p.background,
@@ -170,7 +175,11 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
                 onMonth: (m) => setState(() => _month = m),
                 onSelect: (d) => setState(() => _selected = d),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              if (!state.loading || routines.isNotEmpty) ...[
+                WeekPlanCard(routines: routines, selectedWeekday: _selected.weekday, onAddDays: () => _addDays(routines)),
+                const SizedBox(height: 16),
+              ],
               Text(
                 isToday
                     ? 'What did you train today?'
@@ -180,7 +189,9 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
               const SizedBox(height: 4),
               Text(
                 selectedSessions.isEmpty
-                    ? 'Tap the tick to log it with last time\'s weights. Tap the card to change anything.'
+                    ? (planned.isNotEmpty
+                        ? 'Planned for ${weekdayNames[_selected.weekday - 1]}: ${planned.map((r) => r.name).join(' + ')}. Tap the tick to log it.'
+                        : 'Tap the tick to log it with last time\'s weights. Tap the card to change anything.')
                     : 'Done: ${selectedSessions.map((s) => s['title']).toSet().join(', ')}',
                 style: AppTypography.caption.copyWith(
                     color: selectedSessions.isEmpty ? p.textSecondary : AppColors.primary, fontWeight: FontWeight.w600),
@@ -197,7 +208,7 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
                   const gap = 10.0;
                   final w = (c.maxWidth - gap * (cols - 1)) / cols;
                   return Wrap(spacing: gap, runSpacing: gap, children: [
-                    for (final r in routines)
+                    for (final r in ordered)
                       SizedBox(
                         width: w,
                         child: _RoutineCard(

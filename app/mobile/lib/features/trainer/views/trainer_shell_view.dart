@@ -1,3 +1,4 @@
+import '../../updates/update_gate.dart';
 import 'package:flutter/material.dart';
 import '../../../shared/models/user_model.dart';
 import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
@@ -34,14 +35,14 @@ class _TrainerShellViewState extends State<TrainerShellView> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _select(0);
       },
-      child: RepsiAdaptiveScaffold(
+      child: UpdateGate(child: RepsiAdaptiveScaffold(
         body: IndexedStack(index: _currentIndex, children: pages),
         currentIndex: _currentIndex,
         onTap: _select,
         role: UserRole.trainer,
         maxBodyWidth: 1080,
         sidebarFooter: const SidebarAccountCard(),
-      ),
+      )),
     );
   }
 }

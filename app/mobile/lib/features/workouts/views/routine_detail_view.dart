@@ -10,6 +10,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../personal/data/personal_repository.dart';
 import '../../personal/providers/personal_provider.dart';
 import '../exercise_demo.dart';
+import '../exercise_search.dart';
 import '../routine_library.dart';
 import '../routines_data.dart';
 
@@ -88,10 +89,58 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
   }
 
   void _remove(int i) {
+    final removedPlan = _routine!.exercises[i];
+    final removedValue = _values[i];
     setState(() {
       final list = [..._routine!.exercises]..removeAt(i);
       _routine = _routine!.copyWith(exercises: list);
       _values = [..._values]..removeAt(i);
+      _dirtyPlan = true;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('${removedPlan.name} removed'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            if (!mounted || _routine == null) return;
+            setState(() {
+              final at = i.clamp(0, _values.length);
+              _routine = _routine!.copyWith(exercises: [..._routine!.exercises]..insert(at, removedPlan));
+              _values = [..._values]..insert(at, removedValue);
+              _dirtyPlan = true;
+            });
+          },
+        ),
+      ));
+  }
+
+  void _move(int i, int to) {
+    if (to < 0 || to >= _values.length) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      final list = [..._routine!.exercises];
+      list.insert(to, list.removeAt(i));
+      _routine = _routine!.copyWith(exercises: list);
+      _values = [..._values]..insert(to, _values.removeAt(i));
+      _dirtyPlan = true;
+    });
+  }
+
+  Future<void> _replace(int i) async {
+    final name = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _ExercisePicker(title: 'Replace ${_routine!.exercises[i].name}'),
+    );
+    if (name == null || name.trim().isEmpty || _routine == null) return;
+    setState(() {
+      final e = _routine!.exercises[i];
+      final swapped = RoutineExercise(name: name.trim(), sets: e.sets, reps: e.reps);
+      _routine = _routine!.copyWith(exercises: [..._routine!.exercises]..[i] = swapped);
+      _values = [..._values]..[i] = swapped;
       _dirtyPlan = true;
     });
   }
@@ -165,9 +214,9 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
           title: Text(r?.name ?? 'Workout'),
           actions: [
             if (r != null)
-              IconButton(
-                tooltip: _editing ? 'Done editing' : 'Edit exercises',
-                icon: Icon(_editing ? LucideIcons.check : LucideIcons.pencil, size: 20),
+              TextButton.icon(
+                icon: Icon(_editing ? LucideIcons.check : LucideIcons.pencil, size: 18),
+                label: Text(_editing ? 'Done' : 'Edit'),
                 onPressed: () async {
                   if (_editing && _dirtyPlan) await _savePlan();
                   setState(() => _editing = !_editing);
@@ -199,16 +248,34 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
                   const SizedBox(height: 4),
                   Text(
                     _editing
-                        ? 'Remove what you don\'t do, add what you do. Saved for next time.'
-                        : 'Last time\'s numbers are filled in. Change anything you did differently.',
+                        ? 'Remove, reorder or add exercises. Saved for next time.'
+                        : 'Last time\'s numbers are filled in. Change anything you did differently. Swipe left to remove, ⋮ to replace or move.',
                     style: AppTypography.caption.copyWith(color: p.textSecondary),
                   ),
                   const SizedBox(height: 12),
                   for (var i = 0; i < _values.length; i++)
-                    Padding(
+                    Dismissible(
+                      key: ValueKey('swipe-${_values[i].name}-$i-${_values.length}'),
+                      direction: DismissDirection.endToStart,
+                      onDismissed: (_) => _remove(i),
+                      background: Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 20),
+                        decoration: BoxDecoration(color: AppColors.error, borderRadius: BorderRadius.circular(16)),
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(LucideIcons.trash2, color: Colors.white, size: 18),
+                          SizedBox(width: 6),
+                          Text('Remove', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                        ]),
+                      ),
+                      child: Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _ExerciseRow(
                         key: ValueKey('${_values[i].name}-$i'),
+                        onReplace: () => _replace(i),
+                        onMoveUp: i > 0 ? () => _move(i, i - 1) : null,
+                        onMoveDown: i < _values.length - 1 ? () => _move(i, i + 1) : null,
                         value: _values[i],
                         pr: ins.prByExercise[_values[i].name.toLowerCase()],
                         last: ins.lastByExercise[_values[i].name.toLowerCase()],
@@ -219,6 +286,7 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
                         }),
                         onRemove: () => _remove(i),
                       ),
+                    ),
                     ),
                   OutlinedButton.icon(
                     onPressed: _addExercise,
@@ -262,7 +330,20 @@ class _ExerciseRow extends StatelessWidget {
   final bool editing;
   final ValueChanged<RoutineExercise> onChanged;
   final VoidCallback onRemove;
-  const _ExerciseRow({super.key, required this.value, required this.pr, required this.last, required this.editing, required this.onChanged, required this.onRemove});
+  final VoidCallback onReplace;
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
+  const _ExerciseRow(
+      {super.key,
+      required this.value,
+      required this.pr,
+      required this.last,
+      required this.editing,
+      required this.onChanged,
+      required this.onRemove,
+      required this.onReplace,
+      this.onMoveUp,
+      this.onMoveDown});
 
   @override
   Widget build(BuildContext context) {
@@ -302,11 +383,41 @@ class _ExerciseRow extends StatelessWidget {
                 Text('PR ${_kg(pr!)} kg', style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 11)),
               ]),
             ),
-          if (editing)
+          if (editing) ...[
+            IconButton(
+              tooltip: 'Move up',
+              visualDensity: VisualDensity.compact,
+              icon: Icon(LucideIcons.arrowUp, size: 18, color: onMoveUp == null ? p.textDisabled : p.text),
+              onPressed: onMoveUp,
+            ),
             IconButton(
               tooltip: 'Remove ${value.name}',
+              visualDensity: VisualDensity.compact,
               icon: const Icon(LucideIcons.trash2, size: 18, color: AppColors.error),
               onPressed: onRemove,
+            ),
+          ] else
+            PopupMenuButton<String>(
+              tooltip: 'Exercise options',
+              icon: Icon(LucideIcons.ellipsisVertical, size: 18, color: p.textSecondary),
+              onSelected: (v) => switch (v) {
+                'guide' => showExerciseGuide(context, value.name),
+                'replace' => onReplace(),
+                'up' => onMoveUp?.call(),
+                'down' => onMoveDown?.call(),
+                _ => onRemove(),
+              },
+              itemBuilder: (_) => [
+                const PopupMenuItem(value: 'guide', child: ListTile(dense: true, leading: Icon(LucideIcons.circlePlay, size: 18), title: Text('How to do it'))),
+                const PopupMenuItem(value: 'replace', child: ListTile(dense: true, leading: Icon(LucideIcons.replace, size: 18), title: Text('Replace exercise'))),
+                if (onMoveUp != null)
+                  const PopupMenuItem(value: 'up', child: ListTile(dense: true, leading: Icon(LucideIcons.arrowUp, size: 18), title: Text('Move up'))),
+                if (onMoveDown != null)
+                  const PopupMenuItem(value: 'down', child: ListTile(dense: true, leading: Icon(LucideIcons.arrowDown, size: 18), title: Text('Move down'))),
+                const PopupMenuItem(
+                    value: 'remove',
+                    child: ListTile(dense: true, leading: Icon(LucideIcons.trash2, size: 18, color: AppColors.error), title: Text('Remove'))),
+              ],
             ),
         ]),
         Text(lastText, style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
@@ -417,7 +528,8 @@ class _FieldState extends State<_Field> {
 
 /// Library by muscle group, with search, plus "add your own".
 class _ExercisePicker extends StatefulWidget {
-  const _ExercisePicker();
+  const _ExercisePicker({this.title = 'Add exercise'});
+  final String title;
 
   @override
   State<_ExercisePicker> createState() => _ExercisePickerState();
@@ -437,15 +549,15 @@ class _ExercisePickerState extends State<_ExercisePicker> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final q = _q.text.trim().toLowerCase();
-    final list = q.isEmpty
-        ? exerciseLibrary[_group]!
-        : [for (final l in exerciseLibrary.values) ...l].where((e) => e.toLowerCase().contains(q)).toSet().toList();
+    final all = [for (final l in exerciseLibrary.values) ...l];
+    final list = q.isEmpty ? exerciseLibrary[_group]! : searchExercises(q, all);
+    final suggestion = q.isEmpty ? null : didYouMean(q, all);
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.8,
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.viewInsetsOf(context).bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Add exercise', style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+          Text(widget.title, style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           TextField(
             controller: _q,
@@ -475,6 +587,24 @@ class _ExercisePickerState extends State<_ExercisePicker> {
             ),
           Expanded(
             child: ListView(children: [
+              if (suggestion != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Material(
+                    color: p.primarySoft,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      leading: const Icon(LucideIcons.spellCheck, color: AppColors.primary),
+                      title: Text.rich(TextSpan(children: [
+                        const TextSpan(text: 'Did you mean '),
+                        TextSpan(text: suggestion, style: const TextStyle(fontWeight: FontWeight.w800)),
+                        const TextSpan(text: '?'),
+                      ])),
+                      onTap: () => Navigator.pop(context, suggestion),
+                    ),
+                  ),
+                ),
               if (q.length >= 2 && !list.any((e) => e.toLowerCase() == q))
                 ListTile(
                   leading: const Icon(LucideIcons.plus, color: AppColors.primary),
