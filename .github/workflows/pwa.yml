@@ -40,29 +40,22 @@ jobs:
           (cd build/web && zip -qr "$GITHUB_WORKSPACE/Repsi-pwa.zip" .)
           cp "$GITHUB_WORKSPACE/deploy/pwa.sh" "$GITHUB_WORKSPACE/pwa.sh"
 
-      - name: Upload to the VPS
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          passphrase: ${{ secrets.VPS_PASSPHRASE }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          source: "Repsi-pwa.zip,pwa.sh"
-          target: /tmp/repsi-pwa-${{ github.run_id }}
-
-      - name: Publish
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          passphrase: ${{ secrets.VPS_PASSPHRASE }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          script_stop: true
-          script: |
-            set -euo pipefail
-            D=/tmp/repsi-pwa-${{ github.run_id }}
-            bash "$D/pwa.sh" "$D/Repsi-pwa.zip"
-            rm -rf "$D"
-            curl -fsS https://my.repsi.app/release.txt
+      # Plain ssh/scp with the same key the API deploy uses (scp-action failed on this host).
+      - name: Upload and publish on the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USERNAME: ${{ secrets.VPS_USERNAME }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_PORT: ${{ secrets.VPS_PORT || 22 }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s
+' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
+          D=/tmp/repsi-pwa-${{ github.run_id }}
+          ssh $OPTS -p "$VPS_PORT" "$VPS_USERNAME@$VPS_HOST" "mkdir -p $D"
+          scp $OPTS -P "$VPS_PORT" Repsi-pwa.zip pwa.sh "$VPS_USERNAME@$VPS_HOST:$D/"
+          ssh $OPTS -p "$VPS_PORT" "$VPS_USERNAME@$VPS_HOST" "bash $D/pwa.sh $D/Repsi-pwa.zip && rm -rf $D"
+          curl -fsS "https://my.repsi.app/release.txt?t=$(date +%s)"
