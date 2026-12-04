@@ -13,7 +13,7 @@ from app.middleware.entitlements import require_feature
 from app.middleware.tenant import TenantContext, get_current_tenant, require_roles
 from app.models.ai import BILLABLE_STATUSES, AiUsageLog
 from app.models.user import Workspace
-from app.services import ai_core, ai_features
+from app.services import ai_connection, ai_core, ai_features
 from app.services.billing import BillingService
 
 router = APIRouter(prefix="/ai", tags=["AI"])
@@ -60,14 +60,17 @@ class CoachAskRequest(BaseModel):
 def ai_status(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
     """What the caller can use today: configuration, plan features and remaining Gemini calls."""
     ctx = ai_context(tenant, db)
+    own = ai_connection.describe(ai_connection.active_connection(db, tenant.user_id))
     if not tenant.workspace_id:
         return {
             **ai_core.quota_status(db, ctx),
+            "own_connection": own,
             "features": {"ai_assistant": True, "ai_insights": False, "ai_workouts": True},
         }
     features = BillingService.entitlement_snapshot(db, tenant.workspace_id)["features"]
     return {
         **ai_core.quota_status(db, ctx),
+        "own_connection": own,
         "features": {k: bool(features.get(k)) for k in ("ai_assistant", "ai_insights", "ai_workouts")},
     }
 
@@ -140,6 +143,66 @@ def ask_coach(data: CoachAskRequest, tenant: TenantContext = Depends(get_current
         equipment=data.equipment,
         days=data.days,
     )
+
+
+class FoodPhotoRequest(BaseModel):
+    # Base64 of a JPEG/PNG/WebP photo; the app downsizes to ~1024 px first (about 150-400 KB).
+    image_base64: str = Field(min_length=100, max_length=6_000_000)
+    mime_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
+
+
+@router.post("/food-photo")
+def recognise_food_photo(data: FoodPhotoRequest, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    """Snap a meal: dishes, estimated grams and macros, matched to the food catalog. Photo isn't stored."""
+    import base64
+    import binascii
+
+    try:
+        base64.b64decode(data.image_base64[:4096] + "=" * (-len(data.image_base64[:4096]) % 4), validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="That photo couldn't be read.") from exc
+    return ai_features.food_photo(db, ai_context(tenant, db), data.image_base64, data.mime_type)
+
+
+# ─── Connect your own AI (bring your own key) ───────────────────────────
+
+
+class AiConnectionIn(BaseModel):
+    provider: Literal["gemini", "openai_compatible"] = "gemini"
+    model: str = Field(min_length=2, max_length=120)
+    # Omit to keep the saved key (e.g. when only switching the model).
+    api_key: Optional[str] = Field(default=None, min_length=8, max_length=400)
+    base_url: Optional[str] = Field(default=None, max_length=300)
+    is_enabled: bool = True
+
+
+@router.get("/connection")
+def get_ai_connection(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    """The caller's own AI provider, if any. The key itself is never returned."""
+    return ai_connection.describe(ai_connection.get_connection(db, tenant.user_id))
+
+
+@router.put("/connection")
+def save_ai_connection(data: AiConnectionIn, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    row = ai_connection.save_connection(
+        db, tenant.user_id, provider=data.provider, model=data.model, api_key=data.api_key,
+        base_url=data.base_url, is_enabled=data.is_enabled,
+    )
+    return ai_connection.describe(row)
+
+
+@router.post("/connection/test")
+def test_ai_connection(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    row = ai_connection.get_connection(db, tenant.user_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Connect an AI provider first.")
+    return ai_connection.test_connection(db, row)
+
+
+@router.delete("/connection")
+def delete_ai_connection(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    ai_connection.delete_connection(db, tenant.user_id)
+    return {"connected": False}
 
 
 # ─── Super admin: usage and cost visibility ─────────────────────────────

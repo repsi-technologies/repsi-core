@@ -6,6 +6,7 @@ import '../../../../app/routes/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../shared/animations/repsi_stagger.dart';
+import '../../../ai/views/ai_connection_view.dart';
 import '../../../ai/views/ai_workout_coach_view.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/views/account_security_dialogs.dart';
@@ -107,6 +108,12 @@ class MemberProfileView extends ConsumerWidget {
         'badge': 'AI'
       },
       {
+        'icon': LucideIcons.plugZap,
+        'title': 'Connect your own AI',
+        'route': 'aiConnection',
+        'badge': null
+      },
+      {
         'icon': LucideIcons.bell,
         'title': context.l10n.notificationsAndAlerts,
         'route': 'notifications',
@@ -166,6 +173,8 @@ class MemberProfileView extends ConsumerWidget {
           context,
           MaterialPageRoute(
               builder: (_) => const AiWorkoutCoachView()));
+    } else if (route == 'aiConnection') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const AiConnectionView()));
     } else if (route == 'notifications') {
       Navigator.push(
           context,

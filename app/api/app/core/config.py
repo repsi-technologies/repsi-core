@@ -153,8 +153,13 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = "sqlite:///./repsi.db"
-    DATABASE_POOL_SIZE: int = 10
-    DATABASE_MAX_OVERFLOW: int = 20
+    # Per process. Production runs 2 API workers + the job worker against a managed Postgres with
+    # few connection slots (Aiven: ~20 usable). 10+20 per process exhausted it and random requests
+    # (OTP, login, nutrition) failed with "remaining connection slots are reserved". Keep
+    # (workers + 1) * (pool + overflow) under the plan's limit.
+    DATABASE_POOL_SIZE: int = 3
+    DATABASE_MAX_OVERFLOW: int = 2
+    DATABASE_POOL_TIMEOUT: int = 15  # seconds a request waits for a free pooled connection
 
     # In-process TTL cache (entitlements, platform overview). Per worker; see app/core/cache.py.
     CACHE_ENABLED: bool = True

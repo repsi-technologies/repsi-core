@@ -1136,3 +1136,68 @@ def coach_ask(
         ttl=timedelta(hours=24),
     )
     return {**res.data, "mode": "general", "metrics": compact_context, "source": res.source, "notice": res.notice, "disclaimer": DISCLAIMER}
+
+
+# ─── Food photo: "what's on my plate?" ─────────────────────────────────
+
+FOOD_PHOTO_SYSTEM = (
+    "You identify food in a photo for a calorie log used mostly in India (Tamil Nadu and Kerala first, "
+    "then all of India, then international). Name each distinct dish with its common Indian name "
+    "(e.g. 'Ven Pongal', 'Masala Dosa', 'Sambar', 'Coconut Chutney', 'Chicken Biryani'). Estimate the "
+    "edible amount in grams from plate size and portion. If the photo is not food, return no items.\n"
+    'Reply as {"items": [{"name": str, "grams": number, "confidence": "high"|"medium"|"low"}]} '
+    "with at most 6 items."
+)
+
+
+def food_photo(db: Session, ctx: AiContext, image_b64: str, mime_type: str) -> dict:
+    """Recognises dishes in a meal photo and matches each to the food catalog with scaled macros.
+
+    The photo is sent only to the AI provider (REPSI's Gemini or the person's own connected key)
+    and is not stored.
+    """
+    from app.services.personal import PersonalFitnessService
+
+    def fallback() -> dict:
+        return {"items": []}
+
+    def validate(raw: dict) -> dict:
+        items = []
+        for it in (raw.get("items") or [])[:6]:
+            name = clean_text(it.get("name"), 80)
+            grams = float(it.get("grams") or 0)
+            if not name or not (5 <= grams <= 2000):
+                continue
+            conf = it.get("confidence") if it.get("confidence") in ("high", "medium", "low") else "medium"
+            items.append({"name": name, "grams": round(grams), "confidence": conf})
+        return {"items": items}
+
+    result = ai_core.run(
+        db, ctx, "food_photo",
+        system=FOOD_PHOTO_SYSTEM,
+        prompt="Identify the dishes in this photo and estimate grams of each.",
+        validate=validate, fallback=fallback, max_tokens=500, temperature=0.2,
+        images=[(mime_type, image_b64)],
+    )
+    svc = PersonalFitnessService(db, ctx.user_id)
+    out = []
+    for it in result.data.get("items", []):
+        matches = svc.search_foods(search=it["name"], limit=3)
+        if not matches:
+            # Fall back to the dish's last word ("Ghee Roast Dosa" -> "dosa").
+            last = it["name"].split()[-1] if it["name"].split() else ""
+            matches = svc.search_foods(search=last, limit=3) if len(last) >= 3 else []
+        best = matches[0] if matches else None
+        entry = {**it, "food": best, "alternatives": matches[1:]}
+        if best:
+            factor = it["grams"] / max(1.0, float(best["serving_grams"] or 100))
+            entry["servings"] = round(factor, 2)
+            entry["calories"] = round(best["calories"] * factor)
+            entry["protein_g"] = round(best["protein_g"] * factor, 1)
+            entry["carbs_g"] = round(best["carbs_g"] * factor, 1)
+            entry["fat_g"] = round(best["fat_g"] * factor, 1)
+        out.append(entry)
+    notice = result.notice
+    if not result.ai and not notice:
+        notice = "Couldn't recognise the photo right now. Search for the dish instead."
+    return {"items": out, "ai": result.ai, "notice": notice}

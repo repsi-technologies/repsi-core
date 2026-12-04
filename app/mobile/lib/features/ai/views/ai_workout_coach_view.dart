@@ -16,6 +16,7 @@ import '../../coaching/data/coaching_models.dart';
 import '../../coaching/views/workout_runner_view.dart';
 import '../models/workout_plan_model.dart';
 import '../providers/ai_coach_provider.dart';
+import 'ai_connection_view.dart';
 
 class AiWorkoutCoachView extends ConsumerStatefulWidget {
   final bool embedded;
@@ -120,6 +121,13 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Connect your own AI',
+            icon: const Icon(LucideIcons.plugZap, size: 20),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiConnectionView())),
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

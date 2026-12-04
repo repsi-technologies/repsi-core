@@ -304,7 +304,7 @@ class _FlickerFlameState extends State<_FlickerFlame> with SingleTickerProviderS
   }
 }
 
-/// Weekly goal · milestones · distance, as three equal tiles.
+/// Workouts this week · milestones · distance, as three equal tiles.
 class HomeStatTiles extends StatelessWidget {
   final String weekly;
   final String milestones;
@@ -336,7 +336,7 @@ class HomeStatTiles extends StatelessWidget {
           ),
         );
     return Row(children: [
-      tile(LucideIcons.target, weekly, 'Weekly Goal'),
+      tile(LucideIcons.dumbbell, weekly, 'Workouts this week'),
       const SizedBox(width: 10),
       tile(LucideIcons.hourglass, milestones, 'Milestones'),
       const SizedBox(width: 10),

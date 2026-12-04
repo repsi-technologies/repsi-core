@@ -912,7 +912,6 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
     final todayWorkout = home?['today_workout'] as Map<String, dynamic>?;
     final streak = (home?['streak_days'] as num?)?.toInt() ?? 0;
     final weekSessions = (home?['weekly_sessions'] as num?)?.toInt() ?? 0;
-    final weekTarget = (home?['weekly_target'] as num?)?.toInt() ?? 3;
     final profile = state.profile ?? (home?['profile'] as Map<String, dynamic>?);
 
     final summary = home?['today_summary'] is Map ? Map<String, dynamic>.from(home!['today_summary'] as Map) : const <String, dynamic>{};
@@ -969,7 +968,7 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 HomeStatTiles(
-                  weekly: '$weekSessions/$weekTarget',
+                  weekly: '$weekSessions',
                   milestones: '${ach['earned_count'] ?? 0}/${ach['total_count'] ?? 7}',
                   distance: '${home?['weekly_distance_km'] ?? 0} km',
                   onTap: onOpenProgress,
@@ -1008,7 +1007,7 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           HomeStatTiles(
-            weekly: '$weekSessions/$weekTarget',
+            weekly: '$weekSessions',
             milestones: '${ach['earned_count'] ?? 0}/${ach['total_count'] ?? 7}',
             distance: '${home?['weekly_distance_km'] ?? 0} km',
             onTap: onOpenProgress,

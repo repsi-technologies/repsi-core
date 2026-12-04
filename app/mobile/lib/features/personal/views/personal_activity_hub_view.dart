@@ -101,6 +101,8 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                 ),
               ),
               const SizedBox(height: 12),
+              _ActivityStreakCard(activities: personal.activities),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(child: _HubLink(icon: LucideIcons.chartColumn, label: 'Progress', onTap: () => open(const ActivityProgressView()))),
@@ -208,6 +210,70 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Consecutive active days (any logged activity) plus the last 7 days as dots. Today not yet
+/// done keeps yesterday's streak alive until midnight.
+class _ActivityStreakCard extends StatelessWidget {
+  final List<Map<String, dynamic>> activities;
+  const _ActivityStreakCard({required this.activities});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final days = <DateTime>{};
+    for (final a in activities) {
+      final t = DateTime.tryParse(a['started_at']?.toString() ?? '')?.toLocal();
+      if (t != null) days.add(DateUtils.dateOnly(t));
+    }
+    final today = DateUtils.dateOnly(DateTime.now());
+    var cursor = days.contains(today) ? today : today.subtract(const Duration(days: 1));
+    var streak = 0;
+    while (days.contains(cursor)) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    final week = [for (var i = 6; i >= 0; i--) today.subtract(Duration(days: i))];
+    final active7 = week.where(days.contains).length;
+    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    return DashCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(LucideIcons.flame, size: 22, color: streak > 0 ? AppColors.primary : p.textMuted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              streak == 0 ? 'Start a streak today' : '$streak-day streak',
+              style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800),
+            ),
+          ),
+          Text('$active7 of 7 days', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+        ]),
+        const SizedBox(height: 12),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          for (final d in week)
+            Column(children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: days.contains(d) ? AppColors.primary : p.surfaceSecondary,
+                  border: d == today ? Border.all(color: AppColors.primary, width: 2) : null,
+                ),
+                child: days.contains(d) ? const Icon(LucideIcons.check, size: 16, color: Colors.white) : null,
+              ),
+              const SizedBox(height: 4),
+              Text(letters[d.weekday - 1], style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
+            ]),
+        ]),
+        if (streak > 0 && !days.contains(today)) ...[
+          const SizedBox(height: 10),
+          Text('Move today to keep your streak going.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+        ],
+      ]),
     );
   }
 }

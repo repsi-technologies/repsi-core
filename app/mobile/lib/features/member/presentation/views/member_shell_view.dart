@@ -12,6 +12,7 @@ import '../../../auth/providers/auth_provider.dart';
 import '../../../coaching/views/workout_plan_view.dart';
 import '../../../personal/views/personal_activity_hub_view.dart';
 import '../../../personal/views/personal_nutrition_view.dart';
+import '../../../workouts/views/workout_days_view.dart';
 import 'member_activity_view.dart';
 import 'member_home_view.dart';
 import 'member_profile_view.dart';
@@ -74,7 +75,8 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
               onOpenAiCoach: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiWorkoutCoachView())),
             ),
             const PersonalActivityHubView(),
-            const WorkoutPlanView(embedded: true),
+            // Independent users: day types (Leg Day, Chest Day…) ticked on a calendar.
+            const WorkoutDaysView(),
             const PersonalNutritionView(embedded: true),
             const MemberProfileView(),
           ];

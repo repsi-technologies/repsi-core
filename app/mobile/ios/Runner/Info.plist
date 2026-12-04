@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>REPSI uses the camera to scan your gym's QR code for check-in and to take your profile photo.</string>
+	<string>REPSI uses the camera to scan your gym's QR code for check-in, take your profile photo, and snap your meals to log them.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>REPSI uses your location to record the route, distance and pace of runs, walks and rides you start.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
@@ -14,7 +14,7 @@
 		<string>audio</string>
 	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>REPSI uses your photos only when you choose a profile photo.</string>
+	<string>REPSI uses your photos only when you choose a profile photo or a meal photo to log.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

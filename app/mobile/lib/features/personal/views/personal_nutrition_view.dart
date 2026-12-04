@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +13,10 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_card.dart';
+import '../../../core/api/api_endpoints.dart';
 import '../../../core/api/api_error.dart';
+import '../../../core/providers/api_provider.dart';
+import 'package:image_picker/image_picker.dart';
 import '../data/personal_repository.dart';
 import '../providers/personal_provider.dart';
 import '../../../shared/widgets/dash_widgets.dart';
@@ -91,6 +96,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
   Future<void> _showFoodSearchSheet(String slot) async {
     final searchCtrl = TextEditingController();
     String? regionFilter;
+    var searchSeq = 0;
     List<Map<String, dynamic>> results = await ref.read(personalRepositoryProvider).searchFoods();
     if (!mounted) return;
 
@@ -101,12 +107,13 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
           Future<void> runSearch() async {
+            final seq = ++searchSeq;
             final list = await ref.read(personalRepositoryProvider).searchFoods(
                   search: searchCtrl.text,
                   region: regionFilter == 'custom' ? null : regionFilter,
                   customOnly: regionFilter == 'custom',
                 );
-            if (ctx.mounted) setSheet(() => results = list);
+            if (ctx.mounted && seq == searchSeq) setSheet(() => results = list); // ignore stale answers
           }
 
           return DraggableScrollableSheet(
@@ -127,6 +134,14 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           style: AppTypography.headingMedium,
                         ),
                       ),
+                      IconButton.filledTonal(
+                        tooltip: 'Snap your meal',
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _snapMeal(slot);
+                        },
+                        icon: const Icon(LucideIcons.camera, size: 18),
+                      ),
                       TextButton.icon(
                         onPressed: () async {
                           Navigator.pop(ctx);
@@ -141,7 +156,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                   TextField(
                     controller: searchCtrl,
                     decoration: InputDecoration(
-                      hintText: 'Search Idli, Dosa, Pongal, Rice, Chicken…',
+                      hintText: 'Search Pongal, Dosa, Biryani, Pizza…',
                       prefixIcon: const Icon(LucideIcons.search, size: 18),
                       border: const OutlineInputBorder(),
                       suffixIcon: searchCtrl.text.isNotEmpty
@@ -167,7 +182,9 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           ('kerala', 'Kerala'),
                           ('south_indian', 'South Indian'),
                           ('north_indian', 'North Indian'),
-                          ('international', 'Whole Foods'),
+                          ('international', 'International'),
+                          ('chinese', 'Chinese'),
+                          ('italian', 'Italian'),
                           ('custom', 'My Foods'),
                         ]) ...[
                           ChoiceChip(
@@ -221,93 +238,265 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
   }
 
   Future<void> _showPortionConfirmSheet(String slot, Map<String, dynamic> food) async {
-    double qty = 1.0;
-    String unit = food['unit_type']?.toString() ?? 'serving';
-    final qtyCtrl = TextEditingController(text: '1');
+    // Amount is either servings of the catalog portion ("1 cup (200g)") or grams; macros follow.
+    final servingGrams = ((food['serving_grams'] as num?)?.toDouble() ?? 100).clamp(1, 5000).toDouble();
+    bool byGrams = false;
+    double servings = 1.0;
+    final gramsCtrl = TextEditingController(text: servingGrams.round().toString());
 
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) {
-          final cal = ((food['calories'] as num).toDouble() * qty);
-          final pro = ((food['protein_g'] as num).toDouble() * qty);
-          final carb = ((food['carbs_g'] as num).toDouble() * qty);
-          final fat = ((food['fat_g'] as num).toDouble() * qty);
+          final p = ctx.palette;
+          final factor = byGrams ? ((double.tryParse(gramsCtrl.text) ?? 0) / servingGrams) : servings;
+          double v(String k) => (food[k] as num? ?? 0).toDouble() * factor;
+          final cal = v('calories'), pro = v('protein_g'), carb = v('carbs_g'), fat = v('fat_g');
+          String fmt(double x) => x == x.roundToDouble() ? x.toStringAsFixed(0) : x.toStringAsFixed(1);
           return Padding(
-            padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
+            padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(food['name']?.toString() ?? '', style: AppTypography.headingMedium),
-                Text('${food['serving_label']} • ${food['source']}', style: AppTypography.caption),
+                Text(food['name']?.toString() ?? '', style: AppTypography.headingMedium.copyWith(color: p.text)),
+                Text('1 serving = ${food['serving_label']}', style: AppTypography.caption.copyWith(color: p.textSecondary)),
                 const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: qtyCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(labelText: 'Quantity', border: OutlineInputBorder()),
-                        onChanged: (v) {
-                          final p = double.tryParse(v);
-                          if (p != null && p > 0) setSheet(() => qty = p);
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: unit,
-                        decoration: const InputDecoration(labelText: 'Unit', border: OutlineInputBorder()),
-                        items: const [
-                          DropdownMenuItem(value: 'piece', child: Text('Pieces')),
-                          DropdownMenuItem(value: 'serving', child: Text('Servings')),
-                          DropdownMenuItem(value: 'cup', child: Text('Cups')),
-                          DropdownMenuItem(value: 'grams', child: Text('Grams (x100g)')),
-                          DropdownMenuItem(value: 'ml', child: Text('ml')),
-                          DropdownMenuItem(value: 'tbsp', child: Text('Tbsp')),
-                        ],
-                        onChanged: (v) => setSheet(() => unit = v ?? unit),
-                      ),
-                    ),
+                SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Servings'), icon: Icon(LucideIcons.utensils, size: 16)),
+                    ButtonSegment(value: true, label: Text('Grams'), icon: Icon(LucideIcons.scale, size: 16)),
                   ],
+                  selected: {byGrams},
+                  onSelectionChanged: (sel) => setSheet(() {
+                    byGrams = sel.first;
+                    gramsCtrl.text = (servings * servingGrams).round().toString();
+                  }),
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  '${cal.round()} kcal • ${pro.toStringAsFixed(1)}g P · ${carb.toStringAsFixed(1)}g C · ${fat.toStringAsFixed(1)}g F',
-                  style: AppTypography.labelLarge.copyWith(color: AppColors.primary),
+                if (!byGrams)
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final q in const [0.5, 1.0, 1.5, 2.0, 3.0])
+                      ChoiceChip(
+                        label: Text('${fmt(q)} ×'),
+                        selected: servings == q,
+                        showCheckmark: false,
+                        selectedColor: AppColors.primary,
+                        labelStyle: AppTypography.labelLarge.copyWith(
+                            color: servings == q ? Colors.white : p.text, fontWeight: FontWeight.w700),
+                        onSelected: (_) => setSheet(() => servings = q),
+                      ),
+                    IconButton.outlined(
+                      tooltip: 'Less',
+                      onPressed: servings > 0.25 ? () => setSheet(() => servings = (servings - 0.25).clamp(0.25, 20)) : null,
+                      icon: const Icon(LucideIcons.minus, size: 16),
+                    ),
+                    IconButton.outlined(
+                      tooltip: 'More',
+                      onPressed: () => setSheet(() => servings = (servings + 0.25).clamp(0.25, 20)),
+                      icon: const Icon(LucideIcons.plus, size: 16),
+                    ),
+                  ])
+                else
+                  TextField(
+                    controller: gramsCtrl,
+                    autofocus: true,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(labelText: 'How many grams?', suffixText: 'g', border: OutlineInputBorder()),
+                    onChanged: (_) => setSheet(() {}),
+                  ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(12)),
+                  child: Row(children: [
+                    Text('${cal.round()} kcal', style: AppTypography.headingSmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                    const Spacer(),
+                    Text('${pro.toStringAsFixed(1)}g P · ${carb.toStringAsFixed(1)}g C · ${fat.toStringAsFixed(1)}g F',
+                        style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w600)),
+                  ]),
                 ),
                 const SizedBox(height: 14),
                 RepsiButton(
                   text: 'Add to ${slot[0].toUpperCase()}${slot.substring(1)}',
                   isFullWidth: true,
-                  onPressed: () async {
-                    await ref.read(personalRepositoryProvider).logFood({
-                      'logged_on': _dateIso,
-                      'meal_slot': slot,
-                      'food_item_id': food['id'],
-                      'food_name': food['name'],
-                      'quantity': qty,
-                      'unit': unit,
-                      'calories': cal,
-                      'protein_g': pro,
-                      'carbs_g': carb,
-                      'fat_g': fat,
-                      'is_estimated': food['is_estimated'] ?? true,
-                      'client_ref': 'food-${DateTime.now().microsecondsSinceEpoch}',
-                    });
-                    if (ctx.mounted) Navigator.pop(ctx);
-                    await _load();
-                    await ref.read(personalFitnessProvider.notifier).refreshAll();
-                  },
+                  onPressed: factor <= 0
+                      ? null
+                      : () async {
+                          await ref.read(personalRepositoryProvider).logFood({
+                            'logged_on': _dateIso,
+                            'meal_slot': slot,
+                            'food_item_id': food['id'],
+                            'food_name': food['name'],
+                            'quantity': byGrams ? (double.tryParse(gramsCtrl.text) ?? 0) : servings,
+                            'unit': byGrams ? 'g' : 'serving',
+                            'calories': cal,
+                            'protein_g': pro,
+                            'carbs_g': carb,
+                            'fat_g': fat,
+                            'is_estimated': food['is_estimated'] ?? true,
+                            'client_ref': 'food-${DateTime.now().microsecondsSinceEpoch}',
+                          });
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          await _load();
+                          await ref.read(personalFitnessProvider.notifier).refreshAll();
+                        },
                 ),
               ],
             ),
           );
         },
       ),
+    );
+  }
+
+  /// Snap a meal: the AI names each dish and estimates grams; the person checks and adds them.
+  Future<void> _snapMeal(String slot) async {
+    final picker = ImagePicker();
+    XFile? shot;
+    try {
+      shot = await picker.pickImage(source: ImageSource.camera, maxWidth: 1024, maxHeight: 1024, imageQuality: 70);
+    } catch (_) {
+      shot = null;
+    }
+    shot ??= await picker.pickImage(source: ImageSource.gallery, maxWidth: 1024, maxHeight: 1024, imageQuality: 70);
+    if (shot == null || !mounted) return;
+    final bytes = await shot.readAsBytes();
+    final mime = shot.name.toLowerCase().endsWith('.png')
+        ? 'image/png'
+        : shot.name.toLowerCase().endsWith('.webp')
+            ? 'image/webp'
+            : 'image/jpeg';
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        content: Row(children: [
+          SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+          SizedBox(width: 16),
+          Expanded(child: Text('Looking at your plate…')),
+        ]),
+      ),
+    );
+    Map<String, dynamic> result;
+    try {
+      final res = await ref.read(apiClientProvider).post(ApiEndpoints.aiFoodPhoto, data: {
+        'image_base64': base64Encode(bytes),
+        'mime_type': mime,
+      });
+      result = Map<String, dynamic>.from(res.data as Map);
+    } catch (e) {
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not read the photo: ${e is ApiError ? e.message : e}')));
+      }
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context, rootNavigator: true).pop();
+    final items = [
+      for (final it in (result['items'] as List? ?? const []))
+        if (it is Map && it['food'] is Map) Map<String, dynamic>.from(it)
+    ];
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(result['notice']?.toString() ?? 'Couldn\'t recognise a dish. Search for it instead.'),
+      ));
+      return;
+    }
+    await _showPhotoResults(slot, items, result['notice']?.toString());
+  }
+
+  Future<void> _showPhotoResults(String slot, List<Map<String, dynamic>> items, String? notice) async {
+    final keep = List<bool>.filled(items.length, true);
+    final grams = [for (final it in items) (it['grams'] as num?)?.toDouble() ?? 100];
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
+        final p = ctx.palette;
+        double macro(int i, String k) {
+          final f = Map<String, dynamic>.from(items[i]['food'] as Map);
+          final sg = ((f['serving_grams'] as num?)?.toDouble() ?? 100).clamp(1, 5000);
+          return (f[k] as num? ?? 0).toDouble() * grams[i] / sg;
+        }
+
+        final total = [for (var i = 0; i < items.length; i++) if (keep[i]) macro(i, 'calories')].fold<double>(0, (a, b) => a + b);
+        return Padding(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(ctx).bottom + 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('On your plate', style: AppTypography.headingMedium.copyWith(color: p.text)),
+            Text('Check the dishes and amounts, then add them.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+            if (notice != null) Text(notice, style: AppTypography.caption.copyWith(color: AppColors.warning)),
+            const SizedBox(height: 10),
+            Flexible(
+              child: ListView(shrinkWrap: true, children: [
+                for (var i = 0; i < items.length; i++)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: keep[i],
+                    activeColor: AppColors.primary,
+                    onChanged: (v) => setSheet(() => keep[i] = v ?? false),
+                    title: Text((items[i]['food'] as Map)['name'].toString(), style: AppTypography.labelLarge.copyWith(color: p.text)),
+                    subtitle: Row(children: [
+                      IconButton(
+                        tooltip: 'Less',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(LucideIcons.minus, size: 16),
+                        onPressed: grams[i] > 20 ? () => setSheet(() => grams[i] = (grams[i] - 25).clamp(10, 2000)) : null,
+                      ),
+                      Text('${grams[i].round()} g', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                      IconButton(
+                        tooltip: 'More',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(LucideIcons.plus, size: 16),
+                        onPressed: () => setSheet(() => grams[i] = (grams[i] + 25).clamp(10, 2000)),
+                      ),
+                      const Spacer(),
+                      Text('${macro(i, 'calories').round()} kcal', style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                    ]),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            RepsiButton(
+              text: 'Add ${keep.where((k) => k).length} · ${total.round()} kcal',
+              isFullWidth: true,
+              onPressed: keep.every((k) => !k)
+                  ? null
+                  : () async {
+                      final repo = ref.read(personalRepositoryProvider);
+                      for (var i = 0; i < items.length; i++) {
+                        if (!keep[i]) continue;
+                        final f = Map<String, dynamic>.from(items[i]['food'] as Map);
+                        await repo.logFood({
+                          'logged_on': _dateIso,
+                          'meal_slot': slot,
+                          'food_item_id': f['id'],
+                          'food_name': f['name'],
+                          'quantity': grams[i].roundToDouble(),
+                          'unit': 'g',
+                          'calories': macro(i, 'calories'),
+                          'protein_g': macro(i, 'protein_g'),
+                          'carbs_g': macro(i, 'carbs_g'),
+                          'fat_g': macro(i, 'fat_g'),
+                          'is_estimated': true,
+                          'notes': 'From photo',
+                          'client_ref': 'photo-${DateTime.now().microsecondsSinceEpoch}-$i',
+                        });
+                      }
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      await _load();
+                      await ref.read(personalFitnessProvider.notifier).refreshAll();
+                    },
+            ),
+          ]),
+        );
+      }),
     );
   }
 

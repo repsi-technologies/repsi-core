@@ -149,8 +149,16 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
     _pausedTotal = Duration.zero;
     _pausedAt = null;
     _track = TrackAccumulator(kind);
-    await (await _j).begin(JournalStart(clientRef: _clientRef!, kind: kind, startedAt: now));
-    if (kind.usesGps) _listen();
+    try {
+      await (await _j).begin(JournalStart(clientRef: _clientRef!, kind: kind, startedAt: now));
+    } catch (_) {
+      // Crash recovery is a bonus: a storage failure must never stop the recording itself.
+    }
+    if (kind.usesGps) {
+      try {
+        _listen();
+      } catch (_) {/* no GPS: time is still recorded */}
+    }
     _startTimers();
     _publish(RecorderStatus.recording);
   }

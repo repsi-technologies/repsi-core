@@ -230,10 +230,14 @@ def cache_put(db: Session, key: str, feature: str, workspace_id: Optional[str], 
 # ─── Gemini ────────────────────────────────────────────────────────────
 
 
-def _gemini_once(model: str, system: str, prompt: str, max_tokens: int, temperature: float) -> tuple[dict, dict]:
+def _gemini_once(model: str, system: str, prompt: str, max_tokens: int, temperature: float,
+                 images: Optional[list[tuple[str, str]]] = None) -> tuple[dict, dict]:
+    parts: list[dict] = [{"text": prompt}]
+    for mime, data in images or []:
+        parts.append({"inline_data": {"mime_type": mime, "data": data}})
     body = {
         "systemInstruction": {"parts": [{"text": f"{GUARD}\n\n{system}"}]},
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "contents": [{"role": "user", "parts": parts}],
         "generationConfig": {
             "temperature": temperature,
             "maxOutputTokens": max_tokens,
@@ -294,8 +298,31 @@ def run(
     temperature: float = 0.3,
     key: Optional[str] = None,
     ttl: timedelta = timedelta(hours=24),
+    images: Optional[list[tuple[str, str]]] = None,
 ) -> AiResult:
-    if key:
+    # A person's own key ("Connect your own AI") wins: no REPSI quota, no shared cache.
+    from app.services import ai_connection
+
+    own = ai_connection.active_connection(db, ctx.user_id)
+    if own is not None:
+        started = time.perf_counter()
+        model_label = f"own:{own.model}"[:60]
+        try:
+            raw, usage = ai_connection.call(own, f"{GUARD}\n\n{system}", prompt, max_tokens=max_tokens,
+                                            temperature=temperature, images=images)
+            data = validate(raw)
+        except ai_connection.ProviderError as exc:
+            log_usage(db, ctx, feature, "own_error", model=model_label, error=str(exc))
+            return AiResult(fallback(), "fallback", notice=f"Your connected AI didn't answer ({exc}). Showing the standard answer.")
+        except (ValueError, TypeError, KeyError) as exc:
+            log_usage(db, ctx, feature, "own_invalid", model=model_label, error=str(exc))
+            return AiResult(fallback(), "fallback",
+                            notice="Your connected AI's answer didn't pass our checks, so this is the standard answer.")
+        log_usage(db, ctx, feature, "own_key", model=model_label, usage=usage,
+                  latency_ms=int((time.perf_counter() - started) * 1000))
+        return AiResult(data, "ai", model_label, usage=usage)
+
+    if key and not images:
         hit = cache_get(db, key)
         if hit:
             log_usage(db, ctx, feature, "cached", model=hit.model)
@@ -315,7 +342,7 @@ def run(
     last_error: Optional[AiUnavailable] = None
     for model in models:
         try:
-            raw, usage = _gemini_once(model, system, prompt, max_tokens, temperature)
+            raw, usage = _gemini_once(model, system, prompt, max_tokens, temperature, images)
         except AiUnavailable as exc:
             last_error = exc
             if exc.status == "retryable":
@@ -328,7 +355,7 @@ def run(
             log_usage(db, ctx, feature, "invalid_output", model=model, usage=usage, latency_ms=latency, error=str(exc))
             return AiResult(fallback(), "fallback", notice="The AI answer didn't pass our checks, so this is the standard answer.")
         log_usage(db, ctx, feature, "ok", model=model, usage=usage, latency_ms=latency)
-        if key:
+        if key and not images:
             cache_put(db, key, feature, ctx.workspace_id, data, model, ttl)
         return AiResult(data, "ai", model, usage=usage)
 

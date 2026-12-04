@@ -5,11 +5,11 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
 from fastapi import HTTPException
-from sqlalchemy import func, or_
+from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
 
 from app.core import polyline as route_codec
-from app.core.food_seed import seed_food_catalog
+from app.core.food_seed import CURATED_FOODS, SEARCH_ALIASES, seed_food_catalog
 from app.models.health import HealthDailyActivity
 from app.models.personal import (
     PersonalActivityStream,
@@ -811,8 +811,13 @@ class PersonalFitnessService:
     # ── Nutrition, Food Database, Custom Meals & Water ───────────────────
 
     def _ensure_food_catalog(self) -> None:
-        has_any = self.db.query(PersonalFoodItem.id).filter(PersonalFoodItem.user_id.is_(None)).first()
-        if not has_any:
+        # Seeds the first time, and again whenever a release adds dishes (idempotent by slug).
+        have = (
+            self.db.query(func.count(PersonalFoodItem.id))
+            .filter(PersonalFoodItem.user_id.is_(None), PersonalFoodItem.slug.isnot(None))
+            .scalar()
+        )
+        if (have or 0) < len(CURATED_FOODS):
             seed_food_catalog(self.db)
 
     def _food_out(self, row: PersonalFoodItem) -> dict[str, Any]:
@@ -850,18 +855,33 @@ class PersonalFitnessService:
             q = q.filter(PersonalFoodItem.user_id == self.user_id)
         else:
             q = q.filter(or_(PersonalFoodItem.user_id.is_(None), PersonalFoodItem.user_id == self.user_id))
-        if region:
-            q = q.filter(PersonalFoodItem.region == region.strip().lower())
+        words = [w for w in (search or "").strip().lower().replace(",", " ").split() if w][:5]
+        if words:
+            # Every typed word must match the name (or one of its known local spellings).
+            clauses = []
+            for w in words:
+                options = {w, *SEARCH_ALIASES.get(w, "").split()}
+                clauses.append(or_(*[func.lower(PersonalFoodItem.name).like(f"%{o}%") for o in options]))
+            q = q.filter(and_(*clauses))
         if category:
             q = q.filter(PersonalFoodItem.category == category.strip().lower())
-        if search and search.strip():
-            term = f"%{search.strip().lower()}%"
-            q = q.filter(or_(func.lower(PersonalFoodItem.name).like(term), func.lower(PersonalFoodItem.region).like(term)))
-        rows = (
-            q.order_by(PersonalFoodItem.user_id.desc(), PersonalFoodItem.name.asc())
-            .limit(max(1, min(limit, 200)))
-            .all()
-        )
+        base = q
+        if region:
+            q = q.filter(PersonalFoodItem.region == region.strip().lower())
+        cap = max(1, min(limit, 200))
+        rows = q.order_by(PersonalFoodItem.user_id.desc(), PersonalFoodItem.name.asc()).limit(cap * 3).all()
+        if words and region and not rows:
+            # Searching inside one cuisine found nothing: look everywhere rather than say "no dish".
+            rows = base.order_by(PersonalFoodItem.user_id.desc(), PersonalFoodItem.name.asc()).limit(cap * 3).all()
+        if words:
+            first = words[0]
+
+            def rank(r: PersonalFoodItem) -> tuple:
+                n = r.name.lower()
+                return (r.user_id is None, not n.startswith(first), first not in n.split(), len(n))
+
+            rows.sort(key=rank)
+        rows = rows[:cap]
         return [self._food_out(r) for r in rows]
 
     def create_custom_food(self, data: PersonalFoodItemCreate) -> dict[str, Any]:

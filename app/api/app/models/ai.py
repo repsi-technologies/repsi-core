@@ -6,7 +6,7 @@ per-feature cost and cache-hit rates come from real data. Only rows with status 
 were actual Gemini calls and count against quotas; `kb`, `cached`, `rules` and `fallback` answers
 cost nothing.
 """
-from sqlalchemy import Column, DateTime, Index, Integer, String, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Index, Integer, String, Text
 
 from app.core.database import Base
 from app.models.base import TimestampMixin, generate_uuid
@@ -47,3 +47,24 @@ class AiResponseCache(Base, TimestampMixin):
     payload = Column(Text, nullable=False)  # validated JSON answer
     model = Column(String(60), nullable=True)
     expires_at = Column(DateTime, nullable=False)
+
+
+class UserAiConnection(Base, TimestampMixin):
+    """A person's own AI provider ("bring your own key"), used instead of REPSI's shared Gemini.
+
+    The key is encrypted at rest (see app.services.ai_connection) and never returned by the API;
+    only its last four characters are shown back. One row per user; deleted with the account.
+    """
+
+    __tablename__ = "user_ai_connections"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    provider = Column(String(24), nullable=False, default="gemini")  # gemini | openai_compatible
+    base_url = Column(String(300), nullable=True)  # openai_compatible only, e.g. https://api.groq.com/openai/v1
+    model = Column(String(120), nullable=False)
+    api_key_encrypted = Column(Text, nullable=False)
+    key_hint = Column(String(8), nullable=False, default="")
+    is_enabled = Column(Boolean, nullable=False, default=True)
+    last_tested_at = Column(DateTime, nullable=True)
+    last_test_ok = Column(Boolean, nullable=True)

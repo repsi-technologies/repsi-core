@@ -149,6 +149,53 @@ CURATED_FOODS: list[dict] = [
 ]
 
 
+# Second wave: regional Indian, street food, sweets and international dishes.
+from app.core.food_seed_more import more_foods  # noqa: E402
+
+CURATED_FOODS += more_foods(_f)
+
+# Words people type that differ from the catalog name ("pongal" finds "Ven Pongal" already; these
+# cover spellings and local names). Searched together with the name.
+SEARCH_ALIASES: dict[str, str] = {
+    "pongal": "ven pongal sakkarai pongal",
+    "kozhukattai": "modak",
+    "thayir": "curd",
+    "mor": "buttermilk",
+    "chaas": "buttermilk",
+    "sadam": "rice",
+    "saadam": "rice",
+    "chapathi": "chapati",
+    "roti": "chapati",
+    "paratha": "parotta paratha",
+    "porotta": "parotta",
+    "biriyani": "biryani",
+    "briyani": "biryani",
+    "omlet": "omelette",
+    "omelet": "omelette",
+    "egg": "egg",
+    "kozhi": "chicken",
+    "koli": "chicken",
+    "meen": "fish",
+    "eral": "prawn",
+    "keerai": "spinach keerai",
+    "kurma": "kurma korma",
+    "korma": "kurma",
+    "vadai": "vada",
+    "vadey": "vada",
+    "uttapam": "uthappam",
+    "uthapam": "uthappam",
+    "dosai": "dosa",
+    "idly": "idli",
+    "sambhar": "sambar",
+    "rasam": "rasam",
+    "kanji": "porridge koozh",
+    "coffee": "coffee",
+    "tea": "chai tea",
+    "chai": "chai tea",
+    "noodles": "noodles",
+    "maggi": "noodles",
+}
+
 def seed_food_catalog(db: Session) -> int:
     """Idempotently inserts curated foods that don't already exist by slug."""
     existing_slugs = {

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:battery_plus/battery_plus.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -43,11 +45,24 @@ class _RecordViewState extends ConsumerState<RecordView> {
   bool _centered = false;
   Timer? _waitTimer;
 
-  /// After 6 s of searching, let the user start anyway (indoors, dense cities).
+  bool _batterySaver = false;
+  bool _batteryDismissed = false;
+
+  /// Battery saver throttles GPS on Android and iOS (Low Power Mode): fixes arrive late or not at
+  /// all, which is the usual reason a recording "can't find GPS". Unsupported platforms say no.
+  Future<void> _checkBatterySaver() async {
+    if (kIsWeb) return;
+    try {
+      final on = await Battery().isInBatterySaveMode.timeout(const Duration(seconds: 2));
+      if (mounted && on != _batterySaver) setState(() => _batterySaver = on);
+    } catch (_) {/* not supported here */}
+  }
+
+  /// After 3 s of searching, say so: Start itself is never blocked on GPS.
   void _startWaiting() {
     _waitTimer?.cancel();
     _waitedLong = false;
-    _waitTimer = Timer(const Duration(seconds: 6), () {
+    _waitTimer = Timer(const Duration(seconds: 3), () {
       if (mounted) setState(() => _waitedLong = true);
     });
   }
@@ -60,11 +75,18 @@ class _RecordViewState extends ConsumerState<RecordView> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final recorder = ref.read(activityRecorderProvider.notifier);
-      // A recording killed by the OS comes back first; otherwise warm up the GPS.
-      final restored = await recorder.restore();
+      _startWaiting();
+      unawaited(_checkBatterySaver());
+      // A recording killed by the OS comes back first; otherwise warm up the GPS. A broken local
+      // journal must never leave the screen stuck, so failures fall through to a fresh start.
+      var restored = false;
+      try {
+        restored = await recorder.restore();
+      } catch (_) {}
       if (!restored) {
-        _startWaiting();
-        await recorder.prepare(widget.initialKind);
+        try {
+          await recorder.prepare(widget.initialKind);
+        } catch (_) {}
       }
       _applyWakelock();
     });
@@ -249,6 +271,9 @@ class _RecordViewState extends ConsumerState<RecordView> {
             ),
             _Panel(
               waitedLong: _waitedLong,
+              batterySaver: _batterySaver && !_batteryDismissed,
+              onDismissBattery: () => setState(() => _batteryDismissed = true),
+              onStartWithoutGps: _start,
               state: s,
               finishing: _finishing,
               voiceOn: _voiceOn,
@@ -296,9 +321,15 @@ class _Panel extends StatelessWidget {
     required this.onAwake,
     required this.onGrant,
     this.waitedLong = false,
+    this.batterySaver = false,
+    this.onDismissBattery,
+    this.onStartWithoutGps,
   });
 
   final bool waitedLong;
+  final bool batterySaver;
+  final VoidCallback? onDismissBattery;
+  final VoidCallback? onStartWithoutGps;
   final RecorderState state;
   final bool finishing;
   final bool voiceOn;
@@ -337,9 +368,8 @@ class _Panel extends StatelessWidget {
     final palette = context.palette;
     final s = state;
     final needsPermission = s.status == RecorderStatus.needsPermission;
-    // Never block on GPS: any position (or 6 s of searching) is enough to start. The recorder
-    // drops imprecise fixes, so the route simply begins once the signal is good.
-    final canStart = !s.kind.usesGps || s.gpsAccuracy != null || waitedLong;
+    // Never block on GPS. Time is recorded from Start (offline too); the recorder drops imprecise
+    // fixes, so the route simply begins once the signal is good.
     final verb = switch (s.kind) {
       ActivityKind.run || ActivityKind.indoorRun => 'Running',
       ActivityKind.walk => 'Walking',
@@ -350,7 +380,7 @@ class _Panel extends StatelessWidget {
     if (s.kind.usesGps && !s.gpsReady) {
       hint = s.gpsAccuracy == null
           ? (waitedLong
-              ? 'You can start now. Your route draws as soon as GPS locks on.'
+              ? 'Still finding GPS. Start anyway: time is recorded now and your route draws once GPS locks on. Works offline.'
               : 'Finding your location. Outdoors with a clear view of the sky is fastest.')
           : s.gpsUsable
               ? 'GPS is working (±${s.gpsAccuracy!.round()} m). It gets more precise in a minute outdoors.'
@@ -391,6 +421,28 @@ class _Panel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
+        if (batterySaver && s.kind.usesGps) ...[
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [
+              Icon(LucideIcons.batteryWarning, size: 20, color: palette.warningDark),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Battery saver is on. It slows GPS down, so your route can be patchy. Turn it off in quick settings for the best tracking.',
+                  style: AppTypography.body.copyWith(fontSize: 13, color: palette.warningDark),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Dismiss',
+                onPressed: onDismissBattery,
+                icon: Icon(LucideIcons.x, size: 18, color: palette.warningDark),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (needsPermission) ...[
           Container(
             padding: const EdgeInsets.all(12),
@@ -416,6 +468,10 @@ class _Panel extends StatelessWidget {
             style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(54), shape: const StadiumBorder()),
             child: Text(s.access == LocationAccess.denied ? 'Allow location' : 'Open settings'),
           ),
+          TextButton(
+            onPressed: onStartWithoutGps,
+            child: const Text('Start without location (time only)'),
+          ),
         ] else ...[
           Container(
             decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(14)),
@@ -427,11 +483,9 @@ class _Panel extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           FilledButton.icon(
-            onPressed: canStart ? onStart : null,
+            onPressed: onStart,
             icon: const Icon(LucideIcons.play, size: 20),
-            label: Text(canStart
-                ? 'Start $verb'
-                : 'Finding GPS…'),
+            label: Text('Start $verb'),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
               minimumSize: const Size.fromHeight(56),

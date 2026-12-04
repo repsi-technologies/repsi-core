@@ -15,7 +15,9 @@ if settings.DATABASE_URL.startswith("sqlite"):
 else:
     engine_kwargs["pool_size"] = settings.DATABASE_POOL_SIZE
     engine_kwargs["max_overflow"] = settings.DATABASE_MAX_OVERFLOW
-    engine_kwargs["pool_recycle"] = 1800
+    engine_kwargs["pool_timeout"] = settings.DATABASE_POOL_TIMEOUT
+    # Return idle connections to the server reasonably soon; the managed plan has few slots.
+    engine_kwargs["pool_recycle"] = 600
 
 try:
     engine = create_engine(
