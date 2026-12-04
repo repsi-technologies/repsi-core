@@ -36,14 +36,8 @@ extension FitnessGoalUi on FitnessGoal {
   /// Photo for banners and the goal picker (Unsplash License, bundled in assets/images/goals).
   String get imageAsset => 'assets/images/goals/$code.jpg';
 
-  Color get color => switch (this) {
-        FitnessGoal.fatLoss => AppColors.primary,
-        FitnessGoal.muscleGain => AppColors.accentViolet,
-        FitnessGoal.strength => AppColors.accentBlue,
-        FitnessGoal.endurance => AppColors.accentTeal,
-        FitnessGoal.generalFitness => AppColors.accentPink,
-        FitnessGoal.mobility => AppColors.accentAmber,
-      };
+  /// One accent across the app: goals differ by icon and image, not colour.
+  Color get color => AppColors.primary;
 }
 
 extension FitnessLevelUi on FitnessLevel {
@@ -100,15 +94,9 @@ IconData dayFocusIcon(String focus) => switch (focus) {
       _ => LucideIcons.dumbbell,
     };
 
-Color dayFocusColor(String focus) => switch (focus) {
-      'upper' || 'push' => AppColors.accentBlue,
-      'pull' => AppColors.accentViolet,
-      'lower' || 'legs' => AppColors.accentTeal,
-      'conditioning' => AppColors.primary,
-      'cardio' => AppColors.accentPink,
-      'mobility' => AppColors.accentAmber,
-      _ => AppColors.primary,
-    };
+/// One accent across the app: focus is shown by icon and label, not colour.
+// ignore: avoid_unused_parameters
+Color dayFocusColor(String focus) => AppColors.primary;
 
 /// "3 × 8-12" or "1 × 45 s" or "1 × 15 min".
 String prescription(AppLocalizations l, PlannedExercise e) {

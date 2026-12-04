@@ -74,6 +74,8 @@ class _NoGps implements LocationSource {
   Stream<TrackPoint> positions() => const Stream.empty();
   @override
   Future<void> openSettings(LocationAccess access) async {}
+  @override
+  Stream<TrackPoint> quickFixes() => const Stream.empty();
 }
 
 /// Mirrors RepsiApp's localization wiring around any screen.

@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -12,6 +13,8 @@ import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_card.dart';
 import '../data/personal_repository.dart';
 import '../providers/personal_provider.dart';
+import '../../../shared/widgets/dash_widgets.dart';
+import '../../member/presentation/widgets/home_dashboard.dart' show WaterBottle;
 
 /// Free MyFitnessPal-style Calorie, Indian-first Food Diary, Custom Meals,
 /// Hydration & Mifflin-St Jeor Calculator for independent users.
@@ -633,25 +636,8 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
 
     return Scaffold(
       backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        elevation: 0,
-        automaticallyImplyLeading: !widget.embedded,
-        title: Text('Nutrition & Calories', style: AppTypography.headingMedium.copyWith(color: p.text)),
-        actions: [
-          IconButton(
-            tooltip: 'Calorie Calculator',
-            icon: const Icon(LucideIcons.calculator, color: AppColors.primary),
-            onPressed: _showCalorieCalculator,
-          ),
-          IconButton(
-            tooltip: 'Create Custom Meal',
-            icon: const Icon(LucideIcons.utensils, color: AppColors.primary),
-            onPressed: _showCreateMealSheet,
-          ),
-        ],
-      ),
-      body: _loading
+      appBar: widget.embedded ? null : AppBar(backgroundColor: p.background, elevation: 0),
+      body: SafeArea(child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
               ? Center(
@@ -667,10 +653,20 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
               : RefreshIndicator(
                   onRefresh: _load,
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 4, AppSpacing.pageHorizontalPadding, 28),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 28),
                     children: [
+                      DashPageHeader('Nutrition & Calories', actions: [
+                        DashHeaderAction(icon: LucideIcons.calculator, tooltip: 'Calorie Calculator', onTap: _showCalorieCalculator),
+                        DashHeaderAction(icon: LucideIcons.utensils, tooltip: 'Create Custom Meal', onTap: _showCreateMealSheet),
+                      ]),
                       // Date switcher
-                      Row(
+                      Container(
+                        decoration: BoxDecoration(
+                          color: p.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: p.border),
+                        ),
+                        child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           IconButton(
@@ -692,11 +688,10 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                             icon: const Icon(LucideIcons.chevronRight),
                           ),
                         ],
-                      ),
-                      const SizedBox(height: 8),
+                      )),
+                      const SizedBox(height: 12),
                       // Daily Calorie Summary Card
-                      RepsiCard(
-                        padding: const EdgeInsets.all(16),
+                      DashCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -712,17 +707,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                               ],
                             ),
                             const SizedBox(height: 12),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: LinearProgressIndicator(
-                                value: (calConsumed / calGoal).clamp(0.0, 1.0),
-                                minHeight: 10,
-                                backgroundColor: p.surfaceSubtle,
-                                valueColor: AlwaysStoppedAnimation(
-                                  calRemaining < 0 ? AppColors.warning : AppColors.primary,
-                                ),
-                              ),
-                            ),
+                            DashBar(value: calConsumed / (calGoal <= 0 ? 1 : calGoal), height: 10),
                             const SizedBox(height: 14),
                             Row(
                               children: [
@@ -740,7 +725,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                                     label: 'Carbs',
                                     value: (macros['carbs_g'] as num?)?.toDouble() ?? 0,
                                     target: (macros['carbs_target_g'] as num?)?.toDouble() ?? 220,
-                                    color: AppColors.info,
+                                    color: AppColors.primary,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -749,7 +734,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                                     label: 'Fat',
                                     value: (macros['fat_g'] as num?)?.toDouble() ?? 0,
                                     target: (macros['fat_target_g'] as num?)?.toDouble() ?? 60,
-                                    color: AppColors.success,
+                                    color: AppColors.primary,
                                   ),
                                 ),
                               ],
@@ -759,47 +744,48 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       ),
                       const SizedBox(height: 12),
                       // Water Tracker
-                      RepsiCard(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      DashCard(
+                        child: Row(
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    const Icon(LucideIcons.droplets, size: 18, color: AppColors.info),
-                                    const SizedBox(width: 8),
-                                    Text('Hydration', style: AppTypography.labelLarge.copyWith(color: p.text)),
-                                  ],
-                                ),
-                                Text('$waterMl / $waterGoal ml', style: AppTypography.labelLarge.copyWith(color: AppColors.info)),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: LinearProgressIndicator(
-                                value: (waterMl / waterGoal).clamp(0.0, 1.0),
-                                minHeight: 8,
-                                backgroundColor: p.surfaceSubtle,
-                                valueColor: const AlwaysStoppedAnimation(AppColors.info),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                for (final ml in [150, 250, 500]) ...[
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed: () => _addWater(ml),
-                                      child: Text('+${ml}ml'),
-                                    ),
+                            WaterBottle(fill: waterMl / (waterGoal <= 0 ? 1 : waterGoal), width: 40, height: 76),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Hydration', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                                  const SizedBox(height: 2),
+                                  AnimatedCount(
+                                    value: waterMl,
+                                    format: (v) => '$v / $waterGoal ml',
+                                    style: AppTypography.bodySmall.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600),
                                   ),
-                                  if (ml != 500) const SizedBox(width: 8),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      for (final ml in [150, 250, 500]) ...[
+                                        Expanded(
+                                          child: OutlinedButton(
+                                            onPressed: () {
+                                              HapticFeedback.lightImpact();
+                                              _addWater(ml);
+                                            },
+                                            style: OutlinedButton.styleFrom(
+                                              foregroundColor: AppColors.primary,
+                                              side: const BorderSide(color: AppColors.primary),
+                                              minimumSize: const Size(0, 36),
+                                              padding: EdgeInsets.zero,
+                                              shape: const StadiumBorder(),
+                                            ),
+                                            child: Text('+${ml}ml', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                                          ),
+                                        ),
+                                        if (ml != 500) const SizedBox(width: 6),
+                                      ],
+                                    ],
+                                  ),
                                 ],
-                              ],
+                              ),
                             ),
                           ],
                         ),
@@ -859,8 +845,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       // 14-day Calorie Trend Chart
                       if (series.isNotEmpty) ...[
                         const SizedBox(height: 6),
-                        RepsiCard(
-                          padding: const EdgeInsets.all(14),
+                        DashCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -906,7 +891,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       ],
                     ],
                   ),
-                ),
+                )),
     );
   }
 }
@@ -989,24 +974,25 @@ class _MealSlotCard extends StatelessWidget {
     final p = context.palette;
     final slotCals = entries.fold<double>(0, (sum, e) => sum + ((e['calories'] as num?)?.toDouble() ?? 0));
 
-    return RepsiCard(
+    return DashCard(
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: AppColors.primary),
-              const SizedBox(width: 8),
-              Expanded(child: Text(label, style: AppTypography.labelLarge.copyWith(color: p.text))),
+              DashIconBox(icon: icon),
+              const SizedBox(width: 12),
+              Expanded(child: Text(label, style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700))),
               if (slotCals > 0)
                 Text('${slotCals.round()} kcal', style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w700)),
               const SizedBox(width: 6),
-              IconButton(
+              IconButton.filled(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Add to $label',
                 onPressed: onAdd,
-                icon: const Icon(LucideIcons.plus, size: 18, color: AppColors.primary),
+                style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                icon: const Icon(LucideIcons.plus, size: 18),
               ),
             ],
           ),

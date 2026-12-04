@@ -31,20 +31,25 @@ String homeFor(AuthState auth) {
   return RouteNames.roleDashboard(user.role);
 }
 
-/// Which sign-up journey the visitor picked on the landing page: `gym_owner` or `independent`.
-/// Kept across the WhatsApp code and complete-profile screens, which navigate on their own.
-String _signupIntent = 'independent';
+/// Which sign-up journey the visitor picked: `gym_owner`, `independent`, or null when they came
+/// through the plain sign-in screen. Null creates an account with no mode, and the router then
+/// asks "How will you use REPSI?" once. Kept across the WhatsApp code and complete-profile
+/// screens, which navigate on their own.
+String? _signupIntent;
 
 void rememberSignupIntent(String accountType) {
   _signupIntent = accountType == 'gym_owner' ? 'gym_owner' : 'independent';
 }
 
-String get signupIntent => _signupIntent;
+/// The sign-in screen is role-neutral: forget any journey picked earlier.
+void clearSignupIntent() => _signupIntent = null;
+
+String? get signupIntent => _signupIntent;
 
 /// After creating (or signing into) an account from a sign-up journey: owners set up their gym,
 /// individuals set up their fitness profile. An existing account with a gym or personal mode
 /// already goes home, so a returning user is never pushed through setup again.
-void goAfterSignup(BuildContext context, AuthState auth, String accountType) {
+void goAfterSignup(BuildContext context, AuthState auth, String? accountType) {
   final user = auth.user;
   if (user == null) return;
   if (accountType == 'gym_owner' && (user.needsModeChoice || user.needsGymSetup)) {

@@ -110,21 +110,23 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('landing offers separate gym-owner and individual journeys', (tester) async {
+  testWidgets('phones see one welcome screen whose only button opens sign-in', (tester) async {
     _phone(tester, const Size(390, 844));
     await tester.pumpWidget(_app(const LandingView()));
     await tester.pumpAndSettle();
-    expect(find.text('I\'m a Gym Owner'), findsOneWidget);
-    expect(find.text('I\'m an Individual'), findsOneWidget);
+    // No role choice before signing in: that question comes after, for new accounts only.
+    expect(find.text("I'm a Gym Owner"), findsNothing);
+    expect(find.text("I'm an Individual"), findsNothing);
+    expect(find.text('Get started'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('I\'m a Gym Owner'));
+    await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
-    expect(find.text('signup as owner'), findsOneWidget);
+    expect(find.text('login screen'), findsOneWidget);
   });
 
-  testWidgets('landing: individual card starts the personal journey, Log in opens sign-in', (tester) async {
-    _phone(tester, const Size(390, 844));
+  testWidgets('wide screens keep the gym-owner and individual journeys', (tester) async {
+    _phone(tester, const Size(1440, 900));
     await tester.pumpWidget(_app(const LandingView()));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text("I'm an Individual"));
@@ -132,12 +134,6 @@ void main() {
     await tester.tap(find.text("I'm an Individual"));
     await tester.pumpAndSettle();
     expect(find.text('signup as individual'), findsOneWidget);
-
-    await tester.pumpWidget(_app(const LandingView()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Log in').first);
-    await tester.pumpAndSettle();
-    expect(find.text('login screen'), findsOneWidget);
   });
 
   for (final size in const [Size(320, 568), Size(820, 1180), Size(1440, 900)]) {
@@ -148,8 +144,8 @@ void main() {
       await tester.pumpWidget(_app(const LandingView()));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      // Desktop shows Get started in the top bar; phones keep the two role cards as the CTA.
-      expect(find.text('Get started'), size.width >= 600 ? findsOneWidget : findsNothing);
+      // Phones: one Get started button. Wider screens: Get started in the top bar.
+      expect(find.text('Get started'), findsOneWidget);
     });
   }
 
@@ -160,7 +156,10 @@ void main() {
 
     await tester.pumpWidget(_app(const LoginView(), service: service));
     await tester.pumpAndSettle();
-    expect(find.text("Let's get started"), findsOneWidget);
+    expect(find.text('Welcome to REPSI'), findsOneWidget);
+    // One door: no separate "create account" or "gym account" sign-up links.
+    expect(find.text('Create an account'), findsNothing);
+    expect(find.text('Create a gym account'), findsNothing);
 
     await tester.tap(find.text('Send code on WhatsApp'));
     await tester.pump();
@@ -244,10 +243,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('login rejects unregistered phone number before OTP and does not enter verify screen', (tester) async {
+  testWidgets('login sends a code to any number, so new numbers can sign up from the same screen', (tester) async {
     _phone(tester, const Size(360, 700));
     FlutterSecureStorage.setMockInitialValues({});
-    final service = _FakeAuthService(SecureStorageService())..rejectPhoneNotFound = true;
+    final service = _FakeAuthService(SecureStorageService());
 
     await tester.pumpWidget(_app(const LoginView(), service: service));
     await tester.pumpAndSettle();
@@ -257,12 +256,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.requested, ['9876543210']);
-    expect(service.lastPurpose, 'login');
-    // Does NOT navigate to verify screen
-    expect(find.text('Verify your number'), findsNothing);
-    // Shows the error message directly on the login screen
-    expect(find.text('Phone number not found. Please check your number or sign up.'), findsOneWidget);
+    // 'auth' (not 'login'): the server answers "registration required" for new numbers after
+    // the code, which leads to profile setup and then "How will you use REPSI?".
+    expect(service.lastPurpose, 'auth');
+    expect(find.text('Verify your number'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('login allows changing country code and updates length validation', (tester) async {
@@ -296,7 +295,7 @@ void main() {
 
     expect(service.requested, ['501234567']);
     expect(service.lastCountry, 'AE');
-    expect(service.lastPurpose, 'login');
+    expect(service.lastPurpose, 'auth');
     expect(find.text('Verify your number'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

@@ -11,9 +11,8 @@ import '../../../shared/widgets/language_selector_sheet.dart';
 import '../../../shared/widgets/repsi_white_logo.dart';
 import 'widgets/product_previews.dart';
 
-/// The first screen for signed-out visitors: what REPSI is, and two clear ways in.
-/// "I'm a Gym Owner" and "I'm an Individual" start different sign-up journeys; existing
-/// accounts use Log in and are routed by the server's view of their role.
+/// The first screen for signed-out visitors. Phones see [_MobileWelcome] (one button into
+/// sign-in); tablet and web keep the full page with the gym owner / individual journeys.
 class LandingView extends StatelessWidget {
   const LandingView({super.key});
 
@@ -34,6 +33,8 @@ class LandingView extends StatelessWidget {
         body: LayoutBuilder(
           builder: (context, constraints) {
             final device = Breakpoints.of(constraints.maxWidth);
+            // Phones get one calm screen with one button; the long marketing page is for web.
+            if (device == DeviceClass.mobile) return const _MobileWelcome();
             final desktop = device == DeviceClass.desktop || device == DeviceClass.wide;
             final gutter = switch (device) {
               DeviceClass.mobile => 20.0,
@@ -644,5 +645,106 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
       ),
       child: widget.child,
     );
+  }
+}
+
+/// Phone welcome: brand, three things REPSI does, one "Get started" button that opens the
+/// role-neutral sign-in. The role question comes after sign-in, only for new accounts.
+class _MobileWelcome extends StatelessWidget {
+  const _MobileWelcome();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget feature(IconData icon, String title, String body) => Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Row(children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(12)),
+              child: Icon(icon, color: AppColors.primaryBright, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: AppTypography.labelLarge.copyWith(color: AppColors.inkText, fontWeight: FontWeight.w700)),
+                Text(body, style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary, height: 1.35)),
+              ]),
+            ),
+          ]),
+        );
+
+    return Stack(children: [
+      const Positioned.fill(child: _Glow()),
+      SafeArea(
+        child: LayoutBuilder(
+          builder: (context, c) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: c.maxHeight - 36),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [
+                      const RepsiWhiteLogo(height: 26, color: AppColors.inkText),
+                      const Spacer(),
+                      IconButton(
+                        tooltip: 'App language',
+                        onPressed: () => LanguageSelectorSheet.show(context),
+                        icon: const Icon(LucideIcons.languages, color: AppColors.inkTextSecondary, size: 20),
+                      ),
+                    ]),
+                    const Spacer(),
+                    _Reveal(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Train.\nTrack.',
+                            style: AppTypography.heading.copyWith(color: AppColors.inkText, fontSize: 44, height: 1.05, fontWeight: FontWeight.w800)),
+                        Text('Progress.',
+                            style: AppTypography.heading.copyWith(color: AppColors.primaryBright, fontSize: 44, height: 1.1, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 12),
+                        Text('Your workouts, runs, meals and gym in one app.',
+                            style: AppTypography.body.copyWith(color: AppColors.inkTextSecondary, height: 1.4)),
+                      ]),
+                    ),
+                    const SizedBox(height: 32),
+                    _Reveal(
+                      delay: const Duration(milliseconds: 150),
+                      child: Column(children: [
+                        feature(LucideIcons.footprints, 'Track runs and workouts', 'GPS routes, plans and personal bests.'),
+                        feature(LucideIcons.droplet, 'Eat and drink better', 'Calories, macros and water in a tap.'),
+                        feature(LucideIcons.building2, 'Run or join a gym', 'Members, payments and check-ins.'),
+                      ]),
+                    ),
+                    const Spacer(),
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed: () {
+                        HapticFeedback.mediumImpact();
+                        context.push(RouteNames.login);
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(56),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        textStyle: AppTypography.button.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                      ),
+                      child: const Text('Get started'),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'New or returning, it starts with your mobile number.',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ]);
   }
 }

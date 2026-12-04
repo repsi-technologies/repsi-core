@@ -38,6 +38,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    clearSignupIntent();
+  }
+
   bool _emailMode = false;
   bool _sendingCode = false;
   String? _phoneError;
@@ -69,7 +75,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
       final challenge = await ref.read(authServiceProvider).requestPhoneOtp(
             phone: number,
             country: _selectedCountry.code,
-            purpose: 'login',
+            // 'auth', not 'login': a new number gets a code too, and verifying it leads to
+            // profile setup. One screen signs people in and signs them up.
+            purpose: 'auth',
           );
       if (!mounted) return;
       context.push(
@@ -173,7 +181,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
     final textColor = isDark ? AppColors.darkText : context.palette.text;
     final secondary = isDark ? AppColors.darkTextSecondary : context.palette.textSecondary;
 
-    final link = isDark ? AppColors.darkPrimaryLight : context.palette.primaryDark;
     final busy = signingIn || _sendingCode;
 
     return AuthLayout(
@@ -182,20 +189,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _FooterLink(
-            prompt: 'New to REPSI?',
-            action: 'Create an account',
-            color: secondary,
-            linkColor: link,
-            onTap: busy ? null : () => context.push(RouteNames.getStarted),
-          ),
-          _FooterLink(
-            prompt: context.l10n.setUpNewGymQuestion,
-            action: 'Create a gym account',
-            color: secondary,
-            linkColor: link,
-            small: true,
-            onTap: busy ? null : () => context.push(RouteNames.signupAs('gym_owner')),
+          // One door for everyone: new numbers get an account, then pick gym owner, individual
+          // or gym member once. Nothing to choose before signing in.
+          Text(
+            'New here? Just continue. You choose gym owner or personal fitness after signing in.',
+            textAlign: TextAlign.center,
+            style: AppTypography.caption.copyWith(color: secondary, height: 1.4),
           ),
           if (kDebugMode) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -214,11 +213,11 @@ class _LoginViewState extends ConsumerState<LoginView> {
             ),
             child: AuthHeading(
               key: ValueKey(_emailMode),
-              title: _emailMode ? context.l10n.welcomeBack : context.l10n.letsGetStarted,
+              title: _emailMode ? context.l10n.welcomeBack : 'Welcome to REPSI',
               subtitle: Text(
                 _emailMode
                     ? context.l10n.loginPasswordSubtitle
-                    : context.l10n.loginOtpSubtitle,
+                    : 'Sign in or create an account with your mobile number. We send a code on WhatsApp.',
               ),
             ),
           ),
@@ -437,44 +436,6 @@ class _SecondaryAuthButton extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _FooterLink extends StatelessWidget {
-  final String prompt;
-  final String action;
-  final Color color;
-  final Color linkColor;
-  final bool small;
-  final VoidCallback? onTap;
-
-  const _FooterLink({
-    required this.prompt,
-    required this.action,
-    required this.color,
-    required this.linkColor,
-    this.small = false,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final style = small ? AppTypography.caption : AppTypography.bodySmall;
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text('$prompt ', style: style.copyWith(color: color)),
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-            child: Text(action, style: style.copyWith(color: linkColor, fontWeight: FontWeight.w600)),
-          ),
-        ),
-      ],
     );
   }
 }
