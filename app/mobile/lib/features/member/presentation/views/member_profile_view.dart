@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -261,6 +262,19 @@ class MemberProfileView extends ConsumerWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.caption.copyWith(color: palette.textSecondary, fontSize: 13)),
+                            if ((user?.id ?? '').isNotEmpty)
+                              // REPSI ID: a gym owner can add this person as a trainer with it.
+                              InkWell(
+                                onTap: () {
+                                  Clipboard.setData(ClipboardData(text: user.id));
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(const SnackBar(content: Text('REPSI ID copied')));
+                                },
+                                child: Text('REPSI ID: ${user!.id}  ⧉',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.caption.copyWith(color: palette.textMuted, fontSize: 11)),
+                              ),
                             const SizedBox(height: 4),
                             Row(children: [
                               Flexible(

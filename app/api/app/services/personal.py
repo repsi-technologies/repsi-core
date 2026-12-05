@@ -1337,8 +1337,11 @@ class PersonalFitnessService:
 
     # ── Progress & Home Summary ──────────────────────────────────────────
 
-    def progress_summary(self, days: int = 30) -> dict[str, Any]:
+    def progress_summary(self, days: int = 30, period: Optional[str] = None) -> dict[str, Any]:
+        """`period` (day | week | month | year) picks the chart bucket and a matching window:
+        last 14 days, the `days` window by week, last 12 months, last 5 years."""
         window = 180 if days >= 150 else (90 if days >= 60 else 30)
+        window = {"day": 14, "month": 365, "year": 1826}.get(period or "", window)
         today = date.today()
         since = today - timedelta(days=window - 1)
         profile = self.get_or_default_profile()
@@ -1378,7 +1381,9 @@ class PersonalFitnessService:
         total_calories = 0.0
 
         for r in rows:
-            wk_start = r.performed_on - timedelta(days=r.performed_on.weekday())
+            d = r.performed_on
+            wk_start = (d if period == "day" else date(d.year, d.month, 1) if period == "month"
+                        else date(d.year, 1, 1) if period == "year" else d - timedelta(days=d.weekday()))
             dur_min = round((r.duration_seconds or 0) / 60)
             dist_km = round((r.distance_meters or 0.0) / 1000.0, 2)
             vol = float(r.total_volume_kg or 0.0)
@@ -1425,6 +1430,7 @@ class PersonalFitnessService:
 
         return {
             "days": window,
+            "period": period or "week",
             "consistency": {
                 "completed_sessions": completed_sessions,
                 "planned_sessions": planned_sessions,

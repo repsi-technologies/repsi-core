@@ -16,6 +16,7 @@ import '../../../shared/animations/repsi_motion.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../coaching_labels.dart';
 import '../data/coaching_models.dart';
+import '../providers/workout_day_status_provider.dart';
 import '../../member/presentation/exercise_media_widget.dart';
 import '../../personal/data/personal_repository.dart';
 import '../../personal/providers/personal_provider.dart';
@@ -172,8 +173,13 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
     _running = false;
   }
 
+  String get _dayKey => workoutDayKey(widget.day.index, widget.day.focus, widget.day.name);
+
   void _completeSet() {
     _setsDone++;
+    if (_setsDone == 1) {
+      Future.microtask(() => ref.read(workoutDayStatusProvider.notifier).mark(_dayKey, WorkoutDayStatus.inProgress));
+    }
     final ex = _current;
     _loggedSets.add({
       'exercise_id': ex.exerciseId,
@@ -191,6 +197,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
       HapticFeedback.heavyImpact();
       if (!_savedSession) {
         _savedSession = true;
+        Future.microtask(() => ref.read(workoutDayStatusProvider.notifier).mark(_dayKey, WorkoutDayStatus.completed));
         Future.microtask(() {
           ref.read(personalFitnessProvider.notifier).logActivity({
             'activity_type': 'strength',

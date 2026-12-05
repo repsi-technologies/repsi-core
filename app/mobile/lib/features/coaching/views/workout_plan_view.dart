@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/workout_day_status_provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -1101,15 +1102,29 @@ class _DayDetail extends StatelessWidget {
               ],
 
               const SizedBox(height: 14),
-              RepsiButton(
-                text: l.startWorkout,
-                isFullWidth: true,
-                leadingIcon: const Icon(Icons.play_arrow_rounded, size: 20),
-                onPressed: day.exercises.isEmpty
-                    ? null
-                    : () => Navigator.of(context).push(MaterialPageRoute(
-                        fullscreenDialog: true, builder: (_) => WorkoutRunnerView(day: day))),
-              ),
+              Consumer(builder: (context, ref, _) {
+                ref.watch(workoutDayStatusProvider);
+                final status = ref.read(workoutDayStatusProvider.notifier)
+                    .statusOf(workoutDayKey(day.index, day.focus, day.name));
+                void open() => Navigator.of(context).push(MaterialPageRoute(
+                    fullscreenDialog: true, builder: (_) => WorkoutRunnerView(day: day)));
+                if (status == WorkoutDayStatus.completed) {
+                  return RepsiButton(
+                    text: l.sessionCompleted,
+                    isFullWidth: true,
+                    variant: RepsiButtonVariant.secondary,
+                    leadingIcon: const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.success),
+                    onPressed: null,
+                  );
+                }
+                return RepsiButton(
+                  text: status == WorkoutDayStatus.inProgress ? l.inProgress : l.startWorkout,
+                  isFullWidth: true,
+                  leadingIcon: Icon(
+                      status == WorkoutDayStatus.inProgress ? Icons.timelapse_rounded : Icons.play_arrow_rounded, size: 20),
+                  onPressed: day.exercises.isEmpty ? null : open,
+                );
+              }),
             ],
           ),
         ),

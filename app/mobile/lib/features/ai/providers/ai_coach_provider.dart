@@ -456,6 +456,17 @@ class AiCoachNotifier extends StateNotifier<AiCoachState> {
       ];
     }
 
+    // Always honour the chosen number of days: repeat the template days (A/B rotation) if needed.
+    if (planDays.isNotEmpty && planDays.length != days) {
+      final base = planDays;
+      planDays = [
+        for (var i = 0; i < days; i++)
+          AiWorkoutDay(
+            name: 'Day ${i + 1}: ${base[i % base.length].name.replaceFirst(RegExp(r'^Day \d+:\s*'), '')}',
+            exercises: base[i % base.length].exercises,
+          ),
+      ];
+    }
     return AiWorkoutSuggestion(
       source: useAi ? 'ai' : 'rules',
       plan: AiWorkoutPlan(

@@ -35,7 +35,10 @@ def test_goal_is_appended_and_drives_suggestions(gym):
 def test_goal_validation_and_staff_view(gym):
     assert client.put(f"{CO}/me/goal", json={**GOAL, "goal": "fly"}, headers=gym["m1"]).status_code == 422
     assert client.put(f"{CO}/me/goal", json={**GOAL, "days_per_week": 9}, headers=gym["m1"]).status_code == 422
-    assert client.put(f"{CO}/me/goal", json={**GOAL, "focus_areas": ["toes"]}, headers=gym["m1"]).status_code == 422
+    # Unknown/legacy focus values (e.g. "strength" from older goals) are mapped or dropped, never rejected.
+    res = client.put(f"{CO}/me/goal", json={**GOAL, "focus_areas": ["toes", "strength", "chest"]}, headers=gym["m1"])
+    assert res.status_code == 200, res.text
+    assert sorted(client.get(f"{CO}/me", headers=gym["m1"]).json()["goal"]["focus_areas"]) == ["chest", "full_body"]
     # Staff can't set a member's goal through the member endpoint.
     assert client.put(f"{CO}/me/goal", json=GOAL, headers=gym["t1"]).status_code == 403
 

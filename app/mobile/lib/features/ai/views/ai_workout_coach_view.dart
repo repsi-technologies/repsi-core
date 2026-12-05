@@ -928,7 +928,8 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
+                      Expanded(
+                        child: Row(
                         children: [
                           Container(
                             width: 28,
@@ -948,15 +949,20 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                             ),
                           ),
                           const SizedBox(width: 10),
-                          Text(
-                            day.name,
-                            style: AppTypography.headingSmall.copyWith(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: isDark ? AppColors.darkText : context.palette.text,
+                          Expanded(
+                            child: Text(
+                              day.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.headingSmall.copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: isDark ? AppColors.darkText : context.palette.text,
+                              ),
                             ),
                           ),
                         ],
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(LucideIcons.playCircle, color: AppColors.primary, size: 24),
@@ -1035,14 +1041,21 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                                   ),
                                 ),
                               ),
-                              Text(
+                              const SizedBox(width: 8),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.32),
+                                child: Text(
                                 '${ex.sets} × ${ex.reps}',
+                                textAlign: TextAlign.end,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontFamily: 'monospace',
                                   fontWeight: FontWeight.w700,
                                   fontSize: 12,
                                   color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
                                 ),
+                              ),
                               ),
                             ],
                           ),

@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.2.0-84CC16?style=flat-square" alt="Version 0.2.0" />
+    <img src="https://img.shields.io/badge/Version-0.2.1-84CC16?style=flat-square" alt="Version 0.2.1" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,14 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v0.2.1
+
+1. **Workout status.** A plan day shows In progress after your first set and Completed once you finish, instead of Start again.
+2. **AI plans match your choices.** 4 days with full body gives 4 full-body days; the app's answers are no longer rejected.
+3. **Analytics by period.** Workout volume by day, week, month or year.
+4. **Trainers join gyms.** An independent trainer asks with the gym code ("Join as trainer"); owners approve, or add a trainer by their REPSI ID.
+5. **Fixes.** Goal editing ("Unknown focus area"), CRM stage names, gym name on the switch screen, dark-mode text, water edit on Nutrition, AI plan layout. New `scripts.make_superadmin`.
 
 ## New in v0.2.0
 
@@ -90,8 +98,8 @@ npx eslint . && npx tsc --noEmit && npm run build
 - **Apps:** pushing a tag `vX.Y.Z` runs `Release`, which builds the APK, Windows, Linux and web zip.
 
 ```bash
-git tag -a v0.2.0 -m "v0.2.0"
-git push repsi-core v0.2.0
+git tag -a v0.2.1 -m "v0.2.1"
+git push repsi-core v0.2.1
 ```
 
 When you release, bump `LATEST` in `app/api/app/api/v1/app_release.py` so installed apps show the update prompt.

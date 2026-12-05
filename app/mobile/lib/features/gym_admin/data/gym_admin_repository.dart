@@ -187,8 +187,9 @@ class JoinRequest {
   final String? phone;
   final String? message;
   final DateTime? createdAt;
+  final String role; // member | trainer
 
-  const JoinRequest({required this.id, this.name, this.email, this.phone, this.message, this.createdAt});
+  const JoinRequest({required this.id, this.name, this.email, this.phone, this.message, this.createdAt, this.role = 'member'});
 
   factory JoinRequest.fromJson(Map<String, dynamic> j) => JoinRequest(
         id: j['id'].toString(),
@@ -197,6 +198,7 @@ class JoinRequest {
         phone: j['user_phone'] as String?,
         message: j['message'] as String?,
         createdAt: DateTime.tryParse(j['created_at']?.toString() ?? '')?.toLocal(),
+        role: j['requested_role']?.toString() ?? 'member',
       );
 }
 

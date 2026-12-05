@@ -237,7 +237,8 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(r.name ?? 'REPSI user', maxLines: 1, overflow: TextOverflow.ellipsis,
+            Text('${r.name ?? 'REPSI user'}${r.role == 'trainer' ? ' · wants to coach' : ''}', maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: palette.text)),
             Text(
               [r.phone, r.email, if (r.createdAt != null) DateFormat('d MMM').format(r.createdAt!)].whereType<String>().join(' · '),

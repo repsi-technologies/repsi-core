@@ -320,8 +320,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<Map<String, dynamic>?> joinGymByCode(String code, {String? message}) async {
-    final result = await _authService.joinGymByCode(code: code, message: message);
+  Future<Map<String, dynamic>?> joinGymByCode(String code, {String? message, String asRole = 'member'}) async {
+    final result = await _authService.joinGymByCode(code: code, message: message, asRole: asRole);
     final rawSession = result['session'];
     if (rawSession is Map<String, dynamic>) {
       await _establishSession(AuthResponse.fromJson(rawSession));

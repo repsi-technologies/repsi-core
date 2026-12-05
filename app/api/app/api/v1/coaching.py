@@ -27,10 +27,16 @@ class GoalIn(BaseModel):
     @field_validator("focus_areas")
     @classmethod
     def _focus(cls, v: List[str]) -> List[str]:
-        unknown = [f for f in v if f not in FOCUS_AREAS]
-        if unknown:
-            raise ValueError(f"Unknown focus area: {unknown[0]}")
-        return v
+        # Older goals (and the personal-mode coach) stored free-form values such as "strength";
+        # map the common ones and drop the rest so editing an old goal never fails.
+        aliases = {"strength": "full_body", "legs": "lower_body", "abs": "core", "shoulders": "upper_body",
+                   "mobility": "flexibility", "endurance": "cardio"}
+        out: List[str] = []
+        for f in v:
+            code = aliases.get(str(f).strip().lower().replace(" ", "_"), str(f).strip().lower().replace(" ", "_"))
+            if code in FOCUS_AREAS and code not in out:
+                out.append(code)
+        return out
 
 
 class TrainerRequestIn(BaseModel):

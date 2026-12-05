@@ -262,10 +262,11 @@ def delete_personal_measurement(
 @router.get("/progress")
 def get_personal_progress(
     days: int = Query(default=30, ge=7, le=365),
+    period: Optional[Literal["day", "week", "month", "year"]] = None,
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db),
 ):
-    return PersonalFitnessService(db, tenant.user_id).progress_summary(days=days)
+    return PersonalFitnessService(db, tenant.user_id).progress_summary(days=days, period=period)
 
 
 @router.get("/achievements")

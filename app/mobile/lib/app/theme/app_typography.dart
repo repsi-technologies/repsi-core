@@ -90,7 +90,6 @@ class AppTypography {
   static TextStyle display = GoogleFonts.ibmPlexSans(
     fontSize: 30,
     fontWeight: FontWeight.w700,
-    color: AppColors.text,
     letterSpacing: -0.5,
     height: 1.15,
   );
@@ -98,7 +97,6 @@ class AppTypography {
   static TextStyle heading = GoogleFonts.ibmPlexSans(
     fontSize: 24,
     fontWeight: FontWeight.w600,
-    color: AppColors.text,
     letterSpacing: -0.3,
     height: 1.2,
   );
@@ -106,7 +104,6 @@ class AppTypography {
   static TextStyle sectionHeading = GoogleFonts.ibmPlexSans(
     fontSize: 18,
     fontWeight: FontWeight.w600,
-    color: AppColors.text,
     letterSpacing: -0.2,
     height: 1.25,
   );
@@ -114,7 +111,6 @@ class AppTypography {
   static TextStyle body = GoogleFonts.ibmPlexSans(
     fontSize: 15,
     fontWeight: FontWeight.w400,
-    color: AppColors.text,
     height: 1.5,
   );
 
@@ -143,7 +139,6 @@ class AppTypography {
   static TextStyle headingMedium = GoogleFonts.ibmPlexSans(
     fontSize: 20,
     fontWeight: FontWeight.w600,
-    color: AppColors.text,
     letterSpacing: -0.25,
     height: 1.2,
   );
@@ -158,7 +153,6 @@ class AppTypography {
   static TextStyle labelLarge = GoogleFonts.ibmPlexSans(
     fontSize: 15,
     fontWeight: FontWeight.w600,
-    color: AppColors.text,
   );
   static TextStyle labelMedium = GoogleFonts.ibmPlexSans(
     fontSize: 13,
@@ -184,7 +178,7 @@ class AppTypography {
     return GoogleFonts.ibmPlexSans(
       fontSize: fontSize,
       fontWeight: fontWeight,
-      color: color ?? AppColors.text,
+      color: color,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
   }

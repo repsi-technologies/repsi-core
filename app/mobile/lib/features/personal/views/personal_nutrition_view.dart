@@ -21,6 +21,7 @@ import '../data/personal_repository.dart';
 import '../providers/personal_provider.dart';
 import '../../../shared/widgets/dash_widgets.dart';
 import '../../member/presentation/widgets/home_dashboard.dart' show WaterBottle;
+import 'water_edit_sheet.dart';
 
 /// Free MyFitnessPal-style Calorie, Indian-first Food Diary, Custom Meals,
 /// Hydration & Mifflin-St Jeor Calculator for independent users.
@@ -955,7 +956,30 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Hydration', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text('Hydration',
+                                            style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                                      ),
+                                      // Same editor as Home: remove a wrong glass, custom amount, change the goal.
+                                      TextButton.icon(
+                                        onPressed: () async {
+                                          await showWaterEditSheet(context);
+                                          if (!mounted) return;
+                                          await _load();
+                                        },
+                                        icon: const Icon(LucideIcons.pencil, size: 14),
+                                        label: const Text('Edit'),
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: AppColors.primary,
+                                          minimumSize: const Size(0, 32),
+                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                          visualDensity: VisualDensity.compact,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                   const SizedBox(height: 2),
                                   AnimatedCount(
                                     value: waterMl,

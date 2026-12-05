@@ -298,12 +298,13 @@ class AuthService {
     }
   }
 
-  Future<Map<String, dynamic>> joinGymByCode({required String code, String? message}) async {
+  Future<Map<String, dynamic>> joinGymByCode({required String code, String? message, String asRole = 'member'}) async {
     try {
       final response = await _apiClient.post(
         ApiEndpoints.joinByCode,
         data: {
           'code': code.trim(),
+          'as_role': asRole,
           if (message != null && message.trim().isNotEmpty) 'message': message.trim(),
         },
       );

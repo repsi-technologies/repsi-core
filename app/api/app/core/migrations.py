@@ -316,6 +316,9 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("resource_id", "VARCHAR(64)"),
         ("outcome", "VARCHAR(20)"),
     ])
+    _add_missing_columns(conn, inspector, "gym_join_requests", [
+        ("requested_role", "VARCHAR(20) NOT NULL DEFAULT 'member'"),  # member | trainer (2026-12)
+    ])
     _add_missing_columns(conn, inspector, "gym_invitations", [
         ("branch_ids", "TEXT"),
         ("accepted_user_id", "VARCHAR(64)"),

@@ -2631,37 +2631,37 @@ abstract class AppLocalizations {
   /// No description provided for @leadNew.
   ///
   /// In en, this message translates to:
-  /// **'-'**
+  /// **'New'**
   String get leadNew;
 
   /// No description provided for @leadContacted.
   ///
   /// In en, this message translates to:
-  /// **'-'**
+  /// **'Contacted'**
   String get leadContacted;
 
   /// No description provided for @leadVisitBooked.
   ///
   /// In en, this message translates to:
-  /// **'-'**
+  /// **'Visit booked'**
   String get leadVisitBooked;
 
   /// No description provided for @leadTrial.
   ///
   /// In en, this message translates to:
-  /// **'-'**
+  /// **'Trial'**
   String get leadTrial;
 
   /// No description provided for @leadNegotiating.
   ///
   /// In en, this message translates to:
-  /// **'-'**
+  /// **'Negotiating'**
   String get leadNegotiating;
 
   /// No description provided for @leadLost.
   ///
   /// In en, this message translates to:
-  /// **'-'**
+  /// **'Lost'**
   String get leadLost;
 
   /// No description provided for @checkInQr.

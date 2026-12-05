@@ -190,7 +190,10 @@ class PersonalRepository {
 
   Future<Map<String, dynamic>> fetchProgress({int days = 30}) async {
     try {
-      final res = await _api.get(ApiEndpoints.personalProgress, queryParameters: {'days': days});
+      // Special values pick a chart period: 1 = daily, 365 = monthly, 1826 = yearly; others = weekly.
+      final period = switch (days) { 1 => 'day', 365 => 'month', 1826 => 'year', _ => 'week' };
+      final res = await _api.get(ApiEndpoints.personalProgress,
+          queryParameters: {'days': days.clamp(7, 365), 'period': period});
       return Map<String, dynamic>.from(res.data as Map);
     } on DioException catch (e) {
       throw ApiError.fromDioException(e);

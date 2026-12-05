@@ -63,6 +63,45 @@ class _AddTrainerViewState extends ConsumerState<AddTrainerView> {
     super.dispose();
   }
 
+  /// Adds an existing REPSI user (e.g. an independent trainer) by the ID shown on their profile.
+  Future<void> _addByRepsiId() async {
+    final ctrl = TextEditingController();
+    final ref0 = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Add trainer by REPSI ID'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'REPSI ID or email', helperText: 'Ask the trainer: Profile → REPSI ID'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Add')),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (ref0 == null || ref0.length < 3 || !mounted) return;
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(apiClientProvider).post('/invitations/add-trainer-by-id', data: {
+        'user_ref': ref0,
+        'specialization': _selectedSpecialization,
+      });
+      ref.invalidate(teamProvider);
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      context.pop(true);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.trainerAdded)));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e is ApiError ? e.message : context.l10n.trainerAddFailed)));
+    }
+  }
+
   Future<void> _handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
@@ -107,6 +146,13 @@ class _AddTrainerViewState extends ConsumerState<AddTrainerView> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        actions: [
+          TextButton.icon(
+            onPressed: _isLoading ? null : _addByRepsiId,
+            icon: const Icon(LucideIcons.idCard, size: 16),
+            label: const Text('Add by REPSI ID'),
+          ),
+        ],
         title: Text(
           context.l10n.addNewTrainer,
           style: AppTypography.headingSmall.copyWith(

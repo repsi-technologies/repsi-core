@@ -15,7 +15,7 @@ import hashlib
 import json
 import secrets
 from datetime import date, datetime, timedelta, timezone
-from typing import Optional
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -589,6 +589,8 @@ def direct_add_user(
 class JoinByCodeRequest(BaseModel):
     code: str = Field(min_length=2, max_length=512)
     message: Optional[str] = Field(default=None, max_length=300)
+    # Trainers use the same gym code to ask to coach there; the owner still approves.
+    as_role: Literal["member", "trainer"] = "member"
 
 
 def _extract_invite_or_gym_code(raw_code: str) -> tuple[Optional[str], str]:
@@ -675,6 +677,8 @@ def join_by_code(
         )
         .first()
     )
+    if existing_member and data.as_role == "trainer" and existing_member.role == UserRole.USER:
+        existing_member = None  # a member asking to coach here still needs the owner's approval
     if existing_member:
         token_res = AuthService(db).issue_session(user, workspace.id)
         return {
@@ -692,6 +696,7 @@ def join_by_code(
             GymJoinRequest.workspace_id == workspace.id,
             GymJoinRequest.user_id == user.id,
             GymJoinRequest.status == "pending",
+            GymJoinRequest.requested_role == data.as_role,
         )
         .first()
     )
@@ -702,6 +707,7 @@ def join_by_code(
             status="pending",
             invite_code=candidate[:120],
             message=(data.message or "").strip() or None,
+            requested_role=data.as_role,
         )
         db.add(pending)
         db.commit()
@@ -713,6 +719,7 @@ def join_by_code(
         "gym_name": workspace.name,
         "gym_slug": workspace.slug,
         "request_id": pending.id,
+        "requested_role": pending.requested_role,
         "session": None,
     }
 
@@ -738,6 +745,7 @@ def list_my_join_requests(
                 "gym_name": ws.name,
                 "gym_slug": ws.slug,
                 "status": req.status,
+                "requested_role": req.requested_role or "member",
                 "message": req.message,
                 "created_at": req.created_at,
                 "reviewed_at": req.reviewed_at,
@@ -771,6 +779,7 @@ def list_workspace_join_requests(
                 "user_email": u.email,
                 "user_phone": u.phone_e164 or u.phone,
                 "status": req.status,
+                "requested_role": req.requested_role or "member",
                 "message": req.message,
                 "created_at": req.created_at,
                 "reviewed_at": req.reviewed_at,
@@ -799,6 +808,16 @@ def approve_join_request(
     user = db.query(User).filter(User.id == req.user_id, User.is_active == True).first()
     if not user:
         raise HTTPException(status_code=404, detail="User account not found.")
+
+    if (req.requested_role or "member") == "trainer":
+        _assert_join_capacity(db, tenant.workspace_id, InvitationRole.TRAINER, user.id, user.email)
+        _grant_trainer(db, tenant.workspace_id, user)
+        req.status = "approved"
+        req.reviewed_by_user_id = tenant.user_id
+        req.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+        db.commit()
+        return {"status": "approved", "request_id": req.id, "user_id": user.id, "workspace_id": tenant.workspace_id,
+                "requested_role": "trainer"}
 
     _assert_join_capacity(db, tenant.workspace_id, InvitationRole.MEMBER, user.id, user.email)
 
@@ -867,3 +886,65 @@ def decline_join_request(
     req.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
     db.commit()
     return {"status": "declined", "request_id": req.id}
+
+
+def _grant_trainer(db: Session, workspace_id: str, user: User, specialization: Optional[str] = None) -> None:
+    """Make an existing REPSI user a trainer of this gym: TRAINER membership (upgrade only) + trainer profile."""
+    membership = db.query(WorkspaceMember).filter(
+        WorkspaceMember.workspace_id == workspace_id, WorkspaceMember.user_id == user.id
+    ).first()
+    if membership is None:
+        db.add(WorkspaceMember(workspace_id=workspace_id, user_id=user.id, role=UserRole.TRAINER, is_active=True))
+    elif not membership.is_active or membership.role == UserRole.USER:
+        membership.role = UserRole.TRAINER
+        membership.is_active = True
+    email = normalize_email(user.email)
+    trainer = db.query(Trainer).filter(
+        Trainer.workspace_id == workspace_id,
+        (Trainer.user_id == user.id) | (func.lower(Trainer.email) == email),
+    ).first()
+    if trainer is None:
+        db.add(Trainer(
+            workspace_id=workspace_id, user_id=user.id, name=(user.full_name or "Trainer").strip(), email=email,
+            phone=user.phone_e164 or user.phone or "", specialization=specialization or "General Fitness",
+            status=TrainerStatus.ACTIVE, is_active=True,
+        ))
+    else:
+        trainer.user_id = user.id
+        trainer.status = TrainerStatus.ACTIVE
+        trainer.is_active = True
+        if specialization:
+            trainer.specialization = specialization
+
+
+class AddTrainerByIdRequest(BaseModel):
+    # The trainer's REPSI ID (shown on their profile) or the email they signed up with.
+    user_ref: str = Field(min_length=3, max_length=255)
+    specialization: Optional[str] = Field(default=None, max_length=120)
+
+
+@router.post("/add-trainer-by-id", status_code=status.HTTP_201_CREATED)
+def add_trainer_by_id(
+    data: AddTrainerByIdRequest,
+    tenant: TenantContext = Depends(require_roles("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """Add an existing REPSI user (usually an independent trainer) to this gym as a trainer."""
+    ref = data.user_ref.strip()
+    user = db.query(User).filter(
+        User.is_active == True,
+        (User.id == ref) | (func.lower(User.email) == ref.lower()),
+    ).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="No REPSI account matches that ID or email.")
+    _assert_join_capacity(db, tenant.workspace_id, InvitationRole.TRAINER, user.id, user.email)
+    _grant_trainer(db, tenant.workspace_id, user, data.specialization)
+    # A pending trainer request from this user is now settled.
+    for req in db.query(GymJoinRequest).filter(
+        GymJoinRequest.workspace_id == tenant.workspace_id, GymJoinRequest.user_id == user.id,
+        GymJoinRequest.status == "pending", GymJoinRequest.requested_role == "trainer",
+    ).all():
+        req.status, req.reviewed_by_user_id = "approved", tenant.user_id
+        req.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    db.commit()
+    return {"status": "success", "user_id": user.id, "name": user.full_name, "role": UserRole.TRAINER.value}

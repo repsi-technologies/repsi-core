@@ -440,6 +440,9 @@ QUESTIONS = [
      "options": [[2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"]]},
     {"key": "session_minutes", "label": "How long is each session?", "type": "choice",
      "options": [[20, "20 min"], [30, "30 min"], [45, "45 min"], [60, "60 min"], [90, "90 min"]]},
+    {"key": "muscle_focus", "label": "What should the plan focus on?", "type": "choice",
+     "options": [["full_body", "Full body"], ["chest", "Chest & triceps"], ["back", "Back & biceps"],
+                 ["legs", "Legs & core"], ["shoulders", "Shoulders & arms"]]},
     {"key": "equipment", "label": "Where will you train?", "type": "choice",
      "options": [["full_gym", "In the gym (all equipment)"], ["home_dumbbells", "At home with dumbbells"], ["bodyweight", "No equipment"]]},
     {"key": "limitations", "label": "Any area to go easy on?", "type": "multi",
@@ -481,7 +484,30 @@ HEALTH_STOP = ("Because of what you told us, please get clearance from a doctor 
                "and ask a trainer at your gym to build one with you. We haven't generated a workout for safety reasons.")
 
 
+ANSWER_ALIASES = {
+    "goal": {"hypertrophy": "muscle_gain", "muscle": "muscle_gain", "wellness": "general_fitness", "stamina": "endurance"},
+    "equipment": {"dumbbells": "home_dumbbells", "home": "home_dumbbells", "gym": "full_gym", "none": "bodyweight"},
+}
+
+
 def _validate_answers(a: dict) -> dict:
+    # Older app builds send different keys/values; normalise them instead of rejecting the request.
+    a = dict(a or {})
+    if "session_minutes" not in a and "duration_minutes" in a:
+        a["session_minutes"] = a["duration_minutes"]
+    for key, table in ANSWER_ALIASES.items():
+        if isinstance(a.get(key), str):
+            a[key] = table.get(a[key], a[key])
+    try:
+        a["days_per_week"] = int(a.get("days_per_week", 3))
+        a["session_minutes"] = int(a.get("session_minutes", 45))
+    except (TypeError, ValueError):
+        pass
+    if a.get("session_minutes") not in EXERCISES_PER_SESSION:
+        a["session_minutes"] = min(EXERCISES_PER_SESSION, key=lambda m: abs(m - (a.get("session_minutes") or 45)))
+    if a.get("muscle_focus") is None:
+        a["muscle_focus"] = "full_body"
+
     def choice(key, default):
         opts = next(q["options"] for q in QUESTIONS if q["key"] == key)
         v = a.get(key, default)
@@ -499,6 +525,7 @@ def _validate_answers(a: dict) -> dict:
     return {
         "goal": choice("goal", "general_fitness"), "experience": choice("experience", "beginner"),
         "days_per_week": choice("days_per_week", 3), "session_minutes": choice("session_minutes", 45),
+        "muscle_focus": choice("muscle_focus", "full_body"),
         "equipment": choice("equipment", "full_gym"), "limitations": multi("limitations"),
         "health_flags": multi("health_flags"), "notes": clean_text(scrub_pii(a.get("notes") or ""), 200),
     }
@@ -531,7 +558,13 @@ def _candidates(db: Session, workspace_id: Optional[str], ans: dict) -> list[Exe
 
 def _rule_plan(ans: dict, cands: list[Exercise]) -> dict:
     goal, days = ans["goal"], ans["days_per_week"]
-    split = "mobility" if goal == "mobility" else "full" if days <= 3 else "upper_lower" if days == 4 else "ppl"
+    focus = ans.get("muscle_focus", "full_body")
+    if goal == "mobility":
+        split = "mobility"
+    elif focus == "full_body":
+        split = "full"  # the user asked for full-body sessions: never switch to a split
+    else:
+        split = "full" if days <= 2 else "upper_lower" if days == 4 else "ppl"
     sets, reps, rest = PRESCRIPTION[goal]
     if ans["experience"] == "beginner" and goal != "mobility":
         sets = max(2, sets - 1)
@@ -545,7 +578,7 @@ def _rule_plan(ans: dict, cands: list[Exercise]) -> dict:
     plan_days = []
     for i in range(days):
         name, slots = SPLITS[split][i % len(SPLITS[split])]
-        rotation = i // len(SPLITS[split])
+        rotation = (i % 2) if split == "full" else i // len(SPLITS[split])
         chosen: list[Exercise] = []
         for slot in slots + list(by_pattern):
             pool = [e for e in by_pattern.get(slot, []) if e not in chosen]
@@ -562,7 +595,7 @@ def _rule_plan(ans: dict, cands: list[Exercise]) -> dict:
                           "sets": 1 if cardio else sets,
                           "reps": "8-12 min" if cardio else "30-45s" if timed else reps,
                           "rest_seconds": 0 if cardio else rest, "note": ""})
-        plan_days.append({"name": f"Day {i + 1}: {name}" + (f" ({'AB'[rotation % 2]})" if split == "full" and days > 1 else ""),
+        plan_days.append({"name": f"Day {i + 1}: {name}" + (f" ({'AB'[i % 2]})" if split == "full" and days > 1 else ""),
                           "focus": name, "exercises": items})
     titles = {"fat_loss": "Fat-loss", "muscle_gain": "Muscle-building", "strength": "Strength",
               "endurance": "Stamina", "general_fitness": "General fitness", "mobility": "Mobility"}
@@ -623,8 +656,10 @@ def workout_suggestion(db: Session, ctx: AiContext, answers: dict, use_ai: bool)
     result = ai_core.run(
         db, ctx, "workout",
         system=("You are a careful strength coach. Build a weekly plan using ONLY exercise ids from the library. "
-                f"Exactly {ans['days_per_week']} days, {max(2, per - 1)}-{per} exercises per day, balanced muscle groups, "
-                "sensible progression for the experience level, avoid the listed limitations. reps is like \"8-12\" or \"30s\". "
+                f"Exactly {ans['days_per_week']} days, {max(2, per - 1)}-{per} exercises per day, "
+                + ("every day a FULL-BODY session (no body-part split), " if ans["muscle_focus"] == "full_body"
+                   else f"emphasise {ans['muscle_focus'].replace('_', ' ')} while keeping the week balanced, ")
+                + "sensible progression for the experience level, avoid the listed limitations. reps is like \"8-12\" or \"30s\". "
                 'Shape: {"title": str, "overview": str (max 40 words), "days": [{"focus": str, "exercises": '
                 '[{"id": "e1", "sets": int, "reps": str, "rest_seconds": int, "note": str (max 12 words)}]}], "tips": [max 3 short str]}'),
         prompt=json.dumps({"answers": {k: v for k, v in ans.items() if k not in ("notes", "health_flags")}, "library": library})

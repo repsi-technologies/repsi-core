@@ -230,6 +230,17 @@ def test_workout_rule_plan_respects_equipment_limitations_and_health(gym, gemini
                        json={"answers": {**BASE_ANSWERS, "goal": "be a superhero"}}).status_code == 422
 
 
+def test_workout_plan_honours_days_and_full_body_from_app_answers(gym):
+    # The mobile app sends goal "hypertrophy", duration_minutes and muscle_focus; that used to 422
+    # and the app showed a canned 2-day plan instead of the 4 full-body days asked for.
+    answers = {"goal": "hypertrophy", "experience": "beginner", "days_per_week": 4, "duration_minutes": 45,
+               "equipment": "dumbbells", "muscle_focus": "full_body", "limitations": [], "health_flags": []}
+    res = client.post(f"{API}/workout/suggest", headers=gym["member"], json={"answers": answers})
+    assert res.status_code == 200, res.text
+    days = res.json()["plan"]["days"]
+    assert len(days) == 4 and all(d["focus"] == "Full body" for d in days)
+
+
 def test_workout_ai_plan_only_uses_library_ids(gym, gemini):
     good = {"title": "Bodyweight builder", "overview": "Three short sessions.", "tips": ["Sleep well"],
             "days": [{"focus": f"Day {i}", "exercises": [{"id": "e1", "sets": 3, "reps": "8-12", "rest_seconds": 60, "note": "slow"},

@@ -44,14 +44,14 @@ class GoalDraft {
   factory GoalDraft.from(MemberGoal? g) => g == null
       ? GoalDraft()
       : GoalDraft(goal: g.goal, level: g.level, daysPerWeek: g.daysPerWeek, sessionMinutes: g.sessionMinutes,
-          focusAreas: g.focusAreas.toSet());
+          focusAreas: g.focusAreas.where(focusAreaCodes.contains).toSet());
 
   Map<String, dynamic> toJson() => {
         'goal': goal!.code,
         'fitness_level': level.name,
         'days_per_week': daysPerWeek,
         'session_minutes': sessionMinutes,
-        'focus_areas': focusAreas.toList(),
+        'focus_areas': focusAreas.where(focusAreaCodes.contains).toList(),
       };
 }
 

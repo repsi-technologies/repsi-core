@@ -158,6 +158,8 @@ class GymJoinRequest(Base, TimestampMixin):
     status = Column(String(20), nullable=False, default="pending", index=True)  # pending | approved | declined | cancelled
     invite_code = Column(String(120), nullable=True)
     message = Column(Text, nullable=True)
+    # "member" (default) or "trainer": an independent trainer asking to coach at this gym.
+    requested_role = Column(String(20), nullable=False, default="member", server_default="member")
     reviewed_by_user_id = Column(String(64), nullable=True)
     reviewed_at = Column(DateTime, nullable=True)
 

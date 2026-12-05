@@ -148,10 +148,12 @@ class _MemberActivityViewState extends ConsumerState<MemberActivityView> {
           padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 0, AppSpacing.pageHorizontalPadding, 24),
           children: [
             SegmentedButton<int>(
+              showSelectedIcon: false,
               segments: const [
-                ButtonSegment(value: 30, label: Text('30D')),
-                ButtonSegment(value: 90, label: Text('90D')),
-                ButtonSegment(value: 180, label: Text('180D')),
+                ButtonSegment(value: 1, label: Text('Daily')),
+                ButtonSegment(value: 30, label: Text('Weekly')),
+                ButtonSegment(value: 365, label: Text('Monthly')),
+                ButtonSegment(value: 1826, label: Text('Yearly')),
               ],
               selected: {_days},
               onSelectionChanged: (s) => setState(() => _days = s.first),
@@ -341,7 +343,7 @@ class _PersonalProgressSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Weekly Volume Trend (kg)', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
+                Text('${switch (progress['period']) { 'day' => 'Daily', 'month' => 'Monthly', 'year' => 'Yearly', _ => 'Weekly' }} Volume Trend (kg)', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 150,
@@ -362,7 +364,13 @@ class _PersonalProgressSection extends StatelessWidget {
                               final idx = val.toInt();
                               if (idx < 0 || idx >= weeklySeries.length) return const SizedBox.shrink();
                               final raw = weeklySeries[idx]['week_start']?.toString() ?? '';
-                              final label = raw.length >= 10 ? raw.substring(5, 10) : raw;
+                              final label = raw.length < 10
+                                  ? raw
+                                  : switch (progress['period']) {
+                                      'year' => raw.substring(0, 4),
+                                      'month' => '${raw.substring(5, 7)}/${raw.substring(2, 4)}',
+                                      _ => raw.substring(5, 10),
+                                    };
                               return Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(label, style: AppTypography.caption),

@@ -7,13 +7,13 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 LATEST = {
-    "version": "0.2.0",
+    "version": "0.2.1",
     "notes": [
-        "GPS that keeps tracking: auto-reconnects and switches to raw satellite GPS when the signal drops",
-        "Plan your week: pick muscles per day (e.g. Monday chest + biceps), add, remove and reorder exercises",
-        "Edit water: remove a wrong glass, add any amount, change your daily goal",
-        "AI coach with simple choices instead of chat, plus clearer free credits",
-        "Owner tools in the app: trainers, classes, receipts, offers, reports, CRM, broadcasts, website, settings",
+        "Workouts show In progress and Completed instead of Start once you've trained",
+        "AI workout plans now match your days and focus (e.g. 4 full-body days)",
+        "Daily, weekly, monthly and yearly workout analytics",
+        "Trainers can ask to join a gym with its code; owners can add a trainer by REPSI ID",
+        "Fixes: goal editing, CRM stage names, gym name on switch screen, dark-mode text, water edit on Nutrition",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",

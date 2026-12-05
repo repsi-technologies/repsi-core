@@ -37,6 +37,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
   String? _statusMessage;
   String? _errorMessage;
   List<Map<String, dynamic>> _workspaces = const [];
+  bool _asTrainer = false;
   List<Map<String, dynamic>> _requests = const [];
 
   @override
@@ -85,7 +86,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
       _statusMessage = null;
     });
     try {
-      final res = await ref.read(authProvider.notifier).joinGymByCode(code, message: _noteCtrl.text);
+      final res = await ref.read(authProvider.notifier).joinGymByCode(code, message: _noteCtrl.text, asRole: _asTrainer ? 'trainer' : 'member');
       if (!mounted) return;
       final status = res?['status']?.toString();
       final gymName = res?['gym_name']?.toString() ?? 'Gym';
@@ -195,6 +196,19 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
                     controller: _codeCtrl,
                   ),
                   const SizedBox(height: AppSpacing.md),
+                  Wrap(spacing: 8, children: [
+                    ChoiceChip(
+                      label: const Text('Join as member'),
+                      selected: !_asTrainer,
+                      onSelected: (_) => setState(() => _asTrainer = false),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Join as trainer'),
+                      selected: _asTrainer,
+                      onSelected: (_) => setState(() => _asTrainer = true),
+                    ),
+                  ]),
+                  const SizedBox(height: AppSpacing.md),
                   RepsiTextField(
                     label: 'Note to Gym (Optional)',
                     hintText: 'Member name or batch preference',
@@ -269,9 +283,9 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(ws['gym_name']?.toString() ?? 'Gym',
+                            Text((ws['name'] ?? ws['gym_name'])?.toString() ?? 'Gym',
                                 style: AppTypography.labelLarge.copyWith(color: p.textPrimary)),
-                            Text('${ws['gym_slug']} • ${ws['role']}',
+                            Text('${ws['workspace_slug'] ?? ws['gym_slug'] ?? ''} • ${_roleLabel(ws['role'])}',
                                 style: AppTypography.caption.copyWith(color: p.textSecondary)),
                           ],
                         ),
@@ -319,4 +333,10 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
       ),
     );
   }
+}
+
+String _roleLabel(Object? role) {
+  final r = (role ?? '').toString().toLowerCase();
+  if (r.isEmpty) return 'Member';
+  return r == 'user' ? 'Member' : r[0].toUpperCase() + r.substring(1);
 }

@@ -1475,22 +1475,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are all caught up! Updates about your gym membership, classes, and payments will appear here.';
 
   @override
-  String get leadNew => '-';
+  String get leadNew => 'New';
 
   @override
-  String get leadContacted => '-';
+  String get leadContacted => 'Contacted';
 
   @override
-  String get leadVisitBooked => '-';
+  String get leadVisitBooked => 'Visit booked';
 
   @override
-  String get leadTrial => '-';
+  String get leadTrial => 'Trial';
 
   @override
-  String get leadNegotiating => '-';
+  String get leadNegotiating => 'Negotiating';
 
   @override
-  String get leadLost => '-';
+  String get leadLost => 'Lost';
 
   @override
   String get checkInQr => 'Check-in QR';
