@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../app/routes/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
@@ -121,15 +122,10 @@ class MemberProfileView extends ConsumerWidget {
         'badge': null
       },
       {
-        'icon': LucideIcons.languages,
-        'title': context.l10n.commonLanguage,
-        'route': 'language',
-        'badge': null
-      },
-      {
-        'icon': LucideIcons.sunMoon,
-        'title': context.l10n.appearance,
-        'route': 'theme',
+        // One settings page (theme light/dark/system, language, updates): no duplicate rows here.
+        'icon': LucideIcons.settings,
+        'title': 'Settings · theme & language',
+        'route': 'settings',
         'badge': null
       },
       {
@@ -192,6 +188,8 @@ class MemberProfileView extends ConsumerWidget {
           context,
           MaterialPageRoute(
               builder: (_) => const QrAttendanceView()));
+    } else if (route == 'settings') {
+      context.push(RouteNames.settings);
     } else if (route == 'language') {
       LanguageSelectorSheet.show(context);
     } else if (route == 'password') {
@@ -202,7 +200,7 @@ class MemberProfileView extends ConsumerWidget {
     }
 
     final palette = context.palette;
-    const settingsRoutes = {'notifications', 'language', 'theme', 'password', 'delete'};
+    const settingsRoutes = {'notifications', 'settings', 'password', 'delete'};
     final fitness = menuItems.where((m) => !settingsRoutes.contains(m['route'])).toList();
     final settings = menuItems.where((m) => settingsRoutes.contains(m['route'])).toList();
 
@@ -234,8 +232,18 @@ class MemberProfileView extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DashPageHeader('Profile', actions: [
-                DashHeaderAction(icon: LucideIcons.settings, tooltip: context.l10n.appearance, onTap: () => ThemeModeSheet.show(context)),
+              Row(children: [
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  icon: Icon(Icons.arrow_back_rounded, color: palette.text),
+                  onPressed: () => context.canPop() ? context.pop() : context.go(RouteNames.dashboard),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: DashPageHeader('Profile', actions: [
+                    DashHeaderAction(icon: LucideIcons.settings, tooltip: 'Settings', onTap: () => context.push(RouteNames.settings)),
+                  ]),
+                ),
               ]),
               RepsiStaggerItem(
                 index: 0,
@@ -270,7 +278,9 @@ class MemberProfileView extends ConsumerWidget {
                                   ScaffoldMessenger.of(context)
                                       .showSnackBar(const SnackBar(content: Text('REP ID copied')));
                                 },
-                                child: Text('REP ID: ${user!.repId}  ⧉',
+                                // Long-press (or tap the QR icon) to show it as a QR a gym can scan.
+                                onLongPress: () => _showRepQr(context, user.repId!),
+                                child: Text('REP ID: ${user!.repId}  ⧉  ▦',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.caption.copyWith(color: palette.textMuted, fontSize: 11)),
@@ -361,4 +371,27 @@ class MemberProfileView extends ConsumerWidget {
       ),
     );
   }
+}
+
+
+/// The user's REP ID as a QR: a gym owner scans it from "Add trainer" / "Add member".
+void _showRepQr(BuildContext context, String repId) {
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('My REP ID'),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          color: Colors.white,
+          padding: const EdgeInsets.all(8),
+          child: QrImageView(data: 'repsi:rep:$repId', size: 200, backgroundColor: Colors.white, gapless: true),
+        ),
+        const SizedBox(height: 12),
+        SelectableText(repId, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+        const SizedBox(height: 4),
+        const Text('A gym scans this to invite you as a member or trainer.', textAlign: TextAlign.center),
+      ]),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+    ),
+  );
 }

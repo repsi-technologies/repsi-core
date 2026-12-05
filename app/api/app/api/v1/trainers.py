@@ -368,6 +368,15 @@ def delete_trainer(
         TrainerClient.trainer_id == trainer_id
     ).update({"status": TrainerClientStatus.ENDED, "ended_at": datetime.now(timezone.utc)})
 
+    # Removing a trainer also removes their staff access to this gym (and the Staff list entry).
+    if trainer.user_id:
+        from app.models.user import UserRole, WorkspaceMember
+        db.query(WorkspaceMember).filter(
+            WorkspaceMember.workspace_id == tenant.workspace_id,
+            WorkspaceMember.user_id == trainer.user_id,
+            WorkspaceMember.role == UserRole.TRAINER,
+        ).update({"is_active": False})
+
     db.commit()
     return {"status": "success", "message": "Trainer soft-deleted and unassigned from active clients."}
 

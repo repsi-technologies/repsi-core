@@ -5,7 +5,7 @@ REPSI does not sell or collect payment for these products. Each offer links out 
 store; revenue comes from the partner (sponsorship / affiliate commission). Clicks are counted
 anonymously (no user_id) so partners can be reported aggregate numbers only.
 """
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Index, Integer, String, Text
 
 from app.core.database import Base
 from app.models.base import TimestampMixin, generate_uuid
@@ -30,6 +30,12 @@ class SponsoredOffer(Base, TimestampMixin):
     is_featured = Column(Boolean, nullable=False, default=False, server_default="0")
     price_updated_at = Column(DateTime, nullable=True)  # when price_label was last checked
     is_active = Column(Boolean, nullable=False, default=True)
+    rating = Column(Float, nullable=True)  # store rating shown on the partner page (0-5), display only
+    rating_count = Column(Integer, nullable=True)
+    goal_tags = Column(String(200), nullable=True)  # comma list: weight_loss,muscle_gain,endurance,general_fitness,...
+    # Reported by the partner dashboards (Amazon Associates / Nutrabay) and entered by an admin.
+    conversions = Column(Integer, nullable=False, default=0, server_default="0")
+    commission_total = Column(Float, nullable=False, default=0, server_default="0")
     created_by_user_id = Column(String(64), nullable=True)
 
 

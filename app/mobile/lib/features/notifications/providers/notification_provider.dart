@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_endpoints.dart';
 import '../../../core/providers/api_provider.dart';
@@ -10,12 +13,18 @@ class NotificationState {
   final List<NotificationItem> items;
   final int unreadCount;
   final String? error;
+  /// The newest notification that arrived since the last poll, and a counter that changes with each
+  /// arrival so listeners can show a pop-up / play a sound exactly once.
+  final NotificationItem? latestArrival;
+  final int arrivalSeq;
 
   const NotificationState({
     this.isLoading = false,
     this.items = const [],
     this.unreadCount = 0,
     this.error,
+    this.latestArrival,
+    this.arrivalSeq = 0,
   });
 
   NotificationState copyWith({
@@ -23,25 +32,51 @@ class NotificationState {
     List<NotificationItem>? items,
     int? unreadCount,
     String? error,
+    NotificationItem? latestArrival,
+    int? arrivalSeq,
   }) {
     return NotificationState(
       isLoading: isLoading ?? this.isLoading,
       items: items ?? this.items,
       unreadCount: unreadCount ?? this.unreadCount,
       error: error,
+      latestArrival: latestArrival ?? this.latestArrival,
+      arrivalSeq: arrivalSeq ?? this.arrivalSeq,
     );
   }
 }
 
-class NotificationNotifier extends StateNotifier<NotificationState> {
+class NotificationNotifier extends StateNotifier<NotificationState> with WidgetsBindingObserver {
   final ApiClient _api;
+  final bool _live;
+  Timer? _timer;
+  Set<String>? _known;
 
-  NotificationNotifier(this._api) : super(const NotificationState()) {
+  /// [live] polls every 30 s and on app resume so the bell badge and pop-ups stay current.
+  NotificationNotifier(this._api, {bool live = false})
+      : _live = live,
+        super(const NotificationState()) {
+    if (!live) return;
     fetchNotifications();
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => fetchNotifications(silent: true));
+    WidgetsBinding.instance.addObserver(this);
   }
 
-  Future<void> fetchNotifications() async {
-    state = state.copyWith(isLoading: true, error: null);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) fetchNotifications(silent: true);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    if (_live) WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<void> fetchNotifications({bool silent = false}) async {
+    if (!mounted) return;
+    if (!silent) state = state.copyWith(isLoading: true, error: null);
 
     try {
       final response = await _api.get(ApiEndpoints.notifications);
@@ -56,13 +91,21 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
         unread = (data['unread_count'] as num?)?.toInt() ?? notifications.where((n) => !n.isRead).length;
       }
 
+      final fresh = _known == null
+          ? const <NotificationItem>[]
+          : notifications.where((n) => !n.isRead && !_known!.contains(n.id)).toList();
+      _known = notifications.map((n) => n.id).toSet();
+      if (!mounted) return;
       state = state.copyWith(
         isLoading: false,
         items: notifications,
         unreadCount: unread,
+        latestArrival: fresh.isEmpty ? null : fresh.first,
+        arrivalSeq: fresh.isEmpty ? null : state.arrivalSeq + 1,
       );
     } catch (_) {
       // Keep whatever was loaded before; never substitute invented notifications.
+      if (!mounted || silent) return;
       state = state.copyWith(isLoading: false, error: L10n.current.errorLoadNotifications);
     }
   }
@@ -103,5 +146,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
 
 final notificationProvider = StateNotifierProvider<NotificationNotifier, NotificationState>((ref) {
   final api = ref.watch(apiClientProvider);
-  return NotificationNotifier(api);
+  final signedIn = ref.watch(authProvider.select((s) => s.isAuthenticated));
+  ref.watch(authProvider.select((s) => s.activeWorkspaceId)); // switching gym/personal refetches
+  return NotificationNotifier(api, live: signedIn);
 });

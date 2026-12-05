@@ -25,10 +25,18 @@ final shopOffersProvider = FutureProvider.autoDispose.family<List<Map<String, dy
           if (part(0) != null) 'category': part(0),
           if (part(1) != null) 'merchant': part(1),
           if (part(2) != null) 'search': part(2),
+          if (part(3) == '1') 'featured': true,
         },
       );
   final raw = res.data;
   return raw is List ? raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : const [];
+});
+
+/// Offers matched to the user's goal (from their personal fitness profile).
+final shopRecommendedProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final res = await ref.watch(apiClientProvider).get('/shop/recommended');
+  final items = (res.data is Map ? (res.data as Map)['items'] : null) as List? ?? const [];
+  return items.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
 });
 
 const _categories = <(String?, String)>[
@@ -57,9 +65,11 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
   String? _category;
   String? _merchant;
   String _search = '';
+  bool _featured = false;
   final _searchCtrl = TextEditingController();
 
-  String get _key => '${_category ?? ''}|${_merchant ?? ''}|$_search';
+  String get _key => '${_category ?? ''}|${_merchant ?? ''}|$_search|${_featured ? '1' : ''}';
+  bool get _unfiltered => _category == null && _merchant == null && _search.isEmpty && !_featured;
 
   @override
   void dispose() {
@@ -98,7 +108,10 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
         title: Text('Shop', style: AppTypography.headingSmall.copyWith(color: p.text)),
       ),
       body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(shopOffersProvider(_key)),
+        onRefresh: () async {
+          ref.invalidate(shopOffersProvider(_key));
+          ref.invalidate(shopRecommendedProvider);
+        },
         child: ListView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xxl),
           children: [
@@ -119,7 +132,14 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
               onSubmitted: (v) => setState(() => _search = v.trim()),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Wrap(spacing: AppSpacing.sm, children: [
+            Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: [
+              FilterChip(
+                avatar: const Icon(LucideIcons.flame, size: 14),
+                label: const Text('Featured deals'),
+                selected: _featured,
+                showCheckmark: false,
+                onSelected: (v) => setState(() => _featured = v),
+              ),
               for (final (key, label) in _merchants)
                 ChoiceChip(
                   label: Text(label),
@@ -146,6 +166,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
+            if (_unfiltered) _Recommended(onOpen: _open),
             offers.when(
               loading: () => const Padding(
                 padding: EdgeInsets.all(48),
@@ -162,7 +183,13 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
               ),
               data: (items) => items.isEmpty
                   ? const _Message(icon: LucideIcons.shoppingBag, text: 'No partner offers here yet. Check back soon.')
-                  : Column(children: [for (final o in items) _OfferCard(offer: o, onOpen: () => _open(o))]),
+                  : LayoutBuilder(builder: (context, c) {
+                      final cols = c.maxWidth >= 1000 ? 3 : (c.maxWidth >= 640 ? 2 : 1);
+                      final w = (c.maxWidth - (cols - 1) * AppSpacing.md) / cols;
+                      return Wrap(spacing: AppSpacing.md, children: [
+                        for (final o in items) SizedBox(width: w, child: _OfferCard(offer: o, onOpen: () => _open(o))),
+                      ]);
+                    }),
             ),
           ],
         ),
@@ -215,10 +242,9 @@ class _OfferCard extends StatelessWidget {
                 Text(offer['title']?.toString() ?? '', style: AppTypography.headingSmall.copyWith(color: p.text)),
                 const SizedBox(height: 2),
                 Text(offer['partner_name']?.toString() ?? '', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
-                if (offer['price_label'] != null) ...[
+                if (offer['rating'] is num) ...[
                   const SizedBox(height: 4),
-                  Text(offer['price_label'].toString(),
-                      style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                  _Stars(rating: (offer['rating'] as num).toDouble(), count: (offer['rating_count'] as num?)?.toInt()),
                 ],
                 if (offer['merchant_disclosure'] != null) ...[
                   const SizedBox(height: 4),
@@ -273,6 +299,87 @@ class _OfferCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _Stars extends StatelessWidget {
+  final double rating;
+  final int? count;
+  const _Stars({required this.rating, this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      for (var i = 1; i <= 5; i++)
+        Icon(rating >= i - 0.25 ? Icons.star_rounded : (rating >= i - 0.75 ? Icons.star_half_rounded : Icons.star_outline_rounded),
+            size: 16, color: const Color(0xFFF5A524)),
+      const SizedBox(width: 4),
+      Text('${rating.toStringAsFixed(1)}${count != null && count! > 0 ? ' ($count)' : ''}',
+          style: AppTypography.caption.copyWith(color: p.textSecondary)),
+    ]);
+  }
+}
+
+/// "Picked for your goal": horizontal row, hidden when there is nothing to recommend.
+class _Recommended extends ConsumerWidget {
+  final Future<void> Function(Map<String, dynamic>) onOpen;
+  const _Recommended({required this.onOpen});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final items = ref.watch(shopRecommendedProvider).valueOrNull ?? const [];
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Recommended for your goal', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+      const SizedBox(height: AppSpacing.sm),
+      SizedBox(
+        height: 210,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: items.length,
+          separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+          itemBuilder: (_, i) {
+            final o = items[i];
+            final img = o['image_url']?.toString() ?? '';
+            return SizedBox(
+              width: 170,
+              child: RepsiCard(
+                padding: EdgeInsets.zero,
+                onTap: () => onOpen(o),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                    child: SizedBox(
+                      height: 100,
+                      width: double.infinity,
+                      child: img.startsWith('https://')
+                          ? Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: p.surfaceSubtle))
+                          : Container(color: p.surfaceSubtle, child: Icon(LucideIcons.shoppingBag, color: p.textMuted)),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(o['title']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 4),
+                      if ((o['price_label']?.toString() ?? '').isNotEmpty)
+                        Text(o['price_label'].toString(), style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                      if (o['rating'] is num) _Stars(rating: (o['rating'] as num).toDouble()),
+                    ]),
+                  ),
+                ]),
+              ),
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: AppSpacing.lg),
+      Text('All deals', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+      const SizedBox(height: AppSpacing.sm),
+    ]);
   }
 }
 

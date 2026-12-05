@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:go_router/go_router.dart';
+import '../../../app/routes/route_names.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
@@ -124,7 +126,7 @@ class _OwnerTrainersViewState extends ConsumerState<OwnerTrainersView> {
       ),
       floatingActionButton: trainers.valueOrNull?.isNotEmpty == true
           ? FloatingActionButton.extended(
-              onPressed: () => _openForm(),
+              onPressed: () => context.push(RouteNames.addTrainer).then((_) => ref.invalidate(ownerTrainersProvider)),
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               icon: const Icon(LucideIcons.userPlus, size: 20),
@@ -161,7 +163,7 @@ class _OwnerTrainersViewState extends ConsumerState<OwnerTrainersView> {
                       title: 'No trainers yet',
                       message: 'Add your coaches so you can assign members to them and schedule classes.',
                       actionLabel: 'Add your first trainer',
-                      onAction: () => _openForm(),
+                      onAction: () => context.push(RouteNames.addTrainer).then((_) => ref.invalidate(ownerTrainersProvider)),
                     ),
                   );
                 }

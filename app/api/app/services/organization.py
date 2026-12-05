@@ -512,7 +512,12 @@ class OrganizationService:
         rows = (
             self.db.query(WorkspaceMember, User)
             .join(User, User.id == WorkspaceMember.user_id)
-            .filter(WorkspaceMember.workspace_id == workspace_id, WorkspaceMember.role != UserRole.USER)
+            .filter(
+                WorkspaceMember.workspace_id == workspace_id,
+                WorkspaceMember.role != UserRole.USER,
+                # Removed trainers are gone from the team, not "disabled staff".
+                ~((WorkspaceMember.role == UserRole.TRAINER) & (WorkspaceMember.is_active.is_(False))),
+            )
             .order_by(WorkspaceMember.created_at.asc())
             .all()
         )

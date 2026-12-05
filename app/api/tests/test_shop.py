@@ -91,3 +91,22 @@ def test_shop_merchants_search_featured_and_click_stats():
     stats = client.get(f"{API}/shop/admin/stats", headers=admin).json()
     assert stats["by_merchant"].get("amazon", 0) >= 1 and stats["top_products"]
     assert client.get(f"{API}/shop/admin/stats", headers=solo).status_code == 403
+
+
+def test_recommended_matches_goal_and_reports_conversions():
+    admin, solo = _superadmin(), _solo()
+    tag = uuid.uuid4().hex[:6]
+    match = client.post(f"{API}/shop/admin/offers", headers=admin, json={
+        **OFFER, "title": f"Creatine {tag}", "category": "creatine", "goal_tags": "muscle_gain",
+        "rating": 4.5, "rating_count": 1200, "conversions": 3, "commission_total": 450})
+    assert match.status_code == 201, match.text
+    assert match.json()["rating"] == 4.5 and match.json()["conversions"] == 3
+
+    rec = client.get(f"{API}/shop/recommended", headers=solo)
+    assert rec.status_code == 200, rec.text
+    body = rec.json()
+    assert body["goal"] and isinstance(body["items"], list)
+    assert client.get(f"{API}/shop/recommended").status_code == 401
+
+    stats = client.get(f"{API}/shop/admin/stats", headers=admin).json()
+    assert stats["conversions"] >= 3 and stats["commission_total"] >= 450

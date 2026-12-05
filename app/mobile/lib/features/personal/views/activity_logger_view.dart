@@ -295,7 +295,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
     final loggedSets = <Map<String, dynamic>>[];
     int totalCompletedSets = 0;
     int totalReps = 0;
-    double totalVolume = 0;
+    double topWeight = 0;
     final insights = <String>[];
 
     if (_activityType == 'strength') {
@@ -312,9 +312,9 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
             totalCompletedSets++;
             totalReps += r;
             if (s.setType != 'warmup') {
-              totalVolume += r * w;
               exVolume += r * w;
               if (w > exMaxWeight) exMaxWeight = w;
+              if (w > topWeight) topWeight = w;
             }
           }
           loggedSets.add({
@@ -364,7 +364,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('$title Complete'),
+          title: Text(title.trim().isEmpty ? 'Workout saved' : '${title.trim()} complete'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,7 +372,8 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
               Text('Duration: $durationMin min'),
               if (_activityType == 'strength') ...[
                 Text('Sets completed: $totalCompletedSets • Total reps: $totalReps'),
-                Text('Total volume: ${totalVolume.round()} kg'),
+                // Heaviest weight lifted, not reps × kg summed (users found "600 kg" confusing).
+                if (topWeight > 0) Text('Top weight: ${topWeight % 1 == 0 ? topWeight.round() : topWeight} kg'),
               ],
               Text('Est. calories burned: ${estCalories.round()} kcal'),
               if (insights.isNotEmpty) ...[

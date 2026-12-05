@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.2.2_LTS-84CC16?style=flat-square" alt="Version 0.2.2 LTS" />
+    <img src="https://img.shields.io/badge/Version-0.2.3_LTS-84CC16?style=flat-square" alt="Version 0.2.3 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,14 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v0.2.3 (LTS)
+
+1. **Live notifications.** Bell badge on every home screen, 30 s refresh + on resume, in-app pop-up with chime and vibration, browser notifications (permission asked on bell tap). Push while the app is closed still needs Firebase config (FCM) in the mobile app.
+2. **Personal / Gym toggle** on member and trainer home screens (uses `POST /auth/switch-workspace`).
+3. **Trainers.** "Add trainer" invites by REP ID or QR scan; removing a trainer now also revokes their staff access and hides them from Staff (existing removed trainers are fixed on startup).
+4. **Shop.** `/shop/recommended` by the user's goal, ratings, goal tags, featured filter, conversions/commission entered from partner reports, super admin "Shop products" screen.
+5. **Fixes.** Workout summary shows top weight, profile back button, one Settings page (Light / Dark / System), super admin password synced from `SUPERADMIN_PASSWORD` on startup.
 
 ## New in v0.2.2 (LTS)
 
@@ -106,8 +114,8 @@ npx eslint . && npx tsc --noEmit && npm run build
 - **Apps:** pushing a tag `vX.Y.Z` runs `Release`, which builds the APK, Windows, Linux and web zip.
 
 ```bash
-git tag -a v0.2.2 -m "v0.2.2 LTS"
-git push repsi-core v0.2.2
+git tag -a v0.2.3 -m "v0.2.3 LTS"
+git push repsi-core v0.2.3
 ```
 
 When you release, bump `LATEST` in `app/api/app/api/v1/app_release.py` so installed apps show the update prompt.

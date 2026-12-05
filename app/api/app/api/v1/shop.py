@@ -39,6 +39,11 @@ class OfferIn(BaseModel):
     disclosure: str = Field(default="Sponsored · REPSI may earn a commission", min_length=5, max_length=160)
     rank: int = Field(default=100, ge=0, le=10000)
     is_active: bool = True
+    rating: Optional[float] = Field(default=None, ge=0, le=5)
+    rating_count: Optional[int] = Field(default=None, ge=0)
+    goal_tags: Optional[str] = Field(default=None, max_length=200)
+    conversions: int = Field(default=0, ge=0)
+    commission_total: float = Field(default=0, ge=0)
 
     @field_validator("destination_url", "image_url")
     @classmethod
@@ -73,11 +78,16 @@ def _out(o: SponsoredOffer, clicks: int | None = None) -> dict:
         "merchant": o.merchant or "other",
         "is_featured": bool(o.is_featured),
         "price_updated_at": o.price_updated_at,
+        "rating": o.rating,
+        "rating_count": o.rating_count,
+        "goal_tags": [t for t in (o.goal_tags or "").split(",") if t],
         # Amazon requires this exact statement wherever its links appear.
         "merchant_disclosure": "As an Amazon Associate REPSI earns from qualifying purchases." if o.merchant == "amazon" else None,
     }
     if clicks is not None:
         data["clicks"] = clicks
+        data["conversions"] = o.conversions or 0
+        data["commission_total"] = o.commission_total or 0
     return data
 
 
@@ -105,6 +115,53 @@ def list_offers(
                      | func.lower(func.coalesce(SponsoredOffer.description, "")).like(like))
     q = q.order_by(SponsoredOffer.is_featured.desc(), SponsoredOffer.rank.asc(), SponsoredOffer.created_at.desc())
     return [_out(o) for o in q.offset((page - 1) * page_size).limit(page_size).all()]
+
+
+# What each fitness goal tends to need, used when an offer has no explicit goal_tags.
+GOAL_CATEGORIES = {
+    "muscle_gain": ("protein", "creatine", "supplements", "equipment", "pre_workout"),
+    "build_muscle": ("protein", "creatine", "supplements", "equipment", "pre_workout"),
+    "strength": ("creatine", "equipment", "protein", "accessories"),
+    "weight_loss": ("smartwatches", "nutrition", "apparel", "accessories"),
+    "fat_loss": ("smartwatches", "nutrition", "apparel", "accessories"),
+    "endurance": ("smartwatches", "apparel", "nutrition", "supplements"),
+    "general_fitness": ("protein", "smartwatches", "apparel", "accessories"),
+}
+
+
+@router.get("/recommended")
+def recommended_offers(
+    limit: int = Query(default=8, ge=1, le=20),
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Offers matched to the user's own goal and preferred activities (personal profile, by user_id)."""
+    from app.models.personal import PersonalFitnessProfile
+
+    profile = db.query(PersonalFitnessProfile).filter(PersonalFitnessProfile.user_id == tenant.user_id).first()
+    goal = (profile.goal if profile else None) or "general_fitness"
+    acts = ((profile.preferred_activities or "") if profile else "").lower()
+    cats = list(GOAL_CATEGORIES.get(goal, GOAL_CATEGORIES["general_fitness"]))
+    if any(a in acts for a in ("running", "walking", "cycling", "swimming")) and "smartwatches" not in cats:
+        cats.append("smartwatches")
+    if "strength" in acts or "gym" in acts:
+        cats.extend(c for c in ("protein", "creatine") if c not in cats)
+
+    def score(o: SponsoredOffer) -> float:
+        tags = [t for t in (o.goal_tags or "").split(",") if t]
+        s = 0.0
+        if goal in tags:
+            s += 10
+        if o.category in cats:
+            s += 6 - cats.index(o.category) * 0.5
+        if o.is_featured:
+            s += 2
+        s += (o.rating or 0) * 0.4
+        return s
+
+    offers = db.query(SponsoredOffer).filter(SponsoredOffer.is_active == True).all()  # noqa: E712
+    ranked = sorted((o for o in offers if score(o) > 2.5), key=lambda o: (-score(o), o.rank))
+    return {"goal": goal, "items": [_out(o) for o in ranked[:limit]]}
 
 
 @router.post("/offers/{offer_id}/click")
@@ -193,5 +250,8 @@ def admin_shop_stats(days: int = Query(default=30, ge=1, le=365), _: TenantConte
         by_category[offer.category] = by_category.get(offer.category, 0) + 1
         row = by_offer.setdefault(offer.id, {"id": offer.id, "title": offer.title, "merchant": offer.merchant, "clicks": 0})
         row["clicks"] += 1
-    return {"days": days, "clicks": total, "by_merchant": by_merchant, "by_category": by_category,
+    totals = db.query(func.coalesce(func.sum(SponsoredOffer.conversions), 0),
+                      func.coalesce(func.sum(SponsoredOffer.commission_total), 0)).one()
+    return {"days": days, "clicks": total, "conversions": int(totals[0] or 0),
+            "commission_total": float(totals[1] or 0), "by_merchant": by_merchant, "by_category": by_category,
             "top_products": sorted(by_offer.values(), key=lambda r: -r["clicks"])[:10]}

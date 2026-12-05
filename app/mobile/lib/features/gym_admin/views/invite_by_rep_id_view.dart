@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../app/routes/route_names.dart';
 import '../../../app/theme/app_colors.dart';
@@ -28,6 +29,37 @@ class _InviteByRepIdViewState extends ConsumerState<InviteByRepIdView> {
   late String _role = widget.role;
   bool _sending = false;
   String? _error;
+
+  /// Scans the QR on the person's profile (repsi:rep:REPXXXX) or any QR that contains a REP ID.
+  Future<void> _scan() async {
+    final code = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        var done = false;
+        return SizedBox(
+          height: MediaQuery.sizeOf(ctx).height * 0.7,
+          child: Column(children: [
+            const Padding(padding: EdgeInsets.all(16), child: Text('Scan their REP ID QR')),
+            Expanded(
+              child: MobileScanner(onDetect: (capture) {
+                if (done) return;
+                for (final b in capture.barcodes) {
+                  final m = RegExp(r'REP[A-Z0-9]{4,}', caseSensitive: false).firstMatch(b.rawValue ?? '');
+                  if (m != null) {
+                    done = true;
+                    Navigator.pop(ctx, m.group(0)!.toUpperCase());
+                    return;
+                  }
+                }
+              }),
+            ),
+          ]),
+        );
+      },
+    );
+    if (code != null && mounted) setState(() => _repId.text = code);
+  }
 
   @override
   void dispose() {
@@ -95,7 +127,19 @@ class _InviteByRepIdViewState extends ConsumerState<InviteByRepIdView> {
                   style: AppTypography.bodySmall.copyWith(color: p.textSecondary),
                 ),
                 const SizedBox(height: 16),
-                RepsiTextField(label: 'REP ID', hintText: 'REP7K2M9Q', controller: _repId),
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Expanded(child: RepsiTextField(label: 'REP ID', hintText: 'REP7K2M9Q', controller: _repId)),
+                  const SizedBox(width: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: IconButton.filledTonal(
+                      tooltip: 'Scan REP ID QR',
+                      onPressed: _scan,
+                      icon: const Icon(LucideIcons.scanLine),
+                      style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+                    ),
+                  ),
+                ]),
                 const SizedBox(height: 12),
                 RepsiTextField(label: 'Message (optional)', hintText: 'Welcome to the gym!', controller: _message),
                 if (_error != null) ...[

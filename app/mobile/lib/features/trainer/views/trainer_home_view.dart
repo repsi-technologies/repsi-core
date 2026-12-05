@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../notifications/views/notification_bell.dart';
+import '../../personal/views/mode_toggle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../app/routes/route_names.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
@@ -80,15 +80,11 @@ class TrainerHomeView extends ConsumerWidget {
                           style: AppTypography.heading.copyWith(fontSize: 26, fontWeight: FontWeight.w800, color: palette.text)),
                     ]),
                   ),
-                  IconButton.filledTonal(
-                    tooltip: l.commonNotifications,
-                    style: IconButton.styleFrom(backgroundColor: palette.surface, minimumSize: const Size(48, 48)),
-                    onPressed: () => context.push(RouteNames.notifications),
-                    icon: Icon(Icons.notifications_none_rounded, color: palette.text),
-                  ),
+const NotificationBell(),
                 ]),
               ),
               const SizedBox(height: 16),
+              const ModeToggle(),
               RepsiStaggerItem(
                 index: i++,
                 child: Container(

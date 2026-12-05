@@ -12,6 +12,7 @@ import 'core/providers/session_reset.dart';
 import 'core/providers/storage_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'features/auth/providers/auth_provider.dart';
+import 'features/notifications/views/notification_bell.dart';
 import 'l10n/l10n.dart';
 
 Future<void> main() async {
@@ -43,6 +44,7 @@ class RepsiApp extends ConsumerWidget {
     // Changing the language rebuilds the whole tree in place: no restart needed.
     final language = ref.watch(localeNotifierProvider);
     final fallback = AppTypography.scriptFallback(language.code);
+    final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
       title: 'REPSI',
       debugShowCheckedModeBanner: false,
@@ -57,10 +59,13 @@ class RepsiApp extends ConsumerWidget {
       theme: AppTypography.withScriptFallback(AppTheme.light(), fallback),
       darkTheme: AppTypography.withScriptFallback(AppTheme.dark(), fallback),
       themeMode: themeMode.toThemeMode(),
-      routerConfig: ref.watch(appRouterProvider),
+      routerConfig: router,
       builder: (context, child) => DefaultTextStyle.merge(
         style: TextStyle(fontFamilyFallback: fallback),
-        child: child ?? const SizedBox.shrink(),
+        child: NotificationAlertsHost(
+          onOpen: (route) => router.push(route),
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

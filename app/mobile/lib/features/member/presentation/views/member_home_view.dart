@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../notifications/views/notification_bell.dart';
+import '../../../personal/views/mode_toggle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../app/routes/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
@@ -196,17 +196,12 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
                           ],
                         ),
                       ),
-                      IconButton.outlined(
-                        tooltip: l.commonNotifications,
-                        style: IconButton.styleFrom(
-                            backgroundColor: palette.surface, side: BorderSide(color: palette.border), minimumSize: const Size(48, 48)),
-                        onPressed: () => context.push(RouteNames.notifications),
-                        icon: Icon(LucideIcons.bell, color: palette.text, size: 20),
-                      ),
+const NotificationBell(),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
+                const ModeToggle(),
                 if (hasGym && wide)
                   RepsiStaggerItem(
                     index: i++,

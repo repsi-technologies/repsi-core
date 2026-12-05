@@ -193,6 +193,22 @@ def _backfill_rep_ids(conn, inspector) -> None:
         logger.warning(f"Could not backfill rep_id: {e}")
 
 
+def _revoke_removed_trainers(conn, inspector) -> None:
+    """Trainers removed before 2026-12 kept their workspace access (and stayed in Staff). Safe to re-run."""
+    if not (inspector.has_table("trainers") and inspector.has_table("workspace_members")):
+        return
+    try:
+        conn.execute(text(
+            "UPDATE workspace_members SET is_active = FALSE WHERE role = 'TRAINER' AND is_active = TRUE "
+            "AND EXISTS (SELECT 1 FROM trainers t WHERE t.workspace_id = workspace_members.workspace_id "
+            "AND t.user_id = workspace_members.user_id AND t.status = 'REMOVED') "
+            "AND NOT EXISTS (SELECT 1 FROM trainers t2 WHERE t2.workspace_id = workspace_members.workspace_id "
+            "AND t2.user_id = workspace_members.user_id AND t2.status <> 'REMOVED')"
+        ))
+    except Exception as e:
+        logger.warning(f"Could not revoke removed trainers: {e}")
+
+
 def _add_missing_columns(conn, inspector, table: str, columns: list[tuple[str, str]]) -> None:
     if not inspector.has_table(table):
         return
@@ -340,9 +356,15 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("merchant", "VARCHAR(20) NOT NULL DEFAULT 'other'"),
         ("is_featured", false_default),
         ("price_updated_at", "TIMESTAMP"),
+        ("rating", "FLOAT"),
+        ("rating_count", "INTEGER"),
+        ("goal_tags", "VARCHAR(200)"),
+        ("conversions", "INTEGER NOT NULL DEFAULT 0"),
+        ("commission_total", "FLOAT NOT NULL DEFAULT 0"),
     ])
     _add_missing_columns(conn, inspector, "sponsored_offer_clicks", [("source", "VARCHAR(40)")])
     _backfill_rep_ids(conn, inspector)
+    _revoke_removed_trainers(conn, inspector)
     _add_missing_columns(conn, inspector, "gym_join_requests", [
         ("direction", "VARCHAR(10) NOT NULL DEFAULT 'request'"),  # request (user asked) | invite (gym asked)
     ])

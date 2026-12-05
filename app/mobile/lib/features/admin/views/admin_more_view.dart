@@ -7,6 +7,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/animations/repsi_stagger.dart';
 import '../../../shared/widgets/repsi_card.dart';
 import '../../auth/providers/auth_provider.dart';
+import 'admin_shop_view.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/language_selector_sheet.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -17,6 +18,7 @@ class AdminMoreView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final menuItems = [
+      {'icon': Icons.shopping_bag_outlined, 'title': 'Shop products & affiliate stats', 'id': 'shop'},
       {'icon': Icons.translate_rounded, 'title': context.l10n.commonLanguage, 'id': 'language'},
       {'icon': Icons.tune_rounded, 'title': context.l10n.systemSettings},
       {'icon': Icons.security_rounded, 'title': context.l10n.securityCompliance},
@@ -76,7 +78,7 @@ class AdminMoreView extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              context.l10n.adminFullAccess('admin@repsi.com'),
+                              context.l10n.adminFullAccess(ref.watch(authProvider).user?.email ?? ''),
                               style: AppTypography.caption.copyWith(
                                 color: context.palette.textSecondary,
                                 fontSize: 13,
@@ -99,6 +101,10 @@ class AdminMoreView extends ConsumerWidget {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: RepsiCard(
                       onTap: () {
+                        if (item['id'] == 'shop') {
+                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminShopView()));
+                          return;
+                        }
                         if (item['id'] == 'language') {
                           LanguageSelectorSheet.show(context);
                           return;

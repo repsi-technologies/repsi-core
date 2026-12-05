@@ -1,14 +1,14 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.2.2');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.2.3');
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'GPS that keeps tracking: auto-reconnects and switches to raw satellite GPS when the signal drops',
-  'Plan your week: pick muscles per day (e.g. Monday chest + biceps), add, remove and reorder exercises',
-  'Edit water: remove a wrong glass, add any amount, change your daily goal',
-  'AI coach with simple choices instead of chat, plus clearer free credits',
-  'Owner tools in the app: trainers, classes, receipts, offers, reports, CRM, broadcasts, website, settings',
+  'Live notifications: unread badge on the bell, pop-up with sound and vibration, browser alerts',
+  'Switch between Personal and Gym (or Trainer) mode with one tap on your home screen',
+  'Add trainers by REP ID or by scanning the QR on their profile (long-press your REP ID to show it)',
+  'Shop: picks for your goal, featured deals, ratings, grid layout',
+  'Simpler workout summary (top weight instead of summed volume), back button and one Settings page with Light / Dark / System',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

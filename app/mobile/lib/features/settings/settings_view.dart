@@ -43,7 +43,7 @@ class SettingsView extends ConsumerWidget {
                   segments: const [
                     ButtonSegment(value: AppThemeMode.light, icon: Icon(LucideIcons.sun, size: 16), label: Text('Light')),
                     ButtonSegment(value: AppThemeMode.dark, icon: Icon(LucideIcons.moon, size: 16), label: Text('Dark')),
-                    ButtonSegment(value: AppThemeMode.system, icon: Icon(LucideIcons.smartphone, size: 16), label: Text('Auto')),
+                    ButtonSegment(value: AppThemeMode.system, icon: Icon(LucideIcons.smartphone, size: 16), label: Text('System')),
                   ],
                   selected: {theme},
                   onSelectionChanged: (s) => ref.read(themeNotifierProvider.notifier).setTheme(s.first),
