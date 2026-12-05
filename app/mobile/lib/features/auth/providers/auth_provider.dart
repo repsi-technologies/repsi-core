@@ -338,6 +338,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (mounted && state.isAuthenticated) state = state.copyWith(user: user);
   }
 
+  /// After the email code is confirmed: update the cached user so the verify prompt goes away.
+  Future<void> markEmailVerified() async {
+    final user = state.user;
+    if (user == null) return;
+    final updated = user.copyWith(emailVerified: true);
+    await _storage.saveUser(updated);
+    if (mounted && state.isAuthenticated) state = state.copyWith(user: updated);
+  }
+
   Future<void> removeAvatar() async {
     final user = await _authService.removeAvatar();
     await _storage.saveUser(user);

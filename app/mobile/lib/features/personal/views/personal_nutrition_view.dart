@@ -884,10 +884,14 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                             style: AppTypography.labelLarge.copyWith(color: p.text),
                           ),
                           IconButton(
-                            onPressed: () {
-                              setState(() => _selectedDate = _selectedDate.add(const Duration(days: 1)));
-                              _load();
-                            },
+                            // No logging for future days: stop at today.
+                            onPressed: DateUtils.isSameDay(_selectedDate, DateTime.now()) ||
+                                    _selectedDate.isAfter(DateTime.now())
+                                ? null
+                                : () {
+                                    setState(() => _selectedDate = _selectedDate.add(const Duration(days: 1)));
+                                    _load();
+                                  },
                             icon: const Icon(LucideIcons.chevronRight),
                           ),
                         ],

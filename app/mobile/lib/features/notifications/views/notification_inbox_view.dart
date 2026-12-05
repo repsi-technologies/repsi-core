@@ -10,6 +10,7 @@ import '../../../shared/animations/repsi_stagger.dart';
 import '../../../shared/widgets/repsi_empty_state.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../models/notification_model.dart';
+import '../../personal/views/join_gym_sheet.dart' show JoinGymView;
 import '../providers/notification_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -242,6 +243,10 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                 onTap: () {
                   if (!item.isRead) {
                     notifier.markAsRead(item.id);
+                  }
+                  // A gym invitation opens the screen where it can be accepted.
+                  if ((item.actionUrl ?? '').startsWith('/invites')) {
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const JoinGymView()));
                   }
                 },
                 child: Container(

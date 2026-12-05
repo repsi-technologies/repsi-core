@@ -174,6 +174,25 @@ def _seed_global_exercises() -> None:
         logger.warning(f"Could not seed global exercises: {e}")
 
 
+def _backfill_rep_ids(conn, inspector) -> None:
+    """Give every existing user a unique REP ID and index it (2026-12). Safe to re-run."""
+    if not inspector.has_table("users"):
+        return
+    from app.models.user import generate_rep_id
+    try:
+        rows = conn.execute(text("SELECT id FROM users WHERE rep_id IS NULL")).fetchall()
+        taken = {r[0] for r in conn.execute(text("SELECT rep_id FROM users WHERE rep_id IS NOT NULL")).fetchall()}
+        for (uid,) in rows:
+            rid = generate_rep_id()
+            while rid in taken:
+                rid = generate_rep_id()
+            taken.add(rid)
+            conn.execute(text("UPDATE users SET rep_id = :r WHERE id = :i"), {"r": rid, "i": uid})
+        conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_rep_id ON users (rep_id)"))
+    except Exception as e:
+        logger.warning(f"Could not backfill rep_id: {e}")
+
+
 def _add_missing_columns(conn, inspector, table: str, columns: list[tuple[str, str]]) -> None:
     if not inspector.has_table(table):
         return
@@ -315,6 +334,17 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("resource_type", "VARCHAR(50)"),
         ("resource_id", "VARCHAR(64)"),
         ("outcome", "VARCHAR(20)"),
+    ])
+    _add_missing_columns(conn, inspector, "users", [("rep_id", "VARCHAR(16)")])
+    _add_missing_columns(conn, inspector, "sponsored_offers", [
+        ("merchant", "VARCHAR(20) NOT NULL DEFAULT 'other'"),
+        ("is_featured", false_default),
+        ("price_updated_at", "TIMESTAMP"),
+    ])
+    _add_missing_columns(conn, inspector, "sponsored_offer_clicks", [("source", "VARCHAR(40)")])
+    _backfill_rep_ids(conn, inspector)
+    _add_missing_columns(conn, inspector, "gym_join_requests", [
+        ("direction", "VARCHAR(10) NOT NULL DEFAULT 'request'"),  # request (user asked) | invite (gym asked)
     ])
     _add_missing_columns(conn, inspector, "gym_join_requests", [
         ("requested_role", "VARCHAR(20) NOT NULL DEFAULT 'member'"),  # member | trainer (2026-12)

@@ -160,6 +160,8 @@ class GymJoinRequest(Base, TimestampMixin):
     message = Column(Text, nullable=True)
     # "member" (default) or "trainer": an independent trainer asking to coach at this gym.
     requested_role = Column(String(20), nullable=False, default="member", server_default="member")
+    # "request": the user asked to join; "invite": the gym invited them by REP ID and they must accept.
+    direction = Column(String(10), nullable=False, default="request", server_default="request")
     reviewed_by_user_id = Column(String(64), nullable=True)
     reviewed_at = Column(DateTime, nullable=True)
 

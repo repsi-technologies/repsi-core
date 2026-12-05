@@ -1264,40 +1264,62 @@ class _AiCreditsSummary extends StatelessWidget {
       ]);
     }
     final reset = DateTime.tryParse(quota['credits_reset_at']?.toString() ?? '')?.toLocal();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        const Icon(LucideIcons.sparkles, size: 16, color: AppColors.primary),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            'Free AI this month${reset == null ? '' : ' · resets ${reset.day}/${reset.month}'}',
-            style: style.copyWith(color: p.text),
+    final left = credits.fold<num>(0, (a, c) => a + (c['remaining'] as num? ?? 0));
+    final total = credits.fold<num>(0, (a, c) => a + (c['limit'] as num? ?? 0));
+    // Compact by default: one line with the total left; expand for the per-feature grid.
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
+        dense: true,
+        leading: const Icon(LucideIcons.sparkles, size: 18, color: AppColors.primary),
+        title: Text('Your AI allowance', style: style.copyWith(color: p.text, fontSize: 13)),
+        subtitle: Text('$left of $total left${reset == null ? '' : ' · resets ${reset.day}/${reset.month}'}',
+            style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
+        children: [
+          LayoutBuilder(builder: (context, box) {
+            final w = (box.maxWidth - 10) / 2;
+            return Wrap(spacing: 10, runSpacing: 10, children: [
+              for (final c in credits)
+                SizedBox(
+                  width: w,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                    decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(12)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${c['label']}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
+                      const SizedBox(height: 2),
+                      Text('${c['remaining']} / ${c['limit']}',
+                          style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          minHeight: 4,
+                          value: ((c['limit'] as num? ?? 0) <= 0)
+                              ? 0
+                              : ((c['remaining'] as num? ?? 0) / (c['limit'] as num)).clamp(0, 1).toDouble(),
+                          backgroundColor: p.border,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+            ]);
+          }),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text('Questions about your own numbers and repeated questions are free.',
+                style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
           ),
-        ),
-      ]),
-      const SizedBox(height: 8),
-      Wrap(spacing: 6, runSpacing: 6, children: [
-        for (final c in credits)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: (c['remaining'] as num? ?? 0) > 0 ? p.primarySoft : p.surfaceSecondary,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              '${c['label']}: ${c['remaining']} of ${c['limit']} left',
-              style: AppTypography.caption.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: (c['remaining'] as num? ?? 0) > 0 ? AppColors.primary : p.textMuted,
-              ),
-            ),
-          ),
-      ]),
-      const SizedBox(height: 6),
-      Text('Questions about your own numbers and repeated questions are free.',
-          style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
-    ]);
+          const SizedBox(height: 4),
+        ],
+      ),
+    );
   }
 }
 

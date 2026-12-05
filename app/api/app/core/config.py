@@ -129,6 +129,10 @@ class Settings(BaseSettings):
     TWILIO_FROM_NUMBER: str = ""
 
     # Push notifications through Firebase Cloud Messaging HTTP v1 (service-account JSON file path)
+    # Platform super admin bootstrapped at startup (set both in the server env file, never in git).
+    # Creates the account if missing (with this password) or promotes an existing one.
+    SUPERADMIN_EMAIL: str = ""
+    SUPERADMIN_PASSWORD: str = ""
     FCM_PROJECT_ID: str = ""
     FCM_SERVICE_ACCOUNT_FILE: str = ""
 

@@ -1,5 +1,6 @@
 import '../../updates/update_gate.dart';
 import 'package:flutter/material.dart';
+import '../../auth/widgets/verify_email_banner.dart';
 import '../../../shared/models/user_model.dart';
 import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
 import '../../../shared/navigation/sidebar_account_card.dart';
@@ -36,7 +37,7 @@ class _TrainerShellViewState extends State<TrainerShellView> {
         if (!didPop) _select(0);
       },
       child: UpdateGate(child: RepsiAdaptiveScaffold(
-        body: IndexedStack(index: _currentIndex, children: pages),
+        body: VerifyEmailGate(child: IndexedStack(index: _currentIndex, children: pages)),
         currentIndex: _currentIndex,
         onTap: _select,
         role: UserRole.trainer,

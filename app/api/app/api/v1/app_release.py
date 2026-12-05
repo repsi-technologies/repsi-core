@@ -7,13 +7,13 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 LATEST = {
-    "version": "0.2.1",
+    "version": "0.2.2",
     "notes": [
-        "Workouts show In progress and Completed instead of Start once you've trained",
-        "AI workout plans now match your days and focus (e.g. 4 full-body days)",
-        "Daily, weekly, monthly and yearly workout analytics",
-        "Trainers can ask to join a gym with its code; owners can add a trainer by REPSI ID",
-        "Fixes: goal editing, CRM stage names, gym name on switch screen, dark-mode text, water edit on Nutrition",
+        "Your REP ID: gyms invite you as a member or trainer, you accept in the app",
+        "Separate gym and trainer codes; owners no longer create accounts for people",
+        "In-app notifications now show in personal mode, plus an email verification prompt",
+        "Shop: search, Amazon and Nutrabay products, more categories",
+        "Fixes: stuck activity uploads, nutrition future dates, settings links, compact AI allowance",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",

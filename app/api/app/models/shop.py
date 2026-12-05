@@ -26,6 +26,9 @@ class SponsoredOffer(Base, TimestampMixin):
     coupon_code = Column(String(60), nullable=True)
     disclosure = Column(String(160), nullable=False, default="Sponsored · REPSI may earn a commission")
     rank = Column(Integer, nullable=False, default=100)
+    merchant = Column(String(20), nullable=False, default="other", server_default="other")  # amazon | nutrabay | other
+    is_featured = Column(Boolean, nullable=False, default=False, server_default="0")
+    price_updated_at = Column(DateTime, nullable=True)  # when price_label was last checked
     is_active = Column(Boolean, nullable=False, default=True)
     created_by_user_id = Column(String(64), nullable=True)
 
@@ -38,3 +41,4 @@ class SponsoredOfferClick(Base, TimestampMixin):
     id = Column(String(64), primary_key=True, default=generate_uuid)
     offer_id = Column(String(64), ForeignKey("sponsored_offers.id", ondelete="CASCADE"), nullable=False, index=True)
     platform = Column(String(20), nullable=True)  # web | android | ios
+    source = Column(String(40), nullable=True)  # page the click came from, e.g. shop_home, product, coach

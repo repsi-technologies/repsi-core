@@ -11,6 +11,8 @@ import '../../features/auth/views/sign_out_dialog.dart';
 import '../../features/auth/widgets/my_profile_photo.dart';
 
 import '../../l10n/l10n.dart';
+import '../../features/member/presentation/views/member_profile_view.dart';
+import '../../features/owner_tools/settings/owner_gym_settings_view.dart';
 import '../../app/theme/repsi_palette.dart';
 class RepsiProfileBottomSheet extends ConsumerWidget {
   const RepsiProfileBottomSheet({super.key});
@@ -103,15 +105,16 @@ class RepsiProfileBottomSheet extends ConsumerWidget {
               title: Text(context.l10n.commonProfile, style: AppTypography.bodyMedium.copyWith(color: isDark ? AppColors.darkTextPrimary : context.palette.textPrimary, fontWeight: FontWeight.w600)),
               onTap: () {
                 Navigator.pop(context);
-                context.push(RouteNames.settings); // Or specific profile route
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MemberProfileView()));
               },
             ),
+            if (const {'OWNER', 'ADMIN', 'MANAGER'}.contains(ref.watch(authProvider).user?.role.toUpperCase()))
             ListTile(
               leading: Icon(LucideIcons.settings, size: 20, color: isDark ? AppColors.darkTextPrimary : context.palette.textPrimary),
               title: Text(context.l10n.gymSettings, style: AppTypography.bodyMedium.copyWith(color: isDark ? AppColors.darkTextPrimary : context.palette.textPrimary, fontWeight: FontWeight.w600)),
               onTap: () {
                 Navigator.pop(context);
-                context.push(RouteNames.settings);
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OwnerGymSettingsView()));
               },
             ),
             ListTile(

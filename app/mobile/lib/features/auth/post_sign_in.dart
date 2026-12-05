@@ -65,6 +65,11 @@ void goAfterSignup(BuildContext context, AuthState auth, String? accountType) {
 
 void goAfterSignIn(BuildContext context, AuthState auth) {
   final user = auth.user;
+  if (user != null && user.isSuperadmin && auth.activeWorkspaceId == null) {
+    // Platform super admin without a gym open: straight to the admin console.
+    context.go(RouteNames.adminDashboard);
+    return;
+  }
   if (user != null && user.needsGymSetup) {
     // An owner whose gym hasn't launched: resume setup where they left off.
     context.go(RouteNames.ownerOnboarding);

@@ -75,6 +75,12 @@ def unregister_device(data: DeviceRegistration, tenant: TenantContext = Depends(
     return {"status": "unregistered"}
 
 
+def _scope(tenant: TenantContext) -> list:
+    """Gym mode: this gym's notifications. Personal mode has no workspace: every notification
+    addressed to the user (e.g. a gym inviting them), which are owned by user_id anyway."""
+    return [Notification.workspace_id == tenant.workspace_id] if tenant.workspace_id else []
+
+
 @router.get("", response_model=NotificationListResponse)
 def list_notifications(
     page: int = Query(1, ge=1),
@@ -87,18 +93,18 @@ def list_notifications(
     Strictly isolated by workspace_id and user_id.
     """
     base_query = select(Notification).where(
-        Notification.workspace_id == tenant.workspace_id,
+        *_scope(tenant),
         Notification.user_id == tenant.user_id,
     )
 
     total_query = select(func.count(Notification.id)).where(
-        Notification.workspace_id == tenant.workspace_id,
+        *_scope(tenant),
         Notification.user_id == tenant.user_id,
     )
     total = db.scalar(total_query) or 0
 
     unread_query = select(func.count(Notification.id)).where(
-        Notification.workspace_id == tenant.workspace_id,
+        *_scope(tenant),
         Notification.user_id == tenant.user_id,
         Notification.is_read.is_(False),
     )
@@ -166,7 +172,7 @@ def mark_notification_read(
     notif = db.scalar(
         select(Notification).where(
             Notification.id == id,
-            Notification.workspace_id == tenant.workspace_id,
+            *_scope(tenant),
             Notification.user_id == tenant.user_id,
         )
     )
@@ -192,7 +198,7 @@ def mark_all_notifications_read(
     """
     notifications = db.scalars(
         select(Notification).where(
-            Notification.workspace_id == tenant.workspace_id,
+            *_scope(tenant),
             Notification.user_id == tenant.user_id,
             Notification.is_read.is_(False),
         )

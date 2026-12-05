@@ -1,5 +1,6 @@
 import '../../../updates/update_gate.dart';
 import 'package:flutter/material.dart';
+import '../../../auth/widgets/verify_email_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../app/theme/repsi_palette.dart';
@@ -93,7 +94,7 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
         if (!didPop) _select(0);
       },
       child: UpdateGate(child: RepsiAdaptiveScaffold(
-        body: IndexedStack(index: _currentIndex, children: shaped),
+        body: VerifyEmailGate(child: IndexedStack(index: _currentIndex, children: shaped)),
         backgroundColor: context.palette.background,
         currentIndex: _currentIndex,
         onTap: _select,

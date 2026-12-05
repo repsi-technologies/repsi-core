@@ -70,14 +70,24 @@ class _OutboxBannerState extends ConsumerState<OutboxBanner> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(item.payload['title']?.toString() ?? 'Activity'),
                 subtitle: Text(item.error ?? 'Unknown error'),
-                trailing: TextButton(
-                  onPressed: () async {
-                    await outbox.discardFailed(item.clientRef);
-                    if (ctx.mounted) Navigator.pop(ctx);
-                    _retry();
-                  },
-                  child: const Text('Discard'),
-                ),
+                trailing: Wrap(spacing: 4, children: [
+                  TextButton(
+                    onPressed: () async {
+                      await outbox.retryFailed(item.clientRef);
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      _retry();
+                    },
+                    child: const Text('Retry'),
+                  ),
+                  TextButton(
+                    onPressed: () async {
+                      await outbox.discardFailed(item.clientRef);
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      _retry();
+                    },
+                    child: const Text('Discard'),
+                  ),
+                ]),
               ),
           ],
         ),

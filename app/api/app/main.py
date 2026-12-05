@@ -24,6 +24,11 @@ async def lifespan(app: FastAPI):
         run_database_migrations()
     except Exception:
         logging.getLogger("repsi.startup").exception("Database initialization failed")
+    try:
+        from app.core.superadmin_bootstrap import ensure_superadmin
+        ensure_superadmin()
+    except Exception:
+        logging.getLogger("repsi.startup").exception("Super admin bootstrap failed")
     from app.core import scheduler
     scheduler.start()
     try:

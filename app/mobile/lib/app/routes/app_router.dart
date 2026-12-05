@@ -1,3 +1,4 @@
+import '../../features/gym_admin/views/invite_by_rep_id_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,7 +22,6 @@ import '../../features/gym_admin/views/payment_approvals_view.dart';
 import '../../features/member/presentation/views/exercise_library_view.dart';
 import '../../features/member/presentation/views/member_shell_view.dart';
 import '../../features/member/presentation/views/qr_attendance_view.dart';
-import '../../features/members/views/add_member_view.dart';
 import '../../features/members/views/member_detail_view.dart';
 import '../../features/members/views/members_list_view.dart';
 import '../../features/more/views/more_view.dart';
@@ -33,7 +33,6 @@ import '../../features/personal/views/personal_onboarding_view.dart';
 import '../../features/operations/views/operations_view.dart';
 import '../../features/shell/views/app_shell_view.dart';
 import '../../features/splash/views/splash_view.dart';
-import '../../features/trainer/views/add_trainer_view.dart';
 import '../../features/trainer/views/trainer_shell_view.dart';
 import '../../features/workspaces/views/workspace_selection_view.dart';
 import '../../shared/animations/repsi_page_transition.dart';
@@ -309,7 +308,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildRepsiPageTransition(
           context: context,
           state: state,
-          child: const AddMemberView(),
+          child: const InviteByRepIdView(role: 'member'),
         ),
       ),
 
@@ -319,7 +318,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildRepsiPageTransition(
           context: context,
           state: state,
-          child: const AddTrainerView(),
+          child: const InviteByRepIdView(role: 'trainer'),
         ),
       ),
 

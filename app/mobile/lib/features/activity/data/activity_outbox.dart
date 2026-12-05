@@ -32,10 +32,39 @@ class ActivityOutbox {
 
   static String _name(String ref) => 'out_$ref.json';
   static String _failed(String ref) => 'failed_$ref.json';
+  static String _tries(String ref) => 'tries_$ref.txt';
+
+  Future<int> _bumpTries(String ref) async {
+    final n = (int.tryParse(await _store.read(_tries(ref)) ?? '') ?? 0) + 1;
+    await _store.write(_tries(ref), '$n');
+    return n;
+  }
+
+  /// JSON can't carry NaN/Infinity (e.g. pace of a run with no movement): drop those values.
+  static Object? _clean(Object? v) {
+    if (v is double && !v.isFinite) return null;
+    if (v is Map) {
+      return <String, dynamic>{
+        for (final e in v.entries)
+          if (!(e.value is double && !(e.value as double).isFinite)) e.key.toString(): _clean(e.value),
+      };
+    }
+    if (v is List) return [for (final x in v) _clean(x)];
+    return v;
+  }
+
+  /// Moves a failed activity back to the upload queue (after a fix or a server outage).
+  Future<void> retryFailed(String clientRef) async {
+    final raw = await _store.read(_failed(clientRef));
+    if (raw == null) return;
+    final payload = (jsonDecode(raw) as Map)['payload'];
+    await _store.write(_name(clientRef), jsonEncode(_clean(payload)));
+    await _store.delete(_failed(clientRef));
+  }
 
   Future<void> add(Map<String, dynamic> payload) async {
     final ref = payload['client_ref'] as String;
-    await _store.write(_name(ref), jsonEncode(payload));
+    await _store.write(_name(ref), jsonEncode(_clean(payload)));
   }
 
   Future<List<OutboxItem>> pending() async => _read('out_');
@@ -61,13 +90,25 @@ class ActivityOutbox {
   Future<(UploadResult, Map<String, dynamic>?)> send(String clientRef) async {
     final raw = await _store.read(_name(clientRef));
     if (raw == null) return (UploadResult.uploaded, null);
-    final payload = jsonDecode(raw) as Map<String, dynamic>;
+    final payload = _clean(jsonDecode(raw)) as Map<String, dynamic>;
     try {
       final saved = await _upload(payload);
       await _store.delete(_name(clientRef));
+      await _store.delete(_tries(clientRef));
       return (UploadResult.uploaded, saved);
     } on DioException catch (e) {
       final code = e.response?.statusCode;
+      // Reached the server but it failed (5xx) or the request never left (encoding error):
+      // after a few attempts show it as "not uploaded" with the reason instead of waiting forever.
+      final reachedOrBroken = (code != null && code >= 500) ||
+          (e.response == null && e.type == DioExceptionType.unknown && e.error is! Exception);
+      if (reachedOrBroken && await _bumpTries(clientRef) >= 4) {
+        await _store.write(_failed(clientRef),
+            jsonEncode({'payload': payload, 'error': code != null ? 'Server error ($code). Try again later.' : '${e.error}'}));
+        await _store.delete(_name(clientRef));
+        await _store.delete(_tries(clientRef));
+        return (UploadResult.rejected, null);
+      }
       final permanent = code != null && code >= 400 && code < 500 && code != 408 && code != 429 && code != 401;
       if (!permanent) return (UploadResult.offline, null);
       // Validation error: keep the data and say why, so it can be fixed or reported.

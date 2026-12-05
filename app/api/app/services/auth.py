@@ -203,6 +203,7 @@ class AuthService:
         phone_val = str(user.phone_e164 or user.phone) if (user.phone_e164 or user.phone) else None
         response = UserResponse(
             id=str(user.id),
+            rep_id=getattr(user, "rep_id", None),
             email=str(user.email),
             full_name=str(user.full_name),
             phone=phone_val,

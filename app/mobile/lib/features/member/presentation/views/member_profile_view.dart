@@ -262,15 +262,15 @@ class MemberProfileView extends ConsumerWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.caption.copyWith(color: palette.textSecondary, fontSize: 13)),
-                            if ((user?.id ?? '').isNotEmpty)
-                              // REPSI ID: a gym owner can add this person as a trainer with it.
+                            if ((user?.repId ?? '').isNotEmpty)
+                              // REP ID: a gym can invite this person as a member or trainer with it.
                               InkWell(
                                 onTap: () {
-                                  Clipboard.setData(ClipboardData(text: user.id));
+                                  Clipboard.setData(ClipboardData(text: user.repId!));
                                   ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(content: Text('REPSI ID copied')));
+                                      .showSnackBar(const SnackBar(content: Text('REP ID copied')));
                                 },
-                                child: Text('REPSI ID: ${user!.id}  ⧉',
+                                child: Text('REP ID: ${user!.repId}  ⧉',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.caption.copyWith(color: palette.textMuted, fontSize: 11)),

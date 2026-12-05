@@ -23,7 +23,7 @@ import app.models  # noqa: E402,F401
 from app.models.auth import AuthSession  # noqa: E402
 from app.models.user import User  # noqa: E402
 
-MIN_LEN = 12
+MIN_LEN = 8
 
 
 def _ask_password() -> str | None:

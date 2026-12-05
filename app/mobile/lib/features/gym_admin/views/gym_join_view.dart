@@ -120,6 +120,21 @@ class _ShareCard extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 8),
+          Text('Trainer code', style: AppTypography.caption.copyWith(color: palette.textMuted)),
+          Row(children: [
+            Expanded(
+              child: SelectableText(
+                'TR-$slug',
+                style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: palette.text),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Copy trainer code',
+              onPressed: () => _copy(context, 'TR-$slug', 'Trainer code copied. Trainers enter it in Join a gym.'),
+              icon: const Icon(LucideIcons.copy, size: 18),
+            ),
+          ]),
+          const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () => _copy(context, link, 'Join link copied. Paste it in WhatsApp or your gym group.'),
             icon: const Icon(LucideIcons.link, size: 18),

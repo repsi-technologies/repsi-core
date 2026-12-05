@@ -95,37 +95,46 @@ def test_owner_dashboard_shows_join_requests_and_inside_now():
         assert isinstance(after[key], int)
 
 
-def test_independent_trainer_requests_to_coach_and_owner_adds_trainer_by_id():
+def test_trainer_code_and_rep_id_invites_need_acceptance():
     uid = uuid.uuid4().hex[:6]
     owner = client.post("/api/v1/auth/register", json={
         "full_name": "Coach Owner", "email": f"tr-owner-{uid}@example.com", "password": "Password123!",
         "gym_name": f"Coach Gym {uid}",
     }).json()
     h_owner = _h(owner["access_token"])
-    slug = owner["workspace_slug"]
+    ws_id, slug = owner["workspace_id"], owner["workspace_slug"]
 
-    # 1) An independent trainer asks to coach here with the gym code; the owner approves.
+    # 1) Trainer code "TR-<gym code>" -> trainer request -> owner approves -> trainer, not a member.
     coach = _independent(f"tr-coach-{uid}@example.com")
-    join = client.post("/api/v1/invitations/join-by-code", headers=_h(coach["access_token"]),
-                       json={"code": slug, "as_role": "trainer"})
-    assert join.status_code == 200 and join.json()["status"] == "pending", join.text
-    pending = client.get("/api/v1/invitations/join-requests", headers=h_owner).json()["items"]
-    row = next(p for p in pending if p["id"] == join.json()["request_id"])
-    assert row["requested_role"] == "trainer"
-    assert client.post(f"/api/v1/invitations/join-requests/{row['id']}/approve", headers=h_owner).status_code == 200
+    join = client.post("/api/v1/invitations/join-by-code", headers=_h(coach["access_token"]), json={"code": f"TR-{slug}"})
+    assert join.status_code == 200 and join.json()["requested_role"] == "trainer", join.text
+    rows = client.get("/api/v1/invitations/join-requests", headers=h_owner).json()["items"]
+    assert next(p for p in rows if p["id"] == join.json()["request_id"])["requested_role"] == "trainer"
+    assert client.post(f"/api/v1/invitations/join-requests/{join.json()['request_id']}/approve", headers=h_owner).status_code == 200
     trainers = client.get("/api/v1/trainers", headers=h_owner).json()
     items = trainers.get("items", trainers) if isinstance(trainers, dict) else trainers
     assert any(t.get("user_id") == coach["user"]["id"] for t in items)
-    with TestingSessionLocal() as db:  # trainers are not added to the member list
-        assert db.query(Member).filter(Member.workspace_id == owner["workspace_id"],
-                                       Member.user_id == coach["user"]["id"]).count() == 0
+    with TestingSessionLocal() as db:
+        assert db.query(Member).filter(Member.workspace_id == ws_id, Member.user_id == coach["user"]["id"]).count() == 0
 
-    # 2) The owner adds another independent trainer directly by their REPSI ID.
+    # 2) Invite by REP ID: nothing is granted until the person accepts; they see it in-app.
     other = _independent(f"tr-other-{uid}@example.com")
-    res = client.post("/api/v1/invitations/add-trainer-by-id", headers=h_owner, json={"user_ref": other["user"]["id"]})
-    assert res.status_code == 201, res.text
-    assert client.post("/api/v1/invitations/add-trainer-by-id", headers=h_owner,
-                       json={"user_ref": "usr_does_not_exist"}).status_code == 404
-    # A member can't add trainers.
-    assert client.post("/api/v1/invitations/add-trainer-by-id", headers=_h(other["access_token"]),
-                       json={"user_ref": coach["user"]["id"]}).status_code == 403
+    h_other = _h(other["access_token"])
+    rep_id = client.get("/api/v1/auth/me", headers=h_other).json()["rep_id"]
+    assert rep_id and rep_id.startswith("REP")
+    inv = client.post("/api/v1/invitations/invite-by-rep-id", headers=h_owner, json={"rep_id": rep_id.lower(), "role": "member"})
+    assert inv.status_code == 201, inv.text
+    assert client.post(f"/api/v1/invitations/join-requests/{inv.json()['invite_id']}/approve", headers=h_owner).status_code in (404, 409)
+    with TestingSessionLocal() as db:
+        assert db.query(Member).filter(Member.workspace_id == ws_id, Member.user_id == other["user"]["id"]).count() == 0
+    notes = client.get("/api/v1/notifications", headers=h_other).json()
+    assert notes["unread_count"] >= 1 and "invited you" in notes["items"][0]["title"]
+    mine = client.get("/api/v1/invitations/my-invites", headers=h_other).json()["items"]
+    assert [i["id"] for i in mine] == [inv.json()["invite_id"]]
+    assert client.post(f"/api/v1/invitations/my-invites/{mine[0]['id']}/accept", headers=h_other).json()["status"] == "joined"
+    with TestingSessionLocal() as db:
+        assert db.query(Member).filter(Member.workspace_id == ws_id, Member.user_id == other["user"]["id"]).count() == 1
+    assert client.post("/api/v1/invitations/invite-by-rep-id", headers=h_owner,
+                       json={"rep_id": "REPNOPE00"}).status_code == 404
+    assert client.post("/api/v1/invitations/invite-by-rep-id", headers=h_other,
+                       json={"rep_id": rep_id}).status_code == 403

@@ -1,4 +1,5 @@
 """Sponsored partner shop: signed-in users browse offers; super admins manage them."""
+from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -13,7 +14,8 @@ from app.models.user import User
 
 router = APIRouter(prefix="/shop", tags=["Sponsored Shop"])
 
-CATEGORIES = ("supplements", "gear", "apparel", "nutrition", "apps")
+CATEGORIES = ("supplements", "gear", "apparel", "nutrition", "apps", "protein", "creatine", "pre_workout", "smartwatches", "accessories", "equipment")
+MERCHANTS = ("amazon", "nutrabay", "other")
 
 
 def _require_superadmin(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)) -> TenantContext:
@@ -27,7 +29,9 @@ class OfferIn(BaseModel):
     partner_name: str = Field(min_length=1, max_length=120)
     title: str = Field(min_length=1, max_length=160)
     description: Optional[str] = Field(default=None, max_length=2000)
-    category: Literal["supplements", "gear", "apparel", "nutrition", "apps"] = "supplements"
+    category: Literal["supplements", "gear", "apparel", "nutrition", "apps", "protein", "creatine", "pre_workout", "smartwatches", "accessories", "equipment"] = "supplements"
+    merchant: Literal["amazon", "nutrabay", "other"] = "other"
+    is_featured: bool = False
     image_url: Optional[str] = Field(default=None, max_length=500)
     destination_url: str = Field(max_length=1000)
     price_label: Optional[str] = Field(default=None, max_length=60)
@@ -49,6 +53,7 @@ class OfferIn(BaseModel):
 
 class ClickIn(BaseModel):
     platform: Optional[Literal["web", "android", "ios"]] = None
+    source: Optional[str] = Field(default=None, max_length=40)
 
 
 def _out(o: SponsoredOffer, clicks: int | None = None) -> dict:
@@ -65,6 +70,11 @@ def _out(o: SponsoredOffer, clicks: int | None = None) -> dict:
         "disclosure": o.disclosure,
         "rank": o.rank,
         "is_active": o.is_active,
+        "merchant": o.merchant or "other",
+        "is_featured": bool(o.is_featured),
+        "price_updated_at": o.price_updated_at,
+        # Amazon requires this exact statement wherever its links appear.
+        "merchant_disclosure": "As an Amazon Associate REPSI earns from qualifying purchases." if o.merchant == "amazon" else None,
     }
     if clicks is not None:
         data["clicks"] = clicks
@@ -74,13 +84,27 @@ def _out(o: SponsoredOffer, clicks: int | None = None) -> dict:
 @router.get("/offers")
 def list_offers(
     category: Optional[str] = Query(default=None, max_length=40),
+    merchant: Optional[str] = Query(default=None, max_length=20),
+    search: Optional[str] = Query(default=None, max_length=80),
+    featured: Optional[bool] = None,
+    page: int = Query(default=1, ge=1, le=50),
+    page_size: int = Query(default=40, ge=1, le=100),
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db),
 ):
     q = db.query(SponsoredOffer).filter(SponsoredOffer.is_active == True)  # noqa: E712
     if category:
         q = q.filter(SponsoredOffer.category == category)
-    return [_out(o) for o in q.order_by(SponsoredOffer.rank.asc(), SponsoredOffer.created_at.desc()).limit(100).all()]
+    if merchant:
+        q = q.filter(SponsoredOffer.merchant == merchant)
+    if featured is not None:
+        q = q.filter(SponsoredOffer.is_featured == featured)
+    if search and search.strip():
+        like = f"%{search.strip().lower()}%"
+        q = q.filter(func.lower(SponsoredOffer.title).like(like) | func.lower(SponsoredOffer.partner_name).like(like)
+                     | func.lower(func.coalesce(SponsoredOffer.description, "")).like(like))
+    q = q.order_by(SponsoredOffer.is_featured.desc(), SponsoredOffer.rank.asc(), SponsoredOffer.created_at.desc())
+    return [_out(o) for o in q.offset((page - 1) * page_size).limit(page_size).all()]
 
 
 @router.post("/offers/{offer_id}/click")
@@ -94,7 +118,8 @@ def record_click(
     offer = db.get(SponsoredOffer, offer_id)
     if offer is None or not offer.is_active:
         raise HTTPException(status_code=404, detail="Offer not found.")
-    db.add(SponsoredOfferClick(offer_id=offer.id, platform=body.platform if body else None))
+    db.add(SponsoredOfferClick(offer_id=offer.id, platform=body.platform if body else None,
+                               source=(body.source or None) if body else None))
     db.commit()
     return {"destination_url": offer.destination_url}
 
@@ -115,7 +140,8 @@ def admin_list_offers(_: TenantContext = Depends(_require_superadmin), db: Sessi
 
 @router.post("/admin/offers", status_code=201)
 def admin_create_offer(data: OfferIn, tenant: TenantContext = Depends(_require_superadmin), db: Session = Depends(get_db)):
-    offer = SponsoredOffer(**data.model_dump(), created_by_user_id=tenant.user_id)
+    offer = SponsoredOffer(**data.model_dump(), created_by_user_id=tenant.user_id,
+                           price_updated_at=datetime.now(timezone.utc).replace(tzinfo=None) if data.price_label else None)
     db.add(offer)
     db.commit()
     db.refresh(offer)
@@ -129,6 +155,8 @@ def admin_update_offer(
     offer = db.get(SponsoredOffer, offer_id)
     if offer is None:
         raise HTTPException(status_code=404, detail="Offer not found.")
+    if data.price_label != offer.price_label:
+        offer.price_updated_at = datetime.now(timezone.utc).replace(tzinfo=None) if data.price_label else None
     for k, v in data.model_dump().items():
         setattr(offer, k, v)
     db.commit()
@@ -145,3 +173,25 @@ def admin_deactivate_offer(offer_id: str, _: TenantContext = Depends(_require_su
     offer.is_active = False
     db.commit()
     return {"status": "deactivated"}
+
+
+@router.get("/admin/stats")
+def admin_shop_stats(days: int = Query(default=30, ge=1, le=365), _: TenantContext = Depends(_require_superadmin),
+                     db: Session = Depends(get_db)):
+    """Outbound clicks only. Orders and commissions come from the Amazon / Nutrabay dashboards."""
+    since = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days)
+    base = (db.query(SponsoredOfferClick, SponsoredOffer)
+            .join(SponsoredOffer, SponsoredOffer.id == SponsoredOfferClick.offer_id)
+            .filter(SponsoredOfferClick.created_at >= since))
+    by_merchant: dict[str, int] = {}
+    by_category: dict[str, int] = {}
+    by_offer: dict[str, dict] = {}
+    total = 0
+    for click, offer in base.all():
+        total += 1
+        by_merchant[offer.merchant or "other"] = by_merchant.get(offer.merchant or "other", 0) + 1
+        by_category[offer.category] = by_category.get(offer.category, 0) + 1
+        row = by_offer.setdefault(offer.id, {"id": offer.id, "title": offer.title, "merchant": offer.merchant, "clicks": 0})
+        row["clicks"] += 1
+    return {"days": days, "clicks": total, "by_merchant": by_merchant, "by_category": by_category,
+            "top_products": sorted(by_offer.values(), key=lambda r: -r["clicks"])[:10]}

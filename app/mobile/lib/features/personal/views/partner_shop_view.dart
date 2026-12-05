@@ -15,10 +15,17 @@ import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_card.dart';
 
 /// Sponsored partner offers. REPSI never takes payment here: tapping opens the partner's own store.
-final shopOffersProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String?>((ref, category) async {
+/// Key: "category|merchant|search" (empty parts mean "any").
+final shopOffersProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String?>((ref, key) async {
+  final parts = (key ?? '').split('|');
+  String? part(int i) => parts.length > i && parts[i].isNotEmpty ? parts[i] : null;
   final res = await ref.watch(apiClientProvider).get(
         '/shop/offers',
-        queryParameters: {if (category != null) 'category': category},
+        queryParameters: {
+          if (part(0) != null) 'category': part(0),
+          if (part(1) != null) 'merchant': part(1),
+          if (part(2) != null) 'search': part(2),
+        },
       );
   final raw = res.data;
   return raw is List ? raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : const [];
@@ -26,12 +33,18 @@ final shopOffersProvider = FutureProvider.autoDispose.family<List<Map<String, dy
 
 const _categories = <(String?, String)>[
   (null, 'All'),
+  ('protein', 'Whey protein'),
+  ('creatine', 'Creatine'),
   ('supplements', 'Supplements'),
+  ('pre_workout', 'Pre-workout'),
+  ('smartwatches', 'Smartwatches'),
+  ('accessories', 'Gym accessories'),
+  ('equipment', 'Equipment'),
   ('nutrition', 'Nutrition'),
-  ('gear', 'Gear'),
   ('apparel', 'Apparel'),
-  ('apps', 'Apps'),
 ];
+
+const _merchants = <(String?, String)>[(null, 'All stores'), ('amazon', 'Amazon'), ('nutrabay', 'Nutrabay')];
 
 class PartnerShopView extends ConsumerStatefulWidget {
   const PartnerShopView({super.key});
@@ -42,6 +55,17 @@ class PartnerShopView extends ConsumerStatefulWidget {
 
 class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
   String? _category;
+  String? _merchant;
+  String _search = '';
+  final _searchCtrl = TextEditingController();
+
+  String get _key => '${_category ?? ''}|${_merchant ?? ''}|$_search';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _open(Map<String, dynamic> offer) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -50,7 +74,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
     try {
       final res = await ref.read(apiClientProvider).post(
         '/shop/offers/${offer['id']}/click',
-        data: {'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android')},
+        data: {'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android'), 'source': 'shop'},
       );
       url = (res.data as Map)['destination_url']?.toString() ?? url;
     } catch (_) {
@@ -65,7 +89,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final offers = ref.watch(shopOffersProvider(_category));
+    final offers = ref.watch(shopOffersProvider(_key));
     return Scaffold(
       backgroundColor: p.background,
       appBar: AppBar(
@@ -74,7 +98,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
         title: Text('Shop', style: AppTypography.headingSmall.copyWith(color: p.text)),
       ),
       body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(shopOffersProvider(_category)),
+        onRefresh: () async => ref.invalidate(shopOffersProvider(_key)),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xxl),
           children: [
@@ -83,6 +107,28 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
               style: AppTypography.bodySmall.copyWith(color: p.textSecondary),
             ),
             const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _searchCtrl,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Search protein, creatine, watches…',
+                prefixIcon: const Icon(LucideIcons.search, size: 18),
+                isDense: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onSubmitted: (v) => setState(() => _search = v.trim()),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(spacing: AppSpacing.sm, children: [
+              for (final (key, label) in _merchants)
+                ChoiceChip(
+                  label: Text(label),
+                  selected: _merchant == key,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _merchant = key),
+                ),
+            ]),
+            const SizedBox(height: AppSpacing.sm),
             SizedBox(
               height: 36,
               child: ListView.separated(
@@ -111,7 +157,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
                 action: RepsiButton(
                   text: 'Retry',
                   variant: RepsiButtonVariant.outline,
-                  onPressed: () => ref.invalidate(shopOffersProvider(_category)),
+                  onPressed: () => ref.invalidate(shopOffersProvider(_key)),
                 ),
               ),
               data: (items) => items.isEmpty
@@ -169,6 +215,16 @@ class _OfferCard extends StatelessWidget {
                 Text(offer['title']?.toString() ?? '', style: AppTypography.headingSmall.copyWith(color: p.text)),
                 const SizedBox(height: 2),
                 Text(offer['partner_name']?.toString() ?? '', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+                if (offer['price_label'] != null) ...[
+                  const SizedBox(height: 4),
+                  Text(offer['price_label'].toString(),
+                      style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                ],
+                if (offer['merchant_disclosure'] != null) ...[
+                  const SizedBox(height: 4),
+                  Text(offer['merchant_disclosure'].toString(),
+                      style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 10)),
+                ],
                 if ((offer['description']?.toString() ?? '').isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(offer['description'].toString(), style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),

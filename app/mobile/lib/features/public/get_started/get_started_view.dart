@@ -30,7 +30,6 @@ class GetStartedView extends ConsumerWidget {
     void owner() => signedIn ? context.go(RouteNames.ownerOnboarding) : context.push(RouteNames.signupAs('gym_owner'));
     void individual() =>
         signedIn ? context.go(RouteNames.personalOnboarding) : context.push(RouteNames.signupAs('independent'));
-    void member() => signedIn ? context.push(RouteNames.joinGym) : context.push(RouteNames.login);
 
     return AuthLayout(
       showBack: !signedIn,
@@ -74,19 +73,15 @@ class GetStartedView extends ConsumerWidget {
             icon: LucideIcons.activity,
             eyebrow: 'Personal fitness',
             title: signedIn ? 'Track my own fitness' : 'I\'m an Individual',
-            body: 'Workouts, runs, steps, meals and progress. No gym needed.',
+            body: 'Workouts, runs, steps, meals and progress. Members and trainers pick this too.',
             onTap: individual,
           ),
-          const SizedBox(height: 12),
-          RoleChoiceCard(
-            onInk: false,
-            icon: LucideIcons.qrCode,
-            eyebrow: 'Gym member',
-            title: signedIn ? 'Join my gym' : 'My gym uses REPSI',
-            body: signedIn
-                ? 'Enter your gym\'s code. The gym approves your request.'
-                : 'Sign in with the mobile number your gym registered.',
-            onTap: member,
+          const SizedBox(height: 16),
+          Text(
+            'Members and trainers start as individuals too. Join your gym later from Profile → Join a gym '
+            'with its code, or accept an invite from your gym.',
+            textAlign: TextAlign.center,
+            style: AppTypography.caption.copyWith(color: context.palette.textSecondary),
           ),
         ],
       ),

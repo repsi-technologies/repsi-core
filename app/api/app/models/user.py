@@ -62,10 +62,20 @@ class Workspace(Base, TimestampMixin):
     )
 
 
+REP_ID_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # no 0/O, 1/I/L
+
+
+def generate_rep_id() -> str:
+    """Short public ID people share, e.g. REP7K2M9Q. Gyms invite members/trainers with it."""
+    import secrets
+    return "REP" + "".join(secrets.choice(REP_ID_ALPHABET) for _ in range(6))
+
+
 class User(Base, TimestampMixin):
     __tablename__ = "users"
 
     id = Column(String(64), primary_key=True, default=generate_uuid)
+    rep_id = Column(String(16), unique=True, nullable=True, index=True, default=generate_rep_id)
     email = Column(String(255), unique=True, nullable=False, index=True)
     full_name = Column(String(255), nullable=False)
     hashed_password = Column(String(255), nullable=False)

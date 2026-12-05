@@ -15,6 +15,7 @@ def _check_password(value: str) -> str:
 
 class UserResponse(BaseModel):
     id: str
+    rep_id: str | None = None
     email: str
     full_name: str
     phone: str | None = None

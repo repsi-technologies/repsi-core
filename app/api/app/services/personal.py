@@ -205,6 +205,12 @@ def _streak_stats(dates_set: set[date], today: date) -> tuple[int, int]:
     return current, longest
 
 
+def _no_future_day(day: Optional[date]) -> None:
+    # One day of slack for time zones ahead of the server; anything later is a future log.
+    if day is not None and day > date.today() + timedelta(days=1):
+        raise HTTPException(status_code=422, detail="You can't log food or water for a future date.")
+
+
 class PersonalFitnessService:
     def __init__(self, db: Session, user_id: str):
         self.db = db
@@ -977,6 +983,7 @@ class PersonalFitnessService:
         }
 
     def log_food(self, data: PersonalFoodLogCreate) -> dict[str, Any]:
+        _no_future_day(getattr(data, "logged_on", None))
         if data.client_ref:
             existing = (
                 self.db.query(PersonalFoodLog)
@@ -1066,6 +1073,7 @@ class PersonalFitnessService:
         }
 
     def log_water(self, data: PersonalWaterLogCreate) -> dict[str, Any]:
+        _no_future_day(getattr(data, "logged_on", None))
         if data.client_ref:
             existing = (
                 self.db.query(PersonalWaterLog)

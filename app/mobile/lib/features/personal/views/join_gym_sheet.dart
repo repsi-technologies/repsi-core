@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/providers/api_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -37,7 +38,6 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
   String? _statusMessage;
   String? _errorMessage;
   List<Map<String, dynamic>> _workspaces = const [];
-  bool _asTrainer = false;
   List<Map<String, dynamic>> _requests = const [];
 
   @override
@@ -86,7 +86,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
       _statusMessage = null;
     });
     try {
-      final res = await ref.read(authProvider.notifier).joinGymByCode(code, message: _noteCtrl.text, asRole: _asTrainer ? 'trainer' : 'member');
+      final res = await ref.read(authProvider.notifier).joinGymByCode(code, message: _noteCtrl.text);
       if (!mounted) return;
       final status = res?['status']?.toString();
       final gymName = res?['gym_name']?.toString() ?? 'Gym';
@@ -191,23 +191,10 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
                     const SizedBox(height: AppSpacing.md),
                   ],
                   RepsiTextField(
-                    label: 'Gym Code or Invitation Token',
-                    hintText: 'e.g. iron-paradise or invite token',
+                    label: 'Gym code, trainer code or invitation',
+                    hintText: 'e.g. iron-paradise (member) or TR-iron-paradise (trainer)',
                     controller: _codeCtrl,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Wrap(spacing: 8, children: [
-                    ChoiceChip(
-                      label: const Text('Join as member'),
-                      selected: !_asTrainer,
-                      onSelected: (_) => setState(() => _asTrainer = false),
-                    ),
-                    ChoiceChip(
-                      label: const Text('Join as trainer'),
-                      selected: _asTrainer,
-                      onSelected: (_) => setState(() => _asTrainer = true),
-                    ),
-                  ]),
                   const SizedBox(height: AppSpacing.md),
                   RepsiTextField(
                     label: 'Note to Gym (Optional)',
@@ -232,6 +219,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
                 ],
               ),
             ),
+            const MyGymInvites(),
             const SizedBox(height: AppSpacing.xl),
             Text('Account Context', style: AppTypography.headingSmall.copyWith(color: p.textPrimary)),
             const SizedBox(height: AppSpacing.sm),
@@ -339,4 +327,78 @@ String _roleLabel(Object? role) {
   final r = (role ?? '').toString().toLowerCase();
   if (r.isEmpty) return 'Member';
   return r == 'user' ? 'Member' : r[0].toUpperCase() + r.substring(1);
+}
+
+final myGymInvitesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final res = await ref.watch(apiClientProvider).get('/invitations/my-invites');
+  final items = (res.data is Map ? res.data['items'] : null) as List? ?? const [];
+  return items.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+});
+
+/// Gyms that invited this person by REP ID. Nothing happens until they accept.
+class MyGymInvites extends ConsumerStatefulWidget {
+  const MyGymInvites({super.key});
+
+  @override
+  ConsumerState<MyGymInvites> createState() => _MyGymInvitesState();
+}
+
+class _MyGymInvitesState extends ConsumerState<MyGymInvites> {
+  String? _busy;
+
+  Future<void> _act(Map<String, dynamic> inv, bool accept) async {
+    setState(() => _busy = inv['id'].toString());
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(apiClientProvider).post('/invitations/my-invites/${inv['id']}/${accept ? 'accept' : 'decline'}');
+      messenger.showSnackBar(SnackBar(
+          content: Text(accept ? 'You joined ${inv['gym_name']}. Switch to it below.' : 'Invitation declined.')));
+      ref.invalidate(myGymInvitesProvider);
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('Something went wrong. Try again.')));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final invites = ref.watch(myGymInvitesProvider).valueOrNull ?? const [];
+    if (invites.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xl),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Invitations', style: AppTypography.headingSmall.copyWith(color: p.textPrimary)),
+        const SizedBox(height: AppSpacing.sm),
+        for (final inv in invites)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
+            ),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(inv['gym_name']?.toString() ?? 'Gym',
+                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelLarge.copyWith(color: p.textPrimary)),
+                  Text('Invites you as ${inv['role'] == 'trainer' ? 'a trainer' : 'a member'}',
+                      style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                ]),
+              ),
+              if (_busy == inv['id'].toString())
+                const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              else ...[
+                TextButton(onPressed: () => _act(inv, false), child: const Text('Decline')),
+                FilledButton(onPressed: () => _act(inv, true), child: const Text('Accept')),
+              ],
+            ]),
+          ),
+      ]),
+    );
+  }
 }

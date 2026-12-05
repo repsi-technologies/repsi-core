@@ -1,5 +1,6 @@
 import '../../updates/update_gate.dart';
 import 'package:flutter/material.dart';
+import '../../auth/widgets/verify_email_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -63,7 +64,7 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
   Widget build(BuildContext context) {
     return UpdateGate(child: RepsiAdaptiveScaffold(
       backgroundColor: context.palette.background,
-      body: widget.navigationShell,
+      body: VerifyEmailGate(child: widget.navigationShell),
       currentIndex: widget.navigationShell.currentIndex,
       onTap: _onTabSelected,
       role: UserRole.owner,

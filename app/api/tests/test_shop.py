@@ -72,3 +72,22 @@ def test_shop_admin_only_https_and_anonymous_clicks():
     assert client.delete(f"{API}/shop/admin/offers/{oid}", headers=admin).status_code == 200
     assert all(o["id"] != oid for o in client.get(f"{API}/shop/offers", headers=solo).json())
     assert client.post(f"{API}/shop/offers/{oid}/click", headers=solo).status_code == 404
+
+
+def test_shop_merchants_search_featured_and_click_stats():
+    admin, solo = _superadmin(), _solo()
+    amazon = client.post(f"{API}/shop/admin/offers", headers=admin, json={
+        **OFFER, "title": "Fitness watch X", "merchant": "amazon", "category": "smartwatches", "is_featured": True,
+        "price_label": "From ₹2,999"}).json()
+    client.post(f"{API}/shop/admin/offers", headers=admin, json={**OFFER, "title": "Gold whey", "merchant": "nutrabay",
+                                                                   "category": "protein"})
+    found = client.get(f"{API}/shop/offers", headers=solo, params={"search": "watch"}).json()
+    assert [o["id"] for o in found] == [amazon["id"]]
+    assert found[0]["merchant_disclosure"] and found[0]["price_updated_at"]
+    assert all(o["merchant"] == "nutrabay" for o in client.get(f"{API}/shop/offers", headers=solo,
+                                                               params={"merchant": "nutrabay"}).json())
+    assert client.get(f"{API}/shop/offers", headers=solo).json()[0]["is_featured"] is True
+    client.post(f"{API}/shop/offers/{amazon['id']}/click", headers=solo, json={"platform": "web", "source": "shop_home"})
+    stats = client.get(f"{API}/shop/admin/stats", headers=admin).json()
+    assert stats["by_merchant"].get("amazon", 0) >= 1 and stats["top_products"]
+    assert client.get(f"{API}/shop/admin/stats", headers=solo).status_code == 403

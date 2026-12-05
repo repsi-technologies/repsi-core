@@ -71,8 +71,12 @@ class UserModel {
   /// hasn't picked personal fitness or a gym yet (`onboarding_required` on /auth/me).
   final bool onboardingRequired;
 
+  /// Short public ID (e.g. REP7K2M9Q) a gym uses to invite this person.
+  final String? repId;
+
   UserModel({
     required this.id,
+    this.repId,
     required this.email,
     required this.fullName,
     this.phone,
@@ -114,6 +118,7 @@ class UserModel {
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
       id: json['id']?.toString() ?? '',
+      repId: json['rep_id']?.toString(),
       email: json['email']?.toString() ?? '',
       fullName: json['full_name']?.toString() ?? 'User',
       phone: json['phone']?.toString(),
@@ -136,6 +141,7 @@ class UserModel {
       'id': id,
       'email': email,
       'full_name': fullName,
+      'rep_id': repId,
       'phone': phone,
       'avatar_url': avatarUrl,
       'gym_name': gymName,
@@ -168,6 +174,7 @@ class UserModel {
   }) {
     return UserModel(
       id: id ?? this.id,
+      repId: repId,
       email: email ?? this.email,
       fullName: fullName ?? this.fullName,
       phone: phone ?? this.phone,

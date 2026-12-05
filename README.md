@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.2.1-84CC16?style=flat-square" alt="Version 0.2.1" />
+    <img src="https://img.shields.io/badge/Version-0.2.2_LTS-84CC16?style=flat-square" alt="Version 0.2.2 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,14 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v0.2.2 (LTS)
+
+1. **REP ID for everyone.** Each user has a short unique ID (e.g. `REP7K2M9Q`) on their profile. A gym invites a member or trainer by REP ID; nothing is granted until they accept (in-app notification + Invitations list).
+2. **One identity, two codes.** Members join with the gym code, trainers with `TR-<gym code>`. Owners no longer create member or trainer accounts; onboarding is just Gym owner or Individual.
+3. **Notifications and email.** In-app notifications now work in personal mode; dashboards ask unverified users to verify their email with a code.
+4. **Shop.** Amazon and Nutrabay products with merchant, featured, search, more categories, Amazon disclosure and click stats (`/shop/admin/stats`).
+5. **Fixes.** Activities stuck "waiting to upload", no food/water logs on future dates, profile/gym settings links, compact AI allowance, super admin bootstrap from `SUPERADMIN_EMAIL`/`SUPERADMIN_PASSWORD`.
 
 ## New in v0.2.1
 
@@ -98,8 +106,8 @@ npx eslint . && npx tsc --noEmit && npm run build
 - **Apps:** pushing a tag `vX.Y.Z` runs `Release`, which builds the APK, Windows, Linux and web zip.
 
 ```bash
-git tag -a v0.2.1 -m "v0.2.1"
-git push repsi-core v0.2.1
+git tag -a v0.2.2 -m "v0.2.2 LTS"
+git push repsi-core v0.2.2
 ```
 
 When you release, bump `LATEST` in `app/api/app/api/v1/app_release.py` so installed apps show the update prompt.
