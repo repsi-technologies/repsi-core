@@ -1,5 +1,5 @@
 import re
-from typing import Optional, List, Dict, Any, Literal
+from typing import Annotated, Optional, List, Dict, Any, Literal
 from datetime import date, datetime
 from pydantic import BaseModel, EmailStr, ConfigDict, Field, TypeAdapter, ValidationError, field_validator
 from app.models.member import MemberStatus
@@ -7,7 +7,9 @@ from app.models.member import MemberStatus
 _EMAIL_ADAPTER = TypeAdapter(EmailStr)
 
 # Institution gyms (colleges): who the member is. Hostellers are fee-exempt unless set otherwise.
-MemberCategory = Literal["general", "hosteller", "day_scholar", "staff"]
+# A section key: built-in (general, hosteller, day_scholar, staff) or one the gym created
+# (validated against the workspace in app/services/member_sections.py).
+MemberCategory = Annotated[str, Field(pattern=r"^[a-z0-9_]{2,30}$")]
 FEE_EXEMPT_BY_DEFAULT = {"hosteller"}
 
 

@@ -806,7 +806,7 @@ class JoinApproval(BaseModel):
     # What this first period costs (the dues). Defaults to the plan price; 0 for fee-exempt members.
     amount_due: Optional[float] = Field(None, ge=0, le=10_000_000)
     trainer_id: Optional[str] = None
-    member_category: Optional[Literal["general", "hosteller", "day_scholar", "staff"]] = None
+    member_category: Optional[str] = Field(None, pattern=r"^[a-z0-9_]{2,30}$")
     fee_exempt: Optional[bool] = None
     roll_number: Optional[str] = Field(None, max_length=50)
     department: Optional[str] = Field(None, max_length=100)
@@ -833,7 +833,7 @@ def _apply_join_setup(db: Session, tenant: TenantContext, member: Member, setup:
             Trainer.id == setup.trainer_id, Trainer.workspace_id == tenant.workspace_id).first():
         raise HTTPException(status_code=404, detail="Trainer not found in this gym.")
     if {"member_category", "fee_exempt", "roll_number", "department", "academic_year", "hostel_name"} & values.keys():
-        for key, value in _institution_fields(values, member).items():
+        for key, value in _institution_fields(values, db, tenant.workspace_id, member).items():
             setattr(member, key, value)
     result = None
     if setup.plan_id:

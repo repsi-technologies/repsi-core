@@ -11,6 +11,8 @@ import '../../../shared/widgets/repsi_empty_state.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../models/notification_model.dart';
 import '../../personal/views/join_gym_sheet.dart' show JoinGymView;
+import '../../gym_admin/views/payment_approvals_view.dart' show PaymentApprovalsView;
+import '../../member/presentation/views/membership_payments_view.dart' show MembershipPaymentsView;
 import '../providers/notification_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -244,9 +246,19 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                   if (!item.isRead) {
                     notifier.markAsRead(item.id);
                   }
-                  // A gym invitation opens the screen where it can be accepted.
-                  if ((item.actionUrl ?? '').startsWith('/invites')) {
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const JoinGymView()));
+                  // Open the screen the notification is about.
+                  final url = item.actionUrl ?? '';
+                  Widget? target;
+                  if (url.startsWith('/invites')) {
+                    target = const JoinGymView(); // a gym invitation is accepted there
+                  } else if (url.startsWith('/member/payments')) {
+                    target = const MembershipPaymentsView(); // dues reminder, proof approved/rejected
+                  } else if (url.startsWith('/payments')) {
+                    target = const PaymentApprovalsView(); // a member sent payment proof
+                  }
+                  if (target != null) {
+                    final page = target;
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
                   }
                 },
                 child: Container(

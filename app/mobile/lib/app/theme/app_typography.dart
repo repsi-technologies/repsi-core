@@ -214,6 +214,22 @@ class AppTypography {
         letterSpacing: -0.25,
         height: 1.2,
       ),
+      // Dialog titles default to headlineSmall; left unset it falls back to the light theme's black
+      // text and AlertDialog titles disappear in dark mode.
+      headlineSmall: GoogleFonts.ibmPlexSans(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+        letterSpacing: -0.2,
+        height: 1.25,
+      ),
+      displaySmall: GoogleFonts.ibmPlexSans(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        color: textColor,
+        letterSpacing: -0.3,
+        height: 1.2,
+      ),
       titleLarge: GoogleFonts.ibmPlexSans(
         fontSize: 18,
         fontWeight: FontWeight.w600,

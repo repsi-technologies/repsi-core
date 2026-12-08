@@ -146,7 +146,11 @@ export function FinanceTools() {
     setReminding(minDaysOverdue);
     try {
       const res = await repsiApi.remindOutstandingDues({ minDaysOverdue });
-      setNotice(`Reminder queued for ${res.queued} member${res.queued === 1 ? "" : "s"}.`);
+      const again = res.already_reminded_today ?? 0;
+      setNotice(
+        `Reminder queued for ${res.queued} member${res.queued === 1 ? "" : "s"}.` +
+          (again ? ` ${again} already reminded today (one reminder a day).` : ""),
+      );
     } catch (e) {
       setError((e as Error).message);
     } finally {

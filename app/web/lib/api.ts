@@ -914,7 +914,7 @@ export const repsiApi = {
   },
 
   /** Send a payment reminder now to members who owe money (all of them, or the ones given). */
-  async remindOutstandingDues(data: { memberIds?: string[]; minDaysOverdue?: number }): Promise<{ queued: number; skipped: number }> {
+  async remindOutstandingDues(data: { memberIds?: string[]; minDaysOverdue?: number }): Promise<{ queued: number; already_reminded_today?: number; skipped: number }> {
     return memberRequest(`/payments/dues/remind`, "POST", {
       member_ids: data.memberIds ?? [], min_days_overdue: data.minDaysOverdue ?? 0,
     }, "Could not send reminders");

@@ -10,6 +10,7 @@ class MemberListState {
   final List<MemberModel> members;
   final String searchQuery;
   final String selectedStatusFilter; // ALL, ACTIVE, EXPIRING, EXPIRED
+  final String? section; // member section key; null = every section
   final String? errorMessage;
   final bool hasMore;
   final bool isLoadingMore;
@@ -21,6 +22,7 @@ class MemberListState {
     this.members = const [],
     this.searchQuery = '',
     this.selectedStatusFilter = 'ALL',
+    this.section,
     this.errorMessage,
   });
 
@@ -31,6 +33,8 @@ class MemberListState {
     String? selectedStatusFilter,
     String? errorMessage,
     bool clearError = false,
+    String? section,
+    bool clearSection = false,
     bool? hasMore,
     bool? isLoadingMore,
   }) {
@@ -41,6 +45,7 @@ class MemberListState {
       members: members ?? this.members,
       searchQuery: searchQuery ?? this.searchQuery,
       selectedStatusFilter: selectedStatusFilter ?? this.selectedStatusFilter,
+      section: clearSection ? null : (section ?? this.section),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -66,6 +71,7 @@ class MemberListNotifier extends StateNotifier<MemberListState> {
       final list = await _service.getMembers(
         search: state.searchQuery,
         status: state.selectedStatusFilter,
+        section: state.section,
         limit: _pageSize,
       );
       state = state.copyWith(isLoading: false, members: list, hasMore: list.length == _pageSize);
@@ -86,6 +92,7 @@ class MemberListNotifier extends StateNotifier<MemberListState> {
       final next = await _service.getMembers(
         search: state.searchQuery,
         status: state.selectedStatusFilter,
+        section: state.section,
         skip: state.members.length,
         limit: _pageSize,
       );
@@ -101,6 +108,11 @@ class MemberListNotifier extends StateNotifier<MemberListState> {
 
   void setSearchQuery(String query) {
     state = state.copyWith(searchQuery: query);
+    fetchMembers();
+  }
+
+  void setSection(String? section) {
+    state = section == null ? state.copyWith(clearSection: true) : state.copyWith(section: section);
     fetchMembers();
   }
 

@@ -15,6 +15,8 @@ import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/repsi_status_badge.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
 import '../providers/member_detail_provider.dart';
+import '../providers/member_provider.dart';
+import '../../gym_admin/data/member_sections.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
 
@@ -276,6 +278,7 @@ class _OverviewTab extends ConsumerWidget {
             ],
           ),
         ),
+        _SectionPanel(member: member),
         _Panel(
           title: context.l10n.visits,
           child: visits.when(
@@ -343,6 +346,108 @@ class _OverviewTab extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The member's section (e.g. Day scholar, Hosteller or one the gym created), fee status and
+/// roll number, with a Change action.
+class _SectionPanel extends ConsumerWidget {
+  final MemberModel member;
+  const _SectionPanel({required this.member});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sections = ref.watch(memberSectionsProvider).valueOrNull ?? MemberSection.builtins;
+    return _Panel(
+      title: 'Section',
+      action: TextButton.icon(
+        onPressed: () => _change(context, ref, sections),
+        icon: const Icon(Icons.edit_outlined, size: 18),
+        label: const Text('Change'),
+      ),
+      child: Column(children: [
+        _kv('Section', MemberSection.labelFor(member.section, sections), isDark),
+        _kv('Fees', member.feeExempt ? 'No fee (never billed or reminded)' : 'Pays fees', isDark),
+        if (member.rollNumber?.isNotEmpty == true) _kv('Roll number', member.rollNumber!, isDark),
+      ]),
+    );
+  }
+
+  Future<void> _change(BuildContext context, WidgetRef ref, List<MemberSection> sections) async {
+    final result = await showModalBottomSheet<({String key, bool feeExempt})>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 520),
+      builder: (_) => _SectionSheet(sections: sections, current: member.section ?? 'general', feeExempt: member.feeExempt),
+    );
+    if (result == null || !context.mounted) return;
+    final ok = await ref.read(memberListProvider.notifier).updateMember(member.id, {
+      'member_category': result.key,
+      'fee_exempt': result.feeExempt,
+    });
+    ref.invalidate(memberDetailProvider(member.id));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok ? 'Moved to ${MemberSection.labelFor(result.key, sections)}' : 'Could not change the section. Try again.'),
+      ));
+    }
+  }
+}
+
+class _SectionSheet extends StatefulWidget {
+  final List<MemberSection> sections;
+  final String current;
+  final bool feeExempt;
+  const _SectionSheet({required this.sections, required this.current, required this.feeExempt});
+
+  @override
+  State<_SectionSheet> createState() => _SectionSheetState();
+}
+
+class _SectionSheetState extends State<_SectionSheet> {
+  late String _key = widget.sections.any((s) => s.key == widget.current) ? widget.current : widget.sections.first.key;
+  late bool _feeExempt = widget.feeExempt;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
+      child: SingleChildScrollView(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Change section', style: AppTypography.heading.copyWith(fontSize: 18, color: _text(isDark))),
+          const SizedBox(height: AppSpacing.md),
+          RadioGroup<String>(
+            groupValue: _key,
+            onChanged: (v) => setState(() {
+              _key = v ?? _key;
+              _feeExempt = widget.sections.any((s) => s.key == _key && s.feeExempt);
+            }),
+            child: Column(children: [
+              for (final s in widget.sections)
+                RadioListTile<String>(
+                  value: s.key,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(s.label, overflow: TextOverflow.ellipsis),
+                  subtitle: s.feeExempt ? const Text('No fee') : null,
+                ),
+            ]),
+          ),
+          CheckboxListTile(
+            value: _feeExempt,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: const Text('No fee (never billed or reminded)'),
+            onChanged: (v) => setState(() => _feeExempt = v ?? false),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          RepsiButton(text: 'Save', onPressed: () => Navigator.of(context).pop((key: _key, feeExempt: _feeExempt))),
+        ]),
+      ),
     );
   }
 }

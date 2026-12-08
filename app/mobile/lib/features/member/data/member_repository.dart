@@ -154,53 +154,39 @@ class MemberRepository {
     }
   }
 
-  Future<bool> submitPaymentProof({
+  /// Sends a member's payment proof. Throws (an ApiError with the server's reason) when it is refused,
+  /// e.g. an amount that doesn't match the dues or a reused UTR.
+  Future<void> submitPaymentProof({
     required double amount,
     required String paymentMethod,
+    required List<int> fileBytes,
+    required String filename,
     String? transactionRef,
     String? notes,
-    List<int>? fileBytes,
-    String? filename,
   }) async {
-    try {
-      final formDataMap = <String, dynamic>{
-        'invoice_id': 'general',
-        'amount': amount,
-        'payment_method': paymentMethod,
-        if (transactionRef != null && transactionRef.isNotEmpty) 'transaction_ref': transactionRef,
-        if (notes != null && notes.isNotEmpty) 'notes': notes,
-      };
-
-      if (fileBytes != null && fileBytes.isNotEmpty) {
-        formDataMap['receipt_file'] = MultipartFile.fromBytes(
-          fileBytes,
-          filename: filename ?? 'receipt.png',
-        );
-      } else {
-        formDataMap['receipt_file'] = MultipartFile.fromBytes(
-          [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82],
-          filename: 'receipt_proof.png',
-        );
-      }
-
-      final formData = FormData.fromMap(formDataMap);
-      await _apiClient.post('/payments/submissions', data: formData);
-      return true;
-    } catch (e) {
-      return false;
-    }
+    final formData = FormData.fromMap({
+      'invoice_id': 'membership',
+      'amount': amount,
+      'payment_method': paymentMethod,
+      if (transactionRef != null && transactionRef.isNotEmpty) 'transaction_ref': transactionRef,
+      if (notes != null && notes.isNotEmpty) 'notes': notes,
+      'receipt_file': MultipartFile.fromBytes(fileBytes, filename: filename),
+    });
+    await _apiClient.post('/payments/submissions', data: formData);
   }
 }
-
 class GymPaymentInstructions {
   final String gymName;
   final String referenceCode;
   final double amountDue;
+  final String planName;
   final bool hasActiveMethods;
   final String? upiId;
   final String? upiName;
   final String? upiUri;
   final String? qrUrl;
+  final String? upiPhone;
+  final String? upiPhoneName;
   final String? bankAccountName;
   final String? bankName;
   final String? bankAccountNumber;
@@ -212,11 +198,14 @@ class GymPaymentInstructions {
     required this.gymName,
     required this.referenceCode,
     required this.amountDue,
+    this.planName = 'Membership fee',
     required this.hasActiveMethods,
     this.upiId,
     this.upiName,
     this.upiUri,
     this.qrUrl,
+    this.upiPhone,
+    this.upiPhoneName,
     this.bankAccountName,
     this.bankName,
     this.bankAccountNumber,
@@ -229,16 +218,20 @@ class GymPaymentInstructions {
     final upi = json['upi'] as Map<String, dynamic>?;
     final qr = json['qr'] as Map<String, dynamic>?;
     final bank = json['bank'] as Map<String, dynamic>?;
+    final phone = json['phone'] as Map<String, dynamic>?;
 
     return GymPaymentInstructions(
       gymName: json['gym_name'] as String? ?? '',
       referenceCode: json['reference_code'] as String? ?? '',
       amountDue: (json['outstanding_balance'] as num? ?? json['amount_due'] as num?)?.toDouble() ?? 0,
+      planName: json['plan_name'] as String? ?? 'Membership fee',
       hasActiveMethods: json['has_active_methods'] as bool? ?? false,
       upiId: upi?['upi_id'] as String?,
       upiName: upi?['upi_name'] as String?,
       upiUri: upi?['payment_uri'] as String?,
       qrUrl: qr?['qr_url'] as String?,
+      upiPhone: phone?['phone_number'] as String?,
+      upiPhoneName: phone?['phone_name'] as String?,
       bankAccountName: bank?['account_name'] as String?,
       bankName: bank?['bank_name'] as String?,
       bankAccountNumber: bank?['account_number'] as String?,

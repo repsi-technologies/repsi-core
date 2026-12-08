@@ -81,9 +81,13 @@ class _SplashViewState extends ConsumerState<SplashView> with SingleTickerProvid
     }
 
     final auth = ref.read(authProvider);
+    // The router already left the splash (session restored: it sent a refreshed tab back to its
+    // page). This widget is only still mounted for the exit transition; navigating now would
+    // throw the user from /members to the dashboard.
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    final current = GoRouter.of(context).routerDelegate.currentConfiguration.uri;
     // A deep link (refreshed tab, link from an email) waits here as `?from=`.
-    final from = RouteNames.returnTo(
-        GoRouter.of(context).routerDelegate.currentConfiguration.uri);
+    final from = RouteNames.returnTo(current);
     if (auth.isAuthenticated) {
       if (from != null) takeReturnTo();
       final home = homeFor(auth);

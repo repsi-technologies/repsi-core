@@ -44,6 +44,45 @@ class ManualPaymentService:
         self.qr_prefix = f"payment_qrs/{workspace_id}"
         self.receipt_prefix = f"receipts/{workspace_id}"
 
+    @staticmethod
+    def reference_code(invoice: Invoice) -> str:
+        """The code members put in the UPI/bank note. The member's pay screen and the owner's review
+        must show the same one; dues billed from a membership keep the code shown before billing."""
+        if invoice.membership_id:
+            return f"PAY-{invoice.membership_id[:6].upper()}"
+        return f"PAY-{invoice.invoice_number[-6:]}-{invoice.id[:4].upper()}"
+
+    def _unbilled_membership_due(self, member: Member) -> Tuple[Optional[Membership], float]:
+        """The member's newest membership whose fee (price_paid) is not yet covered by payments and has
+        no invoice of its own, e.g. dues set when approving a join request. Same rule as
+        finance_ops.outstanding_dues, so the member is asked for exactly what the owner sees as due."""
+        if getattr(member, "fee_exempt", False):
+            return None, 0.0
+        memberships = (
+            self.db.query(Membership)
+            .filter(
+                Membership.workspace_id == self.workspace_id,
+                Membership.member_id == member.id,
+                Membership.status.in_((MemberStatus.ACTIVE, MemberStatus.FROZEN, MemberStatus.EXPIRED)),
+                Membership.price_paid > 0,
+            )
+            .order_by(Membership.start_date.desc())
+            .all()
+        )
+        for ms in memberships:
+            if self.db.query(Invoice.id).filter(
+                    Invoice.workspace_id == self.workspace_id, Invoice.membership_id == ms.id).first():
+                continue
+            paid = self.db.query(func.coalesce(func.sum(Payment.amount), 0.0)).filter(
+                Payment.workspace_id == self.workspace_id,
+                Payment.membership_id == ms.id,
+                Payment.status == PaymentStatus.SUCCESS,
+            ).scalar() or 0.0
+            balance = round((ms.price_paid or 0.0) - float(paid), 2)
+            if balance > 0.01:
+                return ms, balance
+        return None, 0.0
+
     # ─── OWNER PAYMENT SETTINGS ──────────────────────────────────────────
 
     def get_or_create_settings(self) -> BusinessPaymentSettings:
@@ -235,6 +274,7 @@ class ManualPaymentService:
                 .first()
             )
 
+        unbilled_ms, unbilled_due = None, 0.0
         if not invoice and user_id:
             # Look up member by user_id
             m = (
@@ -253,6 +293,8 @@ class ManualPaymentService:
                     .order_by(Invoice.created_at.desc())
                     .first()
                 )
+                if not invoice:
+                    unbilled_ms, unbilled_due = self._unbilled_membership_due(m)
 
         ws = self.db.query(Workspace).filter(Workspace.id == self.workspace_id).first()
         gym_name = ws.name if ws else "Fitness Gym"
@@ -263,7 +305,14 @@ class ManualPaymentService:
             amount_paid = getattr(invoice, "amount_paid", 0.0) or (invoice.total_amount if invoice.status == "paid" else 0.0)
             outstanding = max(0.0, round(invoice.total_amount - amount_paid, 2))
             inv_due = getattr(invoice, "due_date", None)
-            ref_code = f"PAY-{invoice.invoice_number[-6:]}-{invoice.id[:4].upper()}"
+            ref_code = self.reference_code(invoice)
+        elif unbilled_ms is not None:
+            # Dues the gym set on the membership itself (no invoice yet); submitting proof bills it.
+            inv_id = "membership"
+            inv_number = f"MEM-{unbilled_ms.id[:8].upper()}"
+            outstanding = unbilled_due
+            inv_due = unbilled_ms.start_date
+            ref_code = f"PAY-{unbilled_ms.id[:6].upper()}"
         else:
             inv_id = "general"
             inv_number = "MEM-DUE"
@@ -273,6 +322,8 @@ class ManualPaymentService:
 
         # Identify plan description
         plan_name = "Membership Fee"
+        if unbilled_ms is not None and unbilled_ms.plan:
+            plan_name = unbilled_ms.plan.name
         if invoice and invoice.member_id:
             m = self.db.query(Member).filter(Member.id == invoice.member_id).first()
             if m and m.memberships:
@@ -424,19 +475,34 @@ class ManualPaymentService:
             if not invoice:
                 now = datetime.now(timezone.utc)
                 inv_num = f"INV-{now.strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
-                invoice = Invoice(
-                    workspace_id=self.workspace_id,
-                    invoice_number=inv_num,
-                    member_id=member.id,
-                    subtotal=amount,
-                    tax_amount=0.0,
-                    total_amount=amount,
-                    status="unpaid",
-                    notes="Member self-submitted payment proof",
-                )
+                due_ms, due_amount = self._unbilled_membership_due(member)
+                if due_ms is not None:
+                    # Bill the dues the gym set on the membership, so approving this proof settles them.
+                    invoice = Invoice(
+                        workspace_id=self.workspace_id,
+                        invoice_number=inv_num,
+                        member_id=member.id,
+                        membership_id=due_ms.id,
+                        subtotal=due_amount,
+                        tax_amount=0.0,
+                        total_amount=due_amount,
+                        status="pending",
+                        due_date=due_ms.start_date or date.today(),
+                        notes="Membership dues (member submitted payment proof)",
+                    )
+                else:
+                    invoice = Invoice(
+                        workspace_id=self.workspace_id,
+                        invoice_number=inv_num,
+                        member_id=member.id,
+                        subtotal=amount,
+                        tax_amount=0.0,
+                        total_amount=amount,
+                        status="unpaid",
+                        notes="Member self-submitted payment proof",
+                    )
                 self.db.add(invoice)
-                self.db.commit()
-                self.db.refresh(invoice)
+                self.db.flush()  # committed with the submission; a rejected request leaves no stray invoice
 
         # Cross-member isolation check: member cannot submit against someone else's invoice
         if user_role == "USER" and invoice.member_id != member.id:
@@ -513,7 +579,7 @@ class ManualPaymentService:
         storage_filename = f"{storage_id}.{ext}"
         get_storage().put(f"{self.receipt_prefix}/{storage_filename}", file_bytes, mime)
 
-        ref_code = f"PAY-{invoice.invoice_number[-6:]}-{member.id[:4].upper()}"
+        ref_code = self.reference_code(invoice)
 
         submission = ManualPaymentSubmission(
             workspace_id=self.workspace_id,
@@ -1015,17 +1081,14 @@ class ManualPaymentService:
         )
         self.db.add(audit)
 
-        # Notify Member
-        if sub.member and sub.member.user_id:
-            invoice_num = sub.invoice.invoice_number if sub.invoice else "invoice"
-            notif = Notification(
-                workspace_id=self.workspace_id,
-                user_id=sub.member.user_id,
-                title="Payment Receipt Rejected",
-                message=f"Your payment proof for #{invoice_num} was rejected: '{clean_reason}'. Please review your transaction and resubmit.",
-                action_url="/member/payments",
-            )
-            self.db.add(notif)
+        # Tell the member on every channel they get (in-app, email, WhatsApp if opted in): a rejection
+        # they never see leaves them thinking they paid.
+        if sub.member:
+            from app.services.finance_ops import money
+            from app.services.notify import safe_notify
+
+            safe_notify(self.db, sub.member, "payment_rejected", sub.id, action_url="/member/payments",
+                        variables={"amount": money(sub.amount), "reason": clean_reason})
 
         self.db.commit()
         self.db.refresh(sub)

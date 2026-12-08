@@ -12,6 +12,7 @@ class MemberService {
   Future<List<MemberModel>> getMembers({
     String? search,
     String? status,
+    String? section,
     int skip = 0,
     int limit = 100,
   }) async {
@@ -24,6 +25,7 @@ class MemberService {
           'page_size': limit,
           if (search != null && search.trim().isNotEmpty) 'query': search.trim(),
           if (status != null && status.isNotEmpty && status != 'ALL') 'status': status.toLowerCase(),
+          if (section != null && section.isNotEmpty) 'category': section,
         },
       );
       final rawList = response.data;

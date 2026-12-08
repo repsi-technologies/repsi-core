@@ -7,6 +7,19 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.2.6",
+    date: "8 Dec 2026",
+    title: "Member sections, fee payments members can follow, and the control center back",
+    items: [
+      "Member sections: create your own groups, such as day scholars by age, hostellers or morning batches, choose one when approving a join request, and filter members by section.",
+      "Members now see the fee they owe on their home screen and payments page. They attach the payment screenshot, and the status moves from Under review to paid once the gym approves it.",
+      "When a gym rejects a payment proof, the member is told why and can send it again. The payment reference code matches on both sides.",
+      "Members can turn WhatsApp fee reminders on or off from the payments page, and the gym sees how many members were already reminded today.",
+      "Super admin: the control center opens again from the app. If this browser isn't signed in as a super admin, it asks you to sign in and brings you back, and an expired session renews itself.",
+      "Fixes: refreshing a page keeps you on it, dialog titles are readable in dark mode, loading cards no longer flash white, and notifications open the right screen.",
+    ],
+  },
+  {
     version: "0.2.5",
     date: "8 Dec 2026",
     title: "A complete gym setup, verified from the start",

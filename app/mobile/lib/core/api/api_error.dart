@@ -62,10 +62,10 @@ class ApiError implements Exception {
         } else if (detail is List && detail.isNotEmpty) {
           final messages = detail.map((item) {
             if (item is Map && item.containsKey('msg')) {
-              return item['msg'].toString();
+              return friendlyValidationMessage(item['msg'].toString());
             }
             return item.toString();
-          }).join(', ');
+          }).toSet().join(' ');
           return ApiError(
             message:
                 messages.isNotEmpty ? messages : L10n.current.errorValidation,
@@ -137,4 +137,17 @@ class ApiError implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// Server validation text made readable: drops Pydantic's "Value error, " prefix and replaces the
+/// email validator's technical wording ("value is not a valid email address: The part after the
+/// @-sign ...") with a plain sentence.
+String friendlyValidationMessage(String raw) {
+  var msg = raw.trim();
+  if (msg.startsWith('Value error, ')) msg = msg.substring('Value error, '.length);
+  final lower = msg.toLowerCase();
+  if (lower.contains('not a valid email address')) return 'Enter a valid email address you can receive mail at.';
+  if (lower.startsWith('field required')) return 'Please fill in all required fields.';
+  if (msg.isNotEmpty) msg = msg[0].toUpperCase() + msg.substring(1);
+  return msg.endsWith('.') ? msg : '$msg.';
 }

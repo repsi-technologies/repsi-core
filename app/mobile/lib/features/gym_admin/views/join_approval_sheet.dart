@@ -7,9 +7,11 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../owner_tools/trainers/owner_trainers_api.dart';
 import '../data/gym_admin_repository.dart';
+import '../data/member_sections.dart';
 
 /// What the owner sets up while approving a join request: plan, joining date, first due date,
-/// dues for the first period, trainer, category (hosteller = no fee) and roll number.
+/// dues for the first period, trainer, section (built-in or the gym's own; no-fee sections are
+/// fee-exempt) and roll number.
 /// Returns the `JoinApproval` body, `{}` to approve without set-up, or null when cancelled.
 class JoinApprovalSheet extends ConsumerStatefulWidget {
   const JoinApprovalSheet({super.key, required this.name});
@@ -28,12 +30,6 @@ class JoinApprovalSheet extends ConsumerStatefulWidget {
   ConsumerState<JoinApprovalSheet> createState() => _JoinApprovalSheetState();
 }
 
-const _categories = {
-  'general': 'General',
-  'hosteller': 'Hosteller (no fee)',
-  'day_scholar': 'Day scholar',
-  'staff': 'Staff',
-};
 
 class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
   GymPlan? _plan;
@@ -106,6 +102,7 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final sections = ref.watch(memberSectionsProvider).valueOrNull ?? MemberSection.builtins;
     final plans = ref.watch(gymPlansProvider).valueOrNull?.where((x) => x.isActive).toList() ?? const <GymPlan>[];
     final trainers = ref.watch(ownerTrainersProvider).valueOrNull?.where((t) => t.isActive && t.status == 'ACTIVE').toList() ??
         const <OwnerTrainer>[];
@@ -181,13 +178,17 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
               child: DropdownButtonFormField<String>(
                 initialValue: _category,
                 isExpanded: true,
-                decoration: deco('Category'),
+                decoration: deco('Section'),
                 items: [
-                  for (final e in _categories.entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
+                  for (final s in sections)
+                    DropdownMenuItem(
+                      value: s.key,
+                      child: Text(s.feeExempt ? '${s.label} (no fee)' : s.label, overflow: TextOverflow.ellipsis),
+                    ),
                 ],
                 onChanged: (v) => setState(() {
                   _category = v ?? 'general';
-                  _feeExempt = _category == 'hosteller';
+                  _feeExempt = sections.any((s) => s.key == _category && s.feeExempt);
                 }),
               ),
             ),

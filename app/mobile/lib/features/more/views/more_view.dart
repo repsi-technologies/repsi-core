@@ -1,3 +1,4 @@
+import '../../gym_admin/views/member_sections_view.dart';
 import '../../coaching/data/coaching_api.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../staff/views/staff_admin_views.dart';
@@ -83,6 +84,8 @@ class MoreView extends ConsumerWidget {
             _Item(Icons.qr_code_2_rounded, 'Gym code & join requests', onTap: () => context.push(RouteNames.gymJoin)),
             _Item(Icons.verified_outlined, 'Payment approvals', onTap: () => context.push(RouteNames.paymentApprovals)),
             _Item(Icons.card_membership_outlined, context.l10n.membershipPlans, onTap: () => context.push(RouteNames.membershipPlans)),
+            _Item(Icons.label_outline_rounded, 'Member sections',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MemberSectionsView()))),
             _Item(
               Icons.how_to_reg_outlined,
               context.l10n.trainerRequests,

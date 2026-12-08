@@ -41,6 +41,10 @@ class MemberModel {
   final String? notes;
   final String? planName;
   final String? expiryDate;
+  /// Section key (member_category): general, hosteller, day_scholar, staff or the gym's own.
+  final String? section;
+  final bool feeExempt;
+  final String? rollNumber;
 
   String? get photoUrl => avatarUrl;
   String? get membershipPlanName => planName;
@@ -66,6 +70,9 @@ class MemberModel {
     this.notes,
     this.planName,
     this.expiryDate,
+    this.section,
+    this.feeExempt = false,
+    this.rollNumber,
   });
 
   String get fullName => '$firstName $lastName'.trim();
@@ -94,6 +101,9 @@ class MemberModel {
       planName: json['plan_name']?.toString(),
       // The API sends `membership_end_date` (yyyy-MM-dd); never invent one when it is missing.
       expiryDate: (json['membership_end_date'] ?? json['expiry_date'])?.toString(),
+      section: json['member_category']?.toString(),
+      feeExempt: json['fee_exempt'] == true,
+      rollNumber: json['roll_number']?.toString(),
     );
   }
 

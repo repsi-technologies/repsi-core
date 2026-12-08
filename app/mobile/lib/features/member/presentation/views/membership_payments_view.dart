@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../../core/api/api_error.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -12,6 +15,7 @@ import '../../../../shared/animations/repsi_press.dart';
 import '../../../../shared/widgets/repsi_button.dart';
 import '../../../../shared/widgets/repsi_card.dart';
 import '../../data/member_repository.dart';
+import '../../../notifications/views/whatsapp_opt_in_tile.dart';
 
 class MembershipPaymentsView extends ConsumerStatefulWidget {
   const MembershipPaymentsView({super.key});
@@ -21,17 +25,24 @@ class MembershipPaymentsView extends ConsumerStatefulWidget {
 }
 
 class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView> {
-  void _openSubmitProofModal(BuildContext context, GymPaymentInstructions instructions) {
-    showModalBottomSheet(
+  Future<void> _openSubmitProofModal(BuildContext context, GymPaymentInstructions instructions) async {
+    // The sheet only closes with `true` once the gym has the proof; this page then refreshes
+    // itself and confirms, so nothing runs on the sheet after it is gone.
+    final sent = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => _SubmitProofModal(
-        instructions: instructions,
-        onSubmitSuccess: () {
-          ref.invalidate(paymentSubmissionsProvider);
-          ref.invalidate(memberPaymentsProvider);
-        },
+      builder: (ctx) => _SubmitProofModal(instructions: instructions),
+    );
+    if (sent != true || !mounted) return;
+    ref.invalidate(paymentSubmissionsProvider);
+    ref.invalidate(gymPaymentInstructionsProvider);
+    ref.invalidate(memberPaymentsProvider);
+    ScaffoldMessenger.of(this.context).showSnackBar(
+      const SnackBar(
+        content: Text('Payment proof sent. The gym will verify it and you will get a notification.'),
+        backgroundColor: Color(0xFF10B981),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
@@ -83,7 +94,8 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
             children: [
               // 1. Outstanding Fee Card & Quick Submit Action
               instructionsAsync.when(
-                data: (instructions) => _buildDueBanner(context, instructions, isDark),
+                data: (instructions) => _buildDueBanner(context, instructions, isDark,
+                    underReview: submissionsAsync.valueOrNull?.any((s) => s.status == 'pending_review') ?? false),
                 loading: () => Container(
                   height: 120,
                   decoration: BoxDecoration(
@@ -105,6 +117,8 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                 ),
               ),
 
+              const SizedBox(height: 12),
+              const WhatsAppOptInTile(),
               const SizedBox(height: 18),
 
               // 2. Owner Payment Channels (QR Code, UPI, Bank Details)
@@ -232,7 +246,11 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
     );
   }
 
-  Widget _buildDueBanner(BuildContext context, GymPaymentInstructions instructions, bool isDark) {
+  Widget _buildDueBanner(BuildContext context, GymPaymentInstructions instructions, bool isDark,
+      {bool underReview = false}) {
+    final paid = instructions.amountDue <= 0;
+    final chipColor = paid ? const Color(0xFF10B981) : underReview ? const Color(0xFF3B82F6) : const Color(0xFFF59E0B);
+    final chipText = paid ? 'Nothing due' : underReview ? 'Under review' : 'Payment due';
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -286,18 +304,18 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                  color: chipColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(LucideIcons.clock, size: 12, color: Color(0xFFF59E0B)),
-                    SizedBox(width: 4),
+                    Icon(paid ? LucideIcons.circleCheck : LucideIcons.clock, size: 12, color: chipColor),
+                    const SizedBox(width: 4),
                     Text(
-                      'Payment Due',
+                      chipText,
                       style: TextStyle(
-                        color: Color(0xFFF59E0B),
+                        color: chipColor,
                         fontWeight: FontWeight.w700,
                         fontSize: 10,
                       ),
@@ -321,28 +339,38 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
-                '/ Monthly Fee',
+              Flexible(
+                child: Text(
+                '· ${instructions.planName}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.bodySmall.copyWith(
                   color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
                 ),
+              ),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            'Transfer directly using Gym QR Code, UPI ID, or Net Banking, then submit payment proof below for instant verification.',
+            paid
+                ? 'You have no fees due right now.'
+                : underReview
+                    ? 'Your payment proof is with the gym. You will get a notification when they verify it.'
+                    : 'Pay with the gym QR code, UPI or bank transfer below, then submit a screenshot of the payment.',
             style: AppTypography.caption.copyWith(
               color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 16),
-          RepsiButton(
-            text: 'Submit Payment Proof',
-            leadingIcon: const Icon(LucideIcons.uploadCloud, size: 18),
-            onPressed: () => _openSubmitProofModal(context, instructions),
-          ),
+          if (!paid && !underReview) ...[
+            const SizedBox(height: 16),
+            RepsiButton(
+              text: 'Submit Payment Proof',
+              leadingIcon: const Icon(LucideIcons.uploadCloud, size: 18),
+              onPressed: () => _openSubmitProofModal(context, instructions),
+            ),
+          ],
         ],
       ),
     );
@@ -523,6 +551,51 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                   icon: const Icon(LucideIcons.copy, size: 18),
                   tooltip: 'Copy UPI ID',
                   onPressed: () => _copyToClipboard(context, instructions.upiId!, 'UPI ID'),
+                ),
+              ],
+            ),
+          ),
+
+        if (instructions.upiPhone != null) const SizedBox(height: 10),
+        if (instructions.upiPhone != null)
+          RepsiCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(LucideIcons.phone, color: AppColors.primary, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'UPI number (GPay / PhonePe / Paytm)',
+                        style: AppTypography.caption.copyWith(
+                          color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        instructions.upiPhone!,
+                        style: AppTypography.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? AppColors.darkText : context.palette.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(LucideIcons.copy, size: 18),
+                  tooltip: 'Copy UPI number',
+                  onPressed: () => _copyToClipboard(context, instructions.upiPhone!, 'UPI ID'),
                 ),
               ],
             ),
@@ -756,12 +829,8 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
 
 class _SubmitProofModal extends ConsumerStatefulWidget {
   final GymPaymentInstructions instructions;
-  final VoidCallback onSubmitSuccess;
 
-  const _SubmitProofModal({
-    required this.instructions,
-    required this.onSubmitSuccess,
-  });
+  const _SubmitProofModal({required this.instructions});
 
   @override
   ConsumerState<_SubmitProofModal> createState() => _SubmitProofModalState();
@@ -774,6 +843,21 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
 
   String _selectedMethod = 'upi';
   bool _isSubmitting = false;
+  Uint8List? _receipt;
+  String? _receiptName;
+  String? _error; // shown inside the sheet: a SnackBar would sit behind it
+
+  Future<void> _pickReceipt() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600, imageQuality: 85);
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _receipt = bytes;
+      _receiptName = file.name;
+      _error = null;
+    });
+  }
 
   @override
   void initState() {
@@ -792,42 +876,43 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
   Future<void> _handleSubmit() async {
     final amount = double.tryParse(_amountCtrl.text.trim());
     if (amount == null || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid amount paid.')),
-      );
+      setState(() => _error = 'Enter the amount you paid.');
       return;
     }
 
-    setState(() => _isSubmitting = true);
+    final receipt = _receipt;
+    if (receipt == null) {
+      setState(() => _error = 'Attach a screenshot or photo of your payment receipt.');
+      return;
+    }
 
-    final success = await ref.read(memberRepositoryProvider).submitPaymentProof(
-      amount: amount,
-      paymentMethod: _selectedMethod,
-      transactionRef: _utrCtrl.text.trim(),
-      notes: _notesCtrl.text.trim(),
-    );
+    setState(() {
+      _isSubmitting = true;
+      _error = null;
+    });
 
-    setState(() => _isSubmitting = false);
-
-    if (mounted) {
-      if (success) {
-        widget.onSubmitSuccess();
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Payment proof submitted! Owner will verify your payment shortly.'),
-            backgroundColor: Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to submit proof. Please try again.'),
-            backgroundColor: Color(0xFFEF4444),
-          ),
-        );
-      }
+    // Success and failure are handled inside the try/catch on purpose: an uninitialised
+    // `String? error` local declared before the await came back non-null in the dart2js
+    // web build (it held another variable's value), so the sheet never closed on success.
+    try {
+      await ref.read(memberRepositoryProvider).submitPaymentProof(
+        amount: amount,
+        paymentMethod: _selectedMethod,
+        transactionRef: _utrCtrl.text.trim(),
+        notes: _notesCtrl.text.trim(),
+        fileBytes: receipt,
+        filename: _receiptName ?? 'receipt.jpg',
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isSubmitting = false;
+        _error = e is ApiError
+            ? e.message
+            : 'Could not submit your proof. Check your connection and try again.';
+      });
     }
   }
 
@@ -956,46 +1041,64 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
 
             const SizedBox(height: 14),
 
-            // Attachment Status Box
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.3),
+            // Receipt: the owner checks this against their bank/UPI statement.
+            RepsiPress(
+              onTap: _isSubmitting ? null : _pickReceipt,
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: (_receipt == null ? AppColors.primary : const Color(0xFF10B981)).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: (_receipt == null ? AppColors.primary : const Color(0xFF10B981)).withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    if (_receipt != null)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Image.memory(_receipt!, width: 40, height: 40, fit: BoxFit.cover),
+                      )
+                    else
+                      const Icon(LucideIcons.imagePlus, size: 22, color: AppColors.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _receipt == null ? 'Attach payment screenshot' : 'Receipt attached',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: _receipt == null ? AppColors.primary : const Color(0xFF10B981),
+                            ),
+                          ),
+                          Text(
+                            _receipt == null ? 'Required. JPG or PNG, up to 10 MB.' : (_receiptName ?? 'receipt'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isDark ? AppColors.darkTextSecondary : const Color(0xFF6B7280),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      _receipt == null ? 'Choose' : 'Change',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                children: [
-                  const Icon(LucideIcons.image, size: 20, color: Color(0xFF10B981)),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Payment Screenshot Ready',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF10B981),
-                          ),
-                        ),
-                        Text(
-                          'Receipt snapshot attached for owner verification',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: Color(0xFF6B7280),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(LucideIcons.check, size: 16, color: Color(0xFF10B981)),
-                ],
-              ),
             ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: const TextStyle(fontSize: 12.5, color: Color(0xFFEF4444), fontWeight: FontWeight.w600)),
+            ],
 
             const SizedBox(height: 20),
 

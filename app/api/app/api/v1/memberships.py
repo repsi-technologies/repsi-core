@@ -392,7 +392,7 @@ class BulkFreezeRequest(BaseModel):
     start_date: date
     end_date: date
     reason: str = Field(min_length=3, max_length=255)
-    category: Optional[str] = Field(None, pattern="^(all|general|hosteller|day_scholar|staff)$")
+    category: Optional[str] = Field(None, pattern="^[a-z0-9_]{2,30}$")
     member_ids: List[str] = Field(default_factory=list, max_length=2000)
 
 

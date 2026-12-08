@@ -39,12 +39,15 @@ class MemberRenewRequest(BaseModel):
 _INSTITUTION_FIELDS = ("member_category", "fee_exempt", "roll_number", "department", "academic_year", "hostel_name")
 
 
-def _institution_fields(values: dict, current: Optional[Member] = None) -> dict:
-    """Category/student fields from a create or update payload. Choosing a category without saying
-    whether the member pays applies its default (hostellers are fee-exempt, others pay)."""
-    from app.schemas.member import FEE_EXEMPT_BY_DEFAULT
+def _institution_fields(values: dict, db: Session, workspace_id: str, current: Optional[Member] = None) -> dict:
+    """Section/student fields from a create or update payload. The section must be a built-in or one
+    of this gym's sections; choosing one without saying whether the member pays applies its default
+    (hostellers and no-fee sections are fee-exempt, others pay)."""
+    from app.services import member_sections
 
     out = {k: values[k] for k in _INSTITUTION_FIELDS if k in values}
+    if out.get("member_category") is not None:
+        member_sections.validate_section(db, workspace_id, out["member_category"])
     for k in ("roll_number", "department", "academic_year", "hostel_name"):
         if k in out:
             out[k] = (out[k] or "").strip() or None
@@ -52,7 +55,7 @@ def _institution_fields(values: dict, current: Optional[Member] = None) -> dict:
         out.pop("fee_exempt", None)
         category = out.get("member_category")
         if "member_category" in out and (current is None or category != current.member_category):
-            out["fee_exempt"] = category in FEE_EXEMPT_BY_DEFAULT
+            out["fee_exempt"] = member_sections.fee_exempt_default(db, workspace_id, category)
     return out
 
 
@@ -98,13 +101,17 @@ def list_members(
     joined_from: Optional[date] = None,
     joined_to: Optional[date] = None,
     include_archived: bool = False,
-    category: Optional[str] = Query(None, pattern="^(all|general|hosteller|day_scholar|staff)$"),
+    category: Optional[str] = Query(None, pattern="^[a-z0-9_]{2,30}$"),
     sort: str = Query("-created_at", pattern="^-?(created_at|joined_date|first_name|status)$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
     tenant: TenantContext = Depends(require_member_manage_access),
     db: Session = Depends(get_db)
 ):
+    if category and category != "all":
+        from app.services.member_sections import validate_section
+
+        validate_section(db, tenant.workspace_id, category)
     repo = MemberRepository(db, tenant.workspace_id)
     skip = (page - 1) * page_size
     filters = dict(
@@ -357,7 +364,7 @@ def create_member(
         joined_date=data.start_date or date.today(),
         trainer_id=data.trainer_id,
         notes=data.notes,
-        **_institution_fields(data.model_dump(exclude_unset=True)),
+        **_institution_fields(data.model_dump(exclude_unset=True), db, tenant.workspace_id),
     )
 
     # Attach Membership Plan if provided by plan_id or plan_name
@@ -410,7 +417,7 @@ def update_member(
     new_status = update_dict.pop("status", None)
     update_dict.pop("user_id", None)  # account linking is not a profile edit
     if "member_category" in update_dict or "fee_exempt" in update_dict:
-        update_dict.update(_institution_fields(update_dict, current=member))
+        update_dict.update(_institution_fields(update_dict, db, tenant.workspace_id, current=member))
     if new_status is not None and new_status != member.status:
         change_member_status(db, member, new_status, tenant.user_id, tenant.role)
     changed = sorted(k for k, v in update_dict.items() if v is not None and getattr(member, k, None) != v)
@@ -737,13 +744,20 @@ _CATEGORY_ALIASES = {
 }
 
 
-def _imported_institution_fields(normalized: Dict[str, str]) -> Optional[Dict[str, Any]]:
-    """Category/student columns of one import row; None when the category is not recognised."""
-    raw = (normalized.get("category") or normalized.get("member_category") or normalized.get("type") or "").strip().lower()
-    if raw not in _CATEGORY_ALIASES:
-        return None
+def _imported_institution_fields(normalized: Dict[str, str], db: Session, workspace_id: str) -> Optional[Dict[str, Any]]:
+    """Section/student columns of one import row; None when the section is not recognised."""
+    from app.services import member_sections
+
+    raw = (normalized.get("category") or normalized.get("section") or normalized.get("member_category")
+           or normalized.get("type") or "").strip().lower()
+    if raw in _CATEGORY_ALIASES:
+        category = _CATEGORY_ALIASES[raw]
+    else:
+        category = member_sections.resolve_label(db, workspace_id, raw)
+        if category is None:
+            return None
     values: Dict[str, Any] = {
-        "member_category": _CATEGORY_ALIASES[raw],
+        "member_category": category,
         "roll_number": normalized.get("roll_number") or normalized.get("roll_no") or normalized.get("register_number"),
         "department": normalized.get("department") or normalized.get("dept"),
         "academic_year": normalized.get("year") or normalized.get("academic_year"),
@@ -754,7 +768,7 @@ def _imported_institution_fields(normalized: Dict[str, str]) -> Optional[Dict[st
         values["fee_exempt"] = True
     elif exempt in ("no", "n", "false", "0"):
         values["fee_exempt"] = False
-    return _institution_fields(values)
+    return _institution_fields(values, db, workspace_id)
 
 
 def _process_imported_rows(rows: List[Dict[str, Any]], tenant: TenantContext, db: Session) -> Dict[str, Any]:
@@ -808,11 +822,11 @@ def _process_imported_rows(rows: List[Dict[str, Any]], tenant: TenantContext, db
         plan_name = normalized.get("plan") or normalized.get("membership_plan") or normalized.get("plan_name")
         emergency = normalized.get("emergency_contact") or normalized.get("emergency")
 
-        institution = _imported_institution_fields(normalized)
+        institution = _imported_institution_fields(normalized, db, tenant.workspace_id)
         if institution is None:
             errors += 1
             details.append({"row": idx, "status": "error", "name": f"{first_name} {last_name}",
-                            "message": "Category must be general, hosteller, day_scholar or staff"})
+                            "message": "Section must be general, hosteller, day_scholar, staff or one of your sections"})
             continue
 
         limit = capacity_error(db, tenant.workspace_id, "members")

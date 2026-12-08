@@ -3,7 +3,7 @@
  * admin's token; the server decides what is allowed, so a 403 is shown to the admin, never hidden.
  */
 import { API_BASE } from "@/lib/api-base";
-import { getAuthCookie } from "@/lib/auth";
+import { getAuthCookie, refreshAccessToken } from "@/lib/auth";
 
 export class SaError extends Error {
   status: number;
@@ -51,14 +51,20 @@ function qs(params?: Record<string, string | number | boolean | null | undefined
 }
 
 async function request<T>(method: string, path: string, body?: unknown, params?: Record<string, string | number | boolean | null | undefined>): Promise<SaResult<T>> {
-  const t = token();
-  const res = await fetch(`${API_BASE}${path}${qs(params)}`, {
-    method,
-    headers: { ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...(t ? { Authorization: `Bearer ${t}` } : {}) },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    cache: "no-store",
-  });
+  const send = () => {
+    const t = token();
+    return fetch(`${API_BASE}${path}${qs(params)}`, {
+      method,
+      headers: { ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+    });
+  };
+  let res = await send();
+  // An expired access token is renewed once with the refresh token, like the rest of the web app.
+  if (res.status === 401 && (await refreshAccessToken())) res = await send();
   if (res.status === 401 && typeof window !== "undefined" && !path.includes("/auth/login")) {
+    // The shell sends the admin to sign in again, then back to this page.
     window.dispatchEvent(new CustomEvent("repsi:auth_expired"));
   }
   if (!res.ok) {

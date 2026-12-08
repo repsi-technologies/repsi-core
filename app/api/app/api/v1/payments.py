@@ -740,19 +740,24 @@ def remind_outstanding_dues(
             row["due_date"] = d["due_date"]
     members = {m.id: m for m in db.query(Member).filter(
         Member.workspace_id == tenant.workspace_id, Member.id.in_(list(owed) or ["-"])).all()}
-    queued = 0
+    queued = already = 0
     for member_id, row in owed.items():
         member = members.get(member_id)
         if member is None:
             continue
         due = date.fromisoformat(row["due_date"]).strftime("%d %b %Y") if row["due_date"] else "now"
-        safe_notify(db, member, "payment_due", f"manual:{today.isoformat()}", action_url="/member/payments",
-                    variables={"amount": finance_ops.money(row["balance"]), "due_date": due})
-        queued += 1
+        written = safe_notify(db, member, "payment_due", f"manual:{today.isoformat()}", action_url="/member/payments",
+                              variables={"amount": finance_ops.money(row["balance"]), "due_date": due})
+        if written:
+            queued += 1
+        else:
+            already += 1  # reminded earlier today: one reminder per member per day
     record_audit(db, tenant.workspace_id, tenant.user_id, "dues_reminders_sent", resource_type="payments",
-                 details={"members": queued, "selected": len(wanted), "min_days_overdue": data.min_days_overdue})
+                 details={"members": queued, "already_reminded": already, "selected": len(wanted),
+                          "min_days_overdue": data.min_days_overdue})
     db.commit()
-    return {"queued": queued, "skipped": max(0, len(wanted) - queued) if wanted else 0}
+    return {"queued": queued, "already_reminded_today": already,
+            "skipped": max(0, len(wanted) - queued - already) if wanted else 0}
 
 
 @router.get("/reports/collections")

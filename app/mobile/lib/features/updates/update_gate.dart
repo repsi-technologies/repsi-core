@@ -61,7 +61,11 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
   Future<void> _run() async {
     final prefs = ref.read(sharedPreferencesProvider);
     final seen = prefs?.getString(_seenKey);
-    if (seen == null || compareVersions(appVersion, seen) > 0) {
+    // First run on this device (new account or browser): nothing changed for them, so just
+    // remember the version. Show what's new only after an actual update.
+    if (seen == null) {
+      await prefs?.setString(_seenKey, appVersion);
+    } else if (compareVersions(appVersion, seen) > 0) {
       await prefs?.setString(_seenKey, appVersion);
       if (!mounted) return;
       await UpdateGate.showWhatsNew(context);

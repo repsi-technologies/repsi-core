@@ -46,6 +46,14 @@ function LoginForm() {
   useEffect(() => {
     const user = hasAuthSession() ? getAuthUser() : null;
     if (!user) return;
+    const wantsAdmin = redirect?.startsWith("/superadmin") ?? false;
+    if (user.role === "SUPER_ADMIN") {
+      router.replace(redirect || "/superadmin/overview");
+      return;
+    }
+    // Signed in with another account but heading for the control center: show the form so the
+    // super admin can sign in, instead of bouncing back to a page that would send them here again.
+    if (wantsAdmin) return;
     if (user.onboardingRequired) router.replace("/onboarding");
     else if (user.workspaceSlug) router.replace(redirect || `/${user.workspaceSlug}/dashboard`);
     else if (user.fitnessMode === "independent") router.replace(redirect || "/independent");
@@ -62,7 +70,12 @@ function LoginForm() {
     const next = applySession(session);
     // Deep links are honoured once the account has somewhere to land; invitation links
     // always are, since accepting one is how a new person joins an organization.
-    const honour = redirect && (!session.onboarding_required || redirect.startsWith("/invite"));
+    // The control center only for super admins; anyone else goes to their own home.
+    const isAdmin = (session.role || session.user?.role) === "SUPER_ADMIN";
+    const honour =
+      redirect &&
+      (!redirect.startsWith("/superadmin") || isAdmin) &&
+      (!session.onboarding_required || redirect.startsWith("/invite"));
     router.replace(honour ? redirect : next);
   }
 

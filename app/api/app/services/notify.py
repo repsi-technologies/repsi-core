@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 
 ESSENTIAL_EVENTS = {
     "payment_receipt", "membership_expiring", "membership_expired", "refund_processed",
-    "membership_due_today", "payment_overdue", "payment_due",
+    "membership_due_today", "payment_overdue", "payment_due", "payment_rejected",
 }
 
 DEFAULT_COPY: dict[str, tuple[str, str]] = {
@@ -90,6 +90,11 @@ DEFAULT_COPY: dict[str, tuple[str, str]] = {
         "Fee overdue by {{days}} day(s)",
         "Hi {{first_name}}, your {{plan_name}} fee at {{gym_name}} was due on {{end_date}} and is {{days}} day(s) overdue. "
         "Please pay and upload the receipt in the app.",
+    ),
+    "payment_rejected": (
+        "Payment proof not accepted",
+        "Hi {{first_name}}, {{gym_name}} could not verify your payment of {{amount}}: {{reason}}. "
+        "Please check the transaction and upload the proof again in the app.",
     ),
     "payment_due": (
         "Payment reminder – {{amount}}",
@@ -259,12 +264,14 @@ def platform_whatsapp_campaign(event_type: str, variables: Optional[dict]) -> Op
     return None
 
 
-def safe_notify(db: Session, member: Optional[Member], event_type: str, dedupe_key: str, **kwargs) -> None:
-    """Messaging must never break the business action that triggered it."""
+def safe_notify(db: Session, member: Optional[Member], event_type: str, dedupe_key: str, **kwargs) -> int:
+    """Messaging must never break the business action that triggered it. Returns how many delivery
+    rows were written (0 when this event was already sent under the same dedupe key, or on error)."""
     if member is None:
-        return
+        return 0
     try:
         with db.begin_nested():
-            notify_member(db, member, event_type, dedupe_key, **kwargs)
+            return notify_member(db, member, event_type, dedupe_key, **kwargs)
     except Exception:
         logger.exception("Could not queue %s notification for member %s", event_type, member.id)
+        return 0

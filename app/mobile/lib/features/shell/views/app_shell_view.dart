@@ -1,3 +1,4 @@
+import '../../gym_admin/views/member_sections_view.dart';
 import '../../updates/update_gate.dart';
 import 'package:flutter/material.dart';
 import '../../auth/widgets/verify_email_banner.dart';
@@ -55,6 +56,8 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
       RepsiSideLink(icon: LucideIcons.qrCode, label: 'Gym code & join requests', group: 'Quick actions', onTap: () => context.push(RouteNames.gymJoin)),
       RepsiSideLink(icon: LucideIcons.badgeCheck, label: 'Payment approvals', group: 'Gym', onTap: () => context.push(RouteNames.paymentApprovals)),
       RepsiSideLink(icon: LucideIcons.creditCard, label: context.l10n.membershipPlans, group: 'Gym', onTap: () => context.push(RouteNames.membershipPlans)),
+      RepsiSideLink(icon: LucideIcons.tags, label: 'Member sections', group: 'Gym',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MemberSectionsView()))),
       RepsiSideLink(icon: LucideIcons.lightbulb, label: context.l10n.businessInsights, group: 'Gym', onTap: () => context.push(RouteNames.aiInsights)),
       RepsiSideLink(icon: LucideIcons.bell, label: context.l10n.commonNotifications, group: 'Gym', onTap: () => context.push(RouteNames.notifications)),
       // Everything that was under More on phones.

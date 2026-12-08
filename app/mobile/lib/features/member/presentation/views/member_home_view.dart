@@ -24,6 +24,7 @@ import '../../../coaching/views/my_trainer_view.dart';
 import '../../../coaching/views/workout_plan_view.dart';
 import '../../../health/data/health_models.dart';
 import '../../../health/providers/health_provider.dart';
+import '../../data/member_repository.dart' show gymPaymentInstructionsProvider;
 import '../../data/member_self_provider.dart';
 import 'membership_payments_view.dart';
 import 'qr_attendance_view.dart';
@@ -595,7 +596,9 @@ class _MembershipCard extends ConsumerWidget {
           final days = m.daysLeft.inDays;
           final expired = m.daysLeft.isNegative;
           final soon = !expired && days <= 7;
-          return Row(
+          // Fees the gym set (e.g. at join approval) are surfaced here, not only on the payments screen.
+          final due = ref.watch(gymPaymentInstructionsProvider).valueOrNull?.amountDue ?? 0;
+          final status = Row(
             children: [
               Expanded(
                 child: Column(
@@ -627,6 +630,31 @@ class _MembershipCard extends ConsumerWidget {
               ),
             ],
           );
+          if (due <= 0) return status;
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            status,
+            const SizedBox(height: 12),
+            RepsiPress(
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembershipPaymentsView())),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: context.palette.warningSoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(children: [
+                  Icon(LucideIcons.receipt, size: 16, color: context.palette.warningDark),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('₹${due.toStringAsFixed(0)} fee due',
+                        style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: context.palette.warningDark)),
+                  ),
+                  Text('Pay now', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  const Icon(LucideIcons.chevronRight, size: 16, color: AppColors.primary),
+                ]),
+              ),
+            ),
+          ]);
         },
       ),
     );

@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.2.5_LTS-84CC16?style=flat-square" alt="Version 0.2.5 LTS" />
+    <img src="https://img.shields.io/badge/Version-0.2.6_LTS-84CC16?style=flat-square" alt="Version 0.2.6 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,13 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v0.2.6 (LTS)
+
+1. **Member sections.** Owners create their own sections (`/member-sections`, new `member_sections` table, created by `create_all`) and assign them when approving a join request or from the member profile; the members list filters by section.
+2. **Dues and payment proof.** Members see dues from an un-invoiced membership (`price_paid` minus successful payments) in `/payments/instructions`; a proof against them creates a pending invoice linked to the membership. One reference code on both sides. Rejection sends a `payment_rejected` notification with the reason. `/payments/dues/remind` reports `already_reminded_today`.
+3. **App.** Pay-now on the member home card, receipt picker with inline errors, "Under review" state, WhatsApp reminder opt-in, notification deep links, refresh keeps the current page, dark-mode dialog titles and skeletons.
+4. **Super admin.** The web control center no longer bounces to my.repsi.app when the browser has no super admin session: it signs in on the web and returns to the page, and the admin API renews an expired token.
 
 ## New in v0.2.5 (LTS)
 
@@ -130,8 +137,8 @@ npx eslint . && npx tsc --noEmit && npm run build
 - **Apps:** pushing a tag `vX.Y.Z` runs `Release`, which builds the APK, Windows, Linux and web zip.
 
 ```bash
-git tag -a v0.2.5 -m "v0.2.5 LTS"
-git push repsi-core v0.2.5
+git tag -a v0.2.6 -m "v0.2.6 LTS"
+git push repsi-core v0.2.6
 ```
 
 When you release, bump `LATEST` in `app/api/app/api/v1/app_release.py` so installed apps show the update prompt.

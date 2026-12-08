@@ -16,6 +16,8 @@ import '../../../shared/widgets/repsi_search_field.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/repsi_status_badge.dart';
 import '../providers/member_provider.dart';
+import '../../gym_admin/data/member_sections.dart';
+import '../../gym_admin/views/member_sections_view.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
 
@@ -70,6 +72,11 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
         backgroundColor: isDark ? AppColors.darkBackground : context.palette.background,
         title: Text(context.l10n.commonMembers, style: AppTypography.heading.copyWith(color: text, fontWeight: FontWeight.w700)),
         actions: [
+          IconButton(
+            tooltip: 'Member sections',
+            icon: Icon(Icons.label_outline_rounded, color: text),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MemberSectionsView())),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.md),
             child: FilledButton.icon(
@@ -101,9 +108,10 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              itemCount: _filters.length,
+              itemCount: _filters.length + 1,
               separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (context, i) {
+                if (i == _filters.length) return _sectionFilter(state, notifier, isDark, text);
                 final (key, label) = _filters[i];
                 final selected = state.selectedStatusFilter == key;
                 return ChoiceChip(
@@ -130,6 +138,29 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
     );
   }
 
+  /// Section filter: a chip that opens the gym's sections (built-in and its own).
+  Widget _sectionFilter(MemberListState state, MemberListNotifier notifier, bool isDark, Color text) {
+    final sections = ref.watch(memberSectionsProvider).valueOrNull ?? MemberSection.builtins;
+    final selected = state.section != null;
+    final label = selected ? MemberSection.labelFor(state.section, sections) : 'Section';
+    return PopupMenuButton<String>(
+      tooltip: 'Filter by section',
+      onSelected: (v) => notifier.setSection(v == '__all' ? null : v),
+      itemBuilder: (_) => [
+        const PopupMenuItem(value: '__all', child: Text('All sections')),
+        for (final s in sections) PopupMenuItem(value: s.key, child: Text(s.label)),
+      ],
+      child: Chip(
+        avatar: Icon(Icons.label_outline_rounded, size: 16, color: selected ? Colors.white : text),
+        label: Text(label, overflow: TextOverflow.ellipsis),
+        labelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: selected ? Colors.white : text),
+        backgroundColor: selected ? AppColors.primary : (isDark ? AppColors.darkSurface : context.palette.surface),
+        side: BorderSide(color: selected ? AppColors.primary : (isDark ? AppColors.darkBorder : context.palette.border)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
+      ),
+    );
+  }
+
   Widget _body(MemberListState state, MemberListNotifier notifier, bool isDark) {
     if (state.isLoading && state.members.isEmpty) {
       return ListView(children: [for (var i = 0; i < 8; i++) RepsiSkeleton.memberListItem()]);
@@ -138,7 +169,7 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
       return RepsiErrorState(title: context.l10n.errorLoadMembers, message: state.errorMessage!, onRetry: notifier.fetchMembers);
     }
     if (state.members.isEmpty) {
-      final filtered = state.searchQuery.isNotEmpty || state.selectedStatusFilter != 'ALL';
+      final filtered = state.searchQuery.isNotEmpty || state.selectedStatusFilter != 'ALL' || state.section != null;
       return RepsiEmptyState(
         icon: filtered ? Icons.search_off_rounded : Icons.group_add_outlined,
         title: filtered ? context.l10n.noMembersMatch : context.l10n.noMembersYet,
@@ -163,7 +194,10 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
               child: Center(child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.2))),
             );
           }
-          return _MemberRow(member: state.members[i], isDark: isDark);
+          final sections = ref.watch(memberSectionsProvider).valueOrNull ?? MemberSection.builtins;
+          final m = state.members[i];
+          final section = m.section == null || m.section == 'general' ? null : MemberSection.labelFor(m.section, sections);
+          return _MemberRow(member: m, isDark: isDark, section: section);
         },
       ),
     );
@@ -173,8 +207,9 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
 class _MemberRow extends StatelessWidget {
   final MemberModel member;
   final bool isDark;
+  final String? section;
 
-  const _MemberRow({required this.member, required this.isDark});
+  const _MemberRow({required this.member, required this.isDark, this.section});
 
   String? _membershipLine(BuildContext context) {
     final end = member.endDate;
@@ -190,7 +225,8 @@ class _MemberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = member.fullName.isEmpty ? context.l10n.commonMember : member.fullName;
-    final line = _membershipLine(context) ?? member.phone ?? member.email;
+    final base = _membershipLine(context) ?? member.phone ?? member.email;
+    final line = section == null ? base : (base.isEmpty ? section! : '$section · $base');
     return InkWell(
       onTap: () => context.push('/members/${member.id}'),
       child: Padding(

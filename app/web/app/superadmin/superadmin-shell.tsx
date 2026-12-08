@@ -32,7 +32,7 @@ import {
   PanelLeftOpen,
   MoreHorizontal,
 } from "lucide-react";
-import { logoutSession, getAuthUser } from "@/lib/auth";
+import { logoutSession, getAuthUser, clearAuthCookie } from "@/lib/auth";
 import { repsiApi } from "@/lib/api";
 import { sa, type AdminMe } from "@/lib/superadmin-api";
 import { AdminProvider, ToastProvider } from "@/components/superadmin/kit";
@@ -84,16 +84,30 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
   const [searchLoading, setSearchLoading] = useState(false);
 
   useEffect(() => {
+    // Sign in on the web and come back here. A bare /login would hand the visitor to the app
+    // (my.repsi.app), which links straight back to this page, so the admin could never get in.
+    const signIn = () =>
+      router.replace(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
     const u = getAuthUser();
     if (!u || u.role !== "SUPER_ADMIN") {
-      router.replace("/login");
+      signIn();
       return;
     }
+    // A session the server no longer accepts (and that could not be refreshed): sign in again.
+    const onExpired = () => {
+      clearAuthCookie();
+      localStorage.removeItem("repsi_auth_token");
+      localStorage.removeItem("repsi_refresh_token");
+      localStorage.removeItem("repsi_user");
+      signIn();
+    };
+    window.addEventListener("repsi:auth_expired", onExpired);
     setCurrentUser(u);
     setCollapsed(localStorage.getItem("repsi_sa_collapsed") === "1");
     sa.get<AdminMe>("/superadmin/admins/me")
       .then(setMe)
       .catch((e) => setMeError(e instanceof Error ? e.message : "Could not load your permissions"));
+    return () => window.removeEventListener("repsi:auth_expired", onExpired);
   }, [router]);
 
   useEffect(() => setDrawer(false), [pathname]);

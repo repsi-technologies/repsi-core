@@ -89,7 +89,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
 
   // Plans
   List<Map<String, dynamic>> _plans = const [];
-  final _planName = TextEditingController();
+  final _planName = TextEditingController(text: 'Monthly');
   final _planPrice = TextEditingController();
   int _planMonths = 1;
 

@@ -47,13 +47,9 @@ class RepsiSkeleton extends StatelessWidget {
 
   /// Preset: Dashboard Card Skeleton
   static Widget dashboardCard() {
-    return Container(
+    return _SkeletonCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.border),
-      ),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -75,14 +71,10 @@ class RepsiSkeleton extends StatelessWidget {
 
   /// Preset: Member List Item Skeleton
   static Widget memberListItem() {
-    return Container(
+    return _SkeletonCard(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.border),
-      ),
+
       child: Row(
         children: [
           RepsiSkeleton.circular(size: 44),
@@ -105,13 +97,9 @@ class RepsiSkeleton extends StatelessWidget {
 
   /// Preset: Chart Skeleton
   static Widget chartSkeleton() {
-    return Container(
+    return _SkeletonCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: AppColors.border),
-      ),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -120,6 +108,29 @@ class RepsiSkeleton extends StatelessWidget {
           RepsiSkeleton(width: double.infinity, height: 140, borderRadius: BorderRadius.circular(8)),
         ],
       ),
+    );
+  }
+}
+
+/// The card behind the skeleton presets: the theme's surface, so it isn't a white block in dark mode.
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard({required this.padding, required this.child, this.margin});
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      margin: margin,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : context.palette.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
+      ),
+      child: child,
     );
   }
 }

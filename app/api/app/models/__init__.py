@@ -21,6 +21,7 @@ from app.models.invitation import GymInvitation, InvitationRole, InvitationStatu
 from app.models.health import HealthDailyActivity
 from app.models.machine import GymMachine
 from app.models.member import Member, Membership, MembershipPlan, MemberStatus
+from app.models.member_section import MemberSection
 from app.models.member_records import MemberDocument, MemberEvent, MemberNote, MembershipEvent, MembershipFreeze
 from app.models.system import Activity, AuditLog, Notification, Report, SavedReport
 from app.models.trainer import (

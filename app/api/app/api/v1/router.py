@@ -94,6 +94,9 @@ from app.api.v1.shop import router as shop_router  # noqa: E402
 
 api_router.include_router(shop_router)
 from app.api.v1.app_release import router as app_release_router  # noqa: E402
+from app.api.v1.member_sections import router as member_sections_router  # noqa: E402
+
+api_router.include_router(member_sections_router)
 
 api_router.include_router(app_release_router)
 
