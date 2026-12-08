@@ -76,9 +76,9 @@ class _GymsTable extends ConsumerWidget {
           ),
           RepsiColumn(label: 'City', flex: 2, cell: (c, g) => Text('${g['city'] ?? '—'}')),
           RepsiColumn(label: 'Owner', flex: 2, cell: (c, g) => Text('${g['owner_name'] ?? '—'}')),
-          RepsiColumn(label: 'Plan', cell: (c, g) => Text('${g['plan'] ?? '—'}')),
-          RepsiColumn(label: 'Members', numeric: true, cell: (c, g) => Text('${g['members_count'] ?? 0}')),
-          RepsiColumn(label: 'MRR', numeric: true, cell: (c, g) => Text(money.format((g['mrr'] as num?) ?? 0))),
+          RepsiColumn(label: 'Plan', flex: 2, cell: (c, g) => Text('${g['plan'] ?? '—'}')),
+          RepsiColumn(label: 'Members', numeric: true, fixedWidth: 96, cell: (c, g) => Text('${g['members_count'] ?? 0}')),
+          RepsiColumn(label: 'MRR', numeric: true, fixedWidth: 110, cell: (c, g) => Text(money.format((g['mrr'] as num?) ?? 0))),
           RepsiColumn(label: 'Status', flex: 2, cell: (c, g) => Align(alignment: Alignment.centerLeft, child: badge(g))),
           RepsiColumn(
             label: 'Joined',

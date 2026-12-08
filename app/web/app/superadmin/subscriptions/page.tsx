@@ -552,7 +552,7 @@ export default function SuperAdminSubscriptionsPage() {
                       const isSuspended = gym.status === "suspended";
                       const isTrial = gym.status === "trialing";
                       return (
-                        <tr key={gym.subscription_id} className="hover:bg-[var(--surface-secondary)] transition-colors">
+                        <tr key={`${gym.subscription_id ?? "none"}-${gym.workspace_slug}`} className="hover:bg-[var(--surface-secondary)] transition-colors">
                           <td className="py-3 px-4">
                             <div className="font-bold text-[var(--text)] text-sm">{gym.workspace_name}</div>
                             <div className="text-[11px] text-[var(--text-muted)] font-mono">/{gym.workspace_slug}</div>

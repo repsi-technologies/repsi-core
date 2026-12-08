@@ -27,6 +27,7 @@ from app.schemas.organization import (
     OnboardingState,
     OrganizationProfileOut,
     PreferencesIn,
+    SetupChoicesIn,
     TeamMemberOut,
     TeamMemberUpdate,
 )
@@ -65,6 +66,8 @@ def _state(db: Session, user: User) -> OnboardingState:
             "full_name": user.full_name,
             "email": user.email,
             "phone": user.phone_e164,
+            "phone_verified": bool(user.phone_verified and user.phone_e164),
+            "email_verified": bool(user.email_verified),
             "next_path": next_path,
             "onboarding_required": onboarding_required,
         },
@@ -95,6 +98,14 @@ def save_business(data: BusinessProfileIn, user: User = Depends(get_current_user
 def save_preferences(data: PreferencesIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     ws = _require_onboarding_ws(db, user)
     OrganizationService(db).update_preferences(ws, data, "OWNER")
+    return _state(db, user)
+
+
+@onboarding_router.put("/setup", response_model=OnboardingState)
+def save_setup(data: SetupChoicesIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The features the owner wants and how many trainers the gym needs (0 = none)."""
+    ws = _require_onboarding_ws(db, user)
+    OrganizationService(db).save_setup_choices(ws, data.managed_features, data.trainers_needed)
     return _state(db, user)
 
 
@@ -157,6 +168,18 @@ def update_preferences(
 ):
     svc = OrganizationService(db)
     ws = svc.update_preferences(svc.get_workspace(tenant.workspace_id), data, tenant.role)
+    return svc.profile_out(ws, tenant.role)
+
+
+@organization_router.put("/setup", response_model=OrganizationProfileOut)
+def update_setup(
+    data: SetupChoicesIn,
+    tenant: TenantContext = Depends(require_roles("OWNER", "ADMIN", "SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """Change the gym's chosen features and trainer headcount after onboarding."""
+    svc = OrganizationService(db)
+    ws = svc.save_setup_choices(svc.get_workspace(tenant.workspace_id), data.managed_features, data.trainers_needed)
     return svc.profile_out(ws, tenant.role)
 
 

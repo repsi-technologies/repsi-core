@@ -184,3 +184,29 @@ def test_entitlement_cache_is_invalidated_by_admin_changes(monkeypatch):
     blocked = client.post(f"{API}/broadcasts/preview", headers=headers, json={"segment": "all_members"})
     assert blocked.status_code == 403  # no stale cached grant
     cache.invalidate()
+
+
+def test_global_members_list_names_the_assigned_trainer():
+    """Regression: the list used a TrainerClient.trainer relationship that does not exist (500)."""
+    from datetime import date
+
+    from app.models.member import Member
+    from app.models.trainer import Trainer, TrainerClient
+
+    _, ws_id, _ = owner("coached")
+    tag = uid()
+    db = TestingSessionLocal()
+    try:
+        member = Member(workspace_id=ws_id, first_name=f"Coached{tag}", last_name="Client", joined_date=date.today())
+        trainer = Trainer(workspace_id=ws_id, name=f"Coach {tag}", phone="9845011111")
+        db.add_all([member, trainer])
+        db.flush()
+        db.add(TrainerClient(workspace_id=ws_id, trainer_id=trainer.id, client_id=member.id))
+        db.commit()
+    finally:
+        db.close()
+
+    res = client.get(f"{API}/superadmin/members?q=Coached{tag}", headers=superadmin_headers())
+    assert res.status_code == 200, res.text
+    rows = [r for r in res.json() if r["name"].startswith(f"Coached{tag}")]
+    assert rows and rows[0]["trainer_name"] == f"Coach {tag}"

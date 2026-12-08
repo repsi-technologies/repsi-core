@@ -23,26 +23,62 @@ class SecureStorageService {
   })  : _secureStorage = secureStorage ?? const FlutterSecureStorage(),
         _prefs = prefs;
 
-  // Token management
-  Future<void> saveToken(String token) async {
-    await _secureStorage.write(key: _tokenKey, value: token);
+  // Token management.
+  //
+  // Tokens are kept in memory once saved or read (shared by every instance of this service).
+  // On the web each secure-storage read decrypts with WebCrypto, and the burst of parallel reads
+  // right after sign-in could fail and return null: screens then called the API without a token
+  // ("Authentication token required") and needed a refresh to show data.
+  static final Map<String, String?> _tokenCache = {};
+  static final Map<String, Future<String?>> _tokenReads = {};
+
+  Future<String?> _readToken(String key) {
+    if (_tokenCache.containsKey(key) && _tokenCache[key] != null) return Future.value(_tokenCache[key]);
+    return _tokenReads[key] ??= () async {
+      try {
+        String? value;
+        for (var attempt = 0; attempt < 3 && value == null; attempt++) {
+          if (attempt > 0) await Future<void>.delayed(Duration(milliseconds: 120 * attempt));
+          try {
+            value = await _secureStorage.read(key: key);
+          } catch (_) {
+            value = null;
+          }
+          // A missing key is a real "signed out", not a failed read: don't retry it.
+          if (value == null && !await _hasKey(key)) break;
+        }
+        if (value != null) _tokenCache[key] = value;
+        return value;
+      } finally {
+        _tokenReads.remove(key);
+      }
+    }();
   }
 
-  Future<String?> getToken() async {
+  Future<bool> _hasKey(String key) async {
     try {
-      return await _secureStorage.read(key: _tokenKey);
+      return await _secureStorage.containsKey(key: key);
     } catch (_) {
-      return null;
+      return true; // can't tell: allow the retry
     }
   }
 
-  Future<void> saveRefreshToken(String token) =>
-      _secureStorage.write(key: _refreshTokenKey, value: token);
+  Future<void> saveToken(String token) async {
+    _tokenCache[_tokenKey] = token;
+    await _secureStorage.write(key: _tokenKey, value: token);
+  }
 
-  Future<String?> getRefreshToken() =>
-      _secureStorage.read(key: _refreshTokenKey);
+  Future<String?> getToken() => _readToken(_tokenKey);
+
+  Future<void> saveRefreshToken(String token) async {
+    _tokenCache[_refreshTokenKey] = token;
+    await _secureStorage.write(key: _refreshTokenKey, value: token);
+  }
+
+  Future<String?> getRefreshToken() => _readToken(_refreshTokenKey);
 
   Future<void> clearToken() async {
+    _tokenCache.remove(_tokenKey);
     await _secureStorage.delete(key: _tokenKey);
   }
 
@@ -148,6 +184,7 @@ class SecureStorageService {
 
   // Clear all on logout
   Future<void> clearAll() async {
+    _tokenCache.clear();
     await _secureStorage.deleteAll();
     if (_prefs != null) {
       await _prefs.remove(_tokenKey);

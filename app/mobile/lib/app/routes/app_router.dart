@@ -165,6 +165,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: RouteNames.welcome,
+        // The web app (my.repsi.app) opens straight on sign-in; repsi.app is the marketing site.
+        // Installed apps keep the welcome page.
+        redirect: (_, state) => kIsWeb
+            ? Uri(path: RouteNames.login, queryParameters: state.uri.queryParameters.isEmpty ? null : state.uri.queryParameters).toString()
+            : null,
         pageBuilder: (context, state) => buildRepsiPageTransition(
           context: context,
           state: state,

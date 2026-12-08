@@ -602,7 +602,8 @@ def get_global_members(
             TrainerClient.client_id == m.id,
             TrainerClient.status == TrainerClientStatus.ACTIVE
         ).first()
-        t_name = assigned_tc.trainer.name if (assigned_tc and assigned_tc.trainer) else "Unassigned"
+        trainer = db.get(Trainer, assigned_tc.trainer_id) if assigned_tc else None
+        t_name = trainer.name if trainer else "Unassigned"
 
         member_full_name = f"{m.first_name or ''} {m.last_name or ''}".strip() or "Unnamed Member"
 

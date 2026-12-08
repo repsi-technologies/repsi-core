@@ -7,13 +7,13 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 LATEST = {
-    "version": "0.2.4",
+    "version": "0.2.5",
     "notes": [
-        "Approve join requests with a plan, joining date, next due date, dues, trainer and category in one step",
-        "The sidebar stays on every page on tablets and computers, with a button to hide it to icons",
-        "College gyms: hostellers with no fee, roll numbers, duplicate UTR check, bulk approvals, vacation freeze",
-        "WhatsApp reminder the day before fees are due, plus reminders on the due date and when overdue",
-        "Super admin: gyms and users open the full control center (lifetime free, approvals, audit)",
+        "Gym setup verifies your mobile on WhatsApp (and your email) before the gym is created: no unverified numbers",
+        "Add all your membership plans, how many trainers you need and the features you want while setting up",
+        "Add UPI ID, UPI number, payment QR and bank details during setup so members can pay from day one",
+        "Web: no more blank lists after sign-in, and the sign-in page goes straight to login with the right colours",
+        "Super admin: the global members list loads again",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",

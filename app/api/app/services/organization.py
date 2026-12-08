@@ -66,6 +66,14 @@ def _split_types(raw: Optional[str]) -> list[str]:
     return [p.strip() for p in raw.split(",") if p.strip()]
 
 
+def parse_features(raw: Optional[str]) -> list[str]:
+    """Selected feature keys; older free-text values that match no known key are dropped."""
+    from app.schemas.organization import GYM_FEATURES
+
+    keys = re.findall(r"[a-z_]+", (raw or "").lower())
+    return [k for k in dict.fromkeys(keys) if k in GYM_FEATURES]
+
+
 class OrganizationService:
     def __init__(self, db: Session):
         self.db = db
@@ -133,6 +141,8 @@ class OrganizationService:
             closed_dates=parse_closed_dates(ws.closed_dates),
             onboarding_completed=bool(ws.onboarding_completed),
             onboarding_step=ws.onboarding_step or 1,
+            managed_features=parse_features(ws.managed_features),
+            trainers_needed=ws.trainers_needed,
             can_edit=role in ORG_WIDE_ROLES,
             can_rename=eligibility["can_rename"] if eligibility else True,
             rename_message=eligibility.get("message") if eligibility else None,
@@ -632,6 +642,13 @@ class OrganizationService:
             "team": (ws.onboarding_step or 1) >= 5,
             "launch": bool(ws.onboarding_completed),
         }
+
+    def save_setup_choices(self, ws: Workspace, features: list[str], trainers_needed: int) -> Workspace:
+        ws.managed_features = json.dumps(features)
+        ws.trainers_needed = trainers_needed
+        self.db.commit()
+        self.db.refresh(ws)
+        return ws
 
     def advance_step(self, ws: Workspace, step: str) -> Workspace:
         target = {"branches": 4, "team": 5}.get(step)

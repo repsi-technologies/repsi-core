@@ -7,6 +7,19 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.2.5",
+    date: "8 Dec 2026",
+    title: "A complete gym setup, verified from the start",
+    items: [
+      "Gym setup now verifies the owner's mobile number with a WhatsApp code (and the email with an email code) before the gym is created. The business phone is that verified number.",
+      "Add every membership plan you sell during setup, say how many trainers you need (or none), and pick the features you want.",
+      "Add how members pay you during setup: UPI ID, UPI number, payment QR code and bank details.",
+      "Web app: lists no longer come up empty with “Authentication token required” right after signing in, and my.repsi.app opens straight on the sign-in page.",
+      "The sign-in page keeps its dark brand panel in light mode instead of a pink wash.",
+      "Super admin: the global members list loads again.",
+    ],
+  },
+  {
     version: "0.2.4",
     date: "8 Dec 2026",
     title: "College gyms, smoother joining and a sidebar that stays",

@@ -92,6 +92,7 @@ def run_database_migrations():
                 ("onboarding_step", "INTEGER DEFAULT 1"),
                 ("last_name_changed_at", "TIMESTAMP"),
                 ("name_change_count", "INTEGER DEFAULT 0"),
+                ("trainers_needed", "INTEGER"),
             ]
             for col_name, col_def in new_ws_cols:
                 if col_name not in existing_ws_cols:

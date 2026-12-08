@@ -67,6 +67,21 @@ class AuthInterceptor extends Interceptor {
         !_skipRefreshPaths.any(request.path.contains);
     if (!canRetry) return handler.next(err);
 
+    // Sent before the token could be read (e.g. right after sign-in): retry with it instead of
+    // treating it as an expired session.
+    if (request.headers['Authorization'] == null) {
+      final token = await _storage.getToken();
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+        request.extra['retried'] = true;
+        try {
+          return handler.resolve(await _dio.fetch<dynamic>(request));
+        } on DioException catch (retryError) {
+          return handler.next(retryError);
+        }
+      }
+    }
+
     final result = await (_refreshing ??=
         _refreshTokens().whenComplete(() => _refreshing = null));
     if (result == _RefreshResult.rejected) await onSessionExpired?.call();

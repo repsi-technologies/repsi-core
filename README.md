@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.2.4_LTS-84CC16?style=flat-square" alt="Version 0.2.4 LTS" />
+    <img src="https://img.shields.io/badge/Version-0.2.5_LTS-84CC16?style=flat-square" alt="Version 0.2.5 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -26,12 +26,19 @@
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
 
+## New in v0.2.5 (LTS)
+
+1. **Gym setup.** Nine saved steps: welcome, verify contact (owner mobile by WhatsApp OTP via `/auth/me/phone/*`, email by OTP via `/auth/me/email/*`), gym details (the business phone is the verified mobile), hours, membership plans, trainers & features, payment details (UPI ID, UPI number, QR, bank), logo, launch.
+2. **API.** `PUT /onboarding/setup` and `PUT /organization/setup` store the chosen features (`managed_features`) and `trainers_needed` (new column); `/onboarding/state` reports `phone_verified` / `email_verified`.
+3. **Web app fixes.** Tokens are cached and re-read with retries, so lists no longer show "Authentication token required" until a refresh; `/welcome` goes straight to login on the web; the sign-in brand panel no longer washes pink in light mode.
+4. **Super admin.** `/superadmin/members` no longer fails (500) when a member has a trainer; subscriptions list key warning fixed.
+
 ## New in v0.2.4 (LTS)
 
 1. **Join requests with set-up.** Approving a join request can set the plan, joining date, next due date, dues for the first period, trainer, category and roll number (POST /invitations/join-requests/{id}/approve takes an optional body; empty still just approves).
 2. **College gyms.** Member categories (general / hosteller / day scholar / staff); hostellers are fee-exempt and never billed or reminded. Roll number, department, year, hostel; filters, CSV import/export.
 3. **Payment proof.** A UTR can be used once, bulk approve, verifier on the receipt PDF, collections report by day / method / verifier / category with CSV, overdue ageing with bulk remind, semester vacation bulk freeze.
-4. **Reminders.** Due tomorrow, due today, overdue 1 / 3 / 7 days. WhatsApp uses the gym's linked template, or the platform AiSensy campaign WHATSAPP_DUE_REMINDER_CAMPAIGN (default emainder_before_due, no variables) for "due tomorrow" and the manual Remind. Templates can say how many variables they have (whatsapp_param_count).
+4. **Reminders.** Due tomorrow, due today, overdue 1 / 3 / 7 days. WhatsApp uses the gym's linked template, or the platform AiSensy campaign WHATSAPP_DUE_REMINDER_CAMPAIGN (default `remainder_before_due, no variables) for "due tomorrow" and the manual Remind. Templates can say how many variables they have (whatsapp_param_count).
 5. **Sidebar.** On tablets and desktop the sidebar stays on every page (pages opened from it no longer cover it), "More" moved into sidebar links, and the sidebar collapses to icons.
 6. **Platform.** Lifetime-free gyms, the web super admin control center, and the app's admin screens open it (gym and user rows, settings).
 
@@ -123,8 +130,8 @@ npx eslint . && npx tsc --noEmit && npm run build
 - **Apps:** pushing a tag `vX.Y.Z` runs `Release`, which builds the APK, Windows, Linux and web zip.
 
 ```bash
-git tag -a v0.2.4 -m "v0.2.4 LTS"
-git push repsi-core v0.2.4
+git tag -a v0.2.5 -m "v0.2.5 LTS"
+git push repsi-core v0.2.5
 ```
 
 When you release, bump `LATEST` in `app/api/app/api/v1/app_release.py` so installed apps show the update prompt.

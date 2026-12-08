@@ -20,13 +20,32 @@ import '../../auth/providers/auth_provider.dart';
 import '../../auth/views/sign_out_dialog.dart';
 import 'owner_onboarding_api.dart';
 
-enum _Step { welcome, gym, hours, brand, launch }
+enum _Step { welcome, verify, gym, hours, plans, team, payments, brand, launch }
+
+/// Features an owner can pick at setup. Keys match `GYM_FEATURES` on the server.
+const gymFeatureOptions = <(String, IconData, String)>[
+  ('members', LucideIcons.users, 'Members'),
+  ('memberships', LucideIcons.idCard, 'Memberships & renewals'),
+  ('payments', LucideIcons.wallet, 'Payments & dues'),
+  ('attendance', LucideIcons.qrCode, 'QR check-ins'),
+  ('trainers', LucideIcons.userCheck, 'Trainers'),
+  ('classes', LucideIcons.calendarDays, 'Classes & bookings'),
+  ('workouts', LucideIcons.dumbbell, 'Workout plans'),
+  ('nutrition', LucideIcons.apple, 'Diet plans'),
+  ('whatsapp', LucideIcons.messageCircle, 'WhatsApp reminders'),
+  ('shop', LucideIcons.shoppingBag, 'Shop'),
+  ('website', LucideIcons.globe, 'Gym website'),
+  ('leads', LucideIcons.userPlus, 'Leads & enquiries'),
+  ('analytics', LucideIcons.chartColumn, 'Reports & analytics'),
+  ('ai_coach', LucideIcons.sparkles, 'AI coach'),
+];
 
 /// Gym owner setup, separate from personal onboarding: never asks fitness questions.
 ///
-/// 1. welcome, 2. gym details (creates the gym), 3. hours & region, 4. logo (optional),
-/// 5. launch. Every step saves to the server, so a refresh, another device or a later sign-in
-/// resumes at the first unfinished step. Only what the server needs to open the gym is required.
+/// welcome → verify the owner's mobile (WhatsApp OTP) and email → gym details (creates the gym)
+/// → hours & region → membership plans → trainers & features → payment details → logo → launch.
+/// Every step saves to the server, so a refresh, another device or a later sign-in resumes where
+/// the owner stopped. The business phone is the owner's verified mobile: no unverified numbers.
 class OwnerOnboardingView extends ConsumerStatefulWidget {
   const OwnerOnboardingView({super.key});
 
@@ -61,6 +80,37 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
 
   String? _logoUrl;
 
+  // Verify
+  final _ownerPhone = TextEditingController();
+  final _phoneCode = TextEditingController();
+  final _emailCode = TextEditingController();
+  bool _phoneSent = false;
+  bool _emailSent = false;
+
+  // Plans
+  List<Map<String, dynamic>> _plans = const [];
+  final _planName = TextEditingController();
+  final _planPrice = TextEditingController();
+  int _planMonths = 1;
+
+  // Team & features
+  int _trainers = 0;
+  Set<String> _features = {'members', 'memberships', 'payments', 'attendance'};
+  bool _setupLoaded = false;
+
+  // Payments
+  final _payForm = GlobalKey<FormState>();
+  final _upiId = TextEditingController();
+  final _upiName = TextEditingController();
+  final _upiPhone = TextEditingController();
+  final _bankHolder = TextEditingController();
+  final _bankName = TextEditingController();
+  final _bankAccount = TextEditingController();
+  final _bankIfsc = TextEditingController();
+  String? _qrName;
+  List<int>? _qrPreview;
+  bool _paymentsLoaded = false;
+
   static const _gymTypes = ['Gym', 'Fitness studio', 'CrossFit box', 'Yoga studio', 'Martial arts', 'Sports club'];
   static const _timezones = [
     ('Asia/Kolkata', 'India (IST)'),
@@ -81,7 +131,27 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _email, _address, _city, _region, _postal]) {
+    for (final c in [
+      _name,
+      _phone,
+      _email,
+      _address,
+      _city,
+      _region,
+      _postal,
+      _ownerPhone,
+      _phoneCode,
+      _emailCode,
+      _planName,
+      _planPrice,
+      _upiId,
+      _upiName,
+      _upiPhone,
+      _bankHolder,
+      _bankName,
+      _bankAccount,
+      _bankIfsc,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -112,7 +182,19 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
     final user = ref.read(authProvider).user;
     String pick(String key, String? fallback) => (p[key]?.toString().isNotEmpty == true) ? p[key].toString() : (fallback ?? '');
     if (_name.text.isEmpty) _name.text = pick('name', '');
-    if (_phone.text.isEmpty) _phone.text = _national(pick('phone', s.user['phone']?.toString() ?? user?.phone));
+    // The business phone is always the owner's verified mobile.
+    final verified = s.phoneVerified ? _national(s.user['phone']?.toString() ?? '') : '';
+    if (verified.isNotEmpty) {
+      _phone.text = verified;
+    } else if (_phone.text.isEmpty) {
+      _phone.text = _national(pick('phone', s.user['phone']?.toString() ?? user?.phone));
+    }
+    if (_ownerPhone.text.isEmpty) _ownerPhone.text = _national(s.user['phone']?.toString() ?? user?.phone ?? '');
+    if (!_setupLoaded && s.trainersNeeded != null) {
+      _setupLoaded = true;
+      _trainers = s.trainersNeeded!;
+      if (s.features.isNotEmpty) _features = s.features.toSet();
+    }
     if (_email.text.isEmpty) _email.text = pick('business_email', s.user['email']?.toString() ?? user?.email);
     if (_address.text.isEmpty) _address.text = pick('address_line1', '');
     if (_city.text.isEmpty) _city.text = pick('city', '');
@@ -143,13 +225,18 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       if (resume) {
         _step = !s.hasWorkspace
             ? _Step.welcome
-            : !s.businessDone
-                ? _Step.gym
-                : !s.preferencesDone
-                    ? _Step.hours
-                    : _Step.launch;
+            : !s.contactVerified
+                ? _Step.verify
+                : !s.businessDone
+                    ? _Step.gym
+                    : !s.preferencesDone
+                        ? _Step.hours
+                        : s.trainersNeeded == null
+                            ? _Step.plans
+                            : _Step.launch;
       }
     });
+    if (resume && _step == _Step.plans) _loadPlans();
   }
 
   static String _national(String value) {
@@ -190,7 +277,187 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
 
   // ─── Step actions ───────────────────────────────────────────────────────
 
+  Future<void> _refreshState() async {
+    final s = await ref.read(ownerOnboardingApiProvider).state();
+    if (mounted) _apply(s);
+  }
+
+  Future<void> _sendPhoneCode() async {
+    final phone = _ownerPhone.text.trim();
+    if (!RegExp(r'^[6-9]\d{9}$').hasMatch(phone)) {
+      setState(() => _error = 'Enter your 10-digit mobile number.');
+      return;
+    }
+    await _run(() async {
+      await ref.read(ownerOnboardingApiProvider).requestPhoneOtp(phone);
+      if (mounted) setState(() => _phoneSent = true);
+    });
+  }
+
+  Future<void> _verifyPhone() async {
+    final code = _phoneCode.text.trim();
+    if (code.length < 4) {
+      setState(() => _error = 'Enter the code we sent on WhatsApp.');
+      return;
+    }
+    await _run(() async {
+      await ref.read(ownerOnboardingApiProvider).verifyPhone(_ownerPhone.text.trim(), code);
+      _phone.text = _ownerPhone.text.trim();
+      _phoneCode.clear();
+      _phoneSent = false;
+      await _refreshState();
+    });
+  }
+
+  Future<void> _sendEmailCode() async {
+    await _run(() async {
+      await ref.read(ownerOnboardingApiProvider).requestEmailOtp();
+      if (mounted) setState(() => _emailSent = true);
+    });
+  }
+
+  Future<void> _verifyEmail() async {
+    final code = _emailCode.text.trim();
+    if (code.length < 4) {
+      setState(() => _error = 'Enter the code we emailed you.');
+      return;
+    }
+    await _run(() async {
+      await ref.read(ownerOnboardingApiProvider).verifyEmail(code);
+      _emailCode.clear();
+      _emailSent = false;
+      await _refreshState();
+    });
+  }
+
+  Future<void> _loadPlans() async {
+    try {
+      final plans = await ref.read(ownerOnboardingApiProvider).plans();
+      if (mounted) setState(() => _plans = plans.where((p) => p['is_active'] != false).toList());
+    } catch (e) {
+      if (mounted) setState(() => _error = _message(e));
+    }
+  }
+
+  void _toPlans() {
+    _go(_Step.plans);
+    _loadPlans();
+  }
+
+  Future<void> _addPlan() async {
+    final name = _planName.text.trim();
+    final price = double.tryParse(_planPrice.text.trim());
+    if (name.length < 2) {
+      setState(() => _error = 'Give the plan a name, e.g. Monthly.');
+      return;
+    }
+    if (price == null || price < 0) {
+      setState(() => _error = 'Enter the plan price.');
+      return;
+    }
+    await _run(() async {
+      await ref.read(ownerOnboardingApiProvider).createPlan(name, _planMonths, price);
+      _planName.clear();
+      _planPrice.clear();
+      await _loadPlans();
+    });
+  }
+
+  Future<void> _removePlan(String id) => _run(() async {
+        await ref.read(ownerOnboardingApiProvider).archivePlan(id);
+        await _loadPlans();
+      });
+
+  Future<void> _saveSetup() async {
+    if (_features.isEmpty) {
+      setState(() => _error = 'Pick at least one feature.');
+      return;
+    }
+    final features = [
+      for (final f in gymFeatureOptions)
+        if (_features.contains(f.$1)) f.$1
+    ];
+    await _run(() async {
+      final s = await ref.read(ownerOnboardingApiProvider).saveSetup(features, _trainers);
+      if (!mounted) return;
+      _apply(s);
+      _toPayments();
+    });
+  }
+
+  Future<void> _toPayments() async {
+    _go(_Step.payments);
+    if (_paymentsLoaded) return;
+    try {
+      final s = await ref.read(ownerOnboardingApiProvider).paymentSettings();
+      if (!mounted) return;
+      String v(String k) => s[k]?.toString() ?? '';
+      setState(() {
+        _paymentsLoaded = true;
+        if (_upiId.text.isEmpty) _upiId.text = v('upi_id');
+        if (_upiName.text.isEmpty) _upiName.text = v('upi_name').isEmpty ? _name.text.trim() : v('upi_name');
+        if (_upiPhone.text.isEmpty) _upiPhone.text = _national(v('phone_number'));
+        if (_bankHolder.text.isEmpty) _bankHolder.text = v('bank_account_name');
+        if (_bankName.text.isEmpty) _bankName.text = v('bank_name');
+        if (_bankAccount.text.isEmpty) _bankAccount.text = v('bank_account_number');
+        if (_bankIfsc.text.isEmpty) _bankIfsc.text = v('bank_ifsc');
+        _qrName ??= v('qr_filename').isEmpty ? (v('qr_image_url').isEmpty ? null : 'QR code') : v('qr_filename');
+      });
+    } catch (_) {
+      // Nothing saved yet; the form starts empty.
+    }
+  }
+
+  Future<void> _pickQr() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1200, maxHeight: 1200, imageQuality: 92);
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    await _run(() async {
+      await ref.read(ownerOnboardingApiProvider).uploadPaymentQr(bytes, file.name);
+      if (mounted) {
+        setState(() {
+          _qrName = file.name;
+          _qrPreview = bytes;
+        });
+      }
+    });
+  }
+
+  Future<void> _savePayments() async {
+    if (!_payForm.currentState!.validate()) return;
+    String? t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+    final hasUpi = t(_upiId) != null;
+    final hasPhone = t(_upiPhone) != null;
+    final hasBank = t(_bankAccount) != null;
+    if (!hasUpi && !hasPhone && !hasBank && _qrName == null) {
+      setState(() => _error = 'Add at least one way for members to pay you: UPI ID, UPI number, QR code or bank account.');
+      return;
+    }
+    await _run(() async {
+      await ref.read(ownerOnboardingApiProvider).savePaymentSettings({
+        'upi_enabled': hasUpi,
+        'upi_id': t(_upiId),
+        'upi_name': t(_upiName),
+        'phone_enabled': hasPhone,
+        'phone_number': t(_upiPhone),
+        'phone_name': t(_upiName),
+        'qr_enabled': _qrName != null,
+        'bank_enabled': hasBank,
+        'bank_account_name': t(_bankHolder),
+        'bank_name': t(_bankName),
+        'bank_account_number': t(_bankAccount),
+        'bank_ifsc': t(_bankIfsc)?.toUpperCase(),
+      });
+      if (mounted) _go(_Step.brand);
+    });
+  }
+
   Future<void> _saveGym() async {
+    if (_state?.contactVerified != true) {
+      _go(_Step.verify);
+      setState(() => _error = 'Verify your mobile number first.');
+      return;
+    }
     if (!_gymForm.currentState!.validate()) return;
     await _run(() async {
       final result = await ref.read(ownerOnboardingApiProvider).saveBusiness({
@@ -215,8 +482,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
   }
 
   Future<void> _saveHours() async {
-    if (_hhmm(_weekOpen).compareTo(_hhmm(_weekClose)) >= 0 ||
-        (_sundayOpen && _hhmm(_sunOpen).compareTo(_hhmm(_sunClose)) >= 0)) {
+    if (_hhmm(_weekOpen).compareTo(_hhmm(_weekClose)) >= 0 || (_sundayOpen && _hhmm(_sunOpen).compareTo(_hhmm(_sunClose)) >= 0)) {
       setState(() => _error = 'Closing time must be after opening time.');
       return;
     }
@@ -234,7 +500,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       });
       if (!mounted) return;
       _apply(s);
-      _go(_Step.brand);
+      _toPlans();
     });
   }
 
@@ -264,8 +530,12 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
 
   static const _titles = {
     _Step.welcome: 'Welcome',
+    _Step.verify: 'Verify contact',
     _Step.gym: 'Gym details',
     _Step.hours: 'Hours & region',
+    _Step.plans: 'Membership plans',
+    _Step.team: 'Trainers & features',
+    _Step.payments: 'Payment details',
     _Step.brand: 'Branding',
     _Step.launch: 'Launch',
   };
@@ -280,8 +550,12 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             key: ValueKey(_step),
             child: switch (_step) {
               _Step.welcome => _welcome(),
+              _Step.verify => _verify(),
               _Step.gym => _gym(),
               _Step.hours => _hours(),
+              _Step.plans => _plansStep(),
+              _Step.team => _teamStep(),
+              _Step.payments => _paymentsStep(),
               _Step.brand => _brand(),
               _Step.launch => _launchStep(),
             },
@@ -352,7 +626,8 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
     );
   }
 
-  Widget _actions({required String primary, required VoidCallback? onPrimary, VoidCallback? onBack, String? secondary, VoidCallback? onSecondary}) {
+  Widget _actions(
+      {required String primary, required VoidCallback? onPrimary, VoidCallback? onBack, String? secondary, VoidCallback? onSecondary}) {
     return Padding(
       padding: const EdgeInsets.only(top: 28),
       child: Row(
@@ -392,7 +667,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _heading(first.isEmpty ? 'Let\'s set up your gym' : 'Let\'s set up your gym, $first',
-            'Three short steps: your gym\'s details, opening hours, and a logo if you have one. You can change everything later in Settings.'),
+            'Verify your number, add your gym, plans, trainers, the features you want and how members pay you. Everything can be changed later in Settings.'),
         for (final (icon, title, body) in points)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
@@ -419,7 +694,10 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
               ],
             ),
           ),
-        _actions(primary: 'Start setup', onPrimary: () => _go(_Step.gym)),
+        _actions(
+          primary: 'Start setup',
+          onPrimary: () => _go(_state?.contactVerified == true ? _Step.gym : _Step.verify),
+        ),
         const SizedBox(height: 16),
         Center(
           child: TextButton(
@@ -474,6 +752,8 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
               label: 'Business phone',
               hintText: '98765 43210',
               controller: _phone,
+              enabled: _state?.phoneVerified != true,
+              suffixIcon: _state?.phoneVerified == true ? const Icon(LucideIcons.badgeCheck, size: 18, color: AppColors.success) : null,
               keyboardType: TextInputType.phone,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
               validator: (v) => RegExp(r'^[6-9]\d{9}$').hasMatch(v?.trim() ?? '') ? null : 'Enter a valid 10-digit mobile number.',
@@ -513,7 +793,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
           _actions(
             primary: _state?.hasWorkspace == true ? 'Save and continue' : 'Create my gym',
             onPrimary: _saveGym,
-            onBack: () => _go(_Step.welcome),
+            onBack: () => _go(_Step.verify),
           ),
         ],
       ),
@@ -555,10 +835,12 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _heading('Opening hours & region', 'Used for attendance, reminders and billing. Holidays and per-day hours can be added later.'),
-        row('Monday – Saturday', Wrap(spacing: 8, children: [
-          timeButton(_weekOpen, (t) => _weekOpen = t),
-          timeButton(_weekClose, (t) => _weekClose = t),
-        ])),
+        row(
+            'Monday – Saturday',
+            Wrap(spacing: 8, children: [
+              timeButton(_weekOpen, (t) => _weekOpen = t),
+              timeButton(_weekClose, (t) => _weekClose = t),
+            ])),
         const SizedBox(height: 10),
         row(
           'Sunday',
@@ -623,11 +905,445 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
         _actions(
           primary: 'Continue',
           onPrimary: () => _go(_Step.launch),
-          onBack: () => _go(_Step.hours),
+          onBack: () => _toPayments(),
           secondary: _logoUrl == null ? 'Skip for now' : null,
           onSecondary: () => _go(_Step.launch),
         ),
       ],
+    );
+  }
+
+  Widget _card({required IconData icon, required String title, required Widget child, bool done = false}) {
+    final p = context.palette;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: done ? AppColors.success.withValues(alpha: 0.5) : p.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Icon(icon, size: 18, color: p.textSecondary),
+            const SizedBox(width: 10),
+            Expanded(child: Text(title, style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: p.text))),
+            if (done) const _VerifiedChip(),
+          ]),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _otpRow(TextEditingController code, String label, VoidCallback onVerify, VoidCallback onResend) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RepsiTextField(
+          label: label,
+          hintText: '6-digit code',
+          controller: code,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+        ),
+        const SizedBox(height: 12),
+        Row(children: [
+          RepsiButton(text: 'Verify', isLoading: _busy, onPressed: _busy ? null : onVerify),
+          const SizedBox(width: 8),
+          TextButton(onPressed: _busy ? null : onResend, child: const Text('Resend code')),
+        ]),
+      ],
+    );
+  }
+
+  Widget _verify() {
+    final p = context.palette;
+    final s = _state;
+    final phoneOk = s?.phoneVerified == true;
+    final email = s?.email ?? '';
+    final emailOk = email.isEmpty || s?.emailVerified == true;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _heading('Verify your contact details',
+            'Members and REPSI reach your gym on this number, so we confirm it with a WhatsApp code. No unverified numbers.'),
+        _card(
+          icon: LucideIcons.smartphone,
+          title: 'Mobile number (WhatsApp)',
+          done: phoneOk,
+          child: phoneOk
+              ? Text('+91 ${_national(s?.user['phone']?.toString() ?? '')}',
+                  style: AppTypography.body.copyWith(color: p.text, fontWeight: FontWeight.w600))
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    RepsiTextField(
+                      label: 'Your mobile number',
+                      hintText: '98765 43210',
+                      controller: _ownerPhone,
+                      enabled: !_phoneSent,
+                      keyboardType: TextInputType.phone,
+                      prefixIcon: Padding(
+                        padding: const EdgeInsets.only(left: 14, right: 6, top: 14),
+                        child: Text('+91', style: AppTypography.body.copyWith(color: p.textSecondary)),
+                      ),
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+                    ),
+                    const SizedBox(height: 12),
+                    if (!_phoneSent)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: RepsiButton(
+                          text: 'Send WhatsApp code',
+                          isLoading: _busy,
+                          leadingIcon: const Icon(LucideIcons.messageCircle, size: 16, color: Colors.white),
+                          onPressed: _busy ? null : _sendPhoneCode,
+                        ),
+                      )
+                    else ...[
+                      Text('We sent a code to +91 ${_ownerPhone.text} on WhatsApp.',
+                          style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+                      TextButton(
+                        style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+                        onPressed: _busy ? null : () => setState(() => _phoneSent = false),
+                        child: const Text('Change number'),
+                      ),
+                      _otpRow(_phoneCode, 'WhatsApp code', _verifyPhone, _sendPhoneCode),
+                    ],
+                  ],
+                ),
+        ),
+        if (email.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _card(
+            icon: LucideIcons.mail,
+            title: 'Email',
+            done: emailOk,
+            child: emailOk
+                ? Text(email, style: AppTypography.body.copyWith(color: p.text, fontWeight: FontWeight.w600))
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(email, style: AppTypography.body.copyWith(color: p.text, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 12),
+                      if (!_emailSent)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: RepsiButton(
+                            text: 'Email me a code',
+                            variant: RepsiButtonVariant.outline,
+                            isLoading: _busy,
+                            onPressed: _busy ? null : _sendEmailCode,
+                          ),
+                        )
+                      else
+                        _otpRow(_emailCode, 'Email code', _verifyEmail, _sendEmailCode),
+                    ],
+                  ),
+          ),
+        ],
+        _actions(
+          primary: 'Continue',
+          onPrimary: s?.contactVerified == true ? () => _go(_Step.gym) : null,
+          onBack: () => _go(_Step.welcome),
+        ),
+      ],
+    );
+  }
+
+  Widget _plansStep() {
+    final p = context.palette;
+    const durations = [(1, 'Monthly'), (3, 'Quarterly'), (6, 'Half-yearly'), (12, 'Yearly')];
+    String months(int m) => m == 1 ? '1 month' : '$m months';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _heading('Your membership plans', 'Add every plan you sell. Members pick from these when they join, and renewals use them.'),
+        if (_plans.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(14)),
+            child: Text('No plans yet. Add at least one below.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+          )
+        else
+          for (final plan in _plans)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+              decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border)),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${plan['name']}', style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text)),
+                    Text(months((plan['duration_months'] as num?)?.toInt() ?? 1),
+                        style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                  ]),
+                ),
+                Text('$_currency ${((plan['price'] as num?) ?? 0).toStringAsFixed(0)}',
+                    style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: p.text)),
+                IconButton(
+                  tooltip: 'Remove ${plan['name']}',
+                  onPressed: _busy ? null : () => _removePlan('${plan['id']}'),
+                  icon: Icon(LucideIcons.trash2, size: 18, color: p.textMuted),
+                ),
+              ]),
+            ),
+        const SizedBox(height: 18),
+        _card(
+          icon: LucideIcons.plus,
+          title: 'Add a plan',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final (m, label) in durations)
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: _planMonths == m,
+                    onSelected: (_) => setState(() {
+                      final previous = durations.firstWhere((d) => d.$1 == _planMonths).$2;
+                      if (_planName.text.trim().isEmpty || _planName.text.trim() == previous) _planName.text = label;
+                      _planMonths = m;
+                    }),
+                  ),
+              ]),
+              const SizedBox(height: 14),
+              LayoutBuilder(builder: (context, c) {
+                final name = RepsiTextField(
+                  label: 'Plan name',
+                  hintText: 'e.g. Monthly, Student, Couple',
+                  controller: _planName,
+                  textCapitalization: TextCapitalization.words,
+                );
+                final price = RepsiTextField(
+                  label: 'Price ($_currency)',
+                  hintText: '1000',
+                  controller: _planPrice,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                );
+                return c.maxWidth >= 420
+                    ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Expanded(flex: 3, child: name),
+                        const SizedBox(width: 12),
+                        Expanded(flex: 2, child: price),
+                      ])
+                    : Column(children: [name, const SizedBox(height: 12), price]);
+              }),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: RepsiButton(
+                  text: 'Add plan',
+                  variant: RepsiButtonVariant.outline,
+                  leadingIcon: Icon(LucideIcons.plus, size: 16, color: p.text),
+                  onPressed: _busy ? null : _addPlan,
+                ),
+              ),
+            ],
+          ),
+        ),
+        _actions(
+          primary: 'Continue',
+          onPrimary: _plans.isEmpty ? null : () => _go(_Step.team),
+          onBack: () => _go(_Step.hours),
+        ),
+      ],
+    );
+  }
+
+  Widget _teamStep() {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _heading('Trainers & features', 'Tell us how your gym runs. We switch on only what you pick; you can change it later.'),
+        _card(
+          icon: LucideIcons.userCheck,
+          title: 'How many trainers do you need?',
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ChoiceChip(
+                label: const Text('No trainers'),
+                selected: _trainers == 0,
+                onSelected: (_) => setState(() {
+                  _trainers = 0;
+                  _features.remove('trainers');
+                }),
+              ),
+              for (final n in const [1, 2, 3, 5])
+                ChoiceChip(
+                  label: Text(n == 5 ? '5+' : '$n'),
+                  selected: n == 5 ? _trainers >= 5 : _trainers == n,
+                  onSelected: (_) => setState(() {
+                    _trainers = n;
+                    _features.add('trainers');
+                  }),
+                ),
+              if (_trainers >= 5)
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                    tooltip: 'Fewer trainers',
+                    onPressed: _trainers > 5 ? () => setState(() => _trainers--) : null,
+                    icon: const Icon(LucideIcons.minus, size: 18),
+                  ),
+                  Text('$_trainers', style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: p.text)),
+                  IconButton(
+                    tooltip: 'More trainers',
+                    onPressed: _trainers < 500 ? () => setState(() => _trainers++) : null,
+                    icon: const Icon(LucideIcons.plus, size: 18),
+                  ),
+                ]),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        _card(
+          icon: LucideIcons.layoutGrid,
+          title: 'Which features do you want?',
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (key, icon, label) in gymFeatureOptions)
+                FilterChip(
+                  avatar: Icon(icon, size: 16),
+                  label: Text(label),
+                  selected: _features.contains(key),
+                  onSelected: (on) => setState(() => on ? _features.add(key) : _features.remove(key)),
+                ),
+            ],
+          ),
+        ),
+        _actions(primary: 'Save and continue', onPrimary: _saveSetup, onBack: () => _toPlans()),
+      ],
+    );
+  }
+
+  Widget _paymentsStep() {
+    final p = context.palette;
+    String? upi(String? v) {
+      final s = v?.trim() ?? '';
+      return s.isEmpty || RegExp(r'^[\w.\-]{2,}@[A-Za-z][A-Za-z0-9.]{1,}$').hasMatch(s)
+          ? null
+          : 'Enter a valid UPI ID, e.g. yourgym@okaxis.';
+    }
+
+    String? mobile(String? v) {
+      final s = v?.trim() ?? '';
+      return s.isEmpty || RegExp(r'^[6-9]\d{9}$').hasMatch(s) ? null : 'Enter a valid 10-digit number.';
+    }
+
+    String? ifsc(String? v) {
+      final s = v?.trim().toUpperCase() ?? '';
+      if (_bankAccount.text.trim().isEmpty) return null;
+      return RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$').hasMatch(s) ? null : 'Enter a valid IFSC, e.g. SBIN0001234.';
+    }
+
+    String? account(String? v) {
+      final s = v?.trim() ?? '';
+      return s.isEmpty || RegExp(r'^\d{9,18}$').hasMatch(s) ? null : 'Account numbers have 9 to 18 digits.';
+    }
+
+    Widget pair(Widget a, Widget b) => context.isTabletUp
+        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)])
+        : Column(children: [a, const SizedBox(height: 12), b]);
+
+    return Form(
+      key: _payForm,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _heading('How members pay you', 'Shown to members when they pay dues. Add any you use; at least one is needed.'),
+          _card(
+            icon: LucideIcons.smartphone,
+            title: 'UPI',
+            child: Column(children: [
+              pair(
+                RepsiTextField(label: 'UPI ID', hintText: 'yourgym@okaxis', controller: _upiId, validator: upi),
+                RepsiTextField(
+                  label: 'UPI mobile number',
+                  hintText: '98765 43210',
+                  controller: _upiPhone,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+                  validator: mobile,
+                ),
+              ),
+              const SizedBox(height: 12),
+              RepsiTextField(label: 'Name on UPI', hintText: 'As shown when members pay', controller: _upiName),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          _card(
+            icon: LucideIcons.qrCode,
+            title: 'Payment QR code',
+            done: _qrName != null,
+            child: Row(children: [
+              Container(
+                width: 72,
+                height: 72,
+                clipBehavior: Clip.antiAlias,
+                decoration:
+                    BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(12), border: Border.all(color: p.border)),
+                child: _qrPreview != null
+                    ? Image.memory(Uint8List.fromList(_qrPreview!), fit: BoxFit.cover)
+                    : Icon(LucideIcons.qrCode, color: p.textMuted),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  RepsiButton(
+                    text: _qrName == null ? 'Upload QR' : 'Replace QR',
+                    variant: RepsiButtonVariant.outline,
+                    leadingIcon: Icon(LucideIcons.upload, size: 16, color: p.text),
+                    onPressed: _busy ? null : _pickQr,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(_qrName ?? 'Screenshot of your GPay, PhonePe or Paytm QR.',
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.textMuted)),
+                ]),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          _card(
+            icon: LucideIcons.landmark,
+            title: 'Bank account',
+            child: Column(children: [
+              pair(
+                RepsiTextField(label: 'Account holder', controller: _bankHolder, textCapitalization: TextCapitalization.words),
+                RepsiTextField(label: 'Bank name', controller: _bankName, textCapitalization: TextCapitalization.words),
+              ),
+              const SizedBox(height: 12),
+              pair(
+                RepsiTextField(
+                  label: 'Account number',
+                  controller: _bankAccount,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(18)],
+                  validator: account,
+                ),
+                RepsiTextField(
+                  label: 'IFSC',
+                  hintText: 'SBIN0001234',
+                  controller: _bankIfsc,
+                  textCapitalization: TextCapitalization.characters,
+                  inputFormatters: [LengthLimitingTextInputFormatter(11)],
+                  validator: ifsc,
+                ),
+              ),
+            ]),
+          ),
+          _actions(primary: 'Save and continue', onPrimary: _savePayments, onBack: () => _go(_Step.team)),
+        ],
+      ),
     );
   }
 
@@ -647,7 +1363,8 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _heading('Ready to open your gym', 'Your free trial starts now. Next on your dashboard: add membership plans and your first members.'),
+        _heading(
+            'Ready to open your gym', 'Your free trial starts now. Next on your dashboard: add your first members or share your gym code.'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
           decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
@@ -659,10 +1376,34 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             line(LucideIcons.clock, 'Mon – Sat', '${_weekOpen.format(context)} – ${_weekClose.format(context)}'),
             Divider(height: 1, color: p.border),
             line(LucideIcons.globe, 'Region', '$_timezone · $_currency'),
+            Divider(height: 1, color: p.border),
+            line(LucideIcons.idCard, 'Plans', _plans.isEmpty ? '—' : _plans.map((e) => e['name']).join(', ')),
+            Divider(height: 1, color: p.border),
+            line(LucideIcons.userCheck, 'Trainers', _trainers == 0 ? 'None' : '$_trainers'),
+            Divider(height: 1, color: p.border),
+            line(LucideIcons.layoutGrid, 'Features', '${_features.length} selected'),
           ]),
         ),
         _actions(primary: 'Open my dashboard', onPrimary: _launch, onBack: () => _go(_Step.brand)),
       ],
+    );
+  }
+}
+
+class _VerifiedChip extends StatelessWidget {
+  const _VerifiedChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: p.successSoft, borderRadius: BorderRadius.circular(999)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(LucideIcons.badgeCheck, size: 14, color: p.success),
+        const SizedBox(width: 4),
+        Text('Verified', style: AppTypography.caption.copyWith(color: p.success, fontWeight: FontWeight.w700)),
+      ]),
     );
   }
 }
@@ -679,8 +1420,7 @@ class _StepBody extends StatelessWidget {
       tween: Tween(begin: reduce ? 1 : 0, end: 1),
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOutCubic,
-      builder: (context, t, child) =>
-          Opacity(opacity: t, child: Transform.translate(offset: Offset(0, 12 * (1 - t)), child: child)),
+      builder: (context, t, child) => Opacity(opacity: t, child: Transform.translate(offset: Offset(0, 12 * (1 - t)), child: child)),
       child: child,
     );
   }
@@ -702,7 +1442,7 @@ class _StepRail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const RepsiWhiteLogo(height: 26),
-          const SizedBox(height: 48),
+          const SizedBox(height: 36),
           Text('GYM SETUP',
               style: AppTypography.caption.copyWith(color: AppColors.primaryBright, letterSpacing: 1, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
@@ -710,7 +1450,7 @@ class _StepRail extends StatelessWidget {
             gymName?.isNotEmpty == true ? gymName! : 'Your gym',
             style: AppTypography.heading.copyWith(color: AppColors.inkText, fontSize: 22),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           for (var i = 0; i < steps.length; i++)
             _RailStep(index: i, label: steps[i], state: i < current ? 1 : (i == current ? 0 : -1), last: i == steps.length - 1),
           const Spacer(),
@@ -751,19 +1491,23 @@ class _RailStep extends StatelessWidget {
             child: state == 1
                 ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
                 : Text('${index + 1}',
-                    style: AppTypography.caption.copyWith(
-                        color: active ? AppColors.primaryBright : AppColors.inkTextSecondary, fontWeight: FontWeight.w700)),
+                    style: AppTypography.caption
+                        .copyWith(color: active ? AppColors.primaryBright : AppColors.inkTextSecondary, fontWeight: FontWeight.w700)),
           ),
-          if (!last) Container(width: 1.5, height: 28, color: state == 1 ? AppColors.primary : AppColors.inkBorder),
+          if (!last) Container(width: 1.5, height: 18, color: state == 1 ? AppColors.primary : AppColors.inkBorder),
         ]),
         const SizedBox(width: 14),
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            label,
-            style: AppTypography.body.copyWith(
-              color: state == 0 ? AppColors.inkText : AppColors.inkTextSecondary,
-              fontWeight: state == 0 ? FontWeight.w700 : FontWeight.w500,
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.body.copyWith(
+                color: state == 0 ? AppColors.inkText : AppColors.inkTextSecondary,
+                fontWeight: state == 0 ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ),
         ),

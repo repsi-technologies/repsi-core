@@ -26,6 +26,14 @@ class OwnerOnboardingState {
 
   bool get businessDone => steps['business'] == true;
   bool get preferencesDone => steps['preferences'] == true;
+  bool get phoneVerified => user['phone_verified'] == true;
+  bool get emailVerified => user['email_verified'] == true;
+  String get email => user['email']?.toString() ?? '';
+
+  /// Signed in with a real mobile number, and an email (if any) that has been confirmed.
+  bool get contactVerified => phoneVerified && (email.isEmpty || emailVerified);
+  List<String> get features => [for (final f in (profile['managed_features'] as List? ?? const [])) f.toString()];
+  int? get trainersNeeded => (profile['trainers_needed'] as num?)?.toInt();
 
   factory OwnerOnboardingState.fromJson(Map<String, dynamic> json) => OwnerOnboardingState(
         hasWorkspace: json['has_workspace'] == true,
@@ -82,6 +90,46 @@ class OwnerOnboardingApi {
         final data = Map<String, dynamic>.from(res.data as Map);
         return Map<String, dynamic>.from(data['session'] as Map);
       });
+
+  /// Saves the features the owner wants and how many trainers the gym needs (0 = none).
+  Future<OwnerOnboardingState> saveSetup(List<String> features, int trainersNeeded) => _call(() async {
+        final res = await _client.put('/onboarding/setup', data: {'managed_features': features, 'trainers_needed': trainersNeeded});
+        return OwnerOnboardingState.fromJson(Map<String, dynamic>.from(res.data as Map));
+      });
+
+  /// Sends a WhatsApp code to [phone] so it can be linked to the signed-in account.
+  Future<void> requestPhoneOtp(String phone) =>
+      _call(() => _client.post('/auth/me/phone/request-otp', data: {'phone': phone, 'country': 'IN'}));
+
+  Future<void> verifyPhone(String phone, String code) =>
+      _call(() => _client.post('/auth/me/phone/verify', data: {'phone': phone, 'country': 'IN', 'code': code}));
+
+  Future<void> requestEmailOtp() => _call(() => _client.post('/auth/me/email/request-otp'));
+
+  Future<void> verifyEmail(String code) => _call(() => _client.post('/auth/me/email/verify', data: {'code': code}));
+
+  Future<List<Map<String, dynamic>>> plans() => _call(() async {
+        final res = await _client.get('/memberships/plans');
+        return [for (final p in (res.data as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
+      });
+
+  Future<void> createPlan(String name, int months, double price) => _call(
+      () => _client.post('/memberships/plans', data: {'name': name, 'duration_months': months, 'price': price}));
+
+  /// Hides a plan from new sign-ups; plans are never hard-deleted so history keeps its label.
+  Future<void> archivePlan(String id) => _call(() => _client.put('/memberships/plans/$id', data: {'is_active': false}));
+
+  Future<Map<String, dynamic>> paymentSettings() => _call(() async {
+        final res = await _client.get('/payments/settings');
+        return Map<String, dynamic>.from(res.data as Map? ?? const {});
+      });
+
+  Future<void> savePaymentSettings(Map<String, dynamic> body) => _call(() => _client.put('/payments/settings', data: body));
+
+  Future<void> uploadPaymentQr(List<int> bytes, String filename) => _call(() => _client.post(
+        '/payments/settings/qr-code',
+        data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: filename)}),
+      ));
 
   Future<String?> uploadLogo(List<int> bytes, String filename) => _call(() async {
         final res = await _client.post(

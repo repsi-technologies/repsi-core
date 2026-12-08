@@ -117,12 +117,13 @@ class AuthBrandPanel extends StatelessWidget {
       color: AppColors.inkText,
     );
     return Container(
+      // Opaque stops only: a gradient replaces `color`, so a translucent stop let the page canvas
+      // through (a pink wash in light mode, brown in dark). Same deep ink in both themes.
       decoration: const BoxDecoration(
-        color: AppColors.ink,
         gradient: RadialGradient(
           center: Alignment(0.6, 0.5),
           radius: 1.0,
-          colors: [Color(0x22F15A24), AppColors.ink],
+          colors: [Color(0xFF221613), AppColors.ink],
         ),
       ),
       padding: EdgeInsets.fromLTRB(dense ? 40 : 56, 40, dense ? 40 : 56, 36),

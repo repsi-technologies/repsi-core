@@ -219,6 +219,8 @@ class OrganizationProfileOut(BaseModel):
     closed_dates: list[dict] = []
     onboarding_completed: bool = False
     onboarding_step: int = 1
+    managed_features: list[str] = []
+    trainers_needed: Optional[int] = None
     can_edit: bool = False
     can_rename: bool = True
     rename_message: Optional[str] = None
@@ -307,6 +309,30 @@ class TeamMemberUpdate(BaseModel):
     role: Optional[TeamRole] = None
     branch_ids: Optional[list[str]] = Field(default=None, max_length=200)
     is_active: Optional[bool] = None
+
+
+# Features an owner can switch on while setting up. Keys are shared with the apps.
+GYM_FEATURES = (
+    "members", "memberships", "payments", "attendance", "trainers", "classes", "workouts",
+    "nutrition", "whatsapp", "shop", "website", "leads", "analytics", "ai_coach",
+)
+
+
+class SetupChoicesIn(BaseModel):
+    managed_features: list[str] = Field(default_factory=list, max_length=len(GYM_FEATURES))
+    trainers_needed: int = Field(ge=0, le=500)
+
+    @field_validator("managed_features")
+    @classmethod
+    def _features(cls, v: list[str]) -> list[str]:
+        out = []
+        for item in v:
+            key = (item or "").strip().lower()
+            if key not in GYM_FEATURES:
+                raise ValueError(f"Unknown feature: {item}")
+            if key not in out:
+                out.append(key)
+        return out
 
 
 class OnboardingState(BaseModel):
