@@ -56,6 +56,9 @@ export function MarketingNav() {
     {
       title: "Resources",
       links: [
+        { label: "Gym Owner Guide", href: "/owner" },
+        { label: "Trainer Guide", href: "/trainer" },
+        { label: "Member Guide", href: "/user" },
         { label: "Documentation", href: "/docs" },
         { label: "Download App", href: "/download" },
         { label: "Help Center", href: "/help" },

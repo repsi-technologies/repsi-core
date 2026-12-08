@@ -1,6 +1,7 @@
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { FadeIn } from "@/components/ui/fade-in";
+import { GuideHub } from "@/features/guides/guide-hub";
 
 export default function Page() {
   return (
@@ -16,8 +17,9 @@ export default function Page() {
             Documentation
           </h1>
           <p className="text-lg sm:text-xl text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">
-            Detailed technical documentation, webhook references, and API guides.
+            Step-by-step guides for gym owners, trainers and members. Pick yours.
           </p>
+          <GuideHub />
         </FadeIn>
       </main>
 

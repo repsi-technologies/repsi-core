@@ -59,6 +59,9 @@ const RESERVED_SLUGS = new Set([
   "reports",
   "trainer",
   "workouts",
+  // Public how-to guides.
+  "owner",
+  "user",
 ]);
 
 export function middleware(request: NextRequest) {
