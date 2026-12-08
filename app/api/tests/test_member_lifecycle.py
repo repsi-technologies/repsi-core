@@ -1,8 +1,10 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import settings
 from app.core.security import create_access_token, get_password_hash
 from app.main import app
 from app.models.member import Member, Membership, MembershipPlan, MemberStatus
@@ -208,7 +210,7 @@ def test_assignment_freeze_extend_cancel_flow(gym):
     c, owner, staff = gym["client"], gym["owner"], gym["staff"]
     m = _create_member(c, owner, "Freya", "freya@lifecycle-gym.com", "+919811100004")
     plan = _plan(c, owner, "Quarterly", 3, 2700.0)
-    today = date.today()
+    today = datetime.now(ZoneInfo(settings.DEFAULT_TIMEZONE)).date()  # the gym's date, not UTC's
 
     res = _assign(c, owner, m["id"], plan["id"], today, 2500.0)
     assert res.status_code == 201, res.text

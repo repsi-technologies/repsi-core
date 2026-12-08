@@ -1,9 +1,11 @@
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 
+from app.core.config import settings
 from app.core.security import create_access_token, get_password_hash
 from app.main import app
 from app.models.attendance import Attendance, AttendanceMethod
@@ -13,7 +15,9 @@ from app.models.user import User, UserRole, WorkspaceMember
 from app.services import member_pass
 from tests.conftest import TestingSessionLocal
 
-TODAY = date.today()
+# The gym's own date (the API checks dates in the gym's timezone, India by default), not the
+# machine's: after midnight in India, UTC (CI) is still on the previous day.
+TODAY = datetime.now(ZoneInfo(settings.DEFAULT_TIMEZONE)).date()
 
 
 def _register(client, slug):
