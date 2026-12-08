@@ -10,10 +10,8 @@ LATEST = {
     "version": "0.2.9",
     "notes": [
         "Nutrition: scan your plate with the back or front camera, or upload a food photo, then check and swap each dish before adding it",
-        "Every dish has a picture, and you can add a photo to your own foods and recipes",
-        "Log single pieces: one idli, one idiyappam, one gulab jamun, one momo and more",
-        "A Search tab for food, with categories and a high-protein filter",
-        "Meals & Recipes: save meals, home recipes split into servings, and whole-day plans, and log any of them in one tap",
+        "Every dish has a picture, you can add photos to your own foods, and you can log single pieces like one idli or one gulab jamun",
+        "A Search tab for food, plus Meals & Recipes: save meals, home recipes split into servings, and whole-day plans to log in one tap",
         "BMI speedometer in the calculator, an animated calorie ring, and tips when protein is low or you go over",
         "Your walks and calories burned now show on the Nutrition tab",
     ],
