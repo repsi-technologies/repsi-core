@@ -1,14 +1,14 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.2.7');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.2.8');
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'One app for everyone: your personal home and tabs stay the same, and joining a gym adds its pass, fees, trainer and plan to it',
-  'Gym setup asks for your member sections and lets you invite trainers by REP ID; add a section right from the approval screen',
-  'Owners see fees owed on the dashboard, can send themselves a test reminder, and learn why a member was not reached',
-  'Android: a home screen widget with today\'s steps, streak and water, and alerts in the notification shade',
-  'Fixes: the goal question is asked once per account, and the sidebar highlights the page you are on',
+  'Sections can carry their own monthly fee, set during gym setup or from settings, and approving a member uses it automatically',
+  'Fee reminders, the dues list and the member export can be narrowed to one section',
+  'Payment screenshots are read for the UTR and amount, and the gym is warned when they do not match the dues',
+  'Members can download a receipt for every paid fee',
+  'Fixes: the sign-in code boxes work with screen readers, and the control center opens from the app already signed in',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

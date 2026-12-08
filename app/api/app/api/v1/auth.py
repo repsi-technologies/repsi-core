@@ -527,6 +527,72 @@ def refresh_tokens(req: RefreshRequest, request: Request, db: Session = Depends(
     return AuthService(db).refresh_session(req.refresh_token, req.workspace)
 
 
+# ─── App → website sign-in handoff ───────────────────────────────────────
+
+HANDOFF_TTL_SECONDS = 120
+
+
+class HandoffConsumeRequest(BaseModel):
+    code: str
+
+
+@router.post("/handoff")
+def create_login_handoff(
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """A single-use code, valid for 2 minutes, that signs this super admin into the web control
+    center opened from the app (repsi.app/login#handoff=CODE), so they don't sign in twice."""
+    import hashlib
+    import secrets
+    from datetime import timedelta
+
+    from app.models.auth import LoginHandoffToken
+
+    if not user.is_superadmin:
+        raise HTTPException(status_code=403, detail="Only platform administrators can open the control center.")
+    enforce_rate_limit(f"login-handoff:{user.id}", 10, 600)
+    code = secrets.token_urlsafe(32)
+    expires = datetime.now(timezone.utc) + timedelta(seconds=HANDOFF_TTL_SECONDS)
+    db.add(LoginHandoffToken(user_id=user.id, token_hash=hashlib.sha256(code.encode()).hexdigest(),
+                             purpose="superadmin", expires_at=expires))
+    db.commit()
+    return {"code": code, "expires_at": expires.isoformat()}
+
+
+@router.post("/handoff/consume", response_model=Token)
+def consume_login_handoff(req: HandoffConsumeRequest, request: Request, db: Session = Depends(get_db)):
+    """Exchanges a handoff code for a web session. Each code works once; expired or reused codes fail."""
+    import hashlib
+
+    from sqlalchemy import update
+
+    from app.models.auth import LoginHandoffToken
+
+    _limit(request, "login-handoff-consume", 20, 300)
+    invalid = HTTPException(status_code=401, detail="This sign-in link has expired or was already used. Please sign in.")
+    if not req.code or len(req.code) > 200:
+        raise invalid
+    now = datetime.now(timezone.utc)
+    token_hash = hashlib.sha256(req.code.encode()).hexdigest()
+    res = db.execute(
+        update(LoginHandoffToken)
+        .where(LoginHandoffToken.token_hash == token_hash, LoginHandoffToken.used_at.is_(None),
+               LoginHandoffToken.expires_at > now, LoginHandoffToken.purpose == "superadmin")
+        .values(used_at=now)
+    )
+    db.commit()
+    if res.rowcount != 1:
+        raise invalid
+    row = db.query(LoginHandoffToken).filter(LoginHandoffToken.token_hash == token_hash).one()
+    user = db.query(User).filter(User.id == row.user_id, User.is_active == True).first()  # noqa: E712
+    if user is None or not user.is_superadmin:
+        raise invalid
+    return AuthService(db).issue_session(user, user_agent=request.headers.get("user-agent"),
+                                         ip_address=client_ip(request))
+
+
 @router.post("/logout")
 def logout(
     req: LogoutRequest | None = None,

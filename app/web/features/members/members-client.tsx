@@ -94,7 +94,8 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
   const handleExportCsv = async () => {
     try {
       const token = localStorage.getItem("repsi_auth_token");
-      const res = await fetch(repsiApi.getExportMembersCsvUrl(), {
+      // A section filter exports just that section (e.g. everyone in "Day scholar").
+      const res = await fetch(repsiApi.getExportMembersCsvUrl(categoryFilter), {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) {
@@ -105,7 +106,7 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `repsi_members_${new Date().toISOString().split("T")[0]}.csv`;
+      a.download = `repsi_members_${categoryFilter !== "all" ? `${categoryFilter}_` : ""}${new Date().toISOString().split("T")[0]}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

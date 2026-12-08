@@ -126,12 +126,16 @@ def list_members(
 
 @router.get("/export-csv")
 def export_members_csv(
+    member_category: Optional[str] = Query(None, pattern=r"^[a-z0-9_]{2,30}$",
+                                           description="Only members of this section"),
     tenant: TenantContext = Depends(require_roles("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")),
     db: Session = Depends(get_db)
 ):
     # Gyms always keep access to their own data: export is never withheld by plan or subscription state.
     repo = MemberRepository(db, tenant.workspace_id)
     members = repo.get_multi(limit=5000)
+    if member_category:
+        members = [m for m in members if (m.member_category or "general") == member_category]
 
     output = io.StringIO()
     writer = csv.writer(output)

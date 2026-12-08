@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.2.7_LTS-84CC16?style=flat-square" alt="Version 0.2.7 LTS" />
+    <img src="https://img.shields.io/badge/Version-0.2.8_LTS-84CC16?style=flat-square" alt="Version 0.2.8 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,15 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v0.2.8 (LTS)
+
+1. **Section fees.** `member_sections.fee_amount` (additive migration). Built-in sections store a fee-only row. Gym setup, the app's sections screen and the web settings tab "Member Sections & Fees" set it; approving a join request uses fee x plan months when no amount is given.
+2. **Bulk by section.** `/payments/dues/remind` takes `member_category`; `/members/export-csv?member_category=` filters the export; the app and web dues lists filter by section.
+3. **Payment proof check.** `POST /payments/submissions/scan` reads a screenshot (UTR, amount, status) with the configured AI; submissions store `proof_check` flags (amount or UTR mismatch, reused UTR, failed payment). Flags never block approval, and an AI failure never blocks a submission.
+4. **Receipts.** Members download a PDF receipt for paid fees in the app.
+5. **Super admin handoff.** `POST /auth/handoff` (super admin, single use, 2 minute TTL) and `POST /auth/handoff/consume`; the app opens the web control center with the code in the URL fragment.
+6. **Fixes.** Code field semantics for screen readers and automation; release web builds accept a loopback `http` API for local testing; `tool/e2e/proof_sheet_test.mjs` checks the proof sheet closes in an optimized web build.
 
 ## New in v0.2.7 (LTS)
 
@@ -146,8 +155,8 @@ npx eslint . && npx tsc --noEmit && npm run build
 - **Apps:** pushing a tag `vX.Y.Z` runs `Release`, which builds the APK, Windows, Linux and web zip.
 
 ```bash
-git tag -a v0.2.7 -m "v0.2.7 LTS"
-git push repsi-core v0.2.7
+git tag -a v0.2.8 -m "v0.2.8 LTS"
+git push repsi-core v0.2.8
 ```
 
 When you release, bump `LATEST` in `app/api/app/api/v1/app_release.py` so installed apps show the update prompt.

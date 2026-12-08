@@ -14,7 +14,12 @@ class MemberSection {
   final bool builtin;
   final bool isActive;
 
-  const MemberSection({required this.key, required this.label, this.feeExempt = false, this.builtin = false, this.isActive = true});
+  /// Monthly fee for members of this section (used instead of the plan price when approving a
+  /// join request); null = the plan price applies.
+  final double? feeAmount;
+
+  const MemberSection(
+      {required this.key, required this.label, this.feeExempt = false, this.builtin = false, this.isActive = true, this.feeAmount});
 
   factory MemberSection.fromJson(Map<String, dynamic> j) => MemberSection(
         key: j['key'].toString(),
@@ -22,6 +27,7 @@ class MemberSection {
         feeExempt: j['fee_exempt'] == true,
         builtin: j['builtin'] == true,
         isActive: j['is_active'] != false,
+        feeAmount: (j['fee_amount'] as num?)?.toDouble(),
       );
 
   /// Used when the list can't be loaded, so pickers still offer the built-ins.
@@ -60,16 +66,22 @@ class MemberSectionsApi {
         return [for (final s in res.data as List) MemberSection.fromJson(Map<String, dynamic>.from(s as Map))];
       });
 
-  Future<MemberSection> create(String label, {bool feeExempt = false}) => _guard(() async {
-        final res = await _api.post('/member-sections', data: {'label': label, 'fee_exempt': feeExempt});
+  Future<MemberSection> create(String label, {bool feeExempt = false, double? feeAmount}) => _guard(() async {
+        final res = await _api.post('/member-sections',
+            data: {'label': label, 'fee_exempt': feeExempt, if (!feeExempt && feeAmount != null) 'fee_amount': feeAmount});
         return MemberSection.fromJson(Map<String, dynamic>.from(res.data as Map));
       });
 
-  Future<MemberSection> update(String key, {String? label, bool? feeExempt, bool? isActive}) => _guard(() async {
+  /// [clearFee] sets the fee back to "plan price" (sends `fee_amount: null`).
+  Future<MemberSection> update(String key,
+          {String? label, bool? feeExempt, bool? isActive, double? feeAmount, bool clearFee = false}) =>
+      _guard(() async {
         final res = await _api.dio.put('/member-sections/$key', data: {
           if (label != null) 'label': label,
           if (feeExempt != null) 'fee_exempt': feeExempt,
           if (isActive != null) 'is_active': isActive,
+          if (feeAmount != null) 'fee_amount': feeAmount,
+          if (clearFee && feeAmount == null) 'fee_amount': null,
         });
         return MemberSection.fromJson(Map<String, dynamic>.from(res.data as Map));
       });

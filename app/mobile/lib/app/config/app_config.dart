@@ -31,13 +31,21 @@ class AppConfig {
     return '';
   }
 
-  /// Release builds refuse cleartext transport; debug builds may talk to a local server.
+  /// Release builds refuse cleartext transport, except to this machine's own loopback address: that
+  /// lets the browser test (tool/e2e/proof_sheet_test.mjs) run the real optimized web build against a
+  /// local API. Nothing leaves the device over http.
   static String _normalize(String url) {
     final trimmed = url.trim().replaceAll(RegExp(r'/+$'), '');
-    if (kReleaseMode && !trimmed.startsWith('https://')) {
+    if (kReleaseMode && !trimmed.startsWith('https://') && !isLoopbackHttp(trimmed)) {
       return _productionBaseUrl;
     }
     return trimmed;
+  }
+
+  @visibleForTesting
+  static bool isLoopbackHttp(String url) {
+    final uri = Uri.tryParse(url);
+    return uri != null && uri.scheme == 'http' && (uri.host == '127.0.0.1' || uri.host == 'localhost');
   }
 
   /// Absolute URL for media the API returns. Cloudinary URLs are already absolute; files served by

@@ -9,7 +9,8 @@ import '../../../core/api/api_error.dart';
 import '../data/member_sections.dart';
 
 /// Sections a gym groups members into: built-ins plus the owner's own (e.g. "Day scholar 18-21",
-/// "Morning batch"). A no-fee section makes new members in it fee-exempt by default.
+/// "Morning batch"). A no-fee section makes new members in it fee-exempt by default; a monthly fee
+/// replaces the plan price when a join request is approved into the section.
 class MemberSectionsView extends ConsumerStatefulWidget {
   const MemberSectionsView({super.key});
 
@@ -27,12 +28,14 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
     ref.invalidate(memberSectionsProvider);
   }
 
+  static String _money(double v) => v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 2);
+
   void _toast(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   String _error(Object e) => e is ApiError && e.message.isNotEmpty ? e.message : 'Something went wrong. Try again.';
 
   Future<void> _edit([MemberSection? section]) async {
-    final result = await showDialog<({String label, bool feeExempt})>(
+    final result = await showDialog<({String label, bool feeExempt, double? fee})>(
       context: context,
       builder: (_) => _SectionDialog(section: section),
     );
@@ -40,10 +43,14 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
     try {
       final api = ref.read(memberSectionsApiProvider);
       if (section == null) {
-        await api.create(result.label, feeExempt: result.feeExempt);
+        await api.create(result.label, feeExempt: result.feeExempt, feeAmount: result.fee);
         _toast('Section "${result.label}" added');
+      } else if (section.builtin) {
+        await api.update(section.key, feeAmount: result.fee, clearFee: result.fee == null);
+        _toast(result.fee == null ? '${section.label}: plan price applies' : '${section.label}: ₹${_money(result.fee!)} a month');
       } else {
-        await api.update(section.key, label: result.label, feeExempt: result.feeExempt);
+        await api.update(section.key,
+            label: result.label, feeExempt: result.feeExempt, feeAmount: result.fee, clearFee: result.fee == null);
         _toast('Section updated');
       }
       _reload();
@@ -101,7 +108,8 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
                 children: [
                   Text(
-                    'Group members by who they are, e.g. "Day scholar 18-21" or "Morning batch". Filter the member list by section and set it when approving a join request.',
+                    'Group members by who they are, e.g. "Day scholar 18-21" or "Morning batch". Filter the member list by section and set it when approving a join request. '
+                    'A monthly fee replaces the plan price for new members of that section (₹500 a month on a 3-month plan = ₹1,500).',
                     style: AppTypography.bodySmall.copyWith(color: p.textSecondary, height: 1.5),
                   ),
                   const SizedBox(height: 16),
@@ -133,11 +141,22 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
             overflow: TextOverflow.ellipsis,
             style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: s.isActive ? p.text : p.textMuted)),
         subtitle: Text(
-          [if (s.builtin) 'Built-in', if (s.feeExempt) 'No fee', if (!s.feeExempt) 'Pays fees'].join(' · '),
+          [
+            if (s.builtin) 'Built-in',
+            if (s.feeExempt) 'No fee',
+            if (!s.feeExempt && s.feeAmount != null) '₹${_money(s.feeAmount!)} a month',
+            if (!s.feeExempt && s.feeAmount == null) 'Plan price',
+          ].join(' · '),
           style: AppTypography.caption.copyWith(color: p.textSecondary),
         ),
         trailing: s.builtin
-            ? null
+            ? (s.feeExempt
+                ? null
+                : IconButton(
+                    tooltip: 'Set monthly fee',
+                    icon: const Icon(LucideIcons.indianRupee, size: 18),
+                    onPressed: () => _edit(s),
+                  ))
             : PopupMenuButton<String>(
                 tooltip: 'Section actions',
                 onSelected: (v) => v == 'edit' ? _edit(s) : _setActive(s, v == 'restore'),
@@ -162,11 +181,17 @@ class _SectionDialog extends StatefulWidget {
 class _SectionDialogState extends State<_SectionDialog> {
   late final _label = TextEditingController(text: widget.section?.label ?? '');
   late bool _feeExempt = widget.section?.feeExempt ?? false;
+  late final _fee = TextEditingController(
+      text: widget.section?.feeAmount == null ? '' : _MemberSectionsViewState._money(widget.section!.feeAmount!));
   String? _error;
+  String? _feeError;
+
+  bool get _builtin => widget.section?.builtin ?? false;
 
   @override
   void dispose() {
     _label.dispose();
+    _fee.dispose();
     super.dispose();
   }
 
@@ -176,7 +201,13 @@ class _SectionDialogState extends State<_SectionDialog> {
       setState(() => _error = 'Enter at least 2 letters.');
       return;
     }
-    Navigator.of(context).pop((label: label, feeExempt: _feeExempt));
+    final raw = _fee.text.trim();
+    final fee = raw.isEmpty || _feeExempt ? null : double.tryParse(raw);
+    if (raw.isNotEmpty && !_feeExempt && (fee == null || fee < 0)) {
+      setState(() => _feeError = 'Enter a number, or leave empty for the plan price.');
+      return;
+    }
+    Navigator.of(context).pop((label: label, feeExempt: _feeExempt, fee: fee));
   }
 
   @override
@@ -188,19 +219,35 @@ class _SectionDialogState extends State<_SectionDialog> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TextField(
             controller: _label,
-            autofocus: true,
+            autofocus: !_builtin,
+            enabled: !_builtin,
             maxLength: 60,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(labelText: 'Name', hintText: 'e.g. Day scholar 18-21', errorText: _error),
             onSubmitted: (_) => _save(),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _feeExempt,
-            onChanged: (v) => setState(() => _feeExempt = v),
-            title: const Text('No fee'),
-            subtitle: const Text('New members in this section are never billed or reminded.'),
-          ),
+          if (!_builtin)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _feeExempt,
+              onChanged: (v) => setState(() => _feeExempt = v),
+              title: const Text('No fee'),
+              subtitle: const Text('New members in this section are never billed or reminded.'),
+            ),
+          if (!_feeExempt)
+            TextField(
+              controller: _fee,
+              autofocus: _builtin,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: 'Monthly fee (₹)',
+                hintText: 'Empty = plan price',
+                helperText: 'Used instead of the plan price when you approve someone into this section.',
+                helperMaxLines: 2,
+                errorText: _feeError,
+              ),
+              onSubmitted: (_) => _save(),
+            ),
         ]),
       ),
       actions: [

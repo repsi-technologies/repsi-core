@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ArrowRight, Loader2, Mail, MessageCircle } from "lucide-react";
@@ -42,8 +42,29 @@ function LoginForm() {
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
 
+  // Opened from the app with a one-time sign-in (#handoff=CODE, never sent to the server in the URL):
+  // exchange it for a session and go straight on. The code is dropped from the address bar first.
+  const handoffStarted = useRef(false);
+  const [handingOff, setHandingOff] = useState(false);
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.hash.slice(1)).get("handoff");
+    if (!code || handoffStarted.current) return;
+    handoffStarted.current = true;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    setHandingOff(true);
+    authApi
+      .consumeLoginHandoff(code)
+      .then(finish)
+      .catch(() => {
+        setHandingOff(false);
+        setError("That sign-in link from the app has expired or was already used. Please sign in.");
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, on arrival
+  }, []);
+
   // Already signed in (e.g. reopening the desktop app): go straight to the workspace.
   useEffect(() => {
+    if (handoffStarted.current) return; // the one-time sign-in above decides where to go
     const user = hasAuthSession() ? getAuthUser() : null;
     if (!user) return;
     const wantsAdmin = redirect?.startsWith("/superadmin") ?? false;
@@ -193,6 +214,14 @@ function LoginForm() {
       return;
     }
     handleGoogleLogin();
+  }
+
+  if (handingOff) {
+    return (
+      <div role="status" className="flex w-full max-w-[400px] items-center justify-center gap-2 py-16 text-sm text-[var(--text-muted)]">
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Signing you in from the app…
+      </div>
+    );
   }
 
   return (

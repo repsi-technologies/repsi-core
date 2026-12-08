@@ -9,6 +9,7 @@ import '../../../shared/models/fitness_models.dart';
 import '../../../shared/models/workout_models.dart';
 import '../../../core/api/api_time.dart';
 import '../../../l10n/l10n.dart';
+import '../../owner_tools/finance_tools/owner_tools_common.dart' show fetchBytes;
 
 class MemberRepository {
   final ApiClient _apiClient;
@@ -174,6 +175,21 @@ class MemberRepository {
     });
     await _apiClient.post('/payments/submissions', data: formData);
   }
+
+  /// Reads the UTR, amount and date off a payment screenshot to fill the proof form. Returns
+  /// `{read: false}` (never throws) when it can't be read; the member types the details instead.
+  Future<Map<String, dynamic>> scanPaymentProof({required List<int> fileBytes, required String filename}) async {
+    try {
+      final res = await _apiClient.post<Map<String, dynamic>>('/payments/submissions/scan',
+          data: FormData.fromMap({'receipt_file': MultipartFile.fromBytes(fileBytes, filename: filename)}));
+      return res.data ?? const {'read': false};
+    } catch (_) {
+      return const {'read': false};
+    }
+  }
+
+  /// The PDF receipt of one of your completed payments.
+  Future<Uint8List> receiptPdf(String paymentId) => fetchBytes(_apiClient, '/payments/$paymentId/receipt.pdf');
 }
 class GymPaymentInstructions {
   final String gymName;

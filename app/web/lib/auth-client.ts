@@ -321,6 +321,9 @@ export function safeRedirect(target: string | null | undefined): string | null {
 // ─── Endpoints ────────────────────────────────────────────────────────
 
 export const authApi = {
+  /** Single-use code from the app (super admin opening the control center): a web session, no second sign-in. */
+  consumeLoginHandoff: (code: string) =>
+    apiRequest<SessionToken>("/auth/handoff/consume", { method: "POST", auth: false, body: { code } }),
   login: (identifier: string, password: string, country?: string) =>
     apiRequest<SessionToken>("/auth/login", { method: "POST", auth: false, body: { email: identifier, password, country } }),
   google: (token: string, account_type?: "gym_owner" | "independent") =>

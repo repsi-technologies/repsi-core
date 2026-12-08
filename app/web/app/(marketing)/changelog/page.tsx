@@ -7,6 +7,19 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.2.8",
+    date: "8 Dec 2026",
+    title: "Section fees, smarter payment proofs and member receipts",
+    items: [
+      "Member sections can have their own monthly fee. Set it while setting up the gym, in the app's sections screen or under Settings, Member Sections & Fees on the web. Approving a member in that section fills in the fee for the plan's length automatically.",
+      "The dues list, fee reminders and the member CSV export can be narrowed to one section, so you can remind only hostellers or export only the morning batch.",
+      "Payment screenshots are read when the member attaches them: the UTR is filled in for them, and the gym sees a warning when the amount, UTR or status does not match. Warnings never block an approval.",
+      "Members can download a PDF receipt for every paid fee from the payments page.",
+      "Super admins open the web control center from the app already signed in, with a one-time link that expires in two minutes.",
+      "Fixes: the sign-in code boxes are announced to screen readers, the dashboard shows fees owed while it loads, and only one sidebar item is highlighted at a time.",
+    ],
+  },
+  {
     version: "0.2.7",
     date: "8 Dec 2026",
     title: "One app for members, sections and trainers in gym setup, and a home screen widget",

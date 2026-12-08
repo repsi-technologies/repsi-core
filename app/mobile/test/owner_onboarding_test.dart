@@ -135,22 +135,26 @@ Future<void> _settle(WidgetTester tester) async {
 
 class _FakeSections implements MemberSectionsApi {
   final created = <String>[];
+  final fees = <String, double?>{};
 
   @override
   Future<List<MemberSection>> list({bool includeArchived = false}) async => [
         ...MemberSection.builtins,
-        for (final l in created) MemberSection(key: l.toLowerCase().replaceAll(' ', '_'), label: l),
+        for (final l in created)
+          MemberSection(key: l.toLowerCase().replaceAll(' ', '_'), label: l, feeAmount: fees[l]),
       ];
 
   @override
-  Future<MemberSection> create(String label, {bool feeExempt = false}) async {
+  Future<MemberSection> create(String label, {bool feeExempt = false, double? feeAmount}) async {
     created.add(label);
-    return MemberSection(key: label.toLowerCase().replaceAll(' ', '_'), label: label, feeExempt: feeExempt);
+    fees[label] = feeAmount;
+    return MemberSection(key: label.toLowerCase().replaceAll(' ', '_'), label: label, feeExempt: feeExempt, feeAmount: feeAmount);
   }
 
   @override
-  Future<MemberSection> update(String key, {String? label, bool? feeExempt, bool? isActive}) async =>
-      MemberSection(key: key, label: label ?? key);
+  Future<MemberSection> update(String key,
+          {String? label, bool? feeExempt, bool? isActive, double? feeAmount, bool clearFee = false}) async =>
+      MemberSection(key: key, label: label ?? key, feeAmount: feeAmount);
 }
 
 final _sections = _FakeSections();
@@ -263,8 +267,13 @@ void main() {
     expect(_sections.created, ['Morning batch']);
     expect(find.text('Morning batch'), findsOneWidget);
     await tester.enterText(_field('Section name'), 'Day scholar 18-21');
+    // A monthly fee for the section, billed instead of the plan price when someone joins it.
+    await tester.enterText(_field('Monthly fee (₹, optional)'), '500');
     await _tapText(tester, 'Add section');
     expect(_sections.created, ['Morning batch', 'Day scholar 18-21']);
+    expect(_sections.fees['Day scholar 18-21'], 500);
+    expect(_sections.fees['Morning batch'], isNull);
+    expect(find.text('Day scholar 18-21 · ₹500/mo'), findsOneWidget);
     await _tapText(tester, 'Continue');
 
     expect(find.text('How members pay you'), findsOneWidget);

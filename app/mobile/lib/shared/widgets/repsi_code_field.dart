@@ -7,6 +7,7 @@ import '../animations/repsi_motion.dart';
 
 import '../../l10n/l10n.dart';
 import '../../app/theme/repsi_palette.dart';
+
 /// One-time code entry shown as separate digit boxes, backed by a single text field so paste,
 /// SMS/WhatsApp autofill and backspace all behave like a normal input.
 class RepsiCodeField extends StatefulWidget {
@@ -61,7 +62,8 @@ class _RepsiCodeFieldState extends State<RepsiCodeField> {
 
   void _onChanged() {
     setState(() {});
-    if (widget.controller.text.length == widget.length) widget.onCompleted?.call(widget.controller.text);
+    if (widget.controller.text.length == widget.length)
+      widget.onCompleted?.call(widget.controller.text);
   }
 
   @override
@@ -70,10 +72,9 @@ class _RepsiCodeFieldState extends State<RepsiCodeField> {
     final code = widget.controller.text;
     final focused = _focusNode.hasFocus;
 
-    return Semantics(
-      label: context.l10n.codeFieldLabel(widget.length),
-      value: code.isEmpty ? null : code.split('').join(' '),
-      textField: true,
+    // The invisible TextField below is the one assistive tech (and browser automation) gets: on the
+    // web a separate textField node here became a disabled <input> nobody could type into.
+    return MergeSemantics(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.enabled ? _focusNode.requestFocus : null,
@@ -83,6 +84,7 @@ class _RepsiCodeFieldState extends State<RepsiCodeField> {
             Positioned.fill(
               child: Opacity(
                 opacity: 0,
+                alwaysIncludeSemantics: true,
                 child: TextField(
                   controller: widget.controller,
                   focusNode: _focusNode,
@@ -95,18 +97,25 @@ class _RepsiCodeFieldState extends State<RepsiCodeField> {
                   enableInteractiveSelection: false,
                   maxLength: widget.length,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(counterText: '', border: InputBorder.none),
+                  decoration: InputDecoration(
+                    counterText: '',
+                    border: InputBorder.none,
+                    labelText: context.l10n.codeFieldLabel(widget.length),
+                  ),
                 ),
               ),
             ),
-            IgnorePointer(
-              child: Row(
-                children: [
-                  for (var i = 0; i < widget.length; i++) ...[
-                    if (i > 0) SizedBox(width: i == widget.length ~/ 2 ? 14 : 8),
-                    Expanded(child: _box(i, code, focused, isDark)),
+            ExcludeSemantics(
+              child: IgnorePointer(
+                child: Row(
+                  children: [
+                    for (var i = 0; i < widget.length; i++) ...[
+                      if (i > 0)
+                        SizedBox(width: i == widget.length ~/ 2 ? 14 : 8),
+                      Expanded(child: _box(i, code, focused, isDark)),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],
@@ -117,13 +126,17 @@ class _RepsiCodeFieldState extends State<RepsiCodeField> {
 
   Widget _box(int i, String code, bool focused, bool isDark) {
     final digit = i < code.length ? code[i] : '';
-    final isCurrent = focused && (i == code.length || (i == widget.length - 1 && code.length == widget.length));
+    final isCurrent = focused &&
+        (i == code.length ||
+            (i == widget.length - 1 && code.length == widget.length));
     final borderColor = widget.hasError
         ? context.palette.error
         : isCurrent
             ? AppColors.primary
             : digit.isNotEmpty
-                ? (isDark ? AppColors.darkBorderStrong : context.palette.borderStrong)
+                ? (isDark
+                    ? AppColors.darkBorderStrong
+                    : context.palette.borderStrong)
                 : (isDark ? AppColors.darkBorder : context.palette.border);
 
     return AspectRatio(
@@ -134,7 +147,9 @@ class _RepsiCodeFieldState extends State<RepsiCodeField> {
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkSurface : context.palette.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusInput),
-          border: Border.all(color: borderColor, width: isCurrent || widget.hasError ? 1.5 : 1),
+          border: Border.all(
+              color: borderColor,
+              width: isCurrent || widget.hasError ? 1.5 : 1),
         ),
         child: Text(
           digit,

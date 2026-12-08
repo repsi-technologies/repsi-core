@@ -27,6 +27,8 @@ export interface MemberSection {
   fee_exempt: boolean;
   builtin: boolean;
   is_active: boolean;
+  /** Monthly fee for this section, used instead of the plan price on join approval; null = plan price. */
+  fee_amount?: number | null;
 }
 
 export const BUILTIN_SECTIONS: MemberSection[] = [
@@ -307,6 +309,11 @@ export interface ApiPaymentSubmission {
   payment_id?: string;
   created_at: string;
   submitted_at?: string;
+  /** What was read from the screenshot, and anything the reviewer should check. */
+  proof_check?: {
+    read: { read: boolean; utr?: string | null; amount?: number | null; paid_on?: string | null; status?: string | null; payee?: string | null };
+    flags: { code: string; message: string }[];
+  } | null;
 }
 
 export interface ApiPayment {
@@ -717,11 +724,11 @@ export const repsiApi = {
     return await res.json();
   },
 
-  async createMemberSection(label: string, feeExempt = false): Promise<MemberSection> {
+  async createMemberSection(label: string, feeExempt = false, feeAmount: number | null = null): Promise<MemberSection> {
     const res = await fetch(`${API_BASE}/member-sections`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...getAuthHeader() },
-      body: JSON.stringify({ label, fee_exempt: feeExempt }),
+      body: JSON.stringify({ label, fee_exempt: feeExempt, fee_amount: feeExempt ? null : feeAmount }),
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -730,7 +737,7 @@ export const repsiApi = {
     return await res.json();
   },
 
-  async updateMemberSection(key: string, data: { label?: string; fee_exempt?: boolean; is_active?: boolean }): Promise<MemberSection> {
+  async updateMemberSection(key: string, data: { label?: string; fee_exempt?: boolean; is_active?: boolean; fee_amount?: number | null }): Promise<MemberSection> {
     const res = await fetch(`${API_BASE}/member-sections/${encodeURIComponent(key)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", ...getAuthHeader() },
@@ -978,12 +985,13 @@ export const repsiApi = {
   },
 
   /** Send a payment reminder now to members who owe money (all of them, or the ones given). */
-  async remindOutstandingDues(data: { memberIds?: string[]; minDaysOverdue?: number }): Promise<{
+  async remindOutstandingDues(data: { memberIds?: string[]; minDaysOverdue?: number; section?: string }): Promise<{
     queued: number; already_reminded_today?: number; skipped: number;
     results?: { member_id: string; name: string | null; status: string; reached?: string[]; notes?: string[]; reason?: string }[];
   }> {
     return memberRequest(`/payments/dues/remind`, "POST", {
       member_ids: data.memberIds ?? [], min_days_overdue: data.minDaysOverdue ?? 0,
+      member_category: data.section && data.section !== "all" ? data.section : null,
     }, "Could not send reminders");
   },
 
@@ -2013,8 +2021,11 @@ export const repsiApi = {
     return await res.json();
   },
 
-  getExportMembersCsvUrl(): string {
-    return `${API_BASE}/members/export-csv`;
+  /** Member CSV export; pass a section key to export only that section. */
+  getExportMembersCsvUrl(section?: string): string {
+    return section && section !== "all"
+      ? `${API_BASE}/members/export-csv?member_category=${encodeURIComponent(section)}`
+      : `${API_BASE}/members/export-csv`;
   },
 
   // Membership Expiry & WhatsApp Renewal Engine

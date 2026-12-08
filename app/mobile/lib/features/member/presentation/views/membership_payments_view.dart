@@ -16,6 +16,7 @@ import '../../../../shared/widgets/repsi_button.dart';
 import '../../../../shared/widgets/repsi_card.dart';
 import '../../data/member_repository.dart';
 import '../../../notifications/views/whatsapp_opt_in_tile.dart';
+import '../../../owner_tools/finance_tools/owner_tools_common.dart' show saveAndAnnounce, showSnack, errorText;
 
 class MembershipPaymentsView extends ConsumerStatefulWidget {
   const MembershipPaymentsView({super.key});
@@ -25,6 +26,21 @@ class MembershipPaymentsView extends ConsumerStatefulWidget {
 }
 
 class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView> {
+  final Set<String> _downloading = {};
+
+  Future<void> _downloadReceipt(String paymentId) async {
+    setState(() => _downloading.add(paymentId));
+    try {
+      final bytes = await ref.read(memberRepositoryProvider).receiptPdf(paymentId);
+      if (!mounted) return;
+      await saveAndAnnounce(context, bytes, fileName: 'repsi-receipt-${paymentId.substring(0, 8)}.pdf', mimeType: 'application/pdf');
+    } catch (e) {
+      if (mounted) showSnack(context, errorText(e, 'Could not download the receipt.'), error: true);
+    } finally {
+      if (mounted) setState(() => _downloading.remove(paymentId));
+    }
+  }
+
   Future<void> _openSubmitProofModal(BuildContext context, GymPaymentInstructions instructions) async {
     // The sheet only closes with `true` once the gym has the proof; this page then refreshes
     // itself and confirms, so nothing runs on the sheet after it is gone.
@@ -228,6 +244,15 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                                 ),
                               ],
                             ),
+                            // Receipts exist for completed payments (and refunded ones, for the record).
+                            if (pay.id.isNotEmpty && (pay.status == 'success' || pay.status == 'refunded'))
+                              IconButton(
+                                tooltip: 'Download receipt',
+                                onPressed: _downloading.contains(pay.id) ? null : () => _downloadReceipt(pay.id),
+                                icon: _downloading.contains(pay.id)
+                                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                    : const Icon(LucideIcons.download, size: 18),
+                              ),
                           ],
                         ),
                       );
@@ -846,6 +871,9 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
   Uint8List? _receipt;
   String? _receiptName;
   String? _error; // shown inside the sheet: a SnackBar would sit behind it
+  bool _scanning = false;
+  String? _scanNote; // what was read off the screenshot
+  String? _scanWarning; // e.g. the screenshot shows a different amount than the dues
 
   Future<void> _pickReceipt() async {
     final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600, imageQuality: 85);
@@ -856,6 +884,36 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
       _receipt = bytes;
       _receiptName = file.name;
       _error = null;
+      _scanNote = null;
+      _scanWarning = null;
+      _scanning = true;
+    });
+    await _scan(bytes, file.name);
+  }
+
+  /// Fills the UTR from the screenshot and warns when its amount isn't what's due. Best effort:
+  /// nothing here blocks submitting.
+  Future<void> _scan(Uint8List bytes, String name) async {
+    final read = await ref.read(memberRepositoryProvider).scanPaymentProof(fileBytes: bytes, filename: name);
+    if (!mounted || !identical(_receipt, bytes)) return; // a newer screenshot was picked meanwhile
+    final utr = read['utr'] as String?;
+    final amount = (read['amount'] as num?)?.toDouble();
+    final due = widget.instructions.amountDue;
+    setState(() {
+      _scanning = false;
+      if (read['read'] != true) return;
+      if (utr != null && _utrCtrl.text.trim().isEmpty) _utrCtrl.text = utr;
+      _scanNote = [
+        if (amount != null) '₹${amount.toStringAsFixed(amount.truncateToDouble() == amount ? 0 : 2)}',
+        if (utr != null) 'UTR $utr',
+        if (read['paid_on'] != null) '${read['paid_on']}',
+      ].join(' · ');
+      if (read['status'] == 'failed' || read['status'] == 'pending') {
+        _scanWarning = 'This screenshot shows the payment as ${read['status']}. Send a screenshot of a successful payment.';
+      } else if (amount != null && due > 0 && (amount - due).abs() > 0.5) {
+        _scanWarning = 'The screenshot shows ₹${amount.toStringAsFixed(0)}, but your dues are ₹${due.toStringAsFixed(0)}. '
+            'The gym will check it before approving.';
+      }
     });
   }
 
@@ -1076,7 +1134,13 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
                             ),
                           ),
                           Text(
-                            _receipt == null ? 'Required. JPG or PNG, up to 10 MB.' : (_receiptName ?? 'receipt'),
+                            _receipt == null
+                                ? 'Required. JPG or PNG, up to 10 MB.'
+                                : _scanning
+                                    ? 'Reading the screenshot…'
+                                    : _scanNote != null && _scanNote!.isNotEmpty
+                                        ? 'Read: $_scanNote'
+                                        : (_receiptName ?? 'receipt'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1095,6 +1159,10 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
                 ),
               ),
             ),
+            if (_scanWarning != null) ...[
+              const SizedBox(height: 10),
+              Text(_scanWarning!, style: const TextStyle(fontSize: 12.5, color: Color(0xFFB45309), fontWeight: FontWeight.w600)),
+            ],
             if (_error != null) ...[
               const SizedBox(height: 12),
               Text(_error!, style: const TextStyle(fontSize: 12.5, color: Color(0xFFEF4444), fontWeight: FontWeight.w600)),

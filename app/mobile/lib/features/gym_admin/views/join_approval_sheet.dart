@@ -58,11 +58,23 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
     return DateTime(year, month, start.day > lastDay ? lastDay : start.day);
   }
 
+  static String _money(double v) => v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 2);
+
+  /// Default dues, same rule as the API: the section's monthly fee x the plan's months when the
+  /// section has a fee, otherwise the plan price.
+  void _suggestAmount() {
+    final plan = _plan;
+    if (plan == null) return;
+    final sections = ref.read(memberSectionsProvider).valueOrNull ?? MemberSection.builtins;
+    final fee = sections.where((s) => s.key == _category).map((s) => s.feeAmount).firstOrNull;
+    _amount.text = _money(fee != null ? fee * (plan.durationMonths < 1 ? 1 : plan.durationMonths) : plan.price);
+  }
+
   void _pickPlan(GymPlan? plan) => setState(() {
         _plan = plan;
         if (plan != null) {
           _due = _planEnd(_start, plan.durationMonths);
-          _amount.text = plan.price.toStringAsFixed(plan.price.truncateToDouble() == plan.price ? 0 : 2);
+          _suggestAmount();
         }
       });
 
@@ -268,6 +280,7 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
                           if (created != null) {
                             _category = created.key;
                             _feeExempt = created.feeExempt;
+                            _suggestAmount();
                           }
                           _sectionField++; // rebuild the dropdown on the chosen (or previous) value
                         });
@@ -276,6 +289,7 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
                       setState(() {
                         _category = v ?? 'general';
                         _feeExempt = sections.any((s) => s.key == _category && s.feeExempt);
+                        _suggestAmount();
                       });
                     },
                   ),

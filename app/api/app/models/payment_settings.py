@@ -90,6 +90,8 @@ class ManualPaymentSubmission(Base, TimestampMixin, TenantMixin):
     reviewer_name = Column(String(150), nullable=True)
     reviewed_at = Column(DateTime, nullable=True)
     rejection_reason = Column(Text, nullable=True)
+    # JSON: what was read from the screenshot (utr, amount, …) and flags for the reviewer.
+    proof_check = Column(Text, nullable=True)
 
     # Linked Payment Ledger entry (created upon approval)
     payment_id = Column(String(64), ForeignKey("payments.id", ondelete="SET NULL"), nullable=True)

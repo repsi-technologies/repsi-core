@@ -385,6 +385,9 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
     _add_missing_columns(conn, inspector, "users", [("rep_id", "VARCHAR(16)")])
     # When the member was first asked for their fitness goal: remembered per account, not per device.
     _add_missing_columns(conn, inspector, "users", [("goal_prompted_at", "TIMESTAMP")])
+    # v0.2.8: a monthly fee per member section, and what was read from a payment proof screenshot.
+    _add_missing_columns(conn, inspector, "member_sections", [("fee_amount", "FLOAT")])
+    _add_missing_columns(conn, inspector, "manual_payment_submissions", [("proof_check", "TEXT")])
     _add_missing_columns(conn, inspector, "sponsored_offers", [
         ("merchant", "VARCHAR(20) NOT NULL DEFAULT 'other'"),
         ("is_featured", false_default),

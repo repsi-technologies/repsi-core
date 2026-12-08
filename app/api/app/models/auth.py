@@ -116,3 +116,16 @@ class AuthSession(Base, TimestampMixin):
     last_used_at = Column(DateTime(timezone=True), nullable=True)
     user_agent = Column(String(255), nullable=True)
     ip_address = Column(String(64), nullable=True)
+
+
+class LoginHandoffToken(Base, TimestampMixin):
+    """Single-use, short-lived code that signs an app user into the website without a second sign-in
+    (e.g. the super admin control center opened from the app). Only the SHA-256 is stored."""
+    __tablename__ = "login_handoff_tokens"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash = Column(String(128), nullable=False, unique=True, index=True)
+    purpose = Column(String(30), nullable=False)  # "superadmin"
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    used_at = Column(DateTime(timezone=True), nullable=True)

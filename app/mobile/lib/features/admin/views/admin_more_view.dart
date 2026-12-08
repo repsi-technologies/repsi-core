@@ -113,7 +113,7 @@ class AdminMoreView extends ConsumerWidget {
                           LanguageSelectorSheet.show(context);
                           return;
                         }
-                        if (item['web'] != null) ClassicWeb.openAdmin(item['web'] as String);
+                        if (item['web'] != null) ClassicWeb.openAdmin(item['web'] as String, context);
                       },
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                       child: Row(

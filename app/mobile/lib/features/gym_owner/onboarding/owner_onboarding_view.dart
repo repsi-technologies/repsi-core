@@ -106,6 +106,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
   // Member sections (groups like "Day scholar 18-21" that members are filed under)
   List<MemberSection> _sections = MemberSection.builtins;
   final _sectionName = TextEditingController();
+  final _sectionFee = TextEditingController();
   bool _sectionFree = false;
 
   // Payments
@@ -162,6 +163,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       _bankAccount,
       _bankIfsc,
       _sectionName,
+      _sectionFee,
       _trainerRepId,
     ]) {
       c.dispose();
@@ -438,10 +440,59 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       setState(() => _error = '"$name" is already a section.');
       return;
     }
+    final noFee = free ?? _sectionFree;
+    // Quick-add chips don't carry the typed fee; the fee can be set by tapping the chip.
+    final fee = label == null && !noFee ? double.tryParse(_sectionFee.text.trim()) : null;
+    if (label == null && !noFee && _sectionFee.text.trim().isNotEmpty && (fee == null || fee < 0)) {
+      setState(() => _error = 'Enter the monthly fee as a number, or leave it empty to use the plan price.');
+      return;
+    }
     await _run(() async {
-      await ref.read(memberSectionsApiProvider).create(name, feeExempt: free ?? _sectionFree);
-      _sectionName.clear();
+      await ref.read(memberSectionsApiProvider).create(name, feeExempt: noFee, feeAmount: fee);
+      if (label == null) {
+        _sectionName.clear();
+        _sectionFee.clear();
+      }
       _sectionFree = false;
+      await _loadSections();
+    });
+  }
+
+  static String _rupees(double v) => v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 2);
+
+  /// Monthly fee for a section (built-ins too): replaces the plan price when someone is approved
+  /// into it. Empty = the plan price applies.
+  Future<void> _setSectionFee(MemberSection s) async {
+    final ctrl = TextEditingController(text: s.feeAmount == null ? '' : _rupees(s.feeAmount!));
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('${s.label}: monthly fee'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            labelText: 'Monthly fee (₹)',
+            hintText: 'Empty = plan price',
+            helperText: '₹500 a month on a 3-month plan bills ₹1,500.',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Save')),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (result == null) return;
+    final fee = result.isEmpty ? null : double.tryParse(result);
+    if (result.isNotEmpty && (fee == null || fee < 0)) {
+      setState(() => _error = 'Enter the monthly fee as a number, or leave it empty to use the plan price.');
+      return;
+    }
+    await _run(() async {
+      await ref.read(memberSectionsApiProvider).update(s.key, feeAmount: fee, clearFee: fee == null);
       await _loadSections();
     });
   }
@@ -1360,7 +1411,8 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       children: [
         _heading(
           'Member sections',
-          'Group your members your way, then pick a section when you accept someone. You can add or archive sections any time under More.',
+          'Group your members your way, then pick a section when you accept someone. Give a section its own monthly fee '
+              '(e.g. day scholars ₹500, hostellers free) and it is billed automatically on approval. Tap a section to set its fee.',
         ),
         _card(
           icon: LucideIcons.layoutGrid,
@@ -1371,7 +1423,13 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             children: [
               for (final s in _sections)
                 InputChip(
-                  label: Text(s.feeExempt ? '${s.label} (no fee)' : s.label),
+                  label: Text(s.feeExempt
+                      ? '${s.label} (no fee)'
+                      : s.feeAmount != null
+                          ? '${s.label} · ₹${_rupees(s.feeAmount!)}/mo'
+                          : s.label),
+                  tooltip: s.feeExempt ? null : 'Set monthly fee',
+                  onPressed: s.feeExempt || _busy ? null : () => _setSectionFee(s),
                   // Built-in sections stay; the ones you add can be archived.
                   onDeleted: s.builtin || _busy ? null : () => _removeSection(s),
                 ),
@@ -1402,6 +1460,15 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
                 ),
                 Switch(value: _sectionFree, onChanged: (v) => setState(() => _sectionFree = v)),
               ]),
+              if (!_sectionFree) ...[
+                const SizedBox(height: 8),
+                RepsiTextField(
+                  label: 'Monthly fee (₹, optional)',
+                  hintText: 'Empty = plan price',
+                  controller: _sectionFee,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                ),
+              ],
               const SizedBox(height: 8),
               RepsiButton(
                 text: 'Add section',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/app/config/app_config.dart';
 import 'package:mobile/app/theme/app_theme.dart';
 import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/core/storage/secure_storage_service.dart';
@@ -93,6 +94,23 @@ void main() {
     final u = ClassicWeb.pageUri('praveen', '/payments/finance');
     expect(u.toString(), 'https://repsi.app/login?redirect=%2Fpraveen%2Fpayments%2Ffinance');
     expect(ClassicWeb.pageUri(null, 'crm').queryParameters['redirect'], '/crm');
+  });
+
+  test('control center link signs the admin in once with a code in the fragment', () {
+    final u = ClassicWeb.adminUri('/gyms/abc', handoffCode: 'CODE123');
+    expect(u.host, 'www.repsi.app');
+    expect(u.path, '/login');
+    expect(u.queryParameters['redirect'], '/superadmin/gyms/abc');
+    expect(u.fragment, 'handoff=CODE123'); // never sent to a server in the request line
+    expect(ClassicWeb.adminUri('overview').fragment, isEmpty);
+    expect(ClassicWeb.adminUri('overview').queryParameters['redirect'], '/superadmin/overview');
+  });
+
+  test('only loopback addresses may use http in release builds', () {
+    expect(AppConfig.isLoopbackHttp('http://127.0.0.1:8000/api/v1'), isTrue);
+    expect(AppConfig.isLoopbackHttp('http://localhost:8000/api/v1'), isTrue);
+    expect(AppConfig.isLoopbackHttp('http://api.repsi.app/api/v1'), isFalse);
+    expect(AppConfig.isLoopbackHttp('http://127.0.0.1.evil.com/api'), isFalse);
   });
 
   test('join link carries the gym code as its last path segment', () {

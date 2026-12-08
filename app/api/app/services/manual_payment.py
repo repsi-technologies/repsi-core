@@ -23,6 +23,7 @@ from app.schemas.payment_settings import (
 )
 
 from app.core.storage import LOCAL_ROOT, detect_mime_type, get_storage
+from app.services import proof_check
 
 # Base directory for private uploads (local storage backend)
 UPLOADS_BASE_DIR = LOCAL_ROOT
@@ -421,6 +422,7 @@ class ManualPaymentService:
         notes: Optional[str],
         file_bytes: bytes,
         original_filename: str,
+        proof_read: Optional[dict] = None,
     ) -> ManualPaymentSubmission:
         # Resolve member
         user = self.db.query(User).filter(User.id == user_id).first()
@@ -581,6 +583,17 @@ class ManualPaymentService:
 
         ref_code = self.reference_code(invoice)
 
+        # What the screenshot says, checked against the dues (flags for the reviewer, never a block).
+        check_json = None
+        if proof_read is not None:
+            read_ref = proof_read.get("utr")
+            used_in = None
+            if read_ref and proof_check.clean_ref(clean_ref) != read_ref:
+                used_in = self.find_transaction_ref_use(read_ref)
+            flags = proof_check.flags_for(proof_read, claimed_amount=amount, owed=outstanding,
+                                          typed_ref=clean_ref, ref_used_in=used_in)
+            check_json = proof_check.to_json(proof_read, flags)
+
         submission = ManualPaymentSubmission(
             workspace_id=self.workspace_id,
             member_id=member.id,
@@ -598,6 +611,7 @@ class ManualPaymentService:
             receipt_file_size=len(file_bytes),
             status=SubmissionStatus.PENDING_REVIEW.value,
             notes=notes.strip() if notes else None,
+            proof_check=check_json,
         )
         self.db.add(submission)
         self.db.commit()
@@ -757,6 +771,7 @@ class ManualPaymentService:
                     rejection_reason=r.rejection_reason,
                     payment_id=r.payment_id,
                     created_at=r.created_at,
+                    proof_check=proof_check.from_json(getattr(r, "proof_check", None)),
                 )
             )
 
@@ -821,6 +836,7 @@ class ManualPaymentService:
             rejection_reason=sub.rejection_reason,
             payment_id=sub.payment_id,
             created_at=sub.created_at,
+            proof_check=proof_check.from_json(getattr(sub, "proof_check", None)),
         )
 
     # ─── APPROVE PAYMENT WORKFLOW (ATOMIC TRANSACTION) ───────────────────

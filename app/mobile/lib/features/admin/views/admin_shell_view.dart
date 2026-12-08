@@ -43,9 +43,9 @@ class _AdminShellViewState extends State<AdminShellView> {
       sidebarFooter: const SidebarAccountCard(),
       sideLinks: [
         RepsiSideLink(icon: Icons.dashboard_customize_outlined, label: 'Control center', group: 'Manage', external: true,
-            onTap: () => ClassicWeb.openAdmin('/overview')),
+            onTap: () => ClassicWeb.openAdmin('/overview', context)),
         RepsiSideLink(icon: Icons.how_to_reg_outlined, label: 'Gym approvals', group: 'Manage', external: true,
-            onTap: () => ClassicWeb.openAdmin('/gyms/approvals')),
+            onTap: () => ClassicWeb.openAdmin('/gyms/approvals', context)),
         RepsiSideLink(icon: Icons.shopping_bag_outlined, label: 'Shop products', group: 'Manage',
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminShopView()))),
         RepsiSideLink(icon: Icons.settings_outlined, label: 'Platform settings', group: 'Manage',

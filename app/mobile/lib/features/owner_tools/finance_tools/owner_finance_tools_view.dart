@@ -13,6 +13,7 @@ import '../../../shared/widgets/repsi_empty_state.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
+import '../../gym_admin/data/member_sections.dart';
 import 'owner_finance_tools_api.dart';
 import 'owner_tools_common.dart';
 
@@ -602,20 +603,29 @@ class _RefundFormState extends ConsumerState<_RefundForm> {
 
 // ─── Dues ─────────────────────────────────────────────────────────────
 
-class _DuesSection extends ConsumerWidget {
+class _DuesSection extends ConsumerStatefulWidget {
   const _DuesSection();
 
-  Future<void> _remindAll(BuildContext context, WidgetRef ref, int count) async {
+  @override
+  ConsumerState<_DuesSection> createState() => _DuesSectionState();
+}
+
+class _DuesSectionState extends ConsumerState<_DuesSection> {
+  /// Dues and reminders for one section at a time; null = every section.
+  String? _section;
+
+  Future<void> _remindAll(BuildContext context, WidgetRef ref, int count, String? sectionLabel) async {
     final ok = await confirmOwnerAction(
       context,
-      title: 'Remind everyone who owes?',
-      content: Text('A payment reminder goes to $count unpaid invoice${count == 1 ? '' : 's'} in the app, by email, '
+      title: sectionLabel == null ? 'Remind everyone who owes?' : 'Remind $sectionLabel?',
+      content: Text('A payment reminder goes to $count unpaid invoice${count == 1 ? '' : 's'}'
+          '${sectionLabel == null ? '' : ' in $sectionLabel'} in the app, by email, '
           'and on WhatsApp where it is set up. Each member gets at most one a day.'),
       confirmLabel: 'Send reminders',
     );
     if (!ok || !context.mounted) return;
     try {
-      final r = await ref.read(ownerFinanceToolsApiProvider).remindDues();
+      final r = await ref.read(ownerFinanceToolsApiProvider).remindDues(section: _section);
       if (!context.mounted) return;
       await showDialog<void>(
         context: context,
@@ -670,9 +680,12 @@ class _DuesSection extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final p = context.palette;
     final dues = ref.watch(ownerDuesProvider);
+    final sections = (ref.watch(memberSectionsProvider).valueOrNull ?? MemberSection.builtins)
+        .where((s) => !s.feeExempt)
+        .toList();
     return dues.when(
       loading: () => const OwnerListSkeleton(rows: 5, rowHeight: 72),
       error: (e, _) => RepsiErrorState(
@@ -681,12 +694,30 @@ class _DuesSection extends ConsumerWidget {
         onRetry: () => ref.invalidate(ownerDuesProvider),
       ),
       data: (d) {
-        final items = [...d.items]..sort((a, b) => b.daysOverdue.compareTo(a.daysOverdue));
+        final owing = {for (final i in d.items) i.memberCategory};
+        final section = owing.contains(_section) ? _section : null;
+        final items = [...d.items.where((i) => section == null || i.memberCategory == section)]
+          ..sort((a, b) => b.daysOverdue.compareTo(a.daysOverdue));
+        final shownTotal = section == null ? d.total : items.fold<double>(0, (s, i) => s + i.balance);
+        final sectionLabel = section == null ? null : MemberSection.labelFor(section, sections);
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           OwnerSectionHeader('Outstanding dues', subtitle: '${formatCount(items.length)} unpaid invoices',
-              trailing: Text(formatInr(d.total),
+              trailing: Text(formatInr(shownTotal),
                   style: AppTypography.tabularNumber(fontSize: 17, fontWeight: FontWeight.w700, color: p.text))),
-          if (d.byAge.isNotEmpty) ...[
+          // Only sections that owe something are worth filtering by.
+          if (owing.length > 1) ...[
+            Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+              ChoiceChip(label: const Text('All sections'), selected: section == null, onSelected: (_) => setState(() => _section = null)),
+              for (final key in owing)
+                ChoiceChip(
+                  label: Text(MemberSection.labelFor(key, sections)),
+                  selected: section == key,
+                  onSelected: (_) => setState(() => _section = key),
+                ),
+            ]),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (d.byAge.isNotEmpty && section == null) ...[
             Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
               for (final e in d.byAge.entries)
                 OwnerPill('${e.key.replaceAll('_', ' ')} · ${formatInr(e.value)}', tone: PillTone.neutral),
@@ -696,9 +727,9 @@ class _DuesSection extends ConsumerWidget {
           Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
             if (items.isNotEmpty)
               FilledButton.icon(
-                onPressed: () => _remindAll(context, ref, items.length),
+                onPressed: () => _remindAll(context, ref, items.length, sectionLabel),
                 icon: const Icon(LucideIcons.bellRing, size: 16),
-                label: const Text('Remind everyone'),
+                label: Text(sectionLabel == null ? 'Remind everyone' : 'Remind $sectionLabel'),
               ),
             OutlinedButton(onPressed: () => _sendTest(context, ref), child: const Text('Send me a test')),
           ]),

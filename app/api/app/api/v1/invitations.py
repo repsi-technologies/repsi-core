@@ -803,7 +803,8 @@ class JoinApproval(BaseModel):
     start_date: Optional[date] = None
     # First due date (end of the first period). Defaults to the plan's length from the start date.
     end_date: Optional[date] = None
-    # What this first period costs (the dues). Defaults to the plan price; 0 for fee-exempt members.
+    # What this first period costs (the dues). Defaults to the section's monthly fee times the plan's
+    # months when the section has one, else the plan price; 0 for fee-exempt members.
     amount_due: Optional[float] = Field(None, ge=0, le=10_000_000)
     trainer_id: Optional[str] = None
     member_category: Optional[str] = Field(None, pattern=r"^[a-z0-9_]{2,30}$")
@@ -813,6 +814,16 @@ class JoinApproval(BaseModel):
     academic_year: Optional[str] = Field(None, max_length=20)
     hostel_name: Optional[str] = Field(None, max_length=100)
     notes: Optional[str] = Field(None, max_length=2000)
+
+
+def section_price(db: Session, workspace_id: str, member: Member, plan) -> float:
+    """First-period dues for a member: their section's monthly fee x the plan's months, else the plan price."""
+    from app.services import member_sections
+
+    fee = member_sections.section_fee(db, workspace_id, member.member_category)
+    if fee is None:
+        return float(plan.price)
+    return round(fee * max(1, int(plan.duration_months or 1)), 2)
 
 
 def _apply_join_setup(db: Session, tenant: TenantContext, member: Member, setup: JoinApproval) -> Optional[dict]:
@@ -841,7 +852,7 @@ def _apply_join_setup(db: Session, tenant: TenantContext, member: Member, setup:
             MembershipPlan.id == setup.plan_id, MembershipPlan.workspace_id == tenant.workspace_id).first()
         if plan is None:
             raise HTTPException(status_code=404, detail="Membership plan not found.")
-        price = setup.amount_due if setup.amount_due is not None else plan.price
+        price = setup.amount_due if setup.amount_due is not None else section_price(db, tenant.workspace_id, member, plan)
         membership = membership_lifecycle.assign_membership(
             db, member, plan, setup.start_date or date.today(), 0.0 if member.fee_exempt else float(price),
             tenant.user_id, end=setup.end_date, details={"source": "join_request"},

@@ -66,6 +66,13 @@ class PaymentSubmission {
   final String? notes;
   final String? rejectionReason;
 
+  /// Things to check before approving, from reading the screenshot (amount differs from the dues,
+  /// UTR differs or was already used…). Empty when nothing stood out or it wasn't read.
+  final List<String> proofFlags;
+
+  /// What was read from the screenshot, e.g. "₹1,500 · UTR 412345678901 · 2026-12-01".
+  final String? proofRead;
+
   const PaymentSubmission({
     required this.id,
     required this.memberId,
@@ -86,7 +93,21 @@ class PaymentSubmission {
     required this.status,
     this.notes,
     this.rejectionReason,
+    this.proofFlags = const [],
+    this.proofRead,
   });
+
+  static String? _readLine(Map? read) {
+    if (read == null || read['read'] != true) return null;
+    final amount = (read['amount'] as num?)?.toDouble();
+    final parts = [
+      if (amount != null) '₹${amount.toStringAsFixed(amount.truncateToDouble() == amount ? 0 : 2)}',
+      if (read['utr'] != null) 'UTR ${read['utr']}',
+      if (read['paid_on'] != null) '${read['paid_on']}',
+      if (read['payee'] != null) 'to ${read['payee']}',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 
   bool get hasReceipt => receiptFilename != null && receiptFilename!.isNotEmpty;
   bool get isPending => status == 'pending_review';
@@ -111,6 +132,11 @@ class PaymentSubmission {
         status: j['status']?.toString() ?? 'pending_review',
         notes: j['notes'] as String?,
         rejectionReason: j['rejection_reason'] as String?,
+        proofFlags: [
+          for (final f in (j['proof_check'] is Map ? (j['proof_check']['flags'] as List? ?? const []) : const []))
+            if (f is Map && f['message'] != null) f['message'].toString(),
+        ],
+        proofRead: _readLine(j['proof_check'] is Map ? j['proof_check']['read'] as Map? : null),
       );
 }
 

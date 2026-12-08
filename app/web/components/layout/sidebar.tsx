@@ -359,6 +359,17 @@ export function Sidebar() {
         { label: "Settings", path: "/settings", icon: Settings },
       ];
 
+  // One highlighted item: the most specific link that contains the open page, so "Receipts & Day
+  // Close" (/payments/finance) lights up alone instead of together with "Payments" (/payments).
+  const hrefFor = (item: NavItemDef) => (item.path.startsWith("/superadmin") ? item.path : `/${workspace}${item.path}`);
+  const activeHref =
+    pathname === `/${workspace}`
+      ? `/${workspace}/dashboard`
+      : [...activeNavGroups.flatMap((g) => g.items), ...secondaryNav]
+          .map(hrefFor)
+          .filter((h) => pathname === h || pathname.startsWith(`${h}/`))
+          .sort((a, b) => b.length - a.length)[0];
+
   return (
     <TooltipProvider>
       <aside
@@ -388,11 +399,8 @@ export function Sidebar() {
                 </div>
               )}
               {group.items.map((item) => {
-                const href = item.path.startsWith("/superadmin") ? item.path : `/${workspace}${item.path}`;
-                const isActive =
-                  item.path === "/dashboard"
-                    ? pathname === href || pathname === `/${workspace}`
-                    : pathname.startsWith(href);
+                const href = hrefFor(item);
+                const isActive = href === activeHref;
 
                 return (
                   <NavLink
@@ -414,8 +422,8 @@ export function Sidebar() {
             <div className="mx-3 my-1 h-px bg-[var(--border)]" />
             <div className="py-2 px-3 space-y-0.5">
               {secondaryNav.map((item) => {
-                const href = item.path.startsWith("/superadmin") ? item.path : `/${workspace}${item.path}`;
-                const isActive = pathname.startsWith(href);
+                const href = hrefFor(item);
+                const isActive = href === activeHref;
                 return (
                   <NavLink
                     key={item.path}

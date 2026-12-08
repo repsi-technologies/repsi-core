@@ -23,6 +23,7 @@ import {
   Sparkles,
   MapPin,
   UserCircle,
+  Layers,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,7 @@ import {
 } from "@/features/settings/organization-settings";
 import { getAuthUser } from "@/lib/auth";
 import { AppearanceSection } from "@/features/settings/account-settings";
+import { MemberSectionsManager } from "@/features/members/member-sections-manager";
 
 export default function WorkspaceSettingsPage() {
   const router = useRouter();
@@ -265,6 +267,7 @@ export default function WorkspaceSettingsPage() {
     { id: "hours", label: "Hours & Preferences", icon: Clock },
     { id: "branches", label: "Branches", icon: MapPin },
     { id: "team", label: "Team & Access", icon: Users },
+    { id: "sections", label: "Member Sections & Fees", icon: Layers },
     { id: "payments", label: "Payments & Collections", icon: CreditCard },
     { id: "profile", label: "My Profile & Sign-in", icon: UserCircle },
     { id: "appearance", label: "Appearance & Language", icon: Sliders },
@@ -338,6 +341,8 @@ export default function WorkspaceSettingsPage() {
           )}
 
           {activeTab === "team" && <TeamSection role={myRole} />}
+
+          {activeTab === "sections" && <MemberSectionsManager />}
 
           {activeTab === "danger" && (
             <Card className="border-rose-500/40 bg-rose-500/5">

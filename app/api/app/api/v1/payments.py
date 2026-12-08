@@ -1,3 +1,4 @@
+import logging
 from typing import List, Optional
 from datetime import datetime, date, timedelta, timezone
 import uuid
@@ -6,7 +7,9 @@ from fastapi.responses import Response
 from urllib.parse import quote
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 from app.core.audit import record_audit
+from app.core.rate_limit import enforce_rate_limit
 from app.core.database import get_db
 from app.models.finance import CashReconciliation, Payment, PaymentStatus, Invoice, Refund
 from app.core.permissions import has_permission, require_permission
@@ -30,6 +33,7 @@ from app.repositories.finance import FinanceRepository
 from app.middleware.tenant import get_current_tenant, TenantContext
 
 router = APIRouter(prefix="/payments", tags=["Payments"])
+logger = logging.getLogger(__name__)
 
 
 def _attachment_headers(filename: str, inline: bool = False) -> dict:
@@ -477,6 +481,7 @@ async def submit_payment_receipt(
             parsed_date = datetime.now(timezone.utc)
 
     file_bytes = await receipt_file.read()
+    proof_read = await run_in_threadpool(_read_proof_safely, db, tenant, file_bytes)
     svc = ManualPaymentService(db, tenant.workspace_id)
     sub = svc.submit_receipt(
         user_id=tenant.user_id,
@@ -489,8 +494,43 @@ async def submit_payment_receipt(
         notes=notes,
         file_bytes=file_bytes,
         original_filename=receipt_file.filename or "receipt.jpg",
+        proof_read=proof_read,
     )
     return svc.get_submission(sub.id, tenant.user_id, tenant.role or "USER")
+
+
+def _read_proof_safely(db: Session, tenant: TenantContext, file_bytes: bytes) -> Optional[dict]:
+    """The screenshot's UTR and amount, or None. Never fails the upload: reading is a convenience."""
+    from app.api.v1.ai import ai_context
+    from app.services import proof_check
+
+    if len(file_bytes) > 10 * 1024 * 1024:
+        return None
+    try:
+        return proof_check.read_proof(db, ai_context(tenant, db), file_bytes)
+    except Exception:  # noqa: BLE001 - a provider or parsing problem must not lose the member's proof
+        logger.warning("Payment proof read failed", exc_info=True)
+        db.rollback()
+        return None
+
+
+@router.post("/submissions/scan")
+async def scan_payment_proof(
+    receipt_file: UploadFile = File(...),
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Reads the UTR, amount and date from a payment screenshot so the app can fill the proof form.
+    Stores nothing; the screenshot goes only to the AI provider."""
+    enforce_rate_limit(f"proof-scan:{tenant.user_id}", 20, 3600)
+    file_bytes = await receipt_file.read()
+    if len(file_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Receipt file exceeds maximum allowed size of 10MB.")
+    read = await run_in_threadpool(_read_proof_safely, db, tenant, file_bytes)
+    if read is None:
+        return {"read": False, "utr": None, "amount": None, "paid_on": None, "status": None, "payee": None,
+                "notice": "Couldn't read this screenshot. Type the UTR and amount instead."}
+    return read
 
 
 @router.get("/submissions", response_model=List[PaymentSubmissionResponse])
@@ -716,6 +756,8 @@ class DuesReminderRequest(BaseModel):
     # Empty = every member who currently owes money (fee-exempt members never do).
     member_ids: List[str] = Field(default_factory=list, max_length=500)
     min_days_overdue: int = Field(0, ge=0, le=3650)
+    # Only members of this section (e.g. "day_scholar"); empty = every section.
+    member_category: Optional[str] = Field(None, pattern=r"^[a-z0-9_]{2,30}$")
 
 
 @router.post("/dues/remind")
@@ -735,6 +777,8 @@ def remind_outstanding_dues(
     owed: dict[str, dict] = {}
     for d in finance_ops.outstanding_dues(db, tenant.workspace_id, today):
         if (wanted and d["member_id"] not in wanted) or d["days_overdue"] < data.min_days_overdue:
+            continue
+        if data.member_category and d["member_category"] != data.member_category:
             continue
         row = owed.setdefault(d["member_id"], {"balance": 0.0, "due_date": d["due_date"]})
         row["balance"] = round(row["balance"] + d["balance"], 2)
@@ -764,6 +808,8 @@ def remind_outstanding_dues(
             reason = "not a member of this gym"
         elif getattr(member, "fee_exempt", False):
             reason = "pays no fee (fee-exempt section)"
+        elif data.member_category and member.member_category != data.member_category:
+            reason = "is in another section"
         elif data.min_days_overdue:
             reason = f"owes nothing overdue by {data.min_days_overdue}+ days"
         else:
@@ -772,7 +818,7 @@ def remind_outstanding_dues(
                         "name": f"{member.first_name} {member.last_name or ''}".strip() if member else None})
     record_audit(db, tenant.workspace_id, tenant.user_id, "dues_reminders_sent", resource_type="payments",
                  details={"members": queued, "already_reminded": already, "selected": len(wanted),
-                          "min_days_overdue": data.min_days_overdue})
+                          "min_days_overdue": data.min_days_overdue, "member_category": data.member_category})
     db.commit()
     return {"queued": queued, "already_reminded_today": already,
             "skipped": max(0, len(wanted) - queued - already) if wanted else 0, "results": results}

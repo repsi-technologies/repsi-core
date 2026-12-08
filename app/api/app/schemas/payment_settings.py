@@ -120,6 +120,9 @@ class PaymentSubmissionResponse(BaseModel):
     rejection_reason: Optional[str] = None
     payment_id: Optional[str] = None
     created_at: datetime
+    # {"read": {utr, amount, paid_on, status, payee, read}, "flags": [{code, message}]} when the
+    # screenshot was read automatically; None when it wasn't.
+    proof_check: Optional[dict] = None
 
     model_config = ConfigDict(from_attributes=True)
 

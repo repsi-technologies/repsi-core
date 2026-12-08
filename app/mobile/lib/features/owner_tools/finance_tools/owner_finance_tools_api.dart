@@ -47,9 +47,13 @@ class OwnerFinanceToolsApi {
   }
 
   /// POST /payments/dues/remind — returns the summary line and per-member reasons for anything missed.
-  Future<({String summary, List<String> notes})> remindDues({int minDaysOverdue = 0}) async {
-    final res = await _api.post<Map<String, dynamic>>('/payments/dues/remind',
-        data: {'member_ids': const <String>[], 'min_days_overdue': minDaysOverdue});
+  /// [section] limits the reminder to one member section (e.g. "day_scholar").
+  Future<({String summary, List<String> notes})> remindDues({int minDaysOverdue = 0, String? section}) async {
+    final res = await _api.post<Map<String, dynamic>>('/payments/dues/remind', data: {
+      'member_ids': const <String>[],
+      'min_days_overdue': minDaysOverdue,
+      if (section != null) 'member_category': section,
+    });
     final d = res.data ?? const {};
     final queued = asInt(d['queued']);
     final again = asInt(d['already_reminded_today']);
@@ -190,8 +194,11 @@ class DueRow {
     required this.balance,
     this.dueDate,
     required this.daysOverdue,
+    this.memberCategory = 'general',
   });
 
+  /// The member's section key (e.g. "day_scholar").
+  final String memberCategory;
   final String invoiceId;
   final String invoiceNumber;
   final String memberId;
@@ -208,6 +215,7 @@ class DueRow {
         invoiceNumber: j['invoice_number']?.toString() ?? '',
         memberId: j['member_id']?.toString() ?? '',
         memberName: j['member_name']?.toString() ?? 'Member',
+        memberCategory: (j['member_category'] as String?) ?? 'general',
         phone: j['phone'] as String?,
         total: asDouble(j['total']),
         paid: asDouble(j['paid']),

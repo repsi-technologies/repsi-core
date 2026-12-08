@@ -199,6 +199,13 @@ class _MobileRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTypography.caption.copyWith(color: palette.textMuted),
             ),
+            if (s.isPending && s.proofFlags.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text('Check proof: ${s.proofFlags.first}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(color: palette.warningDark, fontWeight: FontWeight.w600)),
+            ],
           ]),
         ),
         const SizedBox(width: 10),
@@ -378,6 +385,19 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
             row('Phone', s.memberPhone),
             row('Member note', s.notes),
             row('Rejected because', s.rejectionReason),
+            row('Read from screenshot', s.proofRead),
+            if (s.proofFlags.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(8)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Check this proof before approving',
+                      style: AppTypography.caption.copyWith(color: palette.warningDark, fontWeight: FontWeight.w700)),
+                  for (final f in s.proofFlags)
+                    Text('• $f', style: AppTypography.caption.copyWith(color: palette.warningDark)),
+                ]),
+              ),
             if (s.invoiceTotal != null && (s.amount - s.invoiceTotal!).abs() > 0.5)
               Container(
                 margin: const EdgeInsets.only(top: 8),

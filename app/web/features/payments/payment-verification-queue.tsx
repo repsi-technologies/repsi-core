@@ -346,6 +346,12 @@ export function PaymentVerificationQueue() {
                         <span className="text-[10px] font-mono text-[var(--text-muted)] block">
                           {t("payments.ref_value", undefined, { value: sub.transaction_reference || sub.transaction_ref })}</span>
                       )}
+                      {(sub.proof_check?.flags.length ?? 0) > 0 && (
+                        <span className="mt-1 inline-flex rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300"
+                          title={sub.proof_check!.flags.map((f) => f.message).join(" · ")}>
+                          Check proof ({sub.proof_check!.flags.length})
+                        </span>
+                      )}
                     </td>
 
                     <td className="p-3.5 text-[var(--text-muted)]">
@@ -466,6 +472,33 @@ export function PaymentVerificationQueue() {
                 <p className="text-xs text-[var(--text)] mt-1">{selectedSub.submitted_at || selectedSub.payment_date || selectedSub.created_at ? new Date(selectedSub.submitted_at || selectedSub.payment_date || selectedSub.created_at!).toLocaleString() : t("payments.date_unavailable")}</p>
               </div>
             </div>
+
+            {selectedSub.proof_check && (selectedSub.proof_check.flags.length > 0 || selectedSub.proof_check.read.read) && (
+              <div
+                role={selectedSub.proof_check.flags.length > 0 ? "alert" : undefined}
+                className={`rounded-lg border p-3 text-xs ${selectedSub.proof_check.flags.length > 0 ? "border-amber-500/40 bg-amber-500/10" : "border-[var(--border)] bg-[var(--surface)]"}`}
+              >
+                <p className="font-semibold text-[var(--text)]">
+                  {selectedSub.proof_check.flags.length > 0 ? "Check this proof before approving" : "Screenshot matches the dues"}
+                </p>
+                {selectedSub.proof_check.flags.length > 0 && (
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[var(--text-secondary)]">
+                    {selectedSub.proof_check.flags.map((f) => <li key={f.code}>{f.message}</li>)}
+                  </ul>
+                )}
+                {selectedSub.proof_check.read.read && (
+                  <p className="mt-1 text-[var(--text-muted)]">
+                    Read from the screenshot:{" "}
+                    {[
+                      selectedSub.proof_check.read.amount != null ? `₹${selectedSub.proof_check.read.amount.toLocaleString("en-IN")}` : null,
+                      selectedSub.proof_check.read.utr ? `UTR ${selectedSub.proof_check.read.utr}` : null,
+                      selectedSub.proof_check.read.paid_on,
+                      selectedSub.proof_check.read.payee ? `to ${selectedSub.proof_check.read.payee}` : null,
+                    ].filter(Boolean).join(" · ")}
+                  </p>
+                )}
+              </div>
+            )}
 
             {selectedSub.notes && (
               <div className="p-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs">

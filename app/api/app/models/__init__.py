@@ -13,7 +13,7 @@ from app.models.attendance import (
     MemberPassRedemption,
     StaffCorrectionRequest,
 )
-from app.models.auth import AuthIdentity, AuthSession, EmailOtpChallenge, PasswordResetToken, PendingRegistration, PhoneOtpChallenge
+from app.models.auth import AuthIdentity, AuthSession, EmailOtpChallenge, LoginHandoffToken, PasswordResetToken, PendingRegistration, PhoneOtpChallenge
 from app.models.base import TenantMixin, TimestampMixin
 from app.models.finance import CashReconciliation, Expense, Invoice, Payment, PaymentMethod, PaymentStatus, Refund, WorkspaceCounter
 from app.models.payment_settings import BusinessPaymentSettings, ManualPaymentSubmission, SubmissionStatus

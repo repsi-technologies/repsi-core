@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { BellRing, Download, RotateCcw, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { memberRequest, repsiApi } from "@/lib/api";
+import { memberRequest, repsiApi, sectionLabel } from "@/lib/api";
+import { useMemberSections } from "@/features/members/use-member-sections";
 import { CollectionsReportCard, VacationFreezeCard } from "@/features/payments/college-tools";
 import { EmptyBlock, Field, LoadingRow, Modal, Notice, inputClass, isoDate } from "@/features/fitness/shared";
 import { financeApi, formatDateTime, formatMoney, type DueItem, type Reconciliation } from "@/lib/operations-api";
@@ -139,13 +140,19 @@ export function FinanceTools() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [reminding, setReminding] = useState<number | null>(null);
+  const { sections } = useMemberSections();
+  // Dues list and reminders for one section at a time ("all" = every section).
+  const [section, setSection] = useState("all");
+  const shownDues = dues ? dues.items.filter((d) => section === "all" || (d.member_category || "general") === section) : [];
+  const shownTotal = shownDues.reduce((sum, d) => sum + d.balance, 0);
 
   const remind = async (minDaysOverdue: number) => {
-    const who = minDaysOverdue > 0 ? `everyone ${minDaysOverdue}+ days overdue` : "everyone with dues";
+    const base = minDaysOverdue > 0 ? `everyone ${minDaysOverdue}+ days overdue` : "everyone with dues";
+    const who = section === "all" ? base : `${base} in ${sectionLabel(section, sections)}`;
     if (!window.confirm(`Send a payment reminder now to ${who}? It goes in the app, by email, and on WhatsApp where you've linked an approved template.`)) return;
     setReminding(minDaysOverdue);
     try {
-      const res = await repsiApi.remindOutstandingDues({ minDaysOverdue });
+      const res = await repsiApi.remindOutstandingDues({ minDaysOverdue, section });
       const again = res.already_reminded_today ?? 0;
       setNotice(
         `Reminder queued for ${res.queued} member${res.queued === 1 ? "" : "s"}.` +
@@ -194,18 +201,23 @@ export function FinanceTools() {
       <section aria-labelledby="dues-heading" className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="dues-heading" className="text-base font-semibold text-[var(--text)]">
-            {t("ai.outstanding_dues")}{" "}{dues && <span className="text-[var(--text-muted)] font-normal">· {formatMoney(dues.total)}</span>}
+            {t("ai.outstanding_dues")}{" "}{dues && <span className="text-[var(--text-muted)] font-normal">· {formatMoney(section === "all" ? dues.total : shownTotal)}</span>}
           </h2>
           {dues && dues.items.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="dues-section" className="sr-only">Section</label>
+              <select id="dues-section" className="h-8 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-2 text-sm text-[var(--text)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]" value={section} onChange={(e) => setSection(e.target.value)}>
+                <option value="all">All sections</option>
+                {sections.filter((s) => !s.fee_exempt).map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+              </select>
               <Button size="sm" variant="ghost" loading={testing} onClick={sendTest}>
                 Send me a test
               </Button>
               <Button size="sm" variant="outline" loading={reminding === 7} onClick={() => remind(7)}>
                 <BellRing aria-hidden className="h-4 w-4" /> Remind 7+ days overdue
               </Button>
-              <Button size="sm" loading={reminding === 0} onClick={() => remind(0)}>
-                <BellRing aria-hidden className="h-4 w-4" /> Remind all
+              <Button size="sm" loading={reminding === 0} onClick={() => remind(0)} disabled={shownDues.length === 0}>
+                <BellRing aria-hidden className="h-4 w-4" /> {section === "all" ? "Remind all" : `Remind ${sectionLabel(section, sections)}`}
               </Button>
             </div>
           )}
@@ -234,7 +246,7 @@ export function FinanceTools() {
             ))}
           </div>
         )}
-        {dues === null ? <LoadingRow /> : dues.items.length === 0 ? <EmptyBlock title={t("payments.no_outstanding_dues")} /> : (
+        {dues === null ? <LoadingRow /> : shownDues.length === 0 ? <EmptyBlock title={t("payments.no_outstanding_dues")} /> : (
           <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             <table className="w-full text-sm">
               <thead className="bg-[var(--surface-secondary)] text-xs text-[var(--text-secondary)]">
@@ -246,9 +258,9 @@ export function FinanceTools() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {dues.items.map((d) => (
+                {shownDues.map((d) => (
                   <tr key={d.invoice_id ?? d.membership_id ?? d.invoice_number}>
-                    <td className="px-3 py-2">{d.member_name}<span className="block text-xs text-[var(--text-muted)]">{[d.phone, d.roll_number].filter(Boolean).join(" · ")}</span></td>
+                    <td className="px-3 py-2">{d.member_name}<span className="block text-xs text-[var(--text-muted)]">{[d.phone, d.roll_number, d.member_category && d.member_category !== "general" ? sectionLabel(d.member_category, sections) : null].filter(Boolean).join(" · ")}</span></td>
                     <td className="px-3 py-2">{d.invoice_number}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{formatMoney(d.balance)}</td>
                     <td className="px-3 py-2 text-right"><Badge variant={d.days_overdue > 30 ? "expired" : d.days_overdue > 0 ? "expiring" : "default"}>{d.days_overdue} days</Badge></td>

@@ -59,7 +59,7 @@ class _UsersTable extends ConsumerWidget {
         rows: rows,
         rowId: _id,
         // Details and actions (plan, lifetime free, suspend…) live in the web control center.
-        onRowTap: (row) => ClassicWeb.openAdmin('/users/${row['id']}'),
+        onRowTap: (row) => ClassicWeb.openAdmin('/users/${row['id']}', context),
         empty: Text(query.isEmpty ? 'No users yet.' : 'No users match "$query".',
             style: AppTypography.body.copyWith(color: p.textMuted)),
         columns: [

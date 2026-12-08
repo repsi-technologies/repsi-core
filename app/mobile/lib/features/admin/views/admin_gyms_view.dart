@@ -58,7 +58,7 @@ class _GymsTable extends ConsumerWidget {
         rows: rows,
         rowId: _id,
         // Details and actions (plan, lifetime free, suspend…) live in the web control center.
-        onRowTap: (row) => ClassicWeb.openAdmin('/gyms/${row['id']}'),
+        onRowTap: (row) => ClassicWeb.openAdmin('/gyms/${row['id']}', context),
         empty: Text(query.isEmpty ? 'No gyms yet.' : 'No gyms match "$query".',
             style: AppTypography.body.copyWith(color: p.textMuted)),
         columns: [
