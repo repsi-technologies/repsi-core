@@ -175,7 +175,10 @@ class GymAdminRepository {
         return [for (final r in items) JoinRequest.fromJson(Map<String, dynamic>.from(r as Map))];
       });
 
-  Future<void> approveJoin(String id) => _guard(() => _api.post('/invitations/join-requests/$id/approve'));
+  /// [setup]: plan, joining/due dates, dues, trainer and category applied while approving
+  /// (`JoinApproval` in app/api/app/api/v1/invitations.py). Null approves only.
+  Future<void> approveJoin(String id, {Map<String, dynamic>? setup}) =>
+      _guard(() => _api.post('/invitations/join-requests/$id/approve', data: setup));
 
   Future<void> declineJoin(String id) => _guard(() => _api.post('/invitations/join-requests/$id/decline'));
 }

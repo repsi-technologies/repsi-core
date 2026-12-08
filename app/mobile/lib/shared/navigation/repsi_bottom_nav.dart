@@ -13,10 +13,14 @@ class RepsiNavItem {
   final IconData? activeIcon;
   final String label;
 
+  /// False for the phone-only "More" tab: wide screens list its pages in the sidebar instead.
+  final bool inSidebar;
+
   const RepsiNavItem({
     required this.icon,
     this.activeIcon,
     required this.label,
+    this.inSidebar = true,
   });
 }
 
@@ -42,7 +46,7 @@ class RepsiBottomNav extends StatelessWidget {
           RepsiNavItem(icon: LucideIcons.users, label: context.l10n.navClients),
           RepsiNavItem(icon: LucideIcons.calendarDays, label: context.l10n.navSchedule),
           RepsiNavItem(icon: LucideIcons.messageSquare, label: context.l10n.messages),
-          RepsiNavItem(icon: LucideIcons.ellipsis, label: context.l10n.commonMore),
+          RepsiNavItem(icon: LucideIcons.ellipsis, label: context.l10n.commonMore, inSidebar: false),
         ];
       case UserRole.owner:
       case UserRole.manager:
@@ -51,7 +55,7 @@ class RepsiBottomNav extends StatelessWidget {
           RepsiNavItem(icon: LucideIcons.users, label: context.l10n.commonMembers),
           RepsiNavItem(icon: LucideIcons.scanLine, label: context.l10n.commonFrontDesk),
           RepsiNavItem(icon: LucideIcons.indianRupee, label: context.l10n.commonFinance),
-          RepsiNavItem(icon: LucideIcons.ellipsis, label: context.l10n.commonMore),
+          RepsiNavItem(icon: LucideIcons.ellipsis, label: context.l10n.commonMore, inSidebar: false),
         ];
       case UserRole.admin:
       case UserRole.superAdmin:
@@ -60,7 +64,7 @@ class RepsiBottomNav extends StatelessWidget {
           RepsiNavItem(icon: LucideIcons.dumbbell, label: context.l10n.navGyms),
           RepsiNavItem(icon: LucideIcons.users, label: context.l10n.navUsers),
           RepsiNavItem(icon: LucideIcons.chartNoAxesColumn, label: context.l10n.navAnalytics),
-          RepsiNavItem(icon: LucideIcons.settings, label: context.l10n.commonMore),
+          RepsiNavItem(icon: LucideIcons.settings, label: context.l10n.commonMore, inSidebar: false),
         ];
       case UserRole.user:
       case UserRole.staff:
@@ -69,7 +73,7 @@ class RepsiBottomNav extends StatelessWidget {
           RepsiNavItem(icon: LucideIcons.dumbbell, label: context.l10n.navWorkout),
           RepsiNavItem(icon: LucideIcons.activity, label: context.l10n.navProgress),
           RepsiNavItem(icon: LucideIcons.calendarDays, label: context.l10n.navClasses),
-          RepsiNavItem(icon: LucideIcons.ellipsis, label: context.l10n.commonMore),
+          RepsiNavItem(icon: LucideIcons.ellipsis, label: context.l10n.commonMore, inSidebar: false),
         ];
     }
   }

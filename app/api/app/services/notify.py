@@ -206,13 +206,22 @@ def notify_member(
 
     # WhatsApp: approved template linked to this event, plus recorded consent
     wa = _template(db, member.workspace_id, event_type, "whatsapp", language, workspace_language)
-    if wa and wa.provider_template_name and phone:
+    campaign, param_count, wa_body = None, None, None
+    if wa and wa.provider_template_name:
+        campaign, param_count, wa_body = wa.provider_template_name, wa.whatsapp_param_count, fill(wa.body, values)
+    elif platform_whatsapp_campaign(event_type, variables):
+        # The platform's approved reminder (no variables) when the gym has not linked its own.
+        campaign, param_count = platform_whatsapp_campaign(event_type, variables), 0
+        wa_body = fill(default_body, values)
+    if campaign and phone:
         params = [values.get("first_name"), gym_name] + [str(values[k]) for k in sorted(variables or {})]
+        if param_count is not None:
+            params = params[:param_count]
         if pref is None or not pref.whatsapp_enabled:
             add("whatsapp", status="skipped_no_consent", destination=mask_phone(phone))
         else:
-            add("whatsapp", status="queued", destination=mask_phone(phone), provider_template_name=wa.provider_template_name,
-                template_params=params, body=fill(wa.body, values))
+            add("whatsapp", status="queued", destination=mask_phone(phone), provider_template_name=campaign,
+                template_params=params, body=wa_body)
 
     # SMS: essential alerts only, and only with a configured provider
     if event_type in ESSENTIAL_EVENTS and phone and sms_configured():
@@ -233,6 +242,21 @@ def notify_member(
 def _mask_email(email: str) -> str:
     local, _, domain = email.partition("@")
     return f"{local[:2]}{'•' * max(1, len(local) - 2)}@{domain}"
+
+
+def platform_whatsapp_campaign(event_type: str, variables: Optional[dict]) -> Optional[str]:
+    """The platform's own WhatsApp reminder: the day before the due date and the gym's manual
+    "Remind" for dues. Other events need a template the gym links itself."""
+    from app.core.config import settings
+
+    campaign = (settings.WHATSAPP_DUE_REMINDER_CAMPAIGN or "").strip()
+    if not campaign:
+        return None
+    if event_type == "payment_due":
+        return campaign
+    if event_type == "membership_expiring" and str((variables or {}).get("days")) == "1":
+        return campaign
+    return None
 
 
 def safe_notify(db: Session, member: Optional[Member], event_type: str, dedupe_key: str, **kwargs) -> None:

@@ -172,14 +172,18 @@ def assign_membership(
     auto_renew: bool = False,
     event_type: str = "assigned",
     details: Optional[dict] = None,
+    end: Optional[date] = None,
 ) -> Membership:
+    """end overrides the plan's calendar end (e.g. a gym aligning a joiner to its own due date)."""
     if not plan.is_active:
         raise _conflict(f"Plan '{plan.name}' is not available for new memberships.")
     if price < 0:
         raise _invalid("Price cannot be negative.")
     if getattr(member, "fee_exempt", False):
         price = 0.0  # fee-exempt members (e.g. hostellers) never owe for a membership
-    end = period_end(start, plan.duration_months)
+    if end is not None and end <= start:
+        raise _invalid("The end date must be after the start date.")
+    end = end or period_end(start, plan.duration_months)
     if has_overlapping_period(db, member.id, member.workspace_id, start, end):
         raise _conflict("This member already has an active or frozen membership covering these dates.")
 

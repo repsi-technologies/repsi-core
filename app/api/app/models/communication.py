@@ -32,6 +32,9 @@ class MessageTemplate(Base, TimestampMixin, TenantMixin):
     body = Column(Text, nullable=False)  # placeholders: {{first_name}}, {{gym_name}}
     # Approved WhatsApp template / AiSensy API campaign name. WhatsApp sends require it.
     provider_template_name = Column(String(150), nullable=True)
+    # How many {{n}} variables the approved WhatsApp template has. Null keeps the default order
+    # [first_name, gym_name, event variables...]; 0 sends none, n sends the first n.
+    whatsapp_param_count = Column(Integer, nullable=True)
     # One template per language; sends pick the recipient's language, then the gym default, then English.
     language = Column(String(10), nullable=False, default="en")
     is_active = Column(Boolean, nullable=False, default=True)

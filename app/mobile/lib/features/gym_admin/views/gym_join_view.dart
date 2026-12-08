@@ -11,6 +11,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../data/gym_admin_repository.dart';
+import 'join_approval_sheet.dart';
 
 /// Public link a REPSI user opens (or scans) to ask to join this gym.
 /// The API reads the last path segment as the gym code, so the in-app scanner,
@@ -217,15 +218,25 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
   bool _busy = false;
 
   Future<void> _act(bool approve) async {
-    setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final repo = ref.read(gymAdminRepositoryProvider);
+    final name = widget.request.name ?? 'Member';
+    Map<String, dynamic>? setup;
+    if (approve && widget.request.role != 'trainer') {
+      setup = await JoinApprovalSheet.show(context, name);
+      if (setup == null || !mounted) return; // cancelled
+    }
+    setState(() => _busy = true);
     try {
-      approve ? await repo.approveJoin(widget.request.id) : await repo.declineJoin(widget.request.id);
+      approve
+          ? await repo.approveJoin(widget.request.id, setup: (setup?.isEmpty ?? true) ? null : setup)
+          : await repo.declineJoin(widget.request.id);
       messenger.showSnackBar(SnackBar(
-        content: Text(approve
-            ? '${widget.request.name ?? 'Member'} joined your gym. Assign a plan from their member page.'
-            : 'Request declined.'),
+        content: Text(!approve
+            ? 'Request declined.'
+            : setup?['plan_id'] != null
+                ? '$name joined your gym with their plan set up.'
+                : '$name joined your gym. Assign a plan from their member page.'),
       ));
       ref.invalidate(joinRequestsProvider);
     } catch (e) {

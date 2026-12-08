@@ -8,6 +8,7 @@ import '../../../shared/animations/repsi_stagger.dart';
 import '../../../shared/widgets/repsi_card.dart';
 import '../../auth/providers/auth_provider.dart';
 import 'admin_shop_view.dart';
+import '../../../core/web/classic_web.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/language_selector_sheet.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -20,11 +21,14 @@ class AdminMoreView extends ConsumerWidget {
     final menuItems = [
       {'icon': Icons.shopping_bag_outlined, 'title': 'Shop products & affiliate stats', 'id': 'shop'},
       {'icon': Icons.translate_rounded, 'title': context.l10n.commonLanguage, 'id': 'language'},
-      {'icon': Icons.tune_rounded, 'title': context.l10n.systemSettings},
-      {'icon': Icons.security_rounded, 'title': context.l10n.securityCompliance},
-      {'icon': Icons.api_rounded, 'title': context.l10n.apiWebhooks},
-      {'icon': Icons.notifications_none_rounded, 'title': context.l10n.systemAlerts},
-      {'icon': Icons.help_outline_rounded, 'title': context.l10n.platformSupport},
+      // The rest is the web control center (opens in the browser).
+      {'icon': Icons.dashboard_customize_outlined, 'title': 'Control center', 'web': '/overview'},
+      {'icon': Icons.how_to_reg_outlined, 'title': 'Gym approvals', 'web': '/gyms/approvals'},
+      {'icon': Icons.tune_rounded, 'title': context.l10n.systemSettings, 'web': '/settings'},
+      {'icon': Icons.security_rounded, 'title': 'Admins & audit log', 'web': '/audit-logs'},
+      {'icon': Icons.notifications_none_rounded, 'title': context.l10n.systemAlerts, 'web': '/health'},
+      {'icon': Icons.campaign_outlined, 'title': 'Notifications & email', 'web': '/notifications'},
+      {'icon': Icons.help_outline_rounded, 'title': context.l10n.platformSupport, 'web': '/support'},
     ];
 
     return Scaffold(
@@ -109,9 +113,7 @@ class AdminMoreView extends ConsumerWidget {
                           LanguageSelectorSheet.show(context);
                           return;
                         }
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(context.l10n.comingSoon('${item['title']}'))),
-                        );
+                        if (item['web'] != null) ClassicWeb.openAdmin(item['web'] as String);
                       },
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                       child: Row(
@@ -128,7 +130,7 @@ class AdminMoreView extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          Icon(Icons.chevron_right_rounded, size: 20, color: context.palette.textMuted),
+                          Icon(item['web'] != null ? Icons.north_east_rounded : Icons.chevron_right_rounded, size: 20, color: context.palette.textMuted),
                         ],
                       ),
                     ),

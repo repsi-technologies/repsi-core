@@ -1,14 +1,14 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.2.3');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.2.4');
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'Live notifications: unread badge on the bell, pop-up with sound and vibration, browser alerts',
-  'Switch between Personal and Gym (or Trainer) mode with one tap on your home screen',
-  'Add trainers by REP ID or by scanning the QR on their profile (long-press your REP ID to show it)',
-  'Shop: picks for your goal, featured deals, ratings, grid layout',
-  'Simpler workout summary (top weight instead of summed volume), back button and one Settings page with Light / Dark / System',
+  'Approve join requests with a plan, joining date, next due date, dues, trainer and category in one step',
+  'The sidebar stays on every page on tablets and computers, with a button to hide it to icons',
+  'College gyms: hostellers with no fee, roll numbers, duplicate UTR check, bulk approvals, vacation freeze',
+  'WhatsApp reminder the day before fees are due, plus reminders on the due date and when overdue',
+  'Super admin: gyms and users open the full control center (lifetime free, approvals, audit)',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

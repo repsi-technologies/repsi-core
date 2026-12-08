@@ -324,3 +324,98 @@ def test_bulk_freeze_by_category():
     other = make_gym("Vacation Other Gym")
     assert client.post(f"{API}/memberships/bulk-freeze", headers=other.headers["OWNER"],
                        json={**body, "member_ids": [gym.member_id]}).json()["frozen"] == 0
+
+
+# ─── Join request approved with plan, trainer, dates and dues ──────────
+
+
+def test_owner_sets_plan_trainer_dates_and_dues_while_approving_join():
+    gym = make_gym("Join Setup Gym", with_membership=False)
+    uid = uuid.uuid4().hex[:6]
+    solo = client.post(f"{API}/auth/register/member", json={
+        "full_name": "Asha Student", "email": f"join-{uid}@example.com", "password": "Password123!",
+        "account_type": "independent"}).json()
+    join = client.post(f"{API}/invitations/join-by-code", headers={"Authorization": f"Bearer {solo['access_token']}"},
+                       json={"code": gym.slug})
+    assert join.status_code == 200, join.text
+    req_id = join.json()["request_id"]
+
+    start, due = date.today() - timedelta(days=5), date.today() + timedelta(days=20)
+    # A due date without a plan, and a trainer from another gym, are refused (nothing approved).
+    bad = client.post(f"{API}/invitations/join-requests/{req_id}/approve", headers=gym.headers["OWNER"],
+                      json={"end_date": due.isoformat()})
+    assert bad.status_code == 422, bad.text
+    other = make_gym("Other Join Gym", with_membership=False)
+    bad = client.post(f"{API}/invitations/join-requests/{req_id}/approve", headers=gym.headers["OWNER"],
+                      json={"trainer_id": other.trainer_id})
+    assert bad.status_code == 404, bad.text
+
+    r = client.post(f"{API}/invitations/join-requests/{req_id}/approve", headers=gym.headers["OWNER"], json={
+        "plan_id": gym.plan_id, "start_date": start.isoformat(), "end_date": due.isoformat(), "amount_due": 999,
+        "trainer_id": gym.trainer_id, "member_category": "day_scholar", "roll_number": "21CS042"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["membership"]["end_date"] == due.isoformat() and body["membership"]["amount_due"] == 999
+
+    db = TestingSessionLocal()
+    try:
+        member = db.get(Member, body["member_id"])
+        assert member.trainer_id == gym.trainer_id and member.joined_date == start
+        assert member.member_category == "day_scholar" and member.roll_number == "21CS042" and not member.fee_exempt
+        ms = db.query(Membership).filter(Membership.member_id == member.id).one()
+        assert (ms.start_date, ms.end_date, ms.price_paid) == (start, due, 999)
+    finally:
+        db.close()
+
+
+def test_plain_approval_still_works_without_setup():
+    gym = make_gym("Plain Join Gym", with_membership=False)
+    uid = uuid.uuid4().hex[:6]
+    solo = client.post(f"{API}/auth/register/member", json={
+        "full_name": "Plain Joiner", "email": f"plain-{uid}@example.com", "password": "Password123!",
+        "account_type": "independent"}).json()
+    join = client.post(f"{API}/invitations/join-by-code", headers={"Authorization": f"Bearer {solo['access_token']}"},
+                       json={"code": gym.slug}).json()
+    r = client.post(f"{API}/invitations/join-requests/{join['request_id']}/approve", headers=gym.headers["OWNER"])
+    assert r.status_code == 200 and r.json()["membership"] is None, r.text
+
+
+# ─── Platform WhatsApp reminder (remainder_before_due) ─────────────────
+
+
+def _whatsapp_consent(gym):
+    from app.models.communication import NotificationPreference
+
+    db = TestingSessionLocal()
+    try:
+        db.add(NotificationPreference(workspace_id=gym.id, user_id=gym.user_ids["USER"], whatsapp_enabled=True))
+        db.commit()
+    finally:
+        db.close()
+
+
+def test_platform_due_tomorrow_whatsapp_uses_campaign_without_variables():
+    gym = make_gym("Platform WA Gym")
+    _whatsapp_consent(gym)
+    _set_end(gym, gym.member_id, date.today() + timedelta(days=3))
+    jobs.membership_reminders(TestingSessionLocal())
+    assert not [d for d in _deliveries(gym.member_id, "membership_expiring") if d.channel == "whatsapp"]
+
+    _set_end(gym, gym.member_id, date.today() + timedelta(days=1))
+    jobs.membership_reminders(TestingSessionLocal())
+    wa = [d for d in _deliveries(gym.member_id, "membership_expiring") if d.channel == "whatsapp"]
+    assert len(wa) == 1 and wa[0].provider_template_name == "remainder_before_due" and wa[0].template_params == []
+
+
+def test_gym_template_param_count_trims_whatsapp_params():
+    gym = make_gym("Param Count Gym")
+    _whatsapp_consent(gym)
+    r = client.post(f"{API}/message-templates", headers=gym.headers["OWNER"], json={
+        "name": "Due soon", "channel": "whatsapp", "category": "membership_due_today",
+        "body": "Hi {{first_name}}, your fee is due today.", "provider_template_name": "due_today_v1",
+        "whatsapp_param_count": 1})
+    assert r.status_code in (200, 201) and r.json()["whatsapp_param_count"] == 1, r.text
+    _set_end(gym, gym.member_id, date.today())
+    jobs.membership_reminders(TestingSessionLocal())
+    wa = [d for d in _deliveries(gym.member_id, "membership_due_today") if d.channel == "whatsapp"]
+    assert len(wa) == 1 and len(wa[0].template_params) == 1

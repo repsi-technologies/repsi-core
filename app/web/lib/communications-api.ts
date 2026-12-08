@@ -94,6 +94,8 @@ export interface MessageTemplate {
   subject?: string | null;
   body: string;
   provider_template_name?: string | null;
+  /** Variables in the approved WhatsApp template; null sends the default list. */
+  whatsapp_param_count?: number | null;
   is_active: boolean;
   created_at: string;
 }

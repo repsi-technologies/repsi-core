@@ -7,13 +7,13 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 LATEST = {
-    "version": "0.2.2",
+    "version": "0.2.4",
     "notes": [
-        "Your REP ID: gyms invite you as a member or trainer, you accept in the app",
-        "Separate gym and trainer codes; owners no longer create accounts for people",
-        "In-app notifications now show in personal mode, plus an email verification prompt",
-        "Shop: search, Amazon and Nutrabay products, more categories",
-        "Fixes: stuck activity uploads, nutrition future dates, settings links, compact AI allowance",
+        "Approve join requests with a plan, joining date, next due date, dues, trainer and category in one step",
+        "The sidebar stays on every page on tablets and computers, with a button to hide it to icons",
+        "College gyms: hostellers with no fee, roll numbers, duplicate UTR check, bulk approvals, vacation freeze",
+        "WhatsApp reminder the day before fees are due, plus reminders on the due date and when overdue",
+        "Super admin: gyms and users open the full control center (lifetime free, approvals, audit)",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",

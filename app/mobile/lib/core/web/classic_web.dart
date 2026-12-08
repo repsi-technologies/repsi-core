@@ -15,6 +15,16 @@ class ClassicWeb {
     return Uri.parse(origin).replace(path: '/login', queryParameters: {'redirect': target});
   }
 
+  /// The platform control center (super admin) on the web: gyms, users, lifetime-free, approvals,
+  /// audit, support. It has its own sign-in, so the link goes straight to the page.
+  static const adminOrigin = 'https://www.repsi.app';
+
+  static Future<bool> openAdmin(String path) => launchUrl(
+        Uri.parse('$adminOrigin/superadmin${path.isEmpty || path.startsWith('/') ? path : '/$path'}'),
+        mode: LaunchMode.externalApplication,
+        webOnlyWindowName: '_blank',
+      );
+
   static Future<bool> open(String? workspaceSlug, String path) =>
       launchUrl(pageUri(workspaceSlug, path), mode: LaunchMode.externalApplication, webOnlyWindowName: '_blank');
 }

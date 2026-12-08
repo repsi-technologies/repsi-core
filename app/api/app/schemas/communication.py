@@ -105,6 +105,7 @@ class TemplateCreate(BaseModel):
     subject: Optional[str] = Field(None, max_length=255)
     body: str = Field(min_length=2, max_length=4000)
     provider_template_name: Optional[str] = Field(None, max_length=150, pattern=r"^[A-Za-z0-9_\-\s]+$")
+    whatsapp_param_count: Optional[int] = Field(None, ge=0, le=10)
     language: str = Field("en", max_length=10)
 
     @field_validator("language")
@@ -121,6 +122,7 @@ class TemplateUpdate(BaseModel):
     subject: Optional[str] = Field(None, max_length=255)
     body: Optional[str] = Field(None, min_length=2, max_length=4000)
     provider_template_name: Optional[str] = Field(None, max_length=150, pattern=r"^[A-Za-z0-9_\-\s]+$")
+    whatsapp_param_count: Optional[int] = Field(None, ge=0, le=10)
     is_active: Optional[bool] = None
     language: Optional[str] = Field(None, max_length=10)
 
@@ -145,6 +147,7 @@ class TemplateResponse(BaseModel):
     subject: Optional[str] = None
     body: str
     provider_template_name: Optional[str] = None
+    whatsapp_param_count: Optional[int] = None
     language: str = "en"
     is_active: bool
     created_at: datetime

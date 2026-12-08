@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
@@ -7,6 +8,7 @@ import '../models/user_model.dart';
 import '../widgets/repsi_white_logo.dart';
 import '../../core/responsive/responsive.dart';
 import 'repsi_bottom_nav.dart';
+import 'sidebar_account_card.dart';
 
 /// Layout breakpoints shared by every shell and wide-screen screen.
 class RepsiBreakpoints {
@@ -41,9 +43,34 @@ class RepsiSideLink {
   });
 }
 
-/// One scaffold for every role shell: bottom bar on phones, icon rail on tablets,
-/// labelled sidebar on desktop and the web dashboard. The pages stay the same.
-class RepsiAdaptiveScaffold extends StatelessWidget {
+/// What the signed-in shell shows in the sidebar. The sidebar itself is drawn once, around the
+/// whole app, by [RepsiWideNavFrame], so pages opened from it (plans, gym code, tools…) keep it.
+class WideNavConfig {
+  final Object owner;
+  final BuildContext hostContext;
+  final List<RepsiNavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final List<RepsiSideLink> links;
+  final bool accountFooter;
+
+  const WideNavConfig({
+    required this.owner,
+    required this.hostContext,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+    required this.links,
+    required this.accountFooter,
+  });
+}
+
+/// The active shell's sidebar, or null (signed out, splash, onboarding).
+final wideNavController = ValueNotifier<WideNavConfig?>(null);
+
+/// One scaffold for every role shell: bottom bar on phones; on tablets and desktop the shell
+/// hands its tabs to [RepsiWideNavFrame], which keeps the sidebar on every page.
+class RepsiAdaptiveScaffold extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final UserRole role;
@@ -76,50 +103,174 @@ class RepsiAdaptiveScaffold extends StatelessWidget {
   });
 
   @override
+  State<RepsiAdaptiveScaffold> createState() => _RepsiAdaptiveScaffoldState();
+}
+
+class _RepsiAdaptiveScaffoldState extends State<RepsiAdaptiveScaffold> {
+  void _register(List<RepsiNavItem> items) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      wideNavController.value = WideNavConfig(
+        owner: this,
+        hostContext: context,
+        items: items,
+        currentIndex: widget.currentIndex,
+        onTap: widget.onTap,
+        links: widget.sideLinks,
+        accountFooter: widget.sidebarFooter != null,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    // Not during the tree lock: clear after this frame, unless another shell took over.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (wideNavController.value?.owner == this) wideNavController.value = null;
+    });
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final items = customItems ?? RepsiBottomNav.getItemsForRole(context, role);
+    final items = widget.customItems ?? RepsiBottomNav.getItemsForRole(context, widget.role);
 
     if (width < RepsiBreakpoints.rail) {
       return Scaffold(
-        backgroundColor: backgroundColor,
-        body: body,
+        backgroundColor: widget.backgroundColor,
+        body: widget.body,
         bottomNavigationBar: RepsiBottomNav(
-          currentIndex: currentIndex,
-          onTap: onTap,
-          role: role,
-          customItems: customItems,
+          currentIndex: widget.currentIndex,
+          onTap: widget.onTap,
+          role: widget.role,
+          customItems: widget.customItems,
         ),
       );
     }
 
+    _register(items);
     return Scaffold(
-      backgroundColor: backgroundColor,
-      body: Row(
+      backgroundColor: widget.backgroundColor,
+      body: widget.maxBodyWidth == null
+          ? widget.body
+          : Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: widget.maxBodyWidth!),
+                child: widget.body,
+              ),
+            ),
+    );
+  }
+}
+
+/// Wraps the whole app (MaterialApp.builder): on tablets and desktop, while a signed-in shell is
+/// up, the sidebar stays beside every page, including ones pushed over the shell. The sidebar can
+/// be collapsed to an icon rail; the choice is remembered.
+class RepsiWideNavFrame extends StatefulWidget {
+  const RepsiWideNavFrame({super.key, required this.child, this.prefs});
+  final Widget child;
+  final SharedPreferences? prefs;
+
+  static const prefKey = 'sidebar_expanded';
+
+  @override
+  State<RepsiWideNavFrame> createState() => _RepsiWideNavFrameState();
+}
+
+class _RepsiWideNavFrameState extends State<RepsiWideNavFrame> {
+  // The sidebar needs an Overlay above it for tooltips; the app's own sits inside the Navigator.
+  late final OverlayEntry _entry = OverlayEntry(builder: _buildFrame);
+  bool? _expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = widget.prefs?.getBool(RepsiWideNavFrame.prefKey);
+    wideNavController.addListener(_refresh);
+  }
+
+  @override
+  void didUpdateWidget(RepsiWideNavFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    wideNavController.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (_entry.mounted) _entry.markNeedsBuild();
+  }
+
+  void _toggle(bool currentlyExpanded) {
+    _expanded = !currentlyExpanded;
+    widget.prefs?.setBool(RepsiWideNavFrame.prefKey, _expanded!);
+    _refresh();
+  }
+
+  /// Back to the shell before switching tab or opening a shortcut, so pages don't pile up.
+  void _toShell(WideNavConfig cfg) {
+    if (!cfg.hostContext.mounted) return;
+    final route = ModalRoute.of(cfg.hostContext);
+    final nav = Navigator.maybeOf(cfg.hostContext);
+    if (route != null && nav != null && !route.isCurrent) nav.popUntil((r) => r == route);
+  }
+
+  // Keeps the app's Navigator (and every open page) when the sidebar appears or goes away.
+  final _childKey = GlobalKey(debugLabel: 'repsi-app-body');
+
+  Widget _buildFrame(BuildContext context) {
+    final cfg = wideNavController.value;
+    final width = MediaQuery.sizeOf(context).width;
+    final show = cfg != null && width >= RepsiBreakpoints.rail && cfg.hostContext.mounted;
+    // Own semantics container: a page's modal barrier (BlockSemantics) must not hide the sidebar
+    // from screen readers and keyboard users.
+    final body = Expanded(
+      child: Semantics(container: true, explicitChildNodes: true, child: KeyedSubtree(key: _childKey, child: widget.child)),
+    );
+    if (!show) return Row(textDirection: TextDirection.ltr, children: [body]);
+    final extended = _expanded ?? width >= RepsiBreakpoints.sidebar;
+    return Material(
+      color: context.palette.background,
+      child: Row(
         children: [
           RepsiSideNav(
-            items: items,
-            currentIndex: currentIndex,
-            onTap: onTap,
-            extended: width >= RepsiBreakpoints.sidebar,
-            links: sideLinks,
-            footer: sidebarFooter,
+            items: cfg.items,
+            currentIndex: cfg.currentIndex,
+            onTap: (i) {
+              _toShell(cfg);
+              cfg.onTap(i);
+            },
+            extended: extended,
+            onToggle: () => _toggle(extended),
+            links: [
+              for (final l in cfg.links)
+                RepsiSideLink(
+                  icon: l.icon,
+                  label: l.label,
+                  group: l.group,
+                  external: l.external,
+                  onTap: () {
+                    if (!l.external) _toShell(cfg);
+                    l.onTap();
+                  },
+                ),
+            ],
+            footer: cfg.accountFooter ? SidebarAccountCard(sheetContext: cfg.hostContext, extended: extended) : null,
           ),
-          Expanded(
-            child: maxBodyWidth == null
-                ? body
-                : Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: maxBodyWidth!),
-                      child: body,
-                    ),
-                  ),
-          ),
+          body,
         ],
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => Overlay(initialEntries: [_entry]);
 }
 
 class RepsiSideNav extends StatelessWidget {
@@ -130,6 +281,9 @@ class RepsiSideNav extends StatelessWidget {
   final List<RepsiSideLink> links;
   final Widget? footer;
 
+  /// Collapses the sidebar to icons / expands it again.
+  final VoidCallback? onToggle;
+
   const RepsiSideNav({
     super.key,
     required this.items,
@@ -138,6 +292,7 @@ class RepsiSideNav extends StatelessWidget {
     required this.extended,
     this.links = const [],
     this.footer,
+    this.onToggle,
   });
 
   @override
@@ -157,21 +312,25 @@ class RepsiSideNav extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(extended ? 20 : 0, 20, 0, 24),
-              child: Align(
-                alignment: extended ? Alignment.centerLeft : Alignment.center,
-                child: RepsiWhiteLogo(
-                  height: extended ? 26 : null,
-                  width: extended ? null : 48,
-                  color: palette.text,
-                ),
-              ),
+              padding: EdgeInsets.fromLTRB(extended ? 20 : 0, 16, extended ? 8 : 0, onToggle == null ? 24 : 12),
+              child: extended
+                  ? Row(children: [
+                      RepsiWhiteLogo(height: 26, color: palette.text),
+                      const Spacer(),
+                      if (onToggle != null) _toggleButton(palette, collapse: true),
+                    ])
+                  : Column(children: [
+                      RepsiWhiteLogo(width: 48, color: palette.text),
+                      if (onToggle != null) ...[const SizedBox(height: 8), _toggleButton(palette, collapse: false)],
+                    ]),
             ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
                   for (var i = 0; i < items.length; i++)
+                    // "More" is a phone tab: on wide screens its pages are sidebar links.
+                    if (items[i].inSidebar)
                     _tile(
                       context,
                       icon: i == currentIndex ? (items[i].activeIcon ?? items[i].icon) : items[i].icon,
@@ -221,6 +380,13 @@ class RepsiSideNav extends StatelessWidget {
       ),
     );
   }
+
+  Widget _toggleButton(RepsiPalette palette, {required bool collapse}) => IconButton(
+        tooltip: collapse ? 'Hide sidebar' : 'Show sidebar',
+        onPressed: onToggle,
+        icon: Icon(collapse ? Icons.keyboard_double_arrow_left_rounded : Icons.keyboard_double_arrow_right_rounded,
+            size: 20, color: palette.textSecondary),
+      );
 
   Widget _tile(
     BuildContext context, {

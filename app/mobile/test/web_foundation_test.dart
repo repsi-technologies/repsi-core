@@ -13,8 +13,19 @@ import 'package:mobile/shared/widgets/repsi_data_table.dart';
 
 Widget _app(Widget child, Size size) => MediaQuery(
       data: MediaQueryData(size: size),
-      child: MaterialApp(theme: AppTheme.light(), home: child),
+      // Same as main.dart: the sidebar frame wraps every page.
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        builder: (context, page) => RepsiWideNavFrame(child: page!),
+        home: child,
+      ),
     );
+
+/// The shell hands its tabs to the frame after its first frame.
+Future<void> _pumpShell(WidgetTester tester, Widget app) async {
+  await tester.pumpWidget(app);
+  await tester.pump();
+}
 
 const _items = [
   RepsiNavItem(icon: LucideIcons.house, label: 'Home'),
@@ -103,7 +114,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       int? tapped;
-      await tester.pumpWidget(shell(const Size(1440, 900), onTap: (i) => tapped = i));
+      await _pumpShell(tester, shell(const Size(1440, 900), onTap: (i) => tapped = i));
       expect(find.byType(RepsiBottomNav), findsNothing);
       final side = tester.widget<RepsiSideNav>(find.byType(RepsiSideNav));
       expect(side.extended, isTrue);
@@ -116,7 +127,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       var opened = false;
-      await tester.pumpWidget(_app(
+      await _pumpShell(tester, _app(
         RepsiAdaptiveScaffold(
           currentIndex: 0,
           onTap: (_) {},
@@ -138,8 +149,57 @@ void main() {
       tester.view.physicalSize = const Size(800, 1100);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(shell(const Size(800, 1100)));
+      await _pumpShell(tester, shell(const Size(800, 1100)));
       expect(tester.widget<RepsiSideNav>(find.byType(RepsiSideNav)).extended, isFalse);
+    });
+
+    testWidgets('sidebar stays on pages opened over the shell and hides More', (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      int? tapped;
+      late BuildContext shellContext;
+      await _pumpShell(tester, _app(
+        Builder(builder: (context) {
+          shellContext = context;
+          return RepsiAdaptiveScaffold(
+            currentIndex: 0,
+            onTap: (i) => tapped = i,
+            customItems: const [..._items, RepsiNavItem(icon: LucideIcons.ellipsis, label: 'More', inSidebar: false)],
+            body: const Text('page'),
+          );
+        }),
+        const Size(1440, 900),
+      ));
+      expect(find.text('More'), findsNothing);
+      Navigator.of(shellContext).push(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('plans page'))));
+      await tester.pumpAndSettle();
+      expect(find.text('plans page'), findsOneWidget);
+      expect(find.byType(RepsiSideNav), findsOneWidget);
+      // Still reachable by screen readers / keyboard while the page is open.
+      final semantics = tester.ensureSemantics();
+      await tester.pump();
+      expect(find.bySemanticsLabel('Members'), findsOneWidget);
+      semantics.dispose();
+      // A tab from the sidebar closes the page and switches tab.
+      await tester.tap(find.text('Members'));
+      await tester.pumpAndSettle();
+      expect(tapped, 1);
+      expect(find.text('plans page'), findsNothing);
+    });
+
+    testWidgets('sidebar collapses to icons and expands again', (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpShell(tester, shell(const Size(1440, 900)));
+      expect(tester.widget<RepsiSideNav>(find.byType(RepsiSideNav)).extended, isTrue);
+      await tester.tap(find.byTooltip('Hide sidebar'));
+      await tester.pump();
+      expect(tester.widget<RepsiSideNav>(find.byType(RepsiSideNav)).extended, isFalse);
+      await tester.tap(find.byTooltip('Show sidebar'));
+      await tester.pump();
+      expect(tester.widget<RepsiSideNav>(find.byType(RepsiSideNav)).extended, isTrue);
     });
   });
 

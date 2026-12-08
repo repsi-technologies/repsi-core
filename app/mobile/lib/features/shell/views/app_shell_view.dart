@@ -11,6 +11,8 @@ import '../../../shared/navigation/repsi_adaptive_scaffold.dart';
 import '../../../shared/navigation/sidebar_account_card.dart';
 import '../../workspaces/providers/workspace_provider.dart';
 import '../../owner_tools/owner_tools.dart';
+import '../../coaching/views/trainer_requests_view.dart';
+import '../../staff/views/staff_admin_views.dart';
 import '../../../app/theme/repsi_palette.dart';
 
 class AppShellView extends ConsumerStatefulWidget {
@@ -55,6 +57,14 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
       RepsiSideLink(icon: LucideIcons.creditCard, label: context.l10n.membershipPlans, group: 'Gym', onTap: () => context.push(RouteNames.membershipPlans)),
       RepsiSideLink(icon: LucideIcons.lightbulb, label: context.l10n.businessInsights, group: 'Gym', onTap: () => context.push(RouteNames.aiInsights)),
       RepsiSideLink(icon: LucideIcons.bell, label: context.l10n.commonNotifications, group: 'Gym', onTap: () => context.push(RouteNames.notifications)),
+      // Everything that was under More on phones.
+      RepsiSideLink(icon: LucideIcons.userPlus, label: context.l10n.addTrainer, group: 'Staff', onTap: () => context.push(RouteNames.addTrainer)),
+      RepsiSideLink(icon: LucideIcons.inbox, label: context.l10n.trainerRequests, group: 'Staff',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TrainerRequestsView()))),
+      RepsiSideLink(icon: LucideIcons.shieldCheck, label: context.l10n.staffAndPermissions, group: 'Staff',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StaffPermissionsView()))),
+      RepsiSideLink(icon: LucideIcons.clock3, label: context.l10n.staffAttendance, group: 'Staff',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StaffAttendanceView()))),
       for (final t in ownerTools) tool(t.icon, t.label, t.page),
       RepsiSideLink(icon: LucideIcons.settings, label: 'Settings', group: 'Manage', onTap: () => context.push(RouteNames.settings)),
     ];

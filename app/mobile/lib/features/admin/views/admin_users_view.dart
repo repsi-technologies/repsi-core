@@ -9,6 +9,7 @@ import '../../../shared/widgets/repsi_avatar.dart';
 import '../../../shared/widgets/repsi_data_table.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_badge.dart';
+import '../../../core/web/classic_web.dart';
 import '../data/admin_api.dart';
 import 'admin_list_scaffold.dart';
 
@@ -57,6 +58,8 @@ class _UsersTable extends ConsumerWidget {
       data: (rows) => RepsiDataTable<Map<String, dynamic>>(
         rows: rows,
         rowId: _id,
+        // Details and actions (plan, lifetime free, suspend…) live in the web control center.
+        onRowTap: (row) => ClassicWeb.openAdmin('/users/${row['id']}'),
         empty: Text(query.isEmpty ? 'No users yet.' : 'No users match "$query".',
             style: AppTypography.body.copyWith(color: p.textMuted)),
         columns: [

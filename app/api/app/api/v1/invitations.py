@@ -793,9 +793,74 @@ def list_workspace_join_requests(
     }
 
 
+class JoinApproval(BaseModel):
+    """Optional set-up done while approving a member: what the gym would otherwise do on the
+    member's page right after approval."""
+    model_config = ConfigDict(extra="forbid")
+
+    plan_id: Optional[str] = None
+    # Joining date: the member's join date and the start of the first membership period.
+    start_date: Optional[date] = None
+    # First due date (end of the first period). Defaults to the plan's length from the start date.
+    end_date: Optional[date] = None
+    # What this first period costs (the dues). Defaults to the plan price; 0 for fee-exempt members.
+    amount_due: Optional[float] = Field(None, ge=0, le=10_000_000)
+    trainer_id: Optional[str] = None
+    member_category: Optional[Literal["general", "hosteller", "day_scholar", "staff"]] = None
+    fee_exempt: Optional[bool] = None
+    roll_number: Optional[str] = Field(None, max_length=50)
+    department: Optional[str] = Field(None, max_length=100)
+    academic_year: Optional[str] = Field(None, max_length=20)
+    hostel_name: Optional[str] = Field(None, max_length=100)
+    notes: Optional[str] = Field(None, max_length=2000)
+
+
+def _apply_join_setup(db: Session, tenant: TenantContext, member: Member, setup: JoinApproval) -> Optional[dict]:
+    """Applies the approver's choices to the new member. Returns the created membership, if any."""
+    from app.api.v1.members import _institution_fields
+    from app.models.member import MembershipPlan
+    from app.services import membership_lifecycle
+
+    values = setup.model_dump(exclude_unset=True)
+    if setup.end_date and not setup.plan_id:
+        raise HTTPException(status_code=422, detail="Choose a plan to set a due date.")
+    db.flush()  # the membership needs the member's id
+    if setup.start_date:
+        member.joined_date = setup.start_date
+    if setup.notes and setup.notes.strip():
+        member.notes = setup.notes.strip()
+    if setup.trainer_id and not db.query(Trainer.id).filter(
+            Trainer.id == setup.trainer_id, Trainer.workspace_id == tenant.workspace_id).first():
+        raise HTTPException(status_code=404, detail="Trainer not found in this gym.")
+    if {"member_category", "fee_exempt", "roll_number", "department", "academic_year", "hostel_name"} & values.keys():
+        for key, value in _institution_fields(values, member).items():
+            setattr(member, key, value)
+    result = None
+    if setup.plan_id:
+        plan = db.query(MembershipPlan).filter(
+            MembershipPlan.id == setup.plan_id, MembershipPlan.workspace_id == tenant.workspace_id).first()
+        if plan is None:
+            raise HTTPException(status_code=404, detail="Membership plan not found.")
+        price = setup.amount_due if setup.amount_due is not None else plan.price
+        membership = membership_lifecycle.assign_membership(
+            db, member, plan, setup.start_date or date.today(), 0.0 if member.fee_exempt else float(price),
+            tenant.user_id, end=setup.end_date, details={"source": "join_request"},
+        )
+        result = {"id": membership.id, "plan_name": plan.name, "start_date": membership.start_date.isoformat(),
+                  "end_date": membership.end_date.isoformat(), "amount_due": membership.price_paid}
+    if setup.trainer_id:
+        # Same path as assigning from the member page (trainer sees the client, history row, notification).
+        # Last, because it commits.
+        from app.services.trainer import TrainerService
+
+        TrainerService(db, tenant).assign_client_to_trainer(setup.trainer_id, member.id)
+    return result
+
+
 @router.post("/join-requests/{request_id}/approve")
 def approve_join_request(
     request_id: str,
+    setup: Optional[JoinApproval] = None,
     tenant: TenantContext = Depends(require_roles("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")),
     db: Session = Depends(get_db),
 ):
@@ -827,13 +892,15 @@ def approve_join_request(
 
     _assert_join_capacity(db, tenant.workspace_id, InvitationRole.MEMBER, user.id, user.email)
 
-    _grant_member(db, tenant.workspace_id, user)
+    member = _grant_member(db, tenant.workspace_id, user)
+    membership = _apply_join_setup(db, tenant, member, setup) if setup else None
 
     req.status = "approved"
     req.reviewed_by_user_id = tenant.user_id
     req.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
     db.commit()
-    return {"status": "approved", "request_id": req.id, "user_id": user.id, "workspace_id": tenant.workspace_id}
+    return {"status": "approved", "request_id": req.id, "user_id": user.id, "workspace_id": tenant.workspace_id,
+            "member_id": member.id, "membership": membership}
 
 
 @router.post("/join-requests/{request_id}/decline")
@@ -1020,7 +1087,7 @@ def decline_my_invite(invite_id: str, tenant: TenantContext = Depends(get_curren
     return {"status": "declined"}
 
 
-def _grant_member(db: Session, workspace_id: str, user: User) -> None:
+def _grant_member(db: Session, workspace_id: str, user: User) -> Member:
     """Active USER membership + a Member row linked to the account (reused, never duplicated)."""
     membership = (
         db.query(WorkspaceMember)
@@ -1044,17 +1111,17 @@ def _grant_member(db: Session, workspace_id: str, user: User) -> None:
     )
     if member is None:
         first, _, last = (user.full_name or "Member").strip().partition(" ")
-        db.add(
-            Member(
-                workspace_id=workspace_id,
-                user_id=user.id,
-                first_name=first or "Member",
-                last_name=last,
-                email=normalized_email,
-                phone=user.phone_e164 or user.phone or "",
-                status=MemberStatus.ACTIVE,
-                joined_date=date.today(),
-            )
+        member = Member(
+            workspace_id=workspace_id,
+            user_id=user.id,
+            first_name=first or "Member",
+            last_name=last,
+            email=normalized_email,
+            phone=user.phone_e164 or user.phone or "",
+            status=MemberStatus.ACTIVE,
+            joined_date=date.today(),
         )
+        db.add(member)
     elif member.user_id in (None, user.id):
         member.user_id = user.id
+    return member

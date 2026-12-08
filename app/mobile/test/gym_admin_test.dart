@@ -9,6 +9,7 @@ import 'package:mobile/features/gym_admin/data/gym_admin_repository.dart';
 import 'package:mobile/features/gym_admin/views/gym_join_view.dart';
 import 'package:mobile/features/gym_admin/views/membership_plans_view.dart';
 import 'package:mobile/features/gym_admin/views/payment_approvals_view.dart';
+import 'package:mobile/features/owner_tools/trainers/owner_trainers_api.dart';
 
 class _FakeRepo extends GymAdminRepository {
   _FakeRepo() : super(ApiClient(storage: SecureStorageService()));
@@ -30,7 +31,8 @@ class _FakeRepo extends GymAdminRepository {
   }
 
   @override
-  Future<void> approveJoin(String id) async => calls.add('approveJoin:$id');
+  Future<void> approveJoin(String id, {Map<String, dynamic>? setup}) async =>
+      calls.add('approveJoin:$id:${setup?['plan_id'] ?? '-'}:${setup?['end_date'] ?? '-'}:${setup?['amount_due'] ?? '-'}');
 
   @override
   Future<void> declineJoin(String id) async => calls.add('declineJoin:$id');
@@ -74,6 +76,7 @@ Future<_FakeRepo> _pump(WidgetTester tester, Widget screen, Size size, {bool dar
       gymAdminRepositoryProvider.overrideWithValue(repo),
       paymentSubmissionsProvider.overrideWith((ref, q) async => q.status == 'approved' ? const [] : const [_sub]),
       gymPlansProvider.overrideWith((ref) async => _plans),
+      ownerTrainersProvider.overrideWith((ref) async => const []),
       activeGymCodeProvider.overrideWithValue('nitheesh-gym'),
       joinRequestsProvider.overrideWith((ref) async => const [
             JoinRequest(id: 'j1', name: 'Muthu Kumar', phone: '+919876500001', message: 'I train here in the mornings'),
@@ -106,7 +109,27 @@ void main() {
       expect(find.text('Muthu Kumar'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Approve'));
       await tester.pumpAndSettle();
-      expect(repo.calls, ['approveJoin:j1']);
+      // The set-up sheet: "Approve only" approves without a plan.
+      expect(find.text('Approve Muthu Kumar'), findsOneWidget);
+      await tester.tap(find.text('Approve only'));
+      await tester.pumpAndSettle();
+      expect(repo.calls, ['approveJoin:j1:-:-:-']);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('approving with a plan sends the due date and dues ($tag)', (tester) async {
+      final repo = await _pump(tester, const GymJoinView(), Size(size.width, 1800));
+      await tester.tap(find.widgetWithText(FilledButton, 'Approve'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('No plan yet'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Monthly').last);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, '1200'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Approve').last);
+      await tester.pumpAndSettle();
+      expect(repo.calls.single, startsWith('approveJoin:j1:p1:'));
+      expect(repo.calls.single, endsWith(':1200.0'));
       expect(tester.takeException(), isNull);
     });
 

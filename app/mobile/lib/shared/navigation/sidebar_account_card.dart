@@ -11,7 +11,13 @@ import '../widgets/repsi_profile_bottom_sheet.dart';
 /// Who is signed in, at the foot of the desktop sidebar: name, role and gym, opening the profile
 /// sheet (theme, language, switch gym, sign out). Phones reach the same sheet from their tabs.
 class SidebarAccountCard extends ConsumerWidget {
-  const SidebarAccountCard({super.key});
+  const SidebarAccountCard({super.key, this.sheetContext, this.extended});
+
+  /// Context to open the account sheet from (the sidebar frame sits above the app's Navigator).
+  final BuildContext? sheetContext;
+
+  /// Labelled or avatar-only; defaults to the screen width.
+  final bool? extended;
 
   static String roleLabel(String role, {required bool independent}) {
     if (independent) return 'Personal';
@@ -32,7 +38,7 @@ class SidebarAccountCard extends ConsumerWidget {
     if (user == null) return const SizedBox.shrink();
     final p = context.palette;
     // Same breakpoint at which the rail becomes the labelled sidebar.
-    final extended = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
+    final extended = this.extended ?? MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
     final role = roleLabel(user.role, independent: user.isIndependent);
     final gym = user.gymName;
     final subtitle = gym != null && gym.isNotEmpty && !user.isIndependent ? '$role · $gym' : role;
@@ -49,7 +55,7 @@ class SidebarAccountCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: () => RepsiProfileBottomSheet.show(context),
+            onTap: () => RepsiProfileBottomSheet.show(sheetContext != null && sheetContext!.mounted ? sheetContext! : context),
             child: Padding(
               padding: EdgeInsets.all(extended ? 10 : 8),
               child: extended

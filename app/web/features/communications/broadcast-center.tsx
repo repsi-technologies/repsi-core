@@ -382,7 +382,7 @@ function History({ refreshKey }: { refreshKey: number }) {
 }
 
 function Templates({ templates, reload }: { templates: MessageTemplate[]; reload: () => void }) {
-  const [form, setForm] = useState({ name: "", channel: "in_app" as CommChannel, category: "announcement" as MessageTemplate["category"], subject: "", body: "", provider_template_name: "" });
+  const [form, setForm] = useState({ name: "", channel: "in_app" as CommChannel, category: "announcement" as MessageTemplate["category"], subject: "", body: "", provider_template_name: "", whatsapp_param_count: "" });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const save = async () => {
@@ -393,8 +393,9 @@ function Templates({ templates, reload }: { templates: MessageTemplate[]; reload
         ...form,
         subject: form.subject || null,
         provider_template_name: form.channel === "whatsapp" ? form.provider_template_name : null,
+        whatsapp_param_count: form.channel === "whatsapp" && form.whatsapp_param_count !== "" ? Number(form.whatsapp_param_count) : null,
       });
-      setForm({ ...form, name: "", subject: "", body: "", provider_template_name: "" });
+      setForm({ ...form, name: "", subject: "", body: "", provider_template_name: "", whatsapp_param_count: "" });
       reload();
     } catch (e) {
       setError((e as Error).message);
@@ -450,6 +451,13 @@ function Templates({ templates, reload }: { templates: MessageTemplate[]; reload
         {form.channel === "whatsapp" && (
           <Field label={tr("communications.approved_whatsapp_template_campaign_name")} htmlFor="tpl-provider" hint={tr("communications.exactly_as_approved_in_aisensy")}>
             <input id="tpl-provider" className={inputClass} value={form.provider_template_name} onChange={(e) => setForm({ ...form, provider_template_name: e.target.value })} />
+          </Field>
+        )}
+        {form.channel === "whatsapp" && (
+          <Field label="Variables in the approved template" htmlFor="tpl-params"
+            hint="How many {{1}}, {{2}}… the template has in AiSensy. 0 if it has none. Leave empty to send them all.">
+            <input id="tpl-params" type="number" min={0} max={10} inputMode="numeric" className={inputClass} value={form.whatsapp_param_count}
+              onChange={(e) => setForm({ ...form, whatsapp_param_count: e.target.value })} />
           </Field>
         )}
         <Field label={tr("communications.subject_title")} htmlFor="tpl-subject"><input id="tpl-subject" className={inputClass} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></Field>

@@ -295,6 +295,7 @@ def _apply_operations_module_migrations(conn, inspector, dialect_name: str) -> N
     ])
     _add_missing_columns(conn, inspector, "message_templates", [
         ("language", "VARCHAR(10) NOT NULL DEFAULT 'en'"),
+        ("whatsapp_param_count", "INTEGER"),
     ])
     _add_missing_columns(conn, inspector, "gym_subscriptions", [
         ("custom_grace_days", "INTEGER"),

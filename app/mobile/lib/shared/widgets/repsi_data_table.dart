@@ -140,7 +140,8 @@ class RepsiDataTable<T> extends StatelessWidget {
   Widget _cellBox(RepsiColumn<T> column, Widget child) {
     final aligned = Align(
       alignment: column.numeric ? Alignment.centerRight : Alignment.centerLeft,
-      child: child,
+      // Right-aligned numbers would otherwise touch a left-aligned column after them ("PER MONTHSTATUS").
+      child: column.numeric ? Padding(padding: const EdgeInsets.only(right: 24), child: child) : child,
     );
     return column.fixedWidth != null
         ? SizedBox(width: column.fixedWidth, child: aligned)

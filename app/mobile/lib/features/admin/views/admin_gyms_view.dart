@@ -8,6 +8,7 @@ import '../../../core/api/api_error.dart';
 import '../../../shared/widgets/repsi_data_table.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_badge.dart';
+import '../../../core/web/classic_web.dart';
 import '../data/admin_api.dart';
 import 'admin_list_scaffold.dart';
 
@@ -56,6 +57,8 @@ class _GymsTable extends ConsumerWidget {
       data: (rows) => RepsiDataTable<Map<String, dynamic>>(
         rows: rows,
         rowId: _id,
+        // Details and actions (plan, lifetime free, suspend…) live in the web control center.
+        onRowTap: (row) => ClassicWeb.openAdmin('/gyms/${row['id']}'),
         empty: Text(query.isEmpty ? 'No gyms yet.' : 'No gyms match "$query".',
             style: AppTypography.body.copyWith(color: p.textMuted)),
         columns: [

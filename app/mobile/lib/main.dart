@@ -14,6 +14,7 @@ import 'core/providers/theme_provider.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/notifications/views/notification_bell.dart';
 import 'l10n/l10n.dart';
+import 'shared/navigation/repsi_adaptive_scaffold.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,9 +63,12 @@ class RepsiApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) => DefaultTextStyle.merge(
         style: TextStyle(fontFamilyFallback: fallback),
-        child: NotificationAlertsHost(
-          onOpen: (route) => router.push(route),
-          child: child ?? const SizedBox.shrink(),
+        child: RepsiWideNavFrame(
+          prefs: ref.watch(sharedPreferencesProvider),
+          child: NotificationAlertsHost(
+            onOpen: (route) => router.push(route),
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );

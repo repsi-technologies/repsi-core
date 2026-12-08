@@ -2,23 +2,98 @@ import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { FadeIn } from "@/components/ui/fade-in";
 
+type Release = { version: string; date: string; title: string; items: string[] };
+
+// Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
+const RELEASES: Release[] = [
+  {
+    version: "0.2.4",
+    date: "8 Dec 2026",
+    title: "College gyms, smoother joining and a sidebar that stays",
+    items: [
+      "Approve a join request and set it all up in one step: plan, joining date, next due date, dues, trainer, category and roll number.",
+      "Member categories for colleges: hostellers train free (never billed or reminded), day scholars pay. Roll number, department, year and hostel on every member, in filters, CSV import and export.",
+      "Payment proof: a UPI transaction ID (UTR) can only be used once, approve many proofs at once, and the receipt shows who verified it.",
+      "Fee reminders: WhatsApp the day before the due date, plus reminders on the due date and 1, 3 and 7 days after. Gyms can link their own approved WhatsApp templates to each reminder.",
+      "Finance: overdue ageing with one-tap reminders, a collections report by day, method, verifier and category (CSV), and a semester vacation freeze for a whole category.",
+      "On tablets and computers the sidebar now stays on every page, and can be collapsed to icons.",
+      "Platform: lifetime-free gyms and a full super admin control center for gyms, users, approvals and audit.",
+    ],
+  },
+  {
+    version: "0.2.3",
+    date: "5 Dec 2026",
+    title: "Live notifications and one-tap mode switch",
+    items: [
+      "Unread badge on the bell, in-app pop-up with sound and vibration, and browser notifications.",
+      "Switch between Personal and Gym (or Trainer) mode from the home screen.",
+      "Add trainers by REP ID or by scanning the QR on their profile.",
+      "Shop picks for your goal, featured deals and ratings.",
+      "Simpler workout summary, a profile back button and one Settings page with Light, Dark or System.",
+    ],
+  },
+  {
+    version: "0.2.2",
+    date: "Dec 2026",
+    title: "REP ID for everyone",
+    items: [
+      "Each user has a short REP ID; gyms invite members and trainers by it and nothing is granted until they accept.",
+      "Separate gym and trainer codes; owners no longer create accounts for people.",
+      "In-app notifications in personal mode, plus an email verification prompt.",
+      "Shop search with more products and categories.",
+    ],
+  },
+];
+
 export default function Page() {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased flex flex-col">
       <MarketingNav />
-      
-      <main className="flex-1 flex flex-col items-center justify-center py-32 px-6 text-center relative overflow-hidden">
-        {/* Soft background glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--primary-soft)]/70 rounded-full blur-[100px] pointer-events-none -z-10" />
-        
+
+      <main className="flex-1 px-6 pt-32 pb-24">
         <FadeIn>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--text)] mb-6">
-            What's New
-          </h1>
-          <p className="text-lg sm:text-xl text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">
-            Keep up with the latest updates, improvements, and fixes in Repsi.
-          </p>
+          <header className="mx-auto max-w-3xl text-center">
+            <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-[var(--text)] mb-4">What&apos;s New</h1>
+            <p className="text-lg text-[var(--text-muted)] leading-relaxed">
+              Updates, improvements and fixes in Repsi. Installed apps update themselves; the web app at{" "}
+              <a href="https://my.repsi.app" className="font-semibold text-[var(--primary)] hover:underline">
+                my.repsi.app
+              </a>{" "}
+              is always the latest.
+            </p>
+          </header>
         </FadeIn>
+
+        <ol className="mx-auto mt-16 max-w-3xl space-y-12">
+          {RELEASES.map((r, i) => (
+            <li key={r.version} id={`v${r.version}`} className="scroll-mt-28">
+              <FadeIn>
+                <article className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-sm font-bold text-[var(--primary)]">
+                      v{r.version}
+                    </span>
+                    {i === 0 && (
+                      <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
+                        Latest
+                      </span>
+                    )}
+                    <time className="text-sm text-[var(--text-muted)]">{r.date}</time>
+                  </div>
+                  <h2 className="mt-4 text-xl sm:text-2xl font-bold tracking-tight text-[var(--text)] text-balance">{r.title}</h2>
+                  <ul className="mt-5 space-y-3 text-[var(--text-muted)] leading-relaxed">
+                    {r.items.map((item) => (
+                      <li key={item} className="flex gap-3">
+                        <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--primary)]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              </FadeIn>
+            </li>
+          ))}
+        </ol>
       </main>
 
       <MarketingFooter />

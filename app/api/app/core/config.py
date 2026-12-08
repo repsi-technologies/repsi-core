@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     AISENSY_CAMPAIGN_NAME: str = ""
     AISENSY_SOURCE: str = "repsi-auth"
     AISENSY_TIMEOUT_SECONDS: float = 10.0
+    # Platform AiSensy API campaign (approved template without variables) used for the
+    # "due tomorrow" reminder and the gym's manual "Remind" button when the gym has not linked
+    # its own WhatsApp template. Empty turns the fallback off.
+    WHATSAPP_DUE_REMINDER_CAMPAIGN: str = "remainder_before_due"
 
     # Google OAuth: tokens are only accepted when issued to this client ID
     GOOGLE_CLIENT_ID: str = ""

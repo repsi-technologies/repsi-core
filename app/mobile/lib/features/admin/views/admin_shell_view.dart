@@ -7,7 +7,9 @@ import 'admin_analytics_view.dart';
 import 'admin_dashboard_view.dart';
 import 'admin_gyms_view.dart';
 import 'admin_more_view.dart';
+import 'admin_shop_view.dart';
 import 'admin_users_view.dart';
+import '../../../core/web/classic_web.dart';
 
 class AdminShellView extends StatefulWidget {
   const AdminShellView({super.key});
@@ -39,6 +41,16 @@ class _AdminShellViewState extends State<AdminShellView> {
       role: UserRole.admin,
       maxBodyWidth: 1280,
       sidebarFooter: const SidebarAccountCard(),
+      sideLinks: [
+        RepsiSideLink(icon: Icons.dashboard_customize_outlined, label: 'Control center', group: 'Manage', external: true,
+            onTap: () => ClassicWeb.openAdmin('/overview')),
+        RepsiSideLink(icon: Icons.how_to_reg_outlined, label: 'Gym approvals', group: 'Manage', external: true,
+            onTap: () => ClassicWeb.openAdmin('/gyms/approvals')),
+        RepsiSideLink(icon: Icons.shopping_bag_outlined, label: 'Shop products', group: 'Manage',
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminShopView()))),
+        RepsiSideLink(icon: Icons.settings_outlined, label: 'Platform settings', group: 'Manage',
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminMoreView()))),
+      ],
     ));
   }
 }
