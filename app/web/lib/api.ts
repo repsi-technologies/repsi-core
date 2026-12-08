@@ -8,14 +8,42 @@
 import { API_BASE } from "@/lib/api-base";
 import { refreshAccessToken } from "@/lib/auth";
 
-/** Institution (college) gyms: who the member is. Hostellers are fee-exempt by default. */
-export type MemberCategory = "general" | "hosteller" | "day_scholar" | "staff";
-export const MEMBER_CATEGORY_LABELS: Record<MemberCategory, string> = {
+/**
+ * The section (category) a member is filed under: a built-in key or one the gym created
+ * (e.g. "day_scholar_18_21"). Load the gym's list with `useMemberSections()`.
+ */
+export type MemberCategory = string;
+/** Built-in sections, used until the gym's own list has loaded. */
+export const MEMBER_CATEGORY_LABELS: Record<string, string> = {
   general: "General",
   hosteller: "Hosteller",
   day_scholar: "Day scholar",
   staff: "Staff / faculty",
 };
+
+export interface MemberSection {
+  key: string;
+  label: string;
+  fee_exempt: boolean;
+  builtin: boolean;
+  is_active: boolean;
+}
+
+export const BUILTIN_SECTIONS: MemberSection[] = [
+  { key: "general", label: "General", fee_exempt: false, builtin: true, is_active: true },
+  { key: "hosteller", label: "Hosteller", fee_exempt: true, builtin: true, is_active: true },
+  { key: "day_scholar", label: "Day scholar", fee_exempt: false, builtin: true, is_active: true },
+  { key: "staff", label: "Staff / faculty", fee_exempt: false, builtin: true, is_active: true },
+];
+
+/** Display name for a stored section key, falling back to a readable form of the key. */
+export function sectionLabel(key: string | null | undefined, sections: MemberSection[] = BUILTIN_SECTIONS): string {
+  if (!key) return "General";
+  const found = sections.find((s) => s.key === key);
+  if (found) return found.label;
+  const words = key.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 export interface CollectionsReport {
   start: string;
@@ -679,6 +707,42 @@ export const repsiApi = {
     return await res.json();
   },
 
+  /** The gym's member sections, built-ins first. */
+  async getMemberSections(includeArchived = false): Promise<MemberSection[]> {
+    const res = await fetch(`${API_BASE}/member-sections${includeArchived ? "?include_archived=true" : ""}`, {
+      headers: { ...getAuthHeader() },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error("Failed to load member sections");
+    return await res.json();
+  },
+
+  async createMemberSection(label: string, feeExempt = false): Promise<MemberSection> {
+    const res = await fetch(`${API_BASE}/member-sections`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...getAuthHeader() },
+      body: JSON.stringify({ label, fee_exempt: feeExempt }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(typeof err.detail === "string" ? err.detail : "Could not add the section");
+    }
+    return await res.json();
+  },
+
+  async updateMemberSection(key: string, data: { label?: string; fee_exempt?: boolean; is_active?: boolean }): Promise<MemberSection> {
+    const res = await fetch(`${API_BASE}/member-sections/${encodeURIComponent(key)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...getAuthHeader() },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(typeof err.detail === "string" ? err.detail : "Could not update the section");
+    }
+    return await res.json();
+  },
+
   async getMember(id: string): Promise<any> {
     const res = await fetch(`${API_BASE}/members/${id}`, {
       headers: { ...getAuthHeader() },
@@ -914,10 +978,18 @@ export const repsiApi = {
   },
 
   /** Send a payment reminder now to members who owe money (all of them, or the ones given). */
-  async remindOutstandingDues(data: { memberIds?: string[]; minDaysOverdue?: number }): Promise<{ queued: number; already_reminded_today?: number; skipped: number }> {
+  async remindOutstandingDues(data: { memberIds?: string[]; minDaysOverdue?: number }): Promise<{
+    queued: number; already_reminded_today?: number; skipped: number;
+    results?: { member_id: string; name: string | null; status: string; reached?: string[]; notes?: string[]; reason?: string }[];
+  }> {
     return memberRequest(`/payments/dues/remind`, "POST", {
       member_ids: data.memberIds ?? [], min_days_overdue: data.minDaysOverdue ?? 0,
     }, "Could not send reminders");
+  },
+
+  /** Sends the dues reminder to yourself (in-app) to preview it; says whether WhatsApp is ready. */
+  async testDuesReminder(): Promise<{ subject: string; body: string; whatsapp: { ready: boolean; how: string } }> {
+    return memberRequest(`/payments/dues/remind/test`, "POST", {}, "Could not send the test reminder");
   },
 
   async getCollectionsReport(start: string, end: string): Promise<CollectionsReport> {

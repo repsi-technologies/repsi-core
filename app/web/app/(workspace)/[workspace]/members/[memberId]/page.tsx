@@ -23,7 +23,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate, getInitials } from "@/lib/utils";
-import { MEMBER_CATEGORY_LABELS, repsiApi, type ApiMembership, type ApiMemberPersonalAttendance, type MemberCategory } from "@/lib/api";
+import { repsiApi, sectionLabel, type ApiMembership, type ApiMemberPersonalAttendance } from "@/lib/api";
+import { useMemberSections } from "@/features/members/use-member-sections";
 import { getAuthUser } from "@/lib/auth";
 import { MemberTraining } from "@/features/fitness/member-training";
 import {
@@ -65,6 +66,7 @@ export default function WorkspaceMemberProfilePage(props: {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<ReturnType<typeof getAuthUser>>(null);
+  const { sections } = useMemberSections();
 
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -337,7 +339,7 @@ export default function WorkspaceMemberProfilePage(props: {
                   ["Date of birth", member.date_of_birth ? formatDate(member.date_of_birth) : "—"],
                   ["Emergency contact", member.emergency_contact || "—"],
                   ...(member.member_category ? [
-                    ["Category", MEMBER_CATEGORY_LABELS[member.member_category as MemberCategory] ?? member.member_category],
+                    ["Section", sectionLabel(member.member_category, sections)],
                     ["Fee", member.fee_exempt ? "No fee (exempt)" : "Pays membership fee"],
                     ["Roll number", member.roll_number || "—"],
                     ["Department / year", [member.department, member.academic_year].filter(Boolean).join(" · ") || "—"],
@@ -486,12 +488,20 @@ export default function WorkspaceMemberProfilePage(props: {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="edit-category" className="text-[var(--text-secondary)] block mb-1">Category</label>
+                  <label htmlFor="edit-category" className="text-[var(--text-secondary)] block mb-1">Section</label>
                   <select id="edit-category" value={editForm.member_category}
-                    onChange={(e) => setEditForm({ ...editForm, member_category: e.target.value, fee_exempt: e.target.value === "hosteller" })}
+                    onChange={(e) => setEditForm({
+                      ...editForm,
+                      member_category: e.target.value,
+                      fee_exempt: sections.some((s) => s.key === e.target.value && s.fee_exempt),
+                    })}
                     className="w-full px-3 py-2 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-sm text-[var(--text)] outline-none">
                     <option value="">Not set</option>
-                    {(Object.keys(MEMBER_CATEGORY_LABELS) as MemberCategory[]).map((c) => <option key={c} value={c}>{MEMBER_CATEGORY_LABELS[c]}</option>)}
+                    {sections.map((s) => <option key={s.key} value={s.key}>{s.fee_exempt ? `${s.label} (no fee)` : s.label}</option>)}
+                    {/* Keep an archived section the member is still in selectable. */}
+                    {editForm.member_category && !sections.some((s) => s.key === editForm.member_category) && (
+                      <option value={editForm.member_category}>{sectionLabel(editForm.member_category, sections)}</option>
+                    )}
                   </select>
                 </div>
                 <label className="flex items-end gap-2 pb-2 text-[var(--text-secondary)]">

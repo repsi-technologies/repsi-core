@@ -97,6 +97,13 @@ class OwnerOnboardingApi {
         return OwnerOnboardingState.fromJson(Map<String, dynamic>.from(res.data as Map));
       });
 
+  /// Invites someone as a trainer by the REP ID on their profile. Returns their name when known.
+  Future<String?> inviteTrainer(String repId) => _call(() async {
+        final res = await _client.post('/invitations/invite-by-rep-id', data: {'rep_id': repId, 'role': 'trainer'});
+        final data = res.data;
+        return data is Map ? data['user_name']?.toString() : null;
+      });
+
   /// Sends a WhatsApp code to [phone] so it can be linked to the signed-in account.
   Future<void> requestPhoneOtp(String phone) =>
       _call(() => _client.post('/auth/me/phone/request-otp', data: {'phone': phone, 'country': 'IN'}));

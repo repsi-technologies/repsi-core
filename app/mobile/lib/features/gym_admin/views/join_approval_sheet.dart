@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../core/api/api_error.dart';
 import '../../owner_tools/trainers/owner_trainers_api.dart';
 import '../data/gym_admin_repository.dart';
 import '../data/member_sections.dart';
@@ -29,7 +30,6 @@ class JoinApprovalSheet extends ConsumerStatefulWidget {
   @override
   ConsumerState<JoinApprovalSheet> createState() => _JoinApprovalSheetState();
 }
-
 
 class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
   GymPlan? _plan;
@@ -85,6 +85,65 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
     });
   }
 
+  static const _newSection = '__new_section__';
+  int _sectionField = 0;
+  MemberSection? _justCreated;
+
+  /// Names a new section right here, so an owner who skipped sections at setup isn't stuck.
+  Future<MemberSection?> _createSection() async {
+    final name = TextEditingController();
+    var free = false;
+    String? error;
+    final created = await showDialog<MemberSection>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('New section'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: name,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(labelText: 'Section name', hintText: 'e.g. Day scholar 18-21', errorText: error),
+            ),
+            CheckboxListTile(
+              value: free,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: const Text('Members here pay no fee'),
+              onChanged: (v) => setLocal(() => free = v ?? false),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () async {
+                final label = name.text.trim();
+                if (label.length < 2) {
+                  setLocal(() => error = 'At least 2 characters.');
+                  return;
+                }
+                try {
+                  final s = await ref.read(memberSectionsApiProvider).create(label, feeExempt: free);
+                  if (ctx.mounted) Navigator.pop(ctx, s);
+                } catch (e) {
+                  setLocal(() => error = e is ApiError ? e.message : 'Could not add the section. Try again.');
+                }
+              },
+              child: const Text('Add'),
+            ),
+          ],
+        ),
+      ),
+    );
+    name.dispose();
+    if (created != null) {
+      _justCreated = created; // listed until the refreshed sections arrive
+      ref.invalidate(memberSectionsProvider);
+    }
+    return created;
+  }
+
   String _iso(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 
   Map<String, dynamic> _body() => {
@@ -102,7 +161,11 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final sections = ref.watch(memberSectionsProvider).valueOrNull ?? MemberSection.builtins;
+    final loaded = ref.watch(memberSectionsProvider).valueOrNull ?? MemberSection.builtins;
+    final sections = [
+      ...loaded,
+      if (_justCreated != null && !loaded.any((s) => s.key == _justCreated!.key)) _justCreated!,
+    ];
     final plans = ref.watch(gymPlansProvider).valueOrNull?.where((x) => x.isActive).toList() ?? const <GymPlan>[];
     final trainers = ref.watch(ownerTrainersProvider).valueOrNull?.where((t) => t.isActive && t.status == 'ACTIVE').toList() ??
         const <OwnerTrainer>[];
@@ -117,110 +180,137 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
           ),
         );
 
+    // The fields scroll; Approve stays pinned at the bottom so it's reachable on short screens.
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Approve ${widget.name}', style: AppTypography.heading.copyWith(fontSize: 18, color: p.text)),
-          const SizedBox(height: 4),
-          Text('Set them up now, or approve and do it later from their member page.',
-              style: AppTypography.caption.copyWith(color: p.textSecondary)),
-          const SizedBox(height: 18),
-          DropdownButtonFormField<String?>(
-            initialValue: _plan?.id,
-            isExpanded: true,
-            decoration: deco('Membership plan'),
-            items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('No plan yet')),
-              for (final plan in plans)
-                DropdownMenuItem<String?>(
-                  value: plan.id,
-                  child: Text('${plan.name} · ₹${plan.price.toStringAsFixed(0)} · ${plan.durationMonths} mo',
-                      overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: (id) => _pickPlan(id == null ? null : plans.firstWhere((x) => x.id == id)),
-          ),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: dateField('Joining date', _start, () => _pickDate(start: true))),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Opacity(
-                opacity: _plan == null ? 0.5 : 1,
-                child: dateField('Next due date', _plan == null ? null : _due, () {
-                  if (_plan != null) _pickDate(start: false);
-                }),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _amount,
-            enabled: _plan != null && !_feeExempt,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: deco('Dues for this period (₹)', hint: _feeExempt ? 'No fee' : null),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String?>(
-            initialValue: _trainerId,
-            isExpanded: true,
-            decoration: deco('Trainer'),
-            items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('No trainer')),
-              for (final t in trainers) DropdownMenuItem<String?>(value: t.id, child: Text(t.name, overflow: TextOverflow.ellipsis)),
-            ],
-            onChanged: (id) => setState(() => _trainerId = id),
-          ),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                initialValue: _category,
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('Approve ${widget.name}', style: AppTypography.heading.copyWith(fontSize: 18, color: p.text)),
+              const SizedBox(height: 4),
+              Text('Set them up now, or approve and do it later from their member page.',
+                  style: AppTypography.caption.copyWith(color: p.textSecondary)),
+              const SizedBox(height: 18),
+              DropdownButtonFormField<String?>(
+                initialValue: _plan?.id,
                 isExpanded: true,
-                decoration: deco('Section'),
+                decoration: deco('Membership plan'),
                 items: [
-                  for (final s in sections)
-                    DropdownMenuItem(
-                      value: s.key,
-                      child: Text(s.feeExempt ? '${s.label} (no fee)' : s.label, overflow: TextOverflow.ellipsis),
+                  const DropdownMenuItem<String?>(value: null, child: Text('No plan yet')),
+                  for (final plan in plans)
+                    DropdownMenuItem<String?>(
+                      value: plan.id,
+                      child: Text('${plan.name} · ₹${plan.price.toStringAsFixed(0)} · ${plan.durationMonths} mo',
+                          overflow: TextOverflow.ellipsis),
                     ),
                 ],
-                onChanged: (v) => setState(() {
-                  _category = v ?? 'general';
-                  _feeExempt = sections.any((s) => s.key == _category && s.feeExempt);
-                }),
+                onChanged: (id) => _pickPlan(id == null ? null : plans.firstWhere((x) => x.id == id)),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: TextField(controller: _roll, decoration: deco('Roll number (optional)'))),
-          ]),
-          CheckboxListTile(
-            value: _feeExempt,
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: const Text('No fee (never billed or reminded)'),
-            onChanged: (v) => setState(() => _feeExempt = v ?? false),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(child: dateField('Joining date', _start, () => _pickDate(start: true))),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Opacity(
+                    opacity: _plan == null ? 0.5 : 1,
+                    child: dateField('Next due date', _plan == null ? null : _due, () {
+                      if (_plan != null) _pickDate(start: false);
+                    }),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _amount,
+                enabled: _plan != null && !_feeExempt,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: deco('Dues for this period (₹)', hint: _feeExempt ? 'No fee' : null),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                initialValue: _trainerId,
+                isExpanded: true,
+                decoration: deco('Trainer'),
+                items: [
+                  const DropdownMenuItem<String?>(value: null, child: Text('No trainer')),
+                  for (final t in trainers)
+                    DropdownMenuItem<String?>(value: t.id, child: Text(t.name, overflow: TextOverflow.ellipsis)),
+                ],
+                onChanged: (id) => setState(() => _trainerId = id),
+              ),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    key: ValueKey('section-$_sectionField'),
+                    initialValue: _category,
+                    isExpanded: true,
+                    decoration: deco('Section'),
+                    items: [
+                      for (final s in sections)
+                        DropdownMenuItem(
+                          value: s.key,
+                          child: Text(s.feeExempt ? '${s.label} (no fee)' : s.label, overflow: TextOverflow.ellipsis),
+                        ),
+                      DropdownMenuItem(
+                        value: _newSection,
+                        child: Text('+ New section…',
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.body.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                      ),
+                    ],
+                    onChanged: (v) async {
+                      if (v == _newSection) {
+                        final created = await _createSection();
+                        if (!mounted) return;
+                        setState(() {
+                          if (created != null) {
+                            _category = created.key;
+                            _feeExempt = created.feeExempt;
+                          }
+                          _sectionField++; // rebuild the dropdown on the chosen (or previous) value
+                        });
+                        return;
+                      }
+                      setState(() {
+                        _category = v ?? 'general';
+                        _feeExempt = sections.any((s) => s.key == _category && s.feeExempt);
+                      });
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: TextField(controller: _roll, decoration: deco('Roll number (optional)'))),
+              ]),
+              CheckboxListTile(
+                value: _feeExempt,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text('No fee (never billed or reminded)'),
+                onChanged: (v) => setState(() => _feeExempt = v ?? false),
+              ),
+            ]),
           ),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(<String, dynamic>{}),
-                child: const Text('Approve only'),
-              ),
+        ),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => Navigator.of(context).pop(<String, dynamic>{}),
+              child: const Text('Approve only'),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-                onPressed: () => Navigator.of(context).pop(_body()),
-                child: const Text('Approve'),
-              ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              onPressed: () => Navigator.of(context).pop(_body()),
+              child: const Text('Approve'),
             ),
-          ]),
+          ),
         ]),
-      ),
+      ]),
     );
   }
 }

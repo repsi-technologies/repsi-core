@@ -7,6 +7,19 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.2.7",
+    date: "8 Dec 2026",
+    title: "One app for members, sections and trainers in gym setup, and a home screen widget",
+    items: [
+      "One app for everyone: members keep the same personal home and tabs (Activity, Workouts, Nutrition). Joining a gym adds its pass, fees, trainer, trainer's plan and diet plan to that home instead of switching to a second mode.",
+      "Gym setup now has a Member sections step with quick picks (morning batch, women only, staff family and more), and you can invite trainers by REP ID or QR while setting up. Approving a join request can create a new section on the spot.",
+      "The owner dashboard shows how much members owe and how much is overdue, with one tap to the dues list.",
+      "Fee reminders: send yourself a test to see exactly what members get and whether WhatsApp is ready, and see why any member was not reached (no app account, no phone, WhatsApp not opted in). Gyms can manage sections from the web dashboard too.",
+      "Android: a home screen widget with today's steps, streak, water and planned workout, and REPSI alerts in the phone's notification shade while the app runs in the background.",
+      "Fixes: members are asked for their fitness goal once per account, not once per device, the sidebar highlights the page that is open, and the approve buttons stay visible on short screens.",
+    ],
+  },
+  {
     version: "0.2.6",
     date: "8 Dec 2026",
     title: "Member sections, fee payments members can follow, and the control center back",

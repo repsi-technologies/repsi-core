@@ -41,6 +41,7 @@ String prettyDay(DateTime d) => DateFormat('d MMM yyyy').format(d);
 String prettyDateTime(DateTime d) => DateFormat('d MMM, h:mm a').format(d.toLocal());
 
 double asDouble(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}') ?? 0;
+int asInt(Object? v) => asDouble(v).round();
 
 String errorText(Object e, [String fallback = 'Something went wrong. Check your connection and try again.']) =>
     e is ApiError ? e.message : fallback;

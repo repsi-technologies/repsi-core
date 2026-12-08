@@ -25,7 +25,7 @@ class _SignedInAuth extends AuthNotifier {
     state = AuthState(
       status: AuthStatus.authenticated,
       token: 't',
-      user: UserModel(id: 'u1', email: 'asha@example.com', fullName: 'Asha Menon', isSuperadmin: false, isActive: true, role: 'USER'),
+      user: UserModel(id: 'u1', email: 'asha@example.com', fullName: 'Asha Menon', isSuperadmin: false, isActive: true, role: 'USER', goalPrompted: true),
     );
   }
 
@@ -128,6 +128,8 @@ void main() {
 
   testWidgets('offers to connect Health Connect and never claims synced data before consent', (tester) async {
     await pumpHome(tester, source: _Source(HealthAvailability.available));
+    // Gym cards come first on the one home; the Health Connect card follows the daily summary.
+    await tester.scrollUntilVisible(find.text('Connect Health Connect'), 300, scrollable: _homeList);
 
     expect(find.text('Connect Health Connect'), findsOneWidget);
     expect(find.text('Sync now'), findsNothing);
@@ -146,6 +148,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
+    await tester.scrollUntilVisible(find.text('Sync now'), 300, scrollable: _homeList);
 
     expect(find.text('6,543'), findsOneWidget);
     expect(find.text('4.2'), findsOneWidget);
@@ -177,3 +180,6 @@ void main() {
     expect(find.text('Expired'), findsOneWidget);
   });
 }
+
+/// The home page's own vertical list (cards inside it scroll sideways).
+final _homeList = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;

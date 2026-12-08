@@ -365,6 +365,10 @@ class AuthService {
     );
   }
 
+  Future<void> markGoalPrompted() async {
+    await _apiClient.post('/auth/me/goal-prompted');
+  }
+
   Future<void> deleteAccount({String? password, required String confirm}) async {
     await _apiClient.delete(
       ApiEndpoints.deleteAccount,

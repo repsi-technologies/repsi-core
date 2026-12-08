@@ -15,6 +15,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications (phone notifications) needs java.time on older Androids.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     // Release builds must use the real upload keystore. The debug key is allowed only for local
@@ -97,4 +99,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

@@ -71,6 +71,9 @@ class UserModel {
   /// hasn't picked personal fitness or a gym yet (`onboarding_required` on /auth/me).
   final bool onboardingRequired;
 
+  /// The app already asked for this person's fitness goal (on any device).
+  final bool goalPrompted;
+
   /// Short public ID (e.g. REP7K2M9Q) a gym uses to invite this person.
   final String? repId;
 
@@ -91,6 +94,7 @@ class UserModel {
     this.emailVerified = false,
     this.phoneVerified = false,
     this.onboardingRequired = false,
+    this.goalPrompted = false,
   });
 
   bool get isIndependent =>
@@ -133,6 +137,7 @@ class UserModel {
       emailVerified: json['email_verified'] == true,
       phoneVerified: json['phone_verified'] == true,
       onboardingRequired: json['onboarding_required'] == true,
+      goalPrompted: json['goal_prompted'] == true,
     );
   }
 
@@ -154,6 +159,7 @@ class UserModel {
       'email_verified': emailVerified,
       'phone_verified': phoneVerified,
       'onboarding_required': onboardingRequired,
+      'goal_prompted': goalPrompted,
     };
   }
 
@@ -171,6 +177,7 @@ class UserModel {
     String? fitnessMode,
     bool? emailVerified,
     bool? phoneVerified,
+    bool? goalPrompted,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -189,6 +196,7 @@ class UserModel {
       emailVerified: emailVerified ?? this.emailVerified,
       phoneVerified: phoneVerified ?? this.phoneVerified,
       onboardingRequired: onboardingRequired,
+      goalPrompted: goalPrompted ?? this.goalPrompted,
     );
   }
 }

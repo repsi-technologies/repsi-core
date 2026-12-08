@@ -151,10 +151,27 @@ export function FinanceTools() {
         `Reminder queued for ${res.queued} member${res.queued === 1 ? "" : "s"}.` +
           (again ? ` ${again} already reminded today (one reminder a day).` : ""),
       );
+      setReach((res.results ?? []).filter((r) => r.reason || (r.notes && r.notes.length)));
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setReminding(null);
+    }
+  };
+
+  const [reach, setReach] = useState<{ member_id: string; name: string | null; reason?: string; notes?: string[] }[]>([]);
+  const [testing, setTesting] = useState(false);
+  const sendTest = async () => {
+    setTesting(true);
+    try {
+      const res = await repsiApi.testDuesReminder();
+      setNotice(
+        `Test sent to your notifications: “${res.subject}”. WhatsApp: ${res.whatsapp.ready ? `ready (${res.whatsapp.how})` : res.whatsapp.how}.`,
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setTesting(false);
     }
   };
 
@@ -181,6 +198,9 @@ export function FinanceTools() {
           </h2>
           {dues && dues.items.length > 0 && (
             <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="ghost" loading={testing} onClick={sendTest}>
+                Send me a test
+              </Button>
               <Button size="sm" variant="outline" loading={reminding === 7} onClick={() => remind(7)}>
                 <BellRing aria-hidden className="h-4 w-4" /> Remind 7+ days overdue
               </Button>
@@ -190,6 +210,21 @@ export function FinanceTools() {
             </div>
           )}
         </div>
+        {reach.length > 0 && (
+          <details className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
+            <summary className="cursor-pointer text-[var(--text-secondary)]">
+              Why some members may not get every message ({reach.length})
+            </summary>
+            <ul className="mt-2 space-y-1 text-[var(--text-secondary)]">
+              {reach.map((r) => (
+                <li key={r.member_id}>
+                  <span className="font-medium text-[var(--text)]">{r.name ?? "Unknown member"}</span>
+                  {": "}{r.reason ?? r.notes?.join("; ")}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         {dues && Object.keys(dues.by_age).length > 0 && (
           <div className="flex flex-wrap gap-2 text-xs" aria-label="Dues by age">
             {["current", "1-30", "31-60", "60+"].filter((b) => dues.by_age[b]).map((b) => (

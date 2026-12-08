@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,6 +52,14 @@ class _NotificationAlertsHostState extends ConsumerState<NotificationAlertsHost>
   String? _title;
   String? _body;
   int _shown = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Phones: ask once (Android 13+) so alerts reach the notification shade while REPSI is in the
+    // background. Browsers only allow the prompt on a tap (the bell does that).
+    if (!kIsWeb) Future.microtask(requestSystemAlertPermission);
+  }
 
   @override
   Widget build(BuildContext context) {

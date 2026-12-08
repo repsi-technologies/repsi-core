@@ -1,4 +1,5 @@
 import re
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
 from pydantic import BaseModel
@@ -306,6 +307,15 @@ def update_profile(
     db.commit()
     response, _, _ = AuthService(db).describe_user(user, tenant.session_hint)
     return response
+
+
+@router.post("/me/goal-prompted")
+def mark_goal_prompted(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Records that the app asked for the fitness goal, so it isn't asked again on another device."""
+    if user.goal_prompted_at is None:
+        user.goal_prompted_at = datetime.now(timezone.utc).replace(tzinfo=None)
+        db.commit()
+    return {"goal_prompted": True}
 
 
 class LanguageUpdateRequest(BaseModel):

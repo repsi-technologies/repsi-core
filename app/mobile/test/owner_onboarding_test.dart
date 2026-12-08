@@ -9,6 +9,7 @@ import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/core/storage/secure_storage_service.dart';
 import 'package:mobile/features/auth/providers/auth_provider.dart';
 import 'package:mobile/features/auth/services/auth_service.dart';
+import 'package:mobile/features/gym_admin/data/member_sections.dart';
 import 'package:mobile/features/gym_owner/onboarding/owner_onboarding_api.dart';
 import 'package:mobile/features/gym_owner/onboarding/owner_onboarding_view.dart';
 import 'package:mobile/l10n/l10n.dart';
@@ -108,6 +109,12 @@ class _FakeApi implements OwnerOnboardingApi {
   }
 
   @override
+  Future<String?> inviteTrainer(String repId) async {
+    calls.add('invite:$repId');
+    return 'Karthik';
+  }
+
+  @override
   Future<Map<String, dynamic>> paymentSettings() async => {};
 
   @override
@@ -126,6 +133,28 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+class _FakeSections implements MemberSectionsApi {
+  final created = <String>[];
+
+  @override
+  Future<List<MemberSection>> list({bool includeArchived = false}) async => [
+        ...MemberSection.builtins,
+        for (final l in created) MemberSection(key: l.toLowerCase().replaceAll(' ', '_'), label: l),
+      ];
+
+  @override
+  Future<MemberSection> create(String label, {bool feeExempt = false}) async {
+    created.add(label);
+    return MemberSection(key: label.toLowerCase().replaceAll(' ', '_'), label: label, feeExempt: feeExempt);
+  }
+
+  @override
+  Future<MemberSection> update(String key, {String? label, bool? feeExempt, bool? isActive}) async =>
+      MemberSection(key: key, label: label ?? key);
+}
+
+final _sections = _FakeSections();
+
 Future<void> _show(WidgetTester tester, _FakeApi api) async {
   tester.view.physicalSize = const Size(1400, 2400);
   tester.view.devicePixelRatio = 1;
@@ -137,6 +166,7 @@ Future<void> _show(WidgetTester tester, _FakeApi api) async {
     overrides: [
       authProvider.overrideWith((ref) => _SignedIn(storage)),
       ownerOnboardingApiProvider.overrideWithValue(api),
+      memberSectionsApiProvider.overrideWithValue(_sections),
     ],
     child: MaterialApp(
       localizationsDelegates: const [
@@ -217,9 +247,25 @@ void main() {
     await _tapText(tester, 'Continue');
     expect(find.text('Trainers & features'), findsWidgets);
     await _tapText(tester, '2');
+    // Trainers can be invited by REP ID right here.
+    await tester.enterText(_field('Trainer REP ID'), 'rep7k2m9q');
+    await _tapText(tester, 'Invite');
+    expect(api.calls, contains('invite:REP7K2M9Q'));
+    expect(find.text('Karthik · invited'), findsOneWidget);
     await _tapText(tester, 'Shop');
     await _tapText(tester, 'Save and continue');
     expect(api.calls.where((c) => c.startsWith('setup:')).single, 'setup:members,memberships,payments,attendance,trainers,shop:2');
+
+    // Owners define their own member sections before anyone joins.
+    expect(find.text('Your sections'), findsOneWidget);
+    expect(find.text('Day scholar'), findsOneWidget);
+    await _tapText(tester, 'Morning batch');
+    expect(_sections.created, ['Morning batch']);
+    expect(find.text('Morning batch'), findsOneWidget);
+    await tester.enterText(_field('Section name'), 'Day scholar 18-21');
+    await _tapText(tester, 'Add section');
+    expect(_sections.created, ['Morning batch', 'Day scholar 18-21']);
+    await _tapText(tester, 'Continue');
 
     expect(find.text('How members pay you'), findsOneWidget);
     // Nothing entered: asks for at least one method.

@@ -264,6 +264,54 @@ def platform_whatsapp_campaign(event_type: str, variables: Optional[dict]) -> Op
     return None
 
 
+SKIP_REASONS = {
+    "skipped_no_consent": "has not opted in to WhatsApp",
+    "skipped_opt_out": "turned this channel off",
+}
+
+
+def reach_report(db: Session, member: Member, event_type: str, dedupe_key: str) -> dict:
+    """Which channels one event reached for this member, and why any did not, in plain words."""
+    rows = db.scalars(select(NotificationDelivery).where(
+        NotificationDelivery.workspace_id == member.workspace_id,
+        NotificationDelivery.member_id == member.id,
+        NotificationDelivery.idempotency_key.like(f"{member.workspace_id}:{event_type}:{dedupe_key}:%"),
+    )).all()
+    channels = {r.channel: r.status for r in rows}
+    notes = []
+    if not member.user_id:
+        notes.append("no REPSI app account, so no in-app message")
+    if "email" not in channels:
+        notes.append("no email on file")
+    if not member.phone:
+        notes.append("no phone number, so no WhatsApp")
+    elif "whatsapp" not in channels:
+        notes.append("WhatsApp reminders are not set up for this gym")
+    notes += [f"{SKIP_REASONS[s]} ({c})" for c, s in channels.items() if s in SKIP_REASONS]
+    reached = sorted(c for c, s in channels.items() if s in ("sent", "queued", "delivered"))
+    return {"channels": channels, "reached": reached, "notes": notes}
+
+
+def preview_copy(db: Session, workspace_id: str, event_type: str, values: dict, language: Optional[str] = None) -> dict:
+    """The wording a member would get (the gym's own template when it has one) and WhatsApp readiness."""
+    ws = db.get(Workspace, workspace_id)
+    workspace_language = ws.default_language if ws else None
+    lang = resolve_language(language, workspace_language)
+    filled = {"gym_name": ws.name if ws else "your gym", **values}
+    subject, body = default_copy(event_type, lang, DEFAULT_COPY)
+    t = _template(db, workspace_id, event_type, "in_app", lang, workspace_language)
+    if t:
+        subject, body = t.subject or subject, t.body
+    wa = _template(db, workspace_id, event_type, "whatsapp", lang, workspace_language)
+    if wa and wa.provider_template_name:
+        whatsapp = {"ready": True, "how": "your approved template"}
+    elif platform_whatsapp_campaign(event_type, values):
+        whatsapp = {"ready": True, "how": "REPSI's approved reminder"}
+    else:
+        whatsapp = {"ready": False, "how": "no approved WhatsApp template is linked to this reminder yet"}
+    return {"subject": fill(subject, filled), "body": fill(body, filled), "whatsapp": whatsapp}
+
+
 def safe_notify(db: Session, member: Optional[Member], event_type: str, dedupe_key: str, **kwargs) -> int:
     """Messaging must never break the business action that triggered it. Returns how many delivery
     rows were written (0 when this event was already sent under the same dedupe key, or on error)."""

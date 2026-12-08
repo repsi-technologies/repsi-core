@@ -44,14 +44,17 @@ enum _Tab { payments, dues, dayClose }
 /// Receipts, refunds, outstanding dues and day-end cash close for owners (mirrors the web
 /// dashboard's finance tools). Refunds are appended as their own records; the payment stays.
 class OwnerFinanceToolsView extends ConsumerStatefulWidget {
-  const OwnerFinanceToolsView({super.key});
+  const OwnerFinanceToolsView({super.key, this.openDues = false});
+
+  /// Open on the outstanding dues tab (e.g. from the dashboard's "owed" card).
+  final bool openDues;
 
   @override
   ConsumerState<OwnerFinanceToolsView> createState() => _OwnerFinanceToolsViewState();
 }
 
 class _OwnerFinanceToolsViewState extends ConsumerState<OwnerFinanceToolsView> {
-  _Tab _tab = _Tab.payments;
+  late _Tab _tab = widget.openDues ? _Tab.dues : _Tab.payments;
   final _dayCloseKey = GlobalKey<_DayCloseFormState>();
 
   Future<void> _refresh() async {
@@ -602,6 +605,70 @@ class _RefundFormState extends ConsumerState<_RefundForm> {
 class _DuesSection extends ConsumerWidget {
   const _DuesSection();
 
+  Future<void> _remindAll(BuildContext context, WidgetRef ref, int count) async {
+    final ok = await confirmOwnerAction(
+      context,
+      title: 'Remind everyone who owes?',
+      content: Text('A payment reminder goes to $count unpaid invoice${count == 1 ? '' : 's'} in the app, by email, '
+          'and on WhatsApp where it is set up. Each member gets at most one a day.'),
+      confirmLabel: 'Send reminders',
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      final r = await ref.read(ownerFinanceToolsApiProvider).remindDues();
+      if (!context.mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Reminders sent'),
+          content: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(r.summary),
+              if (r.notes.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text('Not every channel reached:', style: AppTypography.body.copyWith(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                for (final n in r.notes) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $n')),
+              ],
+            ]),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+        ),
+      );
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(e))));
+      }
+    }
+  }
+
+  Future<void> _sendTest(BuildContext context, WidgetRef ref) async {
+    try {
+      final t = await ref.read(ownerFinanceToolsApiProvider).testReminder();
+      if (!context.mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Test sent to you'),
+          content: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text('It is in your notifications. Members see:', style: AppTypography.caption),
+            const SizedBox(height: AppSpacing.sm),
+            Text(t.subject, style: AppTypography.body.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            Text(t.body),
+            const SizedBox(height: AppSpacing.md),
+            Text(t.whatsappReady ? 'WhatsApp: ready (${t.whatsappHow})' : 'WhatsApp: ${t.whatsappHow}'),
+          ]),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+        ),
+      );
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(e))));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
@@ -626,6 +693,16 @@ class _DuesSection extends ConsumerWidget {
             ]),
             const SizedBox(height: AppSpacing.md),
           ],
+          Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+            if (items.isNotEmpty)
+              FilledButton.icon(
+                onPressed: () => _remindAll(context, ref, items.length),
+                icon: const Icon(LucideIcons.bellRing, size: 16),
+                label: const Text('Remind everyone'),
+              ),
+            OutlinedButton(onPressed: () => _sendTest(context, ref), child: const Text('Send me a test')),
+          ]),
+          const SizedBox(height: AppSpacing.md),
           if (items.isEmpty)
             const RepsiEmptyState(
               icon: LucideIcons.circleCheck,

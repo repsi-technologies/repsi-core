@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import '../../../../core/widget/home_widget_sync.dart';
+import '../../../health/data/health_models.dart';
+
 import 'package:flutter/material.dart';
 import '../../../notifications/views/notification_bell.dart';
-import '../../../personal/views/mode_toggle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -22,7 +26,6 @@ import '../../../coaching/data/coaching_models.dart';
 import '../../../coaching/views/goal_setup_view.dart';
 import '../../../coaching/views/my_trainer_view.dart';
 import '../../../coaching/views/workout_plan_view.dart';
-import '../../../health/data/health_models.dart';
 import '../../../health/providers/health_provider.dart';
 import '../../data/member_repository.dart' show gymPaymentInstructionsProvider;
 import '../../data/member_self_provider.dart';
@@ -74,24 +77,54 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
     Future.microtask(() => ref.read(healthProvider.notifier).load());
     Future.microtask(() => ref.read(personalFitnessProvider.notifier).refreshAll());
     Future.microtask(_promptForGoalOnce);
+    Future.microtask(_enterGymIfMember);
+  }
+
+  /// One app, not two modes: a member who belongs to a gym always gets its modules on this same
+  /// home. A personal-only session (older app, or after leaving and rejoining) moves into the gym;
+  /// personal data is the user's either way.
+  Future<void> _enterGymIfMember() async {
+    final user = ref.read(authProvider).user;
+    if (user == null || user.hasGym) return;
+    try {
+      final gyms = await ref.read(authServiceProvider).getMyWorkspaces();
+      final gym = gyms.where((g) {
+        final role = '${g['role'] ?? ''}'.toUpperCase();
+        return role == 'USER' || role == 'MEMBER';
+      }).firstOrNull;
+      final id = gym?['workspace_id']?.toString();
+      if (id == null || id.isEmpty || !mounted) return;
+      await ref.read(authProvider.notifier).switchWorkspace(id);
+    } catch (_) {
+      // Offline: stays personal until next time.
+    }
   }
 
   /// New members are asked for their goal once per account; afterwards the home card invites them.
   Future<void> _promptForGoalOnce() async {
     final user = ref.read(authProvider).user;
-    if (user == null || !user.hasGym) return;
+    // Asked once per account (remembered on the server, so a skip holds on every device).
+    if (user == null || !user.hasGym || user.goalPrompted) return;
     final userId = user.id;
     final prefs = ref.read(sharedPreferencesProvider);
-    if (prefs == null) return;
     final key = 'repsi_goal_prompted_$userId';
-    if (prefs.getBool(key) == true) return;
+    if (prefs?.getBool(key) == true) {
+      // Asked on this device before the account remembered it: tell the server once.
+      unawaited(ref.read(authProvider.notifier).markGoalPrompted());
+      return;
+    }
     try {
       final overview = await ref.read(coachingOverviewProvider.future);
-      if (overview.goal != null || !mounted) return;
-      await prefs.setBool(key, true);
       if (!mounted) return;
-      await Navigator.of(context)
-          .push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const GoalSetupView(openPlanWhenDone: false)));
+      if (overview.goal != null) {
+        unawaited(ref.read(authProvider.notifier).markGoalPrompted());
+        return;
+      }
+      await prefs?.setBool(key, true);
+      await ref.read(authProvider.notifier).markGoalPrompted();
+      if (!mounted) return;
+      await Navigator.of(context).push(
+          MaterialPageRoute(fullscreenDialog: true, builder: (_) => const GoalSetupView(openPlanWhenDone: false)));
     } catch (_) {
       // No member profile in this gym yet, or offline: the home card covers it later.
     }
@@ -141,25 +174,39 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
     final hasGym = user?.hasGym ?? false;
     final fullName = user?.fullName ?? '';
     final firstName = fullName.trim().split(' ').firstOrNull ?? '';
-    final actions = hasGym
-        ? [
-            (LucideIcons.qrCode, l.myPass, () => _push(const QrAttendanceView())),
-            (LucideIcons.userRound, l.myTrainer, () => _push(const MyTrainerView())),
-            (LucideIcons.salad, l.dietPlan, () => _push(const TrainerDietPlanView())),
-            (LucideIcons.receipt, l.commonPayments, () => _push(const MembershipPaymentsView())),
-            (LucideIcons.brainCircuit, l.aiCoach, widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView())),
-            (LucideIcons.dumbbell, l.navWorkout, widget.onOpenWorkouts ?? () => _push(const WorkoutPlanView())),
-          ]
-        : [
-            (LucideIcons.footprints, 'Start Walk', () => _push(const RecordView(initialKind: ActivityKind.walk))),
-            (LucideIcons.zap, 'Start Run', () => _push(const RecordView(initialKind: ActivityKind.run))),
-            (LucideIcons.dumbbell, 'Gym Workout', () => _push(const ActivityLoggerView())),
-            (LucideIcons.utensils, 'Log Food', widget.onOpenNutrition ?? () => _push(const PersonalNutritionView())),
-            (LucideIcons.heartPulse, 'Health Data', () => _push(const HealthStepsView())),
-            (LucideIcons.trendingUp, 'Progress', widget.onOpenProgress ?? () => _push(const MemberActivityView())),
-            (LucideIcons.shoppingBag, 'Shop', () => _push(const PartnerShopView())),
-            (LucideIcons.building2, 'Join a Gym', () => _push(const JoinGymView())),
-          ];
+    // One app for everyone: the personal tools are always here; joining a gym adds its modules
+    // (pass, trainer, diet plan, fees, trainer's plan) to the same home instead of a second mode.
+    void openTrainerPlan() => _push(const WorkoutPlanView());
+    final actions = [
+      if (hasGym) ...[
+        (LucideIcons.qrCode, l.myPass, () => _push(const QrAttendanceView())),
+        (LucideIcons.receipt, 'Fees', () => _push(const MembershipPaymentsView())),
+        (LucideIcons.userRound, l.myTrainer, () => _push(const MyTrainerView())),
+        (LucideIcons.clipboardList, 'Trainer plan', openTrainerPlan),
+        (LucideIcons.salad, l.dietPlan, () => _push(const TrainerDietPlanView())),
+      ],
+      (LucideIcons.footprints, 'Start Walk', () => _push(const RecordView(initialKind: ActivityKind.walk))),
+      (LucideIcons.zap, 'Start Run', () => _push(const RecordView(initialKind: ActivityKind.run))),
+      (LucideIcons.dumbbell, 'Gym Workout', () => _push(const ActivityLoggerView())),
+      (LucideIcons.utensils, 'Log Food', widget.onOpenNutrition ?? () => _push(const PersonalNutritionView())),
+      (LucideIcons.heartPulse, 'Health Data', () => _push(const HealthStepsView())),
+      (LucideIcons.trendingUp, 'Progress', widget.onOpenProgress ?? () => _push(const MemberActivityView())),
+      (LucideIcons.brainCircuit, l.aiCoach, widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView())),
+      (LucideIcons.shoppingBag, 'Shop', () => _push(const PartnerShopView())),
+      if (!hasGym) (LucideIcons.building2, 'Join a Gym', () => _push(const JoinGymView())),
+    ];
+    Widget hero(bool wide) => _PersonalHomeHeroSection(
+          onStartWorkout: () => _push(const ActivityLoggerView()),
+          onOpenActivity: widget.onOpenActivity ?? () => _push(const RecordView()),
+          onOpenWorkouts: widget.onOpenWorkouts ?? () => _push(const WorkoutPlanView()),
+          onOpenNutrition: widget.onOpenNutrition ?? () => _push(const PersonalNutritionView()),
+          onOpenAiCoach: widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView()),
+          onOpenProgress: widget.onOpenProgress,
+          onOpenHealth: () => _push(const HealthStepsView()),
+          onAddWater: _addWater,
+          onOpenHistory: () => _push(const ActivityHistoryView()),
+          wide: wide,
+        );
     var i = 0;
 
     return Scaffold(
@@ -186,84 +233,54 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(_greeting(),
-                                style: AppTypography.caption.copyWith(color: palette.textSecondary, fontWeight: FontWeight.w600)),
+                                style: AppTypography.caption
+                                    .copyWith(color: palette.textSecondary, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 2),
                             Text(
                               firstName.isEmpty ? l.letsTrain : firstName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.heading.copyWith(fontSize: 26, fontWeight: FontWeight.w800, color: palette.text),
+                              style: AppTypography.heading
+                                  .copyWith(fontSize: 26, fontWeight: FontWeight.w800, color: palette.text),
                             ),
                           ],
                         ),
                       ),
-const NotificationBell(),
+                      const NotificationBell(),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
-                const ModeToggle(),
-                if (hasGym && wide)
+                // Gym modules first when the member belongs to one: goal/plan, fees, attendance.
+                if (hasGym && wide) ...[
                   RepsiStaggerItem(
                     index: i++,
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(
-                        flex: 6,
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          _CoachingSection(onOpenWorkouts: actions.last.$3),
-                          const SizedBox(height: 16),
-                          const _MembershipCard(),
-                        ]),
-                      ),
+                      Expanded(flex: 6, child: _CoachingSection(onOpenWorkouts: openTrainerPlan)),
                       const SizedBox(width: 20),
-                      Expanded(
+                      const Expanded(
                         flex: 5,
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          const _AttendanceCard(),
-                          const SizedBox(height: 16),
-                          const _ActivityCard(),
-                          const SizedBox(height: 16),
-                          _PersonalSummaryStrip(
-                            onQuickStart: () => _push(const ActivityLoggerView()),
-                            onOpenProgress: widget.onOpenProgress,
-                          ),
+                          _MembershipCard(),
+                          SizedBox(height: 16),
+                          _AttendanceCard(),
                         ]),
                       ),
                     ]),
-                  )
-                else if (hasGym) ...[
-                  RepsiStaggerItem(index: i++, child: _CoachingSection(onOpenWorkouts: actions.last.$3)),
+                  ),
+                  const SizedBox(height: 20),
+                ] else if (hasGym) ...[
+                  RepsiStaggerItem(index: i++, child: _CoachingSection(onOpenWorkouts: openTrainerPlan)),
                   const SizedBox(height: 12),
                   RepsiStaggerItem(index: i++, child: const _MembershipCard()),
                   const SizedBox(height: 12),
                   RepsiStaggerItem(index: i++, child: const _AttendanceCard()),
-                  const SizedBox(height: 12),
-                  RepsiStaggerItem(index: i++, child: const _ActivityCard()),
-                  const SizedBox(height: 12),
-                  RepsiStaggerItem(
-                    index: i++,
-                    child: _PersonalSummaryStrip(
-                      onQuickStart: () => _push(const ActivityLoggerView()),
-                      onOpenProgress: widget.onOpenProgress,
-                    ),
-                  ),
-                ] else ...[
-                  RepsiStaggerItem(
-                    index: i++,
-                    child: _PersonalHomeHeroSection(
-                      onStartWorkout: () => _push(const ActivityLoggerView()),
-                      onOpenActivity: widget.onOpenActivity ?? () => _push(const RecordView()),
-                      onOpenWorkouts: widget.onOpenWorkouts ?? () => _push(const WorkoutPlanView()),
-                      onOpenNutrition: widget.onOpenNutrition ?? () => _push(const PersonalNutritionView()),
-                      onOpenAiCoach: widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView()),
-                      onOpenProgress: widget.onOpenProgress,
-                      onOpenHealth: () => _push(const HealthStepsView()),
-                      onAddWater: _addWater,
-                      onOpenHistory: () => _push(const ActivityHistoryView()),
-                      wide: wide,
-                    ),
-                  ),
+                  const SizedBox(height: 20),
                 ],
+                RepsiStaggerItem(index: i++, child: hero(wide)),
+                const SizedBox(height: 12),
+                // Health Connect: connect, sync and today's synced numbers (manual logging elsewhere).
+                RepsiStaggerItem(index: i++, child: const _ActivityCard()),
                 const SizedBox(height: 20),
                 Text(l.quickAccess, style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: palette.text)),
                 const SizedBox(height: 10),
@@ -358,8 +375,8 @@ class _CoachingSection extends ConsumerWidget {
               _AssignedHomeCard(program: assigned, onTap: onOpenWorkouts)
             else if (o.goal == null)
               _SetGoalCard(
-                onTap: () => Navigator.of(context)
-                    .push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const GoalSetupView(openPlanWhenDone: false))),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    fullscreenDialog: true, builder: (_) => const GoalSetupView(openPlanWhenDone: false))),
               )
             else if (plan != null)
               GoalHeroCard(plan: plan, onTap: onOpenWorkouts)
@@ -389,7 +406,8 @@ class _CoachingSection extends ConsumerWidget {
                           trainer?.name ?? (o.hasPendingRequest ? l.requestPendingTitle : l.getATrainer),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: palette.text, fontSize: 15),
+                          style: AppTypography.bodySmall
+                              .copyWith(fontWeight: FontWeight.w700, color: palette.text, fontSize: 15),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -465,7 +483,8 @@ class _AssignedHomeCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         program.badge?.toUpperCase() ?? 'ASSIGNED PLAN',
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.5),
                       ),
                     ],
                   ),
@@ -481,7 +500,8 @@ class _AssignedHomeCard extends StatelessWidget {
               program.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.heading.copyWith(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, height: 1.15),
+              style: AppTypography.heading
+                  .copyWith(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, height: 1.15),
             ),
             if (program.description.isNotEmpty) ...[
               const SizedBox(height: 4),
@@ -504,7 +524,8 @@ class _AssignedHomeCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.play_arrow_rounded, color: AppColors.primary, size: 18),
                   const SizedBox(width: 6),
-                  const Text('Start Workout', style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w800)),
+                  const Text('Start Workout',
+                      style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w800)),
                 ],
               ),
             ),
@@ -529,7 +550,8 @@ class _SetGoalCard extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          gradient: const LinearGradient(colors: AppColors.inkGradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
+          gradient:
+              const LinearGradient(colors: AppColors.inkGradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
         ),
         child: Row(
           children: [
@@ -538,9 +560,11 @@ class _SetGoalCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(l.setGoalCardTitle,
-                      style: AppTypography.heading.copyWith(color: AppColors.inkText, fontSize: 20, fontWeight: FontWeight.w800)),
+                      style: AppTypography.heading
+                          .copyWith(color: AppColors.inkText, fontSize: 20, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
-                  Text(l.setGoalCardBody, style: AppTypography.bodySmall.copyWith(color: AppColors.inkTextSecondary, height: 1.4)),
+                  Text(l.setGoalCardBody,
+                      style: AppTypography.bodySmall.copyWith(color: AppColors.inkTextSecondary, height: 1.4)),
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -549,7 +573,8 @@ class _SetGoalCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text(l.setMyGoal, style: AppTypography.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+                      Text(l.setMyGoal,
+                          style: AppTypography.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
                       const SizedBox(width: 6),
                       const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
                     ]),
@@ -591,7 +616,8 @@ class _MembershipCard extends ConsumerWidget {
         data: (member) {
           final m = member.membership;
           if (m == null) {
-            return Text(context.l10n.noMembershipYet, style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary));
+            return Text(context.l10n.noMembershipYet,
+                style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary));
           }
           final days = m.daysLeft.inDays;
           final expired = m.daysLeft.isNegative;
@@ -605,10 +631,13 @@ class _MembershipCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Plan name and pricing stay on the membership screen; home shows status only.
-                    Text(context.l10n.commonMembership, style: AppTypography.sectionHeading.copyWith(color: context.palette.text)),
+                    Text(context.l10n.commonMembership,
+                        style: AppTypography.sectionHeading.copyWith(color: context.palette.text)),
                     const SizedBox(height: 2),
                     Text(
-                      expired ? context.l10n.memberExpiredOn(L10n.date(m.endDate)) : context.l10n.memberValidUntil(L10n.date(m.endDate)),
+                      expired
+                          ? context.l10n.memberExpiredOn(L10n.date(m.endDate))
+                          : context.l10n.memberValidUntil(L10n.date(m.endDate)),
                       style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary),
                     ),
                   ],
@@ -617,14 +646,20 @@ class _MembershipCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: expired ? context.palette.errorSoft : (soon ? context.palette.warningSoft : context.palette.successSoft),
+                  color: expired
+                      ? context.palette.errorSoft
+                      : (soon ? context.palette.warningSoft : context.palette.successSoft),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  expired ? context.l10n.commonExpired : (soon ? context.l10n.commonDaysLeft(days) : context.l10n.commonActive),
+                  expired
+                      ? context.l10n.commonExpired
+                      : (soon ? context.l10n.commonDaysLeft(days) : context.l10n.commonActive),
                   style: AppTypography.caption.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: expired ? context.palette.errorDark : (soon ? context.palette.warningDark : context.palette.successDark),
+                    color: expired
+                        ? context.palette.errorDark
+                        : (soon ? context.palette.warningDark : context.palette.successDark),
                   ),
                 ),
               ),
@@ -646,10 +681,12 @@ class _MembershipCard extends ConsumerWidget {
                   Icon(LucideIcons.receipt, size: 16, color: context.palette.warningDark),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('₹${due.toStringAsFixed(0)} fee due',
-                        style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: context.palette.warningDark)),
+                    child: Text('â‚¹${due.toStringAsFixed(0)} fee due',
+                        style: AppTypography.bodySmall
+                            .copyWith(fontWeight: FontWeight.w700, color: context.palette.warningDark)),
                   ),
-                  Text('Pay now', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  Text('Pay now',
+                      style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
                   const Icon(LucideIcons.chevronRight, size: 16, color: AppColors.primary),
                 ]),
               ),
@@ -704,7 +741,8 @@ class _AttendanceCard extends ConsumerWidget {
                   : context.l10n.checkInWithQr,
               variant: a.isInside ? RepsiButtonVariant.outline : RepsiButtonVariant.primary,
               isFullWidth: true,
-              leadingIcon: Icon(a.isInside ? Icons.check_circle_outline_rounded : Icons.qr_code_scanner_rounded, size: 18),
+              leadingIcon:
+                  Icon(a.isInside ? Icons.check_circle_outline_rounded : Icons.qr_code_scanner_rounded, size: 18),
               onPressed: () async {
                 await Navigator.push(context, MaterialPageRoute(builder: (_) => const QrAttendanceView()));
                 ref.invalidate(myAttendanceProvider);
@@ -733,7 +771,8 @@ class _ActivityCard extends ConsumerWidget {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l10n.healthAndroidOnly, style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary)),
+          Text(context.l10n.healthAndroidOnly,
+              style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary)),
           const SizedBox(height: 12),
           RepsiButton(
             text: context.l10n.healthLogManually,
@@ -749,7 +788,9 @@ class _ActivityCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            health.availability == HealthAvailability.available ? context.l10n.healthConnectPitch : context.l10n.healthConnectNeeded,
+            health.availability == HealthAvailability.available
+                ? context.l10n.healthConnectPitch
+                : context.l10n.healthConnectNeeded,
             style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary),
           ),
           const SizedBox(height: 12),
@@ -796,7 +837,8 @@ class _ActivityCard extends ConsumerWidget {
           Text(
             [
               context.l10n.healthAverageSteps(nf.format(health.summary.averageSteps)),
-              if (health.summary.lastSyncedAt != null) context.l10n.healthSyncedAt(DateFormat.jm().format(health.summary.lastSyncedAt!)),
+              if (health.summary.lastSyncedAt != null)
+                context.l10n.healthSyncedAt(DateFormat.jm().format(health.summary.lastSyncedAt!)),
             ].join(' · '),
             style: AppTypography.caption.copyWith(color: context.palette.textSecondary),
           ),
@@ -826,7 +868,8 @@ class _ActivityCard extends ConsumerWidget {
               Expanded(
                   child: Text(context.l10n.todaysActivity,
                       style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: context.palette.text))),
-              if (health.syncing) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              if (health.syncing)
+                const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
             ],
           ),
           const SizedBox(height: 10),
@@ -894,7 +937,8 @@ class _InlineError extends StatelessWidget {
       children: [
         Icon(Icons.error_outline_rounded, color: context.palette.error, size: 20),
         const SizedBox(width: 8),
-        Expanded(child: Text(message, style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary))),
+        Expanded(
+            child: Text(message, style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary))),
         TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
       ],
     );
@@ -937,7 +981,9 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
     final weekSessions = (home?['weekly_sessions'] as num?)?.toInt() ?? 0;
     final profile = state.profile ?? (home?['profile'] as Map<String, dynamic>?);
 
-    final summary = home?['today_summary'] is Map ? Map<String, dynamic>.from(home!['today_summary'] as Map) : const <String, dynamic>{};
+    final summary = home?['today_summary'] is Map
+        ? Map<String, dynamic>.from(home!['today_summary'] as Map)
+        : const <String, dynamic>{};
     final serverSteps = (summary['steps'] as num?)?.toInt() ?? 0;
     final stepsToday = serverSteps > 0 ? serverSteps : health.summary.todaySteps;
     final stepGoal = (summary['step_goal'] as num?)?.toInt() ?? (profile?['daily_step_goal'] as num?)?.toInt() ?? 10000;
@@ -945,8 +991,19 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
     final calories = (summary['calories_burned'] as num?)?.toInt() ?? 0;
     final waterMl = (summary['water_ml'] as num?)?.toInt() ?? 0;
     final waterGoal = (summary['water_goal_ml'] as num?)?.toInt() ?? 2500;
-    final ach =
-        home?['achievements_summary'] is Map ? Map<String, dynamic>.from(home!['achievements_summary'] as Map) : const <String, dynamic>{};
+    final ach = home?['achievements_summary'] is Map
+        ? Map<String, dynamic>.from(home!['achievements_summary'] as Map)
+        : const <String, dynamic>{};
+    // Same numbers on the Android home screen widget (deduplicated, no-op elsewhere).
+    if (home != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => HomeWidgetSync.push(
+            steps: stepsToday,
+            stepGoal: stepGoal,
+            streakDays: streak,
+            waterMl: waterMl,
+            todayWorkout: todayWorkout?['day_name']?.toString(),
+          ));
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1049,49 +1106,6 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
           RecentActivityCard(onSeeAll: onOpenHistory, onRecord: onOpenActivity),
         ],
       ],
-    );
-  }
-}
-
-class _PersonalSummaryStrip extends ConsumerWidget {
-  final VoidCallback onQuickStart;
-  final VoidCallback? onOpenProgress;
-
-  const _PersonalSummaryStrip({required this.onQuickStart, this.onOpenProgress});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(personalFitnessProvider);
-    final home = state.home;
-    final weekSessions = (home?['weekly_sessions'] as num?)?.toInt() ?? 0;
-    final streak = (home?['streak_days'] as num?)?.toInt() ?? 0;
-    final palette = context.palette;
-
-    return RepsiCard(
-      onTap: onOpenProgress,
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: palette.primarySoft, borderRadius: BorderRadius.circular(10)),
-            child: const Icon(LucideIcons.trophy, color: AppColors.primary, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Personal Fitness Summary', style: AppTypography.labelLarge.copyWith(color: palette.text)),
-                Text('$weekSessions sessions this week • $streak day streak',
-                    style: AppTypography.caption.copyWith(color: palette.textSecondary)),
-              ],
-            ),
-          ),
-          TextButton(onPressed: onQuickStart, child: const Text('Log')),
-        ],
-      ),
     );
   }
 }

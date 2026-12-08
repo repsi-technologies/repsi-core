@@ -7,13 +7,13 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 LATEST = {
-    "version": "0.2.6",
+    "version": "0.2.7",
     "notes": [
-        "Member sections: group members your way (day scholars by age, hostellers, batches) and filter by them",
-        "Members see the fee they owe and send the payment screenshot; a rejected proof says why and can be sent again",
-        "Turn WhatsApp fee reminders on or off from the payments page",
-        "Super admin control center opens again from the app, with its own sign-in when needed",
-        "Fixes: refreshing a page keeps you on it, dialog titles show in dark mode, notifications open the right screen",
+        "One app for everyone: your personal home and tabs stay the same, and joining a gym adds its pass, fees, trainer and plan to it",
+        "Gym setup asks for your member sections and lets you invite trainers by REP ID; add a section right from the approval screen",
+        "Owners see fees owed on the dashboard, can send themselves a test reminder, and learn why a member was not reached",
+        "Android: a home screen widget with today's steps, streak and water, and alerts in the notification shade",
+        "Fixes: the goal question is asked once per account, and the sidebar highlights the page you are on",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",

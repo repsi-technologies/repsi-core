@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.2.6_LTS-84CC16?style=flat-square" alt="Version 0.2.6 LTS" />
+    <img src="https://img.shields.io/badge/Version-0.2.7_LTS-84CC16?style=flat-square" alt="Version 0.2.7 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,15 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v0.2.7 (LTS)
+
+1. **One member app.** Members always get the personal tabs (Home, Activity, Workouts, Nutrition, Profile). Belonging to a gym adds its modules (pass, fees, trainer, trainer's plan, diet plan, membership and attendance cards) to the same home; a personal-only session of a gym member moves into the gym automatically. Trainers keep their Personal | Trainer switch.
+2. **Gym setup.** New "Member sections" step (quick picks, fee-free sections) and an optional "Invite your trainers" card (REP ID or QR, `POST /invitations/invite-by-rep-id`). The join-approval sheet can create a section ("+ New section...") and keeps its buttons pinned on short screens. The web members pages read sections from `/member-sections`.
+3. **Dues.** Owner dashboard card for fees owed and overdue. `/payments/dues/remind` returns per-member `results` (channels reached, and why a member was skipped or a channel missed); new `POST /payments/dues/remind/test` sends the reminder to the owner only, with WhatsApp readiness.
+4. **Goal prompt per account.** `users.goal_prompted_at` (additive migration), `goal_prompted` on the user, `POST /auth/me/goal-prompted`.
+5. **Android.** Home screen widget (`RepsiWidgetProvider`, `home_widget`) with steps, streak, water and today's workout; alerts reach the notification shade while the app is in the background (`flutter_local_notifications` 19, core library desugaring). Push while the app is closed still needs FCM credentials.
+6. **Sidebar.** Highlights the shortcut whose page is open instead of the tab underneath (`repsiNavObserver`).
 
 ## New in v0.2.6 (LTS)
 
@@ -137,8 +146,8 @@ npx eslint . && npx tsc --noEmit && npm run build
 - **Apps:** pushing a tag `vX.Y.Z` runs `Release`, which builds the APK, Windows, Linux and web zip.
 
 ```bash
-git tag -a v0.2.6 -m "v0.2.6 LTS"
-git push repsi-core v0.2.6
+git tag -a v0.2.7 -m "v0.2.7 LTS"
+git push repsi-core v0.2.7
 ```
 
 When you release, bump `LATEST` in `app/api/app/api/v1/app_release.py` so installed apps show the update prompt.

@@ -90,6 +90,8 @@ class User(Base, TimestampMixin):
     is_active = Column(Boolean, default=True, nullable=False)
     preferred_language = Column(String(10), default="en", nullable=False)
     fitness_mode = Column(String(32), nullable=True)  # "independent" for personal fitness users without a gym
+    # When the app first asked for the member's fitness goal (so skipping it sticks across devices).
+    goal_prompted_at = Column(DateTime, nullable=True)
 
     # Relationships
     workspaces = relationship(

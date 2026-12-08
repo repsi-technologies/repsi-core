@@ -2,6 +2,7 @@ import '../../features/gym_admin/views/invite_by_rep_id_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../shared/navigation/repsi_adaptive_scaffold.dart';
 import '../../features/settings/settings_view.dart';
 import '../../features/admin/views/admin_shell_view.dart';
 import '../../features/ai/views/ai_insights_view.dart';
@@ -56,6 +57,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: RouteNames.splash,
+    // Lets the wide-screen sidebar highlight the page actually on screen.
+    observers: [repsiNavObserver],
     // Unknown or stale URLs (old bookmarks, typos) go home instead of a red error screen.
     onException: (context, state, router) => router.go(RouteNames.splash),
     refreshListenable: refresh,

@@ -68,6 +68,23 @@ class WideNavConfig {
 /// The active shell's sidebar, or null (signed out, splash, onboarding).
 final wideNavController = ValueNotifier<WideNavConfig?>(null);
 
+/// Tells the sidebar when pages are pushed or popped, so it highlights what is really on screen
+/// (a shortcut's page, not the tab underneath it). Registered on the app's root navigator.
+class RepsiNavObserver extends NavigatorObserver {
+  final changes = ValueNotifier<int>(0);
+  void _bump() => changes.value++;
+  @override
+  void didPush(Route route, Route? previousRoute) => _bump();
+  @override
+  void didPop(Route route, Route? previousRoute) => _bump();
+  @override
+  void didRemove(Route route, Route? previousRoute) => _bump();
+  @override
+  void didReplace({Route? newRoute, Route? oldRoute}) => _bump();
+}
+
+final repsiNavObserver = RepsiNavObserver();
+
 /// One scaffold for every role shell: bottom bar on phones; on tablets and desktop the shell
 /// hands its tabs to [RepsiWideNavFrame], which keeps the sidebar on every page.
 class RepsiAdaptiveScaffold extends StatefulWidget {
@@ -189,6 +206,15 @@ class _RepsiWideNavFrameState extends State<RepsiWideNavFrame> {
     super.initState();
     _expanded = widget.prefs?.getBool(RepsiWideNavFrame.prefKey);
     wideNavController.addListener(_refresh);
+    repsiNavObserver.changes.addListener(_onRouteChange);
+  }
+
+  /// The shortcut whose page is open over the shell; cleared once the shell is back on top.
+  String? _openedLink;
+
+  void _onRouteChange() {
+    // Navigator callbacks can arrive mid-build: rebuild after this frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
   }
 
   @override
@@ -200,6 +226,7 @@ class _RepsiWideNavFrameState extends State<RepsiWideNavFrame> {
   @override
   void dispose() {
     wideNavController.removeListener(_refresh);
+    repsiNavObserver.changes.removeListener(_onRouteChange);
     super.dispose();
   }
 
@@ -235,16 +262,22 @@ class _RepsiWideNavFrameState extends State<RepsiWideNavFrame> {
     );
     if (!show) return Row(textDirection: TextDirection.ltr, children: [body]);
     final extended = _expanded ?? width >= RepsiBreakpoints.sidebar;
+    // A page pushed over the shell: the tab underneath isn't what's on screen.
+    final onShell = ModalRoute.of(cfg.hostContext)?.isCurrent ?? true;
+    if (onShell) _openedLink = null;
     return Material(
       color: context.palette.background,
       child: Row(
         children: [
           RepsiSideNav(
             items: cfg.items,
-            currentIndex: cfg.currentIndex,
+            currentIndex: onShell ? cfg.currentIndex : -1,
+            selectedLink: onShell ? null : _openedLink,
             onTap: (i) {
+              _openedLink = null;
               _toShell(cfg);
               cfg.onTap(i);
+              _refresh();
             },
             extended: extended,
             onToggle: () => _toggle(extended),
@@ -256,7 +289,10 @@ class _RepsiWideNavFrameState extends State<RepsiWideNavFrame> {
                   group: l.group,
                   external: l.external,
                   onTap: () {
-                    if (!l.external) _toShell(cfg);
+                    if (!l.external) {
+                      _toShell(cfg);
+                      _openedLink = l.label;
+                    }
                     l.onTap();
                   },
                 ),
@@ -281,6 +317,9 @@ class RepsiSideNav extends StatelessWidget {
   final List<RepsiSideLink> links;
   final Widget? footer;
 
+  /// Label of the shortcut whose page is open (highlighted instead of a tab).
+  final String? selectedLink;
+
   /// Collapses the sidebar to icons / expands it again.
   final VoidCallback? onToggle;
 
@@ -293,6 +332,7 @@ class RepsiSideNav extends StatelessWidget {
     this.links = const [],
     this.footer,
     this.onToggle,
+    this.selectedLink,
   });
 
   @override
@@ -362,7 +402,7 @@ class RepsiSideNav extends StatelessWidget {
                       context,
                       icon: links[i].icon,
                       label: links[i].label,
-                      selected: false,
+                      selected: selectedLink != null && links[i].label == selectedLink,
                       activeColor: active,
                       onTap: links[i].onTap,
                       external: links[i].external,

@@ -14,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { cn } from "@/lib/utils";
-import { MEMBER_CATEGORY_LABELS, repsiApi, type MemberCategory } from "@/lib/api";
+import { repsiApi, type MemberCategory } from "@/lib/api";
+import { useMemberSections } from "@/features/members/use-member-sections";
 import type { MembershipPlanName } from "@/types";
 import { useTranslation, richText } from "@/lib/i18n";
 
@@ -91,6 +92,7 @@ export function AddMemberDialog({
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof AddMemberFormData | "dbEmail" | "dbPhone", string>>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
+  const { sections } = useMemberSections();
   const [loading, setLoading] = useState(false);
   const [checkingEmail, setCheckingEmail] = useState(false);
   const [checkingPhone, setCheckingPhone] = useState(false);
@@ -311,19 +313,19 @@ export function AddMemberDialog({
           </FormField>
 
           {/* Category (college / institution gyms) */}
-          <FormField label="Category (optional)" htmlFor="member-category">
+          <FormField label="Section (optional)" htmlFor="member-category">
             <select
               id="member-category"
               value={form.category ?? ""}
               onChange={(e) => {
                 const category = (e.target.value || undefined) as MemberCategory | undefined;
-                setForm((f) => ({ ...f, category, feeExempt: category === "hosteller" }));
+                setForm((f) => ({ ...f, category, feeExempt: sections.some((s) => s.key === category && s.fee_exempt) }));
               }}
               className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
             >
               <option value="">Not set</option>
-              {(Object.keys(MEMBER_CATEGORY_LABELS) as MemberCategory[]).map((c) => (
-                <option key={c} value={c}>{MEMBER_CATEGORY_LABELS[c]}</option>
+              {sections.map((s) => (
+                <option key={s.key} value={s.key}>{s.fee_exempt ? `${s.label} (no fee)` : s.label}</option>
               ))}
             </select>
           </FormField>
@@ -339,7 +341,7 @@ export function AddMemberDialog({
                 <span>
                   <span className="font-semibold">No fee (fee-exempt)</span>
                   <span className="block text-xs text-slate-500 dark:text-zinc-400">
-                    No dues, invoices or payment reminders. On by default for hostellers.
+                    No dues, invoices or payment reminders. On by default for no-fee sections.
                   </span>
                 </span>
               </label>

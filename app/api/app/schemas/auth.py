@@ -32,6 +32,7 @@ class UserResponse(BaseModel):
     phone_verified: bool = False
     onboarding_required: bool = False
     fitness_mode: str | None = None
+    goal_prompted: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 

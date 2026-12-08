@@ -46,6 +46,36 @@ class OwnerFinanceToolsApi {
     return DuesSummary.fromJson(res.data ?? const {});
   }
 
+  /// POST /payments/dues/remind — returns the summary line and per-member reasons for anything missed.
+  Future<({String summary, List<String> notes})> remindDues({int minDaysOverdue = 0}) async {
+    final res = await _api.post<Map<String, dynamic>>('/payments/dues/remind',
+        data: {'member_ids': const <String>[], 'min_days_overdue': minDaysOverdue});
+    final d = res.data ?? const {};
+    final queued = asInt(d['queued']);
+    final again = asInt(d['already_reminded_today']);
+    final notes = <String>[
+      for (final r in (d['results'] as List? ?? const []))
+        if (r is Map && (r['reason'] != null || (r['notes'] as List? ?? const []).isNotEmpty))
+          '${r['name'] ?? 'Member'}: ${r['reason'] ?? (r['notes'] as List).join('; ')}',
+    ];
+    final summary = 'Reminder sent to $queued member${queued == 1 ? '' : 's'}'
+        '${again > 0 ? ' · $again already reminded today' : ''}.';
+    return (summary: summary, notes: notes);
+  }
+
+  /// POST /payments/dues/remind/test — sends the reminder to you only, so you see what members get.
+  Future<({String subject, String body, bool whatsappReady, String whatsappHow})> testReminder() async {
+    final res = await _api.post<Map<String, dynamic>>('/payments/dues/remind/test');
+    final d = res.data ?? const {};
+    final wa = (d['whatsapp'] as Map?) ?? const {};
+    return (
+      subject: '${d['subject'] ?? ''}',
+      body: '${d['body'] ?? ''}',
+      whatsappReady: wa['ready'] == true,
+      whatsappHow: '${wa['how'] ?? ''}',
+    );
+  }
+
   /// GET /payments/reconciliation/expected?business_date=YYYY-MM-DD
   Future<ExpectedCollections> expected(DateTime day) async {
     final res = await _api.get<Map<String, dynamic>>('/payments/reconciliation/expected',
@@ -152,6 +182,7 @@ class DueRow {
   const DueRow({
     required this.invoiceId,
     required this.invoiceNumber,
+    this.memberId = '',
     required this.memberName,
     this.phone,
     required this.total,
@@ -163,6 +194,7 @@ class DueRow {
 
   final String invoiceId;
   final String invoiceNumber;
+  final String memberId;
   final String memberName;
   final String? phone;
   final double total;
@@ -174,6 +206,7 @@ class DueRow {
   factory DueRow.fromJson(Map<String, dynamic> j) => DueRow(
         invoiceId: j['invoice_id'].toString(),
         invoiceNumber: j['invoice_number']?.toString() ?? '',
+        memberId: j['member_id']?.toString() ?? '',
         memberName: j['member_name']?.toString() ?? 'Member',
         phone: j['phone'] as String?,
         total: asDouble(j['total']),

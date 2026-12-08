@@ -726,10 +726,12 @@ def remind_outstanding_dues(
 ):
     """Queue a payment reminder (in-app, email, and WhatsApp where the gym linked an approved template)
     to members with outstanding dues. At most one reminder per member per day."""
-    from app.services.notify import safe_notify
+    from app.services.notify import reach_report, safe_notify
 
     today = date.today()
     wanted = set(data.member_ids)
+    dedupe = f"manual:{today.isoformat()}"
+    results: list[dict] = []
     owed: dict[str, dict] = {}
     for d in finance_ops.outstanding_dues(db, tenant.workspace_id, today):
         if (wanted and d["member_id"] not in wanted) or d["days_overdue"] < data.min_days_overdue:
@@ -746,18 +748,54 @@ def remind_outstanding_dues(
         if member is None:
             continue
         due = date.fromisoformat(row["due_date"]).strftime("%d %b %Y") if row["due_date"] else "now"
-        written = safe_notify(db, member, "payment_due", f"manual:{today.isoformat()}", action_url="/member/payments",
+        written = safe_notify(db, member, "payment_due", dedupe, action_url="/member/payments",
                               variables={"amount": finance_ops.money(row["balance"]), "due_date": due})
         if written:
             queued += 1
         else:
             already += 1  # reminded earlier today: one reminder per member per day
+        name = f"{member.first_name} {member.last_name or ''}".strip()
+        results.append({"member_id": member_id, "name": name, "status": "sent" if written else "already_reminded_today",
+                        **reach_report(db, member, "payment_due", dedupe)})
+    # Members picked by hand who were not reminded, and why.
+    for member_id in sorted(wanted - set(owed)):
+        member = db.query(Member).filter(Member.workspace_id == tenant.workspace_id, Member.id == member_id).first()
+        if member is None:
+            reason = "not a member of this gym"
+        elif getattr(member, "fee_exempt", False):
+            reason = "pays no fee (fee-exempt section)"
+        elif data.min_days_overdue:
+            reason = f"owes nothing overdue by {data.min_days_overdue}+ days"
+        else:
+            reason = "owes nothing right now"
+        results.append({"member_id": member_id, "status": "skipped", "reason": reason,
+                        "name": f"{member.first_name} {member.last_name or ''}".strip() if member else None})
     record_audit(db, tenant.workspace_id, tenant.user_id, "dues_reminders_sent", resource_type="payments",
                  details={"members": queued, "already_reminded": already, "selected": len(wanted),
                           "min_days_overdue": data.min_days_overdue})
     db.commit()
     return {"queued": queued, "already_reminded_today": already,
-            "skipped": max(0, len(wanted) - queued - already) if wanted else 0}
+            "skipped": max(0, len(wanted) - queued - already) if wanted else 0, "results": results}
+
+
+@router.post("/dues/remind/test")
+def test_dues_reminder(
+    tenant: TenantContext = Depends(require_permission("payments.manage")),
+    db: Session = Depends(get_db),
+):
+    """Sends the dues reminder to the person pressing the button (in-app), with sample values,
+    so the owner sees exactly what members get and whether WhatsApp is ready. Messages no member."""
+    from app.models.system import Notification
+    from app.services.notify import preview_copy
+
+    user = db.get(User, tenant.user_id)
+    first = ((user.full_name or "").split() or ["there"])[0] if user else "there"
+    sample = {"first_name": first, "amount": finance_ops.money(1500), "due_date": date.today().strftime("%d %b %Y")}
+    preview = preview_copy(db, tenant.workspace_id, "payment_due", sample, getattr(user, "preferred_language", None))
+    db.add(Notification(workspace_id=tenant.workspace_id, user_id=tenant.user_id,
+                        title=f"[Test] {preview['subject']}"[:255], message=preview["body"], is_read=False))
+    db.commit()
+    return preview
 
 
 @router.get("/reports/collections")

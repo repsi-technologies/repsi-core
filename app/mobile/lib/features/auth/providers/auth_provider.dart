@@ -339,6 +339,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   /// After the email code is confirmed: update the cached user so the verify prompt goes away.
+  /// The goal question was asked: remember it on the account (every device) and locally.
+  Future<void> markGoalPrompted() async {
+    final user = state.user;
+    if (user == null || user.goalPrompted) return;
+    final updated = user.copyWith(goalPrompted: true);
+    await _storage.saveUser(updated);
+    if (mounted && state.isAuthenticated) state = state.copyWith(user: updated);
+    try {
+      await _authService.markGoalPrompted();
+    } catch (_) {
+      // Offline: this device still remembers; the server learns on the next prompt.
+    }
+  }
+
   Future<void> markEmailVerified() async {
     final user = state.user;
     if (user == null) return;

@@ -18,9 +18,11 @@ import '../../../shared/widgets/repsi_text_field.dart';
 import '../../../shared/widgets/repsi_white_logo.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/views/sign_out_dialog.dart';
+import '../../gym_admin/data/member_sections.dart';
+import '../../gym_admin/views/invite_by_rep_id_view.dart';
 import 'owner_onboarding_api.dart';
 
-enum _Step { welcome, verify, gym, hours, plans, team, payments, brand, launch }
+enum _Step { welcome, verify, gym, hours, plans, team, sections, payments, brand, launch }
 
 /// Features an owner can pick at setup. Keys match `GYM_FEATURES` on the server.
 const gymFeatureOptions = <(String, IconData, String)>[
@@ -43,7 +45,8 @@ const gymFeatureOptions = <(String, IconData, String)>[
 /// Gym owner setup, separate from personal onboarding: never asks fitness questions.
 ///
 /// welcome → verify the owner's mobile (WhatsApp OTP) and email → gym details (creates the gym)
-/// → hours & region → membership plans → trainers & features → payment details → logo → launch.
+/// → hours & region → membership plans → trainers & features → member sections → payment details
+/// → logo → launch.
 /// Every step saves to the server, so a refresh, another device or a later sign-in resumes where
 /// the owner stopped. The business phone is the owner's verified mobile: no unverified numbers.
 class OwnerOnboardingView extends ConsumerStatefulWidget {
@@ -97,6 +100,13 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
   int _trainers = 0;
   Set<String> _features = {'members', 'memberships', 'payments', 'attendance'};
   bool _setupLoaded = false;
+  final _trainerRepId = TextEditingController();
+  final List<String> _invitedTrainers = [];
+
+  // Member sections (groups like "Day scholar 18-21" that members are filed under)
+  List<MemberSection> _sections = MemberSection.builtins;
+  final _sectionName = TextEditingController();
+  bool _sectionFree = false;
 
   // Payments
   final _payForm = GlobalKey<FormState>();
@@ -151,6 +161,8 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       _bankName,
       _bankAccount,
       _bankIfsc,
+      _sectionName,
+      _trainerRepId,
     ]) {
       c.dispose();
     }
@@ -381,9 +393,63 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       final s = await ref.read(ownerOnboardingApiProvider).saveSetup(features, _trainers);
       if (!mounted) return;
       _apply(s);
-      _toPayments();
+      _toSections();
     });
   }
+
+  /// Invites a trainer by REP ID (same call as Invite a trainer); they join after accepting.
+  Future<void> _inviteTrainer() async {
+    final id = _trainerRepId.text.trim().toUpperCase();
+    if (!RegExp(r'^REP[A-Z0-9]{4,}$').hasMatch(id)) {
+      setState(() => _error = 'Enter the REP ID from their profile, e.g. REP7K2M9Q.');
+      return;
+    }
+    await _run(() async {
+      final name = await ref.read(ownerOnboardingApiProvider).inviteTrainer(id);
+      if (!mounted) return;
+      setState(() {
+        _invitedTrainers.add(name ?? id);
+        _trainerRepId.clear();
+      });
+    });
+  }
+
+  Future<void> _loadSections() async {
+    try {
+      final list = await ref.read(memberSectionsApiProvider).list();
+      if (mounted) setState(() => _sections = list);
+    } catch (e) {
+      if (mounted) setState(() => _error = _message(e));
+    }
+  }
+
+  void _toSections() {
+    _go(_Step.sections);
+    _loadSections();
+  }
+
+  Future<void> _addSection([String? label, bool? free]) async {
+    final name = (label ?? _sectionName.text).trim();
+    if (name.length < 2) {
+      setState(() => _error = 'Give the section a name, e.g. Day scholar 18-21.');
+      return;
+    }
+    if (_sections.any((s) => s.label.toLowerCase() == name.toLowerCase())) {
+      setState(() => _error = '"$name" is already a section.');
+      return;
+    }
+    await _run(() async {
+      await ref.read(memberSectionsApiProvider).create(name, feeExempt: free ?? _sectionFree);
+      _sectionName.clear();
+      _sectionFree = false;
+      await _loadSections();
+    });
+  }
+
+  Future<void> _removeSection(MemberSection s) => _run(() async {
+        await ref.read(memberSectionsApiProvider).update(s.key, isActive: false);
+        await _loadSections();
+      });
 
   Future<void> _toPayments() async {
     _go(_Step.payments);
@@ -535,6 +601,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
     _Step.hours: 'Hours & region',
     _Step.plans: 'Membership plans',
     _Step.team: 'Trainers & features',
+    _Step.sections: 'Member sections',
     _Step.payments: 'Payment details',
     _Step.brand: 'Branding',
     _Step.launch: 'Launch',
@@ -555,6 +622,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
               _Step.hours => _hours(),
               _Step.plans => _plansStep(),
               _Step.team => _teamStep(),
+              _Step.sections => _sectionsStep(),
               _Step.payments => _paymentsStep(),
               _Step.brand => _brand(),
               _Step.launch => _launchStep(),
@@ -1203,6 +1271,56 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             ],
           ),
         ),
+        if (_trainers > 0) ...[
+          const SizedBox(height: 14),
+          _card(
+            icon: LucideIcons.userPlus,
+            title: 'Invite your trainers now (optional)',
+            done: _invitedTrainers.isNotEmpty,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Enter the REP ID from their REPSI profile. They join as your trainer once they accept.',
+                  style: AppTypography.caption.copyWith(color: p.textMuted),
+                ),
+                const SizedBox(height: 10),
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Expanded(
+                    child: RepsiTextField(
+                      label: 'Trainer REP ID',
+                      hintText: 'REP7K2M9Q',
+                      controller: _trainerRepId,
+                      textCapitalization: TextCapitalization.characters,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  RepsiButton(
+                    text: 'Invite',
+                    variant: RepsiButtonVariant.outline,
+                    onPressed: _busy ? null : _inviteTrainer,
+                  ),
+                ]),
+                if (_invitedTrainers.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final n in _invitedTrainers)
+                      Chip(avatar: const Icon(LucideIcons.mailCheck, size: 14), label: Text('$n · invited')),
+                  ]),
+                ],
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => const InviteByRepIdView(role: 'trainer'))),
+                    icon: const Icon(LucideIcons.scanLine, size: 16),
+                    label: const Text('Scan their REP ID QR instead'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         _card(
           icon: LucideIcons.layoutGrid,
@@ -1222,6 +1340,101 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
           ),
         ),
         _actions(primary: 'Save and continue', onPrimary: _saveSetup, onBack: () => _toPlans()),
+      ],
+    );
+  }
+
+  Widget _sectionsStep() {
+    final p = context.palette;
+    const suggestions = [
+      ('Morning batch', false),
+      ('Evening batch', false),
+      ('Women only', false),
+      ('Senior citizens', false),
+      ('Day scholar 18-21', false),
+      ('Staff family', true),
+    ];
+    final have = {for (final s in _sections) s.label.toLowerCase()};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _heading(
+          'Member sections',
+          'Group your members your way, then pick a section when you accept someone. You can add or archive sections any time under More.',
+        ),
+        _card(
+          icon: LucideIcons.layoutGrid,
+          title: 'Your sections',
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in _sections)
+                InputChip(
+                  label: Text(s.feeExempt ? '${s.label} (no fee)' : s.label),
+                  // Built-in sections stay; the ones you add can be archived.
+                  onDeleted: s.builtin || _busy ? null : () => _removeSection(s),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        _card(
+          icon: LucideIcons.plus,
+          title: 'Add a section',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              RepsiTextField(
+                label: 'Section name',
+                hintText: 'e.g. Day scholar 18-21',
+                controller: _sectionName,
+                textCapitalization: TextCapitalization.sentences,
+              ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Members here pay no fee', style: AppTypography.body.copyWith(color: p.text)),
+                    Text('No dues, invoices or reminders for this section.',
+                        style: AppTypography.caption.copyWith(color: p.textMuted)),
+                  ]),
+                ),
+                Switch(value: _sectionFree, onChanged: (v) => setState(() => _sectionFree = v)),
+              ]),
+              const SizedBox(height: 8),
+              RepsiButton(
+                text: 'Add section',
+                variant: RepsiButtonVariant.outline,
+                leadingIcon: Icon(LucideIcons.plus, size: 16, color: p.text),
+                onPressed: _busy ? null : _addSection,
+              ),
+              const SizedBox(height: 14),
+              Text('Quick add', style: AppTypography.caption.copyWith(color: p.textMuted)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (label, free) in suggestions)
+                    if (!have.contains(label.toLowerCase()))
+                      ActionChip(
+                        avatar: const Icon(LucideIcons.plus, size: 14),
+                        label: Text(label),
+                        onPressed: _busy ? null : () => _addSection(label, free),
+                      ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        _actions(
+          primary: 'Continue',
+          onPrimary: () => _toPayments(),
+          onBack: () => _go(_Step.team),
+          secondary: 'Skip for now',
+          onSecondary: () => _toPayments(),
+        ),
       ],
     );
   }
@@ -1341,7 +1554,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
               ),
             ]),
           ),
-          _actions(primary: 'Save and continue', onPrimary: _savePayments, onBack: () => _go(_Step.team)),
+          _actions(primary: 'Save and continue', onPrimary: _savePayments, onBack: _toSections),
         ],
       ),
     );

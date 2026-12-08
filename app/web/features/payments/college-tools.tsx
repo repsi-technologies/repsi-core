@@ -7,7 +7,8 @@
 import { useEffect, useState } from "react";
 import { Download, PauseCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MEMBER_CATEGORY_LABELS, repsiApi, type CollectionsReport, type MemberCategory } from "@/lib/api";
+import { repsiApi, sectionLabel, type CollectionsReport, type MemberCategory } from "@/lib/api";
+import { useMemberSections } from "@/features/members/use-member-sections";
 import { EmptyBlock, Field, LoadingRow, Notice, inputClass, isoDate } from "@/features/fitness/shared";
 import { formatMoney } from "@/lib/operations-api";
 
@@ -29,9 +30,9 @@ function Totals({ title, values, label }: { title: string; values: Record<string
   );
 }
 
-const categoryLabel = (k: string) => MEMBER_CATEGORY_LABELS[k as MemberCategory] ?? k;
-
 export function CollectionsReportCard() {
+  const { sections } = useMemberSections();
+  const categoryLabel = (k: string) => sectionLabel(k, sections);
   const [start, setStart] = useState(isoDate());
   const [end, setEnd] = useState(isoDate());
   const [report, setReport] = useState<CollectionsReport | null>(null);
@@ -86,7 +87,7 @@ export function CollectionsReportCard() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Totals title="By method" values={report.by_method} label={(k) => k.toUpperCase()} />
             <Totals title="By verifier" values={report.by_approver} />
-            <Totals title="By category" values={report.by_category} label={categoryLabel} />
+            <Totals title="By section" values={report.by_category} label={categoryLabel} />
             {Object.keys(report.by_day).length > 1 && <Totals title="By day" values={report.by_day} />}
           </div>
           <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
@@ -128,6 +129,7 @@ export function CollectionsReportCard() {
 export function VacationFreezeCard({ onDone }: { onDone?: (message: string) => void }) {
   const [start, setStart] = useState(() => new Date(Date.now() + 86400000).toISOString().split("T")[0]);
   const [end, setEnd] = useState("");
+  const { sections } = useMemberSections();
   const [category, setCategory] = useState<MemberCategory | "all">("day_scholar");
   const [reason, setReason] = useState("Semester vacation");
   const [saving, setSaving] = useState(false);
@@ -136,7 +138,7 @@ export function VacationFreezeCard({ onDone }: { onDone?: (message: string) => v
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const who = category === "all" ? "all members" : `all ${MEMBER_CATEGORY_LABELS[category].toLowerCase()}s`;
+    const who = category === "all" ? "all members" : `everyone in ${sectionLabel(category, sections)}`;
     if (!window.confirm(`Pause active memberships of ${who} from ${start} to ${end}? Their end dates move forward by the paused days.`)) return;
     setSaving(true);
     setError(null);
@@ -165,7 +167,7 @@ export function VacationFreezeCard({ onDone }: { onDone?: (message: string) => v
         <Field label="Who" htmlFor="vac-category">
           <select id="vac-category" className={inputClass} value={category} onChange={(e) => setCategory(e.target.value as MemberCategory | "all")}>
             <option value="all">All members</option>
-            {(Object.keys(MEMBER_CATEGORY_LABELS) as MemberCategory[]).map((c) => <option key={c} value={c}>{MEMBER_CATEGORY_LABELS[c]}</option>)}
+            {sections.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>
         </Field>
         <Field label="From" htmlFor="vac-start">

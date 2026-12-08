@@ -14,7 +14,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { MEMBER_CATEGORY_LABELS, type MemberCategory } from "@/lib/api";
+import { sectionLabel } from "@/lib/api";
+import { useMemberSections } from "@/features/members/use-member-sections";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -193,6 +194,7 @@ interface MembersTableProps {
 
 export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember, serverSort, onServerSortChange, footer }: MembersTableProps) {
   const { t } = useTranslation();
+  const { sections } = useMemberSections();
   const pathname = usePathname();
   const workspace = getWorkspaceFromPath(pathname);
   const [localSortColumn, setSortColumn] = useState("name");
@@ -388,7 +390,7 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
                   <span className="text-sm text-[var(--text-secondary)]">{member.plan}</span>
                   {member.category && member.category !== "general" && (
                     <span className="mt-0.5 block text-[11px] text-[var(--text-muted)]">
-                      {MEMBER_CATEGORY_LABELS[member.category as MemberCategory] ?? member.category}
+                      {sectionLabel(member.category, sections)}
                       {member.feeExempt ? " · no fee" : ""}
                       {member.rollNumber ? ` · ${member.rollNumber}` : ""}
                     </span>

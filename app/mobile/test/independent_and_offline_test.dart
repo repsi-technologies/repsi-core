@@ -148,7 +148,7 @@ void main() {
     expect(find.text('Join a Gym'), findsOneWidget);
     expect(find.text('Fitness Profile & Goals'), findsOneWidget);
 
-    // Unified 5-tab bar: Home, Workouts, Progress, AI Coach, Profile
+    // One 5-tab bar for everyone, gym or not: Home, Activity, Workouts, Nutrition, Profile
     await tester.pumpWidget(_harness(Builder(
       builder: (context) => Scaffold(
         bottomNavigationBar: RepsiBottomNav(
@@ -161,9 +161,9 @@ void main() {
     )));
     await tester.pump();
     expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Activity'), findsOneWidget);
     expect(find.text('Workouts'), findsOneWidget);
-    expect(find.text('Progress'), findsOneWidget);
-    expect(find.text('AI Coach'), findsOneWidget);
+    expect(find.text('Nutrition'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
 
     // Independent Home, Onboarding, Logger & AI Coach render without overflow or uncaught exceptions

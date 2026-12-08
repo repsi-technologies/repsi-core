@@ -305,6 +305,37 @@ def test_remind_defaulters_now():
     assert len([d for d in _deliveries(gym.member_id, "payment_due") if d.channel == "in_app"]) == 1
 
 
+def test_remind_explains_who_was_skipped_and_why():
+    gym = make_gym("Reasons Gym", with_membership=False)
+    _invoice(gym, gym.member_id, days_overdue=3)
+    owner = gym.headers["OWNER"]
+    r = client.post(f"{API}/payments/dues/remind", headers=owner,
+                    json={"member_ids": [gym.member_id, gym.other_member_id]})
+    assert r.status_code == 200, r.text
+    rows = {x["member_id"]: x for x in r.json()["results"]}
+    assert rows[gym.member_id]["status"] == "sent" and "in_app" in rows[gym.member_id]["reached"]
+    assert rows[gym.other_member_id]["status"] == "skipped"
+    assert rows[gym.other_member_id]["reason"] == "owes nothing right now"
+
+
+def test_test_reminder_goes_only_to_the_owner():
+    from app.models.system import Notification
+
+    gym = make_gym("Test Reminder Gym", with_membership=False)
+    assert client.post(f"{API}/payments/dues/remind/test", headers=gym.headers["USER"]).status_code == 403
+    r = client.post(f"{API}/payments/dues/remind/test", headers=gym.headers["OWNER"])
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["body"] and "whatsapp" in body and isinstance(body["whatsapp"]["ready"], bool)
+    db = TestingSessionLocal()
+    try:
+        notes = db.query(Notification).filter(Notification.workspace_id == gym.id).all()
+        assert [n.user_id for n in notes if n.title.startswith("[Test]")] == [gym.user_ids["OWNER"]]
+    finally:
+        db.close()
+    assert _deliveries(gym.member_id, "payment_due") == []
+
+
 # ─── Bulk vacation freeze ──────────────────────────────────────────────
 
 

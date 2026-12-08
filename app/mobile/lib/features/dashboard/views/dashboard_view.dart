@@ -1,4 +1,6 @@
 import '../../owner_tools/owner_tools.dart';
+import '../../owner_tools/finance_tools/owner_finance_tools_api.dart';
+import '../../owner_tools/finance_tools/owner_finance_tools_view.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +35,7 @@ class DashboardView extends ConsumerStatefulWidget {
 
 class _DashboardViewState extends ConsumerState<DashboardView> {
   Future<void> _refresh() async {
+    ref.invalidate(ownerDuesProvider);
     ref.invalidate(currentlyInsideProvider);
     ref.invalidate(trialStatusProvider);
     await ref.read(dashboardProvider.notifier).fetchMetrics();
@@ -116,6 +119,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
   List<Widget> _phoneColumn(DashboardMetricsModel metrics, _Palette c, bool isDark) => [
         _RevenueCard(metrics: metrics, palette: c),
         const SizedBox(height: AppSpacing.md),
+        _DuesCard(palette: c),
+        const SizedBox(height: AppSpacing.md),
         _TodayStrip(metrics: metrics, palette: c),
         const SizedBox(height: AppSpacing.md),
         _PulseStrip(metrics: metrics, palette: c),
@@ -158,6 +163,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                _DuesCard(palette: c),
+                const SizedBox(height: AppSpacing.md),
                 _TodayStrip(metrics: metrics, palette: c),
                 const SizedBox(height: AppSpacing.md),
                 _PulseStrip(metrics: metrics, palette: c),
@@ -359,6 +366,75 @@ class _TrialBanner extends ConsumerWidget {
               child: Text(text, style: AppTypography.bodySmall.copyWith(color: isDark ? AppColors.darkText : context.palette.text)),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What members owe the gym right now (open invoices plus unbilled membership fees), from
+/// `/payments/dues/outstanding`. Tapping opens the dues list, where reminders are one tap away.
+class _DuesCard extends ConsumerWidget {
+  final _Palette palette;
+  const _DuesCard({required this.palette});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dues = ref.watch(ownerDuesProvider);
+    // Staff without payments access get a 403: show nothing rather than an error card.
+    final summary = dues.valueOrNull;
+    if (summary == null) return const SizedBox.shrink();
+    final members = summary.items.map((d) => d.memberId).toSet().length;
+    final overdue = summary.byAge.entries.where((e) => e.key != 'current').fold<double>(0, (s, e) => s + e.value);
+    final clear = summary.total <= 0;
+    final accent = clear ? palette.success : AppColors.warning;
+    return Semantics(
+      button: true,
+      label: clear ? 'No fees outstanding' : 'Fees outstanding ${_inr.format(summary.total)} from $members members',
+      child: _Surface(
+        palette: palette,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const OwnerFinanceToolsView(openDues: true)),
+          ),
+          child: ExcludeSemantics(
+            child: Row(children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+                child: Icon(clear ? Icons.check_circle_outline_rounded : Icons.account_balance_wallet_outlined,
+                    color: accent, size: 20),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Fees owed to you', style: AppTypography.caption.copyWith(color: palette.secondary)),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      _inr.format(summary.total),
+                      style: AppTypography.tabularNumber(fontSize: 22, fontWeight: FontWeight.w700, color: palette.text),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    clear
+                        ? 'Everyone is paid up'
+                        : '$members ${members == 1 ? 'member' : 'members'}'
+                            '${overdue > 0 ? ' · ${_inr.format(overdue)} overdue' : ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(color: overdue > 0 ? palette.error : palette.secondary),
+                  ),
+                ]),
+              ),
+              Icon(Icons.chevron_right_rounded, color: palette.secondary),
+            ]),
+          ),
         ),
       ),
     );

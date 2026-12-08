@@ -19,24 +19,16 @@ import 'member_activity_view.dart';
 import 'member_home_view.dart';
 import 'member_profile_view.dart';
 
-/// 5-tab mobile shell:
-/// - Independent users: Home, Activity (GPS + Steps), Workouts, Nutrition, Profile
-/// - Gym-connected members: Home, Workouts, Progress, AI Coach, Profile
-List<RepsiNavItem> memberNavItems(BuildContext context, {bool hasGym = true}) => hasGym
-    ? [
-        RepsiNavItem(icon: LucideIcons.house, label: context.l10n.commonHome),
-        RepsiNavItem(icon: LucideIcons.dumbbell, label: 'Workouts'),
-        RepsiNavItem(icon: LucideIcons.trendingUp, label: 'Progress'),
-        RepsiNavItem(icon: LucideIcons.sparkles, label: 'AI Coach'),
-        RepsiNavItem(icon: LucideIcons.user, label: 'Profile'),
-      ]
-    : [
-        RepsiNavItem(icon: LucideIcons.house, label: context.l10n.commonHome),
-        RepsiNavItem(icon: LucideIcons.footprints, label: 'Activity'),
-        RepsiNavItem(icon: LucideIcons.dumbbell, label: 'Workouts'),
-        RepsiNavItem(icon: LucideIcons.utensils, label: 'Nutrition'),
-        RepsiNavItem(icon: LucideIcons.user, label: 'Profile'),
-      ];
+/// One 5-tab shell for everyone: Home, Activity (GPS + Steps), Workouts, Nutrition, Profile.
+/// Belonging to a gym adds its modules (pass, fees, trainer, trainer's plan) to Home and swaps the
+/// Workouts tab for the trainer's plan, but never changes the app's layout.
+List<RepsiNavItem> memberNavItems(BuildContext context, {bool hasGym = true}) => [
+      RepsiNavItem(icon: LucideIcons.house, label: context.l10n.commonHome),
+      RepsiNavItem(icon: LucideIcons.footprints, label: 'Activity'),
+      RepsiNavItem(icon: LucideIcons.dumbbell, label: 'Workouts'),
+      RepsiNavItem(icon: LucideIcons.utensils, label: 'Nutrition'),
+      RepsiNavItem(icon: LucideIcons.user, label: 'Profile'),
+    ];
 
 class MemberShellView extends ConsumerStatefulWidget {
   const MemberShellView({super.key});
@@ -56,32 +48,20 @@ class _MemberShellViewState extends ConsumerState<MemberShellView> {
     final hasGym = user?.hasGym ?? false;
     final navItems = memberNavItems(context, hasGym: hasGym);
 
-    final pages = hasGym
-        ? [
-            MemberHomeView(
-              onOpenWorkouts: () => _select(1),
-              onOpenProgress: () => _select(2),
-              onOpenAiCoach: () => _select(3),
-            ),
-            const WorkoutPlanView(embedded: true),
-            const MemberActivityView(),
-            const AiWorkoutCoachView(embedded: true),
-            const MemberProfileView(),
-          ]
-        : [
-            MemberHomeView(
-              onOpenActivity: () => _select(1),
-              onOpenWorkouts: () => _select(2),
-              onOpenNutrition: () => _select(3),
-              onOpenProgress: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MemberActivityView())),
-              onOpenAiCoach: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiWorkoutCoachView())),
-            ),
-            const PersonalActivityHubView(),
-            // Independent users: day types (Leg Day, Chest Day…) ticked on a calendar.
-            const WorkoutDaysView(),
-            const PersonalNutritionView(embedded: true),
-            const MemberProfileView(),
-          ];
+    final pages = [
+      MemberHomeView(
+        onOpenActivity: () => _select(1),
+        onOpenWorkouts: () => _select(2),
+        onOpenNutrition: () => _select(3),
+        onOpenProgress: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MemberActivityView())),
+        onOpenAiCoach: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiWorkoutCoachView())),
+      ),
+      const PersonalActivityHubView(),
+      // In a gym: the trainer's plan. On your own: day types (Leg Day, Chest Day…) on a calendar.
+      hasGym ? const WorkoutPlanView(embedded: true) : const WorkoutDaysView(),
+      const PersonalNutritionView(embedded: true),
+      const MemberProfileView(),
+    ];
     // On laptops the home dashboard spreads over two columns; the other tabs are reading
     // lists and stay a comfortable single column, centred.
     final shaped = [

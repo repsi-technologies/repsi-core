@@ -220,6 +220,7 @@ class AuthService:
             phone_verified=bool(user.phone_verified),
             onboarding_required=onboarding_required,
             fitness_mode="independent" if workspace_hint == "__personal__" else getattr(user, "fitness_mode", None),
+            goal_prompted=getattr(user, "goal_prompted_at", None) is not None,
         )
         return response, next_path, onboarding_required
 

@@ -1,14 +1,14 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.2.6');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.2.7');
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'Member sections: group members your way (day scholars by age, hostellers, batches) and filter by them',
-  'Members see the fee they owe and send the payment screenshot; a rejected proof says why and can be sent again',
-  'Turn WhatsApp fee reminders on or off from the payments page',
-  'Super admin control center opens again from the app, with its own sign-in when needed',
-  'Fixes: refreshing a page keeps you on it, dialog titles show in dark mode, notifications open the right screen',
+  'One app for everyone: your personal home and tabs stay the same, and joining a gym adds its pass, fees, trainer and plan to it',
+  'Gym setup asks for your member sections and lets you invite trainers by REP ID; add a section right from the approval screen',
+  'Owners see fees owed on the dashboard, can send themselves a test reminder, and learn why a member was not reached',
+  'Android: a home screen widget with today\'s steps, streak and water, and alerts in the notification shade',
+  'Fixes: the goal question is asked once per account, and the sidebar highlights the page you are on',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

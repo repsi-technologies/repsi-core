@@ -157,3 +157,17 @@ def test_saving_one_profile_setting_keeps_the_others():
     cleared = client.put("/api/v1/personal/profile", headers=h, json={"weight_kg": None}).json()
     assert cleared["weight_kg"] is None, "sending null explicitly should still clear a value"
     assert cleared["height_cm"] == 178
+
+
+def test_goal_prompt_is_remembered_on_the_account():
+    """Skipping the goal setup sticks across devices: the flag lives on the user, not the phone."""
+    solo = _independent("goal-prompt@example.com")
+    h = _h(solo["access_token"])
+    assert client.get("/api/v1/auth/me", headers=h).json()["goal_prompted"] is False
+    first = client.post("/api/v1/auth/me/goal-prompted", headers=h)
+    assert first.status_code == 200 and first.json() == {"goal_prompted": True}
+    # Idempotent, and a fresh sign-in (another device) sees it.
+    assert client.post("/api/v1/auth/me/goal-prompted", headers=h).status_code == 200
+    login = client.post("/api/v1/auth/login", json={"email": "goal-prompt@example.com", "password": "Password123!"})
+    assert login.status_code == 200, login.text
+    assert login.json()["user"]["goal_prompted"] is True

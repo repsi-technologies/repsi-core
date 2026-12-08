@@ -383,6 +383,8 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("outcome", "VARCHAR(20)"),
     ])
     _add_missing_columns(conn, inspector, "users", [("rep_id", "VARCHAR(16)")])
+    # When the member was first asked for their fitness goal: remembered per account, not per device.
+    _add_missing_columns(conn, inspector, "users", [("goal_prompted_at", "TIMESTAMP")])
     _add_missing_columns(conn, inspector, "sponsored_offers", [
         ("merchant", "VARCHAR(20) NOT NULL DEFAULT 'other'"),
         ("is_featured", false_default),

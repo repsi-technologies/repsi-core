@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MEMBER_CATEGORY_LABELS, repsiApi, type MemberCategory } from "@/lib/api";
+import { repsiApi, sectionLabel } from "@/lib/api";
+import { useMemberSections } from "@/features/members/use-member-sections";
 import { Search, SlidersHorizontal, Plus, Download, Mail, Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,7 @@ export function MembersToolbar({
   filteredCount,
 }: MembersToolbarProps) {
   const { t } = useTranslation();
+  const { sections } = useMemberSections();
   const hasFilters = statusFilter !== "all" || planFilter !== "all" || categoryFilter !== "all" || search !== "";
   const [planOptions, setPlanOptions] = useState<Array<{ value: string; label: string }>>([{ value: "all", label: t("members.all_plans") }]);
 
@@ -140,7 +142,7 @@ export function MembersToolbar({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Category Filter (college gyms: hosteller / day scholar) */}
+        {/* Section filter: built-in sections plus the ones the gym created */}
         {onCategoryFilterChange && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -149,19 +151,19 @@ export function MembersToolbar({
                 size="sm"
                 className={categoryFilter !== "all" ? "border-[var(--primary)] text-[var(--primary-dark)] dark:text-[var(--primary-hover)]" : ""}
               >
-                {categoryFilter === "all" ? "Category" : MEMBER_CATEGORY_LABELS[categoryFilter as MemberCategory] ?? "Category"}
+                {categoryFilter === "all" ? "Section" : sectionLabel(categoryFilter, sections)}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-44">
-              <DropdownMenuLabel>Filter by category</DropdownMenuLabel>
+              <DropdownMenuLabel>Filter by section</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              {(["all", ...Object.keys(MEMBER_CATEGORY_LABELS)] as const).map((value) => (
+              {["all", ...sections.map((s) => s.key)].map((value) => (
                 <DropdownMenuCheckboxItem
                   key={value}
                   checked={categoryFilter === value}
                   onCheckedChange={() => onCategoryFilterChange(value)}
                 >
-                  {value === "all" ? "All categories" : MEMBER_CATEGORY_LABELS[value as MemberCategory]}
+                  {value === "all" ? "All sections" : sectionLabel(value, sections)}
                 </DropdownMenuCheckboxItem>
               ))}
             </DropdownMenuContent>
