@@ -16,6 +16,7 @@ const PUBLIC_PREFIXES = [
   "/verify-email",
   "/forgot-password",
   "/reset-password",
+  "/unsubscribe", // signed one-click link from announcement emails; no sign-in
   "/onboarding",
   "/invite",
   "/how-it-works",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { repsiApi } from "@/lib/api";
+import { MEMBER_CATEGORY_LABELS, repsiApi, type MemberCategory } from "@/lib/api";
 import { Search, SlidersHorizontal, Plus, Download, Mail, Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,9 @@ interface MembersToolbarProps {
   /** Membership plan id, or "all" */
   planFilter: string;
   onPlanFilterChange: (value: string) => void;
+  /** Member category (hosteller, day scholar…), or "all" */
+  categoryFilter?: string;
+  onCategoryFilterChange?: (value: string) => void;
   onAddMember: () => void;
   onInviteMember?: () => void;
   onImportCsv?: () => void;
@@ -47,6 +50,8 @@ export function MembersToolbar({
   onStatusFilterChange,
   planFilter,
   onPlanFilterChange,
+  categoryFilter = "all",
+  onCategoryFilterChange,
   onAddMember,
   onInviteMember,
   onImportCsv,
@@ -55,7 +60,7 @@ export function MembersToolbar({
   filteredCount,
 }: MembersToolbarProps) {
   const { t } = useTranslation();
-  const hasFilters = statusFilter !== "all" || planFilter !== "all" || search !== "";
+  const hasFilters = statusFilter !== "all" || planFilter !== "all" || categoryFilter !== "all" || search !== "";
   const [planOptions, setPlanOptions] = useState<Array<{ value: string; label: string }>>([{ value: "all", label: t("members.all_plans") }]);
 
   useEffect(() => {
@@ -135,6 +140,34 @@ export function MembersToolbar({
           </DropdownMenuContent>
         </DropdownMenu>
 
+        {/* Category Filter (college gyms: hosteller / day scholar) */}
+        {onCategoryFilterChange && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="secondary"
+                size="sm"
+                className={categoryFilter !== "all" ? "border-[var(--primary)] text-[var(--primary-dark)] dark:text-[var(--primary-hover)]" : ""}
+              >
+                {categoryFilter === "all" ? "Category" : MEMBER_CATEGORY_LABELS[categoryFilter as MemberCategory] ?? "Category"}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-44">
+              <DropdownMenuLabel>Filter by category</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {(["all", ...Object.keys(MEMBER_CATEGORY_LABELS)] as const).map((value) => (
+                <DropdownMenuCheckboxItem
+                  key={value}
+                  checked={categoryFilter === value}
+                  onCheckedChange={() => onCategoryFilterChange(value)}
+                >
+                  {value === "all" ? "All categories" : MEMBER_CATEGORY_LABELS[value as MemberCategory]}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+
         {/* Clear filters */}
         {hasFilters && (
           <button
@@ -142,6 +175,7 @@ export function MembersToolbar({
               onSearchChange("");
               onStatusFilterChange("all");
               onPlanFilterChange("all");
+              onCategoryFilterChange?.("all");
             }}
             className="text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors whitespace-nowrap cursor-pointer"
           >

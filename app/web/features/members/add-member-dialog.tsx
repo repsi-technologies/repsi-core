@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { cn } from "@/lib/utils";
-import { repsiApi } from "@/lib/api";
+import { MEMBER_CATEGORY_LABELS, repsiApi, type MemberCategory } from "@/lib/api";
 import type { MembershipPlanName } from "@/types";
 import { useTranslation, richText } from "@/lib/i18n";
 
@@ -32,6 +32,13 @@ export interface AddMemberFormData {
   plan: MembershipPlanName;
   startDate: string;
   useExistingUser?: boolean;
+  /** College gyms. Empty = not a student record. */
+  category?: MemberCategory;
+  feeExempt?: boolean;
+  rollNumber?: string;
+  department?: string;
+  academicYear?: string;
+  hostelName?: string;
 }
 
 const plans: MembershipPlanName[] = ["Monthly", "Quarterly", "Annual", "Day Pass"];
@@ -162,7 +169,8 @@ export function AddMemberDialog({
       await onSubmit?.(form);
       setLoading(false);
       onOpenChange(false);
-      setForm({ name: "", email: "", phone: "+91 ", password: "", plan: "Monthly", startDate: today, useExistingUser: false });
+      setForm({ name: "", email: "", phone: "+91 ", password: "", plan: "Monthly", startDate: today, useExistingUser: false,
+        category: undefined, feeExempt: undefined, rollNumber: "", department: "", academicYear: "", hostelName: "" });
       setErrors({});
       setGeneralError(null);
     } catch (err: any) {
@@ -301,6 +309,58 @@ export function AddMemberDialog({
               ))}
             </div>
           </FormField>
+
+          {/* Category (college / institution gyms) */}
+          <FormField label="Category (optional)" htmlFor="member-category">
+            <select
+              id="member-category"
+              value={form.category ?? ""}
+              onChange={(e) => {
+                const category = (e.target.value || undefined) as MemberCategory | undefined;
+                setForm((f) => ({ ...f, category, feeExempt: category === "hosteller" }));
+              }}
+              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+            >
+              <option value="">Not set</option>
+              {(Object.keys(MEMBER_CATEGORY_LABELS) as MemberCategory[]).map((c) => (
+                <option key={c} value={c}>{MEMBER_CATEGORY_LABELS[c]}</option>
+              ))}
+            </select>
+          </FormField>
+          {form.category && (
+            <div className="space-y-3 rounded-xl border border-slate-200 p-3 dark:border-zinc-800">
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={!!form.feeExempt}
+                  onChange={(e) => setForm((f) => ({ ...f, feeExempt: e.target.checked }))}
+                />
+                <span>
+                  <span className="font-semibold">No fee (fee-exempt)</span>
+                  <span className="block text-xs text-slate-500 dark:text-zinc-400">
+                    No dues, invoices or payment reminders. On by default for hostellers.
+                  </span>
+                </span>
+              </label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField label="Roll / register no." htmlFor="member-roll">
+                  <Input id="member-roll" value={form.rollNumber ?? ""} onChange={(e) => setForm((f) => ({ ...f, rollNumber: e.target.value }))} className="h-10 rounded-xl text-sm" />
+                </FormField>
+                <FormField label="Department" htmlFor="member-dept">
+                  <Input id="member-dept" value={form.department ?? ""} onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))} className="h-10 rounded-xl text-sm" />
+                </FormField>
+                <FormField label="Year" htmlFor="member-year">
+                  <Input id="member-year" value={form.academicYear ?? ""} onChange={(e) => setForm((f) => ({ ...f, academicYear: e.target.value }))} className="h-10 rounded-xl text-sm" />
+                </FormField>
+                {form.category === "hosteller" && (
+                  <FormField label="Hostel" htmlFor="member-hostel">
+                    <Input id="member-hostel" value={form.hostelName ?? ""} onChange={(e) => setForm((f) => ({ ...f, hostelName: e.target.value }))} className="h-10 rounded-xl text-sm" />
+                  </FormField>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Start Date */}
           <FormField label={t("members.start_date")} htmlFor="member-start-date">

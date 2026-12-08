@@ -16,6 +16,8 @@ import {
   type Delivery,
   type DeliveryStatus,
   type MessageTemplate,
+  AUTOMATIC_EVENTS,
+  type AutomaticEvent,
 } from "@/lib/communications-api";
 import { EmptyBlock, Field, LoadingRow, Modal, Notice, inputClass } from "@/features/fitness/shared";
 import { useTranslation, tr, richText } from "@/lib/i18n";
@@ -412,6 +414,7 @@ function Templates({ templates, reload }: { templates: MessageTemplate[]; reload
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-semibold text-[var(--text)]">{t.name}</h3>
                 <div className="flex items-center gap-2">
+                  {t.category in AUTOMATIC_EVENTS && <Badge variant="outline">Auto: {AUTOMATIC_EVENTS[t.category as AutomaticEvent].label}</Badge>}
                   <Badge variant="outline">{t.channel.replace("_", "-")}</Badge>
                   <Button variant="outline" size="sm"
                     onClick={() => communicationsApi.updateTemplate(t.id, { is_active: false }).then(reload).catch((e: Error) => setError(e.message))}>
@@ -432,6 +435,16 @@ function Templates({ templates, reload }: { templates: MessageTemplate[]; reload
         <Field label={tr("communications.channel")} htmlFor="tpl-channel">
           <select id="tpl-channel" className={inputClass} value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value as CommChannel })}>
             {CHANNELS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+          </select>
+        </Field>
+        <Field label="Send automatically for" htmlFor="tpl-event"
+          hint={form.category in AUTOMATIC_EVENTS
+            ? `Used every time this happens. WhatsApp parameters, in order: first name, gym name, ${AUTOMATIC_EVENTS[form.category as AutomaticEvent].params}.`
+            : "Leave as “Manual” for templates you send yourself."}>
+          <select id="tpl-event" className={inputClass} value={form.category in AUTOMATIC_EVENTS ? form.category : "announcement"}
+            onChange={(e) => setForm({ ...form, category: e.target.value as MessageTemplate["category"] })}>
+            <option value="announcement">Manual (broadcasts)</option>
+            {(Object.keys(AUTOMATIC_EVENTS) as AutomaticEvent[]).map((k) => <option key={k} value={k}>{AUTOMATIC_EVENTS[k].label}</option>)}
           </select>
         </Field>
         {form.channel === "whatsapp" && (

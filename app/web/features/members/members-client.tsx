@@ -30,6 +30,9 @@ function toMember(m: any): Member {
     userId: m.user_id,
     joined: m.joined_date,
     expiry: m.membership_end_date,
+    category: m.member_category ?? undefined,
+    feeExempt: !!m.fee_exempt,
+    rollNumber: m.roll_number ?? undefined,
   };
 }
 
@@ -42,6 +45,7 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<MemberStatus | "all">("all");
   const [planFilter, setPlanFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [sort, setSort] = useState<ServerSort>({ column: "created_at", direction: "desc" });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -57,7 +61,7 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
   // Any filter change returns to the first page.
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, statusFilter, planFilter, sort, pageSize]);
+  }, [debouncedSearch, statusFilter, planFilter, categoryFilter, sort, pageSize]);
 
   const fetchMembers = useCallback(async () => {
     setLoading(true);
@@ -67,6 +71,7 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
         query: debouncedSearch,
         status: statusFilter,
         planId: planFilter,
+        category: categoryFilter,
         sort: `${sort.direction === "desc" ? "-" : ""}${sort.column}`,
         page,
         pageSize,
@@ -78,7 +83,7 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, statusFilter, planFilter, sort, page, pageSize]);
+  }, [debouncedSearch, statusFilter, planFilter, categoryFilter, sort, page, pageSize]);
 
   useEffect(() => {
     fetchMembers();
@@ -122,7 +127,7 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
     }
   };
 
-  const hasFilters = debouncedSearch !== "" || statusFilter !== "all" || planFilter !== "all";
+  const hasFilters = debouncedSearch !== "" || statusFilter !== "all" || planFilter !== "all" || categoryFilter !== "all";
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const firstRow = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const lastRow = Math.min(total, page * pageSize);
@@ -138,6 +143,8 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
         onStatusFilterChange={setStatusFilter}
         planFilter={planFilter}
         onPlanFilterChange={setPlanFilter}
+        categoryFilter={categoryFilter}
+        onCategoryFilterChange={setCategoryFilter}
         onAddMember={() => setAddDialogOpen(true)}
         onInviteMember={() => setInviteDialogOpen(true)}
         onImportCsv={() => setCsvModalOpen(true)}
@@ -207,6 +214,12 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
             password: data.password,
             plan: data.plan,
             startDate: data.startDate,
+            category: data.category,
+            feeExempt: data.category ? data.feeExempt : undefined,
+            rollNumber: data.rollNumber,
+            department: data.department,
+            academicYear: data.academicYear,
+            hostelName: data.hostelName,
           });
           fetchMembers();
         }}

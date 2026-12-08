@@ -191,3 +191,9 @@ from app.models.saas import (
 )
 
 from app.models.shop import SponsoredOffer, SponsoredOfferClick  # noqa: E402,F401
+
+from app.models.platform_admin import (  # noqa: E402,F401
+    AffiliatePartner, PlatformAdminProfile, PlatformCampaign, PlatformCampaignRecipient, PlatformCommPreference,
+    PlatformCoupon, PlatformFeatureChange, PlatformFeatureFlag, PlatformFeatureOverride, PlatformGymState,
+    PlatformSetting, PlatformUserControl,
+)

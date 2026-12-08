@@ -85,10 +85,23 @@ class DeliveryListResponse(BaseModel):
     page_size: int
 
 
+# Automatic member messages (app/services/notify.py) a gym can link its own template to, e.g. an
+# approved WhatsApp template for fee reminders. The category is the event name.
+LIFECYCLE_TEMPLATE_EVENTS = (
+    "payment_receipt", "payment_due", "membership_expiring", "membership_due_today", "membership_expired",
+    "payment_overdue", "membership_assigned", "membership_renewed", "refund_processed",
+)
+TemplateCategory = Literal[
+    "announcement", "reminder", "receipt", "welcome",
+    "payment_receipt", "payment_due", "membership_expiring", "membership_due_today", "membership_expired",
+    "payment_overdue", "membership_assigned", "membership_renewed", "refund_processed",
+]
+
+
 class TemplateCreate(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     channel: Channel = "in_app"
-    category: Literal["announcement", "reminder", "receipt", "welcome"] = "announcement"
+    category: TemplateCategory = "announcement"
     subject: Optional[str] = Field(None, max_length=255)
     body: str = Field(min_length=2, max_length=4000)
     provider_template_name: Optional[str] = Field(None, max_length=150, pattern=r"^[A-Za-z0-9_\-\s]+$")

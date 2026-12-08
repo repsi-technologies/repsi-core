@@ -27,11 +27,12 @@ from app.models.billing import SubscriptionPlan, GymSubscription, SubscriptionAu
 from app.services.billing import BillingService, invalidate_entitlements
 from app.services import platform_metrics
 from app.core import cache
+from app.services.superadmin_rbac import legacy_guard
 from app.core.config import settings
 from app.models.billing import SubscriptionPayment
 from app.models.communication import Broadcast, NotificationDelivery, PLATFORM_WORKSPACE_ID
 
-router = APIRouter(prefix="/superadmin", tags=["Super Admin"])
+router = APIRouter(prefix="/superadmin", tags=["Super Admin"], dependencies=[Depends(legacy_guard)])
 
 
 def check_superadmin(tenant: TenantContext, db: Session) -> User:

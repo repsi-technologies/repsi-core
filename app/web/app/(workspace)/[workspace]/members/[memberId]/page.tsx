@@ -23,7 +23,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate, getInitials } from "@/lib/utils";
-import { repsiApi, type ApiMembership, type ApiMemberPersonalAttendance } from "@/lib/api";
+import { MEMBER_CATEGORY_LABELS, repsiApi, type ApiMembership, type ApiMemberPersonalAttendance, type MemberCategory } from "@/lib/api";
 import { getAuthUser } from "@/lib/auth";
 import { MemberTraining } from "@/features/fitness/member-training";
 import {
@@ -78,6 +78,12 @@ export default function WorkspaceMemberProfilePage(props: {
     gender: "",
     date_of_birth: "",
     emergency_contact: "",
+    member_category: "",
+    fee_exempt: false,
+    roll_number: "",
+    department: "",
+    academic_year: "",
+    hostel_name: "",
   });
 
   const [attendance, setAttendance] = useState<ApiMemberPersonalAttendance | null>(null);
@@ -100,6 +106,12 @@ export default function WorkspaceMemberProfilePage(props: {
         gender: data.gender || "",
         date_of_birth: data.date_of_birth || "",
         emergency_contact: data.emergency_contact || "",
+        member_category: data.member_category || "",
+        fee_exempt: !!data.fee_exempt,
+        roll_number: data.roll_number || "",
+        department: data.department || "",
+        academic_year: data.academic_year || "",
+        hostel_name: data.hostel_name || "",
       });
     } catch (err: any) {
       setError(err.message || "Failed to load member");
@@ -129,6 +141,7 @@ export default function WorkspaceMemberProfilePage(props: {
       await repsiApi.updateMember(memberId, {
         ...editForm,
         date_of_birth: editForm.date_of_birth || null,
+        member_category: editForm.member_category || null,
       });
       setIsEditOpen(false);
       setNotice("Member profile updated.");
@@ -323,6 +336,13 @@ export default function WorkspaceMemberProfilePage(props: {
                   ["Email", member.email || "—"],
                   ["Date of birth", member.date_of_birth ? formatDate(member.date_of_birth) : "—"],
                   ["Emergency contact", member.emergency_contact || "—"],
+                  ...(member.member_category ? [
+                    ["Category", MEMBER_CATEGORY_LABELS[member.member_category as MemberCategory] ?? member.member_category],
+                    ["Fee", member.fee_exempt ? "No fee (exempt)" : "Pays membership fee"],
+                    ["Roll number", member.roll_number || "—"],
+                    ["Department / year", [member.department, member.academic_year].filter(Boolean).join(" · ") || "—"],
+                    ...(member.hostel_name ? [["Hostel", member.hostel_name]] : []),
+                  ] : []),
                   ["Account status", statusMeta.label],
                 ].map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 py-2 border-b border-[var(--border)]">
@@ -463,6 +483,30 @@ export default function WorkspaceMemberProfilePage(props: {
                 <input id="edit-emergency" type="text" maxLength={100} value={editForm.emergency_contact}
                   onChange={(e) => setEditForm({ ...editForm, emergency_contact: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-sm text-[var(--text)] outline-none" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="edit-category" className="text-[var(--text-secondary)] block mb-1">Category</label>
+                  <select id="edit-category" value={editForm.member_category}
+                    onChange={(e) => setEditForm({ ...editForm, member_category: e.target.value, fee_exempt: e.target.value === "hosteller" })}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-sm text-[var(--text)] outline-none">
+                    <option value="">Not set</option>
+                    {(Object.keys(MEMBER_CATEGORY_LABELS) as MemberCategory[]).map((c) => <option key={c} value={c}>{MEMBER_CATEGORY_LABELS[c]}</option>)}
+                  </select>
+                </div>
+                <label className="flex items-end gap-2 pb-2 text-[var(--text-secondary)]">
+                  <input type="checkbox" checked={editForm.fee_exempt}
+                    onChange={(e) => setEditForm({ ...editForm, fee_exempt: e.target.checked })} />
+                  No fee (exempt from dues and reminders)
+                </label>
+                {([["roll_number", "Roll / register no.", 50], ["department", "Department", 100], ["academic_year", "Year", 20], ["hostel_name", "Hostel", 100]] as const).map(([key, label, max]) => (
+                  <div key={key}>
+                    <label htmlFor={`edit-${key}`} className="text-[var(--text-secondary)] block mb-1">{label}</label>
+                    <input id={`edit-${key}`} type="text" maxLength={max} value={editForm[key]}
+                      onChange={(e) => setEditForm({ ...editForm, [key]: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-sm text-[var(--text)] outline-none" />
+                  </div>
+                ))}
               </div>
               <p className="text-[var(--text-muted)]">Staff notes are on the Notes tab. Use “Change status” to suspend or archive.</p>
               {editError && <p className="text-rose-500" role="alert">{editError}</p>}

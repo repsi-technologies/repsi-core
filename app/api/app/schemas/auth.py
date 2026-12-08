@@ -66,6 +66,8 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=256)
     workspace_slug: str | None = None
     country: str | None = Field(default=None, max_length=2)
+    # Six-digit authenticator code; only required for super admins who turned two-factor on.
+    totp_code: str | None = Field(default=None, max_length=10)
 
 
 class GoogleLoginRequest(BaseModel):

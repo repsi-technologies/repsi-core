@@ -64,6 +64,16 @@ class Member(Base, TimestampMixin, TenantMixin):
     # Assigned Personal Trainer (optional)
     trainer_id = Column(String(64), nullable=True)
 
+    # Institution gyms (college/company): who the member is and whether they pay at all.
+    # member_category: general | hosteller | day_scholar | staff (see MEMBER_CATEGORIES).
+    member_category = Column(String(30), nullable=True, index=True)
+    # Fee-exempt members (e.g. hostellers whose fee is covered) never get dues, invoices or payment reminders.
+    fee_exempt = Column(Boolean, default=False, nullable=False)
+    roll_number = Column(String(50), nullable=True, index=True)
+    department = Column(String(100), nullable=True)
+    academic_year = Column(String(20), nullable=True)
+    hostel_name = Column(String(100), nullable=True)
+
     @property
     def repsi_access(self) -> str:
         return "Connected" if self.user_id else "Not connected"

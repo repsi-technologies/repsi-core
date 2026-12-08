@@ -264,6 +264,9 @@ export interface DueItem {
   due_date?: string | null;
   days_overdue: number;
   age_bucket: string;
+  membership_id?: string;
+  member_category?: string | null;
+  roll_number?: string | null;
 }
 
 export interface Reconciliation {

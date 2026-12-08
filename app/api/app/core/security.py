@@ -27,6 +27,7 @@ def create_access_token(
     expires_delta: Optional[timedelta] = None,
     session_id: Optional[str] = None,
     personal_mode: bool = False,
+    impersonator_id: Optional[str] = None,
 ) -> str:
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
@@ -43,6 +44,9 @@ def create_access_token(
         to_encode["sid"] = session_id
     if personal_mode:
         to_encode["mode"] = "personal"
+    if impersonator_id:
+        # Support mode: a super admin viewing this user's account. Read-only (see get_current_tenant).
+        to_encode["imp"] = impersonator_id
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 

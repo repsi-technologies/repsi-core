@@ -9,7 +9,7 @@ other side gets an in-app notification.
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -163,10 +163,13 @@ def close_ticket(ticket_id: str, tenant: TenantContext = Depends(require_permiss
 # ─── Platform side ─────────────────────────────────────────────────────
 
 
-def _require_superadmin(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)) -> TenantContext:
+def _require_superadmin(request: Request, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)) -> TenantContext:
     user = db.get(User, tenant.user_id)
     if tenant.role != "SUPER_ADMIN" or user is None or not user.is_superadmin:
         raise HTTPException(status_code=403, detail="Super admin access required.")
+    from app.services.superadmin_rbac import enforce_legacy
+
+    enforce_legacy(request, tenant, db)  # role-based permissions (support.read / support.write)
     return tenant
 
 

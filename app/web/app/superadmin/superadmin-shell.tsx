@@ -21,30 +21,61 @@ import {
   ShieldCheck,
   X,
   BrainCircuit,
+  Mail,
+  BarChart3,
+  Store,
+  Handshake,
+  ToggleRight,
+  UserCog,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  MoreHorizontal,
 } from "lucide-react";
 import { logoutSession, getAuthUser } from "@/lib/auth";
 import { repsiApi } from "@/lib/api";
+import { sa, type AdminMe } from "@/lib/superadmin-api";
+import { AdminProvider, ToastProvider } from "@/components/superadmin/kit";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
-const sidebarNavItems = [
-  { name: "Dashboard", href: "/superadmin/dashboard", icon: LayoutDashboard },
-  { name: "Content & Growth", href: "/superadmin/content-growth", icon: BrainCircuit },
-  { name: "Gyms", href: "/superadmin/gyms", icon: Building2 },
-  { name: "Members", href: "/superadmin/members", icon: Users },
-  { name: "Trainers", href: "/superadmin/trainers", icon: Dumbbell },
-  { name: "Plans & Billing", href: "/superadmin/subscriptions", icon: CreditCard },
-  { name: "Payments", href: "/superadmin/payments", icon: Banknote },
-  { name: "Support", href: "/superadmin/support", icon: HelpCircle },
-  { name: "Notifications", href: "/superadmin/notifications", icon: Bell },
-  { name: "AI Usage", href: "/superadmin/ai", icon: BrainCircuit },
-  { name: "Audit Logs", href: "/superadmin/audit-logs", icon: FileText },
-  { name: "System Health", href: "/superadmin/health", icon: Activity },
-  { name: "Settings", href: "/superadmin/settings", icon: Settings },
+type NavItem = { name: string; href: string; icon: React.ComponentType<{ className?: string }>; perm?: string };
+
+/** The control-center sections. An item shows only when the signed-in admin holds its permission. */
+const sidebarNavItems: NavItem[] = [
+  { name: "Overview", href: "/superadmin/overview", icon: LayoutDashboard, perm: "overview.read" },
+  { name: "Users", href: "/superadmin/users", icon: Users, perm: "users.read" },
+  { name: "Gyms", href: "/superadmin/gyms", icon: Building2, perm: "gyms.read" },
+  { name: "Super Admins", href: "/superadmin/admins", icon: UserCog, perm: "admins.manage" },
+  { name: "Subscriptions", href: "/superadmin/subscriptions", icon: CreditCard, perm: "billing.read" },
+  { name: "Payments", href: "/superadmin/payments", icon: Banknote, perm: "billing.read" },
+  { name: "REPSI Shop", href: "/superadmin/shop", icon: Store, perm: "shop.read" },
+  { name: "Affiliates", href: "/superadmin/affiliates", icon: Handshake, perm: "shop.read" },
+  { name: "Email Center", href: "/superadmin/email", icon: Mail, perm: "comms.read" },
+  { name: "Notifications", href: "/superadmin/notifications", icon: Bell, perm: "comms.read" },
+  { name: "Analytics", href: "/superadmin/analytics", icon: BarChart3, perm: "analytics.read" },
+  { name: "Support Center", href: "/superadmin/support", icon: HelpCircle, perm: "support.read" },
+  { name: "Audit Logs", href: "/superadmin/audit-logs", icon: FileText, perm: "audit.read" },
+  { name: "System Health", href: "/superadmin/health", icon: Activity, perm: "health.read" },
+  { name: "Feature Management", href: "/superadmin/features", icon: ToggleRight, perm: "features.manage" },
+  { name: "Settings", href: "/superadmin/settings", icon: Settings, perm: "settings.read" },
+];
+
+/** Existing sections that predate the control center; kept reachable so nothing is lost. */
+const moreNavItems: NavItem[] = [
+  { name: "Members", href: "/superadmin/members", icon: Users, perm: "gyms.read" },
+  { name: "Trainers", href: "/superadmin/trainers", icon: Dumbbell, perm: "gyms.read" },
+  { name: "Content & Growth", href: "/superadmin/content-growth", icon: BrainCircuit, perm: "shop.read" },
+  { name: "AI Usage", href: "/superadmin/ai", icon: BrainCircuit, perm: "analytics.read" },
 ];
 
 export function SuperAdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<any>(null);
+  const [me, setMe] = useState<AdminMe | null>(null);
+  const [meError, setMeError] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawer, setDrawer] = useState(false);
 
   // Omnibox Search Modal
   const [searchOpen, setSearchOpen] = useState(false);
@@ -59,7 +90,24 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
       return;
     }
     setCurrentUser(u);
+    setCollapsed(localStorage.getItem("repsi_sa_collapsed") === "1");
+    sa.get<AdminMe>("/superadmin/admins/me")
+      .then(setMe)
+      .catch((e) => setMeError(e instanceof Error ? e.message : "Could not load your permissions"));
   }, [router]);
+
+  useEffect(() => setDrawer(false), [pathname]);
+
+  const toggleCollapsed = () => {
+    setCollapsed((c) => {
+      localStorage.setItem("repsi_sa_collapsed", c ? "0" : "1");
+      return !c;
+    });
+  };
+  const can = (perm?: string) => !perm || !me || me.is_root || me.permissions.includes(perm);
+  const visible = sidebarNavItems.filter((i) => can(i.perm));
+  const visibleMore = moreNavItems.filter((i) => can(i.perm));
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   // Keyboard shortcut Ctrl+K / Cmd+K
   useEffect(() => {
@@ -101,128 +149,112 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen bg-[var(--surface)] text-[var(--text)] font-sans antialiased overflow-hidden">
-      {/* ── Sidebar (Desktop) ────────────────────────────────────────────── */}
-      <aside className="w-64 border-r border-[var(--border)] bg-[var(--surface)] hidden md:flex flex-col shrink-0 select-none">
-        {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-5 border-b border-[var(--border)]">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-purple-600/20 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-500/30 shadow-inner">
+      {/* ── Sidebar (desktop) and drawer (mobile) ──────────────────────── */}
+      {drawer && <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={() => setDrawer(false)} aria-hidden />}
+      <aside
+        aria-label="Super admin navigation"
+        className={`border-r border-[var(--border)] bg-[var(--surface)] flex-col shrink-0 select-none z-50 transition-all duration-200 md:flex ${
+          drawer ? "fixed inset-y-0 left-0 flex w-72" : "hidden"
+        } ${collapsed ? "md:w-[68px]" : "md:w-64"} md:static`}
+      >
+        <div className="h-16 flex items-center justify-between px-4 border-b border-[var(--border)]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-8 w-8 shrink-0 rounded-xl bg-[var(--primary-soft)] text-[var(--primary-dark)] flex items-center justify-center border border-[var(--border)]">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <div>
-              <span className="font-bold text-xs tracking-tight text-[var(--text)] block">REPSI Control Plane</span>
-              <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold tracking-wider uppercase">Super Admin</span>
-            </div>
+            {(!collapsed || drawer) && (
+              <div className="min-w-0">
+                <span className="font-bold text-xs tracking-tight text-[var(--text)] block truncate">REPSI Control Center</span>
+                <span className="text-[10px] text-[var(--primary-dark)] font-bold tracking-wider uppercase">
+                  {me?.is_root ? "Root admin" : "Super Admin"}
+                </span>
+              </div>
+            )}
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            LIVE
-          </span>
+          <button onClick={toggleCollapsed} className="hidden md:block p-1.5 rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-secondary)]" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </button>
         </div>
 
-        {/* Omnibox Quick Search Trigger */}
         <div className="p-3 border-b border-[var(--border)]">
           <button
             onClick={() => setSearchOpen(true)}
+            title="Search platform (Ctrl+K)"
             className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] text-xs transition-all"
           >
             <div className="flex items-center gap-2">
-              <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <span>Search platform...</span>
+              <Search className="h-3.5 w-3.5" />
+              {(!collapsed || drawer) && <span>Search platform...</span>}
             </div>
-            <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-[10px] font-mono text-[var(--text-muted)] border border-[var(--border-strong)]">
-              ⌘K
-            </kbd>
+            {(!collapsed || drawer) && (
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-[10px] font-mono border border-[var(--border-strong)]">⌘K</kbd>
+            )}
           </button>
         </div>
 
-        {/* Navigation items */}
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1 text-xs scrollbar-thin scrollbar-thumb-zinc-800">
-          {sidebarNavItems.map((item) => {
-            const isActive =
-              pathname === item.href ||
-              (item.href !== "/superadmin/dashboard" && pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all ${
-                  isActive
-                    ? "bg-purple-600 text-white font-semibold shadow-md shadow-purple-900/30 border border-purple-500/30"
-                    : "text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text)]"
-                }`}
-              >
-                <item.icon className="h-4 w-4 shrink-0" />
-                <span>{item.name}</span>
-              </Link>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1 text-xs">
+          {!me && !meError && <div className="space-y-2 px-1" aria-busy>{Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-9 rounded-xl bg-[var(--surface-secondary)] animate-pulse" />)}</div>}
+          {meError && <p className="px-2 text-[11px] text-[var(--error)]" role="alert">{meError}</p>}
+          {(me || meError) &&
+            visible.map((item) => (
+              <NavLink key={item.href} item={item} active={isActive(item.href)} collapsed={collapsed && !drawer} />
+            ))}
+          {visibleMore.length > 0 && (
+            <>
+              <div className="pt-3 pb-1 px-3.5 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                {collapsed && !drawer ? <MoreHorizontal className="h-3 w-3" /> : "More"}
+              </div>
+              {visibleMore.map((item) => (
+                <NavLink key={item.href} item={item} active={isActive(item.href)} collapsed={collapsed && !drawer} />
+              ))}
+            </>
+          )}
         </nav>
 
-        {/* User Profile Footer */}
-        <div className="p-3.5 border-t border-[var(--border)] bg-[var(--surface)] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-purple-950 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold text-xs border border-purple-800/50">
+        <div className="p-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-8 w-8 shrink-0 rounded-xl bg-[var(--primary-soft)] text-[var(--primary-dark)] flex items-center justify-center font-bold text-xs">
               {currentUser?.name ? currentUser.name[0].toUpperCase() : "A"}
             </div>
-            <div className="overflow-hidden">
-              <p className="font-bold text-xs text-[var(--text)] truncate">{currentUser?.name || "Super Admin"}</p>
-              <p className="text-[10px] text-[var(--text-muted)] truncate">{currentUser?.email || "admin@repsi.com"}</p>
-            </div>
+            {(!collapsed || drawer) && (
+              <div className="overflow-hidden">
+                <p className="font-bold text-xs text-[var(--text)] truncate">{currentUser?.name || "Super Admin"}</p>
+                <p className="text-[10px] text-[var(--text-muted)] truncate">{currentUser?.email}</p>
+              </div>
+            )}
           </div>
-          <button
-            onClick={handleLogout}
-            className="p-2 rounded-xl text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-            aria-label="Sign out of Super Admin"
-            title="Sign out of Super Admin"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
+          {(!collapsed || drawer) && (
+            <button
+              onClick={handleLogout}
+              className="p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--error)] hover:bg-[var(--error-soft)] transition-colors"
+              aria-label="Sign out of Super Admin"
+              title="Sign out of Super Admin"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </aside>
 
       {/* ── Main Area ────────────────────────────────────────────────────── */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[var(--surface)]">
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-20 md:pb-8">{children}</main>
-
-        {/* ── Mobile Bottom Navigation Bar ──────────────────────────────── */}
-        <div className="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-[var(--surface)] border-t border-[var(--border)] flex items-center justify-around z-40 px-2 text-[10px] font-semibold text-[var(--text-muted)]">
-          <Link
-            href="/superadmin/dashboard"
-            className={`flex flex-col items-center gap-1 ${pathname === "/superadmin/dashboard" ? "text-purple-600 dark:text-purple-400" : ""}`}
-          >
-            <LayoutDashboard className="w-4 h-4" />
-            <span>Overview</span>
-          </Link>
-          <Link
-            href="/superadmin/gyms"
-            className={`flex flex-col items-center gap-1 ${pathname.startsWith("/superadmin/gyms") ? "text-purple-600 dark:text-purple-400" : ""}`}
-          >
-            <Building2 className="w-4 h-4" />
-            <span>Gyms</span>
-          </Link>
-          <Link
-            href="/superadmin/members"
-            className={`flex flex-col items-center gap-1 ${pathname.startsWith("/superadmin/members") ? "text-purple-600 dark:text-purple-400" : ""}`}
-          >
-            <Users className="w-4 h-4" />
-            <span>Members</span>
-          </Link>
-          <Link
-            href="/superadmin/subscriptions"
-            className={`flex flex-col items-center gap-1 ${pathname.startsWith("/superadmin/subscriptions") ? "text-purple-600 dark:text-purple-400" : ""}`}
-          >
-            <CreditCard className="w-4 h-4" />
-            <span>Billing</span>
-          </Link>
-          <Link
-            href="/superadmin/audit-logs"
-            className={`flex flex-col items-center gap-1 ${pathname.startsWith("/superadmin/audit-logs") ? "text-purple-600 dark:text-purple-400" : ""}`}
-          >
-            <FileText className="w-4 h-4" />
-            <span>Logs</span>
-          </Link>
-        </div>
+        <header className="h-14 shrink-0 border-b border-[var(--border)] flex items-center justify-between px-4 gap-2">
+          <button className="md:hidden p-2 rounded-lg hover:bg-[var(--surface-secondary)]" onClick={() => setDrawer(true)} aria-label="Open navigation">
+            <Menu className="h-5 w-5" />
+          </button>
+          <button onClick={() => setSearchOpen(true)} className="hidden md:flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--text)]">
+            <Search className="h-3.5 w-3.5" /> Search gyms, users, trainers
+          </button>
+          <div className="flex items-center gap-2 ml-auto">
+            {collapsed && <button onClick={handleLogout} className="hidden md:block p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--error)]" aria-label="Sign out"><LogOut className="h-4 w-4" /></button>}
+            <ThemeToggle />
+          </div>
+        </header>
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-20 md:pb-8">
+          <AdminProvider me={me}>
+            <ToastProvider>{children}</ToastProvider>
+          </AdminProvider>
+        </main>
       </div>
 
       {/* ── Global Omnibox Search Modal (⌘K) ──────────────────────────────── */}
@@ -298,5 +330,23 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
     </div>
+  );
+}
+
+function NavLink({ item, active, collapsed }: { item: NavItem; active: boolean; collapsed: boolean }) {
+  return (
+    <Link
+      href={item.href}
+      title={collapsed ? item.name : undefined}
+      aria-current={active ? "page" : undefined}
+      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition-all ${
+        active
+          ? "bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold shadow-sm"
+          : "text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text)]"
+      } ${collapsed ? "justify-center px-0" : ""}`}
+    >
+      <item.icon className="h-4 w-4 shrink-0" />
+      {!collapsed && <span className="truncate">{item.name}</span>}
+    </Link>
   );
 }

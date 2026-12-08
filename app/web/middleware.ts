@@ -41,6 +41,7 @@ const RESERVED_SLUGS = new Set([
   "gym-management-software-india",
   "verify-email",
   "reset-password",
+  "unsubscribe",
   "forgot-password",
   "invite",
   "admin",

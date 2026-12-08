@@ -37,6 +37,10 @@ class SponsoredOffer(Base, TimestampMixin):
     conversions = Column(Integer, nullable=False, default=0, server_default="0")
     commission_total = Column(Float, nullable=False, default=0, server_default="0")
     created_by_user_id = Column(String(64), nullable=True)
+    # Products added by admins without `shop.approve` wait here; only "approved" offers reach users.
+    approval_status = Column(String(20), nullable=False, default="approved", server_default="approved")
+    submitted_by_user_id = Column(String(64), nullable=True)
+    partner_id = Column(String(64), nullable=True)
 
 
 class SponsoredOfferClick(Base, TimestampMixin):

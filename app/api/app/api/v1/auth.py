@@ -6,6 +6,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.services import superadmin_rbac as rbac
 from app.core.database import get_db
 from app.core.i18n import SUPPORTED_LANGUAGES, normalize_language
 from app.core.images import ImageUploadFailed, delete_image, read_local_image, upload_image, validate_image
@@ -109,10 +110,21 @@ def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
     _limit(request, "login", 20, 300)
     _limit(request, "login-id", 8, 300, req.email.strip().lower())
     auth_service = AuthService(db)
-    user = auth_service.authenticate(req)
-    return auth_service.issue_session(
-        user, req.workspace_slug, user_agent=request.headers.get("user-agent"), ip_address=client_ip(request)
+    ip = client_ip(request)
+    try:
+        user = auth_service.authenticate(req)
+    except HTTPException as exc:
+        if exc.status_code == 401:
+            rbac.record_failed_admin_login(db, req.email, ip)
+        raise
+    if user.is_superadmin:
+        rbac.admin_login_precheck(db, user, req.totp_code, ip)
+    token = auth_service.issue_session(
+        user, req.workspace_slug, user_agent=request.headers.get("user-agent"), ip_address=ip
     )
+    if user.is_superadmin:
+        rbac.record_admin_login(db, user, ip, request.headers.get("user-agent", ""))
+    return token
 
 
 @router.post("/google", response_model=Token)
@@ -513,6 +525,8 @@ def logout(
 ):
     """Revokes this device's session (or every session with `all_devices`); its tokens stop working."""
     service = AuthService(db)
+    if tenant.role == "SUPER_ADMIN" and tenant.user_id:
+        rbac.record_admin_logout(db, tenant.user_id)
     if req is not None and req.all_devices:
         service.revoke_all_sessions(tenant.user_id, "logout_all")
     else:

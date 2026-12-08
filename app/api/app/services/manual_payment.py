@@ -473,6 +473,11 @@ class ManualPaymentService:
                 detail="A payment receipt for this invoice is already submitted and pending review. Please wait for gym verification.",
             )
 
+        # The same UPI/bank transaction can only pay once (stops one screenshot being reused).
+        clean_ref = (transaction_ref or "").strip() or None
+        if clean_ref:
+            self.assert_transaction_ref_unused(clean_ref)
+
         # Validate amount
         amount_paid = getattr(invoice, "amount_paid", 0.0) or 0.0
         outstanding = max(0.0, round(invoice.total_amount - amount_paid, 2))
@@ -553,6 +558,49 @@ class ManualPaymentService:
             self.db.commit()
 
         return submission
+
+    # ─── DUPLICATE TRANSACTION GUARD ─────────────────────────────────────
+
+    @staticmethod
+    def normalize_ref(ref: str) -> str:
+        """UTR / transaction ID compared without case, spaces, dashes, slashes or dots (same as the SQL side)."""
+        return "".join(ch for ch in (ref or "").upper() if ch not in " -/.")
+
+    def find_transaction_ref_use(self, ref: str, exclude_submission_id: Optional[str] = None) -> Optional[str]:
+        """Where this transaction ID was already used in this gym ('submission' or 'payment'), else None."""
+        key = self.normalize_ref(ref)
+        if len(key) < 4:
+            return None
+        norm = lambda col: func.upper(func.replace(func.replace(func.replace(func.replace(  # noqa: E731
+            col, " ", ""), "-", ""), "/", ""), ".", ""))
+        q = self.db.query(ManualPaymentSubmission.id).filter(
+            ManualPaymentSubmission.workspace_id == self.workspace_id,
+            ManualPaymentSubmission.status.in_([SubmissionStatus.PENDING_REVIEW.value, SubmissionStatus.APPROVED.value]),
+            norm(ManualPaymentSubmission.transaction_ref) == key,
+        )
+        if exclude_submission_id:
+            q = q.filter(ManualPaymentSubmission.id != exclude_submission_id)
+        if q.first():
+            return "submission"
+        paid = self.db.query(Payment.id).filter(
+            Payment.workspace_id == self.workspace_id,
+            Payment.status.in_([PaymentStatus.SUCCESS, PaymentStatus.REFUNDED]),
+            norm(Payment.transaction_ref) == key,
+        )
+        if exclude_submission_id:
+            linked = self.db.query(ManualPaymentSubmission.payment_id).filter(
+                ManualPaymentSubmission.id == exclude_submission_id).scalar()
+            if linked:
+                paid = paid.filter(Payment.id != linked)
+        return "payment" if paid.first() else None
+
+    def assert_transaction_ref_unused(self, ref: str, exclude_submission_id: Optional[str] = None) -> None:
+        if self.find_transaction_ref_use(ref, exclude_submission_id):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This transaction ID (UTR) has already been used for another payment in this gym. "
+                       "Check the reference and submit the correct one.",
+            )
 
     # ─── REVIEW QUEUE & LISTING ───────────────────────────────────────────
 
@@ -779,6 +827,11 @@ class ManualPaymentService:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="This submission was rejected. The member must submit a new receipt.",
+            )
+        if sub.transaction_ref and self.find_transaction_ref_use(sub.transaction_ref, exclude_submission_id=sub.id) == "payment":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This transaction ID (UTR) is already recorded on another payment. Reject this submission.",
             )
 
         invoice = (

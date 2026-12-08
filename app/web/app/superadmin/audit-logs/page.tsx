@@ -1,205 +1,125 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import {
-  FileText,
-  Search,
-  ShieldCheck,
-  RefreshCw,
-  Flame,
-  UserCheck,
-  AlertTriangle,
-  Building2,
-  Lock,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { repsiApi } from "@/lib/api";
+import { sa } from "@/lib/superadmin-api";
+import {
+  Badge, Card, DataTable, EmptyBlock, ErrorBlock, Field, FilterBar, Modal, PageHeader, Pager, Select, StatusBadge, Tabs, TextInput,
+  fmtDateTime, useAdmin, useAsync, useDebounced, useToast,
+} from "@/components/superadmin/kit";
 
-interface AuditLogItem {
-  id: string;
-  workspace_id?: string;
-  user_id?: string;
-  action: string;
-  details?: string;
-  created_at: string;
-}
+type Ev = {
+  id: string; action: string; actor_name?: string; actor_email?: string; resource_type?: string; resource_id?: string; outcome: string;
+  ip_address?: string; created_at: string; before?: unknown; after?: unknown; note?: string;
+};
+type Alerts = { count: number; alerts: { severity: string; type: string; at: string; message: string; ips: string[] }[] };
+const LIMIT = 50;
 
-export default function SuperAdminAuditLogsPage() {
-  const [logs, setLogs] = useState<AuditLogItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [actionFilter, setActionFilter] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
+export default function AuditLogsPage() {
+  const { can } = useAdmin();
+  const toast = useToast();
+  const [tab, setTab] = useState<"events" | "alerts">("events");
+  const [q, setQ] = useState("");
+  const dq = useDebounced(q);
+  const [f, setF] = useState({ action: "", outcome: "", resource_type: "", start: "", end: "" });
+  const [offset, setOffset] = useState(0);
+  const [open, setOpen] = useState<Ev | null>(null);
+  useEffect(() => setOffset(0), [dq, f.action, f.outcome, f.resource_type, f.start, f.end]);
 
-  const loadLogs = async () => {
-    setLoading(true);
+  const actions = useAsync(() => sa.get<string[]>("/superadmin/audit/actions"), []);
+  const list = useAsync(() => sa.page<Ev>("/superadmin/audit/events", { q: dq, ...f, limit: LIMIT, offset }), [dq, f.action, f.outcome, f.resource_type, f.start, f.end, offset]);
+  const alerts = useAsync(() => sa.get<Alerts>("/superadmin/audit/security/alerts", { hours: 72 }), []);
+
+  const exportCsv = async () => {
     try {
-      const data = await repsiApi.getSuperAdminAuditLogs({
-        limit: 150,
-        action: actionFilter,
-      });
-      setLogs(data || []);
-    } catch (err) {
-      console.error("Failed to load audit logs", err);
-    } finally {
-      setLoading(false);
+      await sa.download("/superadmin/audit/events/export", { q: dq, ...f }, "repsi-audit-log.csv");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Export failed");
     }
   };
 
-  useEffect(() => {
-    loadLogs();
-  }, [actionFilter]);
-
-  const filteredLogs = logs.filter((l) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      l.action.toLowerCase().includes(q) ||
-      (l.details && l.details.toLowerCase().includes(q)) ||
-      (l.workspace_id && l.workspace_id.toLowerCase().includes(q)) ||
-      (l.user_id && l.user_id.toLowerCase().includes(q))
-    );
-  });
-
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* ── Header ────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold text-[var(--text)] tracking-tight">Platform Audit Trail & Security Ledger</h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold border border-purple-500/20">
-              Immutable Ledger
-            </span>
-          </div>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
-            Tamper-evident recording of Super Admin destructive events, tenant deletions, and access mutations.
-          </p>
-        </div>
+    <div>
+      <PageHeader
+        title="Audit logs & security"
+        description="Every administrator action is recorded with who, what, when, where from and before/after values. Entries cannot be edited."
+        actions={can("analytics.export") && <Button size="sm" variant="secondary" onClick={exportCsv}><Download /> Export CSV</Button>}
+      />
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: "events", label: "Activity" }, { id: "alerts", label: "Security alerts", badge: alerts.data?.count }]} />
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={loadLogs}
-          disabled={loading}
-          className="gap-2 bg-[var(--surface)] border-[var(--border)] text-[var(--text)] hover:text-[var(--text)]"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
-      </div>
-
-      {/* ── Search & Filter ───────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search action event, details, gym ID..."
-            className="pl-10 bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)] placeholder-[var(--text-muted)] rounded-xl"
+      {tab === "events" ? (
+        <>
+          <FilterBar>
+            <Field label="Search" className="w-full sm:w-56"><TextInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Action, target, note" /></Field>
+            <Field label="Action">
+              <Select value={f.action} onChange={(e) => setF({ ...f, action: e.target.value })}>
+                <option value="">All actions</option>
+                {(actions.data ?? []).map((a) => <option key={a} value={a}>{a.replace(/_/g, " ").toLowerCase()}</option>)}
+              </Select>
+            </Field>
+            <Field label="Outcome">
+              <Select value={f.outcome} onChange={(e) => setF({ ...f, outcome: e.target.value })}>
+                <option value="">Any</option><option value="success">Success</option><option value="failure">Failure</option><option value="denied">Denied</option>
+              </Select>
+            </Field>
+            <Field label="Target">
+              <Select value={f.resource_type} onChange={(e) => setF({ ...f, resource_type: e.target.value })}>
+                <option value="">Any</option>
+                {["user", "gym", "admin", "campaign", "feature", "setting", "subscription", "coupon", "shop_offer", "audit"].map((t) => <option key={t} value={t}>{t}</option>)}
+              </Select>
+            </Field>
+            <Field label="From"><TextInput type="date" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} className="w-36" /></Field>
+            <Field label="To"><TextInput type="date" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} className="w-36" /></Field>
+          </FilterBar>
+          <DataTable
+            rows={list.data?.data ?? null} loading={list.loading} error={list.error} onRetry={list.reload} empty={{ title: "No matching activity" }}
+            onRowClick={setOpen}
+            columns={[
+              { key: "time", header: "When", render: (e: Ev) => <span className="whitespace-nowrap">{fmtDateTime(e.created_at)}</span> },
+              { key: "actor", header: "Admin", render: (e: Ev) => e.actor_name ?? e.actor_email ?? "system" },
+              { key: "action", header: "Action", render: (e: Ev) => <span className="capitalize">{e.action.replace(/_/g, " ").toLowerCase()}</span> },
+              { key: "target", header: "Target", hideBelow: "md", render: (e: Ev) => (e.resource_type ? `${e.resource_type} ${(e.resource_id ?? "").slice(0, 8)}` : "–") },
+              { key: "ip", header: "IP", hideBelow: "lg", render: (e: Ev) => e.ip_address ?? "–" },
+              { key: "outcome", header: "Outcome", render: (e: Ev) => <StatusBadge status={e.outcome === "failure" ? "failed" : e.outcome} /> },
+            ]}
           />
-        </div>
-
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs overflow-x-auto">
-          {[
-            { label: "All Events", value: "all" },
-            { label: "Deletions", value: "PERMANENT_DELETE_WORKSPACE" },
-            { label: "Member Deletions", value: "PERMANENT_DELETE_MEMBER" },
-            { label: "Suspensions", value: "SUSPEND_WORKSPACE" },
-            { label: "Tenant Creation", value: "CREATE_WORKSPACE" },
-          ].map((item) => (
-            <button
-              key={item.value}
-              onClick={() => setActionFilter(item.value)}
-              className={`px-3 py-1.5 rounded-lg font-semibold text-[10px] tracking-wider whitespace-nowrap transition-all ${
-                actionFilter === item.value
-                  ? "bg-purple-600 text-white shadow-sm"
-                  : "text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              {item.label}
-            </button>
+          <Pager total={list.data?.total ?? null} limit={LIMIT} offset={offset} onChange={setOffset} />
+        </>
+      ) : alerts.error ? <ErrorBlock message={alerts.error} onRetry={alerts.reload} /> : !alerts.data?.alerts.length ? (
+        <EmptyBlock title="No suspicious activity in the last 72 hours" description="Failed sign-in bursts, new devices, repeated denied access and rapid destructive actions appear here." />
+      ) : (
+        <div className="space-y-2">
+          {alerts.data.alerts.map((a, i) => (
+            <Card key={i}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2"><Badge tone={a.severity === "high" ? "error" : "warning"}>{a.severity}</Badge><span className="text-sm">{a.message}</span></div>
+                <span className="text-xs text-[var(--text-muted)]">{fmtDateTime(a.at)}</span>
+              </div>
+              {a.ips.length > 0 && <p className="mt-1 text-xs text-[var(--text-muted)]">IP: {a.ips.join(", ")}</p>}
+            </Card>
           ))}
         </div>
-      </div>
+      )}
 
-      {/* ── Table ─────────────────────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] font-semibold uppercase text-[10px] tracking-wider sticky top-0">
-              <tr>
-                <th className="py-3.5 px-4 text-left">Action Event</th>
-                <th className="py-3.5 px-4 text-left">Event Details</th>
-                <th className="py-3.5 px-4 text-left">Tenant Scope</th>
-                <th className="py-3.5 px-4 text-left">Actor ID</th>
-                <th className="py-3.5 px-4 text-right">Timestamp</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)]">
-              {loading ? (
-                <tr>
-                  <td colSpan={5} className="py-12 text-center text-[var(--text-muted)]">
-                    Querying immutable audit records...
-                  </td>
-                </tr>
-              ) : filteredLogs.length > 0 ? (
-                filteredLogs.map((log) => {
-                  const isDestructive =
-                    log.action.includes("DELETE") || log.action.includes("SUSPEND");
-                  const isCreate =
-                    log.action.includes("CREATE") || log.action.includes("ENABLE") || log.action.includes("REACTIVATE");
-
-                  return (
-                    <tr key={log.id} className="hover:bg-[var(--surface-secondary)] transition-colors">
-                      {/* Action Event */}
-                      <td className="py-3.5 px-4 font-mono font-bold">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] inline-flex items-center gap-1 ${
-                            isDestructive
-                              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                              : isCreate
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                              : "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
-                          }`}
-                        >
-                          {log.action}
-                        </span>
-                      </td>
-
-                      {/* Event Details */}
-                      <td className="py-3.5 px-4 text-[var(--text)] font-medium max-w-md leading-relaxed">
-                        {log.details || "No details provided"}
-                      </td>
-
-                      {/* Tenant Scope */}
-                      <td className="py-3.5 px-4 font-mono text-[11px] text-[var(--text-muted)]">
-                        {log.workspace_id || "platform"}
-                      </td>
-
-                      {/* Actor ID */}
-                      <td className="py-3.5 px-4 font-mono text-[11px] text-[var(--text-muted)]">
-                        {log.user_id ? log.user_id.slice(0, 12) + "..." : "System"}
-                      </td>
-
-                      {/* Timestamp */}
-                      <td className="py-3.5 px-4 text-right font-mono text-[11px] text-[var(--text-muted)]">
-                        {new Date(log.created_at).toLocaleString()}
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={5} className="py-12 text-center text-[var(--text-muted)]">
-                    No audit log events match your filter.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <Modal open={!!open} onClose={() => setOpen(null)} title="Audit entry" size="md">
+        {open && (
+          <div className="space-y-3 text-sm">
+            <dl className="grid grid-cols-[110px_1fr] gap-y-1.5">
+              <dt className="text-[var(--text-muted)]">Action</dt><dd>{open.action}</dd>
+              <dt className="text-[var(--text-muted)]">Admin</dt><dd>{open.actor_name ?? "system"} {open.actor_email && `(${open.actor_email})`}</dd>
+              <dt className="text-[var(--text-muted)]">When</dt><dd>{fmtDateTime(open.created_at)}</dd>
+              <dt className="text-[var(--text-muted)]">IP address</dt><dd>{open.ip_address ?? "–"}</dd>
+              <dt className="text-[var(--text-muted)]">Target</dt><dd className="break-all">{open.resource_type} {open.resource_id}</dd>
+              {open.note && <><dt className="text-[var(--text-muted)]">Note</dt><dd>{open.note}</dd></>}
+            </dl>
+            {(["before", "after"] as const).map((k) => open[k] != null && (
+              <div key={k}><div className="mb-1 text-xs font-medium capitalize text-[var(--text-secondary)]">{k}</div>
+                <pre className="max-h-48 overflow-auto rounded-md bg-[var(--surface-secondary)] p-3 text-xs">{JSON.stringify(open[k], null, 2)}</pre></div>
+            ))}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -95,6 +95,18 @@ def receipt_pdf(db: Session, payment: Payment) -> bytes:
         ["Reference", payment.transaction_ref or "—"],
         ["Status", payment.status.value if hasattr(payment.status, "value") else str(payment.status)],
     ]
+    from app.models.payment_settings import ManualPaymentSubmission
+
+    proof = db.scalar(select(ManualPaymentSubmission).where(
+        ManualPaymentSubmission.workspace_id == payment.workspace_id, ManualPaymentSubmission.payment_id == payment.id))
+    if proof is not None and proof.reviewer_name:
+        rows.append(["Verified by", f"{proof.reviewer_name} (payment proof reviewed)"])
+    membership = db.get(Membership, payment.membership_id) if payment.membership_id else None
+    if membership is not None:
+        plan_name = membership.plan.name if membership.plan else "Membership"
+        rows.append(["For", f"{plan_name}: {membership.start_date:%d %b %Y} – {membership.end_date:%d %b %Y}"])
+    if member is not None and member.roll_number:
+        rows.append(["Roll number", member.roll_number])
     for r in refunds:
         rows.append([f"Refund {r.processed_at:%d %b %Y}", f"- {amount(r.amount)} ({r.reason[:40]})"])
     if refunds:
@@ -169,7 +181,8 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
     rows = db.execute(
         select(Invoice, Member)
         .join(Member, Member.id == Invoice.member_id)
-        .where(Invoice.workspace_id == workspace_id, Invoice.status.in_(("pending", "partial", "overdue")))
+        .where(Invoice.workspace_id == workspace_id, Invoice.status.in_(("pending", "partial", "overdue")),
+               Member.fee_exempt.is_not(True))
         .order_by(Invoice.due_date)
     ).all()
     out = []
@@ -185,6 +198,7 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
         out.append({
             "invoice_id": inv.id, "invoice_number": inv.invoice_number, "member_id": m.id,
             "member_name": f"{m.first_name} {m.last_name or ''}".strip(), "phone": m.phone,
+            "member_category": m.member_category, "roll_number": m.roll_number,
             "total": inv.total_amount, "paid": inv.amount_paid or 0, "balance": balance,
             "due_date": inv.due_date.isoformat() if inv.due_date else None, "days_overdue": max(0, days),
             "age_bucket": bucket,
@@ -209,6 +223,7 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
             Membership.workspace_id == workspace_id,
             Membership.status.in_((MemberStatus.ACTIVE, MemberStatus.FROZEN, MemberStatus.EXPIRED)),
             Membership.price_paid > 0,
+            Member.fee_exempt.is_not(True),
         )
         .order_by(Membership.start_date)
     ).all()
@@ -229,6 +244,8 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
             "member_id": m.id,
             "member_name": f"{m.first_name} {m.last_name or ''}".strip(),
             "phone": m.phone,
+            "member_category": m.member_category,
+            "roll_number": m.roll_number,
             "total": ms.price_paid,
             "paid": paid,
             "balance": balance,
@@ -237,6 +254,66 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
             "age_bucket": bucket,
         })
     return out
+
+
+# ─── Collection report ─────────────────────────────────────────────────
+
+
+def collections_report(db: Session, workspace_id: str, start: date, end: date) -> dict:
+    """Every successful payment between `start` and `end` (gym-local days, inclusive) with who
+    verified or recorded it, plus totals per day, method, member category and approver."""
+    from app.models.payment_settings import ManualPaymentSubmission
+    from app.models.user import User
+
+    ws = db.get(Workspace, workspace_id)
+    lo, _ = _day_bounds(ws, start)
+    _, hi = _day_bounds(ws, end)
+    tz = ZoneInfo(ws.timezone) if ws and ws.timezone else timezone.utc
+    rows = db.execute(
+        select(Payment, Member)
+        .join(Member, Member.id == Payment.member_id)
+        .where(Payment.workspace_id == workspace_id, Payment.paid_at >= lo, Payment.paid_at < hi,
+               Payment.status.in_((PaymentStatus.SUCCESS, PaymentStatus.REFUNDED)))
+        .order_by(Payment.paid_at)
+    ).all()
+    pay_ids = [p.id for p, _ in rows]
+    verified = {
+        pid: (name, ref)
+        for pid, name, ref in db.execute(
+            select(ManualPaymentSubmission.payment_id, ManualPaymentSubmission.reviewer_name,
+                   ManualPaymentSubmission.transaction_ref)
+            .where(ManualPaymentSubmission.workspace_id == workspace_id,
+                   ManualPaymentSubmission.payment_id.in_(pay_ids or ["-"]))
+        ).all()
+    }
+    recorder_ids = {p.recorded_by_user_id for p, _ in rows if p.recorded_by_user_id}
+    recorders = {u.id: u.full_name for u in db.query(User).filter(User.id.in_(recorder_ids or {"-"})).all()}
+
+    items, by_day, by_method, by_category, by_approver = [], {}, {}, {}, {}
+    for p, m in rows:
+        net = round((p.amount or 0) - (p.refunded_amount or 0), 2)
+        paid = p.paid_at if p.paid_at.tzinfo else p.paid_at.replace(tzinfo=timezone.utc)
+        day = paid.astimezone(tz).date().isoformat()
+        method = p.method.value if hasattr(p.method, "value") else str(p.method)
+        manual = verified.get(p.id)
+        approver = (manual[0] if manual else None) or recorders.get(p.recorded_by_user_id) or "System"
+        category = m.member_category or "general"
+        items.append({
+            "payment_id": p.id, "receipt_number": p.receipt_number, "paid_at": paid.isoformat(), "day": day,
+            "member_id": m.id, "member_name": f"{m.first_name} {m.last_name or ''}".strip(),
+            "roll_number": m.roll_number, "member_category": category, "method": method,
+            "amount": p.amount, "refunded": p.refunded_amount or 0, "net": net,
+            "reference": (manual[1] if manual else None) or p.transaction_ref,
+            "verified_by": approver, "source": "proof_review" if manual else "recorded",
+        })
+        for bucket, key in ((by_day, day), (by_method, method), (by_category, category), (by_approver, approver)):
+            bucket[key] = round(bucket.get(key, 0.0) + net, 2)
+    return {
+        "start": start.isoformat(), "end": end.isoformat(), "count": len(items),
+        "total": round(sum(i["net"] for i in items), 2),
+        "by_day": by_day, "by_method": by_method, "by_category": by_category, "by_approver": by_approver,
+        "items": items,
+    }
 
 
 # ─── Day-end reconciliation ────────────────────────────────────────────

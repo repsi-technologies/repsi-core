@@ -128,6 +128,7 @@ def run_database_migrations():
 
         _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name)
         _apply_operations_module_migrations(conn, inspector, dialect_name)
+        _apply_platform_admin_migrations(conn, inspector)
 
         # Check invoices columns (amount_paid, membership_id)
         if inspector.has_table("invoices"):
@@ -221,6 +222,34 @@ def _add_missing_columns(conn, inspector, table: str, columns: list[tuple[str, s
             logger.info(f"Added column {col_name} to {table}.")
         except Exception as e:
             logger.warning(f"Could not add column {col_name} to {table}: {e}")
+
+
+def _apply_platform_admin_migrations(conn, inspector) -> None:
+    """Super admin control center: shop approval columns (new tables come from create_all)."""
+    _add_missing_columns(conn, inspector, "sponsored_offers", [
+        ("approval_status", "VARCHAR(20) NOT NULL DEFAULT 'approved'"),
+        ("submitted_by_user_id", "VARCHAR(64)"),
+        ("partner_id", "VARCHAR(64)"),
+    ])
+    # Institution (college) gyms: member category and fee exemption (2026-12).
+    _add_missing_columns(conn, inspector, "members", [
+        ("member_category", "VARCHAR(30)"),
+        ("fee_exempt", "BOOLEAN NOT NULL DEFAULT FALSE"),
+        ("roll_number", "VARCHAR(50)"),
+        ("department", "VARCHAR(100)"),
+        ("academic_year", "VARCHAR(20)"),
+        ("hostel_name", "VARCHAR(100)"),
+    ])
+    for stmt in (
+        "CREATE INDEX IF NOT EXISTS ix_members_member_category ON members (member_category)",
+        "CREATE INDEX IF NOT EXISTS ix_members_roll_number ON members (roll_number)",
+        "CREATE INDEX IF NOT EXISTS ix_payment_sub_ws_txn ON manual_payment_submissions (workspace_id, transaction_ref)",
+    ):
+        try:
+            with conn.begin_nested():
+                conn.execute(text(stmt))
+        except Exception as e:
+            logger.warning(f"Skipped index ({stmt}): {e}")
 
 
 def _apply_operations_module_migrations(conn, inspector, dialect_name: str) -> None:

@@ -8,6 +8,31 @@
 import { API_BASE } from "@/lib/api-base";
 import { refreshAccessToken } from "@/lib/auth";
 
+/** Institution (college) gyms: who the member is. Hostellers are fee-exempt by default. */
+export type MemberCategory = "general" | "hosteller" | "day_scholar" | "staff";
+export const MEMBER_CATEGORY_LABELS: Record<MemberCategory, string> = {
+  general: "General",
+  hosteller: "Hosteller",
+  day_scholar: "Day scholar",
+  staff: "Staff / faculty",
+};
+
+export interface CollectionsReport {
+  start: string;
+  end: string;
+  count: number;
+  total: number;
+  by_day: Record<string, number>;
+  by_method: Record<string, number>;
+  by_category: Record<string, number>;
+  by_approver: Record<string, number>;
+  items: {
+    payment_id: string; receipt_number?: string | null; paid_at: string; day: string; member_id: string; member_name: string;
+    roll_number?: string | null; member_category: string; method: string; amount: number; refunded: number; net: number;
+    reference?: string | null; verified_by: string; source: "proof_review" | "recorded";
+  }[];
+}
+
 export interface ApiMember {
   id: string;
   name: string;
@@ -579,6 +604,12 @@ export const repsiApi = {
     gender?: string;
     emergencyContact?: string;
     startDate?: string;
+    category?: MemberCategory;
+    feeExempt?: boolean;
+    rollNumber?: string;
+    department?: string;
+    academicYear?: string;
+    hostelName?: string;
   }): Promise<ApiMember> {
     const parts = member.name.trim().split(" ");
     const firstName = parts[0] || "Member";
@@ -595,6 +626,12 @@ export const repsiApi = {
     if (member.startDate) payload.start_date = member.startDate;
     if (member.gender) payload.gender = member.gender;
     if (member.emergencyContact) payload.emergency_contact = member.emergencyContact;
+    if (member.category) payload.member_category = member.category;
+    if (member.feeExempt !== undefined) payload.fee_exempt = member.feeExempt;
+    if (member.rollNumber?.trim()) payload.roll_number = member.rollNumber.trim();
+    if (member.department?.trim()) payload.department = member.department.trim();
+    if (member.academicYear?.trim()) payload.academic_year = member.academicYear.trim();
+    if (member.hostelName?.trim()) payload.hostel_name = member.hostelName.trim();
 
     const res = await fetch(`${API_BASE}/members/`, {
       method: "POST",
@@ -853,6 +890,7 @@ export const repsiApi = {
     query?: string;
     status?: string;
     planId?: string;
+    category?: string;
     sort?: string;
     page?: number;
     pageSize?: number;
@@ -861,10 +899,57 @@ export const repsiApi = {
     if (params.query) qs.set("query", params.query);
     if (params.status && params.status !== "all") qs.set("status", params.status);
     if (params.planId && params.planId !== "all") qs.set("plan_id", params.planId);
+    if (params.category && params.category !== "all") qs.set("category", params.category);
     if (params.sort) qs.set("sort", params.sort);
     qs.set("page", String(params.page || 1));
     qs.set("page_size", String(params.pageSize || 25));
     return memberRequest(`/members/?${qs.toString()}`, "GET", undefined, "Failed to load members");
+  },
+
+  // ─── College / institution gym tools ──────────────────────────────────
+
+  /** Approve several pending payment proofs at once; failures come back per submission. */
+  async bulkApprovePaymentSubmissions(ids: string[]): Promise<{ approved: string[]; failed: { id: string; error: string }[] }> {
+    return memberRequest(`/payments/submissions/bulk-approve`, "POST", { submission_ids: ids }, "Could not approve payments");
+  },
+
+  /** Send a payment reminder now to members who owe money (all of them, or the ones given). */
+  async remindOutstandingDues(data: { memberIds?: string[]; minDaysOverdue?: number }): Promise<{ queued: number; skipped: number }> {
+    return memberRequest(`/payments/dues/remind`, "POST", {
+      member_ids: data.memberIds ?? [], min_days_overdue: data.minDaysOverdue ?? 0,
+    }, "Could not send reminders");
+  },
+
+  async getCollectionsReport(start: string, end: string): Promise<CollectionsReport> {
+    const qs = new URLSearchParams({ start, end });
+    return memberRequest(`/payments/reports/collections?${qs.toString()}`, "GET", undefined, "Could not load the collection report");
+  },
+
+  async downloadCollectionsCsv(start: string, end: string): Promise<void> {
+    const qs = new URLSearchParams({ start, end, format: "csv" });
+    const res = await fetch(`${API_BASE}/payments/reports/collections?${qs.toString()}`, { headers: { ...getAuthHeader() } });
+    if (!res.ok) {
+      checkAuthResponse(res);
+      const err = await res.json().catch(() => ({}));
+      throw new Error(extractErrorMessage(err, "Could not download the report"));
+    }
+    const url = window.URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `collections_${start}_${end}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  /** Pause many memberships at once (e.g. semester vacation), by category or member list. */
+  async bulkFreezeMemberships(data: { startDate: string; endDate: string; reason: string; category?: MemberCategory | "all"; memberIds?: string[] }):
+    Promise<{ frozen: number; failed: { membership_id: string; member_id: string; error: string }[] }> {
+    return memberRequest(`/memberships/bulk-freeze`, "POST", {
+      start_date: data.startDate, end_date: data.endDate, reason: data.reason,
+      category: data.category ?? "all", member_ids: data.memberIds ?? [],
+    }, "Could not pause memberships");
   },
 
   async changeMemberStatus(id: string, status: ApiAccountStatus, reason?: string): Promise<any> {

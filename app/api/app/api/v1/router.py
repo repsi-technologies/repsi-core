@@ -34,6 +34,12 @@ from app.api.v1.saas_billing import router as saas_billing_router
 from app.api.v1.organization import audit_router, branches_router, onboarding_router, organization_router, team_router
 
 from app.api.v1.communications import broadcasts_router, deliveries_router, templates_router
+from app.api.v1.superadmin_admins import audit_router as sa_audit_router, router as sa_admins_router
+from app.api.v1.superadmin_commerce import router as sa_commerce_router
+from app.api.v1.superadmin_comms import router as sa_comms_router, user_router as platform_comms_router
+from app.api.v1.superadmin_platform import (feature_eval_router, features_router as sa_features_router, gyms_router as sa_gyms_router,
+                                            public_router as platform_public_router, router as sa_control_router, system_router as sa_system_router)
+from app.api.v1.superadmin_users import router as sa_users_router
 
 api_router = APIRouter()
 
@@ -90,3 +96,7 @@ api_router.include_router(shop_router)
 from app.api.v1.app_release import router as app_release_router  # noqa: E402
 
 api_router.include_router(app_release_router)
+
+for _r in (sa_admins_router, sa_audit_router, sa_users_router, sa_comms_router, platform_comms_router, sa_control_router,
+           sa_gyms_router, sa_features_router, sa_system_router, sa_commerce_router, platform_public_router, feature_eval_router):
+    api_router.include_router(_r)

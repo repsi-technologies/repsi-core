@@ -210,6 +210,13 @@ export default function SuperAdminGymsPage() {
             Refresh
           </Button>
 
+          <Link href="/superadmin/gyms/approvals">
+            <Button variant="outline" size="sm" className="gap-2 bg-[var(--surface)] border-[var(--border)] text-[var(--text)]">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Approvals
+            </Button>
+          </Link>
+
           <Button
             size="sm"
             onClick={() => setShowCreateModal(true)}
@@ -331,6 +338,14 @@ export default function SuperAdminGymsPage() {
                     {/* Actions */}
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
+                        <Link
+                          href={`/superadmin/gyms/${g.id}`}
+                          title="View gym details"
+                          aria-label={`Open ${g.name} details`}
+                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-secondary)] transition-colors"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Link>
                         {/* Impersonate */}
                         <Link
                           href={`/${g.slug}/dashboard`}

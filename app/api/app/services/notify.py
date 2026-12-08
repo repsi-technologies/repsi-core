@@ -36,13 +36,17 @@ from app.models.user import User, Workspace
 
 logger = logging.getLogger(__name__)
 
-ESSENTIAL_EVENTS = {"payment_receipt", "membership_expiring", "membership_expired", "refund_processed"}
+ESSENTIAL_EVENTS = {
+    "payment_receipt", "membership_expiring", "membership_expired", "refund_processed",
+    "membership_due_today", "payment_overdue", "payment_due",
+}
 
 DEFAULT_COPY: dict[str, tuple[str, str]] = {
     "welcome": ("Welcome to {{gym_name}}", "Hi {{first_name}}, welcome to {{gym_name}}! We're glad to have you."),
     "payment_receipt": (
         "Payment received – {{amount}}",
-        "Hi {{first_name}}, we received {{amount}} on {{date}}. Receipt {{receipt_number}}. Thank you!",
+        "Hi {{first_name}}, we received {{amount}} on {{date}}. Receipt {{receipt_number}}. "
+        "You can download the PDF receipt from Payments in the app. Thank you!",
     ),
     "refund_processed": (
         "Refund processed – {{amount}}",
@@ -69,12 +73,28 @@ DEFAULT_COPY: dict[str, tuple[str, str]] = {
         "Hi {{first_name}}, your membership is active again and now ends on {{end_date}}.",
     ),
     "membership_expiring": (
+        # days == 1 is the "tomorrow is your due date" reminder.
         "Your membership ends in {{days}} day(s)",
         "Hi {{first_name}}, your {{plan_name}} membership at {{gym_name}} ends on {{end_date}}. Renew to keep training.",
     ),
     "membership_expired": (
         "Your membership has ended",
         "Hi {{first_name}}, your {{plan_name}} membership ended on {{end_date}}. Renew any time at {{gym_name}}.",
+    ),
+    "membership_due_today": (
+        "Your fee is due today",
+        "Hi {{first_name}}, your {{plan_name}} fee at {{gym_name}} is due today ({{end_date}}). "
+        "Pay by UPI and upload the screenshot in the app to keep training.",
+    ),
+    "payment_overdue": (
+        "Fee overdue by {{days}} day(s)",
+        "Hi {{first_name}}, your {{plan_name}} fee at {{gym_name}} was due on {{end_date}} and is {{days}} day(s) overdue. "
+        "Please pay and upload the receipt in the app.",
+    ),
+    "payment_due": (
+        "Payment reminder – {{amount}}",
+        "Hi {{first_name}}, you have {{amount}} pending at {{gym_name}} (due {{due_date}}). "
+        "Pay by UPI and upload the screenshot in the app.",
     ),
     "class_booked": ("Class booked: {{class_name}}", "You're booked for {{class_name}} on {{when}}."),
     "class_waitlisted": (

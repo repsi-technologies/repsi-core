@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -18,10 +18,13 @@ CATEGORIES = ("supplements", "gear", "apparel", "nutrition", "apps", "protein", 
 MERCHANTS = ("amazon", "nutrabay", "other")
 
 
-def _require_superadmin(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)) -> TenantContext:
+def _require_superadmin(request: Request, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)) -> TenantContext:
     user = db.get(User, tenant.user_id)
     if tenant.role != "SUPER_ADMIN" or user is None or not user.is_superadmin:
         raise HTTPException(status_code=403, detail="Super admin access required.")
+    from app.services.superadmin_rbac import enforce_legacy
+
+    enforce_legacy(request, tenant, db)  # role-based permissions (shop.read / shop.write)
     return tenant
 
 
@@ -29,7 +32,8 @@ class OfferIn(BaseModel):
     partner_name: str = Field(min_length=1, max_length=120)
     title: str = Field(min_length=1, max_length=160)
     description: Optional[str] = Field(default=None, max_length=2000)
-    category: Literal["supplements", "gear", "apparel", "nutrition", "apps", "protein", "creatine", "pre_workout", "smartwatches", "accessories", "equipment"] = "supplements"
+    category: str = Field(default="supplements", pattern=r"^[a-z0-9_]{2,30}$")  # built-in or admin-added (see _check_category)
+    partner_id: Optional[str] = Field(default=None, max_length=64)
     merchant: Literal["amazon", "nutrabay", "other"] = "other"
     is_featured: bool = False
     image_url: Optional[str] = Field(default=None, max_length=500)
@@ -61,8 +65,23 @@ class ClickIn(BaseModel):
     source: Optional[str] = Field(default=None, max_length=40)
 
 
+def _check_category(db: Session, category: str) -> None:
+    from app.api.v1.superadmin_commerce import custom_categories
+
+    if category not in CATEGORIES and category not in custom_categories(db):
+        raise HTTPException(status_code=422, detail="Unknown category. Add it under Shop categories first.")
+
+
+def _is_approver(db: Session, tenant: TenantContext) -> bool:
+    from app.services.superadmin_rbac import resolve_admin
+
+    return resolve_admin(db, tenant).has("shop.approve")
+
+
 def _out(o: SponsoredOffer, clicks: int | None = None) -> dict:
     data = {
+        "approval_status": o.approval_status or "approved",
+        "partner_id": o.partner_id,
         "id": o.id,
         "partner_name": o.partner_name,
         "title": o.title,
@@ -102,7 +121,7 @@ def list_offers(
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db),
 ):
-    q = db.query(SponsoredOffer).filter(SponsoredOffer.is_active == True)  # noqa: E712
+    q = db.query(SponsoredOffer).filter(SponsoredOffer.is_active == True, SponsoredOffer.approval_status == "approved")  # noqa: E712
     if category:
         q = q.filter(SponsoredOffer.category == category)
     if merchant:
@@ -159,7 +178,7 @@ def recommended_offers(
         s += (o.rating or 0) * 0.4
         return s
 
-    offers = db.query(SponsoredOffer).filter(SponsoredOffer.is_active == True).all()  # noqa: E712
+    offers = db.query(SponsoredOffer).filter(SponsoredOffer.is_active == True, SponsoredOffer.approval_status == "approved").all()  # noqa: E712
     ranked = sorted((o for o in offers if score(o) > 2.5), key=lambda o: (-score(o), o.rank))
     return {"goal": goal, "items": [_out(o) for o in ranked[:limit]]}
 
@@ -173,7 +192,7 @@ def record_click(
 ):
     """Counts an outbound click (anonymously) and returns the partner URL to open."""
     offer = db.get(SponsoredOffer, offer_id)
-    if offer is None or not offer.is_active:
+    if offer is None or not offer.is_active or offer.approval_status != "approved":
         raise HTTPException(status_code=404, detail="Offer not found.")
     db.add(SponsoredOfferClick(offer_id=offer.id, platform=body.platform if body else None,
                                source=(body.source or None) if body else None))
@@ -197,7 +216,10 @@ def admin_list_offers(_: TenantContext = Depends(_require_superadmin), db: Sessi
 
 @router.post("/admin/offers", status_code=201)
 def admin_create_offer(data: OfferIn, tenant: TenantContext = Depends(_require_superadmin), db: Session = Depends(get_db)):
-    offer = SponsoredOffer(**data.model_dump(), created_by_user_id=tenant.user_id,
+    _check_category(db, data.category)
+    approved = _is_approver(db, tenant)  # products from admins without shop.approve wait for review
+    offer = SponsoredOffer(**data.model_dump(), created_by_user_id=tenant.user_id, submitted_by_user_id=tenant.user_id,
+                           approval_status="approved" if approved else "pending",
                            price_updated_at=datetime.now(timezone.utc).replace(tzinfo=None) if data.price_label else None)
     db.add(offer)
     db.commit()
@@ -207,11 +229,14 @@ def admin_create_offer(data: OfferIn, tenant: TenantContext = Depends(_require_s
 
 @router.put("/admin/offers/{offer_id}")
 def admin_update_offer(
-    offer_id: str, data: OfferIn, _: TenantContext = Depends(_require_superadmin), db: Session = Depends(get_db)
+    offer_id: str, data: OfferIn, tenant: TenantContext = Depends(_require_superadmin), db: Session = Depends(get_db)
 ):
     offer = db.get(SponsoredOffer, offer_id)
     if offer is None:
         raise HTTPException(status_code=404, detail="Offer not found.")
+    _check_category(db, data.category)
+    if not _is_approver(db, tenant):
+        offer.approval_status, offer.submitted_by_user_id = "pending", tenant.user_id  # edits need review again
     if data.price_label != offer.price_label:
         offer.price_updated_at = datetime.now(timezone.utc).replace(tzinfo=None) if data.price_label else None
     for k, v in data.model_dump().items():

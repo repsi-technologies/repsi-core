@@ -36,6 +36,26 @@ class MemberRenewRequest(BaseModel):
     start_date: Optional[date] = None
 
 
+_INSTITUTION_FIELDS = ("member_category", "fee_exempt", "roll_number", "department", "academic_year", "hostel_name")
+
+
+def _institution_fields(values: dict, current: Optional[Member] = None) -> dict:
+    """Category/student fields from a create or update payload. Choosing a category without saying
+    whether the member pays applies its default (hostellers are fee-exempt, others pay)."""
+    from app.schemas.member import FEE_EXEMPT_BY_DEFAULT
+
+    out = {k: values[k] for k in _INSTITUTION_FIELDS if k in values}
+    for k in ("roll_number", "department", "academic_year", "hostel_name"):
+        if k in out:
+            out[k] = (out[k] or "").strip() or None
+    if values.get("fee_exempt") is None:
+        out.pop("fee_exempt", None)
+        category = out.get("member_category")
+        if "member_category" in out and (current is None or category != current.member_category):
+            out["fee_exempt"] = category in FEE_EXEMPT_BY_DEFAULT
+    return out
+
+
 def require_member_manage_access(tenant: TenantContext = Depends(get_current_tenant)) -> TenantContext:
     allowed = {UserRole.OWNER.value, UserRole.SUPER_ADMIN.value, UserRole.ADMIN.value, UserRole.MANAGER.value, UserRole.STAFF.value, UserRole.TRAINER.value}
     role_str = tenant.role.value if hasattr(tenant.role, "value") else str(tenant.role)
@@ -78,6 +98,7 @@ def list_members(
     joined_from: Optional[date] = None,
     joined_to: Optional[date] = None,
     include_archived: bool = False,
+    category: Optional[str] = Query(None, pattern="^(all|general|hosteller|day_scholar|staff)$"),
     sort: str = Query("-created_at", pattern="^-?(created_at|joined_date|first_name|status)$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
@@ -89,7 +110,7 @@ def list_members(
     filters = dict(
         query=query or "", status=status, plan_id=plan_id, joined_from=joined_from,
         joined_to=joined_to, include_archived=include_archived,
-        member_ids=trainer_member_reach(db, tenant),
+        member_ids=trainer_member_reach(db, tenant), category=category,
     )
     items = repo.search(**filters, sort=sort, skip=skip, limit=page_size)
     total = repo.count_search(**filters)
@@ -107,7 +128,8 @@ def export_members_csv(
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["ID", "First Name", "Last Name", "Email", "Phone", "Gender", "Status", "Joined Date", "Emergency Contact"])
+    writer.writerow(["ID", "First Name", "Last Name", "Email", "Phone", "Gender", "Status", "Joined Date", "Emergency Contact",
+                     "Category", "Fee Exempt", "Roll Number", "Department", "Year", "Hostel"])
     for m in members:
         writer.writerow([
             m.id,
@@ -118,7 +140,13 @@ def export_members_csv(
             m.gender or "",
             m.status.value,
             m.joined_date.isoformat() if m.joined_date else "",
-            m.emergency_contact or ""
+            m.emergency_contact or "",
+            m.member_category or "",
+            "yes" if m.fee_exempt else "no",
+            m.roll_number or "",
+            m.department or "",
+            m.academic_year or "",
+            m.hostel_name or "",
         ])
 
     db.add(AuditLog(
@@ -328,7 +356,8 @@ def create_member(
         status=MemberStatus.ACTIVE,
         joined_date=data.start_date or date.today(),
         trainer_id=data.trainer_id,
-        notes=data.notes
+        notes=data.notes,
+        **_institution_fields(data.model_dump(exclude_unset=True)),
     )
 
     # Attach Membership Plan if provided by plan_id or plan_name
@@ -355,8 +384,9 @@ def create_member(
     safe_notify(db, member, "welcome", member.id)
     if plan:
         # Same path as every other assignment: calendar-month end date, history event, confirmation.
+        # Fee-exempt members (hostellers) get the plan at no charge, so no dues are ever raised.
         membership_lifecycle.assign_membership(
-            db, member, plan, data.start_date or date.today(), plan.price, tenant.user_id
+            db, member, plan, data.start_date or date.today(), 0.0 if member.fee_exempt else plan.price, tenant.user_id
         )
 
     db.commit()
@@ -379,6 +409,8 @@ def update_member(
     update_dict = data.model_dump(exclude_unset=True)
     new_status = update_dict.pop("status", None)
     update_dict.pop("user_id", None)  # account linking is not a profile edit
+    if "member_category" in update_dict or "fee_exempt" in update_dict:
+        update_dict.update(_institution_fields(update_dict, current=member))
     if new_status is not None and new_status != member.status:
         change_member_status(db, member, new_status, tenant.user_id, tenant.role)
     changed = sorted(k for k, v in update_dict.items() if v is not None and getattr(member, k, None) != v)
@@ -698,6 +730,33 @@ def delete_member(
     return {"status": "success", "message": "Member and user record removed successfully"}
 
 
+_CATEGORY_ALIASES = {
+    "": None, "general": "general", "hosteller": "hosteller", "hostler": "hosteller", "hostel": "hosteller",
+    "day_scholar": "day_scholar", "day scholar": "day_scholar", "dayscholar": "day_scholar", "day": "day_scholar",
+    "staff": "staff", "faculty": "staff",
+}
+
+
+def _imported_institution_fields(normalized: Dict[str, str]) -> Optional[Dict[str, Any]]:
+    """Category/student columns of one import row; None when the category is not recognised."""
+    raw = (normalized.get("category") or normalized.get("member_category") or normalized.get("type") or "").strip().lower()
+    if raw not in _CATEGORY_ALIASES:
+        return None
+    values: Dict[str, Any] = {
+        "member_category": _CATEGORY_ALIASES[raw],
+        "roll_number": normalized.get("roll_number") or normalized.get("roll_no") or normalized.get("register_number"),
+        "department": normalized.get("department") or normalized.get("dept"),
+        "academic_year": normalized.get("year") or normalized.get("academic_year"),
+        "hostel_name": normalized.get("hostel") or normalized.get("hostel_name"),
+    }
+    exempt = (normalized.get("fee_exempt") or "").strip().lower()
+    if exempt in ("yes", "y", "true", "1"):
+        values["fee_exempt"] = True
+    elif exempt in ("no", "n", "false", "0"):
+        values["fee_exempt"] = False
+    return _institution_fields(values)
+
+
 def _process_imported_rows(rows: List[Dict[str, Any]], tenant: TenantContext, db: Session) -> Dict[str, Any]:
     imported = 0
     duplicates = 0
@@ -749,6 +808,13 @@ def _process_imported_rows(rows: List[Dict[str, Any]], tenant: TenantContext, db
         plan_name = normalized.get("plan") or normalized.get("membership_plan") or normalized.get("plan_name")
         emergency = normalized.get("emergency_contact") or normalized.get("emergency")
 
+        institution = _imported_institution_fields(normalized)
+        if institution is None:
+            errors += 1
+            details.append({"row": idx, "status": "error", "name": f"{first_name} {last_name}",
+                            "message": "Category must be general, hosteller, day_scholar or staff"})
+            continue
+
         limit = capacity_error(db, tenant.workspace_id, "members")
         if limit:
             errors += 1
@@ -765,7 +831,8 @@ def _process_imported_rows(rows: List[Dict[str, Any]], tenant: TenantContext, db
             emergency_contact=emergency,
             status=MemberStatus.ACTIVE,
             joined_date=date.today(),
-            notes="Imported via CSV/Bulk Onboarding"
+            notes="Imported via CSV/Bulk Onboarding",
+            **institution,
         )
 
         # Imports never create logins (no phone-number passwords). An existing account with a
@@ -809,7 +876,7 @@ def _process_imported_rows(rows: List[Dict[str, Any]], tenant: TenantContext, db
                 start_date=date.today(),
                 end_date=date.today() + timedelta(days=plan.duration_months * 30),
                 status=MemberStatus.ACTIVE,
-                price_paid=plan.price,
+                price_paid=0.0 if new_member.fee_exempt else plan.price,
                 auto_renew=False
             )
             db.add(membership)

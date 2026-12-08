@@ -20,6 +20,8 @@ from app.core.config import settings
 
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
 access_logger = logging.getLogger("repsi.access")
+# Per-worker counters for the super admin health page (reset on restart).
+METRICS = {"requests": 0, "errors_5xx": 0, "total_ms": 0.0, "slow": 0}
 _SAFE_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 
 SECURE_HEADERS = {
@@ -95,6 +97,10 @@ def install(app: FastAPI) -> None:
                         content={"detail": "Something went wrong on our side.", "request_id": rid},
                     )
             duration_ms = round((time.perf_counter() - started) * 1000, 1)
+            METRICS["requests"] += 1
+            METRICS["total_ms"] += duration_ms
+            METRICS["errors_5xx"] += 1 if response.status_code >= 500 else 0
+            METRICS["slow"] += 1 if duration_ms >= settings.SLOW_REQUEST_MS else 0
             response.headers["X-Request-ID"] = rid
             for header, value in SECURE_HEADERS.items():
                 response.headers.setdefault(header, value)

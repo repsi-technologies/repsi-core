@@ -117,7 +117,19 @@ def get_current_tenant(
         role = payload.get("role")
 
         session_id = _require_live_session(db, payload)
+        if payload.get("imp") and request is not None and request.method not in ("GET", "HEAD", "OPTIONS"):
+            # Support mode (a super admin viewing this account) never writes, whatever the endpoint.
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                                detail="Support view is read-only. Exit support mode to make changes.")
         from app.models.user import User, Workspace, WorkspaceMember
+
+        if role != "SUPER_ADMIN" and request is not None and "/auth/" not in request.url.path:
+            from app.api.v1.superadmin_platform import maintenance_state
+
+            maintenance = maintenance_state(db)
+            if maintenance:
+                raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                                    detail={"error_code": "MAINTENANCE", "message": maintenance["message"]})
 
         if role == "SUPER_ADMIN":
             # The role claim alone is not trusted: the account must still be an active super admin.

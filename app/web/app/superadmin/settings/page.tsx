@@ -1,121 +1,80 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  Settings,
-  ShieldCheck,
-  ToggleLeft,
-  ToggleRight,
-  Save,
-  CheckCircle2,
-  Lock,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { CheckCircle2, CircleSlash } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { sa } from "@/lib/superadmin-api";
+import {
+  Badge, Card, ConfirmDialog, ErrorBlock, Field, PageHeader, SkeletonRows, TextInput, Toggle, useAdmin, useAsync, useToast,
+} from "@/components/superadmin/kit";
 
-export default function SuperAdminSettingsPage() {
-  const [flags, setFlags] = useState({
-    maintenanceMode: false,
-    cashfreeAutopay: true,
-    biometricDirectSync: true,
-    strictTenantIsolation: true,
-    allowPublicRegistrations: true,
-  });
-  const [saved, setSaved] = useState(false);
+type Setting = { key: string; label: string; type: "text" | "url" | "email" | "color" | "bool"; group: string; value: string; is_default: boolean };
+type Data = { settings: Setting[]; integrations: { name: string; configured: boolean; detail: string }[]; notes: string };
 
-  const toggleFlag = (key: keyof typeof flags) => {
-    setFlags((prev) => ({ ...prev, [key]: !prev[key] }));
+export default function SettingsPage() {
+  const { can } = useAdmin();
+  const toast = useToast();
+  const q = useAsync(() => sa.get<Data>("/superadmin/system/settings"), []);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [maint, setMaint] = useState<boolean | null>(null);
+  useEffect(() => { if (q.data) setDraft(Object.fromEntries(q.data.settings.map((s) => [s.key, s.value]))); }, [q.data]);
+  const canWrite = can("settings.write");
+  const changed = (q.data?.settings ?? []).filter((s) => s.key !== "maintenance_mode" && draft[s.key] !== undefined && draft[s.key] !== s.value);
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      await sa.put("/superadmin/system/settings", { values: Object.fromEntries(changed.map((s) => [s.key, s.type === "bool" ? draft[s.key] === "true" : draft[s.key]])) });
+      toast.success("Settings saved");
+      q.reload();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not save"); } finally { setBusy(false); }
   };
 
-  const handleSave = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
-  };
+  const groups = Array.from(new Set((q.data?.settings ?? []).map((s) => s.group)));
+  const maintenance = q.data?.settings.find((s) => s.key === "maintenance_mode");
+  const maintOn = maintenance?.value === "true";
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold text-[var(--text)] tracking-tight">Super Admin Platform Settings</h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold border border-purple-500/20">
-              Governance
-            </span>
-          </div>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
-            Global feature flags, platform security constraints, and maintenance toggles.
-          </p>
-        </div>
-
-        <Button onClick={handleSave} className="gap-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs">
-          <Save className="h-4 w-4" />
-          Save Configurations
-        </Button>
-      </div>
-
-      {saved && (
-        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4" />
-          Platform configuration changes successfully saved and applied.
+    <div>
+      <PageHeader title="System settings" description="Platform-wide configuration. Secrets such as passwords and API keys live in the server environment and are never shown or edited here."
+        actions={canWrite && <Button size="sm" disabled={!changed.length} loading={busy} onClick={save}>Save {changed.length ? `${changed.length} change${changed.length > 1 ? "s" : ""}` : "changes"}</Button>} />
+      {q.error ? <ErrorBlock message={q.error} onRetry={q.reload} /> : q.loading && !q.data ? <SkeletonRows rows={6} /> : q.data && (
+        <div className="space-y-4">
+          <Card title="Maintenance mode" actions={<Badge tone={maintOn ? "error" : "success"}>{maintOn ? "ON: platform is closed" : "off"}</Badge>}>
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <p className="text-[var(--text-secondary)]">When on, everyone except super admins sees the maintenance message and cannot use the apps. Sign-in pages stay reachable.</p>
+              <Toggle label="Maintenance mode" checked={maintOn} disabled={!canWrite} onChange={(v) => setMaint(v)} />
+            </div>
+          </Card>
+          {groups.map((g) => (
+            <Card key={g} title={g}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {q.data!.settings.filter((s) => s.group === g && s.key !== "maintenance_mode").map((s) => s.type === "bool" ? (
+                  <label key={s.key} className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] p-3 text-sm"><span>{s.label}</span><Toggle label={s.label} disabled={!canWrite} checked={draft[s.key] === "true"} onChange={(v) => setDraft({ ...draft, [s.key]: v ? "true" : "false" })} /></label>
+                ) : (
+                  <Field key={s.key} label={s.label}><TextInput type={s.type === "color" ? "color" : "text"} disabled={!canWrite} value={draft[s.key] ?? ""} onChange={(e) => setDraft({ ...draft, [s.key]: e.target.value })} className={s.type === "color" ? "h-10 w-24 p-1" : undefined} /></Field>
+                ))}
+              </div>
+            </Card>
+          ))}
+          <Card title="Integrations">
+            <ul className="divide-y divide-[var(--border)] text-sm">
+              {q.data.integrations.map((i) => (
+                <li key={i.name} className="flex items-center justify-between gap-3 py-2">
+                  <span className="flex items-center gap-2">{i.configured ? <CheckCircle2 className="h-4 w-4 text-[var(--success)]" /> : <CircleSlash className="h-4 w-4 text-[var(--text-muted)]" />}{i.name}</span>
+                  <span className="text-xs text-[var(--text-muted)]">{i.detail}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-[var(--text-muted)]">{q.data.notes}</p>
+          </Card>
         </div>
       )}
-
-      <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xl space-y-5 text-xs">
-        <h2 className="text-sm font-bold text-[var(--text)] mb-2">Global Feature Flags & Kill Switches</h2>
-
-        <div className="divide-y divide-[var(--border)]">
-          <div className="py-4 flex items-center justify-between">
-            <div>
-              <p className="font-bold text-[var(--text)]">Strict Multi-Tenant Isolation Enforcement</p>
-              <p className="text-[var(--text-muted)] text-[11px]">Enforces database-level tenant constraints on all queries.</p>
-            </div>
-            <button
-              onClick={() => toggleFlag("strictTenantIsolation")}
-              className="text-purple-600 dark:text-purple-400 focus:outline-none"
-            >
-              {flags.strictTenantIsolation ? <ToggleRight className="h-6 w-6 text-purple-500" /> : <ToggleLeft className="h-6 w-6 text-[var(--text-disabled)]" />}
-            </button>
-          </div>
-
-          <div className="py-4 flex items-center justify-between">
-            <div>
-              <p className="font-bold text-[var(--text)]">Cashfree UPI Autopay & Recurring Billing</p>
-              <p className="text-[var(--text-muted)] text-[11px]">Enables automatic subscription renewals for gym tenants.</p>
-            </div>
-            <button
-              onClick={() => toggleFlag("cashfreeAutopay")}
-              className="text-purple-600 dark:text-purple-400 focus:outline-none"
-            >
-              {flags.cashfreeAutopay ? <ToggleRight className="h-6 w-6 text-purple-500" /> : <ToggleLeft className="h-6 w-6 text-[var(--text-disabled)]" />}
-            </button>
-          </div>
-
-          <div className="py-4 flex items-center justify-between">
-            <div>
-              <p className="font-bold text-[var(--text)]">Biometric Turnstile Direct Sync Stream</p>
-              <p className="text-[var(--text-muted)] text-[11px]">Live WebSocket sync with Hikvision & eSSL hardware.</p>
-            </div>
-            <button
-              onClick={() => toggleFlag("biometricDirectSync")}
-              className="text-purple-600 dark:text-purple-400 focus:outline-none"
-            >
-              {flags.biometricDirectSync ? <ToggleRight className="h-6 w-6 text-purple-500" /> : <ToggleLeft className="h-6 w-6 text-[var(--text-disabled)]" />}
-            </button>
-          </div>
-
-          <div className="py-4 flex items-center justify-between">
-            <div>
-              <p className="font-bold text-[var(--text)]">Platform Maintenance Mode</p>
-              <p className="text-[var(--text-muted)] text-[11px]">Displays maintenance banner and blocks non-superadmin mutations.</p>
-            </div>
-            <button
-              onClick={() => toggleFlag("maintenanceMode")}
-              className="text-purple-600 dark:text-purple-400 focus:outline-none"
-            >
-              {flags.maintenanceMode ? <ToggleRight className="h-6 w-6 text-rose-500" /> : <ToggleLeft className="h-6 w-6 text-[var(--text-disabled)]" />}
-            </button>
-          </div>
-        </div>
-      </div>
+      <ConfirmDialog open={maint !== null} onClose={() => setMaint(null)} destructive={maint === true} title={maint ? "Turn on maintenance mode?" : "Turn off maintenance mode?"}
+        description={maint ? "Every user except super admins is locked out immediately, including gym owners and members." : "The platform opens to everyone again."}
+        requireText={maint ? "maintenance" : undefined} confirmLabel={maint ? "Turn on" : "Turn off"}
+        onConfirm={async () => { await sa.put("/superadmin/system/settings", { values: { maintenance_mode: !!maint } }); toast.success(maint ? "Maintenance mode is on" : "Maintenance mode is off"); q.reload(); }} />
     </div>
   );
 }

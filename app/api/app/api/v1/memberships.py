@@ -3,6 +3,7 @@ from typing import List, Optional
 from datetime import date, timedelta
 from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
@@ -384,6 +385,52 @@ def run_membership_lifecycle(
     result = lifecycle.run_due_transitions(db, tenant.workspace_id)
     db.commit()
     return {"status": "success", **result}
+
+
+class BulkFreezeRequest(BaseModel):
+    """Pause many memberships at once, e.g. every student over the semester vacation."""
+    start_date: date
+    end_date: date
+    reason: str = Field(min_length=3, max_length=255)
+    category: Optional[str] = Field(None, pattern="^(all|general|hosteller|day_scholar|staff)$")
+    member_ids: List[str] = Field(default_factory=list, max_length=2000)
+
+
+@router.post("/bulk-freeze")
+def bulk_freeze_memberships(
+    data: BulkFreezeRequest,
+    tenant: TenantContext = Depends(require_staff),
+    db: Session = Depends(get_db),
+):
+    """Freezes every active membership of the chosen members (or category). Each freeze goes through the
+    normal rules (allowance, dates, one open freeze); members it can't freeze are listed with the reason."""
+    today = lifecycle.workspace_today(db, tenant.workspace_id)
+    q = db.query(Membership).join(Member, Member.id == Membership.member_id).filter(
+        Membership.workspace_id == tenant.workspace_id, Member.workspace_id == tenant.workspace_id,
+        Membership.status == MemberStatus.ACTIVE, Membership.end_date >= data.start_date,
+        Membership.start_date <= data.start_date, Member.status == MemberStatus.ACTIVE,
+    )
+    if data.member_ids:
+        q = q.filter(Member.id.in_(data.member_ids))
+    if data.category and data.category != "all":
+        q = q.filter(Member.member_category == data.category)
+    frozen, failed = 0, []
+    for membership in q.all():
+        try:
+            with db.begin_nested():
+                lifecycle.freeze_membership(db, membership, data.start_date, data.end_date, data.reason,
+                                            tenant.user_id, today)
+            frozen += 1
+        except HTTPException as exc:
+            failed.append({"membership_id": membership.id, "member_id": membership.member_id,
+                           "error": exc.detail if isinstance(exc.detail, str) else "Could not freeze"})
+    from app.core.audit import record_audit
+
+    record_audit(db, tenant.workspace_id, tenant.user_id, "memberships_bulk_frozen", resource_type="membership",
+                 details={"frozen": frozen, "failed": len(failed), "category": data.category,
+                          "start": data.start_date.isoformat(), "end": data.end_date.isoformat()})
+    db.commit()
+    return {"frozen": frozen, "failed": failed}
 
 
 @router.get("/{membership_id}", response_model=MembershipDetailResponse)

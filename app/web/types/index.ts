@@ -30,6 +30,11 @@ export interface Member {
   avatar?: string;
   trainerId?: string;
   notes?: string;
+  /** College gyms: general | hosteller | day_scholar | staff */
+  category?: string;
+  /** Never billed or reminded to pay (e.g. hostellers). */
+  feeExempt?: boolean;
+  rollNumber?: string;
 }
 
 export type TrainerStatus = "active" | "inactive";

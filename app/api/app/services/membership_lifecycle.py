@@ -177,6 +177,8 @@ def assign_membership(
         raise _conflict(f"Plan '{plan.name}' is not available for new memberships.")
     if price < 0:
         raise _invalid("Price cannot be negative.")
+    if getattr(member, "fee_exempt", False):
+        price = 0.0  # fee-exempt members (e.g. hostellers) never owe for a membership
     end = period_end(start, plan.duration_months)
     if has_overlapping_period(db, member.id, member.workspace_id, start, end):
         raise _conflict("This member already has an active or frozen membership covering these dates.")

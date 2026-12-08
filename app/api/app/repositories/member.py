@@ -12,10 +12,13 @@ class MemberRepository(BaseTenantRepository[Member]):
 
     def _filtered(self, query: str = "", status: Optional[str] = None, plan_id: Optional[str] = None,
                   joined_from: Optional[date] = None, joined_to: Optional[date] = None,
-                  include_archived: bool = False, member_ids: Optional[set] = None):
+                  include_archived: bool = False, member_ids: Optional[set] = None,
+                  category: Optional[str] = None):
         q = self.db.query(Member).filter(Member.workspace_id == self.workspace_id)
         if member_ids is not None:  # caller may only see these members (e.g. a trainer's clients)
             q = q.filter(Member.id.in_(member_ids or {""}))
+        if category and category != "all":
+            q = q.filter(Member.member_category == category)
         if query:
             term = f"%{query.strip()}%"
             q = q.filter(or_(
@@ -23,6 +26,7 @@ class MemberRepository(BaseTenantRepository[Member]):
                 Member.last_name.ilike(term),
                 Member.email.ilike(term),
                 Member.phone.ilike(term),
+                Member.roll_number.ilike(term),
                 Member.id == query.strip(),
             ))
         if status and status.lower() != "all":

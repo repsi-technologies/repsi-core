@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { MEMBER_CATEGORY_LABELS, type MemberCategory } from "@/lib/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -385,6 +386,13 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
                 {/* Plan */}
                 <td className="px-4 py-3">
                   <span className="text-sm text-[var(--text-secondary)]">{member.plan}</span>
+                  {member.category && member.category !== "general" && (
+                    <span className="mt-0.5 block text-[11px] text-[var(--text-muted)]">
+                      {MEMBER_CATEGORY_LABELS[member.category as MemberCategory] ?? member.category}
+                      {member.feeExempt ? " · no fee" : ""}
+                      {member.rollNumber ? ` · ${member.rollNumber}` : ""}
+                    </span>
+                  )}
                 </td>
 
                 {/* Status */}

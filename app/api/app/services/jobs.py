@@ -70,13 +70,18 @@ def membership_transitions(db: Session) -> dict:
     return totals
 
 
+OVERDUE_REMINDER_DAYS = (3, 7)  # days after the end date, if the member still hasn't renewed
+
+
 def membership_reminders(db: Session) -> dict:
-    """Expiry reminders 7, 3 and 1 day(s) before the end date, and one 'ended' message the day after."""
+    """Fee/expiry reminders: 7, 3 and 1 day(s) before the end date ("tomorrow is your due date"),
+    on the due date itself, one 'ended' message the day after, and overdue nudges 3 and 7 days after.
+    Fee-exempt members (e.g. hostellers) are never reminded to pay."""
     from app.models.member import Member, MemberStatus, Membership, MembershipPlan
     from app.services.membership_lifecycle import workspace_today
     from app.services.notify import safe_notify
 
-    sent = {"expiring": 0, "expired": 0}
+    sent = {"expiring": 0, "due_today": 0, "expired": 0, "overdue": 0}
     for ws_id in _active_workspace_ids(db):
         today = workspace_today(db, ws_id)
         soon = db.scalars(select(Membership).where(
@@ -84,7 +89,7 @@ def membership_reminders(db: Session) -> dict:
             Membership.end_date >= today, Membership.end_date <= today + timedelta(days=7))).all()
         ended = db.scalars(select(Membership).where(
             Membership.workspace_id == ws_id, Membership.status.in_((MemberStatus.ACTIVE, MemberStatus.EXPIRED)),
-            Membership.end_date == today - timedelta(days=1))).all()
+            Membership.end_date.in_([today - timedelta(days=d) for d in (1, *OVERDUE_REMINDER_DAYS)]))).all()
         for m in [*soon, *ended]:
             # Skip members who already have the next period lined up.
             renewed = db.scalar(select(Membership.id).where(
@@ -93,15 +98,24 @@ def membership_reminders(db: Session) -> dict:
             if renewed:
                 continue
             member = db.get(Member, m.member_id)
-            if member is None or member.status != MemberStatus.ACTIVE:
+            if member is None or member.status != MemberStatus.ACTIVE or member.fee_exempt:
                 continue
             plan = db.get(MembershipPlan, m.plan_id)
             days = (m.end_date - today).days
             variables = {"plan_name": plan.name if plan else "membership", "end_date": m.end_date.strftime("%d %b %Y"),
                          "days": days}
-            if m.end_date < today:
+            if days == -1:
                 safe_notify(db, member, "membership_expired", f"{m.id}:{m.end_date.isoformat()}", variables=variables)
                 sent["expired"] += 1
+            elif days < -1:
+                variables["days"] = -days
+                safe_notify(db, member, "payment_overdue", f"{m.id}:{m.end_date.isoformat()}:{-days}d",
+                            variables=variables, action_url="/member/payments")
+                sent["overdue"] += 1
+            elif days == 0:
+                safe_notify(db, member, "membership_due_today", f"{m.id}:{m.end_date.isoformat()}",
+                            variables=variables, action_url="/member/payments")
+                sent["due_today"] += 1
             elif days in (7, 3, 1):
                 safe_notify(db, member, "membership_expiring", f"{m.id}:{m.end_date.isoformat()}:{days}d", variables=variables)
                 sent["expiring"] += 1
@@ -186,10 +200,15 @@ def saas_lifecycle(db: Session) -> dict:
     return {"lifecycle": lifecycle_tick(db), "reminders": send_renewal_reminders(db)}
 
 
-JOBS: dict[str, Job] = {j.name: j for j in (
-    Job("dispatch_notifications", 1, dispatch_notifications, "Send queued email, WhatsApp, SMS and push messages."),
+def platform_campaigns(db: Session) -> dict:
+    """Admin emails / notifications that are scheduled or were interrupted mid-send."""
+    from app.services.platform_comms import run_due_campaigns
+    return run_due_campaigns(db)
+
+
+JOBS: dict[str, Job] = {j.name: j for j in (    Job("dispatch_notifications", 1, dispatch_notifications, "Send queued email, WhatsApp, SMS and push messages."),
     Job("membership_transitions", 15, membership_transitions, "Start/resume scheduled freezes and expire ended memberships."),
-    Job("membership_reminders", 60, membership_reminders, "Expiry reminders (7/3/1 days) and 'membership ended' messages."),
+    Job("membership_reminders", 60, membership_reminders, "Fee reminders: 7/3/1 days before, on the due date, the day after, and 3/7 days overdue."),
     Job("attendance_auto_checkout", 15, attendance_auto_checkout, "Close visits past the max duration or closing time."),
     Job("class_no_shows", 30, class_no_shows, "Mark unattended class bookings as no-shows after the session ends."),
     Job("trial_lifecycle", 60, trial_lifecycle, "Expire finished free trials and send trial reminders."),
@@ -197,6 +216,7 @@ JOBS: dict[str, Job] = {j.name: j for j in (
     Job("saas_webhook_drain", 1, saas_webhook_drain, "Process queued payment webhooks (central SaaS billing)."),
     Job("saas_reconcile", 10, saas_reconcile, "Reconcile pending SaaS orders with Cashfree and expire stale ones."),
     Job("saas_lifecycle", 60, saas_lifecycle, "SaaS trial/grace/read-only transitions and 7/3/1-day renewal reminders."),
+    Job("platform_campaigns", 1, platform_campaigns, "Send scheduled super admin emails and notifications."),
 )}
 
 

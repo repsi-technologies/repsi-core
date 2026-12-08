@@ -69,11 +69,28 @@ export interface Delivery {
   sent_at?: string | null;
 }
 
+/**
+ * Automatic member messages a template can be linked to (category = event). For WhatsApp the approved
+ * template's parameters are, in order: first name, gym name, then the event's own values in `params`.
+ */
+export const AUTOMATIC_EVENTS = {
+  membership_expiring: { label: "Fee due soon (7, 3 and 1 day before)", params: "days, end date, plan name" },
+  membership_due_today: { label: "Fee due today", params: "days, end date, plan name" },
+  membership_expired: { label: "Membership ended (day after)", params: "days, end date, plan name" },
+  payment_overdue: { label: "Fee overdue (3 and 7 days after)", params: "days, end date, plan name" },
+  payment_due: { label: "Payment reminder sent by staff", params: "amount, due date" },
+  payment_receipt: { label: "Payment received / receipt", params: "amount, date, receipt number" },
+  membership_assigned: { label: "Membership confirmed", params: "end date, plan name, start date" },
+  membership_renewed: { label: "Membership renewed", params: "end date, plan name, start date" },
+  refund_processed: { label: "Refund processed", params: "amount, reason" },
+} as const;
+export type AutomaticEvent = keyof typeof AUTOMATIC_EVENTS;
+
 export interface MessageTemplate {
   id: string;
   name: string;
   channel: CommChannel;
-  category: "announcement" | "reminder" | "receipt" | "welcome";
+  category: "announcement" | "reminder" | "receipt" | "welcome" | AutomaticEvent;
   subject?: string | null;
   body: string;
   provider_template_name?: string | null;

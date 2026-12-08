@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { repsiApi } from "@/lib/api";
+import { PlatformHealth } from "@/components/superadmin/platform-health";
 
 interface HealthMetric {
   component: string;
@@ -63,6 +64,8 @@ export default function SuperAdminHealthPage() {
           Refresh
         </Button>
       </div>
+
+      <PlatformHealth />
 
       {error && (
         <div role="alert" className="rounded-xl border border-[var(--error)]/30 bg-[var(--error-soft)] px-4 py-3 text-sm text-[var(--error-foreground)]">

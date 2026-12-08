@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, RotateCcw, Wallet } from "lucide-react";
+import { BellRing, Download, RotateCcw, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { memberRequest } from "@/lib/api";
+import { memberRequest, repsiApi } from "@/lib/api";
+import { CollectionsReportCard, VacationFreezeCard } from "@/features/payments/college-tools";
 import { EmptyBlock, Field, LoadingRow, Modal, Notice, inputClass, isoDate } from "@/features/fitness/shared";
 import { financeApi, formatDateTime, formatMoney, type DueItem, type Reconciliation } from "@/lib/operations-api";
 import { useTranslation, richText } from "@/lib/i18n";
@@ -137,6 +138,21 @@ export function FinanceTools() {
   const [refunding, setRefunding] = useState<PaymentRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reminding, setReminding] = useState<number | null>(null);
+
+  const remind = async (minDaysOverdue: number) => {
+    const who = minDaysOverdue > 0 ? `everyone ${minDaysOverdue}+ days overdue` : "everyone with dues";
+    if (!window.confirm(`Send a payment reminder now to ${who}? It goes in the app, by email, and on WhatsApp where you've linked an approved template.`)) return;
+    setReminding(minDaysOverdue);
+    try {
+      const res = await repsiApi.remindOutstandingDues({ minDaysOverdue });
+      setNotice(`Reminder queued for ${res.queued} member${res.queued === 1 ? "" : "s"}.`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setReminding(null);
+    }
+  };
 
   const load = useCallback(() => {
     memberRequest("/payments/", "GET", undefined, "Could not load payments").then(setPayments).catch((e) => { setError(e.message); setPayments([]); });
@@ -155,9 +171,30 @@ export function FinanceTools() {
       {notice && <Notice kind="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
 
       <section aria-labelledby="dues-heading" className="space-y-2">
-        <h2 id="dues-heading" className="text-base font-semibold text-[var(--text)]">
-          {t("ai.outstanding_dues")}{" "}{dues && <span className="text-[var(--text-muted)] font-normal">· {formatMoney(dues.total)}</span>}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="dues-heading" className="text-base font-semibold text-[var(--text)]">
+            {t("ai.outstanding_dues")}{" "}{dues && <span className="text-[var(--text-muted)] font-normal">· {formatMoney(dues.total)}</span>}
+          </h2>
+          {dues && dues.items.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" loading={reminding === 7} onClick={() => remind(7)}>
+                <BellRing aria-hidden className="h-4 w-4" /> Remind 7+ days overdue
+              </Button>
+              <Button size="sm" loading={reminding === 0} onClick={() => remind(0)}>
+                <BellRing aria-hidden className="h-4 w-4" /> Remind all
+              </Button>
+            </div>
+          )}
+        </div>
+        {dues && Object.keys(dues.by_age).length > 0 && (
+          <div className="flex flex-wrap gap-2 text-xs" aria-label="Dues by age">
+            {["current", "1-30", "31-60", "60+"].filter((b) => dues.by_age[b]).map((b) => (
+              <span key={b} className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[var(--text-secondary)]">
+                {b === "current" ? "Not yet due" : `${b} days`}: <span className="font-medium tabular-nums text-[var(--text)]">{formatMoney(dues.by_age[b])}</span>
+              </span>
+            ))}
+          </div>
+        )}
         {dues === null ? <LoadingRow /> : dues.items.length === 0 ? <EmptyBlock title={t("payments.no_outstanding_dues")} /> : (
           <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             <table className="w-full text-sm">
@@ -171,8 +208,8 @@ export function FinanceTools() {
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
                 {dues.items.map((d) => (
-                  <tr key={d.invoice_id}>
-                    <td className="px-3 py-2">{d.member_name}<span className="block text-xs text-[var(--text-muted)]">{d.phone}</span></td>
+                  <tr key={d.invoice_id ?? d.membership_id ?? d.invoice_number}>
+                    <td className="px-3 py-2">{d.member_name}<span className="block text-xs text-[var(--text-muted)]">{[d.phone, d.roll_number].filter(Boolean).join(" · ")}</span></td>
                     <td className="px-3 py-2">{d.invoice_number}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{formatMoney(d.balance)}</td>
                     <td className="px-3 py-2 text-right"><Badge variant={d.days_overdue > 30 ? "expired" : d.days_overdue > 0 ? "expiring" : "default"}>{d.days_overdue} days</Badge></td>
@@ -209,6 +246,10 @@ export function FinanceTools() {
           </ul>
         )}
       </section>
+
+      <CollectionsReportCard />
+
+      <VacationFreezeCard onDone={(message) => setNotice(message)} />
 
       <DayClose onClosed={() => { setNotice(t("payments.day_closed")); load(); }} />
 

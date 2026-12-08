@@ -4,7 +4,9 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form, status
 from fastapi.responses import Response
 from urllib.parse import quote
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from app.core.audit import record_audit
 from app.core.database import get_db
 from app.models.finance import CashReconciliation, Payment, PaymentStatus, Invoice, Refund
 from app.core.permissions import has_permission, require_permission
@@ -574,6 +576,35 @@ def approve_payment_submission(
     return svc.get_submission(submission_id, tenant.user_id, tenant.role or "STAFF")
 
 
+class BulkApproveRequest(BaseModel):
+    submission_ids: List[str] = Field(min_length=1, max_length=100)
+
+
+@router.post("/submissions/bulk-approve")
+def bulk_approve_payment_submissions(
+    data: BulkApproveRequest,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Approve several pending payment proofs at once. Each one is approved on its own (same checks,
+    ledger entry, receipt and member message as a single approval); failures are reported, not fatal."""
+    user = db.query(User).filter(User.id == tenant.user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Reviewer user not found")
+    svc = ManualPaymentService(db, tenant.workspace_id)
+    approved, failed = [], []
+    for sid in dict.fromkeys(data.submission_ids):
+        try:
+            svc.approve_submission(submission_id=sid, reviewer_user=user, reviewer_role=tenant.role or "STAFF")
+            approved.append(sid)
+        except HTTPException as exc:
+            db.rollback()
+            if exc.status_code == 403:
+                raise
+            failed.append({"id": sid, "error": exc.detail if isinstance(exc.detail, str) else "Could not approve"})
+    return {"approved": approved, "failed": failed}
+
+
 @router.post("/submissions/{submission_id}/reject", response_model=PaymentSubmissionResponse)
 def reject_payment_submission(
     submission_id: str,
@@ -679,6 +710,84 @@ def list_outstanding_dues(tenant: TenantContext = Depends(require_permission("pa
     for d in items:
         buckets[d["age_bucket"]] = round(buckets.get(d["age_bucket"], 0) + d["balance"], 2)
     return {"total": round(sum(d["balance"] for d in items), 2), "by_age": buckets, "items": items}
+
+
+class DuesReminderRequest(BaseModel):
+    # Empty = every member who currently owes money (fee-exempt members never do).
+    member_ids: List[str] = Field(default_factory=list, max_length=500)
+    min_days_overdue: int = Field(0, ge=0, le=3650)
+
+
+@router.post("/dues/remind")
+def remind_outstanding_dues(
+    data: DuesReminderRequest,
+    tenant: TenantContext = Depends(require_permission("payments.manage")),
+    db: Session = Depends(get_db),
+):
+    """Queue a payment reminder (in-app, email, and WhatsApp where the gym linked an approved template)
+    to members with outstanding dues. At most one reminder per member per day."""
+    from app.services.notify import safe_notify
+
+    today = date.today()
+    wanted = set(data.member_ids)
+    owed: dict[str, dict] = {}
+    for d in finance_ops.outstanding_dues(db, tenant.workspace_id, today):
+        if (wanted and d["member_id"] not in wanted) or d["days_overdue"] < data.min_days_overdue:
+            continue
+        row = owed.setdefault(d["member_id"], {"balance": 0.0, "due_date": d["due_date"]})
+        row["balance"] = round(row["balance"] + d["balance"], 2)
+        if d["due_date"] and (row["due_date"] is None or d["due_date"] < row["due_date"]):
+            row["due_date"] = d["due_date"]
+    members = {m.id: m for m in db.query(Member).filter(
+        Member.workspace_id == tenant.workspace_id, Member.id.in_(list(owed) or ["-"])).all()}
+    queued = 0
+    for member_id, row in owed.items():
+        member = members.get(member_id)
+        if member is None:
+            continue
+        due = date.fromisoformat(row["due_date"]).strftime("%d %b %Y") if row["due_date"] else "now"
+        safe_notify(db, member, "payment_due", f"manual:{today.isoformat()}", action_url="/member/payments",
+                    variables={"amount": finance_ops.money(row["balance"]), "due_date": due})
+        queued += 1
+    record_audit(db, tenant.workspace_id, tenant.user_id, "dues_reminders_sent", resource_type="payments",
+                 details={"members": queued, "selected": len(wanted), "min_days_overdue": data.min_days_overdue})
+    db.commit()
+    return {"queued": queued, "skipped": max(0, len(wanted) - queued) if wanted else 0}
+
+
+@router.get("/reports/collections")
+def collections_report(
+    start: Optional[date] = None,
+    end: Optional[date] = None,
+    format: str = Query("json", pattern="^(json|csv)$"),
+    tenant: TenantContext = Depends(require_permission("payments.view")),
+    db: Session = Depends(get_db),
+):
+    """Daily collection report: each payment with who verified it, and totals per day, method,
+    member category and approver. `format=csv` downloads it for the accounts office."""
+    end = end or date.today()
+    start = start or end
+    if start > end:
+        raise HTTPException(status_code=422, detail="Start date must be on or before the end date.")
+    if (end - start).days > 366:
+        raise HTTPException(status_code=422, detail="Pick a range of one year or less.")
+    report = finance_ops.collections_report(db, tenant.workspace_id, start, end)
+    if format == "json":
+        return report
+    import csv
+    import io
+
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["Date", "Receipt", "Member", "Roll number", "Category", "Method", "Reference", "Amount", "Refunded",
+                "Net", "Verified by"])
+    for i in report["items"]:
+        w.writerow([i["day"], i["receipt_number"] or "", i["member_name"], i["roll_number"] or "", i["member_category"],
+                    i["method"], i["reference"] or "", i["amount"], i["refunded"], i["net"], i["verified_by"]])
+    w.writerow([])
+    w.writerow(["Total", "", "", "", "", "", "", "", "", report["total"], ""])
+    return Response(content=out.getvalue(), media_type="text/csv",
+                    headers=_attachment_headers(f"collections_{start.isoformat()}_{end.isoformat()}.csv"))
 
 
 @router.get("/reconciliation/expected")

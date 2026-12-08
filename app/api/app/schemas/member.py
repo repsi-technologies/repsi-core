@@ -1,10 +1,14 @@
 import re
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Literal
 from datetime import date, datetime
 from pydantic import BaseModel, EmailStr, ConfigDict, Field, TypeAdapter, ValidationError, field_validator
 from app.models.member import MemberStatus
 
 _EMAIL_ADAPTER = TypeAdapter(EmailStr)
+
+# Institution gyms (colleges): who the member is. Hostellers are fee-exempt unless set otherwise.
+MemberCategory = Literal["general", "hosteller", "day_scholar", "staff"]
+FEE_EXEMPT_BY_DEFAULT = {"hosteller"}
 
 
 def _validate_member_first_name(v: Optional[str], required: bool = False) -> Optional[str]:
@@ -71,6 +75,13 @@ class MemberCreate(BaseModel):
     trainer_id: Optional[str] = None
     notes: Optional[str] = None
     use_existing_user: Optional[bool] = False
+    member_category: Optional[MemberCategory] = None
+    # Omitted: hostellers default to fee-exempt, everyone else pays.
+    fee_exempt: Optional[bool] = None
+    roll_number: Optional[str] = Field(None, max_length=50)
+    department: Optional[str] = Field(None, max_length=100)
+    academic_year: Optional[str] = Field(None, max_length=20)
+    hostel_name: Optional[str] = Field(None, max_length=100)
 
     @field_validator("first_name")
     @classmethod
@@ -107,6 +118,12 @@ class MemberUpdate(BaseModel):
     trainer_id: Optional[str] = None
     notes: Optional[str] = None
     user_id: Optional[str] = None
+    member_category: Optional[MemberCategory] = None
+    fee_exempt: Optional[bool] = None
+    roll_number: Optional[str] = Field(None, max_length=50)
+    department: Optional[str] = Field(None, max_length=100)
+    academic_year: Optional[str] = Field(None, max_length=20)
+    hostel_name: Optional[str] = Field(None, max_length=100)
 
     @field_validator("first_name")
     @classmethod
@@ -147,6 +164,12 @@ class MemberResponse(BaseModel):
     plan_name: Optional[str] = None
     membership_end_date: Optional[date] = None
     date_of_birth: Optional[date] = None
+    member_category: Optional[str] = None
+    fee_exempt: bool = False
+    roll_number: Optional[str] = None
+    department: Optional[str] = None
+    academic_year: Optional[str] = None
+    hostel_name: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
 
