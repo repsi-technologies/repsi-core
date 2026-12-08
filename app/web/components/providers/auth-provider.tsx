@@ -29,6 +29,9 @@ const PUBLIC_PREFIXES = [
   "/guides",
   "/help",
   "/docs",
+  "/owner", // public how-to guides (lib/guides-data.ts)
+  "/trainer",
+  "/user",
   "/download",
   "/downloads",
   "/careers",
