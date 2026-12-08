@@ -62,8 +62,9 @@ class _RepsiCodeFieldState extends State<RepsiCodeField> {
 
   void _onChanged() {
     setState(() {});
-    if (widget.controller.text.length == widget.length)
+    if (widget.controller.text.length == widget.length) {
       widget.onCompleted?.call(widget.controller.text);
+    }
   }
 
   @override
