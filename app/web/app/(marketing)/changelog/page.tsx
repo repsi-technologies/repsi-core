@@ -7,6 +7,19 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.2.9",
+    date: "9 Dec 2026",
+    title: "A much better Nutrition tab: photo scans, recipes, BMI and smarter tips",
+    items: [
+      "Scan your plate with the back or front camera, or upload a food photo. You see the photo and every dish we found, can swap a dish for a better match or search for it, adjust grams and pick the meal before anything is added.",
+      "Every dish now has a picture, and you can add your own photo to custom foods and recipes. Log single pieces too: one idli, one idiyappam, one puri, one gulab jamun, one momo and more.",
+      "A Search tab on the Nutrition page with categories and a high-protein filter, so you can find and add any dish quickly.",
+      "Meals & Recipes (top right of Nutrition): save meals you eat often, home recipes split into servings, and whole-day plans, then log any of them in one tap.",
+      "The calorie and macro calculator now shows your BMI on an animated speedometer with your healthy weight range.",
+      "An animated calorie ring and colour-coded protein, carbs and fat meters, plus tips that tell you when protein is low (with foods to add), when you are over your calories, or when to drink water. Your walks and calories burned show on the same page.",
+    ],
+  },
+  {
     version: "0.2.8",
     date: "8 Dec 2026",
     title: "Section fees, smarter payment proofs and member receipts",

@@ -1235,6 +1235,29 @@ FOOD_PHOTO_SYSTEM = (
 )
 
 
+def _match_dish(svc, name: str) -> list[dict]:
+    """Catalog matches for a dish name the AI gave, best first (up to 4).
+
+    Tries the full name, then without brackets ("Idli (2 pieces)" -> "Idli"), then two-word and
+    one-word parts from the end, since the dish word usually comes last ("Ghee Roast Dosa" -> "dosa").
+    """
+    tries = [name, re.sub(r"\(.*?\)", " ", name)]
+    words = [w for w in re.findall(r"[A-Za-z]+", name) if len(w) >= 3]
+    if len(words) >= 2:
+        tries += [" ".join(words[-2:]), " ".join(words[:2])]
+    tries += sorted(words, key=lambda w: (w.lower() in ("with", "and", "curry", "fried", "masala"), -words.index(w)))
+    seen: set[str] = set()
+    for t in tries:
+        t = " ".join(t.split())
+        if not t or t.lower() in seen:
+            continue
+        seen.add(t.lower())
+        found = svc.search_foods(search=t, limit=4)
+        if found:
+            return found
+    return []
+
+
 def food_photo(db: Session, ctx: AiContext, image_b64: str, mime_type: str) -> dict:
     """Recognises dishes in a meal photo and matches each to the food catalog with scaled macros.
 
@@ -1267,11 +1290,7 @@ def food_photo(db: Session, ctx: AiContext, image_b64: str, mime_type: str) -> d
     svc = PersonalFitnessService(db, ctx.user_id)
     out = []
     for it in result.data.get("items", []):
-        matches = svc.search_foods(search=it["name"], limit=3)
-        if not matches:
-            # Fall back to the dish's last word ("Ghee Roast Dosa" -> "dosa").
-            last = it["name"].split()[-1] if it["name"].split() else ""
-            matches = svc.search_foods(search=last, limit=3) if len(last) >= 3 else []
+        matches = _match_dish(svc, it["name"])
         best = matches[0] if matches else None
         entry = {**it, "food": best, "alternatives": matches[1:]}
         if best:

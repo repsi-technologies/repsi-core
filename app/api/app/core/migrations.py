@@ -423,6 +423,15 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("reminder_settings_json", "TEXT"),
         ("weekly_schedule_json", "TEXT"),
     ])
+    # Nutrition upgrade (2026-12): dish photos, recipes and day plans.
+    _add_missing_columns(conn, inspector, "personal_food_items", [
+        ("image_data", "TEXT"),
+    ])
+    _add_missing_columns(conn, inspector, "personal_meal_templates", [
+        ("kind", "VARCHAR(16) NOT NULL DEFAULT 'meal'"),
+        ("servings", "FLOAT NOT NULL DEFAULT 1.0"),
+        ("image_data", "TEXT"),
+    ])
     _add_missing_columns(conn, inspector, "personal_activity_sessions", [
         ("is_private", "BOOLEAN NOT NULL DEFAULT TRUE"),
         # GPS activity tracking (2026-12). Existing rows stay private.

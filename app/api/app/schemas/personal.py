@@ -321,6 +321,21 @@ class PersonalMeasurementOut(BaseModel):
 
 # ── Nutrition & Hydration Schemas ────────────────────────────────────────────
 
+# A dish photo is sent as a small data URL (the apps shrink it to ~256 px first).
+_IMAGE_PREFIXES = ("data:image/jpeg;base64,", "data:image/png;base64,", "data:image/webp;base64,")
+MAX_IMAGE_DATA_CHARS = 350_000
+
+
+def _check_image_data(v: Optional[str]) -> Optional[str]:
+    if v is None or v == "":
+        return None
+    if not v.startswith(_IMAGE_PREFIXES):
+        raise ValueError("Photo must be a JPEG, PNG or WebP image.")
+    if len(v) > MAX_IMAGE_DATA_CHARS:
+        raise ValueError("Photo is too large. Pick a smaller one.")
+    return v
+
+
 
 class PersonalFoodItemCreate(BaseModel):
     name: str = Field(min_length=1, max_length=160)
@@ -334,6 +349,12 @@ class PersonalFoodItemCreate(BaseModel):
     carbs_g: float = Field(default=0.0, ge=0, le=1000)
     fat_g: float = Field(default=0.0, ge=0, le=500)
     fiber_g: float = Field(default=0.0, ge=0, le=200)
+    image_data: Optional[str] = None
+
+    @field_validator("image_data")
+    @classmethod
+    def _image(cls, v: Optional[str]) -> Optional[str]:
+        return _check_image_data(v)
 
 
 class PersonalFoodItemOut(BaseModel):
@@ -353,6 +374,8 @@ class PersonalFoodItemOut(BaseModel):
     fiber_g: float
     source: str
     is_estimated: bool = True
+    emoji: str = "🍽️"
+    image_data: Optional[str] = None
 
 
 class MealTemplateIngredient(BaseModel):
@@ -364,13 +387,35 @@ class MealTemplateIngredient(BaseModel):
     protein_g: float = Field(default=0.0, ge=0, le=500)
     carbs_g: float = Field(default=0.0, ge=0, le=1000)
     fat_g: float = Field(default=0.0, ge=0, le=500)
+    # Day plans only: which meal of the day this item belongs to.
+    meal_slot: Optional[MealSlotType] = None
+
+
+MealKindType = Literal["meal", "recipe", "day_plan"]
 
 
 class PersonalMealTemplateCreate(BaseModel):
     name: str = Field(min_length=1, max_length=150)
     meal_slot: MealSlotType = "breakfast"
-    items: list[MealTemplateIngredient] = Field(min_length=1, max_length=30)
-    notes: Optional[str] = Field(default=None, max_length=500)
+    kind: MealKindType = "meal"
+    # Recipes: how many servings the whole batch makes. Logging one serving logs totals / servings.
+    servings: float = Field(default=1.0, gt=0, le=50)
+    items: list[MealTemplateIngredient] = Field(min_length=1, max_length=40)
+    notes: Optional[str] = Field(default=None, max_length=2000)
+    image_data: Optional[str] = None
+
+    @field_validator("image_data")
+    @classmethod
+    def _image(cls, v: Optional[str]) -> Optional[str]:
+        return _check_image_data(v)
+
+
+class PersonalMealLogRequest(BaseModel):
+    logged_on: Optional[date] = None
+    # Meals and recipes: the slot to log into (defaults to the template's). Ignored for day plans.
+    meal_slot: Optional[MealSlotType] = None
+    servings: float = Field(default=1.0, gt=0, le=20)
+    client_ref: Optional[str] = Field(default=None, max_length=60)
 
 
 class PersonalMealTemplateOut(BaseModel):
@@ -383,6 +428,11 @@ class PersonalMealTemplateOut(BaseModel):
     total_carbs_g: float
     total_fat_g: float
     notes: Optional[str] = None
+    kind: str = "meal"
+    servings: float = 1.0
+    per_serving: dict[str, float] = {}
+    emoji: str = "🍽️"
+    image_data: Optional[str] = None
     created_at: datetime
 
 
@@ -428,6 +478,7 @@ class PersonalFoodLogOut(BaseModel):
     notes: Optional[str] = None
     is_estimated: bool = True
     client_ref: Optional[str] = None
+    emoji: str = "🍽️"
     created_at: datetime
 
 

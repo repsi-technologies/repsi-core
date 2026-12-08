@@ -183,6 +183,9 @@ export interface PersonalFoodItem {
   fiber_g: number;
   source: string;
   is_estimated: boolean;
+  /** Picture for the dish, chosen by the API from its name. */
+  emoji?: string;
+  image_data?: string | null;
 }
 
 export interface PersonalFoodLog {

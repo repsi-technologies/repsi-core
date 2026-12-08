@@ -192,6 +192,8 @@ class PersonalFoodItem(Base, TimestampMixin):
     source = Column(String(80), nullable=False, default="IFCT-2017 / NIN Estimate")
     is_estimated = Column(Boolean, nullable=False, default=True)
     is_archived = Column(Boolean, nullable=False, default=False)
+    # Optional photo of a custom food: a small JPEG/PNG/WebP data URL the app shrinks first (2026-12).
+    image_data = Column(Text, nullable=True)
 
 
 class PersonalMealTemplate(Base, TimestampMixin):
@@ -213,6 +215,10 @@ class PersonalMealTemplate(Base, TimestampMixin):
     total_fat_g = Column(Float, nullable=False, default=0.0)
     notes = Column(Text, nullable=True)
     is_archived = Column(Boolean, nullable=False, default=False)
+    # 2026-12: meal (one plate) | recipe (a batch split into `servings`) | day_plan (items carry their own slot).
+    kind = Column(String(16), nullable=False, default="meal")
+    servings = Column(Float, nullable=False, default=1.0)
+    image_data = Column(Text, nullable=True)
 
 
 class PersonalFoodLog(Base, TimestampMixin):

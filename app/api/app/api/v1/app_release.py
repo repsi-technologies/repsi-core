@@ -7,13 +7,15 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 LATEST = {
-    "version": "0.2.8",
+    "version": "0.2.9",
     "notes": [
-        "Sections can carry their own monthly fee, set during gym setup or from settings, and approving a member uses it automatically",
-        "Fee reminders, the dues list and the member export can be narrowed to one section",
-        "Payment screenshots are read for the UTR and amount, and the gym is warned when they do not match the dues",
-        "Members can download a receipt for every paid fee",
-        "Fixes: the sign-in code boxes work with screen readers, and the control center opens from the app already signed in",
+        "Nutrition: scan your plate with the back or front camera, or upload a food photo, then check and swap each dish before adding it",
+        "Every dish has a picture, and you can add a photo to your own foods and recipes",
+        "Log single pieces: one idli, one idiyappam, one gulab jamun, one momo and more",
+        "A Search tab for food, with categories and a high-protein filter",
+        "Meals & Recipes: save meals, home recipes split into servings, and whole-day plans, and log any of them in one tap",
+        "BMI speedometer in the calculator, an animated calorie ring, and tips when protein is low or you go over",
+        "Your walks and calories burned now show on the Nutrition tab",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",

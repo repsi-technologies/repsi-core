@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core import polyline as route_codec
 from app.core.food_seed import CURATED_FOODS, SEARCH_ALIASES, seed_food_catalog
+from app.core.food_visuals import food_emoji
 from app.models.health import HealthDailyActivity
 from app.models.personal import (
     PersonalActivityStream,
@@ -30,6 +31,7 @@ from app.schemas.personal import (
     PersonalFoodItemCreate,
     PersonalFoodLogCreate,
     PersonalFoodLogUpdate,
+    PersonalMealLogRequest,
     PersonalMealTemplateCreate,
     PersonalMeasurementCreate,
     PersonalMeasurementUpdate,
@@ -106,6 +108,32 @@ def compute_sets_volume_kg(sets: list[dict[str, Any]]) -> float:
     return round(total, 2)
 
 
+def compute_bmi(weight_kg: Optional[float], height_cm: Optional[float]) -> Optional[dict[str, Any]]:
+    """Body-mass index with the WHO bands; None when height or weight is missing."""
+    if not weight_kg or not height_cm or height_cm <= 0:
+        return None
+    m = height_cm / 100.0
+    bmi = round(weight_kg / (m * m), 1)
+    if bmi < 18.5:
+        category, label = "underweight", "Underweight"
+    elif bmi < 25:
+        category, label = "normal", "Healthy weight"
+    elif bmi < 30:
+        category, label = "overweight", "Overweight"
+    else:
+        category, label = "obese", "Obese"
+    # Weight range for a BMI of 18.5-24.9 at this height.
+    healthy_min = round(18.5 * m * m, 1)
+    healthy_max = round(24.9 * m * m, 1)
+    return {
+        "bmi": bmi,
+        "category": category,
+        "label": label,
+        "healthy_weight_min_kg": healthy_min,
+        "healthy_weight_max_kg": healthy_max,
+    }
+
+
 def compute_mifflin_st_jeor(
     *,
     age: int,
@@ -146,6 +174,7 @@ def compute_mifflin_st_jeor(
         "carbs_target_g": carbs_g,
         "fat_target_g": fat_g,
         "method": "Mifflin-St Jeor",
+        "bmi": compute_bmi(weight_kg, height_cm),
         "disclaimer": CALORIE_DISCLAIMER,
     }
 
@@ -848,6 +877,8 @@ class PersonalFitnessService:
             "fiber_g": row.fiber_g,
             "source": row.source,
             "is_estimated": bool(row.is_estimated),
+            "emoji": food_emoji(row.name, row.category),
+            "image_data": row.image_data,
         }
 
     def search_foods(
@@ -858,6 +889,7 @@ class PersonalFitnessService:
         category: Optional[str] = None,
         custom_only: bool = False,
         limit: int = 80,
+        sort: Optional[str] = None,
     ) -> list[dict[str, Any]]:
         self._ensure_food_catalog()
         q = self.db.query(PersonalFoodItem).filter(PersonalFoodItem.is_archived == False)
@@ -879,18 +911,30 @@ class PersonalFitnessService:
         if region:
             q = q.filter(PersonalFoodItem.region == region.strip().lower())
         cap = max(1, min(limit, 200))
-        rows = q.order_by(PersonalFoodItem.user_id.desc(), PersonalFoodItem.name.asc()).limit(cap * 3).all()
+        # Searches fetch generously so the exact dish isn't cut off before ranking.
+        fetch = max(cap * 3, 200) if words else cap * 3
+        rows = q.order_by(PersonalFoodItem.user_id.desc(), PersonalFoodItem.name.asc()).limit(fetch).all()
         if words and region and not rows:
             # Searching inside one cuisine found nothing: look everywhere rather than say "no dish".
             rows = base.order_by(PersonalFoodItem.user_id.desc(), PersonalFoodItem.name.asc()).limit(cap * 3).all()
         if words:
             first = words[0]
 
+            typed = " ".join(words)
+
             def rank(r: PersonalFoodItem) -> tuple:
                 n = r.name.lower()
-                return (r.user_id is None, not n.startswith(first), first not in n.split(), len(n))
+                # The dish itself before its variants: "sambar" -> "Sambar (Toor Dal & Veg)" ahead of
+                # "Sambar Vada", which matters most for photo scans that log the first match.
+                base = n.split(" (")[0].strip()
+                return (r.user_id is None, base != typed, not n.startswith(first), first not in n.split(), len(n))
 
             rows.sort(key=rank)
+        if sort == "protein":
+            # Most protein per calorie first: what to eat when protein is short today.
+            rows = q.all()
+            rows = [r for r in rows if (r.calories or 0) > 0 and (r.protein_g or 0) >= 5]
+            rows.sort(key=lambda r: (-(r.protein_g / r.calories), r.name))
         rows = rows[:cap]
         return [self._food_out(r) for r in rows]
 
@@ -910,6 +954,7 @@ class PersonalFitnessService:
             fiber_g=round(data.fiber_g, 1),
             source="User Custom Food",
             is_estimated=False,
+            image_data=data.image_data,
         )
         self.db.add(row)
         self.db.commit()
@@ -950,6 +995,9 @@ class PersonalFitnessService:
             total_carbs_g=round(sum(i["carbs_g"] * i["quantity"] for i in items), 1),
             total_fat_g=round(sum(i["fat_g"] * i["quantity"] for i in items), 1),
             notes=(data.notes or "").strip() or None,
+            kind=data.kind,
+            servings=round(data.servings, 2) if data.kind == "recipe" else 1.0,
+            image_data=data.image_data,
         )
         self.db.add(row)
         self.db.commit()
@@ -969,18 +1017,90 @@ class PersonalFitnessService:
         return {"status": "deleted", "id": meal_id}
 
     def _meal_template_out(self, row: PersonalMealTemplate) -> dict[str, Any]:
+        items = _json_loads_list(row.items_json)
+        for it in items:
+            if isinstance(it, dict):
+                it.setdefault("emoji", food_emoji(it.get("food_name")))
+        servings = float(row.servings or 1.0) if (row.kind or "meal") == "recipe" else 1.0
+        first = next((it for it in items if isinstance(it, dict)), {})
         return {
             "id": row.id,
             "name": row.name,
             "meal_slot": row.meal_slot,
-            "items": _json_loads_list(row.items_json),
+            "kind": row.kind or "meal",
+            "servings": servings,
+            "items": items,
             "total_calories": row.total_calories,
             "total_protein_g": row.total_protein_g,
             "total_carbs_g": row.total_carbs_g,
             "total_fat_g": row.total_fat_g,
+            "per_serving": {
+                "calories": round(row.total_calories / servings, 1),
+                "protein_g": round(row.total_protein_g / servings, 1),
+                "carbs_g": round(row.total_carbs_g / servings, 1),
+                "fat_g": round(row.total_fat_g / servings, 1),
+            },
+            "emoji": food_emoji(row.name) if food_emoji(row.name) != "🍽️" else first.get("emoji", "🍱"),
+            "image_data": row.image_data,
             "notes": row.notes,
             "created_at": row.created_at,
         }
+
+    def log_meal_template(self, meal_id: str, data: PersonalMealLogRequest) -> list[dict[str, Any]]:
+        """Logs a saved meal, a recipe serving or a whole day plan into the diary in one go.
+
+        Meals and recipes become one diary entry (recipes scaled to the servings eaten); a day plan
+        logs each item into its own slot. Repeating the same `client_ref` logs nothing twice.
+        """
+        row = (
+            self.db.query(PersonalMealTemplate)
+            .filter(
+                PersonalMealTemplate.id == meal_id,
+                PersonalMealTemplate.user_id == self.user_id,
+                PersonalMealTemplate.is_archived == False,
+            )
+            .first()
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Meal not found.")
+        meal = self._meal_template_out(row)
+        ref = data.client_ref or f"tpl-{meal_id[:12]}-{datetime.now(timezone.utc).timestamp():.0f}"
+        logs: list[dict[str, Any]] = []
+        if meal["kind"] == "day_plan":
+            for i, it in enumerate(meal["items"]):
+                if not isinstance(it, dict):
+                    continue
+                q = float(it.get("quantity") or 1) * data.servings
+                logs.append(self.log_food(PersonalFoodLogCreate(
+                    logged_on=data.logged_on,
+                    meal_slot=it.get("meal_slot") or row.meal_slot,
+                    food_item_id=it.get("food_item_id"),
+                    food_name=str(it.get("food_name") or "Food")[:160],
+                    quantity=round(q, 2),
+                    unit=str(it.get("unit") or "serving")[:32],
+                    calories=round(float(it.get("calories") or 0) * q, 1),
+                    protein_g=round(float(it.get("protein_g") or 0) * q, 1),
+                    carbs_g=round(float(it.get("carbs_g") or 0) * q, 1),
+                    fat_g=round(float(it.get("fat_g") or 0) * q, 1),
+                    notes=f"From plan: {row.name}"[:400],
+                    client_ref=f"{ref}-{i}"[:80],
+                )))
+            return logs
+        per = meal["per_serving"]
+        logs.append(self.log_food(PersonalFoodLogCreate(
+            logged_on=data.logged_on,
+            meal_slot=data.meal_slot or row.meal_slot,
+            food_name=row.name[:160],
+            quantity=data.servings,
+            unit="serving" if meal["kind"] == "recipe" else "meal",
+            calories=round(per["calories"] * data.servings, 1),
+            protein_g=round(per["protein_g"] * data.servings, 1),
+            carbs_g=round(per["carbs_g"] * data.servings, 1),
+            fat_g=round(per["fat_g"] * data.servings, 1),
+            notes=("Recipe: " if meal["kind"] == "recipe" else "Saved meal: ") + row.name[:380],
+            client_ref=ref[:80],
+        )))
+        return logs
 
     def log_food(self, data: PersonalFoodLogCreate) -> dict[str, Any]:
         _no_future_day(getattr(data, "logged_on", None))
@@ -1069,6 +1189,7 @@ class PersonalFitnessService:
             "notes": row.notes,
             "is_estimated": bool(row.is_estimated),
             "client_ref": row.client_ref,
+            "emoji": food_emoji(row.food_name),
             "created_at": row.created_at,
         }
 
@@ -1166,6 +1287,7 @@ class PersonalFitnessService:
 
         calories_consumed = round(totals["calories"])
         calorie_goal = profile.get("daily_calorie_goal") or profile.get("recommended_calories") or 2000
+        activity = self._day_activity(day)
         water_ml = sum(w.amount_ml for w in water_rows)
         water_goal = int(profile.get("daily_water_goal_ml") or 2500)
 
@@ -1193,8 +1315,48 @@ class PersonalFitnessService:
                 "entries": [self._water_log_out(w) for w in water_rows],
             },
             "meals": slots,
+            "activity": activity,
+            "net_calories": calories_consumed - activity["calories_burned"],
+            "bmi": compute_bmi(profile.get("weight_kg"), profile.get("height_cm")),
             "entries": [self._food_log_out(r) for r in food_rows],
             "disclaimer": "Nutritional values for home-cooked foods are estimates.",
+        }
+
+    def _day_activity(self, day: date) -> dict[str, Any]:
+        """Steps, walks and calories burned on one day, for the nutrition page's energy balance.
+
+        Steps come from the phone's health data (highest single source). Distance and calories use
+        the larger of health data and REPSI-logged activities, so a tracked walk isn't counted twice.
+        """
+        health = (
+            self.db.query(HealthDailyActivity)
+            .filter(HealthDailyActivity.user_id == self.user_id, HealthDailyActivity.day == day)
+            .all()
+        )
+        best = max(health, key=lambda h: h.steps, default=None)
+        sessions = (
+            self.db.query(PersonalActivitySession)
+            .filter(PersonalActivitySession.user_id == self.user_id, PersonalActivitySession.performed_on == day)
+            .all()
+        )
+        walk_types = ("walking", "hiking", "jogging", "running")
+        walks = [s for s in sessions if s.activity_type in walk_types]
+        session_kcal = sum(float(s.calories_kcal or 0) for s in sessions)
+        session_m = sum(float(s.distance_meters or 0) for s in walks)
+        steps = int(best.steps) if best else 0
+        health_kcal = float(best.active_calories or 0) if best else 0.0
+        health_m = float(best.distance_meters or 0) if best else 0.0
+        burned = max(health_kcal, session_kcal)
+        if burned <= 0 and steps > 0:
+            # Phones that report steps but no calories: ~0.04 kcal a step is the usual walking estimate.
+            burned = steps * 0.04
+        return {
+            "steps": steps,
+            "walk_km": round(max(health_m, session_m) / 1000.0, 2),
+            "walks_logged": len(walks),
+            "workouts_logged": len(sessions) - len(walks),
+            "calories_burned": round(burned),
+            "source": best.source if best else ("repsi" if sessions else None),
         }
 
     def nutrition_trends(self, days: int = 14) -> dict[str, Any]:

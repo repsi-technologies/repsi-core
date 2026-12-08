@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, Check, Loader2, Minus, Plus } from "lucide-react";
+import { Camera, Check, ImageUp, Loader2, Minus, Plus, SwitchCamera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { personalApi, type FoodPhotoItem } from "@/lib/personal-api";
 
@@ -47,7 +47,11 @@ export function MealPhotoCapture({
   loggedOn: string;
   onLogged: (message: string) => void | Promise<void>;
 }) {
-  const input = useRef<HTMLInputElement>(null);
+  // Phones open the back camera for "environment" and the selfie camera for "user"; desktops
+  // show the file picker for all three.
+  const backCam = useRef<HTMLInputElement>(null);
+  const frontCam = useRef<HTMLInputElement>(null);
+  const upload = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<"idle" | "reading" | "review" | "saving">("idle");
   const [rows, setRows] = useState<Row[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -67,7 +71,7 @@ export function MealPhotoCapture({
       setNotice((e as Error).message);
       setState("idle");
     } finally {
-      if (input.current) input.current.value = "";
+      for (const r of [backCam, frontCam, upload]) if (r.current) r.current.value = "";
     }
   }
 
@@ -116,24 +120,26 @@ export function MealPhotoCapture({
   const total = rows.filter((r) => r.picked).reduce((s, r) => s + macros(r).calories, 0);
   return (
     <div className="space-y-3">
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="hidden"
-        onChange={(e) => void onFile(e.target.files?.[0])}
-      />
-      <Button
-        type="button"
-        variant="secondary"
-        className="w-full"
-        disabled={state === "reading" || state === "saving"}
-        onClick={() => input.current?.click()}
-      >
-        {state === "reading" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Camera className="h-4 w-4" aria-hidden />}
-        {state === "reading" ? "Recognising your meal…" : `Snap your ${slot}`}
-      </Button>
+      <input ref={backCam} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
+      <input ref={frontCam} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
+      <input ref={upload} type="file" accept="image/*" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
+      {state === "reading" ? (
+        <p className="flex items-center gap-2 text-sm text-[var(--text-secondary)]" role="status">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Recognising your meal…
+        </p>
+      ) : (
+        <div className="grid grid-cols-3 gap-2">
+          <Button type="button" variant="secondary" disabled={state === "saving"} onClick={() => backCam.current?.click()}>
+            <Camera className="h-4 w-4" aria-hidden /> Back camera
+          </Button>
+          <Button type="button" variant="secondary" disabled={state === "saving"} onClick={() => frontCam.current?.click()}>
+            <SwitchCamera className="h-4 w-4" aria-hidden /> Front camera
+          </Button>
+          <Button type="button" variant="secondary" disabled={state === "saving"} onClick={() => upload.current?.click()}>
+            <ImageUp className="h-4 w-4" aria-hidden /> Upload photo
+          </Button>
+        </div>
+      )}
       {notice && <p className="text-sm text-[var(--text-secondary)]" role="status">{notice}</p>}
       {state !== "idle" && rows.length > 0 && (
         <div className="space-y-2 rounded-xl border border-[var(--border)] p-3">
@@ -148,6 +154,9 @@ export function MealPhotoCapture({
                   onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, picked: e.target.checked } : x)))}
                   className="h-4 w-4 accent-[var(--primary)]"
                 />
+                <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--primary-soft,#fdf1eb)] text-lg">
+                  {r.item.food!.emoji ?? "🍽️"}
+                </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-[var(--text)]">{r.item.food!.name}</p>
                   <p className="text-xs text-[var(--text-muted)]">

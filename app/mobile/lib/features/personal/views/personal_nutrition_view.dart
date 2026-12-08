@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,12 +14,13 @@ import '../../../shared/widgets/repsi_card.dart';
 import '../../../core/api/api_endpoints.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
-import 'package:image_picker/image_picker.dart';
 import '../data/personal_repository.dart';
 import '../providers/personal_provider.dart';
 import '../../../shared/widgets/dash_widgets.dart';
 import '../../member/presentation/widgets/home_dashboard.dart' show WaterBottle;
 import 'water_edit_sheet.dart';
+import 'meal_plans_view.dart';
+import 'nutrition_widgets.dart';
 
 /// Free MyFitnessPal-style Calorie, Indian-first Food Diary, Custom Meals,
 /// Hydration & Mifflin-St Jeor Calculator for independent users.
@@ -40,6 +39,14 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
   Map<String, dynamic>? _dayData;
   Map<String, dynamic>? _trendsData;
   List<Map<String, dynamic>> _meals = [];
+  List<Map<String, dynamic>> _proteinFoods = [];
+  // 'diary' or 'search' (the food search tab).
+  String _tab = 'diary';
+  final _searchCtrl = TextEditingController();
+  String? _searchCategory;
+  List<Map<String, dynamic>> _searchResults = [];
+  bool _searching = false;
+  int _searchSeq = 0;
 
   static const _slots = [
     ('breakfast', 'Breakfast', LucideIcons.sunrise),
@@ -55,6 +62,31 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
   }
 
   String get _dateIso => DateFormat('yyyy-MM-dd').format(_selectedDate);
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _runSearch() async {
+    final seq = ++_searchSeq;
+    setState(() => _searching = true);
+    try {
+      final list = await ref.read(personalRepositoryProvider).searchFoods(
+            search: _searchCtrl.text,
+            category: _searchCategory == 'custom' || _searchCategory == 'protein_rich' ? null : _searchCategory,
+            customOnly: _searchCategory == 'custom',
+            sort: _searchCategory == 'protein_rich' ? 'protein' : null,
+            limit: 80,
+          );
+      if (mounted && seq == _searchSeq) setState(() => _searchResults = list);
+    } catch (_) {
+      // Keep the last results; the field stays usable.
+    } finally {
+      if (mounted && seq == _searchSeq) setState(() => _searching = false);
+    }
+  }
 
   Future<void> _load() async {
     setState(() {
@@ -75,6 +107,11 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
         _meals = results[2] as List<Map<String, dynamic>>;
         _loading = false;
       });
+      if (_proteinFoods.isEmpty) {
+        ref.read(personalRepositoryProvider).searchFoods(sort: 'protein', limit: 8).then((list) {
+          if (mounted) setState(() => _proteinFoods = list);
+        }).catchError((_) {});
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -136,12 +173,20 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                         ),
                       ),
                       IconButton.filledTonal(
-                        tooltip: 'Snap your meal',
+                        tooltip: 'Scan your meal with the camera',
                         onPressed: () async {
                           Navigator.pop(ctx);
                           await _snapMeal(slot);
                         },
                         icon: const Icon(LucideIcons.camera, size: 18),
+                      ),
+                      IconButton.filledTonal(
+                        tooltip: 'Upload a food photo',
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _snapMeal(slot, source: PhotoSource.upload);
+                        },
+                        icon: const Icon(LucideIcons.imageUp, size: 18),
                       ),
                       TextButton.icon(
                         onPressed: () async {
@@ -157,7 +202,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                   TextField(
                     controller: searchCtrl,
                     decoration: InputDecoration(
-                      hintText: 'Search Pongal, Dosa, Biryani, Pizza…',
+                      hintText: 'Search idli, dosa, biryani, egg…',
                       prefixIcon: const Icon(LucideIcons.search, size: 18),
                       border: const OutlineInputBorder(),
                       suffixIcon: searchCtrl.text.isNotEmpty
@@ -211,6 +256,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                         final item = results[idx];
                         return ListTile(
                           contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                          leading: FoodThumb.of(item, size: 44),
                           title: Text(item['name']?.toString() ?? '', style: AppTypography.labelLarge),
                           subtitle: Text(
                             '${item['serving_label']} • ${item['protein_g']}g P · ${item['carbs_g']}g C · ${item['fat_g']}g F'
@@ -238,7 +284,8 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
     );
   }
 
-  Future<void> _showPortionConfirmSheet(String slot, Map<String, dynamic> food) async {
+  Future<void> _showPortionConfirmSheet(String initialSlot, Map<String, dynamic> food, {bool chooseSlot = false}) async {
+    var slot = initialSlot;
     // Amount is either servings of the catalog portion ("1 cup (200g)") or grams; macros follow.
     final servingGrams = ((food['serving_grams'] as num?)?.toDouble() ?? 100).clamp(1, 5000).toDouble();
     bool byGrams = false;
@@ -262,8 +309,27 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(food['name']?.toString() ?? '', style: AppTypography.headingMedium.copyWith(color: p.text)),
-                Text('1 serving = ${food['serving_label']}', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                Row(children: [
+                  FoodThumb.of(food, size: 56),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(food['name']?.toString() ?? '', style: AppTypography.headingMedium.copyWith(color: p.text)),
+                      Text('1 serving = ${food['serving_label']}', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                    ]),
+                  ),
+                ]),
+                if (chooseSlot) ...[
+                  const SizedBox(height: 12),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final s in mealSlots)
+                      ChoiceChip(
+                        label: Text('${s.$3} ${s.$2}'),
+                        selected: slot == s.$1,
+                        onSelected: (_) => setSheet(() => slot = s.$1),
+                      ),
+                  ]),
+                ],
                 const SizedBox(height: 14),
                 SegmentedButton<bool>(
                   segments: const [
@@ -340,7 +406,13 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                             'is_estimated': food['is_estimated'] ?? true,
                             'client_ref': 'food-${DateTime.now().microsecondsSinceEpoch}',
                           });
+                          HapticFeedback.mediumImpact();
                           if (ctx.mounted) Navigator.pop(ctx);
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              content: Text('${food['emoji'] ?? '🍽️'} Added ${food['name']} to ${slotLabel(slot)} · ${cal.round()} kcal'),
+                            ));
+                          }
                           await _load();
                           await ref.read(personalFitnessProvider.notifier).refreshAll();
                         },
@@ -353,46 +425,42 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
     );
   }
 
-  /// Snap a meal: the AI names each dish and estimates grams; the person checks and adds them.
-  Future<void> _snapMeal(String slot) async {
-    final picker = ImagePicker();
-    XFile? shot;
-    try {
-      shot = await picker.pickImage(source: ImageSource.camera, maxWidth: 1024, maxHeight: 1024, imageQuality: 70);
-    } catch (_) {
-      shot = null;
-    }
-    shot ??= await picker.pickImage(source: ImageSource.gallery, maxWidth: 1024, maxHeight: 1024, imageQuality: 70);
-    if (shot == null || !mounted) return;
-    final bytes = await shot.readAsBytes();
-    final mime = shot.name.toLowerCase().endsWith('.png')
-        ? 'image/png'
-        : shot.name.toLowerCase().endsWith('.webp')
-            ? 'image/webp'
-            : 'image/jpeg';
-    if (!mounted) return;
+  /// Scan a meal: back camera, front camera or an uploaded photo. The AI names each dish and
+  /// estimates grams, each is matched to the catalog, and the person checks before anything is logged.
+  Future<void> _snapMeal(String slot, {PhotoSource? source}) async {
+    source ??= await askPhotoSource(context);
+    if (source == null || !mounted) return;
+    final photo = await pickFoodPhoto(context, source);
+    if (photo == null || !mounted) return;
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const AlertDialog(
-        content: Row(children: [
-          SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
-          SizedBox(width: 16),
-          Expanded(child: Text('Looking at your plate…')),
+      builder: (dctx) => AlertDialog(
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.memory(photo.bytes, height: 160, width: double.infinity, fit: BoxFit.cover),
+          ),
+          const SizedBox(height: 14),
+          const Row(children: [
+            SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+            SizedBox(width: 16),
+            Expanded(child: Text('Looking at your plate…')),
+          ]),
         ]),
       ),
     );
     Map<String, dynamic> result;
     try {
       final res = await ref.read(apiClientProvider).post(ApiEndpoints.aiFoodPhoto, data: {
-        'image_base64': base64Encode(bytes),
-        'mime_type': mime,
+        'image_base64': photo.base64,
+        'mime_type': photo.mime,
       });
       result = Map<String, dynamic>.from(res.data as Map);
     } catch (e) {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not read the photo: ${e is ApiError ? e.message : e}')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not read the photo: ${e is ApiError ? e.message : 'check your connection'}')));
       }
       return;
     }
@@ -405,15 +473,19 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
     if (items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(result['notice']?.toString() ?? 'Couldn\'t recognise a dish. Search for it instead.'),
+        action: SnackBarAction(label: 'Search', onPressed: () => _showFoodSearchSheet(slot)),
       ));
       return;
     }
-    await _showPhotoResults(slot, items, result['notice']?.toString());
+    await _showPhotoResults(slot, items, result['notice']?.toString(), photo);
   }
 
-  Future<void> _showPhotoResults(String slot, List<Map<String, dynamic>> items, String? notice) async {
+  Future<void> _showPhotoResults(String initialSlot, List<Map<String, dynamic>> items, String? notice, PickedPhoto photo) async {
+    var slot = initialSlot;
     final keep = List<bool>.filled(items.length, true);
     final grams = [for (final it in items) (it['grams'] as num?)?.toDouble() ?? 100];
+    // The catalog dish each item is logged as; starts at the best match, can be swapped.
+    final chosen = [for (final it in items) Map<String, dynamic>.from(it['food'] as Map)];
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -421,59 +493,139 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
       builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
         final p = ctx.palette;
         double macro(int i, String k) {
-          final f = Map<String, dynamic>.from(items[i]['food'] as Map);
+          final f = chosen[i];
           final sg = ((f['serving_grams'] as num?)?.toDouble() ?? 100).clamp(1, 5000);
           return (f[k] as num? ?? 0).toDouble() * grams[i] / sg;
         }
 
+        Future<void> swap(int i) async {
+          final alts = [
+            for (final a in (items[i]['alternatives'] as List? ?? const []))
+              if (a is Map) Map<String, dynamic>.from(a)
+          ];
+          final picked = await showModalBottomSheet<Map<String, dynamic>>(
+            context: ctx,
+            showDragHandle: true,
+            builder: (sctx) => SafeArea(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Text('We saw "${items[i]['name']}"', style: AppTypography.headingSmall.copyWith(color: sctx.palette.text)),
+                ),
+                for (final a in [chosen[i], ...alts.where((a) => a['id'] != chosen[i]['id'])])
+                  ListTile(
+                    leading: FoodThumb.of(a, size: 40),
+                    title: Text(a['name'].toString()),
+                    subtitle: Text('${a['serving_label']} · ${(a['calories'] as num).round()} kcal'),
+                    trailing: a['id'] == chosen[i]['id'] ? const Icon(LucideIcons.check, color: AppColors.primary) : null,
+                    onTap: () => Navigator.pop(sctx, a),
+                  ),
+                ListTile(
+                  leading: const Icon(LucideIcons.search),
+                  title: const Text('Search for the right dish'),
+                  onTap: () async {
+                    final f = await pickFoodFromCatalog(sctx, ref, title: 'What is it?');
+                    if (sctx.mounted) Navigator.pop(sctx, f);
+                  },
+                ),
+              ]),
+            ),
+          );
+          if (picked != null) setSheet(() => chosen[i] = picked);
+        }
+
         final total = [for (var i = 0; i < items.length; i++) if (keep[i]) macro(i, 'calories')].fold<double>(0, (a, b) => a + b);
+        final totalP = [for (var i = 0; i < items.length; i++) if (keep[i]) macro(i, 'protein_g')].fold<double>(0, (a, b) => a + b);
         return Padding(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(ctx).bottom + 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('On your plate', style: AppTypography.headingMedium.copyWith(color: p.text)),
-            Text('Check the dishes and amounts, then add them.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
-            if (notice != null) Text(notice, style: AppTypography.caption.copyWith(color: AppColors.warning)),
-            const SizedBox(height: 10),
+            Row(children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.memory(photo.bytes, width: 72, height: 72, fit: BoxFit.cover),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('On your plate', style: AppTypography.headingMedium.copyWith(color: p.text)),
+                  Text('Check each dish and amount. Tap a dish to change it.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                ]),
+              ),
+            ]),
+            if (notice != null) Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(notice, style: AppTypography.caption.copyWith(color: AppColors.warning)),
+            ),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, children: [
+              for (final s in mealSlots)
+                ChoiceChip(label: Text('${s.$3} ${s.$2}'), selected: slot == s.$1, onSelected: (_) => setSheet(() => slot = s.$1)),
+            ]),
+            const SizedBox(height: 6),
             Flexible(
               child: ListView(shrinkWrap: true, children: [
                 for (var i = 0; i < items.length; i++)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: keep[i],
-                    activeColor: AppColors.primary,
-                    onChanged: (v) => setSheet(() => keep[i] = v ?? false),
-                    title: Text((items[i]['food'] as Map)['name'].toString(), style: AppTypography.labelLarge.copyWith(color: p.text)),
-                    subtitle: Row(children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(children: [
+                      Checkbox(value: keep[i], activeColor: AppColors.primary, onChanged: (v) => setSheet(() => keep[i] = v ?? false)),
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => swap(i),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Row(children: [
+                            FoodThumb.of(chosen[i], size: 42),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Row(children: [
+                                  Flexible(
+                                    child: Text(chosen[i]['name'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.labelLarge.copyWith(color: p.text)),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(LucideIcons.chevronsUpDown, size: 14, color: p.textMuted),
+                                ]),
+                                Text(
+                                  '${macro(i, 'calories').round()} kcal · ${macro(i, 'protein_g').toStringAsFixed(1)}g P'
+                                  '${items[i]['confidence'] == 'low' ? ' · not sure' : ''}',
+                                  style: AppTypography.caption.copyWith(
+                                      color: items[i]['confidence'] == 'low' ? AppColors.warning : AppColors.primary, fontWeight: FontWeight.w700),
+                                ),
+                              ]),
+                            ),
+                          ]),
+                        ),
+                      ),
                       IconButton(
                         tooltip: 'Less',
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(LucideIcons.minus, size: 16),
                         onPressed: grams[i] > 20 ? () => setSheet(() => grams[i] = (grams[i] - 25).clamp(10, 2000)) : null,
                       ),
-                      Text('${grams[i].round()} g', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                      Text('${grams[i].round()}g', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
                       IconButton(
                         tooltip: 'More',
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(LucideIcons.plus, size: 16),
                         onPressed: () => setSheet(() => grams[i] = (grams[i] + 25).clamp(10, 2000)),
                       ),
-                      const Spacer(),
-                      Text('${macro(i, 'calories').round()} kcal', style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
                     ]),
                   ),
               ]),
             ),
             const SizedBox(height: 12),
             RepsiButton(
-              text: 'Add ${keep.where((k) => k).length} · ${total.round()} kcal',
+              text: 'Add ${keep.where((k) => k).length} · ${total.round()} kcal · ${totalP.round()}g protein',
               isFullWidth: true,
               onPressed: keep.every((k) => !k)
                   ? null
                   : () async {
                       final repo = ref.read(personalRepositoryProvider);
+                      final stamp = DateTime.now().microsecondsSinceEpoch;
                       for (var i = 0; i < items.length; i++) {
                         if (!keep[i]) continue;
-                        final f = Map<String, dynamic>.from(items[i]['food'] as Map);
+                        final f = chosen[i];
                         await repo.logFood({
                           'logged_on': _dateIso,
                           'meal_slot': slot,
@@ -487,9 +639,10 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           'fat_g': macro(i, 'fat_g'),
                           'is_estimated': true,
                           'notes': 'From photo',
-                          'client_ref': 'photo-${DateTime.now().microsecondsSinceEpoch}-$i',
+                          'client_ref': 'photo-$stamp-$i',
                         });
                       }
+                      HapticFeedback.mediumImpact();
                       if (ctx.mounted) Navigator.pop(ctx);
                       await _load();
                       await ref.read(personalFitnessProvider.notifier).refreshAll();
@@ -508,11 +661,12 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
     final proCtrl = TextEditingController(text: '0');
     final carbCtrl = TextEditingController(text: '0');
     final fatCtrl = TextEditingController(text: '0');
+    PickedPhoto? photo;
 
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => Padding(
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) => Padding(
         padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
         child: SingleChildScrollView(
           child: Column(
@@ -521,7 +675,27 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
             children: [
               Text('Create Custom Food', style: AppTypography.headingMedium),
               const SizedBox(height: 12),
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Food Name', border: OutlineInputBorder())),
+              Row(children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () async {
+                    final src = await askPhotoSource(ctx, title: 'Add a photo of the dish');
+                    if (src == null || !ctx.mounted) return;
+                    final picked = await pickFoodPhoto(ctx, src, maxSide: 320, quality: 70);
+                    if (picked != null) setSheet(() => photo = picked);
+                  },
+                  child: photo != null
+                      ? FoodThumb(imageData: photo!.dataUrl, size: 64)
+                      : Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(color: ctx.palette.primarySoft, borderRadius: BorderRadius.circular(16)),
+                          child: const Icon(LucideIcons.imagePlus, color: AppColors.primary),
+                        ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Food Name', border: OutlineInputBorder()))),
+              ]),
               const SizedBox(height: 10),
               TextField(controller: servingCtrl, decoration: const InputDecoration(labelText: 'Serving Size (e.g. 1 bowl)', border: OutlineInputBorder())),
               const SizedBox(height: 10),
@@ -555,6 +729,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                     'protein_g': double.tryParse(proCtrl.text.trim()) ?? 0,
                     'carbs_g': double.tryParse(carbCtrl.text.trim()) ?? 0,
                     'fat_g': double.tryParse(fatCtrl.text.trim()) ?? 0,
+                    if (photo != null) 'image_data': photo!.dataUrl,
                   });
                   await ref.read(personalRepositoryProvider).logFood({
                     'logged_on': _dateIso,
@@ -578,99 +753,17 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 
-  Future<void> _showCreateMealSheet() async {
-    final nameCtrl = TextEditingController();
-    final foods = await ref.read(personalRepositoryProvider).searchFoods();
-    final selected = <Map<String, dynamic>>[];
-    String slot = 'breakfast';
-    if (!mounted) return;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
-          child: SizedBox(
-            height: 460,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Create Reusable Meal / Recipe', style: AppTypography.headingMedium),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Meal Name (e.g. 2 Idlis + Sambar + Coffee)', border: OutlineInputBorder()),
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: slot,
-                  decoration: const InputDecoration(labelText: 'Default Meal Slot', border: OutlineInputBorder()),
-                  items: [for (final s in _slots) DropdownMenuItem(value: s.$1, child: Text(s.$2))],
-                  onChanged: (v) => setSheet(() => slot = v ?? 'breakfast'),
-                ),
-                const SizedBox(height: 8),
-                Text('Tap foods to include (${selected.length} selected):', style: AppTypography.caption),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: foods.length,
-                    itemBuilder: (_, idx) {
-                      final f = foods[idx];
-                      final picked = selected.any((s) => s['id'] == f['id']);
-                      return CheckboxListTile(
-                        dense: true,
-                        value: picked,
-                        title: Text(f['name']?.toString() ?? ''),
-                        subtitle: Text('${(f['calories'] as num).round()} kcal • ${f['serving_label']}'),
-                        onChanged: (v) => setSheet(() {
-                          if (v == true) {
-                            selected.add(f);
-                          } else {
-                            selected.removeWhere((s) => s['id'] == f['id']);
-                          }
-                        }),
-                      );
-                    },
-                  ),
-                ),
-                RepsiButton(
-                  text: 'Save Meal Recipe',
-                  isFullWidth: true,
-                  onPressed: selected.isEmpty || nameCtrl.text.trim().isEmpty
-                      ? null
-                      : () async {
-                          await ref.read(personalRepositoryProvider).createMeal({
-                            'name': nameCtrl.text.trim(),
-                            'meal_slot': slot,
-                            'items': [
-                              for (final s in selected)
-                                {
-                                  'food_item_id': s['id'],
-                                  'food_name': s['name'],
-                                  'quantity': 1,
-                                  'unit': s['unit_type'] ?? 'serving',
-                                  'calories': s['calories'],
-                                  'protein_g': s['protein_g'],
-                                  'carbs_g': s['carbs_g'],
-                                  'fat_g': s['fat_g'],
-                                }
-                            ],
-                          });
-                          if (ctx.mounted) Navigator.pop(ctx);
-                          await _load();
-                        },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+  Future<void> _openMealPlans() async {
+    final logged = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => MealPlansView(dateIso: _dateIso)),
     );
+    if (!mounted) return;
+    await _load();
+    if (logged == true) await ref.read(personalFitnessProvider.notifier).refreshAll();
   }
 
   Future<void> _showCalorieCalculator() async {
@@ -694,18 +787,32 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Calorie & Macro Calculator', style: AppTypography.headingMedium),
-                Text('Uses Mifflin-St Jeor equation. Estimates only, not medical advice.', style: AppTypography.caption),
+                Text('Calorie, Macro & BMI Calculator', style: AppTypography.headingMedium),
+                Text('Mifflin-St Jeor for calories, WHO bands for BMI. Estimates only, not medical advice.', style: AppTypography.caption),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(child: TextField(controller: ageCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Age', border: OutlineInputBorder()))),
                     const SizedBox(width: 8),
-                    Expanded(child: TextField(controller: weightCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Weight (kg)', border: OutlineInputBorder()))),
+                    Expanded(child: TextField(controller: weightCtrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setSheet(() {}), decoration: const InputDecoration(labelText: 'Weight (kg)', border: OutlineInputBorder()))),
                     const SizedBox(width: 8),
-                    Expanded(child: TextField(controller: heightCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Height (cm)', border: OutlineInputBorder()))),
+                    Expanded(child: TextField(controller: heightCtrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setSheet(() {}), decoration: const InputDecoration(labelText: 'Height (cm)', border: OutlineInputBorder()))),
                   ],
                 ),
+                Builder(builder: (_) {
+                  final h = double.tryParse(heightCtrl.text.trim());
+                  final bmi = computeBmi(double.tryParse(weightCtrl.text.trim()), h);
+                  if (bmi == null) {
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text('Enter weight and height to see your BMI.', style: AppTypography.caption),
+                    );
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Center(child: BmiGauge(bmi: bmi, heightCm: h, size: 250)),
+                  );
+                }),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   initialValue: gender,
@@ -811,19 +918,185 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
     );
   }
 
+  /// The meal people are most likely logging right now.
+  String _suggestedSlot() {
+    final h = DateTime.now().hour;
+    if (h < 11) return 'breakfast';
+    if (h < 16) return 'lunch';
+    if (h < 18) return 'snacks';
+    return 'dinner';
+  }
+
+  /// One tap on a saved meal: logs it (a meal or recipe to its own slot, a day plan to every slot).
+  Future<void> _quickLogMeal(Map<String, dynamic> m) async {
+    final kind = (m['kind'] ?? 'meal').toString();
+    try {
+      final logs = await ref.read(personalRepositoryProvider).logMeal(m['id'].toString(), {
+        'logged_on': _dateIso,
+        if (kind != 'day_plan') 'meal_slot': m['meal_slot'] ?? _suggestedSlot(),
+        'servings': 1,
+        'client_ref': 'tpl-${DateTime.now().microsecondsSinceEpoch}',
+      });
+      HapticFeedback.mediumImpact();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(kind == 'day_plan' ? 'Logged ${logs.length} items from "${m['name']}"' : 'Logged "${m['name']}"'),
+        ));
+      }
+      await _load();
+      await ref.read(personalFitnessProvider.notifier).refreshAll();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e is ApiError ? e.message : 'Could not log it. Try again.')));
+    }
+  }
+
+  static const _searchCategories = [
+    (null, 'All', '🍽️'),
+    ('protein_rich', 'High protein', '💪'),
+    ('breakfast', 'Breakfast', '🥞'),
+    ('rice', 'Rice', '🍚'),
+    ('curry', 'Curries', '🍲'),
+    ('bread', 'Breads', '🫓'),
+    ('protein', 'Eggs & meat', '🍗'),
+    ('snack', 'Snacks', '🥨'),
+    ('sweet', 'Sweets', '🍬'),
+    ('fruit', 'Fruit', '🍎'),
+    ('vegetable', 'Veg', '🥦'),
+    ('beverage', 'Drinks', '☕'),
+    ('custom', 'My foods', '⭐'),
+  ];
+
+  /// The Search tab: find any dish, see its picture and macros, add it to a meal.
+  List<Widget> _searchChildren(RepsiPalette p) => [
+        TextField(
+          controller: _searchCtrl,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'Search 400+ dishes: idli, chicken, dosa…',
+            prefixIcon: const Icon(LucideIcons.search, size: 18),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            suffixIcon: _searchCtrl.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Clear',
+                    icon: const Icon(LucideIcons.x, size: 16),
+                    onPressed: () {
+                      _searchCtrl.clear();
+                      _runSearch();
+                    },
+                  ),
+          ),
+          onChanged: (_) => _runSearch(),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 38,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _searchCategories.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            itemBuilder: (_, i) {
+              final c = _searchCategories[i];
+              return ChoiceChip(
+                label: Text('${c.$3} ${c.$2}'),
+                selected: _searchCategory == c.$1,
+                onSelected: (_) {
+                  setState(() => _searchCategory = c.$1);
+                  _runSearch();
+                },
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(
+            child: Text(
+              _searching ? 'Searching…' : '${_searchResults.length} dishes',
+              style: AppTypography.caption.copyWith(color: p.textSecondary),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => _showCreateCustomFoodSheet(_suggestedSlot()),
+            icon: const Icon(LucideIcons.plus, size: 16),
+            label: const Text('My own food'),
+          ),
+        ]),
+        if (!_searching && _searchResults.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 30),
+            child: Column(children: [
+              const Text('🔍', style: TextStyle(fontSize: 40)),
+              const SizedBox(height: 8),
+              Text('No dish found. Add it as your own food, or scan it.', textAlign: TextAlign.center,
+                  style: AppTypography.caption.copyWith(color: p.textSecondary)),
+            ]),
+          ),
+        for (final f in _searchResults)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: DashCard(
+              padding: const EdgeInsets.all(10),
+              onTap: () => _showPortionConfirmSheet(_suggestedSlot(), f, chooseSlot: true),
+              child: Row(children: [
+                FoodThumb.of(f, size: 52),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(f['name']?.toString() ?? '', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                    Text(f['serving_label']?.toString() ?? '', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                    const SizedBox(height: 4),
+                    Wrap(spacing: 6, children: [
+                      _MacroPill('P', f['protein_g'], const Color(0xFFF15A24)),
+                      _MacroPill('C', f['carbs_g'], const Color(0xFF4FA3E8)),
+                      _MacroPill('F', f['fat_g'], const Color(0xFFF59E0B)),
+                    ]),
+                  ]),
+                ),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text('${(f['calories'] as num? ?? 0).round()}', style: AppTypography.headingSmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                  Text('kcal', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                ]),
+                const SizedBox(width: 4),
+                const Icon(LucideIcons.circlePlus, color: AppColors.primary),
+              ]),
+            ),
+          ),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final day = _dayData;
     final calGoal = (day?['calorie_goal'] as num?)?.toInt() ?? 2000;
     final calConsumed = (day?['calories_consumed'] as num?)?.toInt() ?? 0;
-    final calRemaining = calGoal - calConsumed;
     final macros = day?['macros'] is Map ? Map<String, dynamic>.from(day!['macros'] as Map) : const <String, dynamic>{};
     final water = day?['water'] is Map ? Map<String, dynamic>.from(day!['water'] as Map) : const <String, dynamic>{};
     final waterMl = (water['consumed_ml'] as num?)?.toInt() ?? 0;
     final waterGoal = (water['goal_ml'] as num?)?.toInt() ?? 2500;
     final mealsMap = day?['meals'] is Map ? Map<String, dynamic>.from(day!['meals'] as Map) : const <String, dynamic>{};
     final series = (_trendsData?['daily_series'] as List? ?? const []).whereType<Map>().toList();
+    final activity = day?['activity'] is Map ? Map<String, dynamic>.from(day!['activity'] as Map) : const <String, dynamic>{};
+    final steps = (activity['steps'] as num?)?.toInt() ?? 0;
+    final walkKm = (activity['walk_km'] as num?)?.toDouble() ?? 0;
+    final burned = (activity['calories_burned'] as num?)?.toInt() ?? 0;
+    final net = calConsumed - burned;
+    final protein = (macros['protein_g'] as num?)?.toDouble() ?? 0;
+    final proteinTarget = (macros['protein_target_g'] as num?)?.toDouble() ?? 120;
+    final fat = (macros['fat_g'] as num?)?.toDouble() ?? 0;
+    final fatTarget = (macros['fat_target_g'] as num?)?.toDouble() ?? 60;
+    final tip = nutritionTipFor(
+      now: DateTime.now(),
+      isToday: DateUtils.isSameDay(_selectedDate, DateTime.now()),
+      calories: calConsumed,
+      calorieGoal: calGoal,
+      protein: protein,
+      proteinTarget: proteinTarget,
+      fat: fat,
+      fatTarget: fatTarget,
+      waterMl: waterMl,
+      waterGoal: waterGoal,
+    );
 
     return Scaffold(
       backgroundColor: p.background,
@@ -858,9 +1131,9 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 28),
                     children: [
-                      DashPageHeader('Nutrition & Calories', actions: [
+                      DashPageHeader('Nutrition & Calories', subtitle: 'Eat well, track easily', actions: [
                         DashHeaderAction(icon: LucideIcons.calculator, tooltip: 'Calorie Calculator', onTap: _showCalorieCalculator),
-                        DashHeaderAction(icon: LucideIcons.utensils, tooltip: 'Create Custom Meal', onTap: _showCreateMealSheet),
+                        DashHeaderAction(icon: LucideIcons.chefHat, tooltip: 'Meals, recipes & day plans', onTap: _openMealPlans),
                       ]),
                       // Date switcher
                       Container(
@@ -877,6 +1150,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                               setState(() => _selectedDate = _selectedDate.subtract(const Duration(days: 1)));
                               _load();
                             },
+                            tooltip: 'Previous day',
                             icon: const Icon(LucideIcons.chevronLeft),
                           ),
                           Text(
@@ -892,62 +1166,125 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                                     setState(() => _selectedDate = _selectedDate.add(const Duration(days: 1)));
                                     _load();
                                   },
+                            tooltip: 'Next day',
                             icon: const Icon(LucideIcons.chevronRight),
                           ),
                         ],
                       )),
                       const SizedBox(height: 12),
-                      // Daily Calorie Summary Card
+                      SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment(value: 'diary', label: Text('Diary'), icon: Icon(LucideIcons.notebookPen, size: 16)),
+                          ButtonSegment(value: 'search', label: Text('Search foods'), icon: Icon(LucideIcons.search, size: 16)),
+                        ],
+                        selected: {_tab},
+                        onSelectionChanged: (sel) {
+                          setState(() => _tab = sel.first);
+                          if (_tab == 'search' && _searchResults.isEmpty) _runSearch();
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      if (_tab == 'search') ..._searchChildren(p) else ...[
+                      // Daily calorie ring, macro meters and today's tip
                       DashCard(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                _CalStat(label: 'Goal', value: '$calGoal'),
-                                _CalStat(label: 'Consumed', value: '$calConsumed', highlight: true),
-                                _CalStat(
-                                  label: calRemaining >= 0 ? 'Remaining' : 'Over',
-                                  value: '${calRemaining.abs()}',
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            DashBar(value: calConsumed / (calGoal <= 0 ? 1 : calGoal), height: 10),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _MacroBar(
-                                    label: 'Protein',
-                                    value: (macros['protein_g'] as num?)?.toDouble() ?? 0,
-                                    target: (macros['protein_target_g'] as num?)?.toDouble() ?? 120,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _MacroBar(
-                                    label: 'Carbs',
-                                    value: (macros['carbs_g'] as num?)?.toDouble() ?? 0,
-                                    target: (macros['carbs_target_g'] as num?)?.toDouble() ?? 220,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _MacroBar(
-                                    label: 'Fat',
-                                    value: (macros['fat_g'] as num?)?.toDouble() ?? 0,
-                                    target: (macros['fat_target_g'] as num?)?.toDouble() ?? 60,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
+                            Row(children: [
+                              CalorieRing(consumed: calConsumed, goal: calGoal, size: 122),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  _CalStat(label: 'Eaten', value: '$calConsumed kcal', highlight: true),
+                                  const SizedBox(height: 6),
+                                  _CalStat(label: 'Daily goal', value: '$calGoal kcal'),
+                                  if (burned > 0) ...[
+                                    const SizedBox(height: 6),
+                                    _CalStat(label: 'Burned walking & training', value: '−$burned kcal'),
+                                  ],
+                                ]),
+                              ),
+                            ]),
+                            const SizedBox(height: 16),
+                            Row(children: [
+                              Expanded(child: MacroMeter(label: 'Protein', value: protein, target: proteinTarget, overIsBad: false)),
+                              const SizedBox(width: 10),
+                              Expanded(child: MacroMeter(label: 'Carbs', value: (macros['carbs_g'] as num?)?.toDouble() ?? 0, target: (macros['carbs_target_g'] as num?)?.toDouble() ?? 220)),
+                              const SizedBox(width: 10),
+                              Expanded(child: MacroMeter(label: 'Fat', value: fat, target: fatTarget)),
+                            ]),
                           ],
                         ),
+                      ),
+                      if (tip != null) ...[
+                        const SizedBox(height: 12),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 400),
+                          child: NutritionTipCard(
+                            key: ValueKey(tip.title),
+                            tip: tip,
+                            proteinFoods: _proteinFoods,
+                            onPickFood: (f) => _showPortionConfirmSheet(_suggestedSlot(), f, chooseSlot: true),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      // Scan / upload / search shortcuts
+                      Row(children: [
+                        Expanded(
+                          child: _QuickAction(
+                            icon: LucideIcons.scanLine,
+                            label: 'Scan meal',
+                            filled: true,
+                            onTap: () => _snapMeal(_suggestedSlot()),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _QuickAction(
+                            icon: LucideIcons.imageUp,
+                            label: 'Upload',
+                            onTap: () => _snapMeal(_suggestedSlot(), source: PhotoSource.upload),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _QuickAction(
+                            icon: LucideIcons.search,
+                            label: 'Search',
+                            onTap: () {
+                              setState(() => _tab = 'search');
+                              if (_searchResults.isEmpty) _runSearch();
+                            },
+                          ),
+                        ),
+                      ]),
+                      const SizedBox(height: 12),
+                      // Walks and activity on this day: what you burned against what you ate.
+                      DashCard(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(children: [
+                          const DashIconBox(icon: LucideIcons.footprints),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text('Walks & activity', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 2),
+                              AnimatedCount(
+                                value: steps,
+                                format: (v) => steps == 0 && walkKm == 0 && burned == 0
+                                    ? 'No walks synced yet. Track a walk from Activity.'
+                                    : '$v steps · ${walkKm.toStringAsFixed(1)} km · $burned kcal burned',
+                                style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600),
+                              ),
+                            ]),
+                          ),
+                          if (burned > 0)
+                            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                              Text('$net', style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                              Text('net kcal', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                            ]),
+                        ]),
                       ),
                       const SizedBox(height: 12),
                       // Water Tracker
@@ -1022,36 +1359,39 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       ),
                       if (_meals.isNotEmpty) ...[
                         const SizedBox(height: 14),
-                        Text('My Saved Meals (1-Tap Log)', style: AppTypography.headingSmall.copyWith(color: p.text)),
+                        DashSectionHeader('My meals & recipes', action: 'See all', onAction: _openMealPlans),
                         const SizedBox(height: 8),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              for (final m in _meals) ...[
-                                ActionChip(
-                                  avatar: const Icon(LucideIcons.zap, size: 14, color: AppColors.primary),
-                                  label: Text('${m['name']} (${(m['total_calories'] as num).round()} kcal)'),
-                                  onPressed: () async {
-                                    await ref.read(personalRepositoryProvider).logFood({
-                                      'logged_on': _dateIso,
-                                      'meal_slot': m['meal_slot'] ?? 'breakfast',
-                                      'food_name': m['name'],
-                                      'quantity': 1,
-                                      'unit': 'meal',
-                                      'calories': m['total_calories'],
-                                      'protein_g': m['total_protein_g'],
-                                      'carbs_g': m['total_carbs_g'],
-                                      'fat_g': m['total_fat_g'],
-                                      'client_ref': 'meal-${DateTime.now().microsecondsSinceEpoch}',
-                                    });
-                                    await _load();
-                                    await ref.read(personalFitnessProvider.notifier).refreshAll();
-                                  },
+                        SizedBox(
+                          height: 112,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: _meals.length,
+                            separatorBuilder: (_, __) => const SizedBox(width: 10),
+                            itemBuilder: (_, i) {
+                              final m = _meals[i];
+                              final kind = (m['kind'] ?? 'meal').toString();
+                              final per = m['per_serving'] is Map ? Map<String, dynamic>.from(m['per_serving'] as Map) : const <String, dynamic>{};
+                              final kcal = ((kind == 'recipe' ? per['calories'] : m['total_calories']) as num? ?? 0).round();
+                              return SizedBox(
+                                width: 150,
+                                child: DashCard(
+                                  padding: const EdgeInsets.all(10),
+                                  onTap: () => _quickLogMeal(m),
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Row(children: [
+                                      FoodThumb.of(m, size: 36),
+                                      const Spacer(),
+                                      const Icon(LucideIcons.zap, size: 16, color: AppColors.primary),
+                                    ]),
+                                    const SizedBox(height: 6),
+                                    Text(m['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                                    Text(kind == 'day_plan' ? 'Day plan · $kcal kcal' : kind == 'recipe' ? '1 serving · $kcal kcal' : '$kcal kcal',
+                                        style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                                  ]),
                                 ),
-                                const SizedBox(width: 8),
-                              ],
-                            ],
+                              );
+                            },
                           ),
                         ),
                       ],
@@ -1119,6 +1459,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           ),
                         ),
                       ],
+                      ],
                     ],
                   ),
                 )),
@@ -1152,32 +1493,56 @@ class _CalStat extends StatelessWidget {
   }
 }
 
-class _MacroBar extends StatelessWidget {
+class _QuickAction extends StatelessWidget {
+  final IconData icon;
   final String label;
-  final double value;
-  final double target;
-  final Color color;
-
-  const _MacroBar({required this.label, required this.value, required this.target, required this.color});
+  final VoidCallback onTap;
+  final bool filled;
+  const _QuickAction({required this.icon, required this.label, required this.onTap, this.filled = false});
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('$label ${value.round()}/${target.round()}g', style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: (value / (target <= 0 ? 1 : target)).clamp(0.0, 1.0),
-            minHeight: 6,
-            backgroundColor: p.surfaceSubtle,
-            valueColor: AlwaysStoppedAnimation(color),
+    return Material(
+      color: filled ? AppColors.primary : p.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Container(
+          height: 64,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: filled ? null : Border.all(color: p.border),
           ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 20, color: filled ? Colors.white : AppColors.primary),
+            const SizedBox(height: 4),
+            Text(label, style: AppTypography.caption.copyWith(color: filled ? Colors.white : p.text, fontWeight: FontWeight.w700)),
+          ]),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _MacroPill extends StatelessWidget {
+  final String letter;
+  final Object? grams;
+  final Color color;
+  const _MacroPill(this.letter, this.grams, this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    final g = (grams as num?)?.toDouble() ?? 0;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(99)),
+      child: Text('$letter ${g == g.roundToDouble() ? g.toStringAsFixed(0) : g.toStringAsFixed(1)}g',
+          style: AppTypography.caption.copyWith(color: color, fontWeight: FontWeight.w800, fontSize: 11)),
     );
   }
 }
@@ -1234,6 +1599,8 @@ class _MealSlotCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Row(
                   children: [
+                    FoodThumb(emoji: entry['emoji']?.toString(), size: 34),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1249,6 +1616,7 @@ class _MealSlotCard extends StatelessWidget {
                     Text('${(entry['calories'] as num?)?.round() ?? 0} kcal', style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700)),
                     IconButton(
                       visualDensity: VisualDensity.compact,
+                      tooltip: 'Remove ${entry['food_name']}',
                       onPressed: () => onDelete(entry['id'].toString()),
                       icon: Icon(LucideIcons.trash2, size: 15, color: p.textMuted),
                     ),

@@ -240,11 +240,15 @@ class PersonalRepository {
     String? region,
     String? category,
     bool customOnly = false,
+    String? sort,
+    int? limit,
   }) async {
     try {
       final res = await _api.get(
         ApiEndpoints.personalFoods,
         queryParameters: {
+          if (sort != null) 'sort': sort,
+          if (limit != null) 'limit': limit,
           if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
           if (region != null && region.isNotEmpty) 'region': region,
           if (category != null && category.isNotEmpty) 'category': category,
@@ -279,6 +283,16 @@ class PersonalRepository {
     try {
       final res = await _api.post(ApiEndpoints.personalMeals, data: data);
       return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  /// Logs a saved meal, a recipe serving or a whole day plan into the diary.
+  Future<List<Map<String, dynamic>>> logMeal(String id, Map<String, dynamic> data) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalMealLog(id), data: data);
+      return (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
     } on DioException catch (e) {
       throw ApiError.fromDioException(e);
     }

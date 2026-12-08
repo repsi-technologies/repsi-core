@@ -154,6 +154,11 @@ from app.core.food_seed_more import more_foods  # noqa: E402
 
 CURATED_FOODS += more_foods(_f)
 
+# Third wave: single pieces ("1 idiyappam", "1 gulab jamun").
+from app.core.food_seed_singles import single_foods  # noqa: E402
+
+CURATED_FOODS += single_foods(_f)
+
 # Words people type that differ from the catalog name ("pongal" finds "Ven Pongal" already; these
 # cover spellings and local names). Searched together with the name.
 SEARCH_ALIASES: dict[str, str] = {

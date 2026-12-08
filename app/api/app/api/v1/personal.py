@@ -9,6 +9,7 @@ from app.core.database import get_db
 from app.middleware.tenant import TenantContext, get_current_tenant
 from app.services.activity_stats import ActivityStatsService
 from app.schemas.personal import (
+    PersonalMealLogRequest,
     ActivityStreamOut,
     CalorieTargetRequest,
     PersonalActivityCreate,
@@ -287,6 +288,7 @@ def search_personal_foods(
     category: Optional[str] = Query(default=None, max_length=40),
     custom_only: bool = False,
     limit: int = Query(default=80, ge=1, le=200),
+    sort: Optional[Literal["protein"]] = None,
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db),
 ):
@@ -296,6 +298,7 @@ def search_personal_foods(
         category=category,
         custom_only=custom_only,
         limit=limit,
+        sort=sort,
     )
 
 
@@ -332,6 +335,17 @@ def create_personal_meal(
     db: Session = Depends(get_db),
 ):
     return PersonalFitnessService(db, tenant.user_id).create_meal_template(data)
+
+
+@router.post("/meals/{meal_id}/log", response_model=list[PersonalFoodLogOut], status_code=201)
+def log_personal_meal(
+    meal_id: str,
+    data: PersonalMealLogRequest,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Logs a saved meal, a recipe serving or a whole day plan into the food diary."""
+    return PersonalFitnessService(db, tenant.user_id).log_meal_template(meal_id, data)
 
 
 @router.delete("/meals/{meal_id}")

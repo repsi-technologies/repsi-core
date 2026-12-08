@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.2.8_LTS-84CC16?style=flat-square" alt="Version 0.2.8 LTS" />
+    <img src="https://img.shields.io/badge/Version-0.2.9_LTS-84CC16?style=flat-square" alt="Version 0.2.9 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,16 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v0.2.9 (LTS)
+
+1. **Meal scan you can trust.** The app asks: back camera, front camera or upload (web uses `capture="environment"` / `capture="user"`; Android declares the `IMAGE_CAPTURE` intent query). The review sheet shows the photo, each dish's picture, a swap list of other matches or a search, and a slot choice. Search ranks the dish itself before its variants, so a scanned "Sambar" logs as Sambar, not Sambar Vada.
+2. **Dish pictures.** Every food carries an `emoji` from its name (`app/core/food_visuals.py`); custom foods and meal templates take an optional small photo (`image_data`, data URL up to 350k chars, additive migration).
+3. **Single pieces.** About 40 more catalog rows for one piece (`app/core/food_seed_singles.py`), e.g. 1 idiyappam, 1 puri, 1 gulab jamun, 1 momo, 1 date.
+4. **Search tab and protein sort.** The Nutrition tab has Diary | Search foods with categories; `GET /personal/foods?sort=protein` lists protein-dense foods for the low-protein tip.
+5. **Meals, recipes and day plans.** `personal_meal_templates.kind` (`meal` | `recipe` | `day_plan`) and `servings`; `POST /personal/meals/{id}/log` logs a meal, recipe servings, or every item of a day plan into its own slot (idempotent `client_ref`).
+6. **BMI, walks and coaching.** `bmi` in `/nutrition/calculate-targets` and `/nutrition/day` (WHO bands, healthy weight range); `/nutrition/day` adds `activity` (steps, walk km, calories burned) and `net_calories`. The app shows a BMI speedometer, an animated calorie ring, colour-coded macro meters and a tip card (low protein with food suggestions, over the goal, water). The web calculator has the same speedometer.
+7. **Tests.** `tests/test_nutrition_upgrade.py`; `tool/e2e/nutrition_test.mjs` walks the tab as a user (search, upload, back and front camera, recipe, BMI).
 
 ## New in v0.2.8 (LTS)
 
@@ -155,8 +165,8 @@ npx eslint . && npx tsc --noEmit && npm run build
 - **Apps:** pushing a tag `vX.Y.Z` runs `Release`, which builds the APK, Windows, Linux and web zip.
 
 ```bash
-git tag -a v0.2.8 -m "v0.2.8 LTS"
-git push repsi-core v0.2.8
+git tag -a v0.2.9 -m "v0.2.9 LTS"
+git push repsi-core v0.2.9
 ```
 
 When you release, bump `LATEST` in `app/api/app/api/v1/app_release.py` so installed apps show the update prompt.

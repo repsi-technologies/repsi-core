@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { BmiGauge } from "@/features/independent/bmi-gauge";
 import { MealPhotoCapture } from "@/features/independent/meal-photo-capture";
 import { localDateKey, personalApi, type PersonalFoodItem, type PersonalMealTemplate, type PersonalNutritionDay } from "@/lib/personal-api";
 
@@ -260,6 +261,9 @@ export default function IndependentNutritionPage() {
           <ul className="max-h-96 divide-y divide-[var(--border)] overflow-y-auto">
             {foods.map((food) => (
               <li key={food.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--primary-soft)] text-xl">
+                  {food.emoji ?? "🍽️"}
+                </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-[var(--text)]">{food.name}</p>
                   <p className="text-xs text-[var(--text-muted)]">
@@ -374,13 +378,14 @@ export default function IndependentNutritionPage() {
 
         {/* Mifflin-St Jeor Calorie Calculator */}
         <Card className="p-5 space-y-3">
-          <h2 className="flex items-center gap-2 font-semibold text-[var(--text)]"><Calculator className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" /> Calorie & macro calculator</h2>
+          <h2 className="flex items-center gap-2 font-semibold text-[var(--text)]"><Calculator className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" /> Calorie, macro & BMI calculator</h2>
           <p className="text-xs text-[var(--text-muted)]">Mifflin-St Jeor estimate. General fitness guidance only, not medical advice.</p>
           <div className="grid grid-cols-3 gap-2">
             <Input type="number" min={13} max={110} aria-label="Age" value={calcAge} onChange={(e) => setCalcAge(Number(e.target.value))} placeholder="Age" />
             <Input type="number" min={20} max={350} aria-label="Weight kg" value={calcWeight} onChange={(e) => setCalcWeight(Number(e.target.value))} placeholder="Weight kg" />
             <Input type="number" min={80} max={260} aria-label="Height cm" value={calcHeight} onChange={(e) => setCalcHeight(Number(e.target.value))} placeholder="Height cm" />
           </div>
+          <BmiGauge weightKg={calcWeight} heightCm={calcHeight} />
           <div className="grid grid-cols-3 gap-2">
             <select aria-label="Gender" value={calcGender} onChange={(e) => setCalcGender(e.target.value as "male" | "female" | "other")} className="h-9 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text)]">
               <option value="male">Male</option>

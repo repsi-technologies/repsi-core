@@ -48,6 +48,7 @@ class ApiEndpoints {
   static String personalFoodDetail(String id) => '/personal/foods/$id';
   static const String personalMeals = '/personal/meals';
   static String personalMealDetail(String id) => '/personal/meals/$id';
+  static String personalMealLog(String id) => '/personal/meals/$id/log';
   static const String personalNutritionDay = '/personal/nutrition/day';
   static const String personalNutritionTrends = '/personal/nutrition/trends';
   static const String personalNutritionCalculate = '/personal/nutrition/calculate-targets';
