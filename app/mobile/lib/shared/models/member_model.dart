@@ -1,6 +1,9 @@
 import '../../app/config/app_config.dart';
 
-import '../../l10n/l10n.dart';/// What staff need to see at a glance: membership state for active accounts (from the real end
+import '../../l10n/l10n.dart';
+import 'payment_label.dart';
+
+/// What staff need to see at a glance: membership state for active accounts (from the real end
 /// date), or the account state when the account itself is blocked.
 enum MemberStatus { active, expiring, expired, frozen, cancelled, inactive, suspended }
 
@@ -45,6 +48,7 @@ class MemberModel {
   final String? section;
   final bool feeExempt;
   final String? rollNumber;
+  final PaymentLabel? payment;
 
   String? get photoUrl => avatarUrl;
   String? get membershipPlanName => planName;
@@ -73,6 +77,7 @@ class MemberModel {
     this.section,
     this.feeExempt = false,
     this.rollNumber,
+    this.payment,
   });
 
   String get fullName => '$firstName $lastName'.trim();
@@ -104,6 +109,7 @@ class MemberModel {
       section: json['member_category']?.toString(),
       feeExempt: json['fee_exempt'] == true,
       rollNumber: json['roll_number']?.toString(),
+      payment: PaymentLabel.fromJson(json['payment']),
     );
   }
 

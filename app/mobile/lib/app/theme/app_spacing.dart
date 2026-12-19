@@ -29,6 +29,7 @@ class AppSpacing {
   static const double radiusLg = 20.0;
   static const double radiusSheet = 20.0;
   static const double radiusPill = 999.0;
+  static const double radiusBadge = 4.0;
   static const double radiusMd = radiusInput;
   static const double radiusXl = radiusSheet;
   static const double radiusFull = radiusPill;

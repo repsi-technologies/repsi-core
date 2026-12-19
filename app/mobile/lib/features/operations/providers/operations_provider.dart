@@ -4,6 +4,8 @@ import '../../../core/providers/api_provider.dart';
 import '../../../core/api/api_time.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../shared/models/payment_label.dart';
+
 /// Front-desk data for the Operations tab. All auto-disposed families/providers, so nothing
 /// outlives the screen or the signed-in gym.
 
@@ -44,6 +46,7 @@ class InsidePerson {
   final String? planName;
   final String duration;
   final DateTime checkIn;
+  final PaymentLabel? payment;
 
   const InsidePerson({
     required this.attendanceId,
@@ -53,6 +56,7 @@ class InsidePerson {
     this.planName,
     required this.duration,
     required this.checkIn,
+    this.payment,
   });
 }
 
@@ -68,6 +72,7 @@ final insideListProvider = FutureProvider.autoDispose<List<InsidePerson>>((ref) 
             planName: j['plan_name']?.toString(),
             duration: j['duration_formatted']?.toString() ?? '',
             checkIn: _dt(j['check_in_time']) ?? DateTime.now(),
+            payment: PaymentLabel.fromJson(j['payment']),
           ))
       .toList();
 });

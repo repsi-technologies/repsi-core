@@ -1,3 +1,4 @@
+import '../../../app/config/app_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/api_provider.dart';
 
@@ -29,11 +30,12 @@ final financeSummaryProvider = FutureProvider.autoDispose<FinanceSummary>((ref) 
 class DueItem {
   final String member;
   final String? phone;
+  final String? avatarUrl;
   final double balance;
   final double total;
   final int daysOverdue;
 
-  const DueItem({required this.member, this.phone, required this.balance, required this.total, required this.daysOverdue});
+  const DueItem({required this.member, this.phone, this.avatarUrl, required this.balance, required this.total, required this.daysOverdue});
 }
 
 final duesProvider = FutureProvider.autoDispose<List<DueItem>>((ref) async {
@@ -43,6 +45,7 @@ final duesProvider = FutureProvider.autoDispose<List<DueItem>>((ref) async {
       .map((r) => DueItem(
             member: r['member_name']?.toString() ?? L10n.current.commonMember,
             phone: r['phone']?.toString(),
+            avatarUrl: AppConfig.resolveMediaUrl(r['avatar_url']?.toString()),
             balance: _n(r['balance']),
             total: _n(r['total']),
             daysOverdue: (r['days_overdue'] as num?)?.toInt() ?? 0,

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../shared/models/payment_label.dart';
 import '../../../app/config/app_config.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/api/api_endpoints.dart';
@@ -73,6 +74,7 @@ class InsideNow {
   final String personType;
   final String duration;
   final DateTime checkInTime;
+  final PaymentLabel? payment;
 
   const InsideNow({
     required this.name,
@@ -81,6 +83,7 @@ class InsideNow {
     this.personType = 'member',
     required this.duration,
     required this.checkInTime,
+    this.payment,
   });
 
   factory InsideNow.fromJson(Map<String, dynamic> j) => InsideNow(
@@ -90,6 +93,7 @@ class InsideNow {
         personType: j['person_type']?.toString() ?? 'member',
         duration: j['duration_formatted']?.toString() ?? '',
         checkInTime: parseApiDateTime(j['check_in_time']) ?? DateTime.now(),
+        payment: PaymentLabel.fromJson(j['payment']),
       );
 }
 

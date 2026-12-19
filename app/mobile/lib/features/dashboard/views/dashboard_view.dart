@@ -13,6 +13,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/models/dashboard_metrics_model.dart';
 import '../../../shared/widgets/repsi_avatar.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
+import '../../../shared/widgets/repsi_payment_badge.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../notifications/providers/notification_provider.dart';
@@ -127,6 +128,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         ..._attention(metrics, c, isDark),
         const SizedBox(height: AppSpacing.xxl),
         _QuickActions(palette: c),
+        _BirthdaysSection(people: metrics.birthdaysToday, palette: c),
+        _MembersSection(breakdown: metrics.breakdown, palette: c),
         const SizedBox(height: AppSpacing.xxl),
         _SectionTitle('Manage your gym', palette: c),
         _ManageGrid(palette: c),
@@ -152,6 +155,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 _SectionTitle(context.l10n.checkIns,
                     trailing: context.l10n.dashPeakHour(metrics.attendancePeakHour), palette: c),
                 _AttendanceChart(points: metrics.attendanceChart, palette: c),
+                _MembersSection(breakdown: metrics.breakdown, palette: c),
                 const SizedBox(height: AppSpacing.xxl),
                 _InsideNowSection(palette: c),
               ],
@@ -171,6 +175,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 ..._attention(metrics, c, isDark),
                 const SizedBox(height: AppSpacing.xxl),
                 _QuickActions(palette: c),
+                _BirthdaysSection(people: metrics.birthdaysToday, palette: c),
                 const SizedBox(height: AppSpacing.xxl),
                 _SectionTitle('Manage your gym', palette: c),
                 _ManageGrid(palette: c),
@@ -753,6 +758,116 @@ class _ManageGrid extends StatelessWidget {
       });
 }
 
+/// Members whose birthday is today. REPSI wishes them in the app; a call is the owner's.
+class _BirthdaysSection extends StatelessWidget {
+  final List<BirthdayPerson> people;
+  final _Palette palette;
+
+  const _BirthdaysSection({required this.people, required this.palette});
+
+  @override
+  Widget build(BuildContext context) {
+    if (people.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xxl),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _SectionTitle('Birthdays today', palette: palette),
+        _Surface(
+          palette: palette,
+          padding: EdgeInsets.zero,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(children: [
+              for (final b in people)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  leading: RepsiAvatar(name: b.name, imageUrl: b.avatarUrl, size: 44),
+                  title: Text(b.name,
+                      style: AppTypography.bodySmall.copyWith(color: palette.text, fontWeight: FontWeight.w600)),
+                  subtitle: b.phone == null
+                      ? null
+                      : Text(b.phone!, style: AppTypography.caption.copyWith(color: palette.secondary)),
+                  trailing: Icon(Icons.cake_outlined, color: palette.accentText),
+                  onTap: () => context.push('/members/${b.memberId}'),
+                ),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Active members by gender, age and plan.
+class _MembersSection extends StatelessWidget {
+  final MemberBreakdown breakdown;
+  final _Palette palette;
+
+  const _MembersSection({required this.breakdown, required this.palette});
+
+  @override
+  Widget build(BuildContext context) {
+    final b = breakdown;
+    if (b.total == 0) return const SizedBox.shrink();
+    Widget figure(String label, int value) => SizedBox(
+          width: 88,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$value',
+                style: AppTypography.tabularNumber(fontSize: 26, fontWeight: FontWeight.w700, color: palette.text)),
+            Text(label, style: AppTypography.caption.copyWith(color: palette.secondary)),
+          ]),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xxl),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _SectionTitle('Your members', trailing: '${b.total} active', palette: palette),
+        _Surface(
+          palette: palette,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Wrap(spacing: AppSpacing.lg, runSpacing: AppSpacing.lg, children: [
+              figure('Men', b.male),
+              figure('Women', b.female),
+              if (b.other > 0) figure('Other', b.other),
+              figure('Aged 60+', b.senior),
+              figure('With a trainer', b.personalTraining),
+              if (b.notSet > 0) figure('Gender not set', b.notSet),
+            ]),
+            if (b.byPlan.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Divider(height: 1, color: palette.border),
+              const SizedBox(height: AppSpacing.md),
+              for (final plan in b.byPlan.take(6))
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Column(children: [
+                    Row(children: [
+                      Expanded(
+                        child: Text(plan.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySmall.copyWith(color: palette.text)),
+                      ),
+                      Text('${plan.value.toInt()}',
+                          style:
+                              AppTypography.tabularNumber(fontSize: 14, fontWeight: FontWeight.w700, color: palette.text)),
+                    ]),
+                    const SizedBox(height: 4),
+                    LinearProgressIndicator(
+                      value: (plan.value / b.total).clamp(0.0, 1.0),
+                      minHeight: 4,
+                      color: AppColors.primary,
+                      backgroundColor: palette.border,
+                    ),
+                  ]),
+                ),
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
 class _SectionTitle extends StatelessWidget {
   final String title;
   final String? trailing;
@@ -970,7 +1085,7 @@ class _InsideNowSection extends ConsumerWidget {
                     if (i > 0) Divider(height: 1, indent: 64, color: palette.border),
                     ListTile(
                       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                      leading: RepsiAvatar(name: shown[i].name, imageUrl: shown[i].avatarUrl, size: 36),
+                      leading: RepsiAvatar(name: shown[i].name, imageUrl: shown[i].avatarUrl, size: 44),
                       title: Text(shown[i].name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -982,8 +1097,16 @@ class _InsideNowSection extends ConsumerWidget {
                         ].join(' · '),
                         style: AppTypography.caption.copyWith(color: palette.secondary),
                       ),
-                      trailing: Text(shown[i].duration,
-                          style: AppTypography.tabularNumber(fontSize: 13, fontWeight: FontWeight.w500, color: palette.secondary)),
+                      trailing: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          if (shown[i].payment != null) RepsiPaymentBadge(shown[i].payment),
+                          Text(shown[i].duration,
+                              style: AppTypography.tabularNumber(
+                                  fontSize: 13, fontWeight: FontWeight.w500, color: palette.secondary)),
+                        ],
+                      ),
                     ),
                   ],
                   if (people.length > shown.length) ...[

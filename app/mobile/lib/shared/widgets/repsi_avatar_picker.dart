@@ -31,6 +31,9 @@ class RepsiAvatarPicker extends StatelessWidget {
   final VoidCallback? onRemove;
   final String? caption;
 
+  /// Staff photograph someone else, so they get the back camera.
+  final bool frontCamera;
+
   const RepsiAvatarPicker({
     super.key,
     required this.name,
@@ -41,6 +44,7 @@ class RepsiAvatarPicker extends StatelessWidget {
     this.busy = false,
     this.onRemove,
     this.caption,
+    this.frontCamera = true,
   });
 
   bool get _hasPhoto => previewBytes != null || (imageUrl?.isNotEmpty ?? false);
@@ -72,7 +76,7 @@ class RepsiAvatarPicker extends StatelessWidget {
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 85,
-        preferredCameraDevice: CameraDevice.front,
+        preferredCameraDevice: frontCamera ? CameraDevice.front : CameraDevice.rear,
       );
       if (file == null) return;
       onPicked(PickedPhoto(await file.readAsBytes(), file.name));

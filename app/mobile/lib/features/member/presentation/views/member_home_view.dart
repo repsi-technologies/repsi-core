@@ -21,6 +21,7 @@ import '../../../../shared/widgets/repsi_card.dart';
 import '../../../../shared/widgets/repsi_skeleton.dart';
 import '../../../attendance/providers/attendance_provider.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../events/events_view.dart';
 import '../../../coaching/data/coaching_api.dart';
 import '../../../coaching/data/coaching_models.dart';
 import '../../../coaching/views/goal_setup_view.dart';
@@ -184,6 +185,7 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
         (LucideIcons.userRound, l.myTrainer, () => _push(const MyTrainerView())),
         (LucideIcons.clipboardList, 'Trainer plan', openTrainerPlan),
         (LucideIcons.salad, l.dietPlan, () => _push(const TrainerDietPlanView())),
+        (LucideIcons.calendarHeart, 'Events', () => _push(const EventsView(manage: false))),
       ],
       (LucideIcons.footprints, 'Start Walk', () => _push(const RecordView(initialKind: ActivityKind.walk))),
       (LucideIcons.zap, 'Start Run', () => _push(const RecordView(initialKind: ActivityKind.run))),

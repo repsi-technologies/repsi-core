@@ -199,7 +199,7 @@ def outstanding_dues(db: Session, workspace_id: str, today: date, member_ids: Op
         bucket = "current" if days <= 0 else "1-30" if days <= 30 else "31-60" if days <= 60 else "60+"
         out.append({
             "invoice_id": inv.id, "invoice_number": inv.invoice_number, "member_id": m.id,
-            "member_name": f"{m.first_name} {m.last_name or ''}".strip(), "phone": m.phone,
+            "member_name": f"{m.first_name} {m.last_name or ''}".strip(), "phone": m.phone, "avatar_url": m.photo_url,
             "member_category": m.member_category, "roll_number": m.roll_number,
             "total": inv.total_amount, "paid": inv.amount_paid or 0, "balance": balance,
             "due_date": inv.due_date.isoformat() if inv.due_date else None, "days_overdue": max(0, days),
@@ -247,6 +247,7 @@ def outstanding_dues(db: Session, workspace_id: str, today: date, member_ids: Op
             "member_id": m.id,
             "member_name": f"{m.first_name} {m.last_name or ''}".strip(),
             "phone": m.phone,
+            "avatar_url": m.photo_url,
             "member_category": m.member_category,
             "roll_number": m.roll_number,
             "total": ms.price_paid,

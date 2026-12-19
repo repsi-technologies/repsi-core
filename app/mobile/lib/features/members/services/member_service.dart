@@ -67,6 +67,26 @@ class MemberService {
     }
   }
 
+  /// The gym's own photo of a member, shown to staff at check-in.
+  Future<MemberModel> uploadPhoto(String id, List<int> bytes, String filename) async {
+    try {
+      final response = await _apiClient.post('${ApiEndpoints.members}/$id/photo',
+          data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: filename)}));
+      return MemberModel.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<MemberModel> removePhoto(String id) async {
+    try {
+      final response = await _apiClient.delete('${ApiEndpoints.members}/$id/photo');
+      return MemberModel.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
   Future<void> deleteMember(String id) async {
     try {
       await _apiClient.delete('${ApiEndpoints.members}/$id');

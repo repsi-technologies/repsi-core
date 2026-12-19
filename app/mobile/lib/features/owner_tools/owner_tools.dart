@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../events/events_view.dart';
 import 'broadcasts/owner_broadcasts_view.dart';
 import 'classes/owner_classes_view.dart';
 import 'crm/owner_crm_view.dart';
@@ -25,6 +26,7 @@ class OwnerTool {
 const ownerTools = [
   OwnerTool(LucideIcons.dumbbell, 'Trainers', 'Team, clients and assignments', OwnerTrainersView()),
   OwnerTool(LucideIcons.calendarDays, 'Classes', 'Schedule, bookings and check-ins', OwnerClassesView()),
+  OwnerTool(LucideIcons.calendarHeart, 'Events', 'Open days, challenges, who is coming', EventsView(manage: true)),
   OwnerTool(LucideIcons.listChecks, 'Workouts', 'Programs and member assignments', OwnerWorkoutsView()),
   OwnerTool(LucideIcons.receipt, 'Receipts & day close', 'Receipts, refunds, dues, cash count', OwnerFinanceToolsView()),
   OwnerTool(LucideIcons.ticketPercent, 'Offers & coupons', 'Discount codes for joining', OwnerOffersView()),
