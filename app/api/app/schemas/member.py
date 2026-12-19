@@ -1,7 +1,7 @@
 import re
 from typing import Annotated, Optional, List, Dict, Any, Literal
 from datetime import date, datetime
-from pydantic import BaseModel, EmailStr, ConfigDict, Field, TypeAdapter, ValidationError, field_validator
+from pydantic import AliasChoices, BaseModel, EmailStr, ConfigDict, Field, TypeAdapter, ValidationError, field_validator
 from app.models.member import MemberStatus
 
 _EMAIL_ADAPTER = TypeAdapter(EmailStr)
@@ -148,6 +148,13 @@ class MemberUpdate(BaseModel):
         return _validate_member_dob(v)
 
 
+class PaymentLabel(BaseModel):
+    """Paid status shown next to a member's photo (services/payment_status.py)."""
+    status: str  # paid | due | expired | no_plan | exempt
+    amount_due: float = 0
+    overdue: bool = False
+
+
 class MemberResponse(BaseModel):
     id: str
     workspace_id: str
@@ -156,7 +163,7 @@ class MemberResponse(BaseModel):
     last_name: Optional[str] = ""
     email: Optional[str] = None
     phone: Optional[str] = None
-    avatar_url: Optional[str] = None
+    avatar_url: Optional[str] = Field(None, validation_alias=AliasChoices("photo_url", "avatar_url"))
     status: MemberStatus
     repsi_access: str
     joined_date: date
@@ -172,6 +179,7 @@ class MemberResponse(BaseModel):
     department: Optional[str] = None
     academic_year: Optional[str] = None
     hostel_name: Optional[str] = None
+    payment: Optional[PaymentLabel] = None  # only for staff who may see payments
 
     model_config = ConfigDict(from_attributes=True)
 

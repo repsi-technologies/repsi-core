@@ -101,6 +101,10 @@ DEFAULT_COPY: dict[str, tuple[str, str]] = {
         "Hi {{first_name}}, you have {{amount}} pending at {{gym_name}} (due {{due_date}}). "
         "Pay by UPI and upload the screenshot in the app.",
     ),
+    "birthday": (
+        "Happy birthday, {{first_name}}!",
+        "Happy birthday, {{first_name}}! Everyone at {{gym_name}} wishes you a strong, healthy year ahead.",
+    ),
     "class_booked": ("Class booked: {{class_name}}", "You're booked for {{class_name}} on {{when}}."),
     "class_waitlisted": (
         "Waitlisted: {{class_name}}",
@@ -155,8 +159,10 @@ def notify_member(
     dedupe_key: str,
     variables: Optional[dict] = None,
     action_url: Optional[str] = None,
+    channels: Optional[set] = None,
 ) -> int:
-    """Queues the event for every applicable channel. Returns how many delivery rows were written."""
+    """Queues the event for every applicable channel (or only `channels`). Returns how many delivery
+    rows were written."""
     ws = db.get(Workspace, member.workspace_id)
     gym_name = ws.name if ws else "your gym"
     values = {"first_name": member.first_name or "there", "gym_name": gym_name, **(variables or {})}
@@ -180,6 +186,8 @@ def notify_member(
 
     def add(channel: str, **fields) -> None:
         nonlocal written
+        if channels is not None and channel not in channels:
+            return
         key = f"{member.workspace_id}:{event_type}:{dedupe_key}:{channel}:{member.id}"
         if _exists(db, key):
             return
@@ -192,7 +200,7 @@ def notify_member(
         written += 1
 
     # In-app
-    if user:
+    if user and (channels is None or "in_app" in channels):
         subject, body = content("in_app")
         if pref is not None and not pref.in_app_enabled:
             add("in_app", status="skipped_opt_out", subject=subject, body=body)

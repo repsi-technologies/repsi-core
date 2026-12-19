@@ -58,6 +58,12 @@ class Attendance(Base, TimestampMixin, TenantMixin):
         return "Facility Visitor"
 
     @property
+    def avatar_url(self):
+        if self.trainer:
+            return self.trainer.profile_photo
+        return self.member.photo_url if self.member else None
+
+    @property
     def person_type(self) -> str:
         return "trainer" if self.trainer_id else "member"
 
@@ -143,6 +149,22 @@ class AttendanceSettings(Base, TimestampMixin, TenantMixin):
     __table_args__ = (
         Index("ix_settings_ws_loc", "workspace_id", "gym_location_id"),
     )
+
+
+class KioskDevice(Base, TimestampMixin, TenantMixin):
+    """A tablet at the entrance where members check in by typing their mobile number.
+
+    It holds its own key instead of a staff login, so whoever is at the door can do nothing but check
+    in. Only the key's hash is stored; revoking the row stops the tablet at once."""
+    __tablename__ = "kiosk_devices"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    name = Column(String(100), nullable=False)
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    gym_location_id = Column(String(64), nullable=True)
+    created_by = Column(String(64), nullable=True)
+    last_used_at = Column(DateTime, nullable=True)
+    revoked_at = Column(DateTime, nullable=True)
 
 
 class GymLocation(Base, TimestampMixin, TenantMixin):

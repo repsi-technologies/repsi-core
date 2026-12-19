@@ -75,6 +75,11 @@ class Member(Base, TimestampMixin, TenantMixin):
     hostel_name = Column(String(100), nullable=True)
 
     @property
+    def photo_url(self):
+        """The photo the gym took, else the one the member put on their own REPSI account."""
+        return self.avatar_url or (self.user.avatar_url if self.user else None)
+
+    @property
     def repsi_access(self) -> str:
         return "Connected" if self.user_id else "Not connected"
 
@@ -99,6 +104,7 @@ class Member(Base, TimestampMixin, TenantMixin):
 
     # Relationships
     memberships = relationship("Membership", back_populates="member", cascade="all, delete-orphan")
+    user = relationship("User", viewonly=True)
 
 
 class Membership(Base, TimestampMixin, TenantMixin):

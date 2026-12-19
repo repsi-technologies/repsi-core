@@ -177,12 +177,14 @@ def refund_payment(db: Session, payment: Payment, amount: float, reason: str, me
 # ─── Outstanding dues ──────────────────────────────────────────────────
 
 
-def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
+def outstanding_dues(db: Session, workspace_id: str, today: date, member_ids: Optional[set] = None) -> list[dict]:
+    """Every unpaid balance in the gym, or only those of `member_ids`."""
+    only = [Member.id.in_(member_ids)] if member_ids is not None else []
     rows = db.execute(
         select(Invoice, Member)
         .join(Member, Member.id == Invoice.member_id)
         .where(Invoice.workspace_id == workspace_id, Invoice.status.in_(("pending", "partial", "overdue")),
-               Member.fee_exempt.is_not(True))
+               Member.fee_exempt.is_not(True), *only)
         .order_by(Invoice.due_date)
     ).all()
     out = []
@@ -224,6 +226,7 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
             Membership.status.in_((MemberStatus.ACTIVE, MemberStatus.FROZEN, MemberStatus.EXPIRED)),
             Membership.price_paid > 0,
             Member.fee_exempt.is_not(True),
+            *only,
         )
         .order_by(Membership.start_date)
     ).all()

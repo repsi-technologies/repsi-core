@@ -5,6 +5,8 @@ from app.api.v1.workspaces import router as workspaces_router
 from app.api.v1.members import router as members_router
 from app.api.v1.memberships import router as memberships_router
 from app.api.v1.attendance import router as attendance_router
+from app.api.v1.events import router as events_router
+from app.api.v1.kiosk import manage_router as kiosk_manage_router, router as kiosk_router
 from app.api.v1.trainers import router as trainers_router
 from app.api.v1.classes import router as classes_router
 from app.api.v1.appointments import router as appointments_router
@@ -48,7 +50,10 @@ api_router.include_router(users_router)
 api_router.include_router(workspaces_router)
 api_router.include_router(members_router)
 api_router.include_router(memberships_router)
+api_router.include_router(kiosk_manage_router)  # before /attendance/{id} routes
 api_router.include_router(attendance_router)
+api_router.include_router(kiosk_router)
+api_router.include_router(events_router)
 api_router.include_router(trainers_router)
 api_router.include_router(classes_router)
 api_router.include_router(appointments_router)

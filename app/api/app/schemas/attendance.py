@@ -2,6 +2,7 @@ from typing import Optional, List, Any
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 from app.models.attendance import AttendanceMethod, CheckoutType, AttendanceStatus
+from app.schemas.member import PaymentLabel
 
 
 class CheckInRequest(BaseModel):
@@ -44,6 +45,8 @@ class AttendanceResponse(BaseModel):
     checked_out_by_user_id: Optional[str] = None
     override_reason: Optional[str] = None
     corrected_at: Optional[datetime] = None
+    avatar_url: Optional[str] = None
+    payment: Optional[PaymentLabel] = None  # only for staff who may see payments
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -98,6 +101,7 @@ class CurrentlyInsideMember(BaseModel):
     check_in_time: datetime
     elapsed_minutes: int
     duration_formatted: str
+    payment: Optional[PaymentLabel] = None
     terminal_id: Optional[str] = None
     gym_location_id: Optional[str] = None
 

@@ -736,12 +736,12 @@ class AttendanceService:
             phone = None
 
             if r.member:
-                avatar = r.member.avatar_url
+                avatar = r.avatar_url
                 phone = r.member.phone
                 plan = r.member.plan_name or "Standard"
                 mem_status = r.member.status.value if hasattr(r.member.status, "value") else str(r.member.status)
             elif r.trainer:
-                avatar = r.trainer.avatar_url
+                avatar = r.avatar_url
                 phone = r.trainer.phone
                 plan = "Personal Trainer"
                 mem_status = "active"

@@ -1,10 +1,29 @@
-from typing import List
+from typing import List, Optional
 from pydantic import BaseModel
 
 
 class ChartDataPoint(BaseModel):
     label: str
     value: float
+
+
+class MemberBreakdown(BaseModel):
+    """Active members by who they are. `senior` is 60 or older; `not_set` has no gender on file."""
+    total: int = 0
+    male: int = 0
+    female: int = 0
+    other: int = 0
+    not_set: int = 0
+    senior: int = 0
+    personal_training: int = 0
+    by_plan: List[ChartDataPoint] = []
+
+
+class BirthdayPerson(BaseModel):
+    member_id: str
+    name: str
+    phone: Optional[str] = None
+    avatar_url: Optional[str] = None
 
 
 class DashboardMetricsResponse(BaseModel):
@@ -23,3 +42,5 @@ class DashboardMetricsResponse(BaseModel):
     new_members_this_month: int = 0
     checkins_this_week: int = 0
     checkins_last_week: int = 0
+    member_breakdown: MemberBreakdown = MemberBreakdown()
+    birthdays_today: List[BirthdayPerson] = []

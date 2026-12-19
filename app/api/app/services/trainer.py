@@ -469,7 +469,7 @@ class TrainerService:
                 "name": full_name,
                 "email": member.email,
                 "phone": member.phone,
-                "avatar_url": member.avatar_url,
+                "avatar_url": member.photo_url,
                 "gender": member.gender,
                 "date_of_birth": member.date_of_birth,
                 "membership_status": membership_status,
