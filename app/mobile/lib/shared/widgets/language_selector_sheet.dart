@@ -19,7 +19,7 @@ class LanguageSelectorSheet extends ConsumerWidget {
       isScrollControlled: true,
       backgroundColor: isDark ? AppColors.darkSurface : context.palette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
       ),
       builder: (ctx) => const LanguageSelectorSheet(),
     );
@@ -65,7 +65,7 @@ class LanguageSelectorSheet extends ConsumerWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: context.palette.warningSoft,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(0),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,11 +118,11 @@ class _LanguageTile extends StatelessWidget {
         child: Material(
           color: selected ? context.palette.primarySoft : Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(0),
             side: BorderSide(color: selected ? AppColors.primary : border, width: selected ? 1.5 : 1),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(0),
             onTap: onTap,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),
@@ -135,7 +135,7 @@ class _LanguageTile extends StatelessWidget {
                       height: 36,
                       decoration: BoxDecoration(
                         color: selected ? AppColors.primary : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(0),
                         border: Border.all(color: border),
                       ),
                       alignment: Alignment.center,
@@ -210,7 +210,7 @@ class BetaBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
           color: context.palette.warningSoft,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(0),
           border: Border.all(color: context.palette.warning.withValues(alpha: 0.4)),
         ),
         child: Text(

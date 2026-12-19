@@ -318,7 +318,7 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
           const SizedBox(width: 12),
           Expanded(
             child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(),
               onPressed: () => Navigator.of(context).pop(_body()),
               child: const Text('Approve'),
             ),

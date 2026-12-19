@@ -311,7 +311,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(0),
                     ),
                     child: const Icon(LucideIcons.creditCard, size: 16, color: AppColors.primary),
                   ),
@@ -330,7 +330,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: chipColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(0),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -447,7 +447,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(0),
                     ),
                     child: const Icon(LucideIcons.qrCode, color: Color(0xFF10B981), size: 22),
                   ),
@@ -482,7 +482,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF1E1E22) : const Color(0xFFF9FAFB),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(0),
                   border: Border.all(
                     color: isDark ? AppColors.darkBorder : context.palette.border,
                   ),
@@ -495,7 +495,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(0),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.08),
@@ -546,7 +546,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   child: const Icon(LucideIcons.smartphone, color: AppColors.primary, size: 20),
                 ),
@@ -591,7 +591,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   child: const Icon(LucideIcons.phone, color: AppColors.primary, size: 20),
                 ),
@@ -641,7 +641,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(0),
                     ),
                     child: const Icon(LucideIcons.landmark, color: Color(0xFF3B82F6), size: 20),
                   ),
@@ -787,7 +787,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: statusColor.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(0),
                         ),
                         child: Icon(
                           isPending
@@ -827,7 +827,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: statusColor.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(0),
                         ),
                         child: Text(
                           statusLabel,
@@ -983,7 +983,7 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -999,7 +999,7 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(0),
                       ),
                       child: const Icon(LucideIcons.fileCheck2, size: 18, color: AppColors.primary),
                     ),
@@ -1038,7 +1038,7 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
                 filled: true,
                 fillColor: isDark ? AppColors.darkBackground : const Color(0xFFF9FAFB),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(0),
                   borderSide: BorderSide(
                     color: isDark ? AppColors.darkBorder : Colors.grey.shade300,
                   ),
@@ -1089,7 +1089,7 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
                 filled: true,
                 fillColor: isDark ? AppColors.darkBackground : const Color(0xFFF9FAFB),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(0),
                   borderSide: BorderSide(
                     color: isDark ? AppColors.darkBorder : Colors.grey.shade300,
                   ),
@@ -1106,7 +1106,7 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: (_receipt == null ? AppColors.primary : const Color(0xFF10B981)).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(0),
                   border: Border.all(
                     color: (_receipt == null ? AppColors.primary : const Color(0xFF10B981)).withValues(alpha: 0.35),
                   ),
@@ -1115,7 +1115,7 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
                   children: [
                     if (_receipt != null)
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(0),
                         child: Image.memory(_receipt!, width: 40, height: 40, fit: BoxFit.cover),
                       )
                     else

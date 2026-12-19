@@ -151,7 +151,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
             ),
           if (segments.isNotEmpty)
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(0),
               child: SizedBox(height: 240, child: RouteMap(segments: segments)),
             )
           else if (stream.isLoading)

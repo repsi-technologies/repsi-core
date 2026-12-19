@@ -262,7 +262,7 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
                         margin: const EdgeInsets.only(bottom: 10),
                         alignment: Alignment.centerRight,
                         padding: const EdgeInsets.only(right: 20),
-                        decoration: BoxDecoration(color: AppColors.error, borderRadius: BorderRadius.circular(16)),
+                        decoration: BoxDecoration(color: AppColors.error, borderRadius: BorderRadius.circular(0)),
                         child: const Row(mainAxisSize: MainAxisSize.min, children: [
                           Icon(LucideIcons.trash2, color: Colors.white, size: 18),
                           SizedBox(width: 6),
@@ -307,13 +307,12 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
                 child: FilledButton.icon(
                   onPressed: _saving || _values.isEmpty ? null : _markDone,
                   icon: _saving
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(LucideIcons.circleCheck, size: 20),
                   label: Text('Mark ${r.name} done'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
                     minimumSize: const Size.fromHeight(54),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                     textStyle: AppTypography.button.copyWith(fontWeight: FontWeight.w800, fontSize: 16),
                   ),
                 ),
@@ -355,7 +354,7 @@ class _ExerciseRow extends StatelessWidget {
     final isPr = w != null && (pr == null || w > pr!);
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Semantics(
@@ -471,7 +470,7 @@ class _Stepper extends StatelessWidget {
     final p = context.palette;
     return Container(
       height: 48,
-      decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(tooltip: 'Fewer $label', visualDensity: VisualDensity.compact, icon: const Icon(LucideIcons.minus, size: 16), onPressed: onMinus),
         Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -518,8 +517,8 @@ class _FieldState extends State<_Field> {
         labelText: widget.label,
         labelStyle: TextStyle(color: widget.highlight ? AppColors.primary : null),
         contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 2)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(0), borderSide: const BorderSide(color: AppColors.primary, width: 2)),
       ),
       onChanged: widget.onChanged,
     );
@@ -592,9 +591,9 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Material(
                     color: p.primarySoft,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(0),
                     child: ListTile(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                       leading: const Icon(LucideIcons.spellCheck, color: AppColors.primary),
                       title: Text.rich(TextSpan(children: [
                         const TextSpan(text: 'Did you mean '),
@@ -616,7 +615,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                 ListTile(
                   leading: GestureDetector(
                     onTap: () => showExerciseGuide(context, e),
-                    child: ExerciseDemo(name: e, size: 44, animate: false, radius: BorderRadius.circular(10)),
+                    child: ExerciseDemo(name: e, size: 44, animate: false, radius: BorderRadius.circular(0)),
                   ),
                   title: Text(e),
                   subtitle: guideFor(e) == null ? null : Text(_levelLabel(guideFor(e)!.level)),

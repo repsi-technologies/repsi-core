@@ -113,7 +113,6 @@ class AuthBrandPanel extends StatelessWidget {
       fontSize: dense ? 38 : 46,
       height: 1.06,
       fontWeight: FontWeight.w700,
-      letterSpacing: -1.4,
       color: AppColors.inkText,
     );
     return Container(
@@ -123,7 +122,7 @@ class AuthBrandPanel extends StatelessWidget {
         gradient: RadialGradient(
           center: Alignment(0.6, 0.5),
           radius: 1.0,
-          colors: [Color(0xFF221613), AppColors.ink],
+          colors: [AppColors.ink, AppColors.ink],
         ),
       ),
       padding: EdgeInsets.fromLTRB(dense ? 40 : 56, 40, dense ? 40 : 56, 36),
@@ -132,7 +131,7 @@ class AuthBrandPanel extends StatelessWidget {
         children: [
           InkWell(
             onTap: () => context.go(RouteNames.welcome),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(0),
             child: const Padding(padding: EdgeInsets.all(4), child: RepsiWhiteLogo(height: 26)),
           ),
           const Spacer(),
@@ -209,7 +208,6 @@ class AuthHeading extends StatelessWidget {
               fontSize: 30,
               height: 1.15,
               fontWeight: FontWeight.w600,
-              letterSpacing: -0.8,
               color: isDark ? AppColors.darkText : context.palette.text,
             ),
           ),

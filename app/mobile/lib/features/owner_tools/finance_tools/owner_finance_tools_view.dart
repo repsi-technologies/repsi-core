@@ -335,7 +335,7 @@ class _PaymentTile extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
             child: Icon(_methodIcon(pay.method), size: 18, color: p.primaryDark),
           ),
           const SizedBox(width: AppSpacing.md),

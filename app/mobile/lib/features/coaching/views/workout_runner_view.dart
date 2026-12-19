@@ -380,7 +380,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: Colors.amber.withValues(alpha: 0.2),
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(0),
                                     ),
                                     child: Text(
                                       '⚡ SUPERSET ${e.groupLabel}',
@@ -400,7 +400,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                             ),
                           const SizedBox(height: 14),
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(0),
                             child: SizedBox(
                               height: demoHeight,
                               width: double.infinity,
@@ -409,7 +409,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                                 exerciseName: e.name,
                                 height: demoHeight,
                                 width: double.infinity,
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(0),
                                 showControls: true,
                                 showBadge: true,
                                 badgeText: isRest ? 'Next Up Movement' : 'Form Guidance',
@@ -422,7 +422,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               decoration: BoxDecoration(
                                 color: AppColors.primary.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(0),
                                 border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
                               ),
                               child: Row(
@@ -542,7 +542,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
                                 color: palette.surface,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(0),
                                 border: Border.all(color: palette.border),
                               ),
                               child: Row(children: [
@@ -744,7 +744,7 @@ class _WorkoutDoneState extends State<_WorkoutDone> with SingleTickerProviderSta
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: const LinearGradient(colors: AppColors.energyGradient),
-                      boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 40)],
+
                     ),
                     child: const Icon(Icons.emoji_events_rounded, color: Colors.white, size: 52),
                   ),
@@ -786,7 +786,7 @@ class _DoneStat extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           decoration: BoxDecoration(
             color: AppColors.inkSurface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(0),
             border: Border.all(color: AppColors.inkBorder),
           ),
           child: Column(children: [

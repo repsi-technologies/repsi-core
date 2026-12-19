@@ -2,6 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_endpoints.dart';
 import '../../../core/providers/api_provider.dart';
 import '../../../shared/models/member_model.dart';
+import '../../dashboard/providers/dashboard_provider.dart';
+import '../../finance/providers/finance_provider.dart';
+import '../../operations/providers/operations_provider.dart';
+import '../../owner_tools/finance_tools/owner_finance_tools_api.dart';
 import 'member_provider.dart';
 import '../../../core/api/api_time.dart';
 import '../../../l10n/l10n.dart';
@@ -207,10 +211,7 @@ class MemberActions {
 
   Future<void> renew(String memberId, String planId) async {
     await _ref.read(apiClientProvider).post('${ApiEndpoints.members}/$memberId/renew', data: {'plan_id': planId});
-    _ref.invalidate(memberDetailProvider(memberId));
-    _ref.invalidate(memberHistoryProvider(memberId));
-    _ref.invalidate(memberPaymentsListProvider(memberId));
-    _ref.read(memberListProvider.notifier).fetchMembers();
+    _refreshMoney(memberId);
   }
 
   Future<void> recordPayment(String memberId, double amount, String method, {String? notes}) async {
@@ -220,7 +221,22 @@ class MemberActions {
       'method': method,
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
     });
+    _refreshMoney(memberId);
+  }
+
+  /// Everything that shows the Paid / Due label, the end date or the amount owed.
+  void _refreshMoney(String memberId) {
+    _ref.invalidate(memberDetailProvider(memberId));
+    _ref.invalidate(memberHistoryProvider(memberId));
     _ref.invalidate(memberPaymentsListProvider(memberId));
+    _ref.invalidate(currentlyInsideProvider);
+    _ref.invalidate(insideListProvider);
+    _ref.invalidate(ownerDuesProvider);
+    _ref.invalidate(duesProvider);
+    _ref.invalidate(financeSummaryProvider);
+    _ref.invalidate(revenueReportProvider);
+    _ref.read(memberListProvider.notifier).fetchMembers();
+    _ref.read(dashboardProvider.notifier).fetchMetrics();
   }
 
   Future<void> addNote(String memberId, String body) async {

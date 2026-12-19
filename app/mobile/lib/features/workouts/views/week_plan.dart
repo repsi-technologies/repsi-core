@@ -79,14 +79,14 @@ class WeekPlanCard extends ConsumerWidget {
           ),
         for (var d = 1; d <= 7; d++)
           InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(0),
             onTap: () => _editDay(context, ref, d, routines, schedule),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
               margin: const EdgeInsets.only(right: 6),
               decoration: BoxDecoration(
                 color: d == selectedWeekday ? p.primarySoft : null,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(0),
               ),
               child: Row(children: [
                 SizedBox(
@@ -107,7 +107,7 @@ class WeekPlanCard extends ConsumerWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
                                   color: p.surfaceSubtle,
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(0),
                                   border: Border.all(color: p.border),
                                 ),
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [

@@ -75,7 +75,7 @@ class MemberMembershipView extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: context.palette.primarySoft,
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(0),
                                   ),
                                   child: Text(
                                     context.l10n.commonActive,
@@ -112,7 +112,7 @@ class MemberMembershipView extends StatelessWidget {
                       const SizedBox(height: 16),
                       // Progress Bar
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(0),
                         child: LinearProgressIndicator(
                           value: 0.65,
                           minHeight: 8,

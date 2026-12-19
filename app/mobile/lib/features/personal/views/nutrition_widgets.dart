@@ -93,7 +93,7 @@ Future<PhotoSource?> askPhotoSource(BuildContext context, {String title = 'Scan 
             leading: Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
               child: Icon(icon, color: AppColors.primary, size: 22),
             ),
             title: Text(label, style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
@@ -228,7 +228,7 @@ class BmiGauge extends StatelessWidget {
         AnimatedContainer(
           duration: const Duration(milliseconds: 400),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(color: band.color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(99)),
+          decoration: BoxDecoration(color: band.color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(0)),
           child: Text(band.label, style: AppTypography.labelLarge.copyWith(color: band.color, fontWeight: FontWeight.w800)),
         ),
         const SizedBox(height: 6),
@@ -415,7 +415,7 @@ class MacroMeter extends StatelessWidget {
       Text('${value.round()} / ${target.round()} g', style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w700)),
       const SizedBox(height: 4),
       ClipRRect(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(0),
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: ratio.clamp(0.0, 1.0)),
           duration: const Duration(milliseconds: 1100),
@@ -526,7 +526,7 @@ class _NutritionTipCardState extends State<NutritionTipCard> with SingleTickerPr
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: tip.color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(0),
           border: Border.all(color: tip.color.withValues(alpha: 0.35)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

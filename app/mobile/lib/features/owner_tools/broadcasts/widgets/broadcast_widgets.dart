@@ -86,7 +86,7 @@ class BcListSkeleton extends StatelessWidget {
         for (var i = 0; i < rows; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: RepsiSkeleton(height: height, borderRadius: BorderRadius.circular(18)),
+            child: RepsiSkeleton(height: height, borderRadius: BorderRadius.circular(0)),
           ),
       ]);
 }
@@ -128,7 +128,7 @@ class BcNotice extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
       child: Row(children: [
         Icon(icon, size: 16, color: fg),
         const SizedBox(width: 8),

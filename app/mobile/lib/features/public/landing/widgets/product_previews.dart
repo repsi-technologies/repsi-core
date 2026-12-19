@@ -38,7 +38,7 @@ class _PreviewCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppColors.inkSurface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: AppColors.inkBorder),
         boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 40, offset: Offset(0, 24))],
       ),
@@ -58,7 +58,7 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(6)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(0)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -119,7 +119,7 @@ class PassPreview extends StatelessWidget {
                   Center(
                     child: Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(0)),
                       child: const SizedBox.square(dimension: 132, child: CustomPaint(painter: _QrPainter())),
                     ),
                   ),
@@ -139,7 +139,7 @@ class PassPreview extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
               decoration: BoxDecoration(
                 color: const Color(0xFF22252B),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(0),
                 border: Border.all(color: AppColors.inkBorder),
                 boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 24, offset: Offset(0, 12))],
               ),
@@ -149,7 +149,7 @@ class PassPreview extends StatelessWidget {
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(9)),
+                    decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
                     child: const Icon(Icons.login_rounded, size: 18, color: Colors.white),
                   ),
                   const SizedBox(width: 10),
@@ -230,7 +230,7 @@ class MembersPreview extends StatelessWidget {
               Container(
                 width: 30,
                 height: 30,
-                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
                 child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
               ),
             ],
@@ -241,7 +241,7 @@ class MembersPreview extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: AppColors.ink,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(0),
               border: Border.all(color: AppColors.inkBorder),
             ),
             child: Row(
@@ -339,7 +339,7 @@ class InsightsPreview extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.inkBorder), borderRadius: BorderRadius.circular(6)),
+                    border: Border.all(color: AppColors.inkBorder), borderRadius: BorderRadius.circular(0)),
                 child: Text(context.l10n.commonThisWeek, style: _t(11, FontWeight.w500, AppColors.inkTextSecondary)),
               ),
             ],

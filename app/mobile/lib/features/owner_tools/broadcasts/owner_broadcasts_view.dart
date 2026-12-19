@@ -88,16 +88,12 @@ class _OwnerBroadcastsViewState extends ConsumerState<OwnerBroadcastsView> with 
           ? FloatingActionButton.extended(
               heroTag: 'broadcast-fab',
               onPressed: _compose,
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
               icon: const Icon(LucideIcons.send, size: 20),
               label: const Text('New broadcast'),
             )
           : FloatingActionButton.extended(
               heroTag: 'broadcast-fab',
               onPressed: _editTemplate,
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
               icon: const Icon(LucideIcons.filePlus, size: 20),
               label: const Text('New template'),
             ),
@@ -321,7 +317,7 @@ class _TemplateCard extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(0)),
             child: Icon(channelIcon(t.channel), size: 18, color: AppColors.primary),
           ),
           const SizedBox(width: 12),

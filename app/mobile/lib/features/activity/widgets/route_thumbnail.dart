@@ -29,7 +29,7 @@ class RouteThumbnail extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: palette.surfaceSubtle,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: palette.borderLight),
       ),
       child: pts.length >= 2

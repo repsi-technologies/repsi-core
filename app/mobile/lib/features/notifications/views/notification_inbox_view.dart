@@ -135,7 +135,7 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(0),
                           ),
                           child: Text(
                             '${state.unreadCount}',
@@ -287,7 +287,7 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                         height: 40,
                         decoration: BoxDecoration(
                           color: typeColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(0),
                         ),
                         child: Icon(
                           _getTypeIcon(item.type),

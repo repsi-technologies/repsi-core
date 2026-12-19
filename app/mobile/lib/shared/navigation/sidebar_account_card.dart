@@ -52,9 +52,9 @@ class SidebarAccountCard extends ConsumerWidget {
         excludeSemantics: true,
         child: Material(
           color: p.surfaceSecondary.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(0),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(0),
             onTap: () => RepsiProfileBottomSheet.show(sheetContext != null && sheetContext!.mounted ? sheetContext! : context),
             child: Padding(
               padding: EdgeInsets.all(extended ? 10 : 8),

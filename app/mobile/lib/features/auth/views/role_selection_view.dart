@@ -163,7 +163,7 @@ class _RoleCard extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: iconBgColor,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(0),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -197,7 +197,7 @@ class _RoleCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: context.palette.primarySoft,
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(0),
                           ),
                           child: Text(
                             tag!,

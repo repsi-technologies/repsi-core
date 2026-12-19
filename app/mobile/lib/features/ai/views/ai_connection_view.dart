@@ -256,10 +256,10 @@ class _AiConnectionViewState extends ConsumerState<AiConnectionView> {
                 FilledButton.icon(
                   onPressed: _busy ? null : _save,
                   icon: _busy
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(LucideIcons.plugZap, size: 18),
                   label: Text(connected ? 'Save and test' : 'Connect and test'),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(50)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                 ),
                 if (connected) ...[
                   const SizedBox(height: 8),

@@ -127,7 +127,7 @@ class _Card extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: context.palette.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(0),
           border: Border.all(color: context.palette.border),
         ),
         child: Material(type: MaterialType.transparency, child: child),

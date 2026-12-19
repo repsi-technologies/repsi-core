@@ -204,7 +204,7 @@ class CrmListSkeleton extends StatelessWidget {
         for (var i = 0; i < rows; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: RepsiSkeleton(height: 76, borderRadius: BorderRadius.circular(18)),
+            child: RepsiSkeleton(height: 76, borderRadius: BorderRadius.circular(0)),
           ),
       ]);
 }

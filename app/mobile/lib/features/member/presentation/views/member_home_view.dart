@@ -336,7 +336,7 @@ class _QuickAction extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: palette.primarySoft, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: palette.primarySoft, borderRadius: BorderRadius.circular(0)),
               child: Icon(icon, color: AppColors.primary, size: 20),
             ),
             const SizedBox(height: 8),
@@ -458,13 +458,7 @@ class _AssignedHomeCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.3),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,7 +470,7 @@ class _AssignedHomeCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -519,7 +513,7 @@ class _AssignedHomeCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(0),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -572,7 +566,7 @@ class _SetGoalCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(colors: AppColors.energyGradient),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(0),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text(l.setMyGoal,
@@ -651,7 +645,7 @@ class _MembershipCard extends ConsumerWidget {
                   color: expired
                       ? context.palette.errorSoft
                       : (soon ? context.palette.warningSoft : context.palette.successSoft),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(0),
                 ),
                 child: Text(
                   expired
@@ -677,7 +671,7 @@ class _MembershipCard extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: context.palette.warningSoft,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(0),
                 ),
                 child: Row(children: [
                   Icon(LucideIcons.receipt, size: 16, color: context.palette.warningDark),

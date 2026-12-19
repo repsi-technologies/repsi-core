@@ -40,7 +40,7 @@ class _FormError extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: p.errorSoft, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: p.errorSoft, borderRadius: BorderRadius.circular(0)),
       child: Row(children: [
         Icon(LucideIcons.circleAlert, size: 16, color: p.error),
         const SizedBox(width: 8),
@@ -53,9 +53,9 @@ class _FormError extends StatelessWidget {
 InputDecoration _dropdownDecoration(BuildContext context, String label) => InputDecoration(
       labelText: label,
       isDense: true,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
       enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: context.palette.border)),
+          borderRadius: BorderRadius.circular(0), borderSide: BorderSide(color: context.palette.border)),
     );
 
 // ---------------------------------------------------------------------------------------------
@@ -438,7 +438,7 @@ class _LeadDetailState extends ConsumerState<_LeadDetail> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(),
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
             child: Text(confirm),
           ),
@@ -477,7 +477,7 @@ class _LeadDetailState extends ConsumerState<_LeadDetail> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(),
             onPressed: () {
               if (formKey.currentState!.validate()) Navigator.pop(ctx, true);
             },
@@ -570,7 +570,7 @@ class _LeadDetailState extends ConsumerState<_LeadDetail> {
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
             child: Column(children: [
               for (final (icon, label, value) in facts)
                 Padding(
@@ -627,7 +627,7 @@ class _LeadDetailState extends ConsumerState<_LeadDetail> {
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: p.successSoft, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: p.successSoft, borderRadius: BorderRadius.circular(0)),
               child: Row(children: [
                 Icon(LucideIcons.circleCheck, size: 16, color: p.successDark),
                 const SizedBox(width: 8),

@@ -234,7 +234,7 @@ class _StatusPill extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
       child: Text(label, style: AppTypography.caption.copyWith(color: fg, fontWeight: FontWeight.w700, fontSize: 11)),
     );
   }
@@ -390,7 +390,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
               Container(
                 margin: const EdgeInsets.only(top: 8),
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Check this proof before approving',
                       style: AppTypography.caption.copyWith(color: palette.warningDark, fontWeight: FontWeight.w700)),
@@ -402,7 +402,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
               Container(
                 margin: const EdgeInsets.only(top: 8),
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
                 child: Text(
                   'Amount differs from the invoice total (${_money.format(s.invoiceTotal)}). Check your bank statement before approving.',
                   style: AppTypography.caption.copyWith(color: palette.warningDark, fontWeight: FontWeight.w600),
@@ -422,7 +422,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
                   if (snap.hasError || snap.data == null || snap.data!.isEmpty || isPdf) {
                     return Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(8)),
+                      decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(0)),
                       child: Text(
                         isPdf ? 'PDF receipt: ${s.receiptFilename}' : 'Could not load the receipt image.',
                         style: AppTypography.body.copyWith(color: palette.textSecondary),
@@ -430,7 +430,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
                     );
                   }
                   return ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(0),
                     child: InteractiveViewer(
                       maxScale: 5,
                       child: Image.memory(
@@ -463,9 +463,9 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
                 Expanded(
                   child: FilledButton(
                     onPressed: _busy ? null : _approve,
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: AppColors.primary),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), ),
                     child: _busy
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Text('Approve'),
                   ),
                 ),

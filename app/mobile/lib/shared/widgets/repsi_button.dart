@@ -98,6 +98,14 @@ class _RepsiButtonState extends State<RepsiButton> with SingleTickerProviderStat
     _controller.reverse();
   }
 
+  /// Solid buttons are black in light mode and white in dark mode, so their icon always takes the
+  /// label's colour; other variants keep an accent colour the caller chose.
+  Widget _icon(Widget icon, Color color) {
+    final solid = widget.variant == RepsiButtonVariant.primary || widget.variant == RepsiButtonVariant.destructive;
+    if (solid && icon is Icon) return Icon(icon.icon, size: icon.size, color: color);
+    return IconTheme.merge(data: IconThemeData(color: color), child: icon);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -134,8 +142,8 @@ class _RepsiButtonState extends State<RepsiButton> with SingleTickerProviderStat
 
     switch (widget.variant) {
       case RepsiButtonVariant.primary:
-        bgColor = AppColors.primary;
-        fgColor = Colors.white;
+        bgColor = isDark ? Colors.white : AppColors.ink;
+        fgColor = isDark ? AppColors.ink : Colors.white;
         break;
       case RepsiButtonVariant.secondary:
         bgColor = isDark ? AppColors.darkSurfaceElevated : context.palette.surfaceSubtle;
@@ -144,7 +152,7 @@ class _RepsiButtonState extends State<RepsiButton> with SingleTickerProviderStat
       case RepsiButtonVariant.outline:
         bgColor = Colors.transparent;
         fgColor = isDark ? AppColors.darkText : context.palette.text;
-        borderSide = BorderSide(color: isDark ? AppColors.darkBorder : context.palette.border, width: 1);
+        borderSide = BorderSide(color: isDark ? AppColors.darkBorderStrong : context.palette.text, width: 1);
         break;
       case RepsiButtonVariant.destructive:
         bgColor = context.palette.error;
@@ -174,7 +182,7 @@ class _RepsiButtonState extends State<RepsiButton> with SingleTickerProviderStat
           ),
           const SizedBox(width: AppSpacing.sm),
         ] else if (widget.leadingIcon != null) ...[
-          widget.leadingIcon!,
+          _icon(widget.leadingIcon!, fgColor),
           const SizedBox(width: AppSpacing.sm),
         ],
         Flexible(
@@ -192,7 +200,7 @@ class _RepsiButtonState extends State<RepsiButton> with SingleTickerProviderStat
         ),
         if (widget.trailingIcon != null && !widget.isLoading) ...[
           const SizedBox(width: AppSpacing.sm),
-          widget.trailingIcon!,
+          _icon(widget.trailingIcon!, fgColor),
         ],
       ],
     );

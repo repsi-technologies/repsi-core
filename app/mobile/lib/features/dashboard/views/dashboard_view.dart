@@ -320,7 +320,6 @@ class _Header extends StatelessWidget {
           icon: Badge(
             isLabelVisible: unread > 0,
             label: Text(unread > 9 ? '9+' : '$unread'),
-            backgroundColor: AppColors.primary,
             child: Icon(Icons.notifications_none_rounded, color: palette.text),
           ),
         ),
@@ -399,7 +398,7 @@ class _DuesCard extends ConsumerWidget {
       child: _Surface(
         palette: palette,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(0),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const OwnerFinanceToolsView(openDues: true)),
           ),
@@ -408,7 +407,7 @@ class _DuesCard extends ConsumerWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(0)),
                 child: Icon(clear ? Icons.check_circle_outline_rounded : Icons.account_balance_wallet_outlined,
                     color: accent, size: 20),
               ),
@@ -668,6 +667,7 @@ class _QuickActions extends StatelessWidget {
       (Icons.qr_code_2_rounded, 'Join QR', () => context.push(RouteNames.gymJoin)),
     ];
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (icon, label, onTap) in actions)
           Expanded(
@@ -694,7 +694,8 @@ class _QuickActions extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(label,
-                            maxLines: 1,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.caption.copyWith(color: palette.text, fontWeight: FontWeight.w500)),
                       ],

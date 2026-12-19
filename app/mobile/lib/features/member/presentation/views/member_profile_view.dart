@@ -253,7 +253,7 @@ class MemberProfileView extends ConsumerWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.all(2),
-                        decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
+                        decoration: const BoxDecoration(color: AppColors.primary),
                         child: const MyProfilePhoto(size: 60),
                       ),
                       const SizedBox(width: 14),
@@ -320,7 +320,7 @@ class MemberProfileView extends ConsumerWidget {
                     foregroundColor: palette.error,
                     side: BorderSide(color: palette.border),
                     minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                   ),
                 ),
               ),

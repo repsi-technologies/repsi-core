@@ -96,7 +96,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
           height: MediaQuery.of(context).size.height * 0.7,
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
           ),
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -125,12 +125,12 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(0),
                         child: ExerciseDemonstrationMedia(
                           exerciseName: exName,
                           width: 48,
                           height: 48,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(0),
                           showControls: false,
                         ),
                       ),
@@ -176,7 +176,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
               title: Text(context.l10n.assignToClient, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -220,7 +220,6 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(context.l10n.trainerAssigned(_nameController.text, selectedClient)),
-                        backgroundColor: AppColors.primary,
                       ),
                     );
                   },
@@ -337,7 +336,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                                   height: 28,
                                   decoration: BoxDecoration(
                                     color: context.palette.primarySoft,
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(0),
                                   ),
                                   child: Center(
                                     child: Text(
@@ -351,12 +350,12 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                                 ),
                                 const SizedBox(width: 8),
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(0),
                                   child: ExerciseDemonstrationMedia(
                                     exerciseName: ex['name'] as String,
                                     width: 48,
                                     height: 48,
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(0),
                                     showControls: false,
                                   ),
                                 ),
@@ -405,7 +404,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
                                 color: context.palette.surfaceSubtle,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(0),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

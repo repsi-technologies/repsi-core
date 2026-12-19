@@ -327,7 +327,7 @@ class _Tile extends StatelessWidget {
     final palette = context.palette;
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(0)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 18, color: AppColors.primary),
         const SizedBox(height: 6),

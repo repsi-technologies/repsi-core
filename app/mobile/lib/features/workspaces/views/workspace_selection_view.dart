@@ -144,7 +144,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(0),
                     border: Border.all(color: context.palette.border),
                   ),
                   child: Column(
@@ -176,7 +176,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(0),
                           border: Border.all(color: context.palette.border, width: 1),
                           boxShadow: [
                             BoxShadow(
@@ -197,7 +197,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
                                     color: context.palette.primarySoft,
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: BorderRadius.circular(0),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -257,7 +257,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                                   decoration: BoxDecoration(
                                     color: AppColors.primary,
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(0),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -295,7 +295,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: context.palette.primarySoft,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(0),
                     border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
                   ),
                   child: Row(
@@ -332,7 +332,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: context.palette.surface,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(0),
                     border: Border.all(color: context.palette.border),
                   ),
                   child: Column(

@@ -120,10 +120,10 @@ class RepsiDataTable<T> extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(0),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -205,7 +205,7 @@ class RepsiDataTable<T> extends StatelessWidget {
     if (column.sortKey == null || onSort == null) return label;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(0),
       onTap: () => onSort!(column.sortKey!, active ? !sortAscending : true),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),

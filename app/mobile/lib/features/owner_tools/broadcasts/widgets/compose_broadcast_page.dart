@@ -152,7 +152,7 @@ class _ComposeBroadcastPageState extends ConsumerState<ComposeBroadcastPage> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Send now'),
           ),
@@ -338,9 +338,9 @@ class _ComposeBroadcastPageState extends ConsumerState<ComposeBroadcastPage> {
 InputDecoration _decoration(BuildContext context, String label) => InputDecoration(
       labelText: label,
       isDense: true,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
       enabledBorder:
-          OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: context.palette.border)),
+          OutlineInputBorder(borderRadius: BorderRadius.circular(0), borderSide: BorderSide(color: context.palette.border)),
     );
 
 class _AudienceSummary extends StatelessWidget {
@@ -374,7 +374,7 @@ class _AudienceSummary extends StatelessWidget {
       duration: const Duration(milliseconds: 150),
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${pr.recipientCount}', style: AppTypography.display.copyWith(color: p.text, fontSize: 28, height: 1)),

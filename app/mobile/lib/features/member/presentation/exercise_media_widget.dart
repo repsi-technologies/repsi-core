@@ -669,7 +669,7 @@ class _ExerciseDemonstrationMediaState extends State<ExerciseDemonstrationMedia>
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: context.palette.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -681,7 +681,7 @@ class _ExerciseDemonstrationMediaState extends State<ExerciseDemonstrationMedia>
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   child: const Icon(Icons.verified_rounded, color: AppColors.primary, size: 20),
                 ),
@@ -725,11 +725,10 @@ class _ExerciseDemonstrationMediaState extends State<ExerciseDemonstrationMedia>
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(ctx),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                 ),
-                child: const Text('Got it', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                child: const Text('Got it', style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -746,7 +745,7 @@ class _ExerciseDemonstrationMediaState extends State<ExerciseDemonstrationMedia>
     final effectiveUrl = ownUrl ?? (info?.gifUrl ?? '');
     final thumbUrl = info?.thumbUrl;
 
-    final radius = widget.borderRadius ?? BorderRadius.circular(12);
+    final radius = widget.borderRadius ?? BorderRadius.circular(0);
 
     Widget content;
 
@@ -882,7 +881,7 @@ class _ExerciseDemonstrationMediaState extends State<ExerciseDemonstrationMedia>
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(0),
                     border: Border.all(color: Colors.white24, width: 0.8),
                   ),
                   child: Text(

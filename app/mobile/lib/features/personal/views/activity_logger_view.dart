@@ -600,7 +600,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           color: p.primarySoft,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(0),
                         ),
                         child: Text(
                           'Prev (${_exercises[exIdx].previous!['performed_on']}): '
@@ -620,7 +620,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                               onTap: () => setState(() {
                                 _exercises[exIdx].sets[setIdx].setType = _nextSetType(_exercises[exIdx].sets[setIdx].setType);
                               }),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(0),
                               child: Container(
                                 width: 34,
                                 height: 34,
@@ -629,7 +629,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                                   color: _exercises[exIdx].sets[setIdx].setType == 'warmup'
                                       ? AppColors.warningSoft
                                       : p.surfaceSubtle,
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(0),
                                 ),
                                 child: Text(
                                   '${setIdx + 1}${_setTypeBadge(_exercises[exIdx].sets[setIdx].setType)}',

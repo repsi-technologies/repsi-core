@@ -85,8 +85,6 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
               icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
               label: Text(context.l10n.commonAdd),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
                 minimumSize: const Size(0, 40),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
               ),

@@ -377,7 +377,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
                   child: Row(children: [
                     Text('${cal.round()} kcal', style: AppTypography.headingSmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
                     const Spacer(),
@@ -438,7 +438,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
       builder: (dctx) => AlertDialog(
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(0),
             child: Image.memory(photo.bytes, height: 160, width: double.infinity, fit: BoxFit.cover),
           ),
           const SizedBox(height: 14),
@@ -541,7 +541,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(0),
                 child: Image.memory(photo.bytes, width: 72, height: 72, fit: BoxFit.cover),
               ),
               const SizedBox(width: 12),
@@ -572,7 +572,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       Expanded(
                         child: InkWell(
                           onTap: () => swap(i),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(0),
                           child: Row(children: [
                             FoodThumb.of(chosen[i], size: 42),
                             const SizedBox(width: 10),
@@ -677,7 +677,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
               const SizedBox(height: 12),
               Row(children: [
                 InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(0),
                   onTap: () async {
                     final src = await askPhotoSource(ctx, title: 'Add a photo of the dish');
                     if (src == null || !ctx.mounted) return;
@@ -689,7 +689,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       : Container(
                           width: 64,
                           height: 64,
-                          decoration: BoxDecoration(color: ctx.palette.primarySoft, borderRadius: BorderRadius.circular(16)),
+                          decoration: BoxDecoration(color: ctx.palette.primarySoft, borderRadius: BorderRadius.circular(0)),
                           child: const Icon(LucideIcons.imagePlus, color: AppColors.primary),
                         ),
                 ),
@@ -974,7 +974,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
           decoration: InputDecoration(
             hintText: 'Search 400+ dishes: idli, chicken, dosa…',
             prefixIcon: const Icon(LucideIcons.search, size: 18),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
             suffixIcon: _searchCtrl.text.isEmpty
                 ? null
                 : IconButton(
@@ -1120,7 +1120,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           onPressed: _load,
                           icon: const Icon(LucideIcons.refreshCw, size: 16),
                           label: const Text('Try again'),
-                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(160, 46), shape: const StadiumBorder()),
+                          style: FilledButton.styleFrom(minimumSize: const Size(160, 46), shape: const RoundedRectangleBorder()),
                         ),
                       ],
                     ),
@@ -1139,7 +1139,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       Container(
                         decoration: BoxDecoration(
                           color: p.surface,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(0),
                           border: Border.all(color: p.border),
                         ),
                         child: Row(
@@ -1342,7 +1342,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                                               side: const BorderSide(color: AppColors.primary),
                                               minimumSize: const Size(0, 36),
                                               padding: EdgeInsets.zero,
-                                              shape: const StadiumBorder(),
+                                              shape: const RoundedRectangleBorder(),
                                             ),
                                             child: Text('+${ml}ml', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                                           ),
@@ -1505,9 +1505,9 @@ class _QuickAction extends StatelessWidget {
     final p = context.palette;
     return Material(
       color: filled ? AppColors.primary : p.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(0),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(0),
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();
@@ -1515,7 +1515,7 @@ class _QuickAction extends StatelessWidget {
         child: Container(
           height: 64,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(0),
             border: filled ? null : Border.all(color: p.border),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -1540,7 +1540,7 @@ class _MacroPill extends StatelessWidget {
     final g = (grams as num?)?.toDouble() ?? 0;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(0)),
       child: Text('$letter ${g == g.roundToDouble() ? g.toStringAsFixed(0) : g.toStringAsFixed(1)}g',
           style: AppTypography.caption.copyWith(color: color, fontWeight: FontWeight.w800, fontSize: 11)),
     );

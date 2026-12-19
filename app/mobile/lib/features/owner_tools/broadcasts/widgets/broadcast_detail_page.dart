@@ -44,7 +44,7 @@ class _BroadcastDetailPageState extends ConsumerState<BroadcastDetailPage> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Send queued'),
           ),

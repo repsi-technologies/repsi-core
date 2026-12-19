@@ -58,8 +58,6 @@ class _EventsViewState extends ConsumerState<EventsView> {
       floatingActionButton: widget.manage
           ? FloatingActionButton.extended(
               onPressed: _edit,
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
               icon: const Icon(Icons.add_rounded),
               label: const Text('New event'),
             )

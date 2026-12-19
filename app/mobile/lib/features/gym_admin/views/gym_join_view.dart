@@ -79,7 +79,7 @@ class _ShareCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: palette.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -96,7 +96,7 @@ class _ShareCard extends StatelessWidget {
           Center(
             child: Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(0)),
               child: Semantics(
                 label: 'QR code to join your gym',
                 image: true,
@@ -140,7 +140,7 @@ class _ShareCard extends StatelessWidget {
             onPressed: () => _copy(context, link, 'Join link copied. Paste it in WhatsApp or your gym group.'),
             icon: const Icon(LucideIcons.link, size: 18),
             label: const Text('Copy join link'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const StadiumBorder()),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const RoundedRectangleBorder()),
           ),
           const SizedBox(height: 10),
           Text(
@@ -169,7 +169,7 @@ class _RequestsCard extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: palette.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -178,7 +178,7 @@ class _RequestsCard extends ConsumerWidget {
           if (requests.valueOrNull?.isNotEmpty == true)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
               child: Text('${requests.value!.length}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
             ),
         ]),
@@ -288,7 +288,7 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
           ),
           FilledButton(
             onPressed: () => _act(true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, shape: const StadiumBorder(), visualDensity: VisualDensity.compact),
+            style: FilledButton.styleFrom(shape: const RoundedRectangleBorder(), visualDensity: VisualDensity.compact),
             child: const Text('Approve'),
           ),
         ],

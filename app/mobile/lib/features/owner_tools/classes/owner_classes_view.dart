@@ -146,8 +146,6 @@ class _OwnerClassesViewState extends ConsumerState<OwnerClassesView> with Single
       ),
       floatingActionButton: classes.hasValue
           ? FloatingActionButton.extended(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
               onPressed: onSchedule ? () => _scheduleAny(classes.value!) : () => _editClass(),
               icon: Icon(onSchedule ? LucideIcons.calendarPlus : LucideIcons.plus, size: 20),
               label: Text(onSchedule ? 'Schedule' : 'New class'),
@@ -176,7 +174,7 @@ class _ClassIcon extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(color: context.palette.primarySoft, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: context.palette.primarySoft, borderRadius: BorderRadius.circular(0)),
         child: const Icon(LucideIcons.dumbbell, size: 18, color: AppColors.primary),
       );
 }
@@ -289,7 +287,7 @@ class _SessionTile extends StatelessWidget {
         Container(
           width: 72,
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
           child: Column(children: [
             Text(_time.format(s.startsAt),
                 style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: p.text)),

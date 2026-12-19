@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// REPSI Typography System — IBM Plex Sans.
+/// REPSI Typography System: Barlow Condensed for headlines, IBM Plex Sans for everything else.
 /// Strictly follows REPSI DESIGN.md specifications:
-/// - Primary Family: IBM Plex Sans for headings, interface body, and labels.
+/// - Headlines (display, heading, headingMedium): Barlow Condensed, bold (heavier weights close up the counters
+///   of 0 and 8 at phone sizes). They sit larger than
+///   the Plex sizes they replaced because the face is narrow.
 /// - Tabular numbers for financial and metric data.
 class AppTypography {
   static const String fontFamily = 'IBM Plex Sans';
@@ -87,18 +89,18 @@ class AppTypography {
         )
       : t;
 
-  static TextStyle display = GoogleFonts.ibmPlexSans(
-    fontSize: 30,
+  static TextStyle display = GoogleFonts.barlowCondensed(
+    fontSize: 38,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.5,
-    height: 1.15,
+    letterSpacing: 0,
+    height: 1.0,
   );
 
-  static TextStyle heading = GoogleFonts.ibmPlexSans(
-    fontSize: 24,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.3,
-    height: 1.2,
+  static TextStyle heading = GoogleFonts.barlowCondensed(
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+    height: 1.02,
   );
 
   static TextStyle sectionHeading = GoogleFonts.ibmPlexSans(
@@ -136,11 +138,11 @@ class AppTypography {
 
   // Backward-compatible named styles
   static TextStyle get headingLarge => heading;
-  static TextStyle headingMedium = GoogleFonts.ibmPlexSans(
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.25,
-    height: 1.2,
+  static TextStyle headingMedium = GoogleFonts.barlowCondensed(
+    fontSize: 25,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+    height: 1.05,
   );
   static TextStyle get headingSmall => sectionHeading;
   static TextStyle bodySmall = GoogleFonts.ibmPlexSans(
@@ -186,49 +188,49 @@ class AppTypography {
   static TextTheme textTheme(
       Color textColor, Color secondaryColor, Color mutedColor) {
     return GoogleFonts.ibmPlexSansTextTheme().copyWith(
-      displayLarge: GoogleFonts.ibmPlexSans(
+      displayLarge: GoogleFonts.barlowCondensed(
+        fontSize: 38,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+        letterSpacing: 0,
+        height: 1.0,
+      ),
+      displayMedium: GoogleFonts.barlowCondensed(
+        fontSize: 33,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+        letterSpacing: 0,
+        height: 1.02,
+      ),
+      headlineLarge: GoogleFonts.barlowCondensed(
         fontSize: 30,
         fontWeight: FontWeight.w700,
         color: textColor,
-        letterSpacing: -0.5,
-        height: 1.15,
+        letterSpacing: 0,
+        height: 1.02,
       ),
-      displayMedium: GoogleFonts.ibmPlexSans(
-        fontSize: 26,
-        fontWeight: FontWeight.w600,
+      headlineMedium: GoogleFonts.barlowCondensed(
+        fontSize: 25,
+        fontWeight: FontWeight.w700,
         color: textColor,
-        letterSpacing: -0.4,
-        height: 1.18,
-      ),
-      headlineLarge: GoogleFonts.ibmPlexSans(
-        fontSize: 24,
-        fontWeight: FontWeight.w600,
-        color: textColor,
-        letterSpacing: -0.3,
-        height: 1.2,
-      ),
-      headlineMedium: GoogleFonts.ibmPlexSans(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: textColor,
-        letterSpacing: -0.25,
-        height: 1.2,
+        letterSpacing: 0,
+        height: 1.05,
       ),
       // Dialog titles default to headlineSmall; left unset it falls back to the light theme's black
       // text and AlertDialog titles disappear in dark mode.
-      headlineSmall: GoogleFonts.ibmPlexSans(
-        fontSize: 18,
+      headlineSmall: GoogleFonts.barlowCondensed(
+        fontSize: 23,
         fontWeight: FontWeight.w700,
         color: textColor,
-        letterSpacing: -0.2,
-        height: 1.25,
+        letterSpacing: 0,
+        height: 1.1,
       ),
-      displaySmall: GoogleFonts.ibmPlexSans(
-        fontSize: 22,
-        fontWeight: FontWeight.w600,
+      displaySmall: GoogleFonts.barlowCondensed(
+        fontSize: 28,
+        fontWeight: FontWeight.w700,
         color: textColor,
-        letterSpacing: -0.3,
-        height: 1.2,
+        letterSpacing: 0,
+        height: 1.05,
       ),
       titleLarge: GoogleFonts.ibmPlexSans(
         fontSize: 18,

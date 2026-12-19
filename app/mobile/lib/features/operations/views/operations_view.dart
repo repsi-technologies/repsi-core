@@ -377,7 +377,7 @@ class _LeadsTabState extends ConsumerState<_LeadsTab> {
                 labelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: selected ? Colors.white : _text(isDark)),
                 backgroundColor: _surface(isDark),
                 side: BorderSide(color: selected ? AppColors.primary : _border(isDark)),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(),
               );
             },
           ),
@@ -646,8 +646,6 @@ class _TeamTab extends ConsumerWidget {
                       icon: const Icon(Icons.person_add_rounded, size: 16),
                       label: Text(context.l10n.addTrainer),
                       style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44), 
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),

@@ -121,7 +121,7 @@ Future<void> _sheet(
       useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(0))),
       builder: (ctx) {
         final p = ctx.palette;
         return ConstrainedBox(
@@ -132,7 +132,7 @@ Future<void> _sheet(
               Row(children: [
                 Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
                   child: Icon(icon, color: AppColors.primary),
                 ),
                 const SizedBox(width: 12),

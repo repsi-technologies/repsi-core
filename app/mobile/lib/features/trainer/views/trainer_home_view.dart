@@ -93,7 +93,7 @@ const NotificationBell(),
                     borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                     gradient: const LinearGradient(
                         colors: AppColors.energyGradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
-                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 10))],
+
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(DateFormat.MMMMEEEEd(L10n.localeName).format(now),
@@ -188,7 +188,7 @@ const NotificationBell(),
                             final c = rows[n];
                             final clientName = c['name'] as String? ?? '';
                             return InkWell(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(0),
                               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                                   builder: (_) => TrainerClientDetailView(client: clientArgs(c)))),
                               child: SizedBox(
@@ -237,7 +237,7 @@ class UnreadBadge extends StatelessWidget {
           height: 22,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(11)),
+          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
           child: Text(count > 99 ? '99+' : '$count',
               style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
         ),
@@ -265,7 +265,7 @@ class SessionTile extends StatelessWidget {
         Container(
           width: 64,
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(0)),
           child: Column(children: [
             Text(DateFormat.jm(L10n.localeName).format(s.scheduledAt),
                 textAlign: TextAlign.center,
@@ -287,7 +287,7 @@ class SessionTile extends StatelessWidget {
             // Under the title, not trailing: Indic status words are too wide for a 320px row.
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
               child: Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -310,7 +310,7 @@ class _HeroStat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(0),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -358,7 +358,7 @@ class _InlineNote extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: palette.border),
       ),
       child: Row(children: [
@@ -429,7 +429,7 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
                     height: 38,
                     decoration: BoxDecoration(
                       color: isClockedIn ? const Color(0xFF10B981).withValues(alpha: 0.15) : palette.surfaceSecondary,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(0),
                     ),
                     child: Icon(
                       LucideIcons.clock3,
@@ -502,7 +502,7 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
                       style: IconButton.styleFrom(
                         backgroundColor: AppColors.primary.withValues(alpha: 0.12),
                         minimumSize: const Size(48, 48),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                       ),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const QrAttendanceView(staffScanner: true)),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../app/theme/repsi_palette.dart';
 import '../models/user_model.dart';
@@ -338,7 +337,7 @@ class RepsiSideNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final active = context.isDarkMode ? AppColors.primaryBright : AppColors.primary;
+    final active = palette.text;
 
     return Container(
       width: extended ? 240 : 76,
@@ -441,9 +440,9 @@ class RepsiSideNav extends StatelessWidget {
     final color = selected ? activeColor : palette.textSecondary;
     final tile = Material(
       color: selected ? palette.primarySoft : Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(0),
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(0),
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: extended ? 12 : 0, vertical: 11),

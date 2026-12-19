@@ -125,7 +125,7 @@ class _MyShiftViewState extends ConsumerState<MyShiftView> {
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
                     child: Row(children: [
                       Icon(LucideIcons.hourglass, size: 18, color: palette.warningDark),
                       const SizedBox(width: 10),
@@ -154,7 +154,7 @@ class _MyShiftViewState extends ConsumerState<MyShiftView> {
                             width: 44,
                             height: 44,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(10)),
+                            decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(0)),
                             child: Text(DateFormat.d(L10n.localeName).format(r.checkIn),
                                 style: AppTypography.sectionHeading.copyWith(color: palette.text)),
                           ),

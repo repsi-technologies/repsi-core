@@ -101,7 +101,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkPrimarySoft : context.palette.primarySoft,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(0),
               ),
               child: const Icon(LucideIcons.brainCircuit, size: 18, color: AppColors.primary),
             ),
@@ -351,14 +351,14 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                           HapticFeedback.selectionClick();
                           notifier.updateAnswer('days_per_week', day);
                         },
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(0),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? AppColors.primary
                                 : (isDark ? AppColors.darkSurfaceElevated : context.palette.surfaceSubtle),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(0),
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.primary
@@ -507,14 +507,14 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                           HapticFeedback.selectionClick();
                           notifier.updateDietAnswer('weight_kg', w);
                         },
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(0),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 9),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? const Color(0xFFF97316)
                                 : (isDark ? AppColors.darkSurfaceElevated : context.palette.surfaceSubtle),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(0),
                             border: Border.all(
                               color: isSelected
                                   ? const Color(0xFFF97316)
@@ -552,14 +552,14 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                           HapticFeedback.selectionClick();
                           notifier.updateDietAnswer('meals_per_day', m);
                         },
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(0),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? const Color(0xFFF97316)
                                 : (isDark ? AppColors.darkSurfaceElevated : context.palette.surfaceSubtle),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(0),
                             border: Border.all(
                               color: isSelected
                                   ? const Color(0xFFF97316)
@@ -641,7 +641,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF97316).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(0),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -689,7 +689,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(0),
                 ),
                 child: Row(
                   children: [
@@ -828,7 +828,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(0),
           border: Border.all(color: color.withValues(alpha: 0.25)),
         ),
         child: Column(
@@ -936,7 +936,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                             height: 28,
                             decoration: BoxDecoration(
                               color: context.palette.primarySoft,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(0),
                             ),
                             alignment: Alignment.center,
                             child: Text(
@@ -1286,7 +1286,7 @@ class _AiCreditsSummary extends StatelessWidget {
                   width: w,
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-                    decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${c['label']}', maxLines: 1, overflow: TextOverflow.ellipsis,
                           style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),
@@ -1377,14 +1377,14 @@ class _CoachOptionsState extends State<_CoachOptions> {
       final active = widget.asked == label;
       return Material(
         color: active ? p.primarySoft : p.surfaceSubtle,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(0),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(0),
           onTap: widget.busy ? null : onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(0),
               border: Border.all(color: active ? AppColors.primary : p.border),
             ),
             child: Row(children: [
