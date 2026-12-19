@@ -21,10 +21,10 @@ export default function MemberMembershipPage(props: { params: Promise<{ workspac
       </div>
 
       {/* Plan Card */}
-      <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-6 space-y-6 shadow-sm">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 space-y-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
           <div>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
               {t("memberMembership.activeBadge")}
             </span>
             <h2 className="text-xl font-bold text-[var(--text)] mt-2">{t("memberPortal.premiumAnnualPlan")}</h2>
@@ -68,7 +68,7 @@ export default function MemberMembershipPage(props: { params: Promise<{ workspac
           <button
             onClick={() => setRequestedRenewal(true)}
             disabled={requestedRenewal}
-            className={`inline-flex items-center justify-center gap-2 h-9 px-4 rounded-[8px] text-xs font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg text-xs font-semibold transition-all ${
               requestedRenewal
                 ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                 : "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"

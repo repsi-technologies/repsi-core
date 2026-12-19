@@ -4,7 +4,7 @@ function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>)
   return (
     <div
       className={cn(
-        "animate-pulse rounded-[6px] bg-[var(--border)]",
+        "animate-pulse rounded-lg bg-[var(--border)]",
         className
       )}
       {...props}
@@ -17,10 +17,10 @@ function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>)
  */
 function StatCardSkeleton() {
   return (
-    <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6">
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
       <div className="flex items-center justify-between mb-4">
         <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-8 w-8 rounded-[8px]" />
+        <Skeleton className="h-8 w-8 rounded-lg" />
       </div>
       <Skeleton className="h-8 w-32 mb-2" />
       <Skeleton className="h-3 w-20" />
@@ -38,7 +38,7 @@ function DashboardHeaderSkeleton() {
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-48" />
       </div>
-      <Skeleton className="h-9 w-32 rounded-[8px]" />
+      <Skeleton className="h-9 w-32 rounded-lg" />
     </div>
   );
 }
@@ -48,12 +48,12 @@ function DashboardHeaderSkeleton() {
  */
 function ChartSkeleton() {
   return (
-    <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6">
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
       <div className="flex items-center justify-between mb-6">
         <Skeleton className="h-5 w-36" />
-        <Skeleton className="h-8 w-24 rounded-[8px]" />
+        <Skeleton className="h-8 w-24 rounded-lg" />
       </div>
-      <Skeleton className="h-[220px] w-full rounded-[8px]" />
+      <Skeleton className="h-[220px] w-full rounded-lg" />
     </div>
   );
 }
@@ -79,7 +79,7 @@ function TableRowSkeleton({ cols = 5 }: { cols?: number }) {
  */
 function TableSkeleton({ rows = 8, cols = 5 }: { rows?: number; cols?: number }) {
   return (
-    <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
       {/* Header */}
       <div className="flex items-center gap-4 px-4 py-3 border-b border-[var(--border)] bg-[var(--background)]">
         {Array.from({ length: cols }).map((_, i) => (

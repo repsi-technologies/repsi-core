@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Megaphone, RefreshCw, Search, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,7 @@ function statusVariant(s: string): "active" | "expired" | "expiring" | "default"
 }
 
 function formatWhen(iso?: string | null) {
-  return iso ? new Date(iso.endsWith("Z") ? iso : `${iso}Z`).toLocaleString() : "—";
+  return iso ? apiDate(iso).toLocaleString() : "—";
 }
 
 function SummaryChips({ summary }: { summary: Partial<Record<DeliveryStatus, number>> }) {
@@ -109,7 +110,7 @@ function MemberPicker({ selected, onChange }: { selected: MemberHit[]; onChange:
       )}
       <div className="flex flex-wrap gap-1.5">
         {selected.map((m) => (
-          <span key={m.id} className="inline-flex items-center gap-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary-dark)] px-2.5 py-0.5 text-xs">
+          <span key={m.id} className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary-soft)] text-[var(--primary-dark)] px-2.5 py-0.5 text-xs">
             {m.first_name} {m.last_name}
             <button type="button" aria-label={tr("communications.remove_first_name", undefined, { first_name: m.first_name })} onClick={() => onChange(selected.filter((s) => s.id !== m.id))}>
               <X className="h-3 w-3" />

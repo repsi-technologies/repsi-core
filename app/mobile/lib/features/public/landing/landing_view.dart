@@ -110,10 +110,10 @@ class _TopBar extends StatelessWidget {
             FilledButton(
               onPressed: () => context.push(RouteNames.getStarted),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.ink,
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                 textStyle: AppTypography.button.copyWith(fontSize: 14),
               ),
               child: const Text('Get started'),
@@ -238,7 +238,6 @@ class _Headline extends StatelessWidget {
       fontSize: size,
       height: 1.04,
       fontWeight: FontWeight.w700,
-      letterSpacing: -size * 0.035,
       color: AppColors.inkText,
     );
     return Semantics(
@@ -381,7 +380,7 @@ class _RoleChoiceCardState extends State<RoleChoiceCard> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: surface,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(0),
               border: Border.all(color: border, width: lit ? 1.5 : 1),
               boxShadow: lit
                   ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.22), blurRadius: 32, offset: const Offset(0, 12))]
@@ -395,7 +394,7 @@ class _RoleChoiceCardState extends State<RoleChoiceCard> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: lit ? 0.22 : 0.14),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   child: Icon(widget.icon, color: accent, size: 22),
                 ),
@@ -497,7 +496,7 @@ class _Audiences extends StatelessWidget {
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
             color: AppColors.inkSurface.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(0),
             border: Border.all(color: AppColors.inkBorder),
           ),
           child: Column(
@@ -517,7 +516,7 @@ class _Audiences extends StatelessWidget {
       children: [
         Text(
           'Built for everyone in the gym, and everyone without one.',
-          style: AppTypography.heading.copyWith(fontSize: columns == 1 ? 22 : 28, color: AppColors.inkText, letterSpacing: -0.5),
+          style: AppTypography.heading.copyWith(fontSize: columns == 1 ? 22 : 28, color: AppColors.inkText),
         ),
         const SizedBox(height: 24),
         LayoutBuilder(builder: (context, constraints) {
@@ -568,7 +567,7 @@ class _InlineLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(0),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
         child: Text(
@@ -593,7 +592,7 @@ class _Glow extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment(0.7, -0.6),
             radius: 0.9,
-            colors: [Color(0x2EF15A24), Color(0x00101114)],
+            colors: [Color(0x1AFF5A1F), Color(0x00101114)],
           ),
         ),
       ),
@@ -661,7 +660,7 @@ class _MobileWelcome extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(0)),
               child: Icon(icon, color: AppColors.primaryBright, size: 22),
             ),
             const SizedBox(width: 14),
@@ -699,9 +698,9 @@ class _MobileWelcome extends StatelessWidget {
                     _Reveal(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('Train.\nTrack.',
-                            style: AppTypography.heading.copyWith(color: AppColors.inkText, fontSize: 44, height: 1.05, fontWeight: FontWeight.w800)),
+                            style: AppTypography.heading.copyWith(color: AppColors.inkText, fontSize: 64, height: 0.95, fontWeight: FontWeight.w700)),
                         Text('Progress.',
-                            style: AppTypography.heading.copyWith(color: AppColors.primaryBright, fontSize: 44, height: 1.1, fontWeight: FontWeight.w800)),
+                            style: AppTypography.heading.copyWith(color: AppColors.primaryBright, fontSize: 64, height: 1.0, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 12),
                         Text('Your workouts, runs, meals and gym in one app.',
                             style: AppTypography.body.copyWith(color: AppColors.inkTextSecondary, height: 1.4)),
@@ -724,10 +723,10 @@ class _MobileWelcome extends StatelessWidget {
                         context.push(RouteNames.login);
                       },
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.ink,
                         minimumSize: const Size.fromHeight(56),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                         textStyle: AppTypography.button.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
                       ),
                       child: const Text('Get started'),

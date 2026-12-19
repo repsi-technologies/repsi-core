@@ -24,7 +24,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
         <p className="text-xs text-[var(--text-muted)]">{label}</p>
         <p className="truncate font-mono text-sm text-[var(--text)]">{value}</p>
       </div>
-      <button type="button" onClick={copy} aria-label={`Copy ${label}`} className="shrink-0 rounded-[8px] p-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]">
+      <button type="button" onClick={copy} aria-label={`Copy ${label}`} className="shrink-0 rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]">
         {copied ? <Check className="h-4 w-4 text-[var(--success)]" /> : <Copy className="h-4 w-4" />}
       </button>
     </div>

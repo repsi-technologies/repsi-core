@@ -152,12 +152,12 @@ export default function OnboardingPage() {
                   <button type="button" disabled={!enabled} onClick={() => go(s.id)} aria-current={active ? "step" : undefined}
                     aria-label={`Step ${i + 1}: ${s.label}`}
                     className={cn(
-                      "flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed",
-                      active ? "bg-[var(--surface)] font-semibold text-[var(--text)] shadow-xs ring-1 ring-[var(--border)]" : enabled ? "text-[var(--text-secondary)] hover:bg-[var(--surface)]" : "text-[var(--text-disabled,#A6A8AC)]"
+                      "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed",
+                      active ? "bg-[var(--surface)] font-semibold text-[var(--text)] shadow-xs ring-1 ring-[var(--border)]" : enabled ? "text-[var(--text-secondary)] hover:bg-[var(--surface)]" : "text-[var(--text-disabled,#B0B0B0)]"
                     )}>
                     <span className={cn(
                       "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                      done ? "bg-[var(--primary)] text-white" : active ? "border-2 border-[var(--primary)] text-[var(--primary-dark)]" : "border border-[var(--border-strong,#C9C7C1)]"
+                      done ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : active ? "border-2 border-[var(--primary)] text-[var(--primary-dark)]" : "border border-[var(--border-strong,#B8B8B8)]"
                     )}>
                       {done ? <Check className="h-3.5 w-3.5" aria-label={t("onboarding.completed")} /> : i + 1}
                     </span>
@@ -194,7 +194,7 @@ export default function OnboardingPage() {
 
           {error && <FormAlert>{error}</FormAlert>}
 
-          <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
             {step === "business" && (
               <BusinessProfileForm
                 profile={state.profile}
@@ -271,7 +271,7 @@ export default function OnboardingPage() {
                     sub={`${Object.values(state.profile.opening_hours || {}).filter((d) => !d.closed).length} open days a week`} onEdit={() => go("preferences")} />
                   <Summary label={t("onboarding.branches")} value={`${branches.length} active`} sub={branches.map((b) => b.name).join(", ")} onEdit={() => go("branches")} />
                 </dl>
-                <p className="rounded-[10px] bg-[var(--primary-soft)] px-4 py-3 text-sm text-[var(--primary-dark)]">
+                <p className="rounded-lg bg-[var(--primary-soft)] px-4 py-3 text-sm text-[var(--primary-dark)]">
                   {t("onboarding.your_14_day_free_trial_starts")}
                 </p>
                 <StepNav onBack={() => go("team")}>
@@ -320,7 +320,7 @@ function StepNav({ onBack, children }: { onBack: () => void; children: React.Rea
 function Summary({ label, value, sub, onEdit }: { label: string; value: string; sub?: string; onEdit: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-[12px] border border-[var(--border)] p-4">
+    <div className="rounded-lg border border-[var(--border)] p-4">
       <div className="flex items-center justify-between gap-2">
         <dt className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">{label}</dt>
         <button type="button" onClick={onEdit} className="text-xs font-medium text-[var(--primary-dark)] hover:underline">{t("common.edit")}</button>
@@ -336,11 +336,11 @@ function Shell({ children, email }: { children: React.ReactNode; email?: string 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text)]">
       <header className="flex h-16 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-4 sm:px-6">
-        <Image src="/logos/logo-dark.png" alt="REPSI" width={120} height={40} className="h-7 w-auto object-contain dark:invert" priority />
+        <Image src="/logos/logo-dark.png" alt="REPSI" width={120} height={40} className="h-7 w-auto object-contain brand-logo" priority />
         <div className="flex min-w-0 items-center gap-3">
           {email && <span className="hidden truncate text-sm text-[var(--text-muted)] sm:inline">{email}</span>}
           <button type="button" onClick={() => logoutSession()}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--border)] px-3 text-sm font-medium hover:bg-[var(--surface-hover)]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 text-sm font-medium hover:bg-[var(--surface-hover)]"
             aria-label={t("onboarding.save_exit")}
             title={t("onboarding.your_progress_is_saved_sign_in")}>
             <LogOut className="h-4 w-4" aria-hidden /> <span>{t("onboarding.save_exit")}</span>
@@ -359,7 +359,7 @@ function OnboardingSkeleton() {
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:py-10" aria-busy="true">
         <div className="hidden space-y-2 lg:block">
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="h-10 animate-pulse rounded-[10px] bg-[var(--surface)]" />
+            <div key={i} className="h-10 animate-pulse rounded-lg bg-[var(--surface)]" />
           ))}
         </div>
         <div className="space-y-5">
@@ -367,7 +367,7 @@ function OnboardingSkeleton() {
             <div className="h-7 w-64 animate-pulse rounded-md bg-[var(--surface)]" />
             <div className="h-4 w-80 max-w-full animate-pulse rounded-md bg-[var(--surface)]" />
           </div>
-          <div className="h-80 animate-pulse rounded-[14px] border border-[var(--border)] bg-[var(--surface)]" />
+          <div className="h-80 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--surface)]" />
         </div>
       </div>
     </Shell>

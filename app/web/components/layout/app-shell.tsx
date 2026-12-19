@@ -16,7 +16,7 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <div className="flex h-screen overflow-hidden bg-[var(--background)]">
       {/* Desktop Sidebar — hidden on mobile */}
-      <div className="hidden lg:flex">
+      <div className="dark hidden text-[var(--text)] lg:flex">
         <Sidebar />
       </div>
 
@@ -33,7 +33,7 @@ export function AppShell({ children }: AppShellProps) {
         />
 
         {/* Scrollable Content */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="app-main flex-1 overflow-y-auto">
           <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-4 sm:py-8">
             {children}
           </div>

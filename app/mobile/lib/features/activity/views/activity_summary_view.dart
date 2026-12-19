@@ -134,7 +134,7 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
           children: [
             if (r.kind.usesGps && segments.any((s) => s.length >= 2))
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(0),
                 child: SizedBox(height: 220, child: RouteMap(segments: segments, interactive: false)),
               ),
             const SizedBox(height: 8),
@@ -223,9 +223,9 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: FilledButton(
               onPressed: _saving ? null : _save,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(54)),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
               child: _saving
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
                   : const Text('Save activity'),
             ),
           ),

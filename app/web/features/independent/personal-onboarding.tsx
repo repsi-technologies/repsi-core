@@ -251,7 +251,7 @@ function Choice({ selected, onClick, children }: { selected: boolean; onClick: (
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-11 rounded-full border px-3 text-sm font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
+      className={`min-h-11 rounded-lg border px-3 text-sm font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
         selected
           ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]"
           : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"

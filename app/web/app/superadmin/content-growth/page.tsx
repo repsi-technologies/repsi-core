@@ -493,7 +493,7 @@ export default function ContentAndGrowthAdminPage() {
                     </td>
                     <td className="p-3.5">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase ${
                           b.status === "published"
                             ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
                             : "bg-amber-500/20 text-amber-700 dark:text-amber-300"
@@ -576,7 +576,7 @@ export default function ContentAndGrowthAdminPage() {
                         {job.department}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        className={`px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase ${
                           job.status === "published"
                             ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
                             : "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
@@ -808,7 +808,7 @@ export default function ContentAndGrowthAdminPage() {
                       </td>
                       <td className="p-3.5">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase ${
                             p.status === "active"
                               ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
                               : p.status === "pending"

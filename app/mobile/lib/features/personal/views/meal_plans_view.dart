@@ -272,8 +272,6 @@ class _MealPlansViewState extends ConsumerState<MealPlansView> {
           ),
           floatingActionButton: Builder(
             builder: (ctx) => FloatingActionButton.extended(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
               onPressed: () => _create(const ['meal', 'recipe', 'day_plan'][DefaultTabController.of(ctx).index]),
               icon: const Icon(LucideIcons.plus),
               label: const Text('Create'),
@@ -314,7 +312,7 @@ class _MealPlansViewState extends ConsumerState<MealPlansView> {
         Center(
           child: FilledButton.icon(
             onPressed: () => _create(kind),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(),
             icon: const Icon(LucideIcons.plus, size: 16),
             label: Text(kind == 'day_plan' ? 'Create a day plan' : kind == 'recipe' ? 'Create a recipe' : 'Create a meal'),
           ),
@@ -375,7 +373,7 @@ class _MealCard extends StatelessWidget {
           for (final it in items.take(8))
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(99)),
+              decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
               child: Text(
                 '${it['emoji'] ?? '🍽️'} ${_fmt(it['quantity'] as num? ?? 1)}× ${it['food_name']}'
                 '${kind == 'day_plan' && it['meal_slot'] != null ? ' · ${slotLabel(it['meal_slot'].toString())}' : ''}',
@@ -392,7 +390,7 @@ class _MealCard extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
             onPressed: onLog,
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, shape: const StadiumBorder()),
+            style: FilledButton.styleFrom(shape: const RoundedRectangleBorder()),
             icon: const Icon(LucideIcons.zap, size: 16),
             label: Text(kind == 'day_plan' ? 'Log whole day' : 'Log it'),
           ),
@@ -569,7 +567,7 @@ class _MealBuilderViewState extends ConsumerState<MealBuilderView> {
           Row(children: [
             InkWell(
               onTap: _pickPhoto,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(0),
               child: _photo != null
                   ? FoodThumb(imageData: _photo!.dataUrl, size: 72)
                   : Container(
@@ -577,7 +575,7 @@ class _MealBuilderViewState extends ConsumerState<MealBuilderView> {
                       height: 72,
                       decoration: BoxDecoration(
                         color: p.primarySoft,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(0),
                         border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
                       ),
                       child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [

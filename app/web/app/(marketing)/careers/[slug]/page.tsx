@@ -56,7 +56,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
     const found = allJobs.find((j) => j.slug === slug);
     if (!found) {
       return (
-        <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] flex flex-col justify-between">
+        <div className="min-h-screen bg-[#111111] text-[#F5F5F5] flex flex-col justify-between">
           <MarketingNav />
           <div className="text-center py-40 px-4">
             <h1 className="text-3xl font-bold text-white mb-4">Position Not Found</h1>
@@ -135,7 +135,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
   };
 
   return (
-    <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
       <JsonLd data={jobSchema} />
       <MarketingNav />
 
@@ -272,7 +272,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
                     value={applicantName}
                     onChange={(e) => setApplicantName(e.target.value)}
                     placeholder="Jane Doe"
-                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -283,7 +283,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="jane@example.com"
-                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
               </div>
@@ -297,7 +297,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -307,7 +307,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
                     value={experienceYears}
                     onChange={(e) => setExperienceYears(e.target.value)}
                     placeholder="e.g. 4 years"
-                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
               </div>
@@ -319,7 +319,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
                   value={portfolioUrl}
                   onChange={(e) => setPortfolioUrl(e.target.value)}
                   placeholder="https://linkedin.com/in/..."
-                  className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                  className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                 />
               </div>
 
@@ -331,7 +331,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
                     value={resumeFileName}
                     onChange={(e) => setResumeFileName(e.target.value)}
                     placeholder="Attach or enter resume link / file name"
-                    className="flex-1 h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="flex-1 h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                   <button
                     type="button"
@@ -351,7 +351,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
                   value={coverLetter}
                   onChange={(e) => setCoverLetter(e.target.value)}
                   placeholder="Tell us briefly why you're interested in scaling Repsi..."
-                  className="w-full p-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                  className="w-full p-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                 />
               </div>
 

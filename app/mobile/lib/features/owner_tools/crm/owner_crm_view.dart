@@ -71,16 +71,12 @@ class _OwnerCrmViewState extends ConsumerState<OwnerCrmView> with SingleTickerPr
       0 || 1 => FloatingActionButton.extended(
           heroTag: 'crm-fab',
           onPressed: _addLead,
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
           icon: const Icon(LucideIcons.userPlus, size: 20),
           label: const Text('New lead'),
         ),
       2 => FloatingActionButton.extended(
           heroTag: 'crm-fab',
           onPressed: _addFollowUp,
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
           icon: const Icon(LucideIcons.calendarPlus, size: 20),
           label: const Text('Schedule'),
         ),
@@ -234,7 +230,7 @@ class _DashboardGrid extends ConsumerWidget {
             children: tiles,
           );
       return dash.when(
-        loading: () => grid([for (var i = 0; i < 4; i++) RepsiSkeleton(height: 92, borderRadius: BorderRadius.circular(18))]),
+        loading: () => grid([for (var i = 0; i < 4; i++) RepsiSkeleton(height: 92, borderRadius: BorderRadius.circular(0))]),
         // The pipeline below shows its own error with retry; keep the header quiet.
         error: (_, __) => const SizedBox.shrink(),
         data: (d) => grid([
@@ -301,7 +297,7 @@ class _Funnel extends StatelessWidget {
                 ),
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(0),
                     child: LinearProgressIndicator(
                       value: s.count / max,
                       minHeight: 8,
@@ -617,7 +613,7 @@ class _FollowUpCard extends StatelessWidget {
         Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(0)),
           child: Icon(_icon, size: 18, color: accent),
         ),
         const SizedBox(width: 12),

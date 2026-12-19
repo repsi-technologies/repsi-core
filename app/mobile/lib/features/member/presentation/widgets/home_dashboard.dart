@@ -56,10 +56,10 @@ class TodayActivityCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onSteps,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(0),
         child: Ink(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(0),
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -69,7 +69,7 @@ class TodayActivityCard extends StatelessWidget {
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(0),
             child: LayoutBuilder(builder: (context, c) {
               // Sized so the shoe ends above the stats row on any width.
               final shoeW = math.min(c.maxWidth * 0.54, 230.0);
@@ -147,7 +147,7 @@ class TodayActivityCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(0),
                             border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
                           ),
                           child: IntrinsicHeight(
@@ -173,10 +173,8 @@ class TodayActivityCard extends StatelessWidget {
                           icon: const Icon(LucideIcons.play, size: 18),
                           label: Text(startLabel),
                           style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
                             minimumSize: const Size.fromHeight(52),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                             textStyle: AppTypography.button.copyWith(fontWeight: FontWeight.w700, fontSize: 16),
                           ),
                         ),
@@ -238,7 +236,7 @@ class StreakPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: on ? AppColors.primary.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(0),
           border: Border.all(color: on ? AppColors.primary.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.12)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -385,10 +383,10 @@ class TodayProgressCard extends StatelessWidget {
           Expanded(
             child: InkWell(
               onTap: onSteps,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(0),
               child: Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: p.surfaceSubtle.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: p.surfaceSubtle.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(0)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     const Icon(LucideIcons.footprints, size: 22, color: AppColors.primary),
@@ -460,9 +458,9 @@ class _WaterTileState extends State<_WaterTile> {
     final ml = widget.waterMl + _optimistic;
     return Material(
       color: p.surfaceSubtle.withValues(alpha: 0.6),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(0),
       child: InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(0),
       onTap: () => showWaterEditSheet(context),
       child: Padding(
       padding: const EdgeInsets.all(12),
@@ -508,7 +506,7 @@ class _WaterTileState extends State<_WaterTile> {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   visualDensity: VisualDensity.compact,
                   textStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(),
                 ),
               ),
             ),

@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { AuthImage, openProtectedFile } from "@/components/ui/auth-image";
 import { useState, useEffect } from "react";
 import { 
@@ -223,7 +224,7 @@ export function PaymentVerificationQueue() {
             >
               {tab.label}
               {tab.id === "pending_review" && pendingCount > 0 && (
-            <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-[var(--info)] text-[var(--text-inverse)] font-bold">
+            <span className="ml-1.5 px-1.5 py-0.2 rounded-lg text-[10px] bg-[var(--info)] text-[var(--text-inverse)] font-bold">
                   {pendingCount}
                 </span>
               )}
@@ -268,7 +269,7 @@ export function PaymentVerificationQueue() {
       )}
 
       {/* Submissions Table */}
-      <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] shadow-xs overflow-hidden">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -347,7 +348,7 @@ export function PaymentVerificationQueue() {
                           {t("payments.ref_value", undefined, { value: sub.transaction_reference || sub.transaction_ref })}</span>
                       )}
                       {(sub.proof_check?.flags.length ?? 0) > 0 && (
-                        <span className="mt-1 inline-flex rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300"
+                        <span className="mt-1 inline-flex rounded-lg bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300"
                           title={sub.proof_check!.flags.map((f) => f.message).join(" · ")}>
                           Check proof ({sub.proof_check!.flags.length})
                         </span>
@@ -355,7 +356,7 @@ export function PaymentVerificationQueue() {
                     </td>
 
                     <td className="p-3.5 text-[var(--text-muted)]">
-                      {sub.payment_date || sub.submitted_at || sub.created_at ? new Date(sub.payment_date || sub.submitted_at || sub.created_at!).toLocaleDateString("en-IN", {
+                      {sub.payment_date || sub.submitted_at || sub.created_at ? apiDate(sub.payment_date || sub.submitted_at || sub.created_at!).toLocaleDateString("en-IN", {
                         day: "numeric",
                         month: "short",
                         hour: "2-digit",
@@ -365,15 +366,15 @@ export function PaymentVerificationQueue() {
 
                     <td className="p-3.5">
                       {sub.status === "pending_review" && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--info-soft)] text-[var(--info-foreground)] border border-[var(--info)]/20">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-[var(--info-soft)] text-[var(--info-foreground)] border border-[var(--info)]/20">
                           {richText(t("payments.clockpending_review"), { clock: <Clock className="w-3 h-3" /> })}</span>
                       )}
                       {sub.status === "approved" && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--success-soft)] text-[var(--success-foreground)] border border-[var(--success)]/20">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-[var(--success-soft)] text-[var(--success-foreground)] border border-[var(--success)]/20">
                           {richText(t("payments.checkcircle2approved"), { checkcircle2: <CheckCircle2 className="w-3 h-3" /> })}</span>
                       )}
                       {sub.status === "rejected" && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20" title={sub.rejection_reason || undefined}>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20" title={sub.rejection_reason || undefined}>
                           {richText(t("payments.xcirclerejected"), { xcircle: <XCircle className="w-3 h-3" /> })}</span>
                       )}
                     </td>
@@ -469,7 +470,7 @@ export function PaymentVerificationQueue() {
               </div>
               <div className="p-3 rounded-lg bg-[var(--surface)] border border-[var(--border)]">
                 <span className="text-[var(--text-muted)]">{t("payments.submission_date")}</span>
-                <p className="text-xs text-[var(--text)] mt-1">{selectedSub.submitted_at || selectedSub.payment_date || selectedSub.created_at ? new Date(selectedSub.submitted_at || selectedSub.payment_date || selectedSub.created_at!).toLocaleString() : t("payments.date_unavailable")}</p>
+                <p className="text-xs text-[var(--text)] mt-1">{selectedSub.submitted_at || selectedSub.payment_date || selectedSub.created_at ? apiDate(selectedSub.submitted_at || selectedSub.payment_date || selectedSub.created_at!).toLocaleString() : t("payments.date_unavailable")}</p>
               </div>
             </div>
 

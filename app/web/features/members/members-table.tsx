@@ -13,6 +13,7 @@ import {
   Ban,
   Trash2,
 } from "lucide-react";
+import { PaymentBadge } from "@/features/members/payment-badge";
 import { Badge } from "@/components/ui/badge";
 import { sectionLabel } from "@/lib/api";
 import { useMemberSections } from "@/features/members/use-member-sections";
@@ -32,7 +33,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import {
   cn,
   formatDate,
-  formatCurrency,
   getInitials,
 } from "@/lib/utils";
 import type { Member, MemberStatus, SortDirection } from "@/types";
@@ -292,7 +292,7 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
   }
 
   return (
-    <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)]">
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[768px]">
           {/* Head */}
@@ -344,13 +344,6 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
                 direction={sortDirection}
                 onSort={handleSort}
               />
-              <ColHeader
-                label={t("members.last_payment")}
-                column="payment"
-                activeColumn={sortColumn}
-                direction={sortDirection}
-                onSort={handleSort}
-              />
               <th className="px-4 py-3 w-12" />
             </tr>
           </thead>
@@ -365,9 +358,9 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
                 {/* Member */}
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8 flex-shrink-0">
+                    <Avatar className="h-12 w-12 flex-shrink-0">
                       {member.avatar && <AvatarImage src={member.avatar} alt={member.name} />}
-                      <AvatarFallback className="text-[10px]">
+                      <AvatarFallback className="text-sm">
                         {getInitials(member.name)}
                       </AvatarFallback>
                     </Avatar>
@@ -399,18 +392,21 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
 
                 {/* Status */}
                 <td className="px-4 py-3">
-                  <Badge variant={statusBadgeVariant[member.status]}>
-                    {statusLabel[member.status]}
-                  </Badge>
+                  <span className="flex flex-col items-start gap-1.5">
+                    <Badge variant={statusBadgeVariant[member.status]}>
+                      {statusLabel[member.status]}
+                    </Badge>
+                    <PaymentBadge payment={member.payment} />
+                  </span>
                 </td>
 
                 {/* Repsi Access */}
                 <td className="px-4 py-3">
                   {member.repsiAccess === "Connected" || member.userId ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                       {richText(t("members.spanconnected"), { span: <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" /> })}</span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2.5 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700/60">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2.5 py-0.5 rounded-lg border border-zinc-200 dark:border-zinc-700/60">
                       {richText(t("members.spannot_connected"), { span: <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" /> })}</span>
                   )}
                 </td>
@@ -442,13 +438,6 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
                     )}
                   >
                     {member.expiry ? formatDate(member.expiry) : "—"}
-                  </span>
-                </td>
-
-                {/* Last Payment */}
-                <td className="px-4 py-3">
-                  <span className="text-sm text-[var(--text-secondary)] tabular-nums">
-                    {member.lastPayment != null ? formatCurrency(member.lastPayment) : "—"}
                   </span>
                 </td>
 

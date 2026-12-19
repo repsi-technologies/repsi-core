@@ -127,7 +127,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
                 hintText: 'Search protein, creatine, watches…',
                 prefixIcon: const Icon(LucideIcons.search, size: 18),
                 isDense: true,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
               ),
               onSubmitted: (v) => setState(() => _search = v.trim()),
             ),
@@ -219,7 +219,7 @@ class _OfferCard extends StatelessWidget {
         children: [
           if (image != null && image.startsWith('https://'))
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Image.network(
@@ -263,7 +263,7 @@ class _OfferCard extends StatelessWidget {
                     const Spacer(),
                     if (coupon != null && coupon.isNotEmpty)
                       InkWell(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(0),
                         onTap: () {
                           Clipboard.setData(ClipboardData(text: coupon));
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copied code $coupon')));
@@ -272,7 +272,7 @@ class _OfferCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             color: p.primarySoft,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(0),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -350,7 +350,7 @@ class _Recommended extends ConsumerWidget {
                 onTap: () => onOpen(o),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   ClipRRect(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
                     child: SizedBox(
                       height: 100,
                       width: double.infinity,

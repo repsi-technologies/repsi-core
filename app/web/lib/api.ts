@@ -5,6 +5,7 @@
  * Uses Bearer JWT authentication for all protected workspace queries.
  */
 
+import { apiDate } from "@/lib/utils";
 import { API_BASE } from "@/lib/api-base";
 import { refreshAccessToken } from "@/lib/auth";
 
@@ -63,6 +64,13 @@ export interface CollectionsReport {
   }[];
 }
 
+/** Paid status staff see next to a member's photo; null when the signed-in person may not see payments. */
+export interface ApiPaymentLabel {
+  status: "paid" | "due" | "expired" | "no_plan" | "exempt";
+  amount_due: number;
+  overdue: boolean;
+}
+
 export interface ApiMember {
   id: string;
   name: string;
@@ -92,6 +100,7 @@ export interface ApiAttendance {
   terminalId?: string;
   gymLocationId?: string;
   avatarUrl?: string;
+  payment?: ApiPaymentLabel | null;
   planName?: string;
   membershipStatus?: string;
   notes?: string;
@@ -115,6 +124,7 @@ export interface ApiCurrentlyInside {
   person_type: "member" | "trainer";
   avatar_url?: string;
   phone?: string;
+  payment?: ApiPaymentLabel | null;
   plan_name?: string;
   membership_status?: string;
   check_in_time: string;
@@ -324,7 +334,7 @@ export interface ApiPayment {
   method: "upi" | "card" | "cash";
   plan: string;
   date: string;
-  status: "success" | "pending";
+  status: "success" | "pending" | "refunded" | "failed";
 }
 
 function getAuthCookie(): string | null {
@@ -460,7 +470,7 @@ export interface ApiAccessDecision {
 }
 
 export interface ApiAccessEligibility {
-  member: { id: string; name: string; phone?: string | null; avatar_url?: string | null; status: string; plan_name?: string | null };
+  member: { id: string; name: string; phone?: string | null; avatar_url?: string | null; status: string; plan_name?: string | null; payment?: ApiPaymentLabel | null };
   decision: ApiAccessDecision;
   can_override: boolean;
   active_visit: { id: string; check_in_time: string } | null;
@@ -600,15 +610,19 @@ export const repsiApi = {
   // Members
   async getMembers(): Promise<ApiMember[]> {
     try {
-      const res = await fetch(`${API_BASE}/members/`, {
-        headers: {
-          ...getAuthHeader(),
-        },
-        cache: "no-store",
-      });
+      // The API sends at most 100 members a page; callers expect the whole gym.
+      const page = (n: number) =>
+        fetch(`${API_BASE}/members/?page_size=100&page=${n}`, { headers: { ...getAuthHeader() }, cache: "no-store" });
+      const res = await page(1);
       if (res.ok) {
         const data = await res.json();
-        const list = Array.isArray(data) ? data : (data?.items || []);
+        const list = Array.isArray(data) ? data : [...(data?.items || [])];
+        const pages = Array.isArray(data) ? 1 : Math.ceil((data?.total || 0) / 100);
+        for (let n = 2; n <= pages; n++) {
+          const next = await page(n);
+          if (!next.ok) throw new Error("Could not load every member");
+          list.push(...((await next.json())?.items || []));
+        }
         return list.map((m: any) => ({
           id: m.id,
           name: `${m.first_name || ""} ${m.last_name || ""}`.trim(),
@@ -617,7 +631,7 @@ export const repsiApi = {
           status: m.status || "active",
           plan: m.plan_name || "Monthly",
           joinedDate: m.joined_date || new Date().toLocaleDateString("en-GB"),
-          avatarUrl: undefined,
+          avatarUrl: m.avatar_url || undefined,
           gender: m.gender,
           emergencyContact: m.emergency_contact,
         }));
@@ -630,13 +644,25 @@ export const repsiApi = {
     }
   },
 
+  /** Set a member's photo (camera or file). Returns the updated member. */
+  async uploadMemberPhoto(id: string, file: File): Promise<any> {
+    const form = new FormData();
+    form.append("file", file);
+    return uploadAuthorized(`/members/${id}/photo`, form, "Could not save the photo");
+  },
+
+  async removeMemberPhoto(id: string): Promise<any> {
+    return memberRequest(`/members/${id}/photo`, "DELETE", undefined, "Could not remove the photo");
+  },
+
   async createMember(member: {
     name: string;
-    email: string;
+    email?: string;
     phone: string;
     password?: string;
     plan?: string;
     gender?: string;
+    dateOfBirth?: string;
     emergencyContact?: string;
     startDate?: string;
     category?: MemberCategory;
@@ -660,6 +686,7 @@ export const repsiApi = {
     if (member.password && member.password.trim()) payload.password = member.password.trim();
     if (member.startDate) payload.start_date = member.startDate;
     if (member.gender) payload.gender = member.gender;
+    if (member.dateOfBirth) payload.date_of_birth = member.dateOfBirth;
     if (member.emergencyContact) payload.emergency_contact = member.emergencyContact;
     if (member.category) payload.member_category = member.category;
     if (member.feeExempt !== undefined) payload.fee_exempt = member.feeExempt;
@@ -1154,10 +1181,10 @@ export const repsiApi = {
             trainerId: a.trainer_id || undefined,
             personType: (a.person_type || (a.trainer_id ? "trainer" : "member")) as "member" | "trainer",
             checkInTime: a.check_in_time
-              ? new Date(a.check_in_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              ? apiDate(a.check_in_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
               : "",
             checkOutTime: a.check_out_time
-              ? new Date(a.check_out_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              ? apiDate(a.check_out_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
               : undefined,
             durationMinutes: a.duration_minutes,
             durationFormatted: a.duration_formatted || "0m",
@@ -1167,6 +1194,8 @@ export const repsiApi = {
             terminalId: a.terminal_id,
             gymLocationId: a.gym_location_id,
             notes: a.notes,
+            avatarUrl: a.avatar_url || undefined,
+            payment: a.payment ?? null,
           }));
         }
       }
@@ -1393,7 +1422,7 @@ export const repsiApi = {
   },
 
   async getMyHealthSummary(days = 7): Promise<ApiHealthSummary> {
-    return memberRequest(`/health/daily?days=${days}`, "GET", undefined, "Couldn't load your activity");
+    return memberRequest(`/health/daily?days=${days}&today=${new Date().toLocaleDateString("en-CA")}`, "GET", undefined, "Couldn't load your activity");
   },
 
   async deleteMyHealthData(): Promise<{ deleted: number }> {
@@ -1638,7 +1667,7 @@ export const repsiApi = {
             amount: p.amount,
             method: p.method || "upi",
             plan: "Membership Plan",
-            date: p.paid_at ? new Date(p.paid_at).toLocaleDateString("en-GB") : "",
+            date: p.paid_at ? apiDate(p.paid_at).toLocaleDateString("en-GB") : "",
             status: p.status || "success",
           }));
         }
@@ -1654,7 +1683,6 @@ export const repsiApi = {
     memberName: string;
     amount: number;
     method: "upi" | "card" | "cash";
-    plan: string;
   }): Promise<ApiPayment> {
     const res = await fetch(`${API_BASE}/payments/`, {
       method: "POST",
@@ -1681,7 +1709,7 @@ export const repsiApi = {
       memberName: payment.memberName,
       amount: p.amount,
       method: payment.method,
-      plan: payment.plan,
+      plan: "Membership Plan",
       date: new Date().toLocaleDateString("en-GB"),
       status: "success",
     };

@@ -34,7 +34,7 @@ export default function CareersPage() {
   }, [jobs, selectedDept]);
 
   return (
-    <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
       <MarketingNav />
 
       {/* Hero Section */}

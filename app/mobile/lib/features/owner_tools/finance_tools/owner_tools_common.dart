@@ -324,7 +324,7 @@ class OwnerInlineEmpty extends StatelessWidget {
         Container(
           width: 36,
           height: 36,
-          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
           child: Icon(icon, size: 18, color: p.textMuted),
         ),
         const SizedBox(width: AppSpacing.md),

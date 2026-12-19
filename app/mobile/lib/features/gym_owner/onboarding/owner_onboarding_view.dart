@@ -796,7 +796,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
                   child: Icon(icon, size: 20, color: context.isDarkMode ? AppColors.primaryBright : AppColors.primaryDark),
                 ),
                 const SizedBox(width: 14),
@@ -932,12 +932,12 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             minimumSize: const Size(0, 48),
             foregroundColor: p.text,
             side: BorderSide(color: p.border),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
           ),
         );
     Widget row(String label, Widget trailing) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border)),
+          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
           child: Row(children: [
             Expanded(child: Text(label, style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text))),
             trailing,
@@ -996,7 +996,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: p.surface,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(0),
                 border: Border.all(color: p.border),
               ),
               child: _logoUrl != null
@@ -1038,7 +1038,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: p.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: done ? AppColors.success.withValues(alpha: 0.5) : p.border),
       ),
       child: Column(
@@ -1184,7 +1184,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
         if (_plans.isEmpty)
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
             child: Text('No plans yet. Add at least one below.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
           )
         else
@@ -1192,7 +1192,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
-              decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border)),
+              decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1571,7 +1571,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
                 height: 72,
                 clipBehavior: Clip.antiAlias,
                 decoration:
-                    BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(12), border: Border.all(color: p.border)),
+                    BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
                 child: _qrPreview != null
                     ? Image.memory(Uint8List.fromList(_qrPreview!), fit: BoxFit.cover)
                     : Icon(LucideIcons.qrCode, color: p.textMuted),
@@ -1647,7 +1647,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             'Ready to open your gym', 'Your free trial starts now. Next on your dashboard: add your first members or share your gym code.'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
+          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
           child: Column(children: [
             line(LucideIcons.building2, 'Gym', '${profile['name'] ?? _name.text}'),
             Divider(height: 1, color: p.border),
@@ -1678,7 +1678,7 @@ class _VerifiedChip extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: p.successSoft, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: p.successSoft, borderRadius: BorderRadius.circular(0)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(LucideIcons.badgeCheck, size: 14, color: p.success),
         const SizedBox(width: 4),

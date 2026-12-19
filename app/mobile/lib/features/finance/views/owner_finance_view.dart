@@ -294,7 +294,7 @@ class _DuesSection extends ConsumerWidget {
                         if (i > 0) Divider(height: 1, indent: 64, color: _border(d)),
                         ListTile(
                           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                          leading: RepsiAvatar(name: list[i].member, size: 36),
+                          leading: RepsiAvatar(name: list[i].member, imageUrl: list[i].avatarUrl, size: 44),
                           title: Text(list[i].member, style: AppTypography.bodySmall.copyWith(color: _text(d), fontWeight: FontWeight.w600)),
                           subtitle: Text(
                             list[i].daysOverdue > 0 ? context.l10n.financeDaysOverdue(list[i].daysOverdue) : context.l10n.dueNow,

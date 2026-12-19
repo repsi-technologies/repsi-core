@@ -124,7 +124,7 @@ export default function QRDisplayScreenPage(props: { params: Promise<{ workspace
       <main className="flex flex-col items-center justify-center my-auto text-center space-y-6 z-10 py-6">
         {/* Welcome Tag */}
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold tracking-widest uppercase shadow-sm">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold tracking-widest uppercase shadow-sm">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
             <span>WELCOME</span>
           </div>

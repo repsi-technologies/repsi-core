@@ -74,21 +74,21 @@ export default function PartnerPortalPage() {
   const getStatusBadge = (status: ReferralRecord["status"]) => {
     switch (status) {
       case "paid":
-        return <span className="px-2.5 py-0.5 rounded-full bg-[var(--primary)]/20 text-[var(--primary-dark)] text-[11px] font-bold">Paid</span>;
+        return <span className="px-2.5 py-0.5 rounded-lg bg-[var(--primary)]/20 text-[var(--primary-dark)] text-[11px] font-bold">Paid</span>;
       case "payable":
-        return <span className="px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-[11px] font-bold">Payable</span>;
+        return <span className="px-2.5 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 text-[11px] font-bold">Payable</span>;
       case "confirmed":
-        return <span className="px-2.5 py-0.5 rounded-full bg-[var(--success-soft)] text-[var(--success-foreground)] text-[11px] font-bold">Confirmed</span>;
+        return <span className="px-2.5 py-0.5 rounded-lg bg-[var(--success-soft)] text-[var(--success-foreground)] text-[11px] font-bold">Confirmed</span>;
       case "pending":
-        return <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">Pending (Hold)</span>;
+        return <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-bold">Pending (Hold)</span>;
       case "cancelled":
-        return <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-bold">Cancelled / Refunded</span>;
+        return <span className="px-2.5 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-bold">Cancelled / Refunded</span>;
     }
   };
 
   if (!currentPartner) {
     return (
-      <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] flex flex-col justify-between">
+      <div className="min-h-screen bg-[#111111] text-[#F5F5F5] flex flex-col justify-between">
         <MarketingNav />
         <div className="text-center py-40">
           <p className="text-zinc-400">Loading Partner Dashboard...</p>
@@ -99,7 +99,7 @@ export default function PartnerPortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
       <MarketingNav />
 
       {/* Top Bar Header */}
@@ -153,7 +153,7 @@ export default function PartnerPortalPage() {
                 Share either your URL or custom coupon code with gym owners. Commissions are locked on first purchase.
               </p>
             </div>
-            <div className="text-xs font-bold text-[var(--primary-dark)] bg-[var(--primary)]/15 px-3 py-1 rounded-full border border-[var(--primary)]/30">
+            <div className="text-xs font-bold text-[var(--primary-dark)] bg-[var(--primary)]/15 px-3 py-1 rounded-lg border border-[var(--primary)]/30">
               Commission Rate: {currentPartner.commissionRate}%
             </div>
           </div>

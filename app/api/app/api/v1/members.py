@@ -6,13 +6,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, 
 from sqlalchemy.orm import Session
 from sqlalchemy import func, or_
 from pydantic import BaseModel
+from app.core.config import settings
 from app.core.database import get_db
+from app.core.images import ImageUploadFailed, delete_image, read_local_image, upload_image, validate_image
 from app.core.security import get_password_hash
 from app.models.member import Member, MemberStatus, Membership, MembershipPlan
 from app.models.user import User, WorkspaceMember, UserRole
 import json
 from app.schemas.member import (
-    MemberCreate, MemberUpdate, MemberResponse, MemberListResponse, CheckContactRequest, CheckContactResponse,
+    MemberCreate, MemberUpdate, MemberResponse, PaymentLabel, MemberListResponse, CheckContactRequest, CheckContactResponse,
     MemberStatusChangeRequest, MemberNoteCreate, MemberNoteResponse, MemberHistoryItem,
     MemberSelfResponse, MemberSelfUpdate, SelfMembershipItem, SelfPaymentItem,
 )
@@ -84,6 +86,19 @@ def trainer_member_reach(db: Session, tenant: TenantContext) -> Optional[set]:
     return FitnessActor(db, tenant).client_ids() or set()
 
 
+def _member_responses(db: Session, tenant: TenantContext, members: List[Member]) -> List[MemberResponse]:
+    """Members as staff see them: photo, plus the paid/due/expired label when they may see payments."""
+    from app.core.permissions import has_permission
+    from app.services.payment_status import payment_labels
+
+    out = [MemberResponse.model_validate(m) for m in members]
+    if has_permission(db, tenant, "payments.view"):
+        labels = payment_labels(db, tenant.workspace_id, [m.id for m in members])
+        for m in out:
+            m.payment = PaymentLabel(**labels[m.id]) if m.id in labels else None
+    return out
+
+
 def require_member_mutation_access(tenant: TenantContext = Depends(get_current_tenant)) -> TenantContext:
     allowed = {UserRole.OWNER.value, UserRole.SUPER_ADMIN.value, UserRole.ADMIN.value, UserRole.MANAGER.value, UserRole.STAFF.value}
     role_str = tenant.role.value if hasattr(tenant.role, "value") else str(tenant.role)
@@ -119,7 +134,7 @@ def list_members(
         joined_to=joined_to, include_archived=include_archived,
         member_ids=trainer_member_reach(db, tenant), category=category,
     )
-    items = repo.search(**filters, sort=sort, skip=skip, limit=page_size)
+    items = _member_responses(db, tenant, repo.search(**filters, sort=sort, skip=skip, limit=page_size))
     total = repo.count_search(**filters)
     return MemberListResponse(items=items, total=total, page=page, page_size=page_size)
 
@@ -223,7 +238,7 @@ def _self_response(db: Session, member: Member) -> MemberSelfResponse:
     ).order_by(Payment.paid_at.desc()).limit(100).all()
     return MemberSelfResponse(
         id=member.id, first_name=member.first_name, last_name=member.last_name, email=member.email,
-        phone=member.phone, avatar_url=member.avatar_url, gender=member.gender,
+        phone=member.phone, avatar_url=member.photo_url, gender=member.gender,
         date_of_birth=member.date_of_birth, emergency_contact=member.emergency_contact,
         status=member.status, joined_date=member.joined_date,
         memberships=[
@@ -281,7 +296,7 @@ def get_member(
     reach = trainer_member_reach(db, tenant)
     if not member or (reach is not None and member.id not in reach):
         raise HTTPException(status_code=404, detail="Member not found in this workspace")
-    return member
+    return _member_responses(db, tenant, [member])[0]
 
 
 @router.post("", response_model=MemberResponse, status_code=status.HTTP_201_CREATED)
@@ -428,7 +443,7 @@ def update_member(
     if changed:
         record_member_event(db, member, "profile_updated", tenant.user_id, details={"fields": changed})
     updated = repo.update(member, **update_dict)
-    return updated
+    return _member_responses(db, tenant, [updated])[0]
 
 
 def _member_or_404(db: Session, tenant: TenantContext, member_id: str) -> Member:
@@ -436,6 +451,61 @@ def _member_or_404(db: Session, tenant: TenantContext, member_id: str) -> Member
     if not member:
         raise HTTPException(status_code=404, detail="Member not found")
     return member
+
+
+# ─── Photo ─────────────────────────────────────────────────────────────
+
+
+def _photo_url_prefix(member_id: str) -> str:
+    return f"/api/v1/members/photos/{member_id}"
+
+
+@router.post("/{id}/photo", response_model=MemberResponse)
+async def upload_member_photo(
+    id: str,
+    file: UploadFile = File(...),
+    tenant: TenantContext = Depends(require_member_mutation_access),
+    db: Session = Depends(get_db),
+):
+    """The gym's photo of a member, shown to staff at check-in. Members set their own from their account."""
+    member = _member_or_404(db, tenant, id)
+    data = await file.read(settings.AVATAR_MAX_BYTES + 1)
+    mime = validate_image(data, settings.AVATAR_MAX_BYTES, "Member photo")
+    previous = member.avatar_url
+    try:
+        member.avatar_url = upload_image(f"members/{member.id}", data, mime, _photo_url_prefix(member.id))
+    except ImageUploadFailed:
+        raise HTTPException(status_code=502, detail="We couldn't upload the photo. Please try again.")
+    record_member_event(db, member, "photo_updated", tenant.user_id)
+    db.commit()
+    delete_image(previous, f"members/{member.id}", _photo_url_prefix(member.id))
+    return _member_responses(db, tenant, [member])[0]
+
+
+@router.delete("/{id}/photo", response_model=MemberResponse)
+def delete_member_photo(
+    id: str,
+    tenant: TenantContext = Depends(require_member_mutation_access),
+    db: Session = Depends(get_db),
+):
+    member = _member_or_404(db, tenant, id)
+    previous = member.avatar_url
+    if previous:
+        member.avatar_url = None
+        record_member_event(db, member, "photo_removed", tenant.user_id)
+        db.commit()
+        delete_image(previous, f"members/{member.id}", _photo_url_prefix(member.id))
+    return _member_responses(db, tenant, [member])[0]
+
+
+@router.get("/photos/{member_id}/{filename}", include_in_schema=False)
+def get_member_photo(member_id: str, filename: str):
+    """Photos on the storage backend, under unguessable names (same model as account photos)."""
+    found = read_local_image(f"members/{member_id}", filename)
+    if not found:
+        raise HTTPException(status_code=404, detail="Photo not found.")
+    data, mime = found
+    return Response(content=data, media_type=mime, headers={"Cache-Control": "private, max-age=31536000, immutable"})
 
 
 @router.post("/{id}/status", response_model=MemberResponse)
@@ -736,8 +806,10 @@ def delete_member(
                 db.flush()
 
     # Delete the member record (cascades to memberships, attendance, payments)
+    photo, member_id = member.avatar_url, member.id
     db.delete(member)
     db.commit()
+    delete_image(photo, f"members/{member_id}", _photo_url_prefix(member_id))
     return {"status": "success", "message": "Member and user record removed successfully"}
 
 

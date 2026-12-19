@@ -96,7 +96,7 @@ export function ProgramsList({ basePath }: { basePath: string }) {
           <Card className="p-6 border-dashed border-2 border-[var(--primary)]/30 bg-gradient-to-br from-[var(--primary-soft)]/30 via-transparent to-transparent space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--primary-dark)]">
+                <div className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--primary-dark)]">
                   <Sparkles className="h-3.5 w-3.5" /> Instant Workout Templates
                 </div>
                 <h3 className="text-base font-bold text-[var(--text)]">Quick Start: Beginner, Intermediate & Chest Splits</h3>

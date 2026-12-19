@@ -58,7 +58,7 @@ class _ProgressDashboardViewState extends State<ProgressDashboardView> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(0),
                     border: Border.all(color: context.palette.border),
                   ),
                   padding: const EdgeInsets.all(3),
@@ -75,7 +75,7 @@ class _ProgressDashboardViewState extends State<ProgressDashboardView> {
                             duration: const Duration(milliseconds: 200),
                             decoration: BoxDecoration(
                               color: isSelected ? context.palette.primarySoft : Colors.transparent,
-                              borderRadius: BorderRadius.circular(9),
+                              borderRadius: BorderRadius.circular(0),
                             ),
                             alignment: Alignment.center,
                             child: Text(
@@ -201,7 +201,7 @@ class _ProgressDashboardViewState extends State<ProgressDashboardView> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: context.palette.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(0),
                     border: Border.all(color: context.palette.border),
                   ),
                   child: Row(
@@ -441,7 +441,7 @@ class _ProgressDashboardViewState extends State<ProgressDashboardView> {
           padding: const EdgeInsets.all(20),
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
           ),
           child: SafeArea(
             child: Column(
@@ -476,7 +476,7 @@ class _ProgressDashboardViewState extends State<ProgressDashboardView> {
                   onPressed: () {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.l10n.commonSaved), backgroundColor: AppColors.primary),
+                      SnackBar(content: Text(context.l10n.commonSaved)),
                     );
                   },
                 ),
@@ -502,7 +502,7 @@ class _MeasurementTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
         color: context.palette.surfaceSubtle,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: context.palette.border),
       ),
       child: Column(

@@ -65,7 +65,7 @@ class AdminDashboardView extends ConsumerWidget {
         runSpacing: 12,
         children: List.generate(
           desktop ? 8 : 4,
-          (_) => const RepsiSkeleton(width: 220, height: 104, borderRadius: BorderRadius.all(Radius.circular(14))),
+          (_) => const RepsiSkeleton(width: 220, height: 104, borderRadius: BorderRadius.all(Radius.circular(0))),
         ),
       );
 }
@@ -193,7 +193,7 @@ class _StatCard extends StatelessWidget {
     final valueColor = stat.warn ? p.warning : (stat.accent ? (context.isDarkMode ? AppColors.primaryBright : p.primaryDark) : p.text);
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -224,7 +224,7 @@ class _Panel extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -262,7 +262,7 @@ class _Bars extends StatelessWidget {
                     const SizedBox(height: 4),
                     Container(
                       height: 110 * (value / max) + 2,
-                      decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(6)),
+                      decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(0)),
                     ),
                     const SizedBox(height: 6),
                     Text(label, maxLines: 1, overflow: TextOverflow.clip, style: AppTypography.caption.copyWith(fontSize: 11, color: p.textMuted)),
@@ -320,7 +320,7 @@ class _Health extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return health.when(
-      loading: () => const RepsiSkeleton(width: double.infinity, height: 120, borderRadius: BorderRadius.all(Radius.circular(12))),
+      loading: () => const RepsiSkeleton(width: double.infinity, height: 120, borderRadius: BorderRadius.all(Radius.circular(0))),
       error: (e, _) => Text(e is ApiError ? e.message : 'Health checks unavailable.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
       data: (h) {
         final metrics = [for (final m in (h['metrics'] as List? ?? const [])) Map<String, dynamic>.from(m as Map)];

@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarPlus, Plus, Users, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -300,7 +301,7 @@ export function ClassesManager() {
   const byDay = useMemo(() => {
     const groups: Record<string, ClassSession[]> = {};
     for (const s of sessions || []) {
-      const key = new Date(s.starts_at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
+      const key = apiDate(s.starts_at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
       (groups[key] ||= []).push(s);
     }
     return Object.entries(groups);
@@ -368,7 +369,7 @@ export function ClassesManager() {
                       <span>
                         <span className="font-medium text-[var(--text)]">{s.class_name}</span>
                         <span className="text-sm text-[var(--text-muted)]">
-                          {" "}· {new Date(s.starts_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
+                          {" "}· {apiDate(s.starts_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
                           {s.room ? ` · ${s.room}` : ""}
                         </span>
                       </span>

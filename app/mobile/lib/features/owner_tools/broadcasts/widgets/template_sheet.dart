@@ -82,9 +82,9 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
   InputDecoration _decoration(String label) => InputDecoration(
         labelText: label,
         isDense: true,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: context.palette.border)),
+            borderRadius: BorderRadius.circular(0), borderSide: BorderSide(color: context.palette.border)),
       );
 
   @override

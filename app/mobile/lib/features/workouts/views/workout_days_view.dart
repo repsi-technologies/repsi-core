@@ -374,7 +374,7 @@ class _MonthCalendar extends StatelessWidget {
                     selected: isSel,
                     label: '${DateFormat.MMMEd().format(d)}${done ? ', workout done' : ''}',
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(0),
                       onTap: future ? null : () => onSelect(d),
                       child: SizedBox(
                         height: 40,
@@ -436,11 +436,11 @@ class _RoutineCard extends StatelessWidget {
     return Material(
       color: done ? AppColors.primary.withValues(alpha: 0.12) : p.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(0),
         side: BorderSide(color: done ? AppColors.primary : p.border, width: done ? 1.5 : 1),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(0),
         onTap: onOpen,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 10, 12),
@@ -449,7 +449,7 @@ class _RoutineCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
                 child: Icon(routineIcon(routine.key, routine.name), size: 20, color: AppColors.primary),
               ),
               const Spacer(),
@@ -509,11 +509,11 @@ class _AddDayCard extends StatelessWidget {
     final p = context.palette;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(0),
       child: Container(
         height: 124,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(0),
           border: Border.all(color: p.borderStrong, style: BorderStyle.solid),
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -551,7 +551,7 @@ class _FirstRun extends StatelessWidget {
           onPressed: onPick,
           icon: const Icon(LucideIcons.plus, size: 18),
           label: const Text('Pick my workout days'),
-          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(48)),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         ),
       ]),
     );
@@ -662,7 +662,7 @@ class _PickDaysSheetState extends State<_PickDaysSheet> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _picked.isEmpty && _custom.text.trim().length < 2 ? null : done,
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             child: Text(_picked.isEmpty && _custom.text.trim().length < 2
                 ? 'Pick at least one'
                 : 'Add ${_picked.length + (_custom.text.trim().length >= 2 ? 1 : 0)}'),
@@ -687,7 +687,7 @@ class _LevelPreview extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: p.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: p.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -707,9 +707,9 @@ class _LevelPreview extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 6),
             child: InkWell(
               onTap: () => showExerciseGuide(context, e.name),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(0),
               child: Row(children: [
-                ExerciseDemo(name: e.name, size: 36, animate: false, radius: BorderRadius.circular(8)),
+                ExerciseDemo(name: e.name, size: 36, animate: false, radius: BorderRadius.circular(0)),
                 const SizedBox(width: 10),
                 Expanded(
                     child: Text(e.name,

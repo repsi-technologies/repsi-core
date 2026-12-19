@@ -442,7 +442,7 @@ class _Panel extends StatelessWidget {
         if (restricted && s.kind.usesGps) ...[
           Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
             child: Row(children: [
               Icon(LucideIcons.batteryWarning, size: 20, color: palette.warningDark),
               const SizedBox(width: 10),
@@ -460,7 +460,7 @@ class _Panel extends StatelessWidget {
         if (batterySaver && s.kind.usesGps) ...[
           Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
             child: Row(children: [
               Icon(LucideIcons.batteryWarning, size: 20, color: palette.warningDark),
               const SizedBox(width: 10),
@@ -482,7 +482,7 @@ class _Panel extends StatelessWidget {
         if (needsPermission) ...[
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
             child: Row(children: [
               Icon(LucideIcons.mapPinOff, size: 20, color: palette.warningDark),
               const SizedBox(width: 10),
@@ -501,7 +501,7 @@ class _Panel extends StatelessWidget {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: onGrant,
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(54), shape: const StadiumBorder()),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: const RoundedRectangleBorder()),
             child: Text(s.access == LocationAccess.denied ? 'Allow location' : 'Open settings'),
           ),
           TextButton(
@@ -510,7 +510,7 @@ class _Panel extends StatelessWidget {
           ),
         ] else ...[
           Container(
-            decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(0)),
             child: Column(children: [
               _Toggle(icon: LucideIcons.volume2, label: 'Voice cues', value: voiceOn, onChanged: onVoice),
               Divider(height: 1, color: palette.borderLight),
@@ -523,9 +523,8 @@ class _Panel extends StatelessWidget {
             icon: const Icon(LucideIcons.play, size: 20),
             label: Text('Start $verb'),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
               minimumSize: const Size.fromHeight(56),
-              shape: const StadiumBorder(),
+              shape: const RoundedRectangleBorder(),
               textStyle: AppTypography.button.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
@@ -585,7 +584,7 @@ class _Panel extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
             child: Text(banner, textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: palette.warningDark, fontWeight: FontWeight.w600)),
           ),
         Semantics(
@@ -774,7 +773,7 @@ class _GpsChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: context.palette.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(0),
         boxShadow: [BoxShadow(color: context.palette.shadow, blurRadius: 6)],
       ),
       child: Row(
@@ -808,11 +807,11 @@ class _KindTile extends StatelessWidget {
       child: Material(
         color: selected ? palette.primarySoft : palette.surfaceSubtle,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(0),
           side: BorderSide(color: selected ? AppColors.primary : palette.border, width: selected ? 1.5 : 1),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(0),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),

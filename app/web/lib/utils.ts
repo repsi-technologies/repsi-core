@@ -38,6 +38,16 @@ export function formatNumber(value: number): string {
 }
 
 /**
+ * A time sent by the API. The server stores UTC and some endpoints leave the zone off
+ * ("2026-10-24T07:15:00"), which browsers would read as local time. Date-only values are unchanged.
+ */
+export function apiDate(value: Date | string): Date {
+  if (typeof value !== "string") return new Date(value);
+  const noZone = value.length > 10 && value.includes("T") && !/(Z|[+-]\d{2}:?\d{2})$/i.test(value);
+  return new Date(noZone ? `${value}Z` : value);
+}
+
+/**
  * Formats a Date or ISO string to a short date string.
  * e.g. "13 Sep 2026"
  */
@@ -46,7 +56,7 @@ export function formatDate(date: Date | string): string {
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(new Date(date));
+  }).format(apiDate(date));
 }
 
 /**
@@ -55,7 +65,7 @@ export function formatDate(date: Date | string): string {
  */
 export function formatRelativeTime(date: Date | string): string {
   const now = new Date();
-  const target = new Date(date);
+  const target = apiDate(date);
   const diffMs = now.getTime() - target.getTime();
   const diffSeconds = Math.floor(diffMs / 1000);
   const diffMinutes = Math.floor(diffSeconds / 60);

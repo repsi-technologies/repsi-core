@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import React, { useState, useEffect } from "react";
 import {
   CreditCard,
@@ -605,10 +606,10 @@ export default function SuperAdminSubscriptionsPage() {
                           </td>
 
                           <td className="py-3 px-4 font-mono text-[11px]">
-                            {gym.expires_at ? new Date(gym.expires_at).toLocaleDateString() : "Permanent / None"}
+                            {gym.expires_at ? apiDate(gym.expires_at).toLocaleDateString() : "Permanent / None"}
                             {isTrial && gym.expires_at && (
                               <span className="block text-[10px] text-amber-600 dark:text-amber-400">
-                                {currentTime ? `${Math.max(0, Math.ceil((new Date(gym.expires_at).getTime() - currentTime) / (1000 * 3600 * 24)))} days left` : ""}
+                                {currentTime ? `${Math.max(0, Math.ceil((apiDate(gym.expires_at).getTime() - currentTime) / (1000 * 3600 * 24)))} days left` : ""}
                               </span>
                             )}
                           </td>
@@ -1146,7 +1147,7 @@ export default function SuperAdminSubscriptionsPage() {
                   <div key={log.id} className="p-3 bg-[var(--surface)] rounded-xl border border-[var(--border)] space-y-1">
                     <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
                       <span className="font-bold text-emerald-600 dark:text-emerald-400 uppercase">{log.action}</span>
-                      <span>{new Date(log.created_at).toLocaleString()}</span>
+                      <span>{apiDate(log.created_at).toLocaleString()}</span>
                     </div>
                     <div className="text-[var(--text)] text-xs">{log.reason || "No reason specified"}</div>
                     <div className="text-[10px] text-[var(--text-muted)] font-mono">

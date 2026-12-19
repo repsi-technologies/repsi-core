@@ -34,7 +34,7 @@ export function ReferenceHero() {
   };
 
   return (
-    <section className="relative w-full bg-[#FAF9F6] text-[#191919] pt-24 sm:pt-28 lg:pt-32 pb-14 sm:pb-20 border-b border-[#E7E4DE] overflow-hidden">
+    <section className="relative w-full bg-[#F5F5F5] text-[#111111] pt-24 sm:pt-28 lg:pt-32 pb-14 sm:pb-20 border-b border-[#E0E0E0] overflow-hidden">
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 01. UPPER-RIGHT CINEMATIC RECEPTION PHOTOGRAPH WITH S-CURVE    */}
       {/* Extends to top-0 behind the transparent navbar overlay        */}
@@ -71,12 +71,12 @@ export function ReferenceHero() {
           <path
             d="M 10,0 C 4,18 -1,36 2,52 C 5,68 22,80 42,86 C 65,92 82,88 94,96 C 98,98 100,100 100,100"
             fill="none"
-            stroke="#E25822"
+            stroke="#FF5A1F"
             strokeWidth="3.5"
             vectorEffect="non-scaling-stroke"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="drop-shadow-[0_0_8px_rgba(226, 88, 34,0.4)]"
+            className="drop-shadow-[0_0_8px_rgba(255,90,31,0.4)]"
           />
         </svg>
       </div>
@@ -100,17 +100,17 @@ export function ReferenceHero() {
             {/* Headline — rendered visible on the server (no fade-in) because it is the LCP element.
                 The page topic for search engines lives in a visually hidden span inside the h1. */}
             <h1
-              className="display-heading font-heading font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-[40px] xl:text-[46px] 2xl:text-[50px] text-[#191919] leading-[1.08] tracking-tight mb-3 sm:mb-3.5"
+              className="display-heading font-heading font-extrabold text-[44px] sm:text-6xl md:text-7xl lg:text-[62px] xl:text-[72px] 2xl:text-[80px] text-[#111111] mb-3 sm:mb-3.5"
             >
               <span className="sr-only">{t("hero.seo_h1", "Gym management software for gyms, studios & personal trainers")}: </span>
               {t("hero.headline_part1", "You run your")} <br />
               {t("hero.headline_part2", "fitness business,")} <br />
-              <span className="text-[#E25822]">
+              <span className="text-[var(--brand-text)]">
                 {t("hero.headline_part3", "we handle the")}{" "}
                 <span className="relative inline-block whitespace-nowrap">
                   {t("hero.headline_accent", "rest.")}
                   <svg
-                    className="absolute -bottom-1.5 sm:-bottom-2 left-0 w-full h-2.5 sm:h-3 text-[#E25822] overflow-visible pointer-events-none"
+                    className="absolute -bottom-1.5 sm:-bottom-2 left-0 w-full h-2.5 sm:h-3 text-[var(--brand-text)] overflow-visible pointer-events-none"
                     viewBox="0 0 100 12"
                     fill="none"
                     preserveAspectRatio="none"
@@ -130,7 +130,7 @@ export function ReferenceHero() {
 
             {/* Supporting Copy */}
             <p
-              className="text-xs sm:text-sm lg:text-[13px] xl:text-sm text-[#62666D] leading-relaxed max-w-xl mb-4 sm:mb-5 font-normal"
+              className="text-xs sm:text-sm lg:text-[13px] xl:text-sm text-[#595959] leading-relaxed max-w-xl mb-4 sm:mb-5 font-normal"
             >
               {t("hero.subheading", "Members, attendance, memberships and payments. Everything in one place, so you can focus on growing your business.")}
             </p>
@@ -142,7 +142,7 @@ export function ReferenceHero() {
               {/* Primary CTA: Solid Coral Orange */}
               <Link
                 href="/signup"
-                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3.5 sm:px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap transition-all duration-200 shadow-sm shadow-[#E25822]/30 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3.5 sm:px-6 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
               >
                 <span>{t("hero.cta_primary", "Get Started Free")}</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
@@ -152,9 +152,9 @@ export function ReferenceHero() {
               <a
                 href="#how-it-works"
                 onClick={(e) => handleScrollToSection(e, "how-it-works")}
-                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 sm:px-5 rounded-full bg-white hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap shadow-2xs hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0 active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 sm:px-5 rounded-lg bg-white hover:bg-[#EDEDED] border border-[#E0E0E0] text-[#111111] text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap shadow-2xs hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0 active:scale-[0.98]"
               >
-                <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-[#E25822] text-white flex items-center justify-center text-[8px] sm:text-[9px] pl-0.5 transition-transform duration-200 group-hover:scale-110">
+                <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-[#FF5A1F] text-white flex items-center justify-center text-[8px] sm:text-[9px] pl-0.5 transition-transform duration-200 group-hover:scale-110">
                   ▶
                 </span>
                 <span>{t("hero.cta_secondary", "See how it works")}</span>
@@ -167,13 +167,13 @@ export function ReferenceHero() {
             >
               <Link
                 href="/download"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#191919] underline-offset-4 hover:text-[#E25822] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] underline-offset-4 hover:text-[var(--brand-text)] hover:underline"
               >
                 {t("hero.get_android_app", "Get the Android app")}
                 <ArrowRight className="w-3 h-3" aria-hidden />
               </Link>
-              <span className="h-3 w-px bg-[#E7E4DE]" aria-hidden />
-              <span className="text-xs text-[#62666D]">
+              <span className="h-3 w-px bg-[#E0E0E0]" aria-hidden />
+              <span className="text-xs text-[#595959]">
                 {t("hero.free_trial_note", "14-day free trial · No card needed")}
               </span>
             </div>
@@ -185,46 +185,46 @@ export function ReferenceHero() {
         {/* ───────────────────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch pt-2">
           {/* Left Column: Balanced Desktop Monitor Chassis & Foreground iPhone */}
-          <div className="lg:col-span-7 bg-[#F5F2ED] border border-[#E7E4DE] rounded-[28px] sm:rounded-[32px] p-4 sm:p-5 lg:p-6 pb-6 sm:pb-7 relative shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-[#EDEDED] border border-[#E0E0E0] rounded-lg sm:rounded-lg p-4 sm:p-5 lg:p-6 pb-6 sm:pb-7 relative shadow-sm flex flex-col justify-between">
             {/* Side-by-Side layout on mobile, docked overlay on desktop */}
             <div className="relative w-full flex flex-row items-end gap-2 xs:gap-3 sm:block sm:relative">
               {/* 1. BALANCED DESKTOP MONITOR MOCKUP CHASSIS */}
               <div className="flex-1 min-w-0 sm:w-full">
                 {/* Monitor Screen Frame */}
-                <div className="rounded-[16px] sm:rounded-[22px] border-[4px] sm:border-[7px] border-[#222429] bg-[#1E2024] shadow-[0_20px_45px_-10px_rgba(0,0,0,0.2)] overflow-hidden relative">
+                <div className="rounded-lg sm:rounded-lg border-[4px] sm:border-[7px] border-[#191919] bg-[#1E2024] shadow-[0_20px_45px_-10px_rgba(0,0,0,0.2)] overflow-hidden relative">
                   {/* Monitor Top Bezel with Camera Dot */}
-                  <div className="w-full bg-[#222429] py-0.5 sm:py-1 flex items-center justify-center">
+                  <div className="w-full bg-[#191919] py-0.5 sm:py-1 flex items-center justify-center">
                     <div className="w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full bg-[#4A4D55] ring-1 ring-black/50" />
                   </div>
 
                   {/* Monitor Screen: Actual Light-Theme REPSI Dashboard */}
-                  <div className="bg-white p-2 sm:p-3 text-[#191919] select-none">
+                  <div className="bg-white p-2 sm:p-3 text-[#111111] select-none">
                   {/* Dashboard Header Bar - 100% Unobstructed across entire width */}
-                  <div className="flex items-center justify-between border-b border-[#E7E4DE] pb-2 mb-2.5">
+                  <div className="flex items-center justify-between border-b border-[#E0E0E0] pb-2 mb-2.5">
                     <div className="flex items-center gap-2">
                       <div className="flex items-center gap-1.5 mr-1">
                         <span className="w-2 h-2 rounded-full bg-[#FF5F56] border border-[#E0443E]" />
                         <span className="w-2 h-2 rounded-full bg-[#FFBD2E] border border-[#DEA123]" />
                         <span className="w-2 h-2 rounded-full bg-[#27C93F] border border-[#1AAB29]" />
                       </div>
-                      <span className="font-heading font-extrabold text-xs tracking-wider text-[#191919]">
+                      <span className="font-heading font-extrabold text-xs tracking-wider text-[#111111]">
                         REPSI
                       </span>
-                      <span className="hidden sm:inline-block text-[10px] text-[#858890] font-medium border-l border-[#E7E4DE] pl-2">
+                      <span className="hidden sm:inline-block text-[10px] text-[#666666] font-medium border-l border-[#E0E0E0] pl-2">
                         {t("hero.monitor_branch", "Central Branch • Main Facility")}
                       </span>
                     </div>
 
                     {/* Quick Search Bar */}
-                    <div className="hidden sm:flex items-center gap-1.5 bg-[#FAF9F6] border border-[#E7E4DE] rounded-md px-2 py-1 text-[10px] text-[#62666D] w-32 md:w-36 lg:w-40">
-                      <Search className="w-3 h-3 text-[#858890]" />
+                    <div className="hidden sm:flex items-center gap-1.5 bg-[#F5F5F5] border border-[#E0E0E0] rounded-md px-2 py-1 text-[10px] text-[#595959] w-32 md:w-36 lg:w-40">
+                      <Search className="w-3 h-3 text-[#666666]" />
                       <span className="truncate">{t("hero.monitor_search", "Search members, dues...")}</span>
                     </div>
 
                     {/* Live Status Indicator */}
-                    <div className="flex items-center gap-1 bg-[#FAF9F6] px-1.5 sm:px-2 py-0.5 rounded-full border border-[#E7E4DE] shrink-0 whitespace-nowrap">
+                    <div className="flex items-center gap-1 bg-[#F5F5F5] px-1.5 sm:px-2 py-0.5 rounded-lg border border-[#E0E0E0] shrink-0 whitespace-nowrap">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                      <span className="text-[8px] sm:text-[9.5px] font-semibold text-[#191919] whitespace-nowrap">
+                      <span className="text-[8px] sm:text-[9.5px] font-semibold text-[#111111] whitespace-nowrap">
                         <span className="sm:hidden">{t("hero.monitor_live", "342 live")}</span>
                         <span className="hidden sm:inline">{t("hero.monitor_live_full", "Live: 342 active")}</span>
                       </span>
@@ -234,40 +234,40 @@ export function ReferenceHero() {
                   {/* Dashboard Body: Sidebar + Main Content Panels */}
                   <div className="grid grid-cols-12 gap-2 sm:gap-2.5">
                     {/* Mini Sidebar Navigation */}
-                    <div className="hidden sm:flex sm:col-span-3 flex-col gap-0.5 border-r border-[#E7E4DE] pr-2">
-                      <div className="bg-[#E25822] text-white text-[9.5px] font-semibold px-2 py-1 rounded-lg flex items-center justify-between shadow-2xs">
+                    <div className="hidden sm:flex sm:col-span-3 flex-col gap-0.5 border-r border-[#E0E0E0] pr-2">
+                      <div className="bg-[var(--primary)] text-[var(--primary-foreground)] text-[9.5px] font-semibold px-2 py-1 rounded-lg flex items-center justify-between shadow-2xs">
                         <div className="flex items-center gap-1.5">
                           <LayoutDashboard className="w-3 h-3" />
                           <span>Overview</span>
                         </div>
                       </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
+                      <div className="text-[9.5px] text-[#595959] hover:bg-[#F5F5F5] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
                         <div className="flex items-center gap-1.5">
                           <Users className="w-3 h-3" />
                           <span>Members</span>
                         </div>
-                        <span className="text-[7.5px] font-mono font-bold bg-[#FAF9F6] px-1 rounded">342</span>
+                        <span className="text-[7.5px] font-mono font-bold bg-[#F5F5F5] px-1 rounded">342</span>
                       </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
+                      <div className="text-[9.5px] text-[#595959] hover:bg-[#F5F5F5] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
                         <div className="flex items-center gap-1.5">
                           <CalendarCheck className="w-3 h-3" />
                           <span>Attendance</span>
                         </div>
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
+                      <div className="text-[9.5px] text-[#595959] hover:bg-[#F5F5F5] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
                         <div className="flex items-center gap-1.5">
                           <CreditCard className="w-3 h-3" />
                           <span>Payments</span>
                         </div>
                       </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
+                      <div className="text-[9.5px] text-[#595959] hover:bg-[#F5F5F5] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
                         <div className="flex items-center gap-1.5">
                           <BarChart3 className="w-3 h-3" />
                           <span>Analytics</span>
                         </div>
                       </div>
-                      <div className="text-[9.5px] text-[#62666D] hover:bg-[#FAF9F6] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
+                      <div className="text-[9.5px] text-[#595959] hover:bg-[#F5F5F5] px-2 py-1 rounded-lg flex items-center justify-between transition-colors">
                         <div className="flex items-center gap-1.5">
                           <Settings className="w-3 h-3" />
                           <span>Settings</span>
@@ -275,7 +275,7 @@ export function ReferenceHero() {
                       </div>
 
                       {/* Sidebar Footer Status */}
-                      <div className="mt-auto pt-2 border-t border-[#F0EDE7] text-[7.5px] text-[#858890] flex items-center gap-1">
+                      <div className="mt-auto pt-2 border-t border-[#EBEBEB] text-[7.5px] text-[#666666] flex items-center gap-1">
                         <ShieldCheck className="w-2.5 h-2.5 text-emerald-600" />
                         <span>Cloud Synced</span>
                       </div>
@@ -285,19 +285,19 @@ export function ReferenceHero() {
                     <div className="col-span-12 sm:col-span-9 space-y-1.5 sm:space-y-2">
                       {/* Metric Cards Row - 3 beautifully spaced cards with 100% visibility */}
                       <div className="grid grid-cols-3 gap-1 sm:gap-1.5 w-full sm:max-w-[64%]">
-                        <div className="bg-[#FAF9F6] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border border-[#E7E4DE]">
-                          <div className="text-[7.5px] sm:text-[8.5px] text-[#62666D]">{t("hero.monitor_members", "Members")}</div>
-                          <div className="text-[11px] sm:text-[13px] font-bold font-heading text-[#191919]">342</div>
+                        <div className="bg-[#F5F5F5] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border border-[#E0E0E0]">
+                          <div className="text-[7.5px] sm:text-[8.5px] text-[#595959]">{t("hero.monitor_members", "Members")}</div>
+                          <div className="text-[11px] sm:text-[13px] font-bold font-heading text-[#111111]">342</div>
                           <span className="text-[6.5px] sm:text-[7.5px] font-bold text-emerald-700">+12%</span>
                         </div>
-                        <div className="bg-[#FAF9F6] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border border-[#E7E4DE]">
-                          <div className="text-[7.5px] sm:text-[8.5px] text-[#62666D]">{t("hero.monitor_checkins", "Check-ins")}</div>
-                          <div className="text-[11px] sm:text-[13px] font-bold font-heading text-[#191919]">118</div>
+                        <div className="bg-[#F5F5F5] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border border-[#E0E0E0]">
+                          <div className="text-[7.5px] sm:text-[8.5px] text-[#595959]">{t("hero.monitor_checkins", "Check-ins")}</div>
+                          <div className="text-[11px] sm:text-[13px] font-bold font-heading text-[#111111]">118</div>
                           <span className="text-[6.5px] sm:text-[7.5px] font-bold text-emerald-700">{t("hero.phone_active", "Live")}</span>
                         </div>
-                        <div className="bg-[#FAF9F6] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border border-[#E7E4DE]">
-                          <div className="text-[7.5px] sm:text-[8.5px] text-[#62666D]">{t("hero.monitor_collection", "Collection")}</div>
-                          <div className="text-[11px] sm:text-[13px] font-bold font-heading text-[#191919]">₹48.5K</div>
+                        <div className="bg-[#F5F5F5] p-1 sm:p-1.5 rounded-lg sm:rounded-xl border border-[#E0E0E0]">
+                          <div className="text-[7.5px] sm:text-[8.5px] text-[#595959]">{t("hero.monitor_collection", "Collection")}</div>
+                          <div className="text-[11px] sm:text-[13px] font-bold font-heading text-[#111111]">₹48.5K</div>
                           <span className="text-[6.5px] sm:text-[7.5px] font-bold text-emerald-700">{t("hero.monitor_today", "Today")}</span>
                         </div>
                       </div>
@@ -305,22 +305,22 @@ export function ReferenceHero() {
                       {/* Growth Trendline & Real-Time Sync Stream */}
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-0.5">
                         {/* Attendance Chart */}
-                        <div className="sm:col-span-7 bg-[#FAF9F6] p-1.5 sm:p-2 rounded-xl border border-[#E7E4DE] flex flex-col justify-between">
+                        <div className="sm:col-span-7 bg-[#F5F5F5] p-1.5 sm:p-2 rounded-xl border border-[#E0E0E0] flex flex-col justify-between">
                           <div className="flex items-center justify-between text-[8px] sm:text-[9px] mb-1">
-                            <span className="font-bold text-[#191919] truncate">{t("hero.monitor_attendance", "Attendance")}</span>
-                            <span className="text-[#E25822] font-mono font-bold text-[7.5px] sm:text-[9px] shrink-0">{t("hero.monitor_attendance_change", "+28 today")}</span>
+                            <span className="font-bold text-[#111111] truncate">{t("hero.monitor_attendance", "Attendance")}</span>
+                            <span className="text-[var(--brand-text)] font-mono font-bold text-[7.5px] sm:text-[9px] shrink-0">{t("hero.monitor_attendance_change", "+28 today")}</span>
                           </div>
                           <div className="h-12 sm:h-18 w-full relative">
                             <svg className="w-full h-full overflow-visible" viewBox="0 0 200 65">
                               <defs>
                                 <linearGradient id="heroGradient" x1="0" y1="0" x2="0" y2="1">
-                                  <stop offset="0%" stopColor="#E25822" stopOpacity="0.3" />
-                                  <stop offset="100%" stopColor="#E25822" stopOpacity="0.0" />
+                                  <stop offset="0%" stopColor="#FF5A1F" stopOpacity="0.3" />
+                                  <stop offset="100%" stopColor="#FF5A1F" stopOpacity="0.0" />
                                 </linearGradient>
                               </defs>
-                              <line x1="0" y1="15" x2="200" y2="15" stroke="#E7E4DE" strokeDasharray="3 3" />
-                              <line x1="0" y1="35" x2="200" y2="35" stroke="#E7E4DE" strokeDasharray="3 3" />
-                              <line x1="0" y1="55" x2="200" y2="55" stroke="#E7E4DE" strokeDasharray="3 3" />
+                              <line x1="0" y1="15" x2="200" y2="15" stroke="#E0E0E0" strokeDasharray="3 3" />
+                              <line x1="0" y1="35" x2="200" y2="35" stroke="#E0E0E0" strokeDasharray="3 3" />
+                              <line x1="0" y1="55" x2="200" y2="55" stroke="#E0E0E0" strokeDasharray="3 3" />
 
                               <path
                                 d="M 0,50 Q 30,44 60,32 T 120,22 T 160,15 T 200,8 L 200,65 L 0,65 Z"
@@ -329,38 +329,38 @@ export function ReferenceHero() {
                               <path
                                 d="M 0,50 Q 30,44 60,32 T 120,22 T 160,15 T 200,8"
                                 fill="none"
-                                stroke="#E25822"
+                                stroke="#FF5A1F"
                                 strokeWidth="2.5"
                               />
-                              <circle cx="200" cy="8" r="2.5" fill="#E25822" />
+                              <circle cx="200" cy="8" r="2.5" fill="#FF5A1F" />
                             </svg>
                           </div>
-                          <div className="flex justify-between text-[6px] sm:text-[6.5px] text-[#858890] font-mono pt-1 border-t border-[#E7E4DE]">
+                          <div className="flex justify-between text-[6px] sm:text-[6.5px] text-[#666666] font-mono pt-1 border-t border-[#E0E0E0]">
                             <span>Mon</span>
                             <span>Wed</span>
                             <span>Fri</span>
-                            <span className="font-bold text-[#E25822]">{t("hero.monitor_today", "Today")}</span>
+                            <span className="font-bold text-[var(--brand-text)]">{t("hero.monitor_today", "Today")}</span>
                           </div>
                         </div>
 
                         {/* Recent Operations Panel (desktop only to keep mobile side-by-side heights balanced) */}
-                        <div className="hidden sm:flex sm:col-span-5 bg-[#FAF9F6] p-2 rounded-xl border border-[#E7E4DE] space-y-1.5 text-[8.5px] flex-col justify-between">
-                          <span className="font-bold text-[#191919] block text-[9.5px]">{t("hero.monitor_turnstile_live", "Turnstile 01 Live")}</span>
+                        <div className="hidden sm:flex sm:col-span-5 bg-[#F5F5F5] p-2 rounded-xl border border-[#E0E0E0] space-y-1.5 text-[8.5px] flex-col justify-between">
+                          <span className="font-bold text-[#111111] block text-[9.5px]">{t("hero.monitor_turnstile_live", "Turnstile 01 Live")}</span>
                           <div className="space-y-1">
-                            <div className="flex justify-between items-center text-[#191919]">
+                            <div className="flex justify-between items-center text-[#111111]">
                               <span className="truncate font-medium">Arjun Kumar</span>
                               <span className="text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.2 rounded text-[7.5px]">{t("hero.monitor_pass_verified", "Pass Verified")}</span>
                             </div>
-                            <div className="flex justify-between items-center text-[#191919]">
+                            <div className="flex justify-between items-center text-[#111111]">
                               <span className="truncate font-medium">Pooja V.</span>
-                              <span className="text-[#E25822] font-semibold bg-[#FDF1EB] px-1.5 py-0.2 rounded text-[7.5px]">{t("hero.monitor_renewed", "Renewed")}</span>
+                              <span className="text-[var(--brand-text)] font-semibold bg-[#EDEDED] px-1.5 py-0.2 rounded text-[7.5px]">{t("hero.monitor_renewed", "Renewed")}</span>
                             </div>
-                            <div className="flex justify-between items-center text-[#191919]">
+                            <div className="flex justify-between items-center text-[#111111]">
                               <span className="truncate font-medium">Rahul M.</span>
                               <span className="text-amber-700 font-semibold bg-amber-50 px-1.5 py-0.2 rounded text-[7.5px]">{t("hero.monitor_due", "Due 3d")}</span>
                             </div>
                           </div>
-                          <div className="text-[6.5px] text-[#858890] text-center pt-0.5 border-t border-[#E7E4DE]">
+                          <div className="text-[6.5px] text-[#666666] text-center pt-0.5 border-t border-[#E0E0E0]">
                             {t("hero.monitor_instant_sync", "Instant Mobile Sync Active")}
                           </div>
                         </div>
@@ -368,13 +368,13 @@ export function ReferenceHero() {
 
                       {/* Operational Quick Status Strip (desktop only) */}
                       <div className="hidden sm:flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 text-[7.5px] w-full sm:max-w-[65%]">
-                        <div className="bg-[#FAF9F6] px-2 py-0.5 rounded-lg border border-[#E7E4DE] flex items-center gap-1">
+                        <div className="bg-[#F5F5F5] px-2 py-0.5 rounded-lg border border-[#E0E0E0] flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                          <span className="truncate font-medium text-[#191919]">{t("hero.monitor_turnstile_online", "Gate 01: Turnstile Online")}</span>
+                          <span className="truncate font-medium text-[#111111]">{t("hero.monitor_turnstile_online", "Gate 01: Turnstile Online")}</span>
                         </div>
-                        <div className="bg-[#FAF9F6] px-2 py-0.5 rounded-lg border border-[#E7E4DE] flex items-center gap-1">
+                        <div className="bg-[#F5F5F5] px-2 py-0.5 rounded-lg border border-[#E0E0E0] flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                          <span className="truncate font-medium text-[#191919]">{t("hero.monitor_reminders_sent", "5 Due Reminders Sent")}</span>
+                          <span className="truncate font-medium text-[#111111]">{t("hero.monitor_reminders_sent", "5 Due Reminders Sent")}</span>
                         </div>
                       </div>
                     </div>
@@ -387,13 +387,13 @@ export function ReferenceHero() {
                 {/* Stand Neck */}
                 <div className="w-12 sm:w-16 h-3 sm:h-3.5 bg-gradient-to-b from-[#B8B5AD] to-[#9C9992] shadow-inner" />
                 {/* Stand Base */}
-                <div className="w-36 sm:w-48 h-2 sm:h-2.5 bg-gradient-to-r from-[#D5D2CA] via-[#ECE9E2] to-[#D5D2CA] rounded-full shadow-xs border-t border-white/60" />
+                <div className="w-36 sm:w-48 h-2 sm:h-2.5 bg-gradient-to-r from-[#C4C4C4] via-[#ECE9E2] to-[#C4C4C4] rounded-full shadow-xs border-t border-white/60" />
               </div>
             </div>
 
               {/* 2. HARMONIZED FOREGROUND IPHONE MOCKUP */}
               {/* Perfectly proportioned, placed side-by-side on mobile, anchored at lower right on desktop */}
-              <div className="w-[120px] xs:w-[135px] sm:w-[165px] md:w-[180px] lg:w-[195px] shrink-0 sm:absolute sm:right-2 md:right-3 lg:right-4 sm:-bottom-1.5 md:-bottom-2 lg:-bottom-2.5 rounded-[24px] sm:rounded-[38px] border-[4px] sm:border-[6px] border-[#222429] bg-white shadow-[0_24px_50px_-10px_rgba(0,0,0,0.32)] z-20 overflow-hidden text-[#191919] ring-1 ring-black/10 select-none">
+              <div className="w-[120px] xs:w-[135px] sm:w-[165px] md:w-[180px] lg:w-[195px] shrink-0 sm:absolute sm:right-2 md:right-3 lg:right-4 sm:-bottom-1.5 md:-bottom-2 lg:-bottom-2.5 rounded-lg sm:rounded-lg border-[4px] sm:border-[6px] border-[#191919] bg-white shadow-[0_24px_50px_-10px_rgba(0,0,0,0.32)] z-20 overflow-hidden text-[#111111] ring-1 ring-black/10 select-none">
                 {/* Dynamic Island & Speaker */}
                 <div className="w-full pt-1.5 pb-1 flex justify-center bg-white">
                   <div className="w-14 h-2 bg-[#1A1A1A] rounded-full flex items-center justify-end pr-1">
@@ -402,7 +402,7 @@ export function ReferenceHero() {
                 </div>
 
                 {/* Status Bar */}
-                <div className="px-3 flex items-center justify-between text-[7px] text-[#62666D] font-semibold">
+                <div className="px-3 flex items-center justify-between text-[7px] text-[#595959] font-semibold">
                   <span>9:41</span>
                   <div className="flex items-center gap-1">
                     <Wifi className="w-2.5 h-2.5" />
@@ -413,19 +413,19 @@ export function ReferenceHero() {
                 {/* iPhone App Content (High Legibility Member Pass) */}
                 <div className="p-1.5 sm:p-2.5 space-y-1.5 sm:space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[8px] sm:text-[9.5px] text-[#191919]">{t("hero.phone_digital_pass", "Digital Pass")}</span>
-                    <span className="text-[6px] sm:text-[7px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-full">
+                    <span className="font-bold text-[8px] sm:text-[9.5px] text-[#111111]">{t("hero.phone_digital_pass", "Digital Pass")}</span>
+                    <span className="text-[6px] sm:text-[7px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-lg">
                       {t("hero.phone_active", "Active")}
                     </span>
                   </div>
 
                   {/* QR Card */}
-                  <div className="bg-[#FAF9F6] border border-[#E7E4DE] rounded-xl p-1.5 sm:p-2 text-center space-y-0.5 sm:space-y-1">
-                    <div className="w-10 h-10 sm:w-14 sm:h-14 mx-auto bg-white border border-[#E7E4DE] rounded-lg p-0.5 sm:p-1 flex items-center justify-center shadow-2xs">
-                      <QrCode className="w-8 h-8 sm:w-11 sm:h-11 text-[#191919]" />
+                  <div className="bg-[#F5F5F5] border border-[#E0E0E0] rounded-xl p-1.5 sm:p-2 text-center space-y-0.5 sm:space-y-1">
+                    <div className="w-10 h-10 sm:w-14 sm:h-14 mx-auto bg-white border border-[#E0E0E0] rounded-lg p-0.5 sm:p-1 flex items-center justify-center shadow-2xs">
+                      <QrCode className="w-8 h-8 sm:w-11 sm:h-11 text-[#111111]" />
                     </div>
-                    <div className="text-[10px] font-bold text-[#191919] leading-tight pt-0.5">Arjun Kumar</div>
-                    <div className="text-[7.5px] text-[#62666D]">REP-8842 • {t("hero.phone_pass_type", "Annual Pass")}</div>
+                    <div className="text-[10px] font-bold text-[#111111] leading-tight pt-0.5">Arjun Kumar</div>
+                    <div className="text-[7.5px] text-[#595959]">REP-8842 • {t("hero.phone_pass_type", "Annual Pass")}</div>
                     <div className="text-[6.5px] text-emerald-700 font-medium">{t("hero.phone_valid_thru", "Valid thru Nov 2026")}</div>
                   </div>
 
@@ -440,19 +440,19 @@ export function ReferenceHero() {
 
                   {/* Member Stats Snippet */}
                   <div className="grid grid-cols-2 gap-1 text-center pt-0.5">
-                    <div className="bg-[#FAF9F6] p-1 rounded border border-[#E7E4DE]">
-                      <div className="text-[6.5px] text-[#858890]">{t("hero.phone_workouts", "Workouts")}</div>
-                      <div className="text-[8.5px] font-bold text-[#191919]">{t("hero.phone_workouts_count", "4 this wk")}</div>
+                    <div className="bg-[#F5F5F5] p-1 rounded border border-[#E0E0E0]">
+                      <div className="text-[6.5px] text-[#666666]">{t("hero.phone_workouts", "Workouts")}</div>
+                      <div className="text-[8.5px] font-bold text-[#111111]">{t("hero.phone_workouts_count", "4 this wk")}</div>
                     </div>
-                    <div className="bg-[#FAF9F6] p-1 rounded border border-[#E7E4DE]">
-                      <div className="text-[6.5px] text-[#858890]">{t("hero.phone_dues", "Dues")}</div>
+                    <div className="bg-[#F5F5F5] p-1 rounded border border-[#E0E0E0]">
+                      <div className="text-[6.5px] text-[#666666]">{t("hero.phone_dues", "Dues")}</div>
                       <div className="text-[8.5px] font-bold text-emerald-700">{t("hero.phone_dues_paid", "₹0 (Paid)")}</div>
                     </div>
                   </div>
 
                   {/* Mobile Nav Tabs */}
-                  <div className="flex items-center justify-around pt-1 border-t border-[#E7E4DE] text-[7.5px] text-[#858890]">
-                    <span className="font-bold text-[#E25822]">{t("hero.phone_tab_pass", "Pass")}</span>
+                  <div className="flex items-center justify-around pt-1 border-t border-[#E0E0E0] text-[7.5px] text-[#666666]">
+                    <span className="font-bold text-[var(--brand-text)]">{t("hero.phone_tab_pass", "Pass")}</span>
                     <span>{t("hero.phone_tab_activity", "Activity")}</span>
                     <span>{t("hero.phone_tab_workouts", "Workouts")}</span>
                     <span>{t("hero.phone_tab_profile", "Profile")}</span>
@@ -468,7 +468,7 @@ export function ReferenceHero() {
           </div>
 
           {/* Right Column: Primary Coral Orange Promotional Card */}
-          <div className="lg:col-span-5 bg-[#E25822] rounded-[28px] sm:rounded-[32px] p-5 sm:p-6 lg:p-6 xl:p-7 text-white shadow-md flex flex-col justify-between relative overflow-hidden">
+          <div className="lg:col-span-5 bg-[#FF5A1F] rounded-lg sm:rounded-lg p-5 sm:p-6 lg:p-6 xl:p-7 text-white shadow-md flex flex-col justify-between relative overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center h-full">
               {/* Text Area */}
               <div className="md:col-span-7 space-y-3">
@@ -476,7 +476,7 @@ export function ReferenceHero() {
                 <h3 className="font-heading font-extrabold text-xl sm:text-2xl lg:text-[23px] xl:text-[26px] leading-tight text-white">
                   {t("hero.promo_headline_1", "Run your")} <br />
                   {t("hero.promo_headline_2", "fitness business")} <br />
-                  <span className="italic font-serif font-normal text-[#FDF1EB]">{t("hero.promo_headline_smarter", "smarter.")}</span>
+                  <span className="italic font-serif font-normal text-[#EDEDED]">{t("hero.promo_headline_smarter", "smarter.")}</span>
                 </h3>
 
                 <p className="text-xs text-white/90 leading-relaxed font-normal">
@@ -502,7 +502,7 @@ export function ReferenceHero() {
                 <div className="pt-2">
                   <Link
                     href="/signup"
-                    className="inline-flex items-center gap-1.5 bg-white text-[#E25822] px-5 py-2 rounded-full font-bold text-xs hover:bg-[#FAF9F6] transition-all shadow-sm active:scale-95 group"
+                    className="inline-flex items-center gap-1.5 bg-white text-[var(--brand-text)] px-5 py-2 rounded-lg font-bold text-xs hover:bg-[#F5F5F5] transition-all shadow-sm active:scale-95 group"
                   >
                     <span>{t("hero.promo_cta", "Explore REPSI")}</span>
                     <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
@@ -521,12 +521,12 @@ export function ReferenceHero() {
 
                 {/* Floating Bottom Badge */}
                 <div className="absolute bottom-2.5 left-2.5 right-2.5 bg-white/95 backdrop-blur-md p-2 rounded-xl shadow-sm border border-black/5 flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-md bg-[#FDF1EB] text-[#E25822] flex items-center justify-center shrink-0 border border-[#FACBB7]">
-                    <BarChart3 className="w-3.5 h-3.5 text-[#E25822]" />
+                  <div className="w-6 h-6 rounded-md bg-[#EDEDED] text-[var(--brand-text)] flex items-center justify-center shrink-0 border border-[#E0E0E0]">
+                    <BarChart3 className="w-3.5 h-3.5 text-[var(--brand-text)]" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-bold text-[#191919] leading-tight">{t("hero.promo_growth", "Real growth")}</div>
-                    <div className="text-[9px] text-[#62666D] leading-tight">{t("hero.promo_results", "Real results")}</div>
+                    <div className="text-[11px] font-bold text-[#111111] leading-tight">{t("hero.promo_growth", "Real growth")}</div>
+                    <div className="text-[9px] text-[#595959] leading-tight">{t("hero.promo_results", "Real results")}</div>
                   </div>
                 </div>
               </div>

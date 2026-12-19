@@ -90,7 +90,7 @@ class _MembershipPlansViewState extends ConsumerState<MembershipPlansView> {
               onPressed: () => _edit(),
               icon: const Icon(LucideIcons.plus, size: 18),
               label: const Text('New plan'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(),
             ),
           ),
         ],
@@ -190,7 +190,7 @@ class _Active extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: active ? p.successSoft : p.surfaceSubtle, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: active ? p.successSoft : p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
       child: Text(active ? 'Active' : 'Inactive',
           style: AppTypography.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: active ? p.successDark : p.textMuted)),
     );
@@ -362,7 +362,7 @@ class _PlanDialogState extends ConsumerState<_PlanDialog> {
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: const Text('Cancel')),
         FilledButton(
           onPressed: _saving ? null : _save,
-          style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+          style: FilledButton.styleFrom(),
           child: Text(_saving ? 'Saving…' : 'Save'),
         ),
       ],

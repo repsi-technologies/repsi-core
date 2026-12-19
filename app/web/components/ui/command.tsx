@@ -12,7 +12,7 @@ const Command = ({
 }: React.ComponentProps<typeof CommandPrimitive>) => (
   <CommandPrimitive
     className={cn(
-      "flex h-full w-full flex-col overflow-hidden rounded-[12px] bg-[var(--surface)] text-[var(--text)]",
+      "flex h-full w-full flex-col overflow-hidden rounded-lg bg-[var(--surface)] text-[var(--text)]",
       className
     )}
     {...props}
@@ -26,7 +26,7 @@ const CommandDialog = ({
   <DialogPrimitive.Root {...props}>
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-      <DialogPrimitive.Content className="fixed left-[50%] top-[30%] z-50 w-full max-w-2xl translate-x-[-50%] translate-y-[-50%] rounded-[16px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lg)] overflow-hidden duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
+      <DialogPrimitive.Content className="fixed left-[50%] top-[30%] z-50 w-full max-w-2xl translate-x-[-50%] translate-y-[-50%] rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lg)] overflow-hidden duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
         <DialogPrimitive.Title className="sr-only">{tr("ui.command_palette")}</DialogPrimitive.Title>
         <DialogPrimitive.Description className="sr-only">
           {tr("ui.search_for_members_pages_and_actions")}
@@ -101,7 +101,7 @@ const CommandItem = ({
 }: React.ComponentProps<typeof CommandPrimitive.Item>) => (
   <CommandPrimitive.Item
     className={cn(
-      "relative flex cursor-default select-none items-center gap-2 rounded-[8px] px-3 py-2.5 text-sm text-[var(--text)] outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-[var(--nav-hover-bg)] data-[selected=true]:text-[var(--text)] data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-[var(--text-muted)]",
+      "relative flex cursor-default select-none items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[var(--text)] outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-[var(--nav-hover-bg)] data-[selected=true]:text-[var(--text)] data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-[var(--text-muted)]",
       className
     )}
     {...props}

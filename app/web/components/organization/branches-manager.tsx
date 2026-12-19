@@ -76,10 +76,10 @@ export function BranchesManager({ canEdit, defaultCountry, businessHours, onChan
 
       {branches === null ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          {[0, 1].map((i) => <div key={i} className="h-32 animate-pulse rounded-[12px] bg-[var(--background)]" />)}
+          {[0, 1].map((i) => <div key={i} className="h-32 animate-pulse rounded-lg bg-[var(--background)]" />)}
         </div>
       ) : branches.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-[var(--border)] px-6 py-10 text-center">
+        <div className="rounded-lg border border-dashed border-[var(--border)] px-6 py-10 text-center">
           <Building className="mx-auto h-8 w-8 text-[var(--text-muted)]" aria-hidden />
           <p className="mt-2 text-sm font-medium">{t("organization.no_branches_yet")}</p>
           <p className="text-sm text-[var(--text-muted)]">
@@ -89,22 +89,22 @@ export function BranchesManager({ canEdit, defaultCountry, businessHours, onChan
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {branches.map((b) => (
-            <li key={b.id} className={cn("flex flex-col rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4", !b.is_active && "opacity-60")}>
+            <li key={b.id} className={cn("flex flex-col rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4", !b.is_active && "opacity-60")}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 font-semibold text-[var(--text)]">
                     <span className="truncate">{b.name}</span>
                     {b.is_primary && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--primary-dark)]">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--primary-dark)]">
                         {richText(t("organization.starprimary"), { star: <Star className="h-3 w-3" aria-hidden /> })}</span>
                     )}
-                    {!b.is_active && <span className="rounded-full bg-[var(--background)] px-2 py-0.5 text-[11px]">{t("organization.deactivated")}</span>}
+                    {!b.is_active && <span className="rounded-lg bg-[var(--background)] px-2 py-0.5 text-[11px]">{t("organization.deactivated")}</span>}
                   </p>
                   <p className="text-xs text-[var(--text-muted)]">{t("organization.code_code", undefined, { code: b.code })}</p>
                 </div>
                 {canEdit && b.is_active && (
                   <button type="button" onClick={() => setEditing(b)} aria-label={t("organization.edit_name", undefined, { name: b.name })}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]">
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]">
                     <Pencil className="h-4 w-4" aria-hidden />
                   </button>
                 )}
@@ -228,7 +228,7 @@ function BranchDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[92vh] w-[calc(100vw-24px)] overflow-y-auto rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:max-w-[600px] sm:p-6">
+      <DialogContent className="max-h-[92vh] w-[calc(100vw-24px)] overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:max-w-[600px] sm:p-6">
         <DialogHeader>
           <DialogTitle>{branch ? t("organization.edit_branch") : t("organization.add_branch")}</DialogTitle>
           <DialogDescription>{t("organization.location_details_your_team_and_members")}</DialogDescription>
@@ -270,7 +270,7 @@ function BranchDialog({
             </FormField>
           </div>
 
-          <div className="space-y-3 rounded-[12px] border border-[var(--border)] p-3 sm:p-4">
+          <div className="space-y-3 rounded-lg border border-[var(--border)] p-3 sm:p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-medium">{t("organization.custom_opening_hours")}</p>

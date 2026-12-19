@@ -159,7 +159,7 @@ class _CameraScannerState extends State<_CameraScanner> {
                 width: 230,
                 height: 230,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(0),
                   border: Border.all(
                       color: Colors.white.withValues(alpha: 0.9), width: 3),
                 ),
@@ -382,7 +382,6 @@ class _MemberCheckInState extends ConsumerState<_MemberCheckIn> {
                 icon: const Icon(Icons.group_add_outlined, size: 18),
                 label: const Text('Request to join this gym'),
                 style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
                     minimumSize: const Size.fromHeight(46)),
               ),
             ],

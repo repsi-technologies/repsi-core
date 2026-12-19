@@ -196,7 +196,7 @@ class _HealthStepsViewState extends ConsumerState<HealthStepsView> {
                   ),
                   const SizedBox(height: 12),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(0),
                     child: LinearProgressIndicator(
                       value: pct,
                       minHeight: 10,
@@ -321,7 +321,7 @@ class _HealthStepsViewState extends ConsumerState<HealthStepsView> {
                                     toY: days[i].steps.toDouble(),
                                     color: days[i].steps >= stepGoal ? AppColors.success : AppColors.primary,
                                     width: 16,
-                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                                    borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
                                   ),
                                 ],
                               ),

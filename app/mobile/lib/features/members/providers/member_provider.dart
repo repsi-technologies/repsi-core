@@ -121,14 +121,16 @@ class MemberListNotifier extends StateNotifier<MemberListState> {
     fetchMembers();
   }
 
-  Future<bool> addMember(Map<String, dynamic> data) async {
-    try {
-      final newMember = await _service.createMember(data);
-      state = state.copyWith(members: [newMember, ...state.members]);
-      return true;
-    } catch (e) {
-      return false;
-    }
+  /// Throws [ApiError] so the form can show the server's reason ("already registered in your gym").
+  Future<MemberModel> addMember(Map<String, dynamic> data) async {
+    final newMember = await _service.createMember(data);
+    state = state.copyWith(members: [newMember, ...state.members]);
+    return newMember;
+  }
+
+  /// A change made elsewhere (a new photo) shown in the list without a refetch.
+  void replace(MemberModel member) {
+    state = state.copyWith(members: [for (final m in state.members) m.id == member.id ? member : m]);
   }
 
   Future<bool> updateMember(String id, Map<String, dynamic> data) async {

@@ -95,7 +95,7 @@ export default function UserProfilePage() {
 
           <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4 text-sm">
             {[["Joined", fmtDateTime(p.created_at)], ["Last login", fmtDateTime(p.last_login)], ["Last active", fmtDateTime(p.last_active)], ["Workouts", fmtNum(p.total_workouts)]].map(([k, v]) => (
-              <div key={k} className="rounded-[10px] border border-[var(--border)] p-3"><div className="text-xs text-[var(--text-muted)]">{k}</div><div className="font-medium">{v}</div></div>
+              <div key={k} className="rounded-lg border border-[var(--border)] p-3"><div className="text-xs text-[var(--text-muted)]">{k}</div><div className="font-medium">{v}</div></div>
             ))}
           </div>
 
@@ -111,7 +111,7 @@ export default function UserProfilePage() {
           {tab === "timeline" && (p.timeline.length ? (
             <ol className="space-y-2">
               {p.timeline.map((e, i) => (
-                <li key={i} className="flex gap-3 rounded-[10px] border border-[var(--border)] p-3 text-sm">
+                <li key={i} className="flex gap-3 rounded-lg border border-[var(--border)] p-3 text-sm">
                   <Badge>{e.type}</Badge><span className="flex-1">{e.text}</span><span className="text-xs text-[var(--text-muted)] whitespace-nowrap">{fmtDateTime(e.at)}</span>
                 </li>
               ))}
@@ -147,7 +147,7 @@ export default function UserProfilePage() {
           {tab === "gyms" && (p.memberships.length ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {p.memberships.map((m) => (
-                <Link key={m.workspace_id} href={`/superadmin/gyms/${m.workspace_id}`} className="rounded-[10px] border border-[var(--border)] p-3 text-sm hover:bg-[var(--surface-secondary)]">
+                <Link key={m.workspace_id} href={`/superadmin/gyms/${m.workspace_id}`} className="rounded-lg border border-[var(--border)] p-3 text-sm hover:bg-[var(--surface-secondary)]">
                   <div className="font-medium">{m.gym_name}</div>
                   <div className="mt-1 flex gap-1.5"><Badge tone="primary">{m.role.toLowerCase()}</Badge>{!m.active && <Badge tone="error">inactive</Badge>}{m.plan && <Badge>{m.plan}</Badge>}{m.plan_status && <StatusBadge status={m.plan_status} />}</div>
                 </Link>
@@ -157,7 +157,7 @@ export default function UserProfilePage() {
 
           {tab === "billing" && (p.payments.length ? (
             <div className="space-y-2">{p.payments.map((x) => (
-              <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--border)] p-3 text-sm">
+              <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] p-3 text-sm">
                 <span>{x.amount.toFixed(2)} {x.currency} {x.method ? `· ${x.method}` : ""}</span><StatusBadge status={x.status} />
                 <span className="text-xs text-[var(--text-muted)]">{fmtDateTime(x.created_at)}{x.failure_reason ? ` · ${x.failure_reason}` : ""}</span>
               </div>))}
@@ -184,7 +184,7 @@ export default function UserProfilePage() {
           )}
 
           {tab === "support" && (p.support_requests.length ? p.support_requests.map((t) => (
-            <Link key={t.id} href="/superadmin/support" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--border)] p-3 text-sm hover:bg-[var(--surface-secondary)]">
+            <Link key={t.id} href="/superadmin/support" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] p-3 text-sm hover:bg-[var(--surface-secondary)]">
               <span><b>{t.number}</b> {t.subject}</span><span className="flex gap-1.5"><StatusBadge status={t.priority} /><StatusBadge status={t.status} /></span>
             </Link>
           )) : <EmptyBlock title="No support requests" />)}

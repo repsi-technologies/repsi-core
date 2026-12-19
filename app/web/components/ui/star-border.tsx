@@ -24,14 +24,14 @@ export function StarBorder({
     <div className={`relative ${className}`} ref={borderRef}>
       {/* Animated border using conic-gradient */}
       <div
-        className="absolute -inset-[1.5px] rounded-[24px] overflow-hidden z-0"
+        className="absolute -inset-[1.5px] rounded-lg overflow-hidden z-0"
         style={{
           background: `conic-gradient(from var(--star-angle, 0deg), transparent 60%, ${color} 85%, transparent 100%)`,
           animation: `star-border-spin ${animSpeed} linear infinite`,
         }}
       />
       {/* Inner content with background */}
-      <div className={`relative z-10 rounded-[24px] ${innerBg} h-full`}>
+      <div className={`relative z-10 rounded-lg ${innerBg} h-full`}>
         {children}
       </div>
       <style jsx>{`

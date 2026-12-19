@@ -62,7 +62,7 @@ export function QuickActions({ workspace = "default" }: QuickActionsProps) {
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6 shadow-xs">
       <div className="flex items-center justify-between mb-3.5 sm:mb-4">
         <h2 className="text-sm sm:text-base font-bold text-[var(--text)] tracking-tight">{t("dashboard.quick_actions")}</h2>
-        <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--primary-dark)] bg-[var(--primary)]/10 px-2 sm:px-2.5 py-0.5 rounded-full">
+        <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--primary-dark)] bg-[var(--primary)]/10 px-2 sm:px-2.5 py-0.5 rounded-lg">
           {t("dashboard.shortcuts")}
         </span>
       </div>

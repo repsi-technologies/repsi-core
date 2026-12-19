@@ -12,6 +12,7 @@ import '../../../shared/models/member_model.dart';
 import '../../../shared/widgets/repsi_avatar.dart';
 import '../../../shared/widgets/repsi_empty_state.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
+import '../../../shared/widgets/repsi_payment_badge.dart';
 import '../../../shared/widgets/repsi_search_field.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/repsi_status_badge.dart';
@@ -84,8 +85,6 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
               icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
               label: Text(context.l10n.commonAdd),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
                 minimumSize: const Size(0, 40),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
               ),
@@ -186,7 +185,7 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
         itemCount: state.members.length + (state.isLoadingMore ? 1 : 0),
-        separatorBuilder: (_, __) => Divider(height: 1, indent: 76, color: isDark ? AppColors.darkBorder : context.palette.border),
+        separatorBuilder: (_, __) => Divider(height: 1, indent: 84, color: isDark ? AppColors.darkBorder : context.palette.border),
         itemBuilder: (context, i) {
           if (i >= state.members.length) {
             return const Padding(
@@ -233,7 +232,7 @@ class _MemberRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
         child: Row(
           children: [
-            RepsiAvatar(name: name, imageUrl: member.avatarUrl, size: 44),
+            RepsiAvatar(name: name, imageUrl: member.avatarUrl, size: 52),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
@@ -259,7 +258,18 @@ class _MemberRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            RepsiStatusBadge(status: member.status),
+            // Paid, due or expired says more than "Active"; a frozen or suspended account still says so.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                if (member.payment != null) RepsiPaymentBadge(member.payment),
+                if (member.payment == null ||
+                    !const {MemberStatus.active, MemberStatus.expired}.contains(member.status)) ...[
+                  if (member.payment != null) const SizedBox(height: 4),
+                  RepsiStatusBadge(status: member.status),
+                ],
+              ]),
+            ),
           ],
         ),
       ),

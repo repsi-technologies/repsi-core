@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
@@ -80,8 +79,6 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
         icon: const Icon(LucideIcons.plus),
         label: const Text('Add section'),
       ),
@@ -133,7 +130,7 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
     final p = context.palette;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
       child: ListTile(
         leading: Icon(s.builtin ? LucideIcons.lock : LucideIcons.tag, size: 18, color: p.textSecondary),
         title: Text(s.label,

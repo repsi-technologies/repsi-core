@@ -61,9 +61,9 @@ export function WhyRepsiSection() {
       description:
         "Organize member profiles, contact details and membership information in one place.",
       icon: Users,
-      accentColor: "#E25822",
-      accentBg: "#FDF1EB",
-      accentBorder: "#FACBB7",
+      accentColor: "#FF5A1F",
+      accentBg: "#EDEDED",
+      accentBorder: "#E0E0E0",
       highlights: ["Digital profiles", "Instant search", "Emergency contacts"],
     },
     {
@@ -141,7 +141,7 @@ export function WhyRepsiSection() {
     <section
       id="why-repsi"
       ref={sectionRef}
-      className="relative w-full bg-[#FAF9F6] text-[#191919] pt-20 sm:pt-28 lg:pt-32 pb-20 sm:pb-28 border-b border-[#E7E4DE] overflow-hidden"
+      className="relative w-full bg-[#F5F5F5] text-[#111111] pt-20 sm:pt-28 lg:pt-32 pb-20 sm:pb-28 border-b border-[#E0E0E0] overflow-hidden"
     >
       {/* Anchor for any #features links */}
       <span id="features" className="absolute -top-16 opacity-0 pointer-events-none" />
@@ -158,8 +158,8 @@ export function WhyRepsiSection() {
             transition={{ duration: 0.4 }}
             className="mb-4"
           >
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
-              <Sparkles className="w-3.5 h-3.5 text-[#E25822]" />
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[var(--brand-text)] bg-[#EDEDED] border border-[#E0E0E0]">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--brand-text)]" />
               ONE CONNECTED SYSTEM
             </span>
           </motion.div>
@@ -169,10 +169,10 @@ export function WhyRepsiSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.08 }}
-            className="font-heading font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-[46px] text-[#191919] tracking-tight leading-[1.14] mb-4"
+            className="font-heading font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-[46px] text-[#111111] tracking-tight leading-[1.14] mb-4"
           >
             One connected system. <br className="hidden sm:inline" />
-            <span className="text-[#E25822]">Every feature your fitness business needs.</span>
+            <span className="text-[var(--brand-text)]">Every feature your fitness business needs.</span>
           </motion.h2>
 
           <motion.p
@@ -180,7 +180,7 @@ export function WhyRepsiSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.16 }}
-            className="text-base sm:text-lg text-[#62666D] leading-relaxed max-w-2xl mx-auto font-normal"
+            className="text-base sm:text-lg text-[#595959] leading-relaxed max-w-2xl mx-auto font-normal"
           >
             REPSI brings your members, attendance, memberships, payments and analytics
             together in one connected workspace.
@@ -202,17 +202,17 @@ export function WhyRepsiSection() {
                     borderRadius: frameRadius,
                   }
             }
-            className="bg-[#F5F2ED] border border-[#E7E4DE] shadow-sm relative overflow-hidden transition-shadow duration-300"
+            className="bg-[#EDEDED] border border-[#E0E0E0] shadow-sm relative overflow-hidden transition-shadow duration-300"
           >
             {/* Ambient Background Radial Glow behind the central logo */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-[#FDF1EB] via-[#FDF1EB]/40 to-transparent rounded-full blur-3xl pointer-events-none -z-0" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-[#EDEDED] via-[#EDEDED]/40 to-transparent rounded-full blur-3xl pointer-events-none -z-0" />
 
             {/* STAGE 1 LOGO REVEAL (Compact Logo Pill visible at the start) */}
             <motion.div
               style={shouldReduceMotion ? { display: "none" } : { opacity: logoPillOpacity }}
               className="absolute inset-0 flex flex-col items-center justify-center p-6 pointer-events-none z-20"
             >
-              <div className="bg-white px-8 py-5 rounded-2xl border-2 border-[#FACBB7] shadow-lg flex flex-col items-center gap-2">
+              <div className="bg-white px-8 py-5 rounded-2xl border-2 border-[#E0E0E0] shadow-lg flex flex-col items-center gap-2">
                 <Image
                   src="/logos/logo-text.png"
                   alt="REPSI"
@@ -221,9 +221,9 @@ export function WhyRepsiSection() {
                   className="h-9 sm:h-10 w-auto object-contain"
                   priority
                 />
-                <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#858890] flex items-center gap-1 mt-1">
+                <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#666666] flex items-center gap-1 mt-1">
                   <span>Scroll to expand platform</span>
-                  <ChevronDown className="w-3 h-3 text-[#E25822] animate-bounce" />
+                  <ChevronDown className="w-3 h-3 text-[var(--brand-text)] animate-bounce" />
                 </span>
               </div>
             </motion.div>
@@ -253,8 +253,8 @@ export function WhyRepsiSection() {
                         onMouseLeave={() => setActiveFeature(null)}
                         className={`rounded-2xl sm:rounded-3xl bg-white border p-4 sm:p-5 transition-all duration-300 relative group cursor-pointer ${
                           isHovered
-                            ? "border-[#E25822] shadow-md -translate-y-0.5"
-                            : "border-[#E7E4DE] shadow-2xs hover:border-[#FACBB7]"
+                            ? "border-[#FF5A1F] shadow-md -translate-y-0.5"
+                            : "border-[#E0E0E0] shadow-2xs hover:border-[#E0E0E0]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3 mb-2.5">
@@ -270,30 +270,30 @@ export function WhyRepsiSection() {
                               <Icon className="w-4.5 h-4.5" />
                             </div>
                             <div>
-                              <span className="text-[10px] font-mono font-bold tracking-wider text-[#858890] block uppercase">
+                              <span className="text-[10px] font-mono font-bold tracking-wider text-[#666666] block uppercase">
                                 {feat.tag}
                               </span>
-                              <h3 className="font-heading font-extrabold text-sm sm:text-base text-[#191919] leading-tight">
+                              <h3 className="font-heading font-extrabold text-sm sm:text-base text-[#111111] leading-tight">
                                 {feat.title}
                               </h3>
                             </div>
                           </div>
 
-                          <span className="text-[10px] font-mono font-bold text-[#858890] bg-[#FAF9F6] border border-[#E7E4DE] px-2 py-0.5 rounded-full shrink-0">
+                          <span className="text-[10px] font-mono font-bold text-[#666666] bg-[#F5F5F5] border border-[#E0E0E0] px-2 py-0.5 rounded-lg shrink-0">
                             {feat.number}
                           </span>
                         </div>
 
-                        <p className="text-xs text-[#62666D] leading-relaxed mb-3 font-normal">
+                        <p className="text-xs text-[#595959] leading-relaxed mb-3 font-normal">
                           {feat.description}
                         </p>
 
                         {/* Highlight Pills */}
-                        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#F0EDE7]">
+                        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#EBEBEB]">
                           {feat.highlights.map((item) => (
                             <span
                               key={item}
-                              className="text-[10px] font-medium text-[#191919] bg-[#FAF9F6] border border-[#E7E4DE] px-2 py-0.5 rounded-md flex items-center gap-1"
+                              className="text-[10px] font-medium text-[#111111] bg-[#F5F5F5] border border-[#E0E0E0] px-2 py-0.5 rounded-md flex items-center gap-1"
                             >
                               <span
                                 className="w-1 h-1 rounded-full"
@@ -311,14 +311,14 @@ export function WhyRepsiSection() {
                 {/* ───────────────────────────────────────────────────── */}
                 {/* CENTER: CENTRAL REPSI PLATFORM CARD                   */}
                 {/* ───────────────────────────────────────────────────── */}
-                <div className="lg:col-span-4 flex flex-col justify-between text-center p-6 sm:p-7 rounded-3xl bg-white border-2 border-[#FACBB7] shadow-lg relative overflow-hidden group">
+                <div className="lg:col-span-4 flex flex-col justify-between text-center p-6 sm:p-7 rounded-3xl bg-white border-2 border-[#E0E0E0] shadow-lg relative overflow-hidden group">
                   {/* Gentle top amber scrim */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-[#FDF1EB]/45 via-transparent to-white pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#EDEDED]/45 via-transparent to-white pointer-events-none" />
 
                   <div className="relative z-10 flex flex-col items-center">
                     {/* Top Hub Tag */}
-                    <div className="mb-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF1EB] border border-[#FACBB7] text-[10px] font-mono font-bold uppercase tracking-wider text-[#E25822]">
-                      <Sparkles className="w-3 h-3 text-[#E25822]" />
+                    <div className="mb-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#EDEDED] border border-[#E0E0E0] text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--brand-text)]">
+                      <Sparkles className="w-3 h-3 text-[var(--brand-text)]" />
                       <span>THE CENTRAL WORKSPACE</span>
                     </div>
 
@@ -335,31 +335,31 @@ export function WhyRepsiSection() {
                     </div>
 
                     {/* Heading & Supporting Copy */}
-                    <h3 className="font-heading font-extrabold text-base sm:text-lg text-[#191919] leading-snug mb-1.5">
+                    <h3 className="font-heading font-extrabold text-base sm:text-lg text-[#111111] leading-snug mb-1.5">
                       Your business. One connected workspace.
                     </h3>
-                    <p className="text-xs text-[#62666D] leading-relaxed max-w-xs mb-5 font-normal">
+                    <p className="text-xs text-[#595959] leading-relaxed max-w-xs mb-5 font-normal">
                       Bring everyday operations together with REPSI.
                     </p>
 
                     {/* Accurate Status Indicator Bar */}
-                    <div className="w-full bg-[#FAF9F6] border border-[#E7E4DE] rounded-2xl p-3 space-y-2 mb-5 text-left">
+                    <div className="w-full bg-[#F5F5F5] border border-[#E0E0E0] rounded-2xl p-3 space-y-2 mb-5 text-left">
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-[#191919]">Workspace Status</span>
+                        <span className="font-semibold text-[#111111]">Workspace Status</span>
                         <span className="flex items-center gap-1.5 text-emerald-700 font-mono font-bold text-[10px]">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                           Live & Connected
                         </span>
                       </div>
-                      <div className="h-px bg-[#E7E4DE] w-full" />
+                      <div className="h-px bg-[#E0E0E0] w-full" />
                       <div className="grid grid-cols-2 gap-2 text-center pt-0.5">
-                        <div className="bg-white rounded-lg p-1.5 border border-[#E7E4DE]">
-                          <div className="text-[9px] text-[#62666D]">Sync Engine</div>
-                          <div className="text-xs font-bold text-[#191919]">Real-Time</div>
+                        <div className="bg-white rounded-lg p-1.5 border border-[#E0E0E0]">
+                          <div className="text-[9px] text-[#595959]">Sync Engine</div>
+                          <div className="text-xs font-bold text-[#111111]">Real-Time</div>
                         </div>
-                        <div className="bg-white rounded-lg p-1.5 border border-[#E7E4DE]">
-                          <div className="text-[9px] text-[#62666D]">Access</div>
-                          <div className="text-xs font-bold text-[#E25822]">Cloud Synced</div>
+                        <div className="bg-white rounded-lg p-1.5 border border-[#E0E0E0]">
+                          <div className="text-[9px] text-[#595959]">Access</div>
+                          <div className="text-xs font-bold text-[var(--brand-text)]">Cloud Synced</div>
                         </div>
                       </div>
                     </div>
@@ -369,7 +369,7 @@ export function WhyRepsiSection() {
                   <div className="relative z-10 pt-2">
                     <Link
                       href="/signup"
-                      className="w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-[#E25822]/30 hover:shadow-md transition-all active:scale-95 group"
+                      className="w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 group"
                     >
                       <span>Get Started with REPSI</span>
                       <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -392,8 +392,8 @@ export function WhyRepsiSection() {
                         onMouseLeave={() => setActiveFeature(null)}
                         className={`rounded-2xl sm:rounded-3xl bg-white border p-4 sm:p-5 transition-all duration-300 relative group cursor-pointer ${
                           isHovered
-                            ? "border-[#E25822] shadow-md -translate-y-0.5"
-                            : "border-[#E7E4DE] shadow-2xs hover:border-[#FACBB7]"
+                            ? "border-[#FF5A1F] shadow-md -translate-y-0.5"
+                            : "border-[#E0E0E0] shadow-2xs hover:border-[#E0E0E0]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3 mb-2.5">
@@ -409,30 +409,30 @@ export function WhyRepsiSection() {
                               <Icon className="w-4.5 h-4.5" />
                             </div>
                             <div>
-                              <span className="text-[10px] font-mono font-bold tracking-wider text-[#858890] block uppercase">
+                              <span className="text-[10px] font-mono font-bold tracking-wider text-[#666666] block uppercase">
                                 {feat.tag}
                               </span>
-                              <h3 className="font-heading font-extrabold text-sm sm:text-base text-[#191919] leading-tight">
+                              <h3 className="font-heading font-extrabold text-sm sm:text-base text-[#111111] leading-tight">
                                 {feat.title}
                               </h3>
                             </div>
                           </div>
 
-                          <span className="text-[10px] font-mono font-bold text-[#858890] bg-[#FAF9F6] border border-[#E7E4DE] px-2 py-0.5 rounded-full shrink-0">
+                          <span className="text-[10px] font-mono font-bold text-[#666666] bg-[#F5F5F5] border border-[#E0E0E0] px-2 py-0.5 rounded-lg shrink-0">
                             {feat.number}
                           </span>
                         </div>
 
-                        <p className="text-xs text-[#62666D] leading-relaxed mb-3 font-normal">
+                        <p className="text-xs text-[#595959] leading-relaxed mb-3 font-normal">
                           {feat.description}
                         </p>
 
                         {/* Highlight Pills */}
-                        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#F0EDE7]">
+                        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#EBEBEB]">
                           {feat.highlights.map((item) => (
                             <span
                               key={item}
-                              className="text-[10px] font-medium text-[#191919] bg-[#FAF9F6] border border-[#E7E4DE] px-2 py-0.5 rounded-md flex items-center gap-1"
+                              className="text-[10px] font-medium text-[#111111] bg-[#F5F5F5] border border-[#E0E0E0] px-2 py-0.5 rounded-md flex items-center gap-1"
                             >
                               <span
                                 className="w-1 h-1 rounded-full"
@@ -454,12 +454,12 @@ export function WhyRepsiSection() {
         {/* ───────────────────────────────────────────────────────────── */}
         {/* 03. CLOSING CALL TO ACTION                                    */}
         {/* ───────────────────────────────────────────────────────────── */}
-        <div className="bg-white rounded-3xl border border-[#E7E4DE] p-7 sm:p-10 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="bg-white rounded-3xl border border-[#E0E0E0] p-7 sm:p-10 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center md:text-left">
-            <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#191919]">
+            <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#111111]">
               Replace chaos with complete operational control.
             </h3>
-            <p className="text-xs sm:text-sm text-[#62666D]">
+            <p className="text-xs sm:text-sm text-[#595959]">
               Start managing members, attendance, memberships, and payments with REPSI today.
             </p>
           </div>
@@ -467,13 +467,13 @@ export function WhyRepsiSection() {
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
             <Link
               href="/pricing"
-              className="inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-full bg-[#FAF9F6] hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold transition-all active:scale-95"
+              className="inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-lg bg-[#F5F5F5] hover:bg-[#EDEDED] border border-[#E0E0E0] text-[#111111] text-xs sm:text-sm font-semibold transition-all active:scale-95"
             >
               <span>View Pricing Plans</span>
             </Link>
             <Link
               href="/signup"
-              className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all duration-200 shadow-sm shadow-[#E25822]/25 hover:shadow-md active:scale-95 group"
+              className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-md active:scale-95 group"
             >
               <span>Start for Free →</span>
             </Link>

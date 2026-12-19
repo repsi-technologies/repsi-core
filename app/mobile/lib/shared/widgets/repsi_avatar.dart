@@ -38,15 +38,10 @@ class RepsiAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurfaceElevated : context.palette.surfaceSubtle,
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : context.palette.border,
-          width: 1.5,
-        ),
       ),
       alignment: Alignment.center,
       child: imageUrl != null && imageUrl!.isNotEmpty
-          ? ClipOval(
+          ? ClipRect(
               child: CachedNetworkImage(
                 imageUrl: imageUrl!,
                 width: size,
@@ -54,7 +49,7 @@ class RepsiAvatar extends StatelessWidget {
                 memCacheWidth: (size * 2.5).toInt(),
                 memCacheHeight: (size * 2.5).toInt(),
                 fit: BoxFit.cover,
-                placeholder: (context, url) => RepsiSkeleton.circular(size: size),
+                placeholder: (context, url) => RepsiSkeleton(width: size, height: size, borderRadius: BorderRadius.zero),
                 errorWidget: (context, error, stackTrace) => _buildInitials(isDark),
               ),
             )
@@ -91,7 +86,7 @@ class RepsiAvatar extends StatelessWidget {
       _initials,
       style: TextStyle(
         fontSize: size * 0.38,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
         fontFamily: AppTypography.fontFamily,
       ),

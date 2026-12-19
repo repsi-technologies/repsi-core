@@ -73,7 +73,7 @@ class DashPill extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: active ? p.primarySoft : p.surfaceSubtle, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: active ? p.primarySoft : p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: active ? AppColors.primary : p.textMuted), const SizedBox(width: 4)],
         Text(label, style: AppTypography.caption.copyWith(color: active ? AppColors.primary : p.textSecondary, fontWeight: FontWeight.w700, fontSize: 11)),
@@ -96,14 +96,14 @@ class DashChoiceTile extends StatelessWidget {
     final fg = filled ? Colors.white : p.text;
     return Material(
       color: filled ? AppColors.primary : p.surface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(0),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(0),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(0),
             border: Border.all(color: filled ? AppColors.primary : p.border),
           ),
           child: Column(children: [
@@ -206,7 +206,7 @@ class DashCard extends StatelessWidget {
     // or the page reads flat and washed out. Dark mode keeps the border only.
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(0),
         boxShadow: light
             ? const [
                 BoxShadow(color: Color(0x0A17191C), blurRadius: 2, offset: Offset(0, 1)),
@@ -216,14 +216,14 @@ class DashCard extends StatelessWidget {
       ),
       child: Material(
         color: p.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(0),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(0),
               border: Border.all(color: light ? p.border.withValues(alpha: 0.7) : p.border),
             ),
             child: child,
@@ -249,7 +249,7 @@ class DashSectionHeader extends StatelessWidget {
         if (action != null)
           InkWell(
             onTap: onAction,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(0),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -271,7 +271,7 @@ class DashIconBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 44,
         height: 44,
-        decoration: BoxDecoration(color: context.palette.primarySoft, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: context.palette.primarySoft, borderRadius: BorderRadius.circular(0)),
         child: Icon(icon, color: AppColors.primary, size: 22),
       );
 }

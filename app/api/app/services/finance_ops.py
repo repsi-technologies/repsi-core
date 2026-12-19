@@ -20,6 +20,7 @@ from app.core.audit import record_audit
 from app.models.finance import CashReconciliation, Invoice, Payment, PaymentStatus, Refund, WorkspaceCounter
 from app.models.member import Member, Membership, MemberStatus
 from app.models.user import Workspace
+from app.services.membership_balance import membership_payments
 from app.services.notify import safe_notify
 
 REFUND_METHODS = ("cash", "upi", "bank_transfer", "card", "original_method")
@@ -177,45 +178,38 @@ def refund_payment(db: Session, payment: Payment, amount: float, reason: str, me
 # ─── Outstanding dues ──────────────────────────────────────────────────
 
 
-def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
+def outstanding_dues(db: Session, workspace_id: str, today: date, member_ids: Optional[set] = None) -> list[dict]:
+    """Every unpaid balance in the gym, or only those of `member_ids`."""
+    only = [Member.id.in_(member_ids)] if member_ids is not None else []
     rows = db.execute(
         select(Invoice, Member)
         .join(Member, Member.id == Invoice.member_id)
         .where(Invoice.workspace_id == workspace_id, Invoice.status.in_(("pending", "partial", "overdue")),
-               Member.fee_exempt.is_not(True))
+               Member.fee_exempt.is_not(True), *only)
         .order_by(Invoice.due_date)
     ).all()
+    paid_by_ms, credit = membership_payments(db, workspace_id, member_ids)
     out = []
     invoiced_membership_ids: set[str] = set()
     for inv, m in rows:
         if inv.membership_id:
             invoiced_membership_ids.add(inv.membership_id)
-        balance = round((inv.total_amount or 0) - (inv.amount_paid or 0), 2)
+        at_desk = credit.pop(inv.membership_id, 0.0) if inv.membership_id else 0.0
+        balance = round((inv.total_amount or 0) - (inv.amount_paid or 0) - at_desk, 2)
         if balance <= 0:
             continue
         days = (today - inv.due_date).days if inv.due_date else 0
         bucket = "current" if days <= 0 else "1-30" if days <= 30 else "31-60" if days <= 60 else "60+"
         out.append({
             "invoice_id": inv.id, "invoice_number": inv.invoice_number, "member_id": m.id,
-            "member_name": f"{m.first_name} {m.last_name or ''}".strip(), "phone": m.phone,
+            "member_name": f"{m.first_name} {m.last_name or ''}".strip(), "phone": m.phone, "avatar_url": m.photo_url,
             "member_category": m.member_category, "roll_number": m.roll_number,
-            "total": inv.total_amount, "paid": inv.amount_paid or 0, "balance": balance,
+            "total": inv.total_amount, "paid": round((inv.amount_paid or 0) + at_desk, 2), "balance": balance,
             "due_date": inv.due_date.isoformat() if inv.due_date else None, "days_overdue": max(0, days),
             "age_bucket": bucket,
         })
 
     # Include memberships whose price_paid is not fully covered by successful payments.
-    paid_rows = db.execute(
-        select(Payment.membership_id, func.coalesce(func.sum(Payment.amount), 0.0))
-        .where(
-            Payment.workspace_id == workspace_id,
-            Payment.status == PaymentStatus.SUCCESS,
-            Payment.membership_id.is_not(None),
-        )
-        .group_by(Payment.membership_id)
-    ).all()
-    paid_by_ms = {ms_id: float(total) for ms_id, total in paid_rows if ms_id}
-
     ms_rows = db.execute(
         select(Membership, Member)
         .join(Member, Member.id == Membership.member_id)
@@ -224,6 +218,7 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
             Membership.status.in_((MemberStatus.ACTIVE, MemberStatus.FROZEN, MemberStatus.EXPIRED)),
             Membership.price_paid > 0,
             Member.fee_exempt.is_not(True),
+            *only,
         )
         .order_by(Membership.start_date)
     ).all()
@@ -244,6 +239,7 @@ def outstanding_dues(db: Session, workspace_id: str, today: date) -> list[dict]:
             "member_id": m.id,
             "member_name": f"{m.first_name} {m.last_name or ''}".strip(),
             "phone": m.phone,
+            "avatar_url": m.photo_url,
             "member_category": m.member_category,
             "roll_number": m.roll_number,
             "total": ms.price_paid,

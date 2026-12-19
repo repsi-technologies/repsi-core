@@ -26,7 +26,7 @@ class GymMachinesView extends ConsumerWidget {
             final item = machines[index];
             return Card(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(0),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -119,7 +119,7 @@ class GymMachinesView extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(0),
       ),
       child: Text(
         label,

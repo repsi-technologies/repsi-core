@@ -9,11 +9,16 @@ from app.repositories.attendance import AttendanceRepository
 from app.repositories.finance import FinanceRepository
 from app.models.finance import Payment, PaymentStatus
 from app.models.attendance import Attendance
-from app.models.member import Member
+from app.models.member import Member, MembershipPlan, Membership, MemberStatus
+from app.models.trainer import TrainerClient, TrainerClientStatus
 from app.models.personal import GymJoinRequest
-from app.schemas.dashboard import DashboardMetricsResponse, ChartDataPoint
+from app.schemas.dashboard import BirthdayPerson, ChartDataPoint, DashboardMetricsResponse, MemberBreakdown
+from app.services.birthdays import members_with_birthday
+from app.services.membership_lifecycle import workspace_today
 
 logger = logging.getLogger(__name__)
+
+SENIOR_AGE = 60
 
 
 def _shift_month(first_of_month: date, delta_months: int) -> date:
@@ -155,4 +160,43 @@ class DashboardService:
             new_members_this_month=int(new_members),
             checkins_this_week=checkins_this_week,
             checkins_last_week=checkins_last_week,
+            member_breakdown=self._member_breakdown(),
+            birthdays_today=[
+                BirthdayPerson(member_id=m.id, name=f"{m.first_name} {m.last_name or ''}".strip(),
+                               phone=m.phone, avatar_url=m.photo_url)
+                for m in members_with_birthday(self.db, self.workspace_id, workspace_today(self.db, self.workspace_id))
+            ],
         )
+
+    def _member_breakdown(self) -> MemberBreakdown:
+        today = workspace_today(self.db, self.workspace_id)
+        rows = self.db.query(Member.id, Member.gender, Member.date_of_birth, Member.trainer_id).filter(
+            Member.workspace_id == self.workspace_id, Member.status == MemberStatus.ACTIVE).all()
+        coached = {cid for (cid,) in self.db.query(TrainerClient.client_id).filter(
+            TrainerClient.workspace_id == self.workspace_id, TrainerClient.status == TrainerClientStatus.ACTIVE)}
+        out = MemberBreakdown(total=len(rows))
+        for member_id, gender, born, trainer_id in rows:
+            g = (gender or "").strip().lower()
+            if g in ("male", "m"):
+                out.male += 1
+            elif g in ("female", "f"):
+                out.female += 1
+            elif g:
+                out.other += 1
+            else:
+                out.not_set += 1
+            if born and today.year - born.year - ((today.month, today.day) < (born.month, born.day)) >= SENIOR_AGE:
+                out.senior += 1
+            if trainer_id or member_id in coached:
+                out.personal_training += 1
+        plans = (
+            self.db.query(MembershipPlan.name, func.count(func.distinct(Membership.member_id)))
+            .join(Membership, Membership.plan_id == MembershipPlan.id)
+            .filter(Membership.workspace_id == self.workspace_id, Membership.status == MemberStatus.ACTIVE,
+                    Membership.start_date <= today, Membership.end_date >= today)
+            .group_by(MembershipPlan.id, MembershipPlan.name)
+            .order_by(func.count(func.distinct(Membership.member_id)).desc(), MembershipPlan.name)
+            .all()
+        )
+        out.by_plan = [ChartDataPoint(label=name, value=n) for name, n in plans]
+        return out

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { UserCheck, Sparkles, CheckCircle2, Eye, EyeOff } from "lucide-react";
+import { Camera, UserCheck, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -13,16 +13,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
-import { cn } from "@/lib/utils";
+import { localDateKey } from "@/lib/personal-api";
+import { cn, formatCurrency } from "@/lib/utils";
 import { repsiApi, type MemberCategory } from "@/lib/api";
 import { useMemberSections } from "@/features/members/use-member-sections";
-import type { MembershipPlanName } from "@/types";
 import { useTranslation, richText } from "@/lib/i18n";
 
 interface AddMemberDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit?: (data: AddMemberFormData) => void;
+  onSubmit?: (data: AddMemberFormData) => Promise<void>;
 }
 
 export interface AddMemberFormData {
@@ -30,7 +30,11 @@ export interface AddMemberFormData {
   email: string;
   phone: string;
   password?: string;
-  plan: MembershipPlanName;
+  /** Name of one of the gym plans; empty = add without a plan. */
+  plan?: string;
+  gender?: string;
+  dateOfBirth?: string;
+  photo?: File;
   startDate: string;
   useExistingUser?: boolean;
   /** College gyms. Empty = not a student record. */
@@ -42,14 +46,12 @@ export interface AddMemberFormData {
   hostelName?: string;
 }
 
-const plans: MembershipPlanName[] = ["Monthly", "Quarterly", "Annual", "Day Pass"];
-
-const planPrices: Record<MembershipPlanName, number> = {
-  Monthly: 2500,
-  Quarterly: 6500,
-  Annual: 18000,
-  "Day Pass": 200,
-};
+const emptyForm = (today: string): AddMemberFormData => ({
+  name: "", email: "", phone: "+91 ", password: "", plan: "", gender: "", dateOfBirth: "", photo: undefined, startDate: today,
+  useExistingUser: false, category: undefined, feeExempt: undefined, rollNumber: "", department: "", academicYear: "", hostelName: "",
+});
+/** PhoneInput keeps the country code in the field, so "+91 " alone is an empty number. */
+const hasPhone = (phone: string) => phone.replace(/\D/g, "").length >= 8;
 
 function FormField({
   label,
@@ -79,16 +81,10 @@ export function AddMemberDialog({
   onSubmit,
 }: AddMemberDialogProps) {
   const { t } = useTranslation();
-  const today = new Date().toISOString().split("T")[0];
-  const [form, setForm] = useState<AddMemberFormData>({
-    name: "",
-    email: "",
-    phone: "+91 ",
-    password: "",
-    plan: "Monthly",
-    startDate: today,
-    useExistingUser: false,
-  });
+  const today = localDateKey();
+  const [form, setForm] = useState<AddMemberFormData>(() => emptyForm(today));
+  const [plans, setPlans] = useState<Array<{ id: string; name: string; price: number }>>([]);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof AddMemberFormData | "dbEmail" | "dbPhone", string>>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -96,6 +92,17 @@ export function AddMemberDialog({
   const [loading, setLoading] = useState(false);
   const [checkingEmail, setCheckingEmail] = useState(false);
   const [checkingPhone, setCheckingPhone] = useState(false);
+
+  useEffect(() => {
+    if (open) repsiApi.getMembershipPlans().then((all) => setPlans(all.filter((p) => p.is_active !== false)));
+  }, [open]);
+
+  useEffect(() => {
+    if (!form.photo) { setPhotoPreview(null); return; }
+    const url = URL.createObjectURL(form.photo);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [form.photo]);
 
   // Clear errors when dialog closes or opens
   useEffect(() => {
@@ -129,7 +136,7 @@ export function AddMemberDialog({
 
   // Check phone onBlur
   const handleCheckPhone = async () => {
-    if (!form.phone.trim()) return;
+    if (!hasPhone(form.phone)) return;
     setCheckingPhone(true);
     try {
       const res = await repsiApi.checkAvailability({ phone: form.phone.trim() });
@@ -153,12 +160,12 @@ export function AddMemberDialog({
     const newErrors: typeof errors = {};
     if (!form.name.trim()) newErrors.name = "Full name is required";
     if (!form.email.trim()) {
-      newErrors.email = "Email address is mandatory";
+      if (!hasPhone(form.phone)) newErrors.phone = "Enter a mobile number or an email address";
     } else if (!/^\S+@\S+\.\S+$/.test(form.email)) {
       newErrors.email = "Enter a valid email address";
     }
     setErrors((prev) => ({ ...prev, ...newErrors }));
-    return !newErrors.name && !newErrors.email;
+    return !newErrors.name && !newErrors.email && !newErrors.phone;
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -168,11 +175,10 @@ export function AddMemberDialog({
     setGeneralError(null);
 
     try {
-      await onSubmit?.(form);
+      await onSubmit?.({ ...form, phone: hasPhone(form.phone) ? form.phone : "" });
       setLoading(false);
       onOpenChange(false);
-      setForm({ name: "", email: "", phone: "+91 ", password: "", plan: "Monthly", startDate: today, useExistingUser: false,
-        category: undefined, feeExempt: undefined, rollNumber: "", department: "", academicYear: "", hostelName: "" });
+      setForm(emptyForm(today));
       setErrors({});
       setGeneralError(null);
     } catch (err: any) {
@@ -194,7 +200,7 @@ export function AddMemberDialog({
         <DialogHeader className="space-y-2">
           <div className="flex items-center gap-2">
             <DialogTitle className="text-xl font-extrabold text-slate-900 dark:text-white">{t("members.add_new_member")}</DialogTitle>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-[var(--nav-active-bg)] dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-[var(--nav-active-bg)] dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
               {richText(t("members.checkcircle2direct_active"), { checkcircle2: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> })}</span>
           </div>
           <DialogDescription className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
@@ -212,6 +218,22 @@ export function AddMemberDialog({
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+          {/* Photo */}
+          <label className="flex cursor-pointer items-center gap-4 focus-within:ring-2 focus-within:ring-[var(--ring)]">
+            <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden bg-[var(--surface-secondary)] text-[var(--text-muted)]">
+              {photoPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photoPreview} alt="" className="h-full w-full object-cover" />
+              ) : <Camera className="h-6 w-6" aria-hidden />}
+            </span>
+            <span className="text-sm">
+              <span className="block font-semibold">{form.photo ? "Change photo" : "Add a photo (optional)"}</span>
+              <span className="text-xs text-[var(--text-muted)]">Helps the front desk know who is who.</span>
+            </span>
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
+              onChange={(e) => { const photo = e.target.files?.[0]; if (photo) setForm((f) => ({ ...f, photo })); }} />
+          </label>
+
           {/* Full Name */}
           <FormField label={t("site.full_name")} htmlFor="member-name" error={errors.name}>
             <Input
@@ -231,7 +253,6 @@ export function AddMemberDialog({
                 <Input
                   id="member-email"
                   type="email"
-                  required
                   placeholder="name@example.com"
                   value={form.email}
                   onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
@@ -254,6 +275,22 @@ export function AddMemberDialog({
               {checkingPhone && (
                 <span className="text-[10px] text-slate-400 animate-pulse">{t("members.checking_number")}</span>
               )}
+            </FormField>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <FormField label="Gender (optional)" htmlFor="member-gender">
+              <select id="member-gender" value={form.gender} onChange={(e) => setForm((f) => ({ ...f, gender: e.target.value }))}
+                className="h-10 border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
+                <option value="">Not set</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </FormField>
+            <FormField label="Date of birth (optional)" htmlFor="member-dob">
+              <Input id="member-dob" type="date" max={today} value={form.dateOfBirth} className="h-10 text-sm"
+                onChange={(e) => setForm((f) => ({ ...f, dateOfBirth: e.target.value }))} />
             </FormField>
           </div>
 
@@ -282,14 +319,15 @@ export function AddMemberDialog({
           {/* Membership Plan */}
           <FormField label={t("members.membership_plan")} htmlFor="member-plan">
             <div className="grid grid-cols-2 gap-2.5">
-              {plans.map((plan) => (
+              {[{ id: "none", name: "", price: 0 }, ...plans].map((plan) => (
                 <button
-                  key={plan}
+                  key={plan.id}
                   type="button"
-                  onClick={() => setForm((f) => ({ ...f, plan }))}
+                  aria-pressed={form.plan === plan.name}
+                  onClick={() => setForm((f) => ({ ...f, plan: plan.name }))}
                   className={cn(
                     "flex flex-col items-start rounded-xl border p-3 text-left transition-all duration-150 cursor-pointer",
-                    form.plan === plan
+                    form.plan === plan.name
                       ? "border-[var(--primary)] bg-[var(--primary-soft)] dark:bg-[var(--primary-soft)] shadow-2xs"
                       : "border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-slate-300"
                   )}
@@ -297,15 +335,15 @@ export function AddMemberDialog({
                   <span
                     className={cn(
                       "text-xs font-bold",
-                      form.plan === plan
+                      form.plan === plan.name
                         ? "text-[var(--primary-dark)] dark:text-[var(--primary-dark)]"
                         : "text-slate-800 dark:text-zinc-200"
                     )}
                   >
-                    {plan}
+                    {plan.name || "No plan yet"}
                   </span>
                   <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 tabular-nums mt-0.5">
-                    ₹{planPrices[plan].toLocaleString("en-IN")}
+                    {plan.name ? formatCurrency(plan.price) : "Add it later"}
                   </span>
                 </button>
               ))}

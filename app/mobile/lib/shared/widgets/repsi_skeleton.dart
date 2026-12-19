@@ -61,7 +61,7 @@ class RepsiSkeleton extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          RepsiSkeleton(width: 180, height: 28, borderRadius: BorderRadius.circular(6)),
+          RepsiSkeleton(width: 180, height: 28, borderRadius: BorderRadius.circular(0)),
           const SizedBox(height: 10),
           RepsiSkeleton(width: 140, height: 14, borderRadius: BorderRadius.circular(4)),
         ],
@@ -89,7 +89,7 @@ class RepsiSkeleton extends StatelessWidget {
               ],
             ),
           ),
-          RepsiSkeleton(width: 60, height: 24, borderRadius: BorderRadius.circular(12)),
+          RepsiSkeleton(width: 60, height: 24, borderRadius: BorderRadius.circular(0)),
         ],
       ),
     );
@@ -105,7 +105,7 @@ class RepsiSkeleton extends StatelessWidget {
         children: [
           RepsiSkeleton(width: 100, height: 16, borderRadius: BorderRadius.circular(4)),
           const SizedBox(height: 16),
-          RepsiSkeleton(width: double.infinity, height: 140, borderRadius: BorderRadius.circular(8)),
+          RepsiSkeleton(width: double.infinity, height: 140, borderRadius: BorderRadius.circular(0)),
         ],
       ),
     );

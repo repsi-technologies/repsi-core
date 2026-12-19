@@ -31,6 +31,9 @@ class RepsiAvatarPicker extends StatelessWidget {
   final VoidCallback? onRemove;
   final String? caption;
 
+  /// Staff photograph someone else, so they get the back camera.
+  final bool frontCamera;
+
   const RepsiAvatarPicker({
     super.key,
     required this.name,
@@ -41,6 +44,7 @@ class RepsiAvatarPicker extends StatelessWidget {
     this.busy = false,
     this.onRemove,
     this.caption,
+    this.frontCamera = true,
   });
 
   bool get _hasPhoto => previewBytes != null || (imageUrl?.isNotEmpty ?? false);
@@ -72,7 +76,7 @@ class RepsiAvatarPicker extends StatelessWidget {
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 85,
-        preferredCameraDevice: CameraDevice.front,
+        preferredCameraDevice: frontCamera ? CameraDevice.front : CameraDevice.rear,
       );
       if (file == null) return;
       onPicked(PickedPhoto(await file.readAsBytes(), file.name));
@@ -96,7 +100,7 @@ class RepsiAvatarPicker extends StatelessWidget {
 
     final Widget face;
     if (previewBytes != null) {
-      face = ClipOval(child: Image.memory(previewBytes!, width: size, height: size, fit: BoxFit.cover));
+      face = Image.memory(previewBytes!, width: size, height: size, fit: BoxFit.cover);
     } else if (_hasPhoto) {
       face = RepsiAvatar(name: name, imageUrl: imageUrl, size: size);
     } else {
@@ -104,7 +108,6 @@ class RepsiAvatarPicker extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          shape: BoxShape.circle,
           color: isDark ? AppColors.darkSurface : context.palette.background,
           border: Border.all(color: ring),
         ),
@@ -117,7 +120,7 @@ class RepsiAvatarPicker extends StatelessWidget {
       label: _hasPhoto ? context.l10n.avatarChange : context.l10n.avatarAdd,
       child: InkWell(
         onTap: busy ? null : () => _choose(context),
-        borderRadius: BorderRadius.circular(size),
+        borderRadius: BorderRadius.zero,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -130,7 +133,7 @@ class RepsiAvatarPicker extends StatelessWidget {
                   if (busy)
                     Positioned.fill(
                       child: DecoratedBox(
-                        decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x66000000)),
+                        decoration: const BoxDecoration(color: Color(0x66000000)),
                         child: const Center(
                           child: SizedBox.square(
                             dimension: 24,

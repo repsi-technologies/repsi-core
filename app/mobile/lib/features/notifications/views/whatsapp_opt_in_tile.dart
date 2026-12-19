@@ -57,7 +57,7 @@ class _WhatsAppOptInTileState extends ConsumerState<WhatsAppOptInTile> {
         return Container(
           decoration: BoxDecoration(
             color: p.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(0),
             border: Border.all(color: p.border),
           ),
           child: SwitchListTile(

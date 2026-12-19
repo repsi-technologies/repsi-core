@@ -11,9 +11,9 @@ export function FinalCtaSection() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="relative w-full bg-[#FAF9F6] dark:bg-[#17191C] text-white py-16 sm:py-20 lg:py-24 overflow-hidden font-sans">
+    <section className="relative w-full bg-[#F5F5F5] dark:bg-[#111111] text-white py-16 sm:py-20 lg:py-24 overflow-hidden font-sans">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-        <div className="relative rounded-[28px] sm:rounded-[36px] bg-[#E25822] text-white p-8 sm:p-12 lg:p-16 shadow-xl shadow-[#E25822]/20 overflow-hidden">
+        <div className="relative rounded-lg sm:rounded-lg bg-[#111111] dark:bg-[#191919] text-white on-ink p-8 sm:p-12 lg:p-16 overflow-hidden">
           {/* Subtle Architectural Grid & Glow Accents */}
           <div
             aria-hidden
@@ -27,8 +27,6 @@ export function FinalCtaSection() {
                 "radial-gradient(ellipse 75% 75% at 50% 50%, #000 10%, transparent 100%)",
             }}
           />
-          <div className="absolute -right-16 -top-16 w-80 h-80 bg-white/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -left-16 -bottom-16 w-80 h-80 bg-black/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 max-w-2xl mx-auto text-center space-y-5">
             <motion.h2
@@ -60,7 +58,8 @@ export function FinalCtaSection() {
             >
               <Link
                 href="/signup"
-                className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full bg-white hover:bg-[#FAF9F6] text-[#E25822] text-sm font-bold shadow-md shadow-black/10 transition-all duration-200 active:scale-95"
+                data-keep-white
+                className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-lg bg-white hover:bg-neutral-200 text-black text-sm font-bold transition-all duration-200 active:scale-95"
               >
                 <span>{t("final_cta.get_started", "Get Started Free")}</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -68,7 +67,7 @@ export function FinalCtaSection() {
 
               <a
                 href="#pricing"
-                className="inline-flex items-center justify-center h-12 px-6 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm transition-all duration-200 active:scale-95"
+                className="inline-flex items-center justify-center h-12 px-6 rounded-lg bg-white/10 hover:bg-white/20 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm transition-all duration-200 active:scale-95"
               >
                 <span>{t("final_cta.explore_pricing", "Explore Pricing")}</span>
               </a>

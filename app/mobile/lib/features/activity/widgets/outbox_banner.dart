@@ -108,9 +108,9 @@ class _OutboxBannerState extends ConsumerState<OutboxBanner> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: palette.warningSoft,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(0),
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(0),
           onTap: _failed.isNotEmpty ? _showFailed : _retry,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

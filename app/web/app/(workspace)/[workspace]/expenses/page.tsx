@@ -75,7 +75,7 @@ export default function WorkspaceExpensesPage() {
           </p>
           <p className="text-2xl font-bold text-rose-500 mt-1">{formatCurrency(totalExpense)}</p>
         </div>
-        <div className="w-10 h-10 rounded-[8px] bg-rose-500/10 text-rose-500 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center">
           <Receipt className="h-5 w-5" />
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function WorkspaceExpensesPage() {
 
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 max-w-md w-full space-y-4 shadow-xl">
+          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-lg p-6 max-w-md w-full space-y-4 shadow-xl">
             <h2 className="text-lg font-bold text-[var(--text)]">Record Operating Expense</h2>
             <form onSubmit={handleRecord} className="space-y-3">
               <div>
@@ -150,7 +150,7 @@ export default function WorkspaceExpensesPage() {
                   placeholder="e.g. Monthly Rent"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full h-9 rounded-[8px] border border-[var(--border)] bg-[var(--background)] px-3 text-xs text-[var(--text)]"
+                  className="w-full h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs text-[var(--text)]"
                 />
               </div>
 
@@ -160,7 +160,7 @@ export default function WorkspaceExpensesPage() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full h-9 rounded-[8px] border border-[var(--border)] bg-[var(--background)] px-2 text-xs text-[var(--text)]"
+                    className="w-full h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 text-xs text-[var(--text)]"
                   >
                     <option value="Rent">Facility Rent</option>
                     <option value="Utilities">Electricity & Utilities</option>
@@ -178,7 +178,7 @@ export default function WorkspaceExpensesPage() {
                     placeholder="e.g. 25000"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full h-9 rounded-[8px] border border-[var(--border)] bg-[var(--background)] px-3 text-xs text-[var(--text)]"
+                    className="w-full h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs text-[var(--text)]"
                   />
                 </div>
               </div>
@@ -190,7 +190,7 @@ export default function WorkspaceExpensesPage() {
                   placeholder="e.g. BESCOM Power / Landlord"
                   value={vendor}
                   onChange={(e) => setVendor(e.target.value)}
-                  className="w-full h-9 rounded-[8px] border border-[var(--border)] bg-[var(--background)] px-3 text-xs text-[var(--text)]"
+                  className="w-full h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs text-[var(--text)]"
                 />
               </div>
 
@@ -198,13 +198,13 @@ export default function WorkspaceExpensesPage() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 rounded-[8px] border border-[var(--border)] text-xs font-medium text-[var(--text-muted)] cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--text-muted)] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer"
                 >
                   Save Expense
                 </button>

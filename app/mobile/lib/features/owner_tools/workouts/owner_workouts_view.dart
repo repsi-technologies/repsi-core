@@ -176,7 +176,7 @@ class _MetricTile extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 18, color: AppColors.primary),
         const SizedBox(height: 10),
@@ -215,7 +215,7 @@ class _MemberRow extends StatelessWidget {
     ].join('  ·  ');
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(0),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.borderLight))),
@@ -413,7 +413,7 @@ class _ProgramCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 12),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
@@ -627,7 +627,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
                 for (var i = 0; i < 5; i++)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: RepsiSkeleton(height: 44, borderRadius: BorderRadius.circular(10)),
+                    child: RepsiSkeleton(height: 44, borderRadius: BorderRadius.circular(0)),
                   ),
               ])
             : _error != null
@@ -669,7 +669,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
       const Divider(height: 16),
       InkWell(
         onTap: _pickDate,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(0),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(children: [
@@ -788,7 +788,7 @@ class _TemplateCard extends StatelessWidget {
     final t = template;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -865,13 +865,13 @@ class _ListSkeleton extends StatelessWidget {
                 Row(children: [
                   for (var i = 0; i < 2; i++) ...[
                     if (i > 0) const SizedBox(width: 10),
-                    Expanded(child: RepsiSkeleton(height: 96, borderRadius: BorderRadius.circular(16))),
+                    Expanded(child: RepsiSkeleton(height: 96, borderRadius: BorderRadius.circular(0))),
                   ],
                 ]),
                 const SizedBox(height: 16),
               ],
               for (var i = 0; i < 4; i++) ...[
-                RepsiSkeleton(height: 112, borderRadius: BorderRadius.circular(16)),
+                RepsiSkeleton(height: 112, borderRadius: BorderRadius.circular(0)),
                 const SizedBox(height: 12),
               ],
             ]),

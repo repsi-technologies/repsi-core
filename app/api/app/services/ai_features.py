@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
 from typing import Optional
 
 from fastapi import HTTPException
@@ -32,6 +33,7 @@ from app.models.user import Workspace
 from app.services import ai_core
 from app.services.ai_core import AiContext, AiResult, clean_list, clean_text, scrub_pii
 from app.services.communication import workspace_today
+from app.services.membership_balance import membership_payments
 
 WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
@@ -102,18 +104,14 @@ def assistant(db: Session, ctx: AiContext, question: str) -> dict:
 
 
 def _balance_rows(db: Session, workspace_id: str):
-    paid = (
-        select(Payment.membership_id.label("mid"), func.coalesce(func.sum(Payment.amount), 0.0).label("paid"))
-        .where(Payment.workspace_id == workspace_id, Payment.status == PaymentStatus.SUCCESS, Payment.membership_id.isnot(None))
-        .group_by(Payment.membership_id).subquery()
-    )
-    due = Membership.price_paid - func.coalesce(paid.c.paid, 0.0)
-    return (
-        select(Membership.id, Membership.member_id, Membership.status, Membership.end_date, due.label("due"))
-        .outerjoin(paid, paid.c.mid == Membership.id)
-        .where(Membership.workspace_id == workspace_id,
-               Membership.status.in_([MemberStatus.ACTIVE, MemberStatus.FROZEN]), due > 0.5)
-    )
+    paid, _ = membership_payments(db, workspace_id)
+    rows = db.execute(
+        select(Membership.id, Membership.member_id, Membership.status, Membership.end_date, Membership.price_paid)
+        .where(Membership.workspace_id == workspace_id, Membership.status.in_([MemberStatus.ACTIVE, MemberStatus.FROZEN]))
+    ).all()
+    dues = [SimpleNamespace(id=r.id, member_id=r.member_id, status=r.status, end_date=r.end_date,
+                            due=round((r.price_paid or 0.0) - paid.get(r.id, 0.0), 2)) for r in rows]
+    return [d for d in dues if d.due > 0.5]
 
 
 def business_metrics(db: Session, workspace_id: str) -> dict:
@@ -139,7 +137,7 @@ def business_metrics(db: Session, workspace_id: str) -> dict:
             Payment.workspace_id == workspace_id, Payment.status == PaymentStatus.SUCCESS,
             Payment.paid_at >= _naive(start), Payment.paid_at < _naive(end))) or 0.0)
 
-    balances = db.execute(_balance_rows(db, workspace_id)).all()
+    balances = _balance_rows(db, workspace_id)
 
     A = Attendance.workspace_id == workspace_id
 
@@ -382,7 +380,7 @@ def smart_reminders(db: Session, workspace_id: str, limit: int = 50) -> dict:
             groups[group][mid] = {"member_id": str(m.id), "name": f"{m.first_name} {m.last_name or ''}".strip(),
                                   "detail": detail}
 
-    for r in db.execute(_balance_rows(db, workspace_id)).all():
+    for r in _balance_rows(db, workspace_id):
         group = "frozen_unpaid" if r.status == MemberStatus.FROZEN else "unpaid_dues"
         add(group, str(r.member_id), f"Due {r.due:,.0f}")
 

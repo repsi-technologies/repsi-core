@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useState, useEffect, use } from "react";
 import { Calendar, Clock, Plus, Users, Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -69,7 +70,7 @@ export default function TrainerSchedulePage(props: { params: Promise<{ workspace
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
               TRAINER CALENDAR & SCHEDULE
             </span>
             <span className="text-xs text-[var(--text-muted)]">• {workspace}</span>
@@ -127,11 +128,11 @@ export default function TrainerSchedulePage(props: { params: Promise<{ workspace
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex flex-col items-center justify-center font-bold text-xs shrink-0">
                     <Clock className="h-4 w-4" />
-                    <span className="text-[10px] mt-0.5">{new Date(s.scheduled_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                    <span className="text-[10px] mt-0.5">{apiDate(s.scheduled_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                   </div>
                   <div>
                     <h4 className="font-bold text-sm text-[var(--text)]">{s.client_name || s.title}</h4>
-                    <p className="text-xs text-[var(--text-muted)]">{s.title} • {s.duration_minutes} mins • {new Date(s.scheduled_at).toLocaleDateString()}</p>
+                    <p className="text-xs text-[var(--text-muted)]">{s.title} • {s.duration_minutes} mins • {apiDate(s.scheduled_at).toLocaleDateString()}</p>
                   </div>
                 </div>
                 <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-600 border border-blue-500/20">

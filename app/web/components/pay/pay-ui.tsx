@@ -8,7 +8,7 @@ import { formatDate, type SaasSubscription } from "@/lib/saas-billing";
 
 export function PayCard({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-sm", className)}>
+    <section className={cn("rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-sm", className)}>
       {children}
     </section>
   );
@@ -24,7 +24,7 @@ export function PayLoading({ label = "Loading…" }: { label?: string }) {
 
 export function PayError({ message, retry }: { message: string; retry?: () => void }) {
   return (
-    <div role="alert" className="rounded-[8px] border border-[var(--error)]/30 bg-[var(--error)]/5 px-4 py-3 text-sm text-[var(--error)]">
+    <div role="alert" className="rounded-lg border border-[var(--error)]/30 bg-[var(--error)]/5 px-4 py-3 text-sm text-[var(--error)]">
       {message}
       {retry && (
         <button type="button" onClick={retry} className="ml-2 underline font-medium">
@@ -42,7 +42,7 @@ export function SignInPrompt({ redirect }: { redirect: string }) {
       <p className="mt-2 text-sm text-[var(--text-secondary)]">Use your gym owner account to view your plan, pay and download invoices.</p>
       <Link
         href={`/login?redirect=${encodeURIComponent(redirect)}`}
-        className="mt-5 inline-flex h-12 items-center justify-center rounded-[8px] bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
+        className="mt-5 inline-flex h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
       >
         Sign in
       </Link>
@@ -60,7 +60,7 @@ const STATUS_TEXT: Record<SaasSubscription["status"], { label: string; tone: str
 
 export function StatusBadge({ status }: { status: SaasSubscription["status"] }) {
   const s = STATUS_TEXT[status];
-  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium", s.tone)}>{s.label}</span>;
+  return <span className={cn("inline-flex rounded-lg px-2.5 py-0.5 text-xs font-medium", s.tone)}>{s.label}</span>;
 }
 
 export function subscriptionSummary(sub: SaasSubscription): string {

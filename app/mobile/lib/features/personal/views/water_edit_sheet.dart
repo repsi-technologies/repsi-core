@@ -17,7 +17,7 @@ Future<void> showWaterEditSheet(BuildContext context) => showModalBottomSheet<vo
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(0))),
       builder: (_) => const _WaterEditSheet(),
     );
 
@@ -148,7 +148,7 @@ class _WaterEditSheetState extends ConsumerState<_WaterEditSheet> {
         ]),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(0),
           child: LinearProgressIndicator(
             value: _goal > 0 ? (_total / _goal).clamp(0.0, 1.0) : 0,
             minHeight: 10,

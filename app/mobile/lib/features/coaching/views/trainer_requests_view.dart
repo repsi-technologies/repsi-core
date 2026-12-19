@@ -201,7 +201,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
               child: Text(statusLabel, style: AppTypography.caption.copyWith(color: fg, fontWeight: FontWeight.w700)),
             ),
           ]),
@@ -228,7 +228,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(0)),
               child: Text(r.message!, style: AppTypography.bodySmall.copyWith(color: palette.text, height: 1.4)),
             ),
           ],
@@ -270,7 +270,7 @@ class _Chip extends StatelessWidget {
     final c = color ?? palette.textSecondary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(0)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 14, color: c),
         const SizedBox(width: 4),

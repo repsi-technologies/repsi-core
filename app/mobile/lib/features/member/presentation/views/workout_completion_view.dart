@@ -84,7 +84,7 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: const Color(0xFFFEF3C7),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(0),
                 border: Border.all(color: const Color(0xFFFDE68A)),
               ),
               child: Row(
@@ -143,7 +143,7 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(0),
                     ),
                     child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFFD97706), size: 22),
                   ),
@@ -206,7 +206,6 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(context.l10n.workoutSavedSynced),
-                    backgroundColor: AppColors.primary,
                   ),
                 );
                 Navigator.pop(context);

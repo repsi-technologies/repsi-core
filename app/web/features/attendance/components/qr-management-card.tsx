@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -155,7 +156,7 @@ export function QrManagementCard({
           </div>
 
           {!isActive && (
-            <div className="mt-3 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-red-600 text-xs font-semibold flex items-center gap-1.5">
+            <div className="mt-3 px-3 py-1 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 text-xs font-semibold flex items-center gap-1.5">
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>{t("attendance.qr_code_is_currently_paused")}</span>
             </div>
@@ -179,7 +180,7 @@ export function QrManagementCard({
                 {t("attendance.created_timestamp")}
               </span>
               <p className="font-semibold text-[var(--text)]">
-                {activeQr?.created_at ? new Date(activeQr.created_at).toLocaleString() : t("attendance.live")}
+                {activeQr?.created_at ? apiDate(activeQr.created_at).toLocaleString() : t("attendance.live")}
               </p>
             </div>
 

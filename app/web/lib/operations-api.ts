@@ -257,6 +257,7 @@ export interface DueItem {
   invoice_number: string;
   member_id: string;
   member_name: string;
+  avatar_url?: string | null;
   phone?: string | null;
   total: number;
   paid: number;
@@ -290,6 +291,8 @@ export const financeApi = {
     memberRequest(`/payments/${paymentId}/refunds`, "GET", undefined, "Could not load refunds"),
   refund: (paymentId: string, data: { amount: number; reason: string; method?: string; reference?: string }): Promise<Refund> =>
     memberRequest(`/payments/${paymentId}/refunds`, "POST", data, "Could not record the refund"),
+  summary: (): Promise<{ monthly_revenue: number; monthly_expenses: number; net_profit: number; pending_dues: number }> =>
+    memberRequest("/payments/summary", "GET", undefined, "Could not load the month's totals"),
   dues: (): Promise<{ total: number; by_age: Record<string, number>; items: DueItem[] }> =>
     memberRequest("/payments/dues/outstanding", "GET", undefined, "Could not load dues"),
   expected: (day: string): Promise<{ expected: Record<string, number>; total: number }> =>
@@ -397,3 +400,42 @@ export function formatDateTime(iso?: string | null, locale?: string): string {
   const d = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}Z`);
   return d.toLocaleString(locale || appLocale(), { dateStyle: "medium", timeStyle: "short" });
 }
+
+// ─── Gym events ────────────────────────────────────────────────────────
+
+export interface GymEvent {
+  id: string;
+  title: string;
+  description?: string | null;
+  location?: string | null;
+  starts_at: string;
+  ends_at?: string | null;
+  capacity?: number | null;
+  status: "scheduled" | "cancelled";
+  going_count: number;
+  my_rsvp: boolean;
+}
+export interface EventInput {
+  title: string; description?: string | null; location?: string | null; starts_at: string; ends_at?: string | null; capacity?: number | null;
+}
+export interface EventAttendee { member_id: string; name: string; phone?: string | null; avatar_url?: string | null }
+
+export const eventsApi = {
+  list: (scope: "upcoming" | "past") => memberRequest<GymEvent[]>(`/events?scope=${scope}`, "GET", undefined, "Could not load events"),
+  create: (data: EventInput & { notify_members: boolean }) => memberRequest<GymEvent>("/events", "POST", data, "Could not add the event"),
+  update: (id: string, data: EventInput) => memberRequest<GymEvent>(`/events/${id}`, "PUT", data, "Could not save the event"),
+  cancel: (id: string) => memberRequest<GymEvent>(`/events/${id}/cancel`, "POST", {}, "Could not cancel the event"),
+  rsvp: (id: string, going: boolean) => memberRequest<GymEvent>(`/events/${id}/rsvp`, "POST", { going }, "Could not save your answer"),
+  attendees: (id: string) => memberRequest<EventAttendee[]>(`/events/${id}/attendees`, "GET", undefined, "Could not load who is going"),
+};
+
+// ─── Check-in tablets ──────────────────────────────────────────────────
+
+export interface Kiosk { id: string; name: string; created_at: string; last_used_at?: string | null }
+
+export const kioskApi = {
+  list: () => memberRequest<Kiosk[]>("/attendance/kiosks", "GET", undefined, "Could not load the tablets"),
+  /** `token` is returned this once; the API keeps only its hash. */
+  create: (name: string) => memberRequest<Kiosk & { token: string }>("/attendance/kiosks", "POST", { name }, "Could not add the tablet"),
+  remove: (id: string) => memberRequest(`/attendance/kiosks/${id}`, "DELETE", undefined, "Could not remove the tablet"),
+};

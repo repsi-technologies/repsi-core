@@ -20,18 +20,18 @@ class AppTheme {
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.background,
       colorScheme: const ColorScheme.light(
-        primary: AppColors.primary,
+        primary: AppColors.ink,
         onPrimary: Colors.white,
         primaryContainer: AppColors.primarySoft,
         onPrimaryContainer: AppColors.primaryDark,
         // Without these Material falls back to its teal secondary, which showed on selected
         // chips and segmented buttons. One accent: Flame Orange.
         secondary: AppColors.primary,
-        onSecondary: Colors.white,
+        onSecondary: AppColors.ink,
         secondaryContainer: AppColors.primarySoft,
         onSecondaryContainer: AppColors.primaryDark,
         tertiary: AppColors.primary,
-        onTertiary: Colors.white,
+        onTertiary: AppColors.ink,
         surface: AppColors.surface,
         onSurface: AppColors.text,
         error: AppColors.error,
@@ -95,7 +95,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.ink,
           foregroundColor: Colors.white,
           minimumSize: const Size(double.infinity, AppSpacing.buttonHeight),
           padding: AppSpacing.buttonPadding,
@@ -106,12 +106,35 @@ class AppTheme {
           ),
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.ink,
+          foregroundColor: Colors.white,
+          textStyle: AppTypography.button,
+          shape: const RoundedRectangleBorder(),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: AppColors.text, textStyle: AppTypography.button, shape: const RoundedRectangleBorder()),
+      ),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const RoundedRectangleBorder())),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppColors.ink,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(),
+      ),
+      chipTheme: const ChipThemeData(shape: RoundedRectangleBorder()),
+      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: const RoundedRectangleBorder())),
+      popupMenuTheme: const PopupMenuThemeData(shape: RoundedRectangleBorder()),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
+      bottomSheetTheme: const BottomSheetThemeData(shape: RoundedRectangleBorder()),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.text,
           minimumSize: const Size(double.infinity, AppSpacing.buttonHeight),
           padding: AppSpacing.buttonPadding,
-          side: const BorderSide(color: AppColors.border, width: 1),
+          side: const BorderSide(color: AppColors.borderStrong, width: 1),
           textStyle: AppTypography.button,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
@@ -120,15 +143,15 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
-        selectedItemColor: AppColors.primary,
+        selectedItemColor: AppColors.text,
         unselectedItemColor: AppColors.textSecondary,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
-        selectedLabelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.primary),
+        selectedLabelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
         unselectedLabelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w500, color: AppColors.textSecondary),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.primaryDark,
+        labelColor: AppColors.text,
         unselectedLabelColor: AppColors.textSecondary,
         indicatorColor: AppColors.primary,
         indicatorSize: TabBarIndicatorSize.tab,
@@ -174,17 +197,17 @@ class AppTheme {
       primaryColor: AppColors.darkPrimary,
       scaffoldBackgroundColor: AppColors.darkBackground,
       colorScheme: const ColorScheme.dark(
-        primary: AppColors.darkPrimary,
-        onPrimary: Colors.white,
+        primary: Colors.white,
+        onPrimary: AppColors.ink,
         primaryContainer: AppColors.darkSurfaceElevated,
         onPrimaryContainer: AppColors.darkPrimaryLight,
         // Without these Material falls back to its teal secondary (#03DAC6).
         secondary: AppColors.darkPrimary,
-        onSecondary: Colors.white,
+        onSecondary: AppColors.ink,
         secondaryContainer: AppColors.darkPrimarySoft,
         onSecondaryContainer: AppColors.darkPrimaryLight,
         tertiary: AppColors.darkPrimary,
-        onTertiary: Colors.white,
+        onTertiary: AppColors.ink,
         surface: AppColors.darkSurface,
         onSurface: AppColors.darkText,
         error: AppColors.darkError,
@@ -248,8 +271,8 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.darkPrimary,
-          foregroundColor: Colors.white,
+          backgroundColor: Colors.white,
+          foregroundColor: AppColors.ink,
           minimumSize: const Size(double.infinity, AppSpacing.buttonHeight),
           padding: AppSpacing.buttonPadding,
           elevation: 0,
@@ -259,12 +282,35 @@ class AppTheme {
           ),
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: AppColors.ink,
+          textStyle: AppTypography.button,
+          shape: const RoundedRectangleBorder(),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: AppColors.darkText, textStyle: AppTypography.button, shape: const RoundedRectangleBorder()),
+      ),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const RoundedRectangleBorder())),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: Colors.white,
+        foregroundColor: AppColors.ink,
+        elevation: 0,
+        shape: RoundedRectangleBorder(),
+      ),
+      chipTheme: const ChipThemeData(shape: RoundedRectangleBorder()),
+      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: const RoundedRectangleBorder())),
+      popupMenuTheme: const PopupMenuThemeData(shape: RoundedRectangleBorder()),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.darkPrimary),
+      bottomSheetTheme: const BottomSheetThemeData(shape: RoundedRectangleBorder()),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.darkText,
           minimumSize: const Size(double.infinity, AppSpacing.buttonHeight),
           padding: AppSpacing.buttonPadding,
-          side: const BorderSide(color: AppColors.darkBorder, width: 1),
+          side: const BorderSide(color: AppColors.darkBorderStrong, width: 1),
           textStyle: AppTypography.button,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
@@ -273,17 +319,17 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.darkSurface,
-        selectedItemColor: AppColors.darkPrimary,
+        selectedItemColor: AppColors.darkText,
         unselectedItemColor: AppColors.darkTextSecondary,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
         selectedLabelStyle: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600, color: AppColors.darkPrimary),
+            fontWeight: FontWeight.w600, color: AppColors.darkText),
         unselectedLabelStyle: AppTypography.caption.copyWith(
             fontWeight: FontWeight.w500, color: AppColors.darkTextSecondary),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.darkPrimary,
+        labelColor: AppColors.darkText,
         unselectedLabelColor: AppColors.darkTextSecondary,
         indicatorColor: AppColors.darkPrimary,
         indicatorSize: TabBarIndicatorSize.tab,

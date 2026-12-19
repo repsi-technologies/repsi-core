@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { AuthImage } from "@/components/ui/auth-image";
 import { useState, useEffect } from "react";
 import { 
@@ -490,12 +491,12 @@ export function MemberFeePaymentDialog({ invoice, onClose, onSuccess }: MemberFe
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--text-muted)]">{t("payments.status")}</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--info-soft)] text-[var(--info-foreground)] border border-[var(--info)]/20">
+                <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[var(--info-soft)] text-[var(--info-foreground)] border border-[var(--info)]/20">
                   {richText(t("payments.clockpending_owner_verification"), { clock: <Clock className="w-3 h-3 inline mr-1" /> })}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--text-muted)]">{t("payments.submission_time")}</span>
-                <span className="text-[var(--text-secondary)]">{createdSubmission.submitted_at || createdSubmission.payment_date || createdSubmission.created_at ? new Date(createdSubmission.submitted_at || createdSubmission.payment_date || createdSubmission.created_at!).toLocaleTimeString() : t("payments.time_unavailable")}</span>
+                <span className="text-[var(--text-secondary)]">{createdSubmission.submitted_at || createdSubmission.payment_date || createdSubmission.created_at ? apiDate(createdSubmission.submitted_at || createdSubmission.payment_date || createdSubmission.created_at!).toLocaleTimeString() : t("payments.time_unavailable")}</span>
               </div>
             </div>
 

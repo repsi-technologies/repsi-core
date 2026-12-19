@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -130,7 +131,7 @@ export default function ChatPage() {
       <h1 className="mb-4 text-xl font-semibold text-[var(--text)]">Messages</h1>
       {error && <div className="mb-3"><FormAlert kind="error">{error}</FormAlert></div>}
       {conversations.length === 0 ? (
-        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
           <MessageSquare className="mx-auto mb-3 h-8 w-8 text-[var(--text-muted)]" aria-hidden />
           <p className="font-medium text-[var(--text)]">No conversations yet</p>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
@@ -138,7 +139,7 @@ export default function ChatPage() {
           </p>
         </div>
       ) : (
-        <div className="grid h-[70vh] min-h-[420px] grid-cols-1 overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] md:grid-cols-[280px_1fr]">
+        <div className="grid h-[70vh] min-h-[420px] grid-cols-1 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] md:grid-cols-[280px_1fr]">
           <ul className={`overflow-y-auto border-[var(--border)] md:border-r ${active ? "hidden md:block" : ""}`} aria-label="Conversations">
             {conversations.map((c) => (
               <li key={c.id}>
@@ -153,7 +154,7 @@ export default function ChatPage() {
                     <span className="block truncate text-xs text-[var(--text-muted)]">{c.last_message ?? "No messages yet"}</span>
                   </span>
                   {c.unread > 0 && (
-                    <span className="rounded-full bg-[var(--primary)] px-2 py-0.5 text-[10px] font-semibold text-white" aria-label={`${c.unread} unread`}>{c.unread}</span>
+                    <span className="rounded-lg bg-[var(--primary)] px-2 py-0.5 text-[10px] font-semibold text-[var(--primary-foreground)]" aria-label={`${c.unread} unread`}>{c.unread}</span>
                   )}
                 </button>
               </li>
@@ -168,7 +169,7 @@ export default function ChatPage() {
                 <button
                   type="button"
                   onClick={() => setReporting({ message: null })}
-                  className="inline-flex items-center gap-1.5 rounded-[8px] px-2 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--background)] hover:text-[var(--error)]"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--background)] hover:text-[var(--error)]"
                 >
                   <Flag className="h-3.5 w-3.5" aria-hidden />
                   Report
@@ -183,11 +184,11 @@ export default function ChatPage() {
                   const mine = m.sender_user_id === me;
                   return (
                     <div key={m.id} className={`group flex items-center gap-1 ${mine ? "justify-end" : "justify-start"}`}>
-                      <div className={`max-w-[75%] rounded-[12px] px-3 py-2 text-sm ${mine ? "bg-[var(--primary)] text-white" : "bg-[var(--background)] text-[var(--text)]"}`}>
+                      <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${mine ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--background)] text-[var(--text)]"}`}>
                         {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
                         {m.attachment_type && <p className="mt-1 text-xs opacity-80">Shared {m.attachment_type.replace("_", " ")}</p>}
                         <p className="mt-1 text-[10px] opacity-70">
-                          {new Date(m.created_at).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
+                          {apiDate(m.created_at).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
                           {mine && m.read_at ? " · Read" : ""}
                         </p>
                       </div>
@@ -197,7 +198,7 @@ export default function ChatPage() {
                           onClick={() => setReporting({ message: m })}
                           aria-label="Report this message"
                           title="Report this message"
-                          className="rounded-[6px] p-1.5 text-[var(--text-muted)] opacity-60 hover:bg-[var(--background)] hover:text-[var(--error)] hover:opacity-100 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                          className="rounded-lg p-1.5 text-[var(--text-muted)] opacity-60 hover:bg-[var(--background)] hover:text-[var(--error)] hover:opacity-100 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
                         >
                           <Flag className="h-3.5 w-3.5" />
                         </button>
@@ -218,10 +219,10 @@ export default function ChatPage() {
                     rows={1}
                     maxLength={4000}
                     placeholder="Write a message…"
-                    className="min-h-10 flex-1 resize-none rounded-[10px] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text)]"
+                    className="min-h-10 flex-1 resize-none rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text)]"
                   />
                   <button type="submit" disabled={sending || !draft.trim()} aria-label="Send message"
-                    className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--primary)] text-white disabled:opacity-50">
+                    className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] disabled:opacity-50">
                     {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                   </button>
                 </form>

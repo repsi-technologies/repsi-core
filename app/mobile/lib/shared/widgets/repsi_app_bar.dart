@@ -95,7 +95,7 @@ class RepsiAppBar extends ConsumerWidget implements PreferredSizeWidget {
                           height: 28,
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(0),
                           ),
                           alignment: Alignment.center,
                           child: Text(
@@ -331,7 +331,7 @@ class RepsiAppBar extends ConsumerWidget implements PreferredSizeWidget {
                               : (isDark
                                   ? AppColors.darkSurfaceElevated
                                   : context.palette.surfaceSubtle),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(0),
                         ),
                         alignment: Alignment.center,
                         child: Text(

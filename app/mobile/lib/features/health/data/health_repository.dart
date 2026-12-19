@@ -20,8 +20,9 @@ class HealthRepository {
   }
 
   Future<HealthSummary> summary({int days = 7}) async {
-    final response = await _api
-        .get(ApiEndpoints.healthDaily, queryParameters: {'days': days});
+    // The phone's own date: just after midnight the server can still be on the day before.
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final response = await _api.get(ApiEndpoints.healthDaily, queryParameters: {'days': days, 'today': today});
     return HealthSummary.fromJson(response.data as Map<String, dynamic>);
   }
 

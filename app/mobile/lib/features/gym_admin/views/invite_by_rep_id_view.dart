@@ -153,7 +153,7 @@ class _InviteByRepIdViewState extends ConsumerState<InviteByRepIdView> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: p.primarySoft.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   child: Row(children: [
                     const Icon(LucideIcons.qrCode, color: AppColors.primary, size: 20),

@@ -44,14 +44,14 @@ export default function RunningTrackerPage(props: { params: Promise<{ workspace:
       </div>
 
       {/* Live Running Monitor Card */}
-      <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-6 space-y-6 shadow-sm">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 space-y-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold">
               <Navigation className="h-5 w-5" />
             </div>
             <div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+              <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider ${
                 runningActive ? "bg-emerald-500 text-white animate-pulse" : "bg-[var(--background)] text-[var(--text-muted)] border border-[var(--border)]"
               }`}>
                 {runningActive ? "LIVE RUN IN PROGRESS" : "GPS READY"}
@@ -64,7 +64,7 @@ export default function RunningTrackerPage(props: { params: Promise<{ workspace:
             {!runningActive ? (
               <button
                 onClick={() => setRunningActive(true)}
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold transition-all shadow-md cursor-pointer"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold transition-all shadow-md cursor-pointer"
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>Start Outdoor Run</span>
@@ -73,7 +73,7 @@ export default function RunningTrackerPage(props: { params: Promise<{ workspace:
               <>
                 <button
                   onClick={() => setRunningPaused(!runningPaused)}
-                  className="inline-flex items-center gap-2 h-10 px-4 rounded-[10px] border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--surface-hover)] text-xs font-semibold text-[var(--text)] cursor-pointer"
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--surface-hover)] text-xs font-semibold text-[var(--text)] cursor-pointer"
                 >
                   {runningPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                   <span>{runningPaused ? "Resume" : "Pause"}</span>
@@ -84,7 +84,7 @@ export default function RunningTrackerPage(props: { params: Promise<{ workspace:
                     setSeconds(0);
                     setDistance(0);
                   }}
-                  className="inline-flex items-center gap-2 h-10 px-4 rounded-[10px] bg-rose-600 hover:bg-rose-500 text-[var(--primary-foreground)] text-xs font-bold transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-rose-600 hover:bg-rose-500 text-[var(--primary-foreground)] text-xs font-bold transition-all cursor-pointer"
                 >
                   <Square className="h-4 w-4" />
                   <span>End Run</span>
@@ -125,7 +125,7 @@ export default function RunningTrackerPage(props: { params: Promise<{ workspace:
       {/* Fitness Goals & Streaks Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Streak & Achievements */}
-        <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-sm">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-sm">
           <div className="flex items-center gap-2">
             <Award className="h-5 w-5 text-amber-500" />
             <h2 className="text-base font-bold text-[var(--text)]">Fitness Achievements & Streaks</h2>
@@ -152,7 +152,7 @@ export default function RunningTrackerPage(props: { params: Promise<{ workspace:
         </div>
 
         {/* Goal Tracking */}
-        <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-sm">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-sm">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-emerald-500" />
             <h2 className="text-base font-bold text-[var(--text)]">Target Goal: 70.0 kg</h2>

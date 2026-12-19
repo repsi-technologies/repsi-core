@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useState, useEffect, use, useRef } from "react";
 import {
   Scan,
@@ -78,7 +79,7 @@ export default function MemberAttendancePage(props: { params: Promise<{ workspac
     const updateTimer = () => {
       const active = personalStats.active_session;
       if (!active) return;
-      const start = new Date(active.checkInTime);
+      const start = apiDate(active.checkInTime);
       const diffMins = Math.max(0, Math.floor((Date.now() - start.getTime()) / 60000));
       const h = Math.floor(diffMins / 60);
       const m = diffMins % 60;
@@ -196,7 +197,7 @@ export default function MemberAttendancePage(props: { params: Promise<{ workspac
                 </span>
                 <p className="text-lg font-bold font-mono text-[var(--text)]">
                   {personalStats?.active_session?.checkInTime
-                    ? new Date(personalStats.active_session.checkInTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                    ? apiDate(personalStats.active_session.checkInTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
                     : "Active"}
                 </p>
               </div>
@@ -235,7 +236,7 @@ export default function MemberAttendancePage(props: { params: Promise<{ workspac
           /* Ready to Scan Banner */
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-2 max-w-md">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-600 font-bold text-[11px] uppercase tracking-wider">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-600 font-bold text-[11px] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{t("memberAttendance.fastEntry", "Fast 1-Tap Entry")}</span>
               </div>

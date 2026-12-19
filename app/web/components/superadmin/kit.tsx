@@ -78,7 +78,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             className={cn(
-              "flex items-start gap-2.5 rounded-[10px] border bg-[var(--surface)] p-3 text-sm shadow-lg",
+              "flex items-start gap-2.5 rounded-lg border bg-[var(--surface)] p-3 text-sm shadow-lg",
               t.tone === "success" && "border-[var(--success)]",
               t.tone === "error" && "border-[var(--error)]",
               t.tone === "info" && "border-[var(--border-strong)]",
@@ -151,7 +151,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 }
 
 export const Card = ({ className, children, title, actions }: { className?: string; children: React.ReactNode; title?: string; actions?: React.ReactNode }) => (
-  <section className={cn("rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5", className)}>
+  <section className={cn("rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5", className)}>
     {(title || actions) && (
       <div className="mb-3 flex items-center justify-between gap-2">
         {title && <h2 className="text-sm font-semibold text-[var(--text)]">{title}</h2>}
@@ -164,7 +164,7 @@ export const Card = ({ className, children, title, actions }: { className?: stri
 
 export function StatCard({ label, value, hint, icon, loading }: { label: string; value: React.ReactNode; hint?: string; icon?: React.ReactNode; loading?: boolean }) {
   return (
-    <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4">
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
       <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
         <span>{label}</span>
         {icon && <span className="text-[var(--text-muted)]">{icon}</span>}
@@ -185,7 +185,7 @@ const TONES = {
 } as const;
 export type Tone = keyof typeof TONES;
 export const Badge = ({ tone = "neutral", children }: { tone?: Tone; children: React.ReactNode }) => (
-  <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium", TONES[tone])}>{children}</span>
+  <span className={cn("inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-medium", TONES[tone])}>{children}</span>
 );
 export function statusTone(s?: string | null): Tone {
   const v = (s || "").toLowerCase();
@@ -201,7 +201,7 @@ export const Spinner = ({ className }: { className?: string }) => <Loader2 class
 
 export function ErrorBlock({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-[12px] border border-[var(--error)] bg-[var(--error-soft)] p-6 text-center">
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-lg border border-[var(--error)] bg-[var(--error-soft)] p-6 text-center">
       <AlertTriangle className="h-6 w-6 text-[var(--error)]" />
       <p className="max-w-md text-sm text-[var(--error)]">{message}</p>
       {onRetry && (
@@ -214,7 +214,7 @@ export function ErrorBlock({ message, onRetry }: { message: string; onRetry?: ()
 }
 
 export const EmptyBlock = ({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) => (
-  <div className="flex flex-col items-center gap-2 rounded-[12px] border border-dashed border-[var(--border-strong)] p-10 text-center">
+  <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-[var(--border-strong)] p-10 text-center">
     <Inbox className="h-7 w-7 text-[var(--text-muted)]" />
     <p className="text-sm font-medium text-[var(--text)]">{title}</p>
     {description && <p className="max-w-sm text-xs text-[var(--text-secondary)]">{description}</p>}
@@ -249,7 +249,7 @@ export function DataTable<T extends object>({
   const ids = rows.map(rid).filter(Boolean) as string[];
   const allOn = selectable && ids.length > 0 && ids.every((i) => selected?.has(i));
   return (
-    <div className={cn("overflow-x-auto rounded-[12px] border border-[var(--border)] bg-[var(--surface)]", loading && "opacity-60 transition-opacity")}>
+    <div className={cn("overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface)]", loading && "opacity-60 transition-opacity")}>
       <table className="w-full min-w-[560px] text-left text-[13px]">
         <thead className="border-b border-[var(--border)] bg-[var(--surface-secondary)] text-xs font-medium text-[var(--text-secondary)]">
           <tr>
@@ -326,7 +326,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
           className={cn("whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors", value === t.id ? "border-[var(--primary)] text-[var(--text)]" : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text)]")}
         >
           {t.label}
-          {t.badge !== undefined && t.badge !== 0 && <span className="ml-1.5 rounded-full bg-[var(--surface-secondary)] px-1.5 py-0.5 text-[10px] tabular-nums">{t.badge}</span>}
+          {t.badge !== undefined && t.badge !== 0 && <span className="ml-1.5 rounded-lg bg-[var(--surface-secondary)] px-1.5 py-0.5 text-[10px] tabular-nums">{t.badge}</span>}
         </button>
       ))}
     </div>
@@ -335,7 +335,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
 
 // ─── Form controls ───────────────────────────────────────────────────────
 
-const control = "w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-50";
+const control = "w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-50";
 export const TextInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(({ className, ...p }, ref) => <input ref={ref} className={cn(control, "h-9", className)} {...p} />);
 TextInput.displayName = "TextInput";
 export const TextArea = ({ className, ...p }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea className={cn(control, "min-h-[96px] py-2", className)} {...p} />;
@@ -379,7 +379,7 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }: {
   const width = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" }[size];
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cn("flex max-h-[92vh] w-full flex-col rounded-t-[16px] border border-[var(--border)] bg-[var(--surface)] shadow-xl outline-none sm:rounded-[16px]", width)}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cn("flex max-h-[92vh] w-full flex-col rounded-t-lg border border-[var(--border)] bg-[var(--surface)] shadow-xl outline-none sm:rounded-lg", width)}>
         <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
           <h2 className="text-base font-semibold text-[var(--text)]">{title}</h2>
           <button aria-label="Close dialog" className="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text)]" onClick={onClose}><X className="h-4 w-4" /></button>

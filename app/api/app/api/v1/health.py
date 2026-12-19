@@ -104,10 +104,13 @@ def sync_daily_activity(
 @router.get("/daily", response_model=HealthSummary)
 def get_daily_activity(
     days: int = Query(7, ge=1, le=90),
+    today: Optional[date] = Query(None, description="The user's own date; the server may still be on the day before."),
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db),
 ):
-    today = datetime.now(timezone.utc).date()
+    server_day = datetime.now(timezone.utc).date()
+    if today is None or abs((today - server_day).days) > 1:
+        today = server_day
     since = today - timedelta(days=days - 1)
     rows = _own(db, tenant).filter(HealthDailyActivity.day >= since).order_by(HealthDailyActivity.day).all()
     # If the user has several sources for one day, keep the highest step count rather than double counting.

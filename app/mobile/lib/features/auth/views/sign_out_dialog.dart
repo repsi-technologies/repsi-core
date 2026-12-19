@@ -107,7 +107,7 @@ class _SignOutDialogState extends ConsumerState<SignOutDialog> {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                 ),
                 child: Text(context.l10n.commonSignOut),
               ),

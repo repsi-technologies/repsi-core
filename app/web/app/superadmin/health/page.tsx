@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import React, { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,7 @@ export default function SuperAdminHealthPage() {
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-1">
             Live checks from the API: database round trip, provider configuration, notification queue and cache.
-            {healthData && ` Checked ${new Date(healthData.timestamp).toLocaleTimeString()}.`}
+            {healthData && ` Checked ${apiDate(healthData.timestamp).toLocaleTimeString()}.`}
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={loadHealth} disabled={loading} className="gap-2">

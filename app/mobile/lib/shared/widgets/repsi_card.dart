@@ -42,13 +42,7 @@ class RepsiCard extends StatelessWidget {
           width: 1,
         );
 
-    final defaultShadow = boxShadow ?? [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.02),
-        blurRadius: 4,
-        offset: const Offset(0, 1),
-      ),
-    ];
+    final defaultShadow = boxShadow ?? const <BoxShadow>[];
 
     if (isLoading) {
       return RepsiSkeleton(

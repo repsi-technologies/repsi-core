@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.2.9_LTS-84CC16?style=flat-square" alt="Version 0.2.9 LTS" />
+    <img src="https://img.shields.io/badge/Version-0.3.0_LTS-84CC16?style=flat-square" alt="Version 0.3.0 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,14 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v0.3.0 (LTS)
+
+- Member photos on lists, profiles and attendance, with a clear Paid, Due or Expired label on each person.
+- Check in at the entrance by typing a mobile number on a tablet: open Check-in Tablets to set one up.
+- Gym events, today's birthdays, and member counts by group and by plan.
+- A new black and white look with bigger headlines, larger photos and a redrawn app icon.
+- Fixes: payments recorded at the desk now clear what a member owes, and adding a member keeps their name.
 
 ## New in v0.2.9 (LTS)
 
@@ -165,8 +173,8 @@ npx eslint . && npx tsc --noEmit && npm run build
 - **Apps:** pushing a tag `vX.Y.Z` runs `Release`, which builds the APK, Windows, Linux and web zip.
 
 ```bash
-git tag -a v0.2.9 -m "v0.2.9 LTS"
-git push repsi-core v0.2.9
+git tag -a v0.3.0 -m "v0.3.0 LTS"
+git push repsi-core v0.3.0
 ```
 
 When you release, bump `LATEST` in `app/api/app/api/v1/app_release.py` so installed apps show the update prompt.

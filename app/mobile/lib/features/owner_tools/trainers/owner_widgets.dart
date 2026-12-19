@@ -88,7 +88,7 @@ class OwnerPill extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 4)],
         Text(label, style: AppTypography.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: fg)),
@@ -109,7 +109,7 @@ class OwnerCard extends StatelessWidget {
     final p = context.palette;
     return Material(
       color: p.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: p.border)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0), side: BorderSide(color: p.border)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
     );
@@ -146,7 +146,7 @@ class OwnerListSkeleton extends StatelessWidget {
         for (var i = 0; i < count; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: RepsiSkeleton(height: height, borderRadius: BorderRadius.circular(16)),
+            child: RepsiSkeleton(height: height, borderRadius: BorderRadius.circular(0)),
           ),
       ]);
 }
@@ -207,7 +207,7 @@ class OwnerFormError extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: p.errorSoft,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: p.error.withValues(alpha: 0.3)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -19,10 +19,10 @@ function FailedContent() {
       </p>
       {ref && /^rps_[a-f0-9]{32}$/.test(ref) && <p className="mt-2 text-xs text-[var(--text-muted)]">Reference: {ref}</p>}
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
-        <Link href="/pay/subscribe" className="inline-flex h-12 items-center justify-center rounded-[8px] bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
+        <Link href="/pay/subscribe" className="inline-flex h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
           Try again
         </Link>
-        <Link href="/pay" className="inline-flex h-12 items-center justify-center rounded-[8px] border border-[var(--border)] px-5 text-sm">
+        <Link href="/pay" className="inline-flex h-12 items-center justify-center rounded-lg border border-[var(--border)] px-5 text-sm">
           Back to billing
         </Link>
       </div>

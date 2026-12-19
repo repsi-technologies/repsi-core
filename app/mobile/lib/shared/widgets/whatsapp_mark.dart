@@ -3,16 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// A small WhatsApp-style glyph (speech bubble with a handset) that says where a code is sent.
-/// Outlined in [color] by default (for coloured buttons); pass [fill] for a solid badge.
+/// Outlined in [color], or the surrounding icon colour when none is given; pass [fill] for a solid badge.
 class WhatsAppMark extends StatelessWidget {
   final double size;
-  final Color color;
+  final Color? color;
   final Color? fill;
 
-  const WhatsAppMark({super.key, this.size = 20, this.color = Colors.white, this.fill});
+  const WhatsAppMark({super.key, this.size = 20, this.color, this.fill});
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? (fill != null ? Colors.white : IconTheme.of(context).color ?? Colors.white);
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: size,

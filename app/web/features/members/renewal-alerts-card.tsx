@@ -68,14 +68,14 @@ export function RenewalAlertsCard() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-[var(--warning-soft)] text-[var(--warning-foreground)] flex items-center justify-center shrink-0">
-            <BellRing className="w-5 h-5 animate-bounce" />
+            <BellRing className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-[var(--text)] tracking-tight">
                 {t("members.automated_renewal_dunning_engine")}
               </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--warning-soft)] text-[var(--warning-foreground)] border border-[var(--warning)]/30">
+              <span className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-[var(--warning-soft)] text-[var(--warning-foreground)] border border-[var(--warning)]/30">
                 {t("members.countdue_for_renewal", undefined, { count: reminders.length })}</span>
             </div>
             <p className="text-xs text-[var(--text-muted)]">

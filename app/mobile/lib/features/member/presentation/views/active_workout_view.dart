@@ -99,7 +99,7 @@ class _ActiveWorkoutViewState extends State<ActiveWorkoutView> {
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
               ),
               child: SafeArea(
                 child: Column(
@@ -129,7 +129,7 @@ class _ActiveWorkoutViewState extends State<ActiveWorkoutView> {
                         exerciseName: ex['name'] as String,
                         height: (MediaQuery.sizeOf(context).height * 0.28).clamp(170.0, 280.0),
                         width: double.infinity,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(0),
                         showControls: true,
                         showBadge: true,
                         badgeText: 'Form Guidance',
@@ -340,7 +340,7 @@ class _ActiveWorkoutViewState extends State<ActiveWorkoutView> {
                       ),
                       const SizedBox(height: 10),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(0),
                         child: LinearProgressIndicator(
                           value: _progress,
                           minHeight: 10,
@@ -399,12 +399,12 @@ class _ActiveWorkoutViewState extends State<ActiveWorkoutView> {
                             ),
                             const SizedBox(width: 10),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(0),
                               child: ExerciseDemonstrationMedia(
                                 exerciseName: ex['name'] as String,
                                 width: 44,
                                 height: 44,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(0),
                                 showControls: false,
                               ),
                             ),

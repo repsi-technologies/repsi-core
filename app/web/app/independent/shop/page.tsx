@@ -84,9 +84,9 @@ export default function IndependentShopPage() {
             aria-selected={category === key}
             onClick={() => setCategory(key)}
             className={cn(
-              "shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
+              "shrink-0 rounded-lg border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
               category === key
-                ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                 : "border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text)]",
             )}
           >

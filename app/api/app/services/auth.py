@@ -1188,4 +1188,6 @@ RESERVED_SLUGS = {
     "signup", "invite", "verify-email", "forgot-password", "reset-password", "pay",
     # Public guides on repsi.app (/owner, /trainer, /user) and member pages.
     "owner", "trainer", "user", "member",
+    # The check-in tablet page.
+    "kiosk",
 }

@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.models.communication import NotificationDelivery
 from app.models.finance import Invoice, Payment
+from app.models.user import Workspace
 from tests.conftest import TestingSessionLocal
 from tests.factories import make_gym
 
@@ -217,3 +218,31 @@ def test_membership_overpayment_dues_expenses_and_currency(gym):
     metrics = client.get(f"{API}/dashboard/metrics", headers=gym.headers["OWNER"]).json()
     assert len(metrics["revenue_chart"]) == 6
     assert len({p["label"] for p in metrics["revenue_chart"]}) == 6
+
+
+def test_reports_dues_and_day_close_use_the_gyms_own_date(gym, monkeypatch):
+    """Just after midnight in India the server (UTC) is still on the day before. The owner's reports must
+    include payments taken since midnight, and the new day must be closable."""
+    from app.services import membership_lifecycle
+
+    class AfterMidnightInIndia(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2031, 3, 9, 19, 30, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr(membership_lifecycle, "datetime", AfterMidnightInIndia)
+    db = TestingSessionLocal()
+    db.query(Workspace).filter(Workspace.id == gym.id).update({"timezone": "Asia/Kolkata"})
+    db.commit()
+    db.close()
+    owner = gym.headers["OWNER"]
+    report = client.get(f"{API}/reports/revenue", headers=owner)
+    assert report.status_code == 200, report.text
+    assert report.json()["filters"]["end"] == "2031-03-10"
+    assert client.get(f"{API}/payments/reports/collections", headers=owner).json()["end"] == "2031-03-10"
+    closed = client.post(f"{API}/payments/reconciliation/close", headers=owner,
+                         json={"business_date": "2031-03-10", "counted": {}})
+    assert closed.status_code == 201, closed.text
+    tomorrow = client.post(f"{API}/payments/reconciliation/close", headers=owner,
+                           json={"business_date": "2031-03-11", "counted": {}})
+    assert tomorrow.status_code == 422

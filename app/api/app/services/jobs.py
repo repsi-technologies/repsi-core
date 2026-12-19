@@ -123,6 +123,29 @@ def membership_reminders(db: Session) -> dict:
     return sent
 
 
+BIRTHDAY_WISH_HOUR = 8  # gym's local time
+
+
+def birthday_wishes(db: Session, now: Optional[datetime] = None) -> dict:
+    """One in-app birthday wish per member per year. WhatsApp joins in only when the gym has linked its
+    own approved template to the "birthday" event and the member has opted in."""
+    from app.services.access_eligibility import workspace_tz
+    from app.services.birthdays import members_with_birthday
+    from app.services.notify import safe_notify
+
+    now = now or datetime.now(timezone.utc)
+    wished = 0
+    for ws_id in _active_workspace_ids(db):
+        local = now.astimezone(workspace_tz(db, ws_id))
+        if local.hour < BIRTHDAY_WISH_HOUR:
+            continue
+        for member in members_with_birthday(db, ws_id, local.date()):
+            if safe_notify(db, member, "birthday", str(local.year), channels={"in_app", "whatsapp"}):
+                wished += 1
+        db.commit()
+    return {"wished": wished}
+
+
 def attendance_auto_checkout(db: Session) -> dict:
     from app.services.attendance import AttendanceService
 
@@ -209,6 +232,7 @@ def platform_campaigns(db: Session) -> dict:
 JOBS: dict[str, Job] = {j.name: j for j in (    Job("dispatch_notifications", 1, dispatch_notifications, "Send queued email, WhatsApp, SMS and push messages."),
     Job("membership_transitions", 15, membership_transitions, "Start/resume scheduled freezes and expire ended memberships."),
     Job("membership_reminders", 60, membership_reminders, "Fee reminders: 7/3/1 days before, on the due date, the day after, and 3/7 days overdue."),
+    Job("birthday_wishes", 60, birthday_wishes, "Wish members a happy birthday once, from 8 AM in the gym's time zone."),
     Job("attendance_auto_checkout", 15, attendance_auto_checkout, "Close visits past the max duration or closing time."),
     Job("class_no_shows", 30, class_no_shows, "Mark unattended class bookings as no-shows after the session ends."),
     Job("trial_lifecycle", 60, trial_lifecycle, "Expire finished free trials and send trial reminders."),

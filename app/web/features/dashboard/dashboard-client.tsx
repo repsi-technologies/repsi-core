@@ -15,6 +15,7 @@ import { GettingStartedDialog } from "@/components/layout/getting-started-dialog
 import { TrialCountdownCard } from "@/features/dashboard/trial-countdown-card";
 import { PaymentCollectionCard } from "@/features/dashboard/payment-collection-card";
 import { JoinRequestsCard } from "@/features/dashboard/join-requests-card";
+import { MemberBreakdownSection, type BirthdayPerson, type MemberBreakdown } from "@/features/dashboard/member-breakdown";
 import { repsiApi } from "@/lib/api";
 import { getAuthUser } from "@/lib/auth";
 import { DashboardSkeleton } from "@/components/ui/dashboard-skeleton";
@@ -38,6 +39,8 @@ interface DashboardMetrics {
   new_members_this_month?: number;
   checkins_this_week?: number;
   checkins_last_week?: number;
+  member_breakdown?: MemberBreakdown | null;
+  birthdays_today?: BirthdayPerson[];
 }
 
 function PulseStrip({ m }: { m: DashboardMetrics }) {
@@ -346,6 +349,8 @@ export function DashboardClient({ workspace }: { workspace: string }) {
           </div>
 
           {metrics && <PulseStrip m={metrics} />}
+
+          <MemberBreakdownSection workspace={workspace} data={metrics?.member_breakdown} birthdays={metrics?.birthdays_today} />
 
           <JoinRequestsCard onChange={() => fetchMetrics(true)} />
 

@@ -15,7 +15,7 @@ from app.models.finance import CashReconciliation, Payment, PaymentStatus, Invoi
 from app.core.permissions import has_permission, require_permission
 from app.models.user import User, Workspace
 from app.models.member import Member, Membership
-from app.services import finance_ops
+from app.services import finance_ops, membership_lifecycle
 from app.schemas.finance import (
     FinancialMetrics, InvoiceResponse, PaymentCreate, PaymentResponse, ReconciliationClose, ReconciliationReopen,
     ReconciliationResponse, RefundCreate, RefundResponse,
@@ -68,8 +68,18 @@ def get_payments(
         raise HTTPException(status_code=403, detail="Trainers can't view payment records.")
     if member_id:
         return repo.scoped_query().filter(Payment.member_id == member_id).order_by(Payment.paid_at.desc()).limit(200).all()
-    payments = repo.get_multi(limit=50)
-    return payments or []
+    rows = (
+        db.query(Payment, Member)
+        .join(Member, Member.id == Payment.member_id)
+        .filter(Payment.workspace_id == tenant.workspace_id, Member.workspace_id == tenant.workspace_id)
+        .order_by(Payment.paid_at.desc()).limit(200).all()
+    )
+    out = []
+    for payment, m in rows:
+        item = PaymentResponse.model_validate(payment)
+        item.member_name = f"{m.first_name} {m.last_name or ''}".strip()
+        out.append(item)
+    return out
 
 
 @router.post("/", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
@@ -93,13 +103,7 @@ def record_payment(
         ).first()
         if not membership:
             raise HTTPException(status_code=404, detail="Membership not found for this member")
-        already_paid = sum(
-            p.amount for p in db.query(Payment).filter(
-                Payment.workspace_id == tenant.workspace_id,
-                Payment.membership_id == membership.id,
-                Payment.status == PaymentStatus.SUCCESS,
-            ).all()
-        )
+        already_paid = membership_lifecycle.amount_paid(db, membership)
         remaining = round(max(0.0, (membership.price_paid or 0.0) - already_paid), 2)
         if data.amount > remaining + 1e-6:
             raise HTTPException(
@@ -161,7 +165,7 @@ def get_financial_summary(
     repo = FinanceRepository(db, tenant.workspace_id)
     rev = repo.get_monthly_revenue()
     exp = repo.get_monthly_expenses()
-    dues = finance_ops.outstanding_dues(db, tenant.workspace_id, date.today())
+    dues = finance_ops.outstanding_dues(db, tenant.workspace_id, membership_lifecycle.workspace_today(db, tenant.workspace_id))
     return FinancialMetrics(
         monthly_revenue=rev,
         monthly_expenses=exp,
@@ -745,7 +749,7 @@ def list_refunds(
 
 @router.get("/dues/outstanding")
 def list_outstanding_dues(tenant: TenantContext = Depends(require_permission("payments.view")), db: Session = Depends(get_db)):
-    items = finance_ops.outstanding_dues(db, tenant.workspace_id, date.today())
+    items = finance_ops.outstanding_dues(db, tenant.workspace_id, membership_lifecycle.workspace_today(db, tenant.workspace_id))
     buckets: dict[str, float] = {}
     for d in items:
         buckets[d["age_bucket"]] = round(buckets.get(d["age_bucket"], 0) + d["balance"], 2)
@@ -770,7 +774,7 @@ def remind_outstanding_dues(
     to members with outstanding dues. At most one reminder per member per day."""
     from app.services.notify import reach_report, safe_notify
 
-    today = date.today()
+    today = membership_lifecycle.workspace_today(db, tenant.workspace_id)
     wanted = set(data.member_ids)
     dedupe = f"manual:{today.isoformat()}"
     results: list[dict] = []
@@ -854,7 +858,7 @@ def collections_report(
 ):
     """Daily collection report: each payment with who verified it, and totals per day, method,
     member category and approver. `format=csv` downloads it for the accounts office."""
-    end = end or date.today()
+    end = end or membership_lifecycle.workspace_today(db, tenant.workspace_id)
     start = start or end
     if start > end:
         raise HTTPException(status_code=422, detail="Start date must be on or before the end date.")
@@ -895,7 +899,7 @@ def reconciliation_close(
     tenant: TenantContext = Depends(require_permission("payments.manage")),
     db: Session = Depends(get_db),
 ):
-    if data.business_date > date.today():
+    if data.business_date > membership_lifecycle.workspace_today(db, tenant.workspace_id):
         raise HTTPException(status_code=422, detail="You can't close a future day.")
     rec = finance_ops.close_day(db, tenant.workspace_id, data.business_date, data.counted, tenant.user_id, data.notes)
     db.commit()

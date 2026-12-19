@@ -448,7 +448,7 @@ export function AttendanceSettingsCard({ settings, onRefresh }: AttendanceSettin
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-xs text-[var(--text)]">{dev.device_name}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text-secondary)]">
+                          <span className="text-[10px] px-2 py-0.5 rounded-lg font-mono bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text-secondary)]">
                             {dev.device_model}
                           </span>
                         </div>

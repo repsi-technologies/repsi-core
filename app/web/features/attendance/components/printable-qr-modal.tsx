@@ -62,7 +62,7 @@ export function PrintableQrModal({
         >
           {/* Header Branding */}
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-widest">
               <Dumbbell className="w-4 h-4 text-emerald-600" />
               <span>{t("attendance.repsi_gym_access_station")}</span>
             </div>
@@ -105,7 +105,7 @@ export function PrintableQrModal({
 
           {/* Footer Instructions & Badge */}
           <div className="space-y-3 pt-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>{t("attendance.please_scan_when_you_enter_the")}</span>
             </div>

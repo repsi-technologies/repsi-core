@@ -135,10 +135,8 @@ class _SessionRosterViewState extends ConsumerState<SessionRosterView> {
       floatingActionButton: _open
           ? FloatingActionButton.extended(
               onPressed: _booking ? null : _book,
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
               icon: _booking
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(LucideIcons.userPlus, size: 20),
               label: const Text('Book a member'),
             )

@@ -80,8 +80,6 @@ class _OwnerOffersViewState extends ConsumerState<OwnerOffersView> {
       floatingActionButton: hasAny
           ? FloatingActionButton.extended(
               onPressed: () => _edit(),
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
               icon: const Icon(LucideIcons.plus, size: 20),
               label: const Text('New coupon'),
             )

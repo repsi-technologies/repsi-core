@@ -261,7 +261,7 @@ export default function TrainerAttendancePage(props: { params: Promise<{ workspa
           onClick={() => setActiveTab("self")}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 ${
             activeTab === "self"
-              ? "bg-[var(--primary)] text-white shadow-sm"
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
               : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface)]"
           }`}
         >
@@ -274,7 +274,7 @@ export default function TrainerAttendancePage(props: { params: Promise<{ workspa
           onClick={() => setActiveTab("members")}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 ${
             activeTab === "members"
-              ? "bg-[var(--primary)] text-white shadow-sm"
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
               : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface)]"
           }`}
         >
@@ -309,7 +309,7 @@ export default function TrainerAttendancePage(props: { params: Promise<{ workspa
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Trainer Digital Pass Card */}
           <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-b from-indigo-500/10 via-[var(--surface)] to-[var(--surface)] p-6 space-y-5 shadow-sm text-center">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white uppercase tracking-wider shadow-sm">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white uppercase tracking-wider shadow-sm">
               <Dumbbell className="h-3.5 w-3.5" />
               <span>Staff Coach Pass</span>
             </div>
@@ -437,11 +437,11 @@ export default function TrainerAttendancePage(props: { params: Promise<{ workspa
                         </p>
                       </div>
                       {rec.status === "in" ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+                        <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
                           On Duty
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--surface-hover)] text-[var(--text-muted)] border border-[var(--border)]">
+                        <span className="px-2 py-0.5 rounded-lg text-[10px] font-medium bg-[var(--surface-hover)] text-[var(--text-muted)] border border-[var(--border)]">
                           Shift Ended
                         </span>
                       )}

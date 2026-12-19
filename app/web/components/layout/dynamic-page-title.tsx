@@ -37,6 +37,8 @@ const FEATURE_TITLES: Record<string, string> = {
   attendance: "Attendance",
   trainers: "Trainers",
   classes: "Classes",
+  events: "Events",
+  tablets: "Check-in tablets",
   workouts: "Workouts",
   nutrition: "Nutrition & Diets",
   payments: "Payments",

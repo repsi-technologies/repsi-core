@@ -86,7 +86,7 @@ function Choice({ q, value, onChange }: { q: WorkoutQuestion; value: Answers[str
                 const cur = selected as string[];
                 onChange(on ? cur.filter((x) => x !== v) : [...cur, String(v)]);
               }}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 on ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]" : "border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
               }`}
             >

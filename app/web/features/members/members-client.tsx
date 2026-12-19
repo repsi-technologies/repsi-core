@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import { MembersToolbar } from "./members-toolbar";
 import { MembersTable, type ServerSort } from "./members-table";
 import { AddMemberDialog } from "./add-member-dialog";
@@ -28,6 +29,8 @@ function toMember(m: any): Member {
     plan: (m.plan_name as MembershipPlanName) || tr("members.no_plan"),
     repsiAccess: m.repsi_access,
     userId: m.user_id,
+    avatar: m.avatar_url ?? undefined,
+    payment: m.payment,
     joined: m.joined_date,
     expiry: m.membership_end_date,
     category: m.member_category ?? undefined,
@@ -49,7 +52,7 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
   const [sort, setSort] = useState<ServerSort>({ column: "created_at", direction: "desc" });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [addDialogOpen, setAddDialogOpen] = useState(useSearchParams().get("add") === "1");
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
 
@@ -155,12 +158,12 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
       />
 
       {loadError ? (
-        <div role="alert" className="rounded-[12px] border border-rose-500/30 bg-rose-500/5 p-6 text-center text-sm text-rose-500">
+        <div role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-6 text-center text-sm text-rose-500">
           <p>{loadError}</p>
           <Button variant="secondary" size="sm" className="mt-3" onClick={fetchMembers}>{tr("onboarding.try_again")}</Button>
         </div>
       ) : !loading && members.length === 0 && hasFilters ? (
-        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-8 text-center text-sm text-[var(--text-muted)]">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-8 text-center text-sm text-[var(--text-muted)]">
           {tr("members.no_members_match_these_filters")}
         </div>
       ) : (
@@ -208,7 +211,7 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
         open={addDialogOpen}
         onOpenChange={setAddDialogOpen}
         onSubmit={async (data) => {
-          await repsiApi.createMember({
+          const created = await repsiApi.createMember({
             name: data.name,
             email: data.email,
             phone: data.phone,
@@ -221,7 +224,14 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
             department: data.department,
             academicYear: data.academicYear,
             hostelName: data.hostelName,
+            gender: data.gender,
+            dateOfBirth: data.dateOfBirth,
           });
+          if (data.photo) {
+            // The member is saved either way; a photo that fails can be added from their profile.
+            await repsiApi.uploadMemberPhoto(created.id, data.photo).catch((e) =>
+              alert(`${data.name} was added, but the photo wasn't saved: ${e.message}`));
+          }
           fetchMembers();
         }}
       />

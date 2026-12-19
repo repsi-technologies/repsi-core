@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../events/events_view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -134,7 +135,7 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(0),
                           ),
                           child: Text(
                             '${state.unreadCount}',
@@ -253,6 +254,8 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                     target = const JoinGymView(); // a gym invitation is accepted there
                   } else if (url.startsWith('/member/payments')) {
                     target = const MembershipPaymentsView(); // dues reminder, proof approved/rejected
+                  } else if (url.startsWith('/member/events')) {
+                    target = const EventsView(manage: false);
                   } else if (url.startsWith('/payments')) {
                     target = const PaymentApprovalsView(); // a member sent payment proof
                   }
@@ -284,7 +287,7 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                         height: 40,
                         decoration: BoxDecoration(
                           color: typeColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(0),
                         ),
                         child: Icon(
                           _getTypeIcon(item.type),

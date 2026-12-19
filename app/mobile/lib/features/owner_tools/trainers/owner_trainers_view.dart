@@ -127,8 +127,6 @@ class _OwnerTrainersViewState extends ConsumerState<OwnerTrainersView> {
       floatingActionButton: trainers.valueOrNull?.isNotEmpty == true
           ? FloatingActionButton.extended(
               onPressed: () => context.push(RouteNames.addTrainer).then((_) => ref.invalidate(ownerTrainersProvider)),
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
               icon: const Icon(LucideIcons.userPlus, size: 20),
               label: const Text('Add trainer'),
             )
@@ -305,7 +303,7 @@ class _TrainerCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: p.surfaceSubtle,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(0),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [

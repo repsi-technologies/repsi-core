@@ -442,7 +442,7 @@ class _EditorState extends ConsumerState<_Editor> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: live ? p.success.withValues(alpha: 0.4) : p.border),
         gradient: LinearGradient(
           colors: [(live ? p.success : _hex(_color)).withValues(alpha: 0.14), p.surface],
@@ -637,7 +637,7 @@ class _EditorState extends ConsumerState<_Editor> {
                 selected: hex.toUpperCase() == _color.toUpperCase(),
                 label: 'Colour $hex',
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(0),
                   onTap: () => setState(() {
                     _color = hex;
                     _dirty = true;
@@ -937,7 +937,7 @@ class _SectionEditorState extends State<_SectionEditor> {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: s.enabled ? p.surface : p.surfaceSubtle,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: p.borderLight),
       ),
       child: Theme(
@@ -1012,7 +1012,7 @@ class _SyncedContentCard extends ConsumerWidget {
 
     Widget loadingRow() => Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: RepsiSkeleton(height: 44, borderRadius: BorderRadius.circular(10)),
+          child: RepsiSkeleton(height: 44, borderRadius: BorderRadius.circular(0)),
         );
 
     return _Collapsible(
@@ -1076,7 +1076,7 @@ class _SyncedRow extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
           child: Icon(icon, size: 16, color: p.textSecondary),
         ),
         const SizedBox(width: 10),
@@ -1107,7 +1107,7 @@ class _Stat extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: p.borderLight)),
+        decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.borderLight)),
         child: Row(children: [
           Icon(icon, size: 16, color: p.textMuted),
           const SizedBox(width: 8),
@@ -1133,19 +1133,19 @@ class _TemplateTile extends StatelessWidget {
       button: true,
       selected: selected,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(0),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(0),
             border: Border.all(color: selected ? accent : p.borderLight, width: selected ? 2 : 1),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Container(
               height: 54,
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
                 gradient: LinearGradient(colors: template.dark
                     ? [const Color(0xFF111214), accent.withValues(alpha: 0.6)]
                     : [const Color(0xFFF8FAFC), accent.withValues(alpha: 0.35)]),
@@ -1203,7 +1203,7 @@ class _Collapsible extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: p.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(0),
         border: Border.all(color: p.border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1218,7 +1218,7 @@ class _Collapsible extends StatelessWidget {
           leading: Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(0)),
             child: Icon(icon, size: 18, color: AppColors.primary),
           ),
           title: Text(title, style: AppTypography.sectionHeading.copyWith(color: p.text)),

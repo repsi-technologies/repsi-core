@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
 import { BrainCircuit } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -61,10 +62,10 @@ export function MemberNutrition({ memberId }: { memberId: string }) {
   return (
     <div className="space-y-4">
       {prefs && (
-        <div className={`rounded-[12px] border p-3 text-sm ${prefs.asked_trainer && !active ? "border-[var(--primary)]/40 bg-[var(--primary-soft)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+        <div className={`rounded-lg border p-3 text-sm ${prefs.asked_trainer && !active ? "border-[var(--primary)]/40 bg-[var(--primary-soft)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
           <p className="font-medium text-[var(--text)]">
             {prefs.asked_trainer && !active ? "Asked you for a diet plan" : "Food preferences"}
-            <span className="ml-2 text-xs font-normal text-[var(--text-muted)]">{new Date(prefs.created_at).toLocaleDateString()}</span>
+            <span className="ml-2 text-xs font-normal text-[var(--text-muted)]">{apiDate(prefs.created_at).toLocaleDateString()}</span>
           </p>
           <p className="mt-1 text-[var(--text-secondary)]">
             {prefs.diet_type.replace("_", "-")}

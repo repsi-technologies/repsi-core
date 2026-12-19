@@ -54,7 +54,7 @@ class MemberRepository(BaseTenantRepository[Member]):
         order = column.desc() if sort.startswith("-") else column.asc()
         return (
             self._filtered(query, status, **filters)
-            .options(joinedload(Member.memberships).joinedload(Membership.plan))
+            .options(joinedload(Member.memberships).joinedload(Membership.plan), joinedload(Member.user))
             .order_by(order, Member.id)
             .offset(skip)
             .limit(limit)

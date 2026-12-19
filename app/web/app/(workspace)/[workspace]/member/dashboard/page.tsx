@@ -223,7 +223,7 @@ export default function MemberDashboardPage({ params }: { params: Promise<{ work
               </p>
               <span
                 className={cn(
-                  "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
+                  "shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold",
                   expired ? "bg-[var(--error-soft)] text-[var(--error)]" : soon ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]",
                 )}
               >

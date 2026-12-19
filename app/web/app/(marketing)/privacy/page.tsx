@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[#E25822] mb-8 transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--brand-text)] mb-8 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
@@ -24,14 +24,14 @@ export default function PrivacyPolicyPage() {
             <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[var(--text)]">
               Privacy Policy
             </h1>
-            <p className="text-xs text-[#6B6F76] mt-2">
+            <p className="text-xs text-[#595959] mt-2">
               Last updated: October 2026 • REPSI Technologies Pvt. Ltd.
             </p>
           </div>
 
           <div className="space-y-6 text-sm text-[#4A4E54] leading-relaxed">
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#17191C]">
+              <h2 className="font-heading font-bold text-lg text-[#111111]">
                 1. Overview
               </h2>
               <p>
@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#17191C]">
+              <h2 className="font-heading font-bold text-lg text-[#111111]">
                 2. Information We Collect
               </h2>
               <p>
@@ -54,7 +54,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#17191C]">
+              <h2 className="font-heading font-bold text-lg text-[#111111]">
                 3. How We Use Member & Business Data
               </h2>
               <p>
@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#17191C]">
+              <h2 className="font-heading font-bold text-lg text-[#111111]">
                 4. Data Ownership & Export
               </h2>
               <p>
@@ -72,12 +72,12 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#17191C]">
+              <h2 className="font-heading font-bold text-lg text-[#111111]">
                 5. Contacting Us
               </h2>
               <p>
                 If you have questions about our data practices or wish to request data deletion, please contact our data officer at{" "}
-                <a href="mailto:support@repsi.app" className="text-[#E25822] font-semibold underline">
+                <a href="mailto:support@repsi.app" className="text-[var(--brand-text)] font-semibold underline">
                   support@repsi.app
                 </a>.
               </p>

@@ -142,7 +142,7 @@ class CountrySelectorSheet extends StatefulWidget {
       isScrollControlled: true,
       backgroundColor: isDark ? AppColors.darkSurface : context.palette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
       ),
       builder: (ctx) => CountrySelectorSheet(
         selected: selected,

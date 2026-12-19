@@ -9,7 +9,7 @@ import { FormAlert, FormField, PrimaryButton, SecondaryButton, SelectInput, Text
 import { PermissionEditor } from "@/components/organization/permission-editor";
 import { ApiError, orgApi, type Branch, type Invitation, type TeamMember } from "@/lib/auth-client";
 import { isValidPhone, splitPhone } from "@/lib/countries";
-import { cn } from "@/lib/utils";
+import { apiDate, cn } from "@/lib/utils";
 import { useTranslation, tr, richText } from "@/lib/i18n";
 
 const INVITE_ROLES: { value: Invitation["role"]; label: string; hint: string; minRole: "MANAGER" | "ADMIN" | "OWNER" }[] = [
@@ -55,7 +55,7 @@ function BranchPicker({
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label={t("organization.branch_access")}>
       <button type="button" disabled={disabled} onClick={() => onChange([])} aria-pressed={all}
-        className={cn("h-8 rounded-full border px-3 text-xs font-medium transition-colors",
+        className={cn("h-8 rounded-lg border px-3 text-xs font-medium transition-colors",
           all ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]" : "border-[var(--border)] hover:bg-[var(--surface-hover)]")}>
         {t("organization.all_branches")}
       </button>
@@ -64,7 +64,7 @@ function BranchPicker({
         return (
           <button key={b.id} id={`${idPrefix}-${b.id}`} type="button" disabled={disabled} aria-pressed={on}
             onClick={() => onChange(on ? value.filter((v) => v !== b.id) : [...value, b.id])}
-            className={cn("h-8 rounded-full border px-3 text-xs font-medium transition-colors",
+            className={cn("h-8 rounded-lg border px-3 text-xs font-medium transition-colors",
               on ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]" : "border-[var(--border)] hover:bg-[var(--surface-hover)]")}>
             {b.name}
           </button>
@@ -171,7 +171,7 @@ export function TeamManager({ myRole, branches, showMembers = true, defaultCount
       {notice && <FormAlert kind="success">{notice}</FormAlert>}
 
       {canInvite && (
-        <form onSubmit={sendInvite} noValidate className="space-y-4 rounded-[12px] border border-[var(--border)] p-4 sm:p-5">
+        <form onSubmit={sendInvite} noValidate className="space-y-4 rounded-lg border border-[var(--border)] p-4 sm:p-5">
           <h3 className="flex items-center gap-2 text-sm font-semibold">{richText(t("organization.sendinvite_someone"), { send: <Send className="h-4 w-4 text-[var(--primary)]" aria-hidden /> })}</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="inv-name" label={t("organization.name")} required error={formErrors.name}>
@@ -209,13 +209,13 @@ export function TeamManager({ myRole, branches, showMembers = true, defaultCount
         <div className="space-y-3">
           <h3 className="text-sm font-semibold">{t("organization.invitations")}</h3>
           {invites === null ? (
-            <div className="h-16 animate-pulse rounded-[12px] bg-[var(--background)]" />
+            <div className="h-16 animate-pulse rounded-lg bg-[var(--background)]" />
           ) : invites.length === 0 ? (
-            <p className="rounded-[12px] border border-dashed border-[var(--border)] px-4 py-6 text-center text-sm text-[var(--text-muted)]">
+            <p className="rounded-lg border border-dashed border-[var(--border)] px-4 py-6 text-center text-sm text-[var(--text-muted)]">
               {t("organization.no_invitations_sent_yet")}
             </p>
           ) : (
-            <ul className="divide-y divide-[var(--border)] rounded-[12px] border border-[var(--border)]">
+            <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
               {invites.map((inv) => (
                 <li key={inv.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
@@ -223,19 +223,19 @@ export function TeamManager({ myRole, branches, showMembers = true, defaultCount
                     <p className="text-xs text-[var(--text-muted)]">
                       <span className="capitalize">{inv.role}</span> ·{" "}
                       {inv.branch_ids.length ? inv.branch_ids.map(branchName).join(", ") : t("organization.all_branches")} ·{" "}
-                      {inv.status === "pending" ? `expires ${new Date(inv.expires_at).toLocaleDateString()}` : new Date(inv.created_at).toLocaleDateString()}
+                      {inv.status === "pending" ? `expires ${apiDate(inv.expires_at).toLocaleDateString()}` : apiDate(inv.created_at).toLocaleDateString()}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className={cn("rounded-full border px-2 py-0.5 text-xs font-medium capitalize", STATUS_STYLE[inv.status])}>{inv.status}</span>
+                    <span className={cn("rounded-lg border px-2 py-0.5 text-xs font-medium capitalize", STATUS_STYLE[inv.status])}>{inv.status}</span>
                     {(inv.status === "pending" || inv.status === "expired") && (
                       <button type="button" disabled={busy === inv.id} onClick={() => act(inv.id, () => orgApi.resendInvitation(inv.id), `Invitation re-sent to ${inv.email}.`)}
-                        className="inline-flex h-8 items-center gap-1 rounded-[8px] px-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] disabled:opacity-50">
+                        className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] disabled:opacity-50">
                         {richText(t("organization.refreshcwresend"), { refreshcw: <RefreshCw className="h-3.5 w-3.5" aria-hidden /> })}</button>
                     )}
                     {inv.status === "pending" && (
                       <button type="button" disabled={busy === inv.id} onClick={() => act(inv.id, () => orgApi.revokeInvitation(inv.id), "Invitation cancelled.")}
-                        className="inline-flex h-8 items-center gap-1 rounded-[8px] px-2 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50">
+                        className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50">
                         {richText(t("organization.xcancel"), { x: <X className="h-3.5 w-3.5" aria-hidden /> })}</button>
                     )}
                   </div>
@@ -250,9 +250,9 @@ export function TeamManager({ myRole, branches, showMembers = true, defaultCount
         <div className="space-y-3">
           <h3 className="text-sm font-semibold">{t("organization.team_members")}</h3>
           {members === null ? (
-            <div className="h-16 animate-pulse rounded-[12px] bg-[var(--background)]" />
+            <div className="h-16 animate-pulse rounded-lg bg-[var(--background)]" />
           ) : members.length === 0 ? (
-            <div className="rounded-[12px] border border-dashed border-[var(--border)] px-4 py-8 text-center">
+            <div className="rounded-lg border border-dashed border-[var(--border)] px-4 py-8 text-center">
               <Users className="mx-auto h-7 w-7 text-[var(--text-muted)]" aria-hidden />
               <p className="mt-2 text-sm text-[var(--text-muted)]">{t("organization.no_team_members_yet_invite_trainers")}</p>
             </div>
@@ -298,7 +298,7 @@ function MemberRow({
   const orgWide = role === "OWNER" || role === "ADMIN";
 
   return (
-    <li className={cn("rounded-[12px] border border-[var(--border)] p-4", !member.is_active && "opacity-60")}>
+    <li className={cn("rounded-lg border border-[var(--border)] p-4", !member.is_active && "opacity-60")}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">
@@ -314,7 +314,7 @@ function MemberRow({
             ))}
           </SelectInput>
         ) : (
-          <span className="w-fit rounded-full border border-[var(--border)] px-2.5 py-0.5 text-xs font-medium capitalize">{member.role.toLowerCase()}</span>
+          <span className="w-fit rounded-lg border border-[var(--border)] px-2.5 py-0.5 text-xs font-medium capitalize">{member.role.toLowerCase()}</span>
         )}
       </div>
       <div className="mt-3">

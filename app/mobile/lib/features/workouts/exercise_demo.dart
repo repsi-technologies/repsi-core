@@ -57,7 +57,7 @@ class _ExerciseDemoState extends State<ExerciseDemo> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final guide = guideFor(widget.name);
-    final radius = widget.radius ?? BorderRadius.circular(12);
+    final radius = widget.radius ?? BorderRadius.circular(0);
     Widget fallback() => Container(
           color: p.primarySoft,
           alignment: Alignment.center,
@@ -112,7 +112,7 @@ Future<void> showExerciseGuide(BuildContext context, String name) {
             Text(name, style: AppTypography.heading.copyWith(fontSize: 22, fontWeight: FontWeight.w800, color: p.text)),
             const SizedBox(height: 12),
             LayoutBuilder(
-              builder: (_, c) => ExerciseDemo(name: name, size: c.maxWidth.clamp(0, 420).toDouble(), radius: BorderRadius.circular(18)),
+              builder: (_, c) => ExerciseDemo(name: name, size: c.maxWidth.clamp(0, 420).toDouble(), radius: BorderRadius.circular(0)),
             ),
             const SizedBox(height: 14),
             if (guide == null)

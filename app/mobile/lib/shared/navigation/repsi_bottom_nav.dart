@@ -87,7 +87,6 @@ class RepsiBottomNav extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         border: Border(top: BorderSide(color: palette.border, width: 1.0)),
-        boxShadow: [BoxShadow(color: palette.shadow, blurRadius: 16, offset: const Offset(0, -4))],
       ),
       child: SafeArea(
         top: false,
@@ -99,20 +98,15 @@ class RepsiBottomNav extends StatelessWidget {
               final pillWidth = (slot - 16).clamp(40.0, 72.0);
               return Stack(
                 children: [
-                  // Sliding pill behind the selected icon.
+                  // Orange bar that slides along the top edge to the selected tab.
                   AnimatedPositioned(
                     duration: RepsiMotion.nav,
                     curve: RepsiMotion.easeOut,
-                    top: 8,
+                    top: 0,
                     left: slot * currentIndex + (slot - pillWidth) / 2,
                     width: pillWidth,
-                    height: 32,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: palette.primarySoft,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
+                    height: 4,
+                    child: const ColoredBox(color: AppColors.primary),
                   ),
                   Row(
                     children: List.generate(items.length, (index) {
@@ -152,7 +146,7 @@ class _RepsiNavItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final color = isSelected ? (context.isDarkMode ? AppColors.primaryBright : AppColors.primary) : palette.textMuted;
+    final color = isSelected ? palette.text : palette.textMuted;
 
     return Semantics(
       selected: isSelected,

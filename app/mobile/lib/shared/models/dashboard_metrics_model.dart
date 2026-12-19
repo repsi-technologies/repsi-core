@@ -1,3 +1,5 @@
+import '../../app/config/app_config.dart';
+
 class ChartDataPointModel {
   final String label;
   final double value;
@@ -22,6 +24,55 @@ class ChartDataPointModel {
   }
 }
 
+/// Active members counted by gender, age and plan.
+class MemberBreakdown {
+  final int total, male, female, other, notSet, senior, personalTraining;
+  final List<ChartDataPointModel> byPlan;
+
+  const MemberBreakdown({
+    this.total = 0,
+    this.male = 0,
+    this.female = 0,
+    this.other = 0,
+    this.notSet = 0,
+    this.senior = 0,
+    this.personalTraining = 0,
+    this.byPlan = const [],
+  });
+
+  factory MemberBreakdown.fromJson(Object? json) {
+    if (json is! Map) return const MemberBreakdown();
+    int n(String k) => (json[k] as num?)?.toInt() ?? 0;
+    return MemberBreakdown(
+      total: n('total'),
+      male: n('male'),
+      female: n('female'),
+      other: n('other'),
+      notSet: n('not_set'),
+      senior: n('senior'),
+      personalTraining: n('personal_training'),
+      byPlan: [
+        for (final p in (json['by_plan'] as List? ?? const []).whereType<Map<String, dynamic>>())
+          ChartDataPointModel.fromJson(p),
+      ],
+    );
+  }
+}
+
+class BirthdayPerson {
+  final String memberId, name;
+  final String? phone, avatarUrl;
+
+  const BirthdayPerson({required this.memberId, required this.name, this.phone, this.avatarUrl});
+
+  factory BirthdayPerson.fromJson(Map<String, dynamic> j) => BirthdayPerson(
+        memberId: '${j['member_id']}',
+        name: '${j['name'] ?? ''}',
+        phone: j['phone']?.toString(),
+        avatarUrl: AppConfig.resolveMediaUrl(j['avatar_url']?.toString()),
+      );
+}
+
 class DashboardMetricsModel {
   final int activeMembers;
   final double monthlyRevenue;
@@ -37,6 +88,8 @@ class DashboardMetricsModel {
   final int newMembersThisMonth;
   final int checkinsThisWeek;
   final int checkinsLastWeek;
+  final MemberBreakdown breakdown;
+  final List<BirthdayPerson> birthdaysToday;
 
   const DashboardMetricsModel({
     required this.activeMembers,
@@ -53,6 +106,8 @@ class DashboardMetricsModel {
     this.newMembersThisMonth = 0,
     this.checkinsThisWeek = 0,
     this.checkinsLastWeek = 0,
+    this.breakdown = const MemberBreakdown(),
+    this.birthdaysToday = const [],
   });
 
   /// Week-over-week change in check-ins, or null when last week had none.
@@ -84,6 +139,11 @@ class DashboardMetricsModel {
       newMembersThisMonth: (json['new_members_this_month'] as num?)?.toInt() ?? 0,
       checkinsThisWeek: (json['checkins_this_week'] as num?)?.toInt() ?? 0,
       checkinsLastWeek: (json['checkins_last_week'] as num?)?.toInt() ?? 0,
+      breakdown: MemberBreakdown.fromJson(json['member_breakdown']),
+      birthdaysToday: [
+        for (final b in (json['birthdays_today'] as List? ?? const []).whereType<Map<String, dynamic>>())
+          BirthdayPerson.fromJson(b),
+      ],
     );
   }
 

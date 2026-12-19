@@ -149,7 +149,7 @@ class _WorkoutTabState extends ConsumerState<_WorkoutTab> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(colors: AppColors.energyGradient),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(0),
                             ),
                             child: const Icon(LucideIcons.brainCircuit, color: Colors.white, size: 18),
                           ),
@@ -208,7 +208,7 @@ class _DietTab extends ConsumerWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: AppColors.energyGradient), borderRadius: BorderRadius.circular(12)),
+                  gradient: const LinearGradient(colors: AppColors.energyGradient), borderRadius: BorderRadius.circular(0)),
               child: const Icon(LucideIcons.brainCircuit, color: Colors.white),
             ),
             const SizedBox(width: 14),
@@ -415,7 +415,7 @@ class _DietSuggestViewState extends ConsumerState<_DietSuggestView> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: palette.surface,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(0),
                 border: Border.all(color: palette.border),
               ),
               child: Row(children: [
@@ -481,7 +481,7 @@ class _DietSuggestViewState extends ConsumerState<_DietSuggestView> {
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(LucideIcons.triangleAlert, size: 18, color: palette.warningDark),
                 const SizedBox(width: 10),
@@ -514,7 +514,7 @@ class _DietSuggestViewState extends ConsumerState<_DietSuggestView> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : palette.surface,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(0),
           border: Border.all(color: selected ? AppColors.primary : palette.border),
         ),
         child: Text(label, style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: selected ? Colors.white : palette.text)),
@@ -571,7 +571,7 @@ class _PlanPreview extends StatelessWidget {
               if (aiPersonalised)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
                   child: const Text('AI', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11)),
                 ),
             ]),
@@ -593,7 +593,7 @@ class _PlanPreview extends StatelessWidget {
     final palette = context.palette;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(0)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(value, style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w800, color: palette.text)),
         const SizedBox(width: 4),

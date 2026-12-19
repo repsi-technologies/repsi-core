@@ -18,7 +18,7 @@ import {
   RefreshCw
 } from "lucide-react";
 import { repsiApi, ApiPaymentSubmission } from "@/lib/api";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { apiDate, formatCurrency, formatDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { MemberFeePaymentDialog } from "@/features/payments/member-fee-payment-dialog";
 
@@ -99,27 +99,27 @@ export default function MemberPaymentsPage(props: { params: Promise<{ workspace:
 
       {/* Outstanding Invoice Banner */}
       {loading ? null : !currentInvoice ? (
-        <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--text-muted)]">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--text-muted)]">
           No dues right now. When the gym bills you, the invoice appears here and you can pay it with the details above.
         </div>
       ) : (
-      <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4 shadow-sm">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono font-bold text-[var(--text-muted)]">Invoice #{currentInvoice.number}</span>
               {pendingSub ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
                   <Clock className="w-3 h-3" />
                   Receipt Verification Pending
                 </span>
               ) : rejectedSub ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
                   <XCircle className="w-3 h-3" />
                   Receipt Rejected
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
                   <AlertCircle className="w-3 h-3" />
                   Payment Due
                 </span>
@@ -142,7 +142,7 @@ export default function MemberPaymentsPage(props: { params: Promise<{ workspace:
           <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-500">
               <Clock className="w-4 h-4 shrink-0" />
-              <span>Payment Receipt Submitted on {pendingSub.submitted_at || pendingSub.payment_date || pendingSub.created_at ? new Date(pendingSub.submitted_at || pendingSub.payment_date || pendingSub.created_at!).toLocaleDateString() : "date unavailable"}</span>
+              <span>Payment Receipt Submitted on {pendingSub.submitted_at || pendingSub.payment_date || pendingSub.created_at ? apiDate(pendingSub.submitted_at || pendingSub.payment_date || pendingSub.created_at!).toLocaleDateString() : "date unavailable"}</span>
             </div>
             <p className="text-xs text-zinc-400">
               Your receipt for ₹{pendingSub.amount_paid ?? pendingSub.amount ?? 0} is currently under review by the gym owner or trainer. Gym check-in access will activate automatically upon approval.
@@ -204,7 +204,7 @@ export default function MemberPaymentsPage(props: { params: Promise<{ workspace:
 
       {/* Past Submissions Tracker */}
       {submissions.length > 0 && (
-        <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 shadow-sm">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 shadow-sm">
           <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
             <h3 className="text-sm font-bold text-[var(--text)]">My Submitted Payment Receipts</h3>
             <span className="text-[11px] text-[var(--text-muted)] font-mono">{submissions.length} Total</span>
@@ -220,7 +220,7 @@ export default function MemberPaymentsPage(props: { params: Promise<{ workspace:
                     <span className="text-[10px] uppercase text-[var(--text-muted)] font-medium">via {sub.payment_method}</span>
                   </div>
                   <p className="text-[10px] text-[var(--text-muted)]">
-                    Submitted: {sub.submitted_at || sub.payment_date || sub.created_at ? new Date(sub.submitted_at || sub.payment_date || sub.created_at!).toLocaleString() : "date unavailable"}
+                    Submitted: {sub.submitted_at || sub.payment_date || sub.created_at ? apiDate(sub.submitted_at || sub.payment_date || sub.created_at!).toLocaleString() : "date unavailable"}
                     {sub.transaction_reference && ` • Ref: ${sub.transaction_reference}`}
                   </p>
                   {sub.rejection_reason && (
@@ -230,17 +230,17 @@ export default function MemberPaymentsPage(props: { params: Promise<{ workspace:
 
                 <div className="flex items-center gap-2">
                   {sub.status === "pending_review" && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                    <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
                       Pending Review
                     </span>
                   )}
                   {sub.status === "approved" && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                    <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                       Approved & Active
                     </span>
                   )}
                   {sub.status === "rejected" && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
+                    <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
                       Rejected
                     </span>
                   )}
@@ -262,7 +262,7 @@ export default function MemberPaymentsPage(props: { params: Promise<{ workspace:
       )}
 
       {/* Official Transaction History */}
-      <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-sm">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-sm">
         <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-2">
             <Receipt className="h-4 w-4 text-[var(--primary-dark)] dark:text-[var(--primary-hover)]" />

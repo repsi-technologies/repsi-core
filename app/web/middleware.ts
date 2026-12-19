@@ -49,6 +49,8 @@ const RESERVED_SLUGS = new Set([
   "activity",
   "analytics",
   "attendance",
+  // The tablet at a gym entrance.
+  "kiosk",
   "chat",
   "classes",
   "expenses",

@@ -96,7 +96,7 @@ export default function ChatReportsPage() {
             aria-selected={tab === s.id}
             onClick={() => setTab(s.id)}
             className={cn(
-              "rounded-full border px-3 py-1 text-sm",
+              "rounded-lg border px-3 py-1 text-sm",
               tab === s.id ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--nav-active-text)]" : "border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]",
             )}
           >
@@ -112,7 +112,7 @@ export default function ChatReportsPage() {
           {reports === null ? (
             <li className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-[var(--text-muted)]" /></li>
           ) : reports.length === 0 ? (
-            <li className="rounded-[12px] border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--text-muted)]">
+            <li className="rounded-lg border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--text-muted)]">
               No reports here.
             </li>
           ) : (
@@ -123,13 +123,13 @@ export default function ChatReportsPage() {
                   onClick={() => setSelectedId(r.id)}
                   aria-current={selectedId === r.id}
                   className={cn(
-                    "w-full rounded-[12px] border bg-[var(--surface)] p-3 text-left hover:border-[var(--border-strong)]",
+                    "w-full rounded-lg border bg-[var(--surface)] p-3 text-left hover:border-[var(--border-strong)]",
                     selectedId === r.id ? "border-[var(--primary)]" : "border-[var(--border)]",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium text-[var(--text)]">{reasonLabel(r.reason)}</span>
-                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", STATUS_STYLE[r.status])}>{r.status}</span>
+                    <span className={cn("shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-semibold capitalize", STATUS_STYLE[r.status])}>{r.status}</span>
                   </div>
                   <p className="mt-1 truncate text-xs text-[var(--text-muted)]">
                     {r.reporter_name} ({r.reporter_kind}) reported {r.reported_name} ({r.reported_kind})
@@ -141,7 +141,7 @@ export default function ChatReportsPage() {
           )}
         </ul>
 
-        <section className="min-h-[300px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4" aria-label="Report detail">
+        <section className="min-h-[300px] rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4" aria-label="Report detail">
           {!selectedId ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 py-12 text-sm text-[var(--text-muted)]">
               <Flag className="h-6 w-6" aria-hidden />
@@ -157,17 +157,17 @@ export default function ChatReportsPage() {
                 <div><dt className="text-xs text-[var(--text-muted)]">Reason</dt><dd className="text-[var(--text)]">{reasonLabel(detail.reason)}</dd></div>
                 <div><dt className="text-xs text-[var(--text-muted)]">Reported on</dt><dd className="text-[var(--text)]">{formatDate(detail.created_at, language, { dateStyle: "medium", timeStyle: "short" })}</dd></div>
               </dl>
-              {detail.details && <p className="rounded-[10px] bg-[var(--background)] p-3 text-sm text-[var(--text)]">{detail.details}</p>}
+              {detail.details && <p className="rounded-lg bg-[var(--background)] p-3 text-sm text-[var(--text)]">{detail.details}</p>}
 
               <div>
                 <h2 className="mb-2 text-sm font-semibold text-[var(--text)]">Conversation context</h2>
-                <div className="max-h-72 space-y-2 overflow-y-auto rounded-[10px] bg-[var(--background)] p-3">
+                <div className="max-h-72 space-y-2 overflow-y-auto rounded-lg bg-[var(--background)] p-3">
                   {detail.messages.length === 0 && <p className="text-xs text-[var(--text-muted)]">No messages.</p>}
                   {detail.messages.map((m) => (
                     <div
                       key={m.id}
                       className={cn(
-                        "rounded-[8px] px-3 py-2 text-sm",
+                        "rounded-lg px-3 py-2 text-sm",
                         m.id === detail.message_id ? "border border-[var(--error)] bg-[var(--error-soft)]" : "bg-[var(--surface)]",
                       )}
                     >
@@ -201,7 +201,7 @@ export default function ChatReportsPage() {
                   onChange={(e) => setNote(e.target.value)}
                   maxLength={2000}
                   rows={2}
-                  className="w-full resize-none rounded-[10px] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text)]"
+                  className="w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text)]"
                 />
                 <div className="flex flex-wrap gap-2">
                   {detail.status === "open" && <Button size="sm" variant="outline" disabled={busy} onClick={() => review("reviewing")}>Mark reviewing</Button>}

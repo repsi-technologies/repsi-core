@@ -7,10 +7,11 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/api/api_error.dart';
 import '../../../shared/models/member_model.dart';
-import '../../../shared/widgets/repsi_avatar.dart';
+import '../../../shared/widgets/repsi_avatar_picker.dart';
 import '../../../shared/widgets/repsi_bottom_sheet.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
+import '../../../shared/widgets/repsi_payment_badge.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/repsi_status_badge.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
@@ -105,7 +106,7 @@ class _Header extends ConsumerWidget {
         children: [
           Row(
             children: [
-              RepsiAvatar(name: name, imageUrl: member.avatarUrl, size: 64),
+              _MemberPhoto(member: member, name: name),
               const SizedBox(width: AppSpacing.lg),
               Expanded(
                 child: Column(
@@ -113,7 +114,10 @@ class _Header extends ConsumerWidget {
                   children: [
                     Text(name, style: AppTypography.heading.copyWith(fontSize: 22, color: _text(isDark), fontWeight: FontWeight.w700)),
                     const SizedBox(height: AppSpacing.xs),
-                    RepsiStatusBadge(status: member.status),
+                    Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
+                      RepsiStatusBadge(status: member.status),
+                      RepsiPaymentBadge(member.payment),
+                    ]),
                   ],
                 ),
               ),
@@ -163,6 +167,54 @@ class _Header extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The photo staff recognise the member by: camera or gallery, saved straight away.
+class _MemberPhoto extends ConsumerStatefulWidget {
+  final MemberModel member;
+  final String name;
+
+  const _MemberPhoto({required this.member, required this.name});
+
+  @override
+  ConsumerState<_MemberPhoto> createState() => _MemberPhotoState();
+}
+
+class _MemberPhotoState extends ConsumerState<_MemberPhoto> {
+  bool _busy = false;
+
+  Future<void> _run(Future<MemberModel> Function() action, String done) async {
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.photoUpdateFailed;
+    final list = ref.read(memberListProvider.notifier);
+    try {
+      list.replace(await action());
+      if (mounted) ref.invalidate(memberDetailProvider(widget.member.id));
+      messenger.showSnackBar(SnackBar(content: Text(done)));
+    } on ApiError catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final service = ref.read(memberServiceProvider);
+    final id = widget.member.id;
+    return RepsiAvatarPicker(
+      name: widget.name,
+      imageUrl: widget.member.avatarUrl,
+      size: 88,
+      busy: _busy,
+      frontCamera: false,
+      onPicked: (p) => _run(() => service.uploadPhoto(id, p.bytes, p.filename), context.l10n.photoUpdated),
+      onRemove: () => _run(() => service.removePhoto(id), context.l10n.photoRemoved),
     );
   }
 }

@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { BellRing, Download, RotateCcw, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { getInitials } from "@/lib/utils";
 import { memberRequest, repsiApi, sectionLabel } from "@/lib/api";
 import { useMemberSections } from "@/features/members/use-member-sections";
 import { CollectionsReportCard, VacationFreezeCard } from "@/features/payments/college-tools";
@@ -240,7 +242,7 @@ export function FinanceTools() {
         {dues && Object.keys(dues.by_age).length > 0 && (
           <div className="flex flex-wrap gap-2 text-xs" aria-label="Dues by age">
             {["current", "1-30", "31-60", "60+"].filter((b) => dues.by_age[b]).map((b) => (
-              <span key={b} className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[var(--text-secondary)]">
+              <span key={b} className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-[var(--text-secondary)]">
                 {b === "current" ? "Not yet due" : `${b} days`}: <span className="font-medium tabular-nums text-[var(--text)]">{formatMoney(dues.by_age[b])}</span>
               </span>
             ))}
@@ -260,7 +262,7 @@ export function FinanceTools() {
               <tbody className="divide-y divide-[var(--border)]">
                 {shownDues.map((d) => (
                   <tr key={d.invoice_id ?? d.membership_id ?? d.invoice_number}>
-                    <td className="px-3 py-2">{d.member_name}<span className="block text-xs text-[var(--text-muted)]">{[d.phone, d.roll_number, d.member_category && d.member_category !== "general" ? sectionLabel(d.member_category, sections) : null].filter(Boolean).join(" · ")}</span></td>
+                    <td className="px-3 py-2"><span className="flex items-center gap-3"><Avatar className="h-11 w-11">{d.avatar_url && <AvatarImage src={d.avatar_url} alt="" />}<AvatarFallback>{getInitials(d.member_name)}</AvatarFallback></Avatar><span>{d.member_name}<span className="block text-xs text-[var(--text-muted)]">{[d.phone, d.roll_number, d.member_category && d.member_category !== "general" ? sectionLabel(d.member_category, sections) : null].filter(Boolean).join(" · ")}</span></span></span></td>
                     <td className="px-3 py-2">{d.invoice_number}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{formatMoney(d.balance)}</td>
                     <td className="px-3 py-2 text-right"><Badge variant={d.days_overdue > 30 ? "expired" : d.days_overdue > 0 ? "expiring" : "default"}>{d.days_overdue} days</Badge></td>

@@ -148,7 +148,7 @@ export function ProductDemoDock() {
 
       <div className="mx-auto max-w-7xl relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[var(--primary-dark)] bg-[var(--primary)]/15 px-3.5 py-1.5 rounded-full border border-[var(--primary)]/30 mb-4">
+          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[var(--primary-dark)] bg-[var(--primary)]/15 px-3.5 py-1.5 rounded-lg border border-[var(--primary)]/30 mb-4">
             Interactive Product Demo
           </span>
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F7F7F5]">
@@ -174,7 +174,7 @@ export function ProductDemoDock() {
             </div>
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" />
-              <span className="text-xs font-bold text-[var(--primary-dark)] bg-[var(--primary)]/15 px-2.5 py-0.5 rounded-full border border-[var(--primary)]/30">
+              <span className="text-xs font-bold text-[var(--primary-dark)] bg-[var(--primary)]/15 px-2.5 py-0.5 rounded-lg border border-[var(--primary)]/30">
                 Live Environment
               </span>
             </div>

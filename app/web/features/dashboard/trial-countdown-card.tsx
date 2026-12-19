@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -93,7 +94,7 @@ export function TrialCountdownCard({
   const computedTiming = (() => {
     if (!data?.trial_ends_at) return { days: 0, hours: 0, minutes: 0, seconds: 0, isElapsed: false };
 
-    const endMs = new Date(data.trial_ends_at).getTime();
+    const endMs = apiDate(data.trial_ends_at).getTime();
     const diffMs = endMs - currentTime;
 
     if (diffMs <= 0) {
@@ -116,7 +117,7 @@ export function TrialCountdownCard({
   // Active Paid Subscription View
   if (data.is_paid && !data.is_trial) {
     return (
-      <div className="rounded-2xl border border-[var(--success)]/20 bg-gradient-to-r from-[var(--success-soft)]/40 via-[var(--surface)] to-[var(--success-soft)]/40 p-4 sm:p-5 shadow-xs">
+      <div className="rounded-2xl border border-[var(--success)]/20 bg-[var(--surface)] p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
@@ -126,7 +127,7 @@ export function TrialCountdownCard({
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   {t("dashboard.plan_nameplan_active", undefined, { plan_name: data.plan_name })}</span>
-                <span className="text-[10px] bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-semibold px-2 py-0.5 rounded-full">
+                <span className="text-[10px] bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-semibold px-2 py-0.5 rounded-lg">
                   {t("dashboard.subscription_live")}
                 </span>
               </div>
@@ -151,7 +152,7 @@ export function TrialCountdownCard({
   // Expired Trial View
   if (data.is_expired || computedTiming.isElapsed) {
     return (
-      <div className="rounded-2xl border-2 border-[var(--error)]/40 bg-gradient-to-r from-[var(--error-soft)] via-[var(--surface)] to-[var(--error-soft)] dark:from-[var(--background)] dark:via-[var(--surface)] dark:to-[var(--background)] p-5 sm:p-6 shadow-md">
+      <div className="rounded-2xl border-2 border-[var(--error)]/40 bg-[var(--surface)] p-5 sm:p-6 shadow-md">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-[var(--error-soft)] text-[var(--error-foreground)] flex items-center justify-center shrink-0">
@@ -163,7 +164,7 @@ export function TrialCountdownCard({
                   {t("dashboard.14_day_free_trial_ended")}
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">
-                  {t("dashboard.expired_on_tolocaledatestring", undefined, { toLocaleDateString: new Date(data.trial_ends_at).toLocaleDateString() })}</span>
+                  {t("dashboard.expired_on_tolocaledatestring", undefined, { toLocaleDateString: apiDate(data.trial_ends_at).toLocaleDateString() })}</span>
               </div>
               <h3 className="text-lg font-black text-[var(--text)]">
                 {t("dashboard.your_free_trial_has_ended_choose")}
@@ -194,14 +195,14 @@ export function TrialCountdownCard({
 
   // Theme configuration for the contextual trial banner
   const displayDays = data.trial_ends_at
-    ? Math.max(computedTiming.days, Math.ceil((new Date(data.trial_ends_at).getTime() - currentTime) / 86400000))
+    ? Math.max(computedTiming.days, Math.ceil((apiDate(data.trial_ends_at).getTime() - currentTime) / 86400000))
     : data.days_remaining;
   let theme = {
-    border: "border-[var(--success)]/30",
-    bg: "bg-gradient-to-r from-[var(--success-soft)] via-[var(--surface)] to-[var(--success-soft)] dark:from-[var(--background)] dark:via-[var(--surface)] dark:to-[var(--background)]",
-    badgeBg: "bg-[var(--success-soft)] text-[var(--success-foreground)] border border-[var(--success)]/25",
+    border: "border-[var(--border)] border-l-[var(--accent)]",
+    bg: "bg-[var(--surface)]",
+    badgeBg: "bg-[var(--surface-secondary)] text-[var(--text)]",
     accent: "text-[var(--success-foreground)]",
-    progress: "bg-[var(--success)]",
+    progress: "bg-[var(--accent)]",
     btn: "bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]",
     icon: <Sparkles className="w-5 h-5 text-[var(--success-foreground)]" />,
     heading: `${displayDays} ${displayDays === 1 ? "day" : "days"} remaining in your 14-day free trial`,
@@ -211,7 +212,7 @@ export function TrialCountdownCard({
   if (isLastDay) {
     theme = {
       border: "border-[var(--warning)]/40",
-      bg: "bg-gradient-to-r from-[var(--warning-soft)] via-[var(--surface)] to-[var(--warning-soft)] dark:from-[var(--background)] dark:via-[var(--surface)] dark:to-[var(--background)]",
+      bg: "bg-[var(--surface)]",
       badgeBg: "bg-[var(--warning-soft)] text-[var(--warning-foreground)] border border-[var(--warning)]/30",
       accent: "text-[var(--warning-foreground)]",
       progress: "bg-[var(--warning)]",
@@ -223,7 +224,7 @@ export function TrialCountdownCard({
   } else if (isThreeDaysOrLess) {
     theme = {
       border: "border-[var(--warning)]/40",
-      bg: "bg-gradient-to-r from-[var(--warning-soft)] via-[var(--surface)] to-[var(--warning-soft)] dark:from-[var(--background)] dark:via-[var(--surface)] dark:to-[var(--background)]",
+      bg: "bg-[var(--surface)]",
       badgeBg: "bg-[var(--warning-soft)] text-[var(--warning-foreground)] border border-[var(--warning)]/30",
       accent: "text-[var(--warning-foreground)]",
       progress: "bg-[var(--warning)]",
@@ -235,7 +236,7 @@ export function TrialCountdownCard({
   } else if (isSevenDaysOrLess) {
     theme = {
       border: "border-[var(--warning)]/30",
-      bg: "bg-gradient-to-r from-[var(--warning-soft)] via-[var(--surface)] to-[var(--warning-soft)] dark:from-[var(--background)] dark:via-[var(--surface)] dark:to-[var(--background)]",
+      bg: "bg-[var(--surface)]",
       badgeBg: "bg-[var(--warning-soft)] text-[var(--warning-foreground)] border border-[var(--warning)]/25",
       accent: "text-[var(--warning-foreground)]",
       progress: "bg-[var(--warning)]",
@@ -246,13 +247,13 @@ export function TrialCountdownCard({
     };
   }
 
-  const formattedExpiry = new Date(data.trial_ends_at).toLocaleString("en-IN", {
+  const formattedExpiry = apiDate(data.trial_ends_at).toLocaleString("en-IN", {
     dateStyle: "medium",
     timeStyle: "short",
   });
 
   return (
-    <div className={`rounded-2xl border-2 ${theme.border} ${theme.bg} p-4 sm:p-6 shadow-sm transition-all`}>
+    <div className={`border border-l-4 ${theme.border} ${theme.bg} p-4 sm:p-6`}>
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
         <div className="space-y-2.5 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
@@ -263,7 +264,7 @@ export function TrialCountdownCard({
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-xl sm:text-2xl font-black text-[var(--text)] dark:text-white tracking-tight flex items-center gap-2">
+            <h3 className="font-display text-2xl sm:text-3xl uppercase text-[var(--text)] flex items-center gap-2">
               {theme.heading}
             </h3>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] font-medium">

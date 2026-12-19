@@ -110,7 +110,7 @@ class _GymHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(0),
         gradient: LinearGradient(
           colors: [AppColors.primary.withValues(alpha: 0.16), p.surface],
           begin: Alignment.topLeft,
@@ -123,7 +123,7 @@ class _GymHeader extends StatelessWidget {
           width: 56,
           height: 56,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
           child: Text(initials,
               style: AppTypography.heading.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
         ),
@@ -460,9 +460,9 @@ class _BillingCard extends ConsumerWidget {
       subtitle: 'Your REPSI plan, usage and invoices.',
       child: billing.when(
         loading: () => Column(children: [
-          RepsiSkeleton(height: 72, borderRadius: BorderRadius.circular(14)),
+          RepsiSkeleton(height: 72, borderRadius: BorderRadius.circular(0)),
           const SizedBox(height: 12),
-          RepsiSkeleton(height: 120, borderRadius: BorderRadius.circular(14)),
+          RepsiSkeleton(height: 120, borderRadius: BorderRadius.circular(0)),
         ]),
         error: (e, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           OwnerNotice(ownerErrorText(e, 'Could not load your subscription.'), tone: OwnerPillTone.error),
@@ -490,7 +490,7 @@ class _BillingCard extends ConsumerWidget {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -581,7 +581,7 @@ class _Meter extends StatelessWidget {
     final value = meter.unlimited ? 0.0 : (meter.percentage / 100).clamp(0.0, 1.0);
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(border: Border.all(color: p.borderLight), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(border: Border.all(color: p.borderLight), borderRadius: BorderRadius.circular(0)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text(label, style: AppTypography.bodySmall.copyWith(color: p.textSecondary))),
@@ -592,7 +592,7 @@ class _Meter extends StatelessWidget {
         ]),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(0),
           child: LinearProgressIndicator(
             value: value.toDouble(),
             minHeight: 6,

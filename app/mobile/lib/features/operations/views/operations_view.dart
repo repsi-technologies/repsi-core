@@ -17,11 +17,13 @@ import '../../../shared/widgets/repsi_bottom_sheet.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_empty_state.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
+import '../../../shared/widgets/repsi_payment_badge.dart';
 import '../../../shared/widgets/repsi_search_field.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
 import '../../members/providers/member_provider.dart';
 import '../providers/operations_provider.dart';
+import 'check_in_tablets_view.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
 
@@ -119,6 +121,15 @@ class _AttendanceTab extends ConsumerWidget {
             leadingIcon: const Icon(Icons.how_to_reg_rounded, size: 20, color: Colors.white),
             onPressed: () => RepsiBottomSheet.show<void>(context: context, title: context.l10n.commonCheckIn, child: const _CheckInSheet()),
           ),
+          const SizedBox(height: AppSpacing.md),
+          RepsiButton(
+            text: 'Check-in tablets',
+            isFullWidth: true,
+            variant: RepsiButtonVariant.outline,
+            leadingIcon: Icon(Icons.tablet_android_rounded, size: 20, color: _text(isDark)),
+            onPressed: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CheckInTabletsView())),
+          ),
           const SizedBox(height: AppSpacing.xxl),
           Text(context.l10n.commonInTheGymNow, style: AppTypography.sectionHeading.copyWith(color: _text(isDark), fontSize: 17)),
           const SizedBox(height: AppSpacing.md),
@@ -140,7 +151,7 @@ class _AttendanceTab extends ConsumerWidget {
                     child: Column(
                       children: [
                         for (var i = 0; i < people.length; i++) ...[
-                          if (i > 0) Divider(height: 1, indent: 64, color: _border(isDark)),
+                          if (i > 0) Divider(height: 1, indent: 80, color: _border(isDark)),
                           _InsideRow(key: ValueKey(people[i].attendanceId), person: people[i]),
                         ],
                       ],
@@ -204,13 +215,16 @@ class _InsideRowState extends ConsumerState<_InsideRow> {
     final p = widget.person;
     return ListTile(
       contentPadding: const EdgeInsets.only(left: AppSpacing.lg, right: AppSpacing.sm),
-      leading: RepsiAvatar(name: p.name, imageUrl: p.avatarUrl, size: 36),
+      leading: RepsiAvatar(name: p.name, imageUrl: p.avatarUrl, size: 48),
       title: Text(p.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTypography.bodySmall.copyWith(color: _text(isDark), fontWeight: FontWeight.w600)),
-      subtitle: Text(context.l10n.opsInAt(DateFormat.jm().format(p.checkIn), p.duration),
-          style: AppTypography.caption.copyWith(color: _secondary(isDark))),
+      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.l10n.opsInAt(DateFormat.jm().format(p.checkIn), p.duration),
+            style: AppTypography.caption.copyWith(color: _secondary(isDark))),
+        if (p.payment != null) ...[const SizedBox(height: 4), RepsiPaymentBadge(p.payment)],
+      ]),
       trailing: _busy
           ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
           : TextButton(onPressed: _checkOut, child: Text(context.l10n.commonCheckOut)),
@@ -304,9 +318,14 @@ class _CheckInSheetState extends ConsumerState<_CheckInSheet> {
                           final m = _results[i];
                           return ListTile(
                             contentPadding: EdgeInsets.zero,
-                            leading: RepsiAvatar(name: m.fullName, imageUrl: m.avatarUrl, size: 36),
+                            leading: RepsiAvatar(name: m.fullName, imageUrl: m.avatarUrl, size: 52),
                             title: Text(m.fullName, style: AppTypography.bodySmall.copyWith(color: _text(isDark), fontWeight: FontWeight.w600)),
-                            subtitle: Text(m.status.displayName, style: AppTypography.caption.copyWith(color: _secondary(isDark))),
+                            subtitle: m.payment == null
+                                ? Text(m.status.displayName, style: AppTypography.caption.copyWith(color: _secondary(isDark)))
+                                : Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Align(alignment: Alignment.centerLeft, child: RepsiPaymentBadge(m.payment)),
+                                  ),
                             trailing: _busyId == m.id
                                 ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
                                 : FilledButton.tonal(onPressed: _busyId == null ? () => _checkIn(m) : null, child: Text(context.l10n.commonCheckIn)),
@@ -358,7 +377,7 @@ class _LeadsTabState extends ConsumerState<_LeadsTab> {
                 labelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: selected ? Colors.white : _text(isDark)),
                 backgroundColor: _surface(isDark),
                 side: BorderSide(color: selected ? AppColors.primary : _border(isDark)),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(),
               );
             },
           ),
@@ -627,8 +646,6 @@ class _TeamTab extends ConsumerWidget {
                       icon: const Icon(Icons.person_add_rounded, size: 16),
                       label: Text(context.l10n.addTrainer),
                       style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44), 
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),

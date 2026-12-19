@@ -78,7 +78,7 @@ function UserMenu({ workspace }: { workspace?: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button 
-          className="flex items-center gap-2 rounded-[8px] p-1 pr-2 hover:bg-[var(--nav-hover-bg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] cursor-pointer"
+          className="flex items-center gap-2 rounded-lg p-1 pr-2 hover:bg-[var(--nav-hover-bg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] cursor-pointer"
           aria-label={t("layout.open_user_menu")}
         >
           <Avatar className="h-7 w-7">
@@ -180,7 +180,7 @@ export function Topbar({ title, breadcrumbs, mobileMenuButton }: TopbarProps) {
         {/* Mobile menu trigger */}
         {mobileMenuButton}
         {/* Navigation Controls: Back, Forward, Home */}
-        <NavigationControls homeHref={workspace ? `/${workspace}/dashboard` : "/dashboard"} />
+        <NavigationControls className="hidden sm:flex" homeHref={workspace ? `/${workspace}/dashboard` : "/dashboard"} />
       </div>
       {/* Left: Breadcrumbs */}
       <div className="flex items-center gap-1.5 min-w-0 max-w-[130px] xs:max-w-[180px] sm:max-w-none">
@@ -232,7 +232,7 @@ export function Topbar({ title, breadcrumbs, mobileMenuButton }: TopbarProps) {
             {/* Unread indicator */}
             {unreadCount > 0 && (
               <span
-                className="pointer-events-none absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[var(--primary)] text-[10px] font-bold leading-none text-[var(--primary-foreground)] flex items-center justify-center"
+                className="pointer-events-none absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-lg bg-[var(--primary)] text-[10px] font-bold leading-none text-[var(--primary-foreground)] flex items-center justify-center"
                 aria-label={t("layout.unread_count", "{count} unread", { count: unreadCount })}
               >
                 {unreadCount > 99 ? "99+" : unreadCount}
@@ -246,10 +246,10 @@ export function Topbar({ title, breadcrumbs, mobileMenuButton }: TopbarProps) {
 
         {/* Theme: Quick Dark/Light Toggle + Palette Menu */}
         <ThemeToggle />
-        <ThemeMenu />
+        <div className="hidden sm:block"><ThemeMenu /></div>
 
         {/* Divider */}
-        <div className="w-px h-5 bg-[var(--border)] mx-1" />
+        <div className="mx-1 hidden h-5 w-px bg-[var(--border)] sm:block" />
 
         {/* User */}
         <UserMenu workspace={workspace} />

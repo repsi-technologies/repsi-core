@@ -160,7 +160,7 @@ export function BusinessProfileForm({
       {errors.form && <FormAlert>{errors.form}</FormAlert>}
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-dashed border-[var(--border-strong,#C9C7C1)] bg-[var(--background)]">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-[var(--border-strong,#C9C7C1)] bg-[var(--background)]">
           {logoSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoSrc} alt={t("organization.business_logo_preview")} className="h-full w-full object-contain" />
@@ -178,7 +178,7 @@ export function BusinessProfileForm({
                 e.target.value = "";
               }} />
             <label htmlFor="logo-file"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium hover:bg-[var(--surface-hover)] focus-within:ring-2 focus-within:ring-[var(--ring)]">
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium hover:bg-[var(--surface-hover)] focus-within:ring-2 focus-within:ring-[var(--ring)]">
               {logoBusy ? t("organization.uploading") : logoSrc ? t("organization.replace") : t("organization.upload_logo")}
             </label>
             {logoSrc && (
@@ -190,7 +190,7 @@ export function BusinessProfileForm({
                     try { await onLogoRemove(); } finally { setLogoBusy(false); }
                   }
                 }}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium text-[var(--text-muted)] hover:text-rose-600">
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] hover:text-rose-600">
                 {richText(t("organization.trash2remove"), { trash2: <Trash2 className="h-3.5 w-3.5" aria-hidden /> })}</button>
             )}
           </div>
@@ -211,7 +211,7 @@ export function BusinessProfileForm({
         {showSlug && (
           <FormField id="biz-slug" label={t("organization.workspace_url")} required error={errors.slug} hint={t("organization.your_team_signs_in_at_this")}
             className="sm:col-span-2">
-            <div className="flex items-stretch overflow-hidden rounded-[8px] border border-[var(--border)] focus-within:ring-2 focus-within:ring-[var(--ring)]">
+            <div className="flex items-stretch overflow-hidden rounded-lg border border-[var(--border)] focus-within:ring-2 focus-within:ring-[var(--ring)]">
               <span className="flex items-center bg-[var(--background)] px-3 text-sm text-[var(--text-muted)]">repsi.app/</span>
               <input id="biz-slug" value={form.slug || ""} aria-invalid={Boolean(errors.slug) || undefined}
                 onChange={(e) => {

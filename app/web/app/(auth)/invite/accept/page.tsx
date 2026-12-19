@@ -82,7 +82,7 @@ function AcceptInvite() {
 
   if (loadError) {
     return (
-      <div className="w-full max-w-[420px] space-y-4 rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-6 text-center sm:p-8">
+      <div className="w-full max-w-[420px] space-y-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-center sm:p-8">
         <AlertCircle className="mx-auto h-10 w-10 text-[var(--primary)]" aria-hidden />
         <h1 className="text-lg font-semibold">{t("invite.invitation_unavailable")}</h1>
         <p className="text-sm text-[var(--text-muted)]">{loadError}</p>
@@ -98,12 +98,12 @@ function AcceptInvite() {
   }
 
   const field =
-    "flex h-10 w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm outline-none focus-visible:border-[var(--ring)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]";
+    "flex h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm outline-none focus-visible:border-[var(--ring)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]";
 
   return (
     <div className="w-full max-w-[440px] space-y-5">
       <div className="space-y-3 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)]">
           {info.gym_logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={apiUrl(info.gym_logo_url)} alt="" className="h-full w-full object-contain" />
@@ -124,9 +124,9 @@ function AcceptInvite() {
         </p>
       </div>
 
-      <div className="space-y-4 rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+      <div className="space-y-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
         {error && (
-          <div role="alert" className="rounded-[8px] border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
+          <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
             {error}
           </div>
         )}
@@ -139,7 +139,7 @@ function AcceptInvite() {
               type="button"
               onClick={() => accept()}
               disabled={submitting}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] disabled:opacity-60"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               {t("invite.accept_invitation")}
@@ -162,7 +162,7 @@ function AcceptInvite() {
               {richText(t("invite.emailalready_has_a_repsi_account_sign"), { email: <strong>{info.email}</strong> })}</p>
             <Link
               href={`/login?redirect=${encodeURIComponent(returnTo)}`}
-              className="inline-flex h-10 w-full items-center justify-center rounded-[8px] bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
+              className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
             >
               {t("invite.sign_in_to_accept")}
             </Link>
@@ -195,7 +195,7 @@ function AcceptInvite() {
                 onChange={(e) => setConfirm(e.target.value)} className={field} />
             </div>
             <button type="submit" disabled={submitting}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] disabled:opacity-60">
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] disabled:opacity-60">
               {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               {t("invite.create_account_join")}
             </button>

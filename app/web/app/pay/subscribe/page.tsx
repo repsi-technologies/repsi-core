@@ -26,7 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PayCard, PayError, PayLoading, SignInPrompt } from "@/components/pay/pay-ui";
 import { ApiError, getToken } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
+import { apiDate, cn } from "@/lib/utils";
 import {
   CYCLE_LABELS,
   formatDate,
@@ -338,7 +338,7 @@ export default function SubscribePage() {
   }
 
   // Next renewal date calculation
-  const nextRenewalDate = sub.paid_until ? new Date(sub.paid_until) : new Date();
+  const nextRenewalDate = sub.paid_until ? apiDate(sub.paid_until) : new Date();
   if (!sub.paid_until) {
     nextRenewalDate.setMonth(nextRenewalDate.getMonth() + (CYCLE_CONFIG[cycle].months || 1));
   }
@@ -387,7 +387,7 @@ export default function SubscribePage() {
                 {cfg.badge && (
                   <span
                     className={cn(
-                      "rounded-full px-1.5 py-0.2 text-[10px] font-bold leading-tight",
+                      "rounded-lg px-1.5 py-0.2 text-[10px] font-bold leading-tight",
                       isSelected
                         ? "bg-white/20 text-white"
                         : "bg-emerald-50 text-emerald-700 border border-emerald-200",
@@ -443,17 +443,17 @@ export default function SubscribePage() {
                         <span className="font-bold text-base text-[var(--text)]">{p.name}</span>
                         <div className="flex items-center gap-1.5">
                           {isCurrent && (
-                            <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-800 border border-neutral-200">
+                            <span className="rounded-lg bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-800 border border-neutral-200">
                               Current
                             </span>
                           )}
                           {!isCurrent && isPlanUpgrade && (
-                            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 border border-blue-200">
+                            <span className="rounded-lg bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 border border-blue-200">
                               Upgrade
                             </span>
                           )}
                           {!isCurrent && isPlanDowngrade && (
-                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 border border-amber-200">
+                            <span className="rounded-lg bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 border border-amber-200">
                               Downgrade
                             </span>
                           )}
@@ -592,11 +592,11 @@ export default function SubscribePage() {
                               Active in gym: <strong className="text-neutral-900">{currentTrainers}</strong>
                             </span>
                             {trainersExceeded ? (
-                              <span className="font-semibold text-red-700 rounded-full bg-red-50 px-2 py-0.5 border border-red-200">
+                              <span className="font-semibold text-red-700 rounded-lg bg-red-50 px-2 py-0.5 border border-red-200">
                                 ⚠️ Needs add-on (exceeds by {currentTrainers - effectiveTrainerLimit})
                               </span>
                             ) : (
-                              <span className="font-medium text-emerald-700 rounded-full bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+                              <span className="font-medium text-emerald-700 rounded-lg bg-emerald-50 px-2 py-0.5 border border-emerald-200">
                                 ✓ Fits quota {hasTrainerAddon ? `(1 + 5 = 6)` : ""}
                               </span>
                             )}
@@ -638,11 +638,11 @@ export default function SubscribePage() {
                               Active in gym: <strong className="text-neutral-900">{currentMembers}</strong>
                             </span>
                             {membersExceeded ? (
-                              <span className="font-semibold text-red-700 rounded-full bg-red-50 px-2 py-0.5 border border-red-200">
+                              <span className="font-semibold text-red-700 rounded-lg bg-red-50 px-2 py-0.5 border border-red-200">
                                 ⚠️ Needs add-on (exceeds by {currentMembers - effectiveMemberLimit})
                               </span>
                             ) : (
-                              <span className="font-medium text-emerald-700 rounded-full bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+                              <span className="font-medium text-emerald-700 rounded-lg bg-emerald-50 px-2 py-0.5 border border-emerald-200">
                                 ✓ Fits quota
                               </span>
                             )}
@@ -684,11 +684,11 @@ export default function SubscribePage() {
                               Active in gym: <strong className="text-neutral-900">{currentStaff}</strong>
                             </span>
                             {staffExceeded ? (
-                              <span className="font-semibold text-red-700 rounded-full bg-red-50 px-2 py-0.5 border border-red-200">
+                              <span className="font-semibold text-red-700 rounded-lg bg-red-50 px-2 py-0.5 border border-red-200">
                                 ⚠️ Needs add-on
                               </span>
                             ) : (
-                              <span className="font-medium text-emerald-700 rounded-full bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+                              <span className="font-medium text-emerald-700 rounded-lg bg-emerald-50 px-2 py-0.5 border border-emerald-200">
                                 ✓ Fits quota
                               </span>
                             )}
@@ -706,7 +706,7 @@ export default function SubscribePage() {
                             {lostFeatures.map((feat) => (
                               <span
                                 key={feat}
-                                className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-900 border border-amber-200/60"
+                                className="rounded-lg bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-900 border border-amber-200/60"
                               >
                                 {feat}
                               </span>
@@ -768,7 +768,7 @@ export default function SubscribePage() {
                         <div className="flex items-start gap-2.5">
                           <div
                             className={cn(
-                              "mt-0.5 size-4 rounded-[4px] border flex items-center justify-center transition-colors",
+                              "mt-0.5 size-4 rounded-lg border flex items-center justify-center transition-colors",
                               isSelected
                                 ? "bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]"
                                 : "border-neutral-300 bg-white",
@@ -779,7 +779,7 @@ export default function SubscribePage() {
                           <div>
                             <span className="font-semibold text-sm text-[var(--text)]">{addon.name}</span>
                             {isRecommended && (
-                              <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
+                              <span className="ml-2 rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
                                 Recommended for you
                               </span>
                             )}

@@ -607,7 +607,7 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
                 <span className="text-xs font-bold text-[var(--text)] truncate max-w-[140px] sm:max-w-[200px]">
                   {site?.title || "My Gym Website"}
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/20">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary)]/20">
                   LIVE
                 </span>
               </div>
@@ -912,7 +912,7 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
                         )}
                         <div className="relative z-10 max-w-3xl space-y-4">
                           <span
-                            className="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase text-white shadow-sm"
+                            className="inline-block px-3 py-1 rounded-lg text-xs font-bold tracking-wide uppercase text-white shadow-sm"
                             style={{ backgroundColor: site?.primary_color || "#E25822" }}
                           >
                             Welcome to {site?.title || "Apex Fitness"}
@@ -1563,7 +1563,7 @@ export default function WebsiteBuilderPage(props: { params: Promise<{ workspace:
                   >
                     {/* Visual Card Banner */}
                     <div className={`h-28 rounded-xl bg-gradient-to-br ${tmpl.previewBg} p-3 flex flex-col justify-between border border-white/10 relative overflow-hidden`}>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-white w-fit">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur-sm text-white w-fit">
                         {tmpl.category}
                       </span>
                       <div className="font-black text-sm text-white truncate">{tmpl.name}</div>

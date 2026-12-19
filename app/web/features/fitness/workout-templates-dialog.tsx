@@ -129,7 +129,7 @@ export function WorkoutTemplatesDialog({ ctx, onClose, onInstalled, onSelectForA
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg ${
                             isChest
                               ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                               : t.difficulty === "beginner"
@@ -198,7 +198,7 @@ export function WorkoutTemplatesDialog({ ctx, onClose, onInstalled, onSelectForA
                             onClick={() => setActiveDayIdx({ ...activeDayIdx, [t.key]: idx })}
                             className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                               dayIdx === idx
-                                ? "bg-[var(--primary)] text-white shadow-sm"
+                                ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
                                 : "bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text)]"
                             }`}
                           >

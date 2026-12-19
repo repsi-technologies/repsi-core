@@ -26,8 +26,10 @@ from app.schemas.attendance import (
     AttendanceCorrectionResponse,
     AttendanceHistoryPage,
 )
+from app.schemas.member import PaymentLabel
 from app.services.attendance import AttendanceService
 from app.services import member_pass
+from app.services.payment_status import payment_labels
 from app.services.member_lifecycle import get_or_create_member_for_user
 from app.core.config import settings
 from app.core.permissions import has_permission, require_permission
@@ -46,6 +48,21 @@ SELF_SERVICE_ROLES = ("USER", "MEMBER", "TRAINER")
 
 def _is_self_service(tenant: TenantContext) -> bool:
     return tenant.role in SELF_SERVICE_ROLES
+
+
+def _payment_labels(db: Session, tenant: TenantContext, member_ids) -> dict:
+    """Paid/due labels, or nothing for callers who may not see payments."""
+    if not has_permission(db, tenant, "payments.view"):
+        return {}
+    return {k: PaymentLabel(**v) for k, v in payment_labels(db, tenant.workspace_id, member_ids).items()}
+
+
+def _labelled(db: Session, tenant: TenantContext, rows) -> List[AttendanceResponse]:
+    out = [AttendanceResponse.model_validate(r) for r in rows]
+    labels = _payment_labels(db, tenant, {r.member_id for r in out})
+    for r in out:
+        r.payment = labels.get(r.member_id)
+    return out
 
 
 def _require(db: Session, tenant: TenantContext, permission: str) -> None:
@@ -345,10 +362,11 @@ def check_access_eligibility(
             "id": m.id,
             "name": f"{m.first_name} {m.last_name or ''}".strip(),
             "phone": m.phone,
-            "avatar_url": m.avatar_url,
+            "avatar_url": m.photo_url,
             "status": m.status.value,
             "plan_name": m.plan_name if m.memberships else None,
         },
+        "payment": _payment_labels(db, tenant, [m.id]).get(m.id),
         "decision": decision.as_dict(),
         "can_override": has_permission(db, tenant, "attendance.override"),
         "active_visit": {"id": active.id, "check_in_time": active.check_in_time.isoformat()} if active else None,
@@ -438,7 +456,11 @@ def get_currently_inside(
     Get live list of members currently inside the facility.
     """
     svc = AttendanceService(db, tenant.workspace_id)
-    return svc.get_currently_inside(gym_location_id=gym_location_id)
+    people = svc.get_currently_inside(gym_location_id=gym_location_id)
+    labels = _payment_labels(db, tenant, {p.member_id for p in people})
+    for p in people:
+        p.payment = labels.get(p.member_id)
+    return people
 
 
 @router.get("/history", response_model=List[AttendanceResponse])
@@ -472,7 +494,7 @@ def get_attendance_history(
         skip=skip,
         limit=limit,
     )
-    return records
+    return _labelled(db, tenant, records)
 
 
 @router.get("/history/page", response_model=AttendanceHistoryPage)
@@ -497,7 +519,7 @@ def get_attendance_history_page(
         gym_location_id=gym_location_id, member_id=member_id, method=method, sort=sort,
         skip=(page - 1) * page_size, limit=page_size,
     )
-    return AttendanceHistoryPage(items=items, total=total, page=page, page_size=page_size)
+    return AttendanceHistoryPage(items=_labelled(db, tenant, items), total=total, page=page, page_size=page_size)
 
 
 @router.get("/export-csv")
@@ -728,4 +750,4 @@ def list_attendance(
             return svc.get_attendance_history(member_id=person["obj"].id, limit=50)
         return svc.get_attendance_history(trainer_id=person["obj"].id, limit=50)
     _require(db, tenant, "attendance.view")
-    return svc.get_attendance_history(limit=50)
+    return _labelled(db, tenant, svc.get_attendance_history(limit=50))

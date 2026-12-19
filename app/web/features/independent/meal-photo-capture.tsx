@@ -154,7 +154,7 @@ export function MealPhotoCapture({
                   onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, picked: e.target.checked } : x)))}
                   className="h-4 w-4 accent-[var(--primary)]"
                 />
-                <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--primary-soft,#fdf1eb)] text-lg">
+                <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--primary-soft,#EDEDED)] text-lg">
                   {r.item.food!.emoji ?? "🍽️"}
                 </span>
                 <div className="min-w-0 flex-1">

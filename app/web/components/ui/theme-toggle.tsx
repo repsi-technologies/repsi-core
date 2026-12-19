@@ -22,7 +22,7 @@ export function ThemeToggle({ className, showLabel = false }: ThemeToggleProps) 
     return (
       <div
         className={cn(
-          "h-8 w-8 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] opacity-50",
+          "h-8 w-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] opacity-50",
           className
         )}
       />
@@ -39,7 +39,7 @@ export function ThemeToggle({ className, showLabel = false }: ThemeToggleProps) 
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       className={cn(
-        "flex h-8 items-center justify-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-2 text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] cursor-pointer",
+        "flex h-8 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] cursor-pointer",
         !showLabel && "w-8 px-0",
         className
       )}

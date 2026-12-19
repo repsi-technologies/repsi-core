@@ -18,7 +18,7 @@ export function LargeDashboardShowcase() {
     <section className="bg-white py-24 px-4 sm:px-6 lg:px-8 border-b border-[var(--border)] text-[var(--text)]">
       <div className="mx-auto max-w-7xl">
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[var(--primary-dark)] bg-[var(--surface-hover)] px-3.5 py-1.5 rounded-full border border-[var(--border)] mb-4">
+          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[var(--primary-dark)] bg-[var(--surface-hover)] px-3.5 py-1.5 rounded-lg border border-[var(--border)] mb-4">
             Unified Management Hub
           </span>
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text)]">

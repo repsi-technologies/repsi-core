@@ -38,7 +38,7 @@ export function CinematicHero() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-[100svh] min-h-[640px] bg-[#17191C] overflow-hidden flex items-center"
+      className="relative w-full h-[100svh] min-h-[640px] bg-[#111111] overflow-hidden flex items-center"
       aria-label="REPSI Fitness Business Management Hero"
     >
       {/* ───────────────────────────────────────────────────────────── */}
@@ -70,7 +70,7 @@ export function CinematicHero() {
         className="absolute inset-0 z-10 pointer-events-none"
         style={{
           background:
-            "linear-gradient(to right, rgba(23, 25, 28, 0.98) 0%, rgba(23, 25, 28, 0.94) 28%, rgba(23, 25, 28, 0.78) 50%, rgba(23, 25, 28, 0.35) 75%, rgba(23, 25, 28, 0.05) 100%)",
+            "linear-gradient(to right, rgba(10, 10, 10, 0.98) 0%, rgba(10, 10, 10, 0.94) 28%, rgba(10, 10, 10, 0.78) 50%, rgba(10, 10, 10, 0.35) 75%, rgba(10, 10, 10, 0.05) 100%)",
         }}
       />
 
@@ -79,7 +79,7 @@ export function CinematicHero() {
         className="absolute inset-0 z-10 pointer-events-none sm:hidden"
         style={{
           background:
-            "linear-gradient(to bottom, rgba(23, 25, 28, 0.75) 0%, rgba(23, 25, 28, 0.85) 55%, rgba(23, 25, 28, 0.96) 100%)",
+            "linear-gradient(to bottom, rgba(10, 10, 10, 0.75) 0%, rgba(10, 10, 10, 0.85) 55%, rgba(10, 10, 10, 0.96) 100%)",
         }}
       />
 
@@ -88,7 +88,7 @@ export function CinematicHero() {
         className="absolute inset-0 z-10 pointer-events-none"
         style={{
           background:
-            "linear-gradient(to bottom, rgba(23, 25, 28, 0.7) 0%, rgba(23, 25, 28, 0.25) 15%, transparent 30%)",
+            "linear-gradient(to bottom, rgba(10, 10, 10, 0.7) 0%, rgba(10, 10, 10, 0.25) 15%, transparent 30%)",
         }}
       />
 
@@ -97,7 +97,7 @@ export function CinematicHero() {
         className="absolute inset-0 z-10 pointer-events-none"
         style={{
           background:
-            "linear-gradient(to top, #17191C 0%, rgba(23, 25, 28, 0.85) 6%, rgba(23, 25, 28, 0.2) 20%, transparent 40%)",
+            "linear-gradient(to top, #111111 0%, rgba(10, 10, 10, 0.85) 6%, rgba(10, 10, 10, 0.2) 20%, transparent 40%)",
         }}
       />
 
@@ -113,30 +113,30 @@ export function CinematicHero() {
             transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
             className="mb-4 sm:mb-5"
           >
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase text-[#E25822] bg-[#E25822]/10 border border-[#E25822]/25 backdrop-blur-md">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E25822] animate-pulse" />
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase text-[var(--brand-text)] bg-[#FF5A1F]/10 border border-[#FF5A1F]/25 backdrop-blur-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F] animate-pulse" />
               Fitness Business Management Software
             </span>
           </motion.div>
 
           {/* Balanced 3-Line Headline with Line-Staggered Blur Text */}
-          <h1 className="font-heading font-bold text-3xl sm:text-5xl md:text-6xl lg:text-[64px] xl:text-[68px] text-[#F7F7F5] leading-[1.1] tracking-tight mb-4 sm:mb-5">
+          <h1 className="font-heading font-bold text-3xl sm:text-5xl md:text-6xl lg:text-[64px] xl:text-[68px] text-[#F5F5F5] leading-[1.1] tracking-tight mb-4 sm:mb-5">
             <BlurText
               animateBy="lines"
               segments={[
                 {
                   text: "You run your",
-                  className: "text-[#F7F7F5]",
+                  className: "text-[#F5F5F5]",
                   breakAfter: true,
                 },
                 {
                   text: "fitness business,",
-                  className: "text-[#F7F7F5]",
+                  className: "text-[#F5F5F5]",
                   breakAfter: true,
                 },
                 {
                   text: "we handle the rest.",
-                  className: "text-[#E25822]",
+                  className: "text-[var(--brand-text)]",
                   breakAfter: false,
                 },
               ]}
@@ -151,7 +151,7 @@ export function CinematicHero() {
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="text-sm sm:text-base md:text-lg text-[#F7F7F5]/85 sm:text-[#A6A8AC] leading-relaxed max-w-xl mb-7 sm:mb-8 font-normal"
+            className="text-sm sm:text-base md:text-lg text-[#F5F5F5]/85 sm:text-[#B0B0B0] leading-relaxed max-w-xl mb-7 sm:mb-8 font-normal"
           >
             Manage members, attendance, memberships and payments from one place, so you can focus on growing your fitness business.
           </motion.p>
@@ -163,10 +163,10 @@ export function CinematicHero() {
             transition={{ duration: 0.55, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 mb-8 sm:mb-10"
           >
-            {/* Primary CTA: Solid Orange #E25822 with subtle arrow hover */}
+            {/* Primary CTA: Solid Orange #FF5A1F with subtle arrow hover */}
             <Link
               href="/signup"
-              className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl bg-[#E25822] hover:bg-[#F9872D] text-white text-sm font-semibold transition-all duration-200 shadow-[0_4px_24px_rgba(226, 88, 34,0.35)] hover:shadow-[0_8px_32px_rgba(226, 88, 34,0.5)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+              className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
             >
               <span>Get Started Free</span>
               <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -176,7 +176,7 @@ export function CinematicHero() {
             <a
               href="#how-it-works"
               onClick={handleScrollToContent}
-              className="inline-flex items-center justify-center h-12 px-6 rounded-xl border border-white/15 hover:border-white/30 bg-white/[0.04] hover:bg-white/[0.08] text-[#F7F7F5]/85 hover:text-white text-sm font-medium backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+              className="inline-flex items-center justify-center h-12 px-6 rounded-xl border border-white/15 hover:border-white/30 bg-white/[0.04] hover:bg-white/[0.08] text-[#F5F5F5]/85 hover:text-white text-sm font-medium backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
             >
               <span>See how it works</span>
             </a>
@@ -187,15 +187,15 @@ export function CinematicHero() {
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.8 }}
-            className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-xs sm:text-sm font-medium text-[#A6A8AC]"
+            className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 text-xs sm:text-sm font-medium text-[#B0B0B0]"
           >
-            <span className="text-[#F7F7F5]/90 hover:text-white transition-colors">Members</span>
+            <span className="text-[#F5F5F5]/90 hover:text-white transition-colors">Members</span>
             <span className="text-white/20 select-none">·</span>
-            <span className="text-[#F7F7F5]/90 hover:text-white transition-colors">Attendance</span>
+            <span className="text-[#F5F5F5]/90 hover:text-white transition-colors">Attendance</span>
             <span className="text-white/20 select-none">·</span>
-            <span className="text-[#F7F7F5]/90 hover:text-white transition-colors">Payments</span>
+            <span className="text-[#F5F5F5]/90 hover:text-white transition-colors">Payments</span>
             <span className="text-white/20 select-none">·</span>
-            <span className="text-[#F7F7F5]/90 hover:text-white transition-colors">Analytics</span>
+            <span className="text-[#F5F5F5]/90 hover:text-white transition-colors">Analytics</span>
           </motion.div>
         </div>
       </div>
@@ -212,11 +212,11 @@ export function CinematicHero() {
         transition={{ duration: 0.35, delay: shouldReduceMotion ? 0 : 0.95 }}
         className="absolute bottom-6 sm:bottom-8 left-5 sm:left-8 lg:left-12 z-20 pointer-events-none flex items-center gap-3"
       >
-        <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.25em] uppercase text-[#A6A8AC]">
+        <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.25em] uppercase text-[#B0B0B0]">
           Scroll to explore
         </span>
         <div className="w-12 h-[1.5px] bg-white/15 relative overflow-hidden rounded-full">
-          <div className="absolute top-0 bottom-0 left-0 w-5 bg-[#E25822] rounded-full animate-scroll-cue" />
+          <div className="absolute top-0 bottom-0 left-0 w-5 bg-[#FF5A1F] rounded-full animate-scroll-cue" />
         </div>
       </motion.div>
     </section>

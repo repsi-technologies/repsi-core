@@ -79,7 +79,7 @@ export function PhoneInput({
   return (
     <div
       className={cn(
-        "flex h-10 w-full items-stretch overflow-hidden rounded-[8px] border bg-[var(--surface)] transition-colors focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:border-[var(--ring)]",
+        "flex h-10 w-full items-stretch overflow-hidden rounded-lg border bg-[var(--surface)] transition-colors focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:border-[var(--ring)]",
         error ? "border-[var(--error,#DC2626)] focus-within:ring-[var(--error,#DC2626)]" : "border-[var(--border)]",
         disabled && "opacity-60",
         className

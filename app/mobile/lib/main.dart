@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +28,10 @@ Future<void> main() async {
     debugPrint('dotenv load skipped, using built-in defaults: $e');
   }
   final prefs = await SharedPreferences.getInstance();
+  // The bundled fonts are under the Open Font License, which asks for the notice to travel with them.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Barlow Condensed', 'IBM Plex Sans'], await rootBundle.loadString('assets/google_fonts/OFL.txt'));
+  });
   runApp(ProviderScope(
     overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
     child: const RepsiApp(),

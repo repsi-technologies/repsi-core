@@ -19,10 +19,12 @@ import {
   Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { MemberPhoto } from "@/features/members/member-photo";
+import { PaymentBadge } from "@/features/members/payment-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDate, getInitials } from "@/lib/utils";
+import { localDateKey } from "@/lib/personal-api";
+import { apiDate, formatDate } from "@/lib/utils";
 import { repsiApi, sectionLabel, type ApiMembership, type ApiMemberPersonalAttendance } from "@/lib/api";
 import { useMemberSections } from "@/features/members/use-member-sections";
 import { getAuthUser } from "@/lib/auth";
@@ -212,7 +214,7 @@ export default function WorkspaceMemberProfilePage(props: {
 
   const memberName = `${member.first_name} ${member.last_name || ""}`.trim();
   const statusMeta = ACCOUNT_STATUS_META[member.status] || { label: member.status, variant: "outline" as const };
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateKey();
   const currentPeriod =
     memberships.find((m) => (m.status === "active" || m.status === "frozen") && m.start_date <= today && m.end_date >= today) ||
     memberships.find((m) => m.status === "active" || m.status === "frozen");
@@ -234,16 +236,16 @@ export default function WorkspaceMemberProfilePage(props: {
         </p>
       )}
 
-      <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)]">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)]">
         <div className="flex flex-col sm:flex-row gap-4 sm:items-start sm:justify-between">
           <div className="flex items-start gap-4 min-w-0">
-            <Avatar className="h-16 w-16 flex-shrink-0">
-              <AvatarFallback className="text-lg">{getInitials(memberName)}</AvatarFallback>
-            </Avatar>
+            <MemberPhoto memberId={memberId} name={memberName} photoUrl={member.avatar_url}
+              onChange={(avatar_url) => setMember((m: any) => ({ ...m, avatar_url }))} />
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h1 className="text-xl font-bold text-[var(--text)] tracking-tight">{memberName}</h1>
                 <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                <PaymentBadge payment={member.payment} />
               </div>
               <p className="text-xs font-mono text-[var(--text-muted)] mt-0.5 break-all">ID: {member.id}</p>
               <p className="text-sm text-[var(--text-muted)] mt-0.5">
@@ -316,7 +318,7 @@ export default function WorkspaceMemberProfilePage(props: {
               { label: "Gender", value: member.gender || "Not specified", icon: CreditCard },
               { label: "App access", value: member.repsi_access || "Not connected", icon: CheckCircle2 },
             ].map(({ label, value, icon: Icon }) => (
-              <div key={label} className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-sm)]">
+              <div key={label} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-sm)]">
                 <div className="flex items-center gap-2 mb-2">
                   <Icon className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                   <span className="text-xs text-[var(--text-muted)]">{label}</span>
@@ -393,7 +395,7 @@ export default function WorkspaceMemberProfilePage(props: {
                   <ul className="divide-y divide-[var(--border)] text-xs">
                     {attendance.recent_sessions.slice(0, 20).map((s) => (
                       <li key={s.id} className="flex justify-between py-2">
-                        <span>{new Date(s.checkInTime).toLocaleString()}</span>
+                        <span>{apiDate(s.checkInTime).toLocaleString()}</span>
                         <span className="text-[var(--text-muted)]">{s.durationFormatted || (s.status === "in" ? "Inside now" : "—")} · {s.method}</span>
                       </li>
                     ))}

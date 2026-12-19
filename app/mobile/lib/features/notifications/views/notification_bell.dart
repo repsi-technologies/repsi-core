@@ -30,7 +30,6 @@ class NotificationBell extends ConsumerWidget {
       icon: Badge(
         isLabelVisible: unread > 0,
         label: Text(unread > 9 ? '9+' : '$unread'),
-        backgroundColor: AppColors.primary,
         child: Icon(LucideIcons.bell, color: palette.text, size: 20),
       ),
     );
@@ -91,10 +90,10 @@ class _NotificationAlertsHostState extends ConsumerState<NotificationAlertsHost>
             constraints: const BoxConstraints(maxWidth: 420),
             child: Material(
               elevation: 8,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(0),
               color: Theme.of(context).colorScheme.surfaceContainerHigh,
               child: InkWell(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(0),
                 onTap: () {
                   setState(() => _title = null);
                   widget.onOpen(RouteNames.notifications);
