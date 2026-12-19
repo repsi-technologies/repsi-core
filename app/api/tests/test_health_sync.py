@@ -96,3 +96,14 @@ def test_user_can_erase_own_data(people):
     client.put(URL, json=_body(), headers=people["a1"])
     assert client.delete(URL, headers=people["a1"]).json()["deleted"] == 1
     assert client.get(URL, headers=people["a1"]).json()["days"] == []
+
+
+def test_todays_steps_follow_the_users_own_day(people):
+    """After midnight in India the server is still on yesterday: the app says which day it is."""
+    member = people["a1"]
+    tomorrow = (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat()
+    assert client.put("/api/v1/health/daily", headers=member, json=_body(6400, day=tomorrow)).status_code == 200
+    mine = client.get("/api/v1/health/daily", headers=member, params={"today": tomorrow}).json()
+    assert mine["today_steps"] == 6400
+    far = client.get("/api/v1/health/daily", headers=member, params={"today": "2001-01-01"}).json()
+    assert far["today_steps"] == 0 and far["average_steps"] > 0  # a wrong clock falls back to the server's day

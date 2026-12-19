@@ -1422,7 +1422,7 @@ export const repsiApi = {
   },
 
   async getMyHealthSummary(days = 7): Promise<ApiHealthSummary> {
-    return memberRequest(`/health/daily?days=${days}`, "GET", undefined, "Couldn't load your activity");
+    return memberRequest(`/health/daily?days=${days}&today=${new Date().toLocaleDateString("en-CA")}`, "GET", undefined, "Couldn't load your activity");
   },
 
   async deleteMyHealthData(): Promise<{ deleted: number }> {

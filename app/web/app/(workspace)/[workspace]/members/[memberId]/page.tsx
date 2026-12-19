@@ -23,6 +23,7 @@ import { MemberPhoto } from "@/features/members/member-photo";
 import { PaymentBadge } from "@/features/members/payment-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { localDateKey } from "@/lib/personal-api";
 import { apiDate, formatDate } from "@/lib/utils";
 import { repsiApi, sectionLabel, type ApiMembership, type ApiMemberPersonalAttendance } from "@/lib/api";
 import { useMemberSections } from "@/features/members/use-member-sections";
@@ -213,7 +214,7 @@ export default function WorkspaceMemberProfilePage(props: {
 
   const memberName = `${member.first_name} ${member.last_name || ""}`.trim();
   const statusMeta = ACCOUNT_STATUS_META[member.status] || { label: member.status, variant: "outline" as const };
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateKey();
   const currentPeriod =
     memberships.find((m) => (m.status === "active" || m.status === "frozen") && m.start_date <= today && m.end_date >= today) ||
     memberships.find((m) => m.status === "active" || m.status === "frozen");

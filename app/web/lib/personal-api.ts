@@ -396,7 +396,7 @@ export const personalApi = {
     memberRequest<PersonalWaterLog>("/personal/nutrition/water", "POST", { amount_ml, logged_on, client_ref: `water-${Date.now()}` }, "Couldn't log water"),
   healthDaily: (days = 7) =>
     memberRequest<{ today_steps: number; average_steps: number; total_distance_meters: number; total_active_calories: number; days: { day: string; steps: number; source: string }[] }>(
-      `/health/daily?days=${days}`,
+      `/health/daily?days=${days}&today=${localDateKey()}`,
       "GET",
       undefined,
       "Couldn't load step summary",

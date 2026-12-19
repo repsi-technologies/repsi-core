@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
+import { localDateKey } from "@/lib/personal-api";
 import { cn, formatCurrency } from "@/lib/utils";
 import { repsiApi, type MemberCategory } from "@/lib/api";
 import { useMemberSections } from "@/features/members/use-member-sections";
@@ -80,7 +81,7 @@ export function AddMemberDialog({
   onSubmit,
 }: AddMemberDialogProps) {
   const { t } = useTranslation();
-  const today = new Date().toISOString().split("T")[0];
+  const today = localDateKey();
   const [form, setForm] = useState<AddMemberFormData>(() => emptyForm(today));
   const [plans, setPlans] = useState<Array<{ id: string; name: string; price: number }>>([]);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
