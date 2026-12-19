@@ -188,10 +188,10 @@ export default function WorkspaceMembershipsPage(props: {
         ].map(({ label, count, icon: Icon, color, bg }) => (
           <div
             key={label}
-            className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-sm)]"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-sm)]"
           >
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-[8px] ${bg} flex items-center justify-center`}>
+              <div className={`w-10 h-10 rounded-lg ${bg} flex items-center justify-center`}>
                 <Icon className={`h-5 w-5 ${color}`} />
               </div>
               <div>

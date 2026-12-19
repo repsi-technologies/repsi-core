@@ -7,7 +7,7 @@ const Avatar = ({
 }: React.ComponentProps<typeof AvatarPrimitive.Root>) => (
   <AvatarPrimitive.Root
     className={cn(
-      "relative flex h-9 w-9 shrink-0 overflow-hidden rounded-full",
+      "relative flex h-9 w-9 shrink-0 overflow-hidden rounded-[var(--radius)]",
       className
     )}
     {...props}
@@ -32,7 +32,7 @@ const AvatarFallback = ({
 }: React.ComponentProps<typeof AvatarPrimitive.Fallback>) => (
   <AvatarPrimitive.Fallback
     className={cn(
-      "flex h-full w-full items-center justify-center rounded-full bg-[var(--primary-soft)] text-[var(--primary-dark)] text-xs font-semibold dark:text-[var(--primary-hover)]",
+      "flex h-full w-full items-center justify-center rounded-[inherit] bg-[var(--surface-secondary)] text-xs font-bold text-[var(--text)]",
       className
     )}
     {...props}

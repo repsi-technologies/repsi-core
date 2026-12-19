@@ -204,7 +204,7 @@ export default function SubscriptionBillingPage(props?: { params?: Promise<{ wor
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-text flex items-center gap-3">
               Subscription & Billing
               <span
-                className={`text-xs px-2.5 py-0.5 rounded-full font-medium flex items-center gap-1.5 ${
+                className={`text-xs px-2.5 py-0.5 rounded-lg font-medium flex items-center gap-1.5 ${
                   activeSubscription.status === "active"
                     ? "bg-success-soft text-success border border-success/30"
                     : "bg-warning-soft text-warning border border-warning/30"
@@ -630,7 +630,7 @@ export default function SubscriptionBillingPage(props?: { params?: Promise<{ wor
                         }`}
                       >
                         {p.badge && (
-                          <span className="absolute -top-3 right-3 text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary text-primary-foreground shadow-md">
+                          <span className="absolute -top-3 right-3 text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-primary text-primary-foreground shadow-md">
                             {p.badge}
                           </span>
                         )}

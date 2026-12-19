@@ -265,7 +265,7 @@ export default function BlogIndexPage() {
         {/* CTA Growth Box */}
         <section className="rounded-2xl border border-[var(--primary)]/30 bg-gradient-to-r from-[var(--primary)]/10 via-zinc-900 to-zinc-950 p-8 sm:p-10 relative overflow-hidden">
           <div className="max-w-2xl space-y-3 relative z-10">
-            <span className="px-3 py-1 rounded-full bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-lg bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase tracking-wider">
               Supercharge Your Gym Operations
             </span>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-white">

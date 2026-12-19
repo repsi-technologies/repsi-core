@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -78,7 +79,7 @@ export default function SuperAdminDashboardPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-extrabold text-[var(--text)] tracking-tight">Super Admin Control Plane</h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold border border-purple-500/20">
+            <span className="px-2.5 py-0.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold border border-purple-500/20">
               Platform Master
             </span>
           </div>
@@ -307,7 +308,7 @@ export default function SuperAdminDashboardPage() {
                     <p className="text-[11px] text-[var(--text-muted)]">{act.subtitle}</p>
                   </div>
                 </div>
-                <span className="text-[10px] text-[var(--text-muted)] whitespace-nowrap">{act.timestamp ? new Date(act.timestamp).toLocaleString() : ""}</span>
+                <span className="text-[10px] text-[var(--text-muted)] whitespace-nowrap">{act.timestamp ? apiDate(act.timestamp).toLocaleString() : ""}</span>
               </div>
             ))}
           </div>
@@ -318,7 +319,7 @@ export default function SuperAdminDashboardPage() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-bold text-[var(--text)]">Infrastructure Health</h2>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
+              <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
                 100% Uptime
               </span>
             </div>

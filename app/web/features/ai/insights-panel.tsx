@@ -198,7 +198,7 @@ export function InsightsPanel() {
         <div role="tablist" className="flex gap-1 overflow-x-auto">
           {REPORTS.map((r) => (
             <button key={r.key} role="tab" aria-selected={report === r.key} onClick={() => setReport(r.key)}
-              className={`rounded-full px-3 py-1 text-xs font-medium ${report === r.key ? "bg-[var(--primary)] text-white" : "bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text)]"}`}>
+              className={`rounded-lg px-3 py-1 text-xs font-medium ${report === r.key ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text)]"}`}>
               {r.label}
             </button>
           ))}

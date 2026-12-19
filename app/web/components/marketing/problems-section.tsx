@@ -102,7 +102,7 @@ export function ProblemsSection() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-10 sm:mb-14">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
             Why Operators Switch
           </span>
           <motion.h2
@@ -249,7 +249,7 @@ export function ProblemsSection() {
 
         {/* Bottom Transition Banner */}
         <div className="mt-10 sm:mt-14 text-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-5 py-3 rounded-full bg-white dark:bg-[#24272B] border border-[#FACBB7] dark:border-[#E25822]/30 shadow-2xs text-xs sm:text-sm">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-5 py-3 rounded-lg bg-white dark:bg-[#24272B] border border-[#FACBB7] dark:border-[#E25822]/30 shadow-2xs text-xs sm:text-sm">
             <span className="font-heading font-extrabold text-[#E25822] tracking-wider uppercase">
               REPSI
             </span>

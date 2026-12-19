@@ -24,7 +24,7 @@ function useMounted() {
 
 function Swatch({ colors, className }: { colors: readonly string[]; className?: string }) {
   return (
-    <span className={cn("inline-flex h-4 w-7 overflow-hidden rounded-[4px] border border-black/10", className)} aria-hidden>
+    <span className={cn("inline-flex h-4 w-7 overflow-hidden rounded-lg border border-black/10", className)} aria-hidden>
       {colors.map((c) => (
         <span key={c} className="flex-1" style={{ background: c }} />
       ))}
@@ -38,13 +38,13 @@ export function ThemeMenu() {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
 
-  if (!mounted) return <div className="h-9 w-9 rounded-[8px] bg-[var(--border)] animate-pulse" />;
+  if (!mounted) return <div className="h-9 w-9 rounded-lg bg-[var(--border)] animate-pulse" />;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={t("layout.theme", "Theme")} title={t("layout.theme", "Theme")}>
-          <Palette className="h-4 w-4 text-[var(--primary)]" />
+          <Palette className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
@@ -81,12 +81,12 @@ export function ThemeSwatches() {
             aria-checked={active}
             onClick={() => setTheme(item.id)}
             className={cn(
-              "group rounded-[12px] border p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
+              "group rounded-lg border p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
               active ? "border-[var(--primary)] bg-[var(--primary-soft)]" : "border-[var(--border)] hover:border-[var(--border-strong)]",
             )}
           >
-            <span className="block h-16 rounded-[8px] p-2" style={{ background: bg }} aria-hidden>
-              <span className="block h-full rounded-[6px] p-1.5" style={{ background: surface }}>
+            <span className="block h-16 rounded-lg p-2" style={{ background: bg }} aria-hidden>
+              <span className="block h-full rounded-lg p-1.5" style={{ background: surface }}>
                 <span className="block h-1.5 w-8 rounded-full" style={{ background: accent }} />
                 <span className="mt-1.5 block h-1 w-12 rounded-full opacity-40" style={{ background: item.dark ? "#fff" : "#000" }} />
               </span>

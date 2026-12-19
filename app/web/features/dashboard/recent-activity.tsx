@@ -144,7 +144,7 @@ function ActivityRow({ activity }: { activity: Activity }) {
 export function RecentActivity({ activities = [] }: { activities?: Activity[] }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)]">
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)]">
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-base font-semibold text-[var(--text)]">{t("dashboard.recent_activity")}</h2>
       </div>

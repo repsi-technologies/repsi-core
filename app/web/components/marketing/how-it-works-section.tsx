@@ -91,7 +91,7 @@ export function HowItWorksSection() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
             How REPSI Works
           </span>
 
@@ -132,7 +132,7 @@ export function HowItWorksSection() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="font-mono text-xs font-bold text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 px-3 py-1 rounded-full">
+                    <span className="font-mono text-xs font-bold text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 px-3 py-1 rounded-lg">
                       STEP {step.number}
                     </span>
                     <div className="w-10 h-10 rounded-xl bg-[#FAF9F6] dark:bg-[#17191C] text-[#6B6F76] dark:text-[#A6A8AC] group-hover:bg-[#FDF1EB] dark:group-hover:bg-[#E25822]/15 group-hover:text-[#E25822] border border-[#E4E2DC] dark:border-[#3A3F45] group-hover:border-[#FACBB7] flex items-center justify-center transition-colors">
@@ -257,7 +257,7 @@ export function HowItWorksSection() {
           </div>
           <Link
             href="/signup"
-            className="group shrink-0 inline-flex items-center justify-center gap-2 h-11 px-7 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold transition-all duration-200 shadow-md shadow-[#E25822]/25 hover:shadow-lg active:scale-95"
+            className="group shrink-0 inline-flex items-center justify-center gap-2 h-11 px-7 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold transition-all duration-200 shadow-md shadow-[#E25822]/25 hover:shadow-lg active:scale-95"
           >
             <span>Create Your Workspace</span>
             <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />

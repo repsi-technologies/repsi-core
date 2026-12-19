@@ -34,7 +34,7 @@ function ResetForm() {
 
   if (!token) {
     return (
-      <div className="w-full max-w-[400px] rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-6 text-center text-sm">
+      <div className="w-full max-w-[400px] rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-center text-sm">
         {t("reset_password.this_reset_link_is_incomplete")}{" "}
         <Link href="/forgot-password" className="font-medium text-[var(--primary-dark)] hover:underline">
           {t("reset_password.request_a_new_one")}
@@ -45,14 +45,14 @@ function ResetForm() {
   }
 
   const field =
-    "flex h-10 w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm outline-none focus-visible:border-[var(--ring)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]";
+    "flex h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm outline-none focus-visible:border-[var(--ring)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]";
 
   return (
     <div className="w-full max-w-[400px] space-y-6">
       <h1 className="text-center text-2xl font-bold tracking-tight text-[var(--text)]">{t("reset_password.choose_a_new_password")}</h1>
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
         {error && (
-          <div role="alert" className="rounded-[8px] border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
+          <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
             {error}{" "}
             {error.includes("expired") && (
               <Link href="/forgot-password" className="font-semibold underline">{t("reset_password.request_a_new_link")}</Link>
@@ -76,7 +76,7 @@ function ResetForm() {
             onChange={(e) => setConfirm(e.target.value)} className={field} />
         </div>
         <button type="submit" disabled={loading}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] disabled:opacity-60">
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] disabled:opacity-60">
           {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           {t("reset_password.save_password_sign_in")}
         </button>

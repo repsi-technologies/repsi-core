@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Trash2, BrainCircuit } from "lucide-react";
 import { AiDietModal } from "./ai-diet-modal";
@@ -98,7 +99,7 @@ function PlanEditor({ plan, onClose, onSaved }: { plan: ApiDietPlan | null; onCl
         </div>
 
         {meals.map((m, i) => (
-          <fieldset key={i} className="space-y-2 rounded-[10px] border border-[var(--border)] p-3">
+          <fieldset key={i} className="space-y-2 rounded-lg border border-[var(--border)] p-3">
             <legend className="sr-only">{t("nutrition.meal_value", undefined, { value: i + 1 })}</legend>
             <div className="flex flex-wrap items-end gap-2">
               <Field label={t("nutrition.meal")} htmlFor={`slot-${i}`}>
@@ -181,7 +182,7 @@ export function DietPlansPage() {
             {plans.map((p) => (
               <li key={p.id}>
                 <button type="button" onClick={() => open(p.id)} aria-current={selected?.id === p.id}
-                  className={`w-full rounded-[10px] border p-3 text-left ${selected?.id === p.id ? "border-[var(--primary)]" : "border-[var(--border)]"} bg-[var(--surface)]`}>
+                  className={`w-full rounded-lg border p-3 text-left ${selected?.id === p.id ? "border-[var(--primary)]" : "border-[var(--border)]"} bg-[var(--surface)]`}>
                   <span className="block font-medium text-[var(--text)]">{p.name}</span>
                   <span className="block text-xs text-[var(--text-muted)]">{[p.goal, p.diet_type && humanize(p.diet_type)].filter(Boolean).join(" · ") || "—"}</span>
                 </button>
@@ -207,7 +208,7 @@ export function DietPlansPage() {
                   <summary className="cursor-pointer">{t("nutrition.version_history_count", undefined, { count: selected.versions.length })}</summary>
                   <ul className="mt-2 space-y-1">
                     {selected.versions.map((ver) => (
-                      <li key={ver.id}>v{ver.version_number} · {new Date(ver.created_at).toLocaleDateString()}{ver.change_summary ? ` — ${ver.change_summary}` : ""}</li>
+                      <li key={ver.id}>v{ver.version_number} · {apiDate(ver.created_at).toLocaleDateString()}{ver.change_summary ? ` — ${ver.change_summary}` : ""}</li>
                     ))}
                   </ul>
                 </details>

@@ -158,7 +158,7 @@ export function WhyRepsiSection() {
             transition={{ duration: 0.4 }}
             className="mb-4"
           >
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
               <Sparkles className="w-3.5 h-3.5 text-[#E25822]" />
               ONE CONNECTED SYSTEM
             </span>
@@ -279,7 +279,7 @@ export function WhyRepsiSection() {
                             </div>
                           </div>
 
-                          <span className="text-[10px] font-mono font-bold text-[#858890] bg-[#FAF9F6] border border-[#E7E4DE] px-2 py-0.5 rounded-full shrink-0">
+                          <span className="text-[10px] font-mono font-bold text-[#858890] bg-[#FAF9F6] border border-[#E7E4DE] px-2 py-0.5 rounded-lg shrink-0">
                             {feat.number}
                           </span>
                         </div>
@@ -317,7 +317,7 @@ export function WhyRepsiSection() {
 
                   <div className="relative z-10 flex flex-col items-center">
                     {/* Top Hub Tag */}
-                    <div className="mb-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF1EB] border border-[#FACBB7] text-[10px] font-mono font-bold uppercase tracking-wider text-[#E25822]">
+                    <div className="mb-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#FDF1EB] border border-[#FACBB7] text-[10px] font-mono font-bold uppercase tracking-wider text-[#E25822]">
                       <Sparkles className="w-3 h-3 text-[#E25822]" />
                       <span>THE CENTRAL WORKSPACE</span>
                     </div>
@@ -369,7 +369,7 @@ export function WhyRepsiSection() {
                   <div className="relative z-10 pt-2">
                     <Link
                       href="/signup"
-                      className="w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-[#E25822]/30 hover:shadow-md transition-all active:scale-95 group"
+                      className="w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-[#E25822]/30 hover:shadow-md transition-all active:scale-95 group"
                     >
                       <span>Get Started with REPSI</span>
                       <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -418,7 +418,7 @@ export function WhyRepsiSection() {
                             </div>
                           </div>
 
-                          <span className="text-[10px] font-mono font-bold text-[#858890] bg-[#FAF9F6] border border-[#E7E4DE] px-2 py-0.5 rounded-full shrink-0">
+                          <span className="text-[10px] font-mono font-bold text-[#858890] bg-[#FAF9F6] border border-[#E7E4DE] px-2 py-0.5 rounded-lg shrink-0">
                             {feat.number}
                           </span>
                         </div>
@@ -467,13 +467,13 @@ export function WhyRepsiSection() {
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
             <Link
               href="/pricing"
-              className="inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-full bg-[#FAF9F6] hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold transition-all active:scale-95"
+              className="inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-lg bg-[#FAF9F6] hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold transition-all active:scale-95"
             >
               <span>View Pricing Plans</span>
             </Link>
             <Link
               href="/signup"
-              className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all duration-200 shadow-sm shadow-[#E25822]/25 hover:shadow-md active:scale-95 group"
+              className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all duration-200 shadow-sm shadow-[#E25822]/25 hover:shadow-md active:scale-95 group"
             >
               <span>Start for Free →</span>
             </Link>

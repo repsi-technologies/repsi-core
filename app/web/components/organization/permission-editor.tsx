@@ -70,14 +70,14 @@ export function PermissionEditor({ memberId, onClose }: { memberId: string; onCl
   }
 
   return (
-    <div className="mt-3 space-y-3 rounded-[10px] border border-[var(--border)] bg-[var(--background)] p-3">
+    <div className="mt-3 space-y-3 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3">
       <p className="text-xs text-[var(--text-muted)]">
         {t("organization.checked_items_are_what_this_person", undefined, { toLowerCase: current.role.toLowerCase() })}</p>
       {current.role === "TRAINER" && presets.length > 0 && !current.locked && (
         <label className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
           {t("organization.apply_a_trainer_preset")}
           <select
-            className="h-8 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text)]"
+            className="h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text)]"
             value=""
             onChange={(e) => {
               const preset = presets.find((p) => p.key === e.target.value);

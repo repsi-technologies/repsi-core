@@ -16,7 +16,7 @@ import { PaymentBadge } from "@/features/members/payment-badge";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ApiCurrentlyInside, repsiApi } from "@/lib/api";
-import { getInitials } from "@/lib/utils";
+import { apiDate, getInitials } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n";
 
 interface CurrentlyInsideTableProps {
@@ -151,13 +151,13 @@ export function CurrentlyInsideTable({ members, onRefresh }: CurrentlyInsideTabl
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-1.5 text-[var(--text)] font-mono text-xs">
                       <Clock className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                      <span>{new Date(item.check_in_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                      <span>{apiDate(item.check_in_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                     </div>
                   </td>
 
                   {/* Elapsed Duration (Live) */}
                   <td className="py-3 px-4">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       {item.duration_formatted}
                     </span>

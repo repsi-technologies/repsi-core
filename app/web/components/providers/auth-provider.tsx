@@ -11,6 +11,7 @@ const PUBLIC_PREFIXES = [
   "/pay", // central checkout: shows its own sign-in prompt and must receive app handoff links unauthenticated
   "/about",
   "/contact",
+  "/kiosk", // check-in tablet: opened with its own key, no account signed in
   "/login",
   "/signup",
   "/verify-email",

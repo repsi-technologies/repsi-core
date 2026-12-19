@@ -53,7 +53,7 @@ export function CountrySelect({
           className={cn(
             display === "dial"
               ? "flex h-full items-center gap-1.5 pl-3 pr-2 text-sm font-medium text-[var(--text)] outline-none focus-visible:bg-[var(--surface-hover)] disabled:opacity-50"
-              : "flex h-10 w-full items-center justify-between gap-2 rounded-[8px] border bg-[var(--surface)] px-3 text-sm text-[var(--text)] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50",
+              : "flex h-10 w-full items-center justify-between gap-2 rounded-lg border bg-[var(--surface)] px-3 text-sm text-[var(--text)] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50",
             display === "name" && (invalid ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]"),
             triggerClassName
           )}
@@ -77,7 +77,7 @@ export function CountrySelect({
           sideOffset={6}
           collisionPadding={12}
           className={cn(
-            "z-[80] w-[min(320px,calc(100vw-24px))] overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-lg",
+            "z-[80] w-[min(320px,calc(100vw-24px))] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-lg",
             className
           )}
         >
@@ -105,7 +105,7 @@ export function CountrySelect({
                     onChange(o);
                     setOpen(false);
                   }}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-sm outline-none data-[selected=true]:bg-[var(--surface-hover)]"
+                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none data-[selected=true]:bg-[var(--surface-hover)]"
                 >
                   <span className="text-base leading-none" aria-hidden>
                     {o.flag}

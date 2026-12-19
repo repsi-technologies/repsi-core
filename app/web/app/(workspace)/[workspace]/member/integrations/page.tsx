@@ -82,7 +82,7 @@ export default function HealthIntegrationsPage() {
                 <h2 className="font-semibold text-[var(--text)]">{t("health.hc_title", "Health Connect (includes Google Fit data)")}</h2>
                 {!loading && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold ${
                       connected ? "bg-[var(--success-soft)] text-[var(--success)]" : "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
                     }`}
                   >
@@ -127,7 +127,7 @@ export default function HealthIntegrationsPage() {
               <div className="flex h-28 items-end gap-1">
                 {summary.days.map((d) => (
                   <div key={d.day} className="flex flex-1 flex-col items-center justify-end" title={`${formatDate(d.day, language)} · ${d.steps.toLocaleString()} steps`}>
-                    <div className="w-full rounded-t-[4px] bg-[var(--primary)]/80" style={{ height: `${Math.max(4, (d.steps / maxSteps) * 100)}%` }} />
+                    <div className="w-full rounded-t-lg bg-[var(--primary)]/80" style={{ height: `${Math.max(4, (d.steps / maxSteps) * 100)}%` }} />
                   </div>
                 ))}
               </div>

@@ -69,7 +69,7 @@ export function ProductRevealSection() {
             transition={{ duration: 0.4 }}
             className="mb-3.5"
           >
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E25822] animate-pulse" />
               One Workspace. Total Control.
             </span>
@@ -136,7 +136,7 @@ export function ProductRevealSection() {
                   </div>
 
                   <span
-                    className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
+                    className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg border ${
                       isActive
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : "bg-[#FAF8F5] text-[#6B6F76] border-[#E4E2DC]"
@@ -164,7 +164,7 @@ export function ProductRevealSection() {
         {/* ───────────────────────────────────────────────────────────── */}
         {/* 03. PRODUCT SHOWCASE STAGE: 100% LIGHT COMMAND CENTER        */}
         {/* ───────────────────────────────────────────────────────────── */}
-        <div className="relative rounded-[28px] sm:rounded-[32px] bg-white border border-[#E4E2DC] p-4 sm:p-7 lg:p-8 shadow-xl text-[#17191C] overflow-hidden">
+        <div className="relative rounded-lg sm:rounded-lg bg-white border border-[#E4E2DC] p-4 sm:p-7 lg:p-8 shadow-xl text-[#17191C] overflow-hidden">
           {/* Top Window Navigation Bar */}
           <div className="flex items-center justify-between border-b border-[#E4E2DC] pb-3.5 mb-5">
             <div className="flex items-center gap-3">
@@ -257,7 +257,7 @@ export function ProductRevealSection() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                        <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
                           Active • 11 mos left
                         </span>
                         <div className="text-[10px] text-[#8C9097] mt-0.5">Last entry: 11:24 AM</div>
@@ -276,7 +276,7 @@ export function ProductRevealSection() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="inline-block text-[10px] font-bold text-[#E25822] bg-[#FDF1EB] px-2.5 py-0.5 rounded-full border border-[#FACBB7]">
+                        <span className="inline-block text-[10px] font-bold text-[#E25822] bg-[#FDF1EB] px-2.5 py-0.5 rounded-lg border border-[#FACBB7]">
                           Renews in 3 days
                         </span>
                         <div className="text-[10px] text-[#8C9097] mt-0.5">Auto-Debit Ready</div>
@@ -295,7 +295,7 @@ export function ProductRevealSection() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                        <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
                           Active • 4 mos left
                         </span>
                         <div className="text-[10px] text-[#8C9097] mt-0.5">PT Session #12</div>
@@ -314,7 +314,7 @@ export function ProductRevealSection() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                        <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
                           Active • 10 mos left
                         </span>
                         <div className="text-[10px] text-[#8C9097] mt-0.5">Check-in: Yesterday</div>
@@ -358,7 +358,7 @@ export function ProductRevealSection() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 font-bold">
+                      <span className="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200 font-bold">
                         Occupancy: 86 / 140
                       </span>
                     </div>
@@ -457,7 +457,7 @@ export function ProductRevealSection() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-[#E25822] bg-[#FDF1EB] px-3 py-1 rounded-full border border-[#FACBB7] font-bold">
+                      <span className="text-[11px] font-mono text-[#E25822] bg-[#FDF1EB] px-3 py-1 rounded-lg border border-[#FACBB7] font-bold">
                         Today: ₹48,500 Recd
                       </span>
                     </div>
@@ -555,7 +555,7 @@ export function ProductRevealSection() {
           <div className="flex flex-wrap items-center gap-3.5 shrink-0">
             <Link
               href="/features"
-              className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all duration-200 shadow-md shadow-[#E25822]/30 hover:shadow-lg active:scale-95"
+              className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all duration-200 shadow-md shadow-[#E25822]/30 hover:shadow-lg active:scale-95"
             >
               <span>Explore Features</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -563,7 +563,7 @@ export function ProductRevealSection() {
 
             <Link
               href="/signup"
-              className="inline-flex items-center justify-center h-12 px-6 rounded-full bg-white hover:bg-[#F7F7F5] border border-[#E4E2DC] text-[#17191C] text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95"
+              className="inline-flex items-center justify-center h-12 px-6 rounded-lg bg-white hover:bg-[#F7F7F5] border border-[#E4E2DC] text-[#17191C] text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95"
             >
               <span>Start Free Trial</span>
             </Link>

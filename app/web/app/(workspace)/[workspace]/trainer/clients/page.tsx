@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import {
@@ -64,7 +65,7 @@ export default function TrainerClientsPage(props: { params: Promise<{ workspace:
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               MY ASSIGNED CLIENTS
             </span>
             <span className="text-xs text-[var(--text-muted)]">• {workspace}</span>
@@ -165,7 +166,7 @@ export default function TrainerClientsPage(props: { params: Promise<{ workspace:
                   <div className="flex items-center justify-between text-[var(--text-muted)]">
                     <span>Next Session</span>
                     <span className="font-semibold text-emerald-600">
-                      {c.next_session ? new Date(c.next_session.scheduled_at).toLocaleDateString() : "Not scheduled"}
+                      {c.next_session ? apiDate(c.next_session.scheduled_at).toLocaleDateString() : "Not scheduled"}
                     </span>
                   </div>
 

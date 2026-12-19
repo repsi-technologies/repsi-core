@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useState, useEffect, use } from "react";
 import { useSearchParams } from "next/navigation";
 import { repsiApi } from "@/lib/api";
@@ -278,7 +279,7 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
             <div>
               <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-text flex items-center gap-3">
                 Gym CRM & Customer Lifecycle
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-primary-soft text-primary border border-primary font-medium">
+                <span className="text-xs px-2.5 py-0.5 rounded-lg bg-primary-soft text-primary border border-primary font-medium">
                   Workspace Scoped
                 </span>
               </h1>
@@ -469,7 +470,7 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                     <span className={`w-2.5 h-2.5 rounded-full ${stage.color.split(" ")[0].replace("border-", "bg-")}`} />
                     <span className="font-semibold text-sm text-text-secondary">{stage.label}</span>
                   </div>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-surface-elevated text-text-secondary font-mono">
+                  <span className="text-xs px-2 py-0.5 rounded-lg bg-surface-elevated text-text-secondary font-mono">
                     {stageLeads.length}
                   </span>
                 </div>
@@ -645,7 +646,7 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                             {lead.first_name} {lead.last_name}
                           </span>
                           {lead.converted_member_id && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-success-soft text-success font-medium">
+                            <span className="text-[10px] px-2 py-0.5 rounded-lg bg-success-soft text-success font-medium">
                               Member
                             </span>
                           )}
@@ -661,12 +662,12 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                         {lead.email && <div className="text-xs text-text-muted mt-0.5">{lead.email}</div>}
                       </td>
                       <td className="px-6 py-4">
-                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-surface-elevated text-text-secondary border border-border">
+                        <span className="px-2.5 py-1 rounded-lg text-xs font-medium bg-surface-elevated text-text-secondary border border-border">
                           {lead.source}
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="px-2.5 py-1 rounded-full text-xs font-medium capitalize bg-primary-soft text-primary border border-primary">
+                        <span className="px-2.5 py-1 rounded-lg text-xs font-medium capitalize bg-primary-soft text-primary border border-primary">
                           {lead.status.replace("_", " ")}
                         </span>
                       </td>
@@ -748,7 +749,7 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                           </span>
                         </div>
                         <div className="text-xs text-text-secondary flex items-center gap-3">
-                          <span>{new Date(fu.scheduled_at).toLocaleDateString()}</span>
+                          <span>{apiDate(fu.scheduled_at).toLocaleDateString()}</span>
                           {fu.lead_phone && <span>{fu.lead_phone}</span>}
                         </div>
                         {fu.notes && <p className="text-xs text-text-muted mt-1 italic">"{fu.notes}"</p>}
@@ -856,7 +857,7 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                       </td>
                       <td className="px-6 py-4">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium uppercase ${
+                          className={`px-2.5 py-1 rounded-lg text-xs font-medium uppercase ${
                             m.risk_level === "High Risk"
                               ? "bg-primary-soft text-primary border border-primary"
                               : m.risk_level === "At Risk"
@@ -933,7 +934,7 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                     Prospect journey from initial lead capture to active converted member
                   </p>
                 </div>
-                <span className="text-xs px-3 py-1 rounded-full bg-success-soft text-success border border-success font-medium">
+                <span className="text-xs px-3 py-1 rounded-lg bg-success-soft text-success border border-success font-medium">
                   {metrics?.conversion_rate_pct !== undefined ? `${Number(metrics.conversion_rate_pct).toFixed(1)}%` : "0%"} Overall
                 </span>
               </div>
@@ -1487,7 +1488,7 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                     <span className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-zinc-900" />
                     <div className="text-xs font-semibold text-text-secondary">{act.title}</div>
                     {act.description && <div className="text-xs text-text-secondary mt-0.5">{act.description}</div>}
-                    <div className="text-[10px] text-text-muted mt-1">{new Date(act.created_at).toLocaleString()}</div>
+                    <div className="text-[10px] text-text-muted mt-1">{apiDate(act.created_at).toLocaleString()}</div>
                   </div>
                 ))
               ) : (

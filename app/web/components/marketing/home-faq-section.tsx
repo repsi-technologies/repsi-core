@@ -16,7 +16,7 @@ export function HomeFaqSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         {/* Left Sticky Intro */}
         <div className="lg:col-span-4 lg:sticky lg:top-28">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
             FAQ
           </span>
           <h2

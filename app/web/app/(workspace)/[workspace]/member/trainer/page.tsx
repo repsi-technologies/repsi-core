@@ -162,7 +162,7 @@ export default function MemberTrainerPage(props: { params: Promise<{ workspace: 
     <div className="space-y-6 max-w-5xl mx-auto py-2">
       <div>
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
             MY PERSONAL TRAINERS
           </span>
           <span className="text-xs text-[var(--text-muted)]">• {workspace}</span>
@@ -246,7 +246,7 @@ export default function MemberTrainerPage(props: { params: Promise<{ workspace: 
                       {tReviews[0].tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                         >
                           ✓ {tag}
                         </span>
@@ -345,7 +345,7 @@ export default function MemberTrainerPage(props: { params: Promise<{ workspace: 
                           type="button"
                           key={tag}
                           onClick={() => handleToggleTag(tag)}
-                          className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
+                          className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
                             active
                               ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                               : "bg-[var(--background)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"

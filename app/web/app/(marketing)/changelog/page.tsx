@@ -135,11 +135,11 @@ export default function Page() {
               <FadeIn>
                 <article className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-sm font-bold text-[var(--primary)]">
+                    <span className="rounded-lg bg-[var(--primary-soft)] px-3 py-1 text-sm font-bold text-[var(--primary)]">
                       v{r.version}
                     </span>
                     {i === 0 && (
-                      <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
+                      <span className="rounded-lg border border-[var(--border)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
                         Latest
                       </span>
                     )}

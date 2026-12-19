@@ -230,7 +230,7 @@ export function ExerciseMedia({
           <button
             type="button"
             onClick={onSelectMedia}
-            className="mt-2 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[var(--primary)] text-white hover:opacity-90 transition-opacity flex items-center gap-1 shadow-sm"
+            className="mt-2 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity flex items-center gap-1 shadow-sm"
           >
             <Sparkles className="h-3 w-3" /> Select demonstration
           </button>
@@ -266,7 +266,7 @@ export function ExerciseMedia({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={thumbUrl} alt="" className="absolute inset-0 h-full w-full object-cover blur-sm opacity-40 scale-105" />
           ) : null}
-          <div className="relative z-20 flex items-center gap-1.5 text-xs text-[var(--text-muted)] bg-[var(--surface)]/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-[var(--border)] shadow-sm">
+          <div className="relative z-20 flex items-center gap-1.5 text-xs text-[var(--text-muted)] bg-[var(--surface)]/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[var(--border)] shadow-sm">
             <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--primary)]" />
             <span>Loading form demonstration…</span>
           </div>
@@ -357,7 +357,7 @@ export function ExerciseMedia({
               <button
                 type="button"
                 onClick={onSelectMedia}
-                className="px-2 py-0.5 rounded-md bg-[var(--primary)] text-white text-[10px] font-semibold hover:opacity-90 transition-opacity flex items-center gap-1"
+                className="px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-semibold hover:opacity-90 transition-opacity flex items-center gap-1"
                 title="Change or select demonstration"
               >
                 <Sparkles className="h-2.5 w-2.5" /> Change
@@ -464,7 +464,7 @@ export function WorkoutExerciseCard({
               {primaryMuscles.slice(0, 2).map((m) => (
                 <span
                   key={m}
-                  className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary-dark)] font-semibold border border-[var(--primary)]/20"
+                  className="text-[11px] px-2 py-0.5 rounded-lg bg-[var(--primary-soft)] text-[var(--primary-dark)] font-semibold border border-[var(--primary)]/20"
                 >
                   {humanize(m)}
                 </span>
@@ -472,7 +472,7 @@ export function WorkoutExerciseCard({
               {equipment.slice(0, 2).map((eq) => (
                 <span
                   key={eq}
-                  className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--surface-elevated)] text-[var(--text-secondary)] border border-[var(--border)]"
+                  className="text-[11px] px-2 py-0.5 rounded-lg bg-[var(--surface-elevated)] text-[var(--text-secondary)] border border-[var(--border)]"
                 >
                   {humanize(eq)}
                 </span>
@@ -637,7 +637,7 @@ export function DemonstrationPickerModal({
                       onSelect(demo);
                       onClose();
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+                    className="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition-opacity"
                   >
                     Select
                   </button>
@@ -669,7 +669,7 @@ export function DemonstrationPickerModal({
                   onSelect(preview);
                   onClose();
                 }}
-                className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-white text-xs font-bold shadow-sm"
+                className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shadow-sm"
               >
                 Use this demonstration
               </button>

@@ -66,7 +66,7 @@ export function BmiGauge({ weightKg, heightCm }: { weightKg: number; heightCm: n
       </svg>
       <figcaption className="text-center">
         <p className="text-2xl font-extrabold tabular-nums text-[var(--text)]">{bmi}</p>
-        <p className="mx-auto w-fit rounded-full px-3 py-0.5 text-xs font-bold" style={{ color: b.color, background: `${b.color}22` }}>
+        <p className="mx-auto w-fit rounded-lg px-3 py-0.5 text-xs font-bold" style={{ color: b.color, background: `${b.color}22` }}>
           {b.label}
         </p>
         <p className="mt-1 text-xs text-[var(--text-muted)]">

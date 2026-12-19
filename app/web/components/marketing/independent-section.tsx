@@ -31,7 +31,7 @@ export function IndependentSection() {
           transition={{ duration: 0.6, ease: EASE }}
           className="lg:col-span-5 lg:sticky lg:top-28"
         >
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
             Personal Mode
           </span>
           <h2 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-[#17191C] dark:text-[#F7F7F5] tracking-tight leading-[1.1]">
@@ -44,14 +44,14 @@ export function IndependentSection() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href="/signup?mode=independent"
-              className="group inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-all duration-200 hover:shadow-md"
+              className="group inline-flex items-center gap-2 h-11 px-6 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-all duration-200 hover:shadow-md"
             >
               <span>Start personal fitness</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
             </Link>
             <Link
               href="#download"
-              className="inline-flex items-center h-11 px-6 rounded-full border border-[#E4E2DC] dark:border-[#3A3F45] bg-[#FAF9F6] dark:bg-[#17191C] hover:bg-[#EFEEEA] dark:hover:bg-[#2E3237] text-[#17191C] dark:text-[#F7F7F5] text-sm font-semibold transition-colors"
+              className="inline-flex items-center h-11 px-6 rounded-lg border border-[#E4E2DC] dark:border-[#3A3F45] bg-[#FAF9F6] dark:bg-[#17191C] hover:bg-[#EFEEEA] dark:hover:bg-[#2E3237] text-[#17191C] dark:text-[#F7F7F5] text-sm font-semibold transition-colors"
             >
               Get the app
             </Link>

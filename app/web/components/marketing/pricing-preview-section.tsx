@@ -34,7 +34,7 @@ export function PricingPreviewSection() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
             Transparent Pricing
           </span>
           <motion.h2
@@ -74,7 +74,7 @@ export function PricingPreviewSection() {
                     key={cKey}
                     type="button"
                     onClick={() => setCurrency(cKey)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                       isSelected
                         ? "bg-[#17191C] dark:bg-[#E25822] text-white shadow-xs"
                         : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
@@ -91,7 +91,7 @@ export function PricingPreviewSection() {
               <button
                 type="button"
                 onClick={() => setBillingCycle("monthly")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   billingCycle === "monthly"
                     ? "bg-[#17191C] dark:bg-[#F7F7F5] text-white dark:text-[#17191C] shadow-xs"
                     : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
@@ -102,7 +102,7 @@ export function PricingPreviewSection() {
               <button
                 type="button"
                 onClick={() => setBillingCycle("3months")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                   billingCycle === "3months"
                     ? "bg-[#17191C] dark:bg-[#F7F7F5] text-white dark:text-[#17191C] shadow-xs"
                     : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
@@ -114,7 +114,7 @@ export function PricingPreviewSection() {
               <button
                 type="button"
                 onClick={() => setBillingCycle("6months")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                   billingCycle === "6months"
                     ? "bg-[#17191C] dark:bg-[#F7F7F5] text-white dark:text-[#17191C] shadow-xs"
                     : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
@@ -126,7 +126,7 @@ export function PricingPreviewSection() {
               <button
                 type="button"
                 onClick={() => setBillingCycle("yearly")}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                   billingCycle === "yearly"
                     ? "bg-[#E25822] text-white shadow-sm shadow-[#E25822]/30"
                     : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
@@ -134,7 +134,7 @@ export function PricingPreviewSection() {
               >
                 <span>{t("pricing_preview.cycle_yearly", "1 Year")}</span>
                 <span
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-lg ${
                     billingCycle === "yearly"
                       ? "bg-white/20 text-white"
                       : "bg-[#FDF1EB] dark:bg-[#E25822]/15 text-[#E25822]"
@@ -171,7 +171,7 @@ export function PricingPreviewSection() {
                 }`}
               >
                 {plan.badge && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[10.5px] font-bold tracking-wider uppercase px-3.5 py-0.5 rounded-full shadow-xs whitespace-nowrap bg-[#E25822] text-white">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[10.5px] font-bold tracking-wider uppercase px-3.5 py-0.5 rounded-lg shadow-xs whitespace-nowrap bg-[#E25822] text-white">
                     {plan.badge}
                   </div>
                 )}
@@ -267,7 +267,7 @@ export function PricingPreviewSection() {
           <div className="shrink-0 w-full lg:w-auto">
             <Link
               href="/pricing"
-              className="w-full lg:w-auto inline-flex items-center justify-center gap-2 h-11 px-7 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-all active:scale-95"
+              className="w-full lg:w-auto inline-flex items-center justify-center gap-2 h-11 px-7 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-all active:scale-95"
             >
               <SlidersHorizontal className="w-4 h-4" />
               <span>Compare all plans & features</span>

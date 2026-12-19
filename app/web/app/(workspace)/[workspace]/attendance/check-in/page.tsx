@@ -21,13 +21,13 @@ import { PaymentBadge } from "@/features/members/payment-badge";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { repsiApi, type ApiAccessEligibility } from "@/lib/api";
-import { formatDate, getInitials } from "@/lib/utils";
+import { apiDate, formatDate, getInitials } from "@/lib/utils";
 import { QrCameraScanner } from "@/features/attendance/components/qr-camera-scanner";
 
 type Feedback = { tone: "success" | "error"; message: string } | null;
 
 function timeOf(iso: string) {
-  return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return apiDate(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 export default function ReceptionCheckInPage() {
@@ -335,9 +335,14 @@ export default function ReceptionCheckInPage() {
           ) : (
             <ul className="space-y-2">
               {recent.map((item) => (
-                <li key={item.id} className="flex items-center justify-between p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-sm">
-                  <span className="font-medium text-[var(--text)]">{item.name}</span>
-                  <span className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+                <li key={item.id} className="flex flex-wrap items-center gap-3 border border-[var(--border)] p-3 text-sm">
+                  <Avatar className="h-12 w-12">
+                    {item.avatarUrl && <AvatarImage src={item.avatarUrl} alt="" />}
+                    <AvatarFallback>{getInitials(item.name)}</AvatarFallback>
+                  </Avatar>
+                  <span className="font-semibold text-[var(--text)]">{item.name}</span>
+                  <PaymentBadge payment={item.payment} />
+                  <span className="ml-auto flex items-center gap-3 text-xs text-[var(--text-muted)]">
                     <span>In {item.checkInTime}</span>
                     {item.checkOutTime && <span>Out {item.checkOutTime}</span>}
                     <span className="uppercase">{item.method}</span>

@@ -4,20 +4,20 @@ import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[8px] text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ring-offset)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ring-offset)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] shadow-sm",
+          "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]",
         secondary:
-          "bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] hover:bg-[var(--nav-hover-bg)] shadow-sm",
+          "bg-[var(--surface)] text-[var(--text)] border border-[var(--border-strong)] hover:border-[var(--text)]",
         outline:
-          "border border-[var(--border)] bg-transparent text-[var(--text)] hover:bg-[var(--nav-hover-bg)]",
+          "border border-[var(--text)] bg-transparent text-[var(--text)] hover:bg-[var(--text)] hover:text-[var(--text-inverse)]",
         ghost:
           "bg-transparent text-[var(--text-secondary)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--text)]",
         destructive:
-          "bg-[var(--error)] text-[var(--primary-foreground)] hover:brightness-90 shadow-sm",
+          "bg-[var(--error)] text-white hover:brightness-90",
         link: "text-[var(--primary-dark)] underline-offset-4 hover:underline p-0 h-auto",
       },
       size: {

@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Bell, AlertTriangle, CheckCircle2, Info, Check, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,7 @@ export default function WorkspaceNotificationsPage() {
 
   const formatRelativeTime = (isoString: string) => {
     try {
-      const date = new Date(isoString);
+      const date = apiDate(isoString);
       const now = new Date();
       const diffMs = now.getTime() - date.getTime();
       const diffMins = Math.floor(diffMs / 60000);
@@ -98,7 +99,7 @@ export default function WorkspaceNotificationsPage() {
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight">Notification Center</h1>
             {unreadCount > 0 && (
-              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
+              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">
                 {unreadCount} unread
               </span>
             )}
@@ -209,7 +210,7 @@ export default function WorkspaceNotificationsPage() {
           })}
         </div>
       ) : (
-        <div className="rounded-[16px] border border-dashed border-[var(--border)] p-12 text-center space-y-3 bg-[var(--surface)]/50">
+        <div className="rounded-lg border border-dashed border-[var(--border)] p-12 text-center space-y-3 bg-[var(--surface)]/50">
           <div className="w-12 h-12 rounded-full bg-[var(--primary)]/10 text-[var(--primary)] mx-auto flex items-center justify-center">
             <Bell className="h-6 w-6" />
           </div>

@@ -128,12 +128,12 @@ export function HomeLoadingScreen() {
     >
       <div className="relative z-10 flex flex-col items-center px-6 text-center">
         {/* Single centered REPSI R icon (pure visibility wrappers, no display collision) */}
-        <div className="flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-[28px] bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] shadow-[0_20px_50px_-15px_rgba(23,25,28,0.12)] dark:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.55)]">
+        <div className="flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-lg bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] shadow-[0_20px_50px_-15px_rgba(23,25,28,0.12)] dark:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.55)]">
           <div className="dark:hidden">
-            <RepsiRLogo size={84} variant="light" animated priority />
+            <RepsiRLogo size={84} variant="light" animated />
           </div>
           <div className="hidden dark:block">
-            <RepsiRLogo size={84} variant="dark" animated priority />
+            <RepsiRLogo size={84} variant="dark" animated />
           </div>
         </div>
 

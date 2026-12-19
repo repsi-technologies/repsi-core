@@ -318,7 +318,7 @@ function ExerciseForm({ meta, initial, onClose, onSaved }: { meta: ApiFitnessMet
     <div className="flex flex-wrap gap-1.5" role="group">
       {options.map((o) => (
         <button key={o} type="button" aria-pressed={f[k].includes(o)} onClick={() => toggle(k, o)}
-          className={`rounded-full border px-2.5 py-1 text-xs ${f[k].includes(o) ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]" : "border-[var(--border)] text-[var(--text-secondary)]"}`}>
+          className={`rounded-lg border px-2.5 py-1 text-xs ${f[k].includes(o) ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]" : "border-[var(--border)] text-[var(--text-secondary)]"}`}>
           {humanize(o)}
         </button>
       ))}

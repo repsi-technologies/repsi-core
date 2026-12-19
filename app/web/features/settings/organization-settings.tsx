@@ -309,7 +309,7 @@ function SignInMethods({
             )}
           </div>
           {editingPhone && (
-            <div className="max-w-md space-y-3 rounded-[12px] border border-[var(--border)] p-4">
+            <div className="max-w-md space-y-3 rounded-lg border border-[var(--border)] p-4">
               {otpPhone ? (
                 <OtpVerification phone={otpPhone} resendIn={resendIn} testMode={testMode} verifying={verifying} resending={busy}
                   error={otpError} submitLabel="Verify number"

@@ -69,7 +69,7 @@ function SingleOtpSection({
   };
 
   return (
-    <div className="space-y-3 rounded-[14px] border border-[var(--border)] bg-[var(--background)] p-4 transition-all">
+    <div className="space-y-3 rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 transition-all">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-xs", iconBg)}>
@@ -106,7 +106,7 @@ function SingleOtpSection({
               type="button"
               onClick={onSendCode}
               disabled={sending || disabled}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-[var(--primary)] px-3 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-xs font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-50"
             >
               {sending ? (
                 <>
@@ -121,7 +121,7 @@ function SingleOtpSection({
       </div>
 
       {!codeSent ? (
-        <div className="rounded-[8px] border border-dashed border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-xs text-[var(--text-muted)] flex items-center justify-between">
+        <div className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-xs text-[var(--text-muted)] flex items-center justify-between">
           <span>{t("auth.click")}{" "}<strong>{t("auth.send_code")}</strong> to receive your 6-digit code.</span>
         </div>
       ) : (
@@ -175,7 +175,7 @@ function SingleOtpSection({
                   if (e.key === "ArrowRight" && i < LENGTH - 1) refs.current[i + 1]?.focus();
                 }}
                 className={cn(
-                  "h-11 w-full min-w-0 max-w-[48px] rounded-[8px] border bg-[var(--surface)] text-center text-lg font-semibold tabular-nums text-[var(--text)] outline-none transition-colors focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)] disabled:opacity-60",
+                  "h-11 w-full min-w-0 max-w-[48px] rounded-lg border bg-[var(--surface)] text-center text-lg font-semibold tabular-nums text-[var(--text)] outline-none transition-colors focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)] disabled:opacity-60",
                   error ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]"
                 )}
               />
@@ -183,7 +183,7 @@ function SingleOtpSection({
           </div>
 
           {testModeBadge && (
-            <div className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200/80 rounded-[6px] px-2.5 py-1.5">
+            <div className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
               <Info className="h-3.5 w-3.5 shrink-0" />
               <span>{testModeBadge}</span>
             </div>
@@ -271,13 +271,13 @@ export function DualOtpVerification({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Informational intro */}
-      <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-subtle,#F7F7F5)] p-3 text-xs text-[var(--text-secondary)]">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle,#F7F7F5)] p-3 text-xs text-[var(--text-secondary)]">
         <p className="font-semibold text-[var(--text)]">{t("auth.please_confirm_your_contact_details")}</p>
         <p className="mt-0.5">{t("auth.click")}{" "}<strong>{t("auth.send_code")}</strong> {t("auth.for_both_your_mobile_number_and")}</p>
       </div>
 
       {error && (
-        <div role="alert" className="rounded-[8px] border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+        <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
           {error}
         </div>
       )}
@@ -318,7 +318,7 @@ export function DualOtpVerification({
         disabled={verifying}
         error={error && error.toLowerCase().includes("email") ? error : undefined}
         tipNote={
-          <div className="flex items-start gap-2 rounded-[8px] border border-amber-200/90 bg-amber-50/90 px-3 py-2 text-[11px] text-amber-900 leading-tight">
+          <div className="flex items-start gap-2 rounded-lg border border-amber-200/90 bg-amber-50/90 px-3 py-2 text-[11px] text-amber-900 leading-tight">
             <span className="text-sm">📬</span>
             <div>
               <span className="font-semibold">{t("auth.check_your_spam_or_junk_folder")}{" "}</span>
@@ -331,7 +331,7 @@ export function DualOtpVerification({
       <button
         type="submit"
         disabled={!isComplete || verifying}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {verifying && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         {verifying

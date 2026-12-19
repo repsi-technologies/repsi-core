@@ -38,7 +38,7 @@ export function ScrollExpandStory() {
       <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-10 sm:mb-14">
         {/* 1. Section Label */}
         <div className="mb-3.5">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#E25822] animate-pulse" />
             THE REALITY OF FITNESS OPERATIONS
           </span>
@@ -118,7 +118,7 @@ export function ScrollExpandStory() {
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-mono font-bold tracking-wider text-rose-700 uppercase bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">
+                <span className="text-[10px] font-mono font-bold tracking-wider text-rose-700 uppercase bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
                   Problem 01
                 </span>
                 <span className="text-[11px] text-[#A6A8AC] font-medium">Registers</span>
@@ -149,7 +149,7 @@ export function ScrollExpandStory() {
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-mono font-bold tracking-wider text-amber-800 uppercase bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+                <span className="text-[10px] font-mono font-bold tracking-wider text-amber-800 uppercase bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
                   Problem 02
                 </span>
                 <span className="text-[11px] text-[#A6A8AC] font-medium">Reconciliation</span>
@@ -180,7 +180,7 @@ export function ScrollExpandStory() {
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-mono font-bold tracking-wider text-[#E25822] uppercase bg-[#FDF1EB] border border-[#FACBB7] px-2.5 py-1 rounded-full">
+                <span className="text-[10px] font-mono font-bold tracking-wider text-[#E25822] uppercase bg-[#FDF1EB] border border-[#FACBB7] px-2.5 py-1 rounded-lg">
                   Problem 03
                 </span>
                 <span className="text-[11px] text-[#A6A8AC] font-medium">Retention</span>

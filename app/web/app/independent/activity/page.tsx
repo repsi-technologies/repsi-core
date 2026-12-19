@@ -184,7 +184,7 @@ export default function IndependentActivityPage() {
         <Card className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-semibold text-[var(--text)]"><MapPin className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" /> Live GPS Tracker</h2>
-            <span className="rounded-full bg-[var(--surface-secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">{gpsStatus}</span>
+            <span className="rounded-lg bg-[var(--surface-secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">{gpsStatus}</span>
           </div>
           {!recording && (
             <div className="flex gap-2">
@@ -193,7 +193,7 @@ export default function IndependentActivityPage() {
                   key={t}
                   type="button"
                   onClick={() => setActivityType(t)}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize ${activityType === t ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]" : "border-[var(--border)] text-[var(--text-secondary)]"}`}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium capitalize ${activityType === t ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]" : "border-[var(--border)] text-[var(--text-secondary)]"}`}
                 >
                   {t}
                 </button>

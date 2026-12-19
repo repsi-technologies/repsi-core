@@ -18,7 +18,7 @@ import { useTranslation } from "@/lib/i18n";
 const SHOW_DEV_LOGIN = process.env.NODE_ENV !== "production";
 
 const inputClass =
-  "flex h-10 w-full rounded-[8px] border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)]";
+  "flex h-10 w-full rounded-lg border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)]";
 
 function LoginForm() {
   const { t } = useTranslation();
@@ -255,7 +255,7 @@ function LoginForm() {
             type="button"
             onClick={onGoogleClick}
             disabled={loading}
-            className="flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] shadow-xs transition-colors hover:bg-[var(--surface-hover)] disabled:opacity-60"
+            className="flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] shadow-xs transition-colors hover:bg-[var(--surface-hover)] disabled:opacity-60"
           >
             <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden>
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -275,7 +275,7 @@ function LoginForm() {
             </div>
           </div>
 
-          <div role="tablist" aria-label={t("login.sign_in_method")} className="grid grid-cols-2 gap-1 rounded-[10px] border border-[var(--border)] bg-[var(--background)] p-1">
+          <div role="tablist" aria-label={t("login.sign_in_method")} className="grid grid-cols-2 gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] p-1">
             {([
               { id: "email", label: t("login.email"), icon: Mail },
               { id: "phone", label: t("login.whatsapp_otp"), icon: MessageCircle },
@@ -290,7 +290,7 @@ function LoginForm() {
                   setError("");
                 }}
                 className={cn(
-                  "flex h-8 items-center justify-center gap-1.5 rounded-[8px] text-sm font-medium transition-colors",
+                  "flex h-8 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors",
                   method === tab.id
                     ? "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-xs"
                     : "text-[var(--text-muted)] hover:text-[var(--text)]"
@@ -304,7 +304,7 @@ function LoginForm() {
 
           <div aria-live="polite">
             {error && (
-              <div role="alert" className="rounded-[8px] border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+              <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
                 {error}
               </div>
             )}
@@ -363,7 +363,7 @@ function LoginForm() {
                   type="button"
                   onClick={handleIndividualLogin}
                   disabled={loading}
-                  className="inline-flex h-8 w-full cursor-pointer items-center justify-center rounded-[8px] border border-dashed border-[var(--border)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex h-8 w-full cursor-pointer items-center justify-center rounded-lg border border-dashed border-[var(--border)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Dev · Independent test login
                 </button>
@@ -416,7 +416,7 @@ function SubmitButton({ loading, label }: { loading: boolean; label: string }) {
     <button
       type="submit"
       disabled={loading}
-      className="mt-1 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+      className="mt-1 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-label={t("login.loading")} /> : (
         <>

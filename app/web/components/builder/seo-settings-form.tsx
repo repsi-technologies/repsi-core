@@ -55,7 +55,7 @@ export function GymSeoSettingsForm({
           </p>
         </div>
         {saved && (
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-xs font-semibold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 text-xs font-semibold">
             {richText(t("builder.checkcircle2saved"), { checkcircle2: <CheckCircle2 className="w-3.5 h-3.5" /> })}</div>
         )}
       </div>

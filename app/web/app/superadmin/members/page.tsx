@@ -133,7 +133,7 @@ export default function SuperAdminMembersPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-extrabold text-[var(--text)] tracking-tight">Global Member Database</h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold border border-blue-500/20">
+            <span className="px-2.5 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold border border-blue-500/20">
               Cross-Tenant Roster
             </span>
           </div>
@@ -255,7 +255,7 @@ export default function SuperAdminMembersPage() {
                     {/* Status */}
                     <td className="py-3.5 px-4">
                       <span
-                        className={`px-2 py-0.5 rounded-full font-bold uppercase text-[9px] tracking-wider ${
+                        className={`px-2 py-0.5 rounded-lg font-bold uppercase text-[9px] tracking-wider ${
                           m.status.toUpperCase() === "ACTIVE"
                             ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
                             : m.status.toUpperCase() === "SUSPENDED"

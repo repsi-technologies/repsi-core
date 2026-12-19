@@ -8,19 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyBlock, Field, LoadingRow, Modal, Notice, inputClass } from "@/features/fitness/shared";
 import { eventsApi, type EventAttendee, type GymEvent } from "@/lib/operations-api";
-import { appLocale, cn, getInitials } from "@/lib/utils";
+import { apiDate, appLocale, cn, getInitials } from "@/lib/utils";
 
-const time = (iso: string) => new Date(iso).toLocaleTimeString(appLocale(), { hour: "numeric", minute: "2-digit" });
+const time = (iso: string) => apiDate(iso).toLocaleTimeString(appLocale(), { hour: "numeric", minute: "2-digit" });
 
 function when(e: GymEvent): string {
-  const day = new Date(e.starts_at).toLocaleDateString(appLocale(), { weekday: "long", day: "numeric", month: "long" });
+  const day = apiDate(e.starts_at).toLocaleDateString(appLocale(), { weekday: "long", day: "numeric", month: "long" });
   return `${day}, ${time(e.starts_at)}${e.ends_at ? ` to ${time(e.ends_at)}` : ""}`;
 }
 
 /** Local value for <input type="datetime-local">. */
 function toLocalInput(iso?: string | null): string {
   if (!iso) return "";
-  const d = new Date(iso);
+  const d = apiDate(iso);
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
@@ -94,7 +94,7 @@ export function EventsView({ manage }: { manage: boolean }) {
           {events.map((e) => {
             const cancelled = e.status === "cancelled";
             const full = !!e.capacity && e.going_count >= e.capacity;
-            const start = new Date(e.starts_at);
+            const start = apiDate(e.starts_at);
             return (
               <li key={e.id} className="flex gap-4 border border-[var(--border)] bg-[var(--surface)] p-5">
                 <div className="w-14 shrink-0 self-start bg-[var(--text)] py-2 text-center text-[var(--text-inverse)]" aria-hidden>

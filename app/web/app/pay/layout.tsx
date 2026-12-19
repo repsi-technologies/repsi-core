@@ -20,7 +20,7 @@ export default function PayLayout({ children }: { children: React.ReactNode }) {
           <Image src="/logos/logo-dark.png" alt="REPSI" width={120} height={40} className="h-6 sm:h-7 w-auto object-contain" priority />
         </Link>
         <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] font-medium">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700 border border-emerald-200">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-700 border border-emerald-200">
             <Lock className="size-3" aria-hidden /> 256-bit SSL Secure Checkout
           </span>
         </div>

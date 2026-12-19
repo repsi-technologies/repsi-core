@@ -227,7 +227,7 @@ export default function PartnersPage() {
           </div>
 
           <div className="p-7 rounded-2xl border-2 border-[var(--primary)]/50 bg-gradient-to-b from-[var(--primary)]/10 to-zinc-900/90 space-y-4 relative shadow-xl">
-            <div className="absolute -top-3 right-6 px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-extrabold uppercase">
+            <div className="absolute -top-3 right-6 px-2.5 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-extrabold uppercase">
               Most Popular
             </div>
             <div className="flex items-center justify-between">
@@ -291,7 +291,7 @@ export default function PartnersPage() {
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
         <div className="p-8 sm:p-10 rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-950 to-zinc-900 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <span className="px-3 py-1 rounded-full bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase tracking-wide">
+            <span className="px-3 py-1 rounded-lg bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase tracking-wide">
               Zero Lost Referrals
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white">

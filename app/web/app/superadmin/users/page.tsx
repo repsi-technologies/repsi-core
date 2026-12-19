@@ -129,7 +129,7 @@ export default function UsersPage() {
           </FilterBar>
 
           {sel.size > 0 && can("users.write") && (
-            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2 text-sm">
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-secondary)] px-3 py-2 text-sm">
               <span>{sel.size} selected</span>
               <Button size="sm" variant="outline" onClick={() => setBulk("suspend")}>Suspend</Button>
               <Button size="sm" variant="outline" onClick={() => setBulk("reactivate")}>Reactivate</Button>

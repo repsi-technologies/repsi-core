@@ -198,7 +198,7 @@ export function MarketingNav() {
 
             <Link
               href="/signup"
-              className="group inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#E25822]/25 hover:shadow-md active:scale-95"
+              className="group inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#E25822]/25 hover:shadow-md active:scale-95"
             >
               <span>{t("marketing.startFree", "Start for Free")} →</span>
             </Link>

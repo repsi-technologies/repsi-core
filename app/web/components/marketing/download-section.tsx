@@ -64,7 +64,7 @@ export function DownloadSection() {
           transition={{ duration: 0.6, ease: EASE }}
           className="text-center max-w-2xl mx-auto mb-12"
         >
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#FF8A5B] bg-[#E25822]/15 border border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#FF8A5B] bg-[#E25822]/15 border border-[#E25822]/30 mb-4">
             Cross-Platform
           </span>
           <h2 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] tracking-tight leading-[1.12]">
@@ -85,7 +85,7 @@ export function DownloadSection() {
                   <span className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-[#FF8A5B] transition-colors duration-200 group-hover:bg-[#E25822] group-hover:text-white group-hover:border-[#E25822]">
                     <Icon className="w-6 h-6" aria-hidden />
                   </span>
-                  <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-white/70">
+                  <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-white/70">
                     {card.badge}
                   </span>
                 </div>

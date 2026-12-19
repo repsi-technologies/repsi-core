@@ -70,7 +70,7 @@ export default function PublicGymWebsitePage(props: { params: Promise<{ slug: st
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center">
+      <div className="gym-site min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center">
         <div className="flex items-center gap-3">
           <div className="w-5 h-5 border-2 border-rose-500 border-t-transparent rounded-full animate-spin" />
           <span className="text-sm text-zinc-400">{t("site.loading_website")}</span>
@@ -81,7 +81,7 @@ export default function PublicGymWebsitePage(props: { params: Promise<{ slug: st
 
   if (error || !data) {
     return (
-      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-4">
+      <div className="gym-site min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-4">
         <div className="text-center max-w-md">
           <div className="w-12 h-12 rounded-2xl bg-zinc-800 flex items-center justify-center mx-auto mb-4 text-zinc-400">
             <Dumbbell className="w-6 h-6" />
@@ -100,7 +100,7 @@ export default function PublicGymWebsitePage(props: { params: Promise<{ slug: st
   const templateName = website.template_id || t("site.modern_fitness");
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 selection:bg-rose-500 selection:text-[var(--primary-foreground)]">
+    <div className="gym-site min-h-screen bg-[#09090b] text-zinc-100 selection:bg-rose-500 selection:text-[var(--primary-foreground)]">
       {/* Navigation */}
       <header className="sticky top-0 z-40 bg-[#09090b]/80 backdrop-blur-md border-b border-zinc-800/80">
         <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">

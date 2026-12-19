@@ -5,7 +5,7 @@ import { Loader2, Pencil, Trash2, Snowflake, Play, CalendarPlus, XCircle, Refres
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { apiDate, formatCurrency, formatDate } from "@/lib/utils";
 import {
   repsiApi,
   type ApiAccountStatus,
@@ -699,7 +699,7 @@ export function HistoryPanel({ memberId }: { memberId: string }) {
                 </p>
               )}
               {h.reason && <p className="text-[var(--text-secondary)]">{t("members.reason_reason", undefined, { reason: h.reason })}</p>}
-              <p className="text-[var(--text-muted)]">{h.actor_name || t("members.system")} · {new Date(h.created_at).toLocaleString()}</p>
+              <p className="text-[var(--text-muted)]">{h.actor_name || t("members.system")} · {apiDate(h.created_at).toLocaleString()}</p>
             </li>
           ))}
         </ol>

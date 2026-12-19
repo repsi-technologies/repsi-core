@@ -511,7 +511,7 @@ export function RepsiChatbot() {
                   </div>
 
                   <div className="p-3 rounded-xl border-2 border-[var(--primary)] bg-[var(--primary)]/5 relative">
-                    <span className="absolute -top-2 right-3 text-[9px] font-bold bg-[var(--primary)] text-[var(--primary-foreground)] px-2 py-0.5 rounded-full">
+                    <span className="absolute -top-2 right-3 text-[9px] font-bold bg-[var(--primary)] text-[var(--primary-foreground)] px-2 py-0.5 rounded-lg">
                       ★ MOST POPULAR
                     </span>
                     <div className="flex justify-between items-center">

@@ -199,7 +199,7 @@ export function AddMemberDialog({
         <DialogHeader className="space-y-2">
           <div className="flex items-center gap-2">
             <DialogTitle className="text-xl font-extrabold text-slate-900 dark:text-white">{t("members.add_new_member")}</DialogTitle>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-[var(--nav-active-bg)] dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-[var(--nav-active-bg)] dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
               {richText(t("members.checkcircle2direct_active"), { checkcircle2: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> })}</span>
           </div>
           <DialogDescription className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">

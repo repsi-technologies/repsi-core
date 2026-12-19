@@ -74,7 +74,7 @@ function Overview({ memberHref, basePath }: { memberHref: (id: string) => string
             <div className="pt-2 flex justify-center gap-2">
               <Link
                 href={`${basePath}?tab=programs`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 py-2 text-xs font-semibold text-[var(--primary-foreground)] shadow-sm hover:opacity-90"
               >
                 Browse Programs & Templates
               </Link>

@@ -25,7 +25,7 @@ function ReviewCard({ review }: { review: Review }) {
     .slice(0, 2)
     .toUpperCase();
   return (
-    <figure className="h-full rounded-[24px] bg-white border border-[#E7E4DE] p-6 flex flex-col gap-4 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300">
+    <figure className="h-full rounded-lg bg-white border border-[#E7E4DE] p-6 flex flex-col gap-4 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300">
       <Stars rating={review.rating} />
       <blockquote className="text-[15px] leading-relaxed text-[#191919] flex-1">&ldquo;{review.quote}&rdquo;</blockquote>
       <figcaption className="flex items-center gap-3 pt-3 border-t border-[#F0EDE7]">

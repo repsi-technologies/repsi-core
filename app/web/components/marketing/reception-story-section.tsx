@@ -110,7 +110,7 @@ export function ReceptionStorySection() {
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Section Header: The Reception Journey */}
         <div className="max-w-3xl mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-[0.16em] uppercase text-[#E25822] bg-[#E25822]/10 border border-[#E25822]/20 mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg text-xs font-semibold tracking-[0.16em] uppercase text-[#E25822] bg-[#E25822]/10 border border-[#E25822]/20 mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-[#E25822]" />
             From the entrance to reception
           </div>
@@ -259,7 +259,7 @@ export function ReceptionStorySection() {
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                    <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20">
                       DOOR UNLOCKED
                     </span>
                   </div>
@@ -397,7 +397,7 @@ export function ReceptionStorySection() {
                         ₹42,500.00
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                    <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20">
                       0 Disputed Receipts
                     </span>
                   </div>
@@ -421,7 +421,7 @@ export function ReceptionStorySection() {
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-[#E25822] bg-[#E25822]/10 px-3 py-1 rounded-full border border-[#E25822]/20">
+                    <span className="text-xs font-bold text-[#E25822] bg-[#E25822]/10 px-3 py-1 rounded-lg border border-[#E25822]/20">
                       ACTIVE CADENCE
                     </span>
                   </div>

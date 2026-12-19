@@ -88,7 +88,7 @@ export function AccordionGallery({
               <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">
                 {/* Number Badge */}
                 <span
-                  className="font-mono text-[11px] sm:text-xs md:text-[13px] font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shrink-0 border transition-colors self-center"
+                  className="font-mono text-[11px] sm:text-xs md:text-[13px] font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg shrink-0 border transition-colors self-center"
                   style={{
                     backgroundColor: isActive ? accentBg : "#FAF9F6",
                     borderColor: isActive ? accentBorder : "#E7E4DE",
@@ -114,7 +114,7 @@ export function AccordionGallery({
 
               {/* Right Summary Pill + Animated Chevron */}
               <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                <span className="hidden sm:inline-block text-xs text-[#62666D] font-normal px-2.5 py-1 rounded-full bg-[#FAF9F6] border border-[#E7E4DE] group-hover:border-[#FACBB7] transition-colors">
+                <span className="hidden sm:inline-block text-xs text-[#62666D] font-normal px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#E7E4DE] group-hover:border-[#FACBB7] transition-colors">
                   {item.summary}
                 </span>
 

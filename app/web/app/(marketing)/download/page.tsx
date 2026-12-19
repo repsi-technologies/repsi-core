@@ -93,8 +93,8 @@ const PLATFORMS: Platform[] = [
 
 function ActionLink({ action, primary }: { action: Action; primary?: boolean }) {
   const className = primary
-    ? "group w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-[background-color,transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98]"
-    : "w-full inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-[#FAF9F6] hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs font-semibold transition-colors duration-200";
+    ? "group w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-[background-color,transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98]"
+    : "w-full inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-[#FAF9F6] hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs font-semibold transition-colors duration-200";
   const content = (
     <>
       {primary && action.download && <Download className="w-4 h-4" aria-hidden />}
@@ -159,7 +159,7 @@ export default function DownloadPage() {
               href={GITHUB_LATEST_RELEASE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#191919] hover:bg-black text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#191919] hover:bg-black text-white text-sm font-semibold transition-colors"
             >
               <Package className="w-4 h-4" aria-hidden />
               Latest release on GitHub
@@ -188,7 +188,7 @@ export default function DownloadPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedCategory(tab.id)}
-                    className="relative px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer"
+                    className="relative px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
                   >
                     {active && (
                       <motion.span
@@ -216,7 +216,7 @@ export default function DownloadPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={reduce ? undefined : { opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.45, delay: i * 0.04, ease: EASE }}
-                  className="rounded-[28px] bg-white border border-[#E7E4DE] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300"
+                  className="rounded-lg bg-white border border-[#E7E4DE] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
@@ -247,7 +247,7 @@ export default function DownloadPage() {
         </section>
 
         <section id="ios-install" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 scroll-mt-24">
-          <div className="rounded-[32px] bg-white border border-[#E7E4DE] p-8 sm:p-12 shadow-sm">
+          <div className="rounded-lg bg-white border border-[#E7E4DE] p-8 sm:p-12 shadow-sm">
             <div className="text-center max-w-2xl mx-auto mb-10">
               <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[#191919] tracking-tight">
                 Install REPSI on iPhone in three taps

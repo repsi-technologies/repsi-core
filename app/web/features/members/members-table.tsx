@@ -33,7 +33,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import {
   cn,
   formatDate,
-  formatCurrency,
   getInitials,
 } from "@/lib/utils";
 import type { Member, MemberStatus, SortDirection } from "@/types";
@@ -293,7 +292,7 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
   }
 
   return (
-    <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)]">
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[768px]">
           {/* Head */}
@@ -341,13 +340,6 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
               <ColHeader
                 label={t("members.expires")}
                 column="expiry"
-                activeColumn={sortColumn}
-                direction={sortDirection}
-                onSort={handleSort}
-              />
-              <ColHeader
-                label={t("members.last_payment")}
-                column="payment"
                 activeColumn={sortColumn}
                 direction={sortDirection}
                 onSort={handleSort}
@@ -411,10 +403,10 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
                 {/* Repsi Access */}
                 <td className="px-4 py-3">
                   {member.repsiAccess === "Connected" || member.userId ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                       {richText(t("members.spanconnected"), { span: <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" /> })}</span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2.5 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700/60">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2.5 py-0.5 rounded-lg border border-zinc-200 dark:border-zinc-700/60">
                       {richText(t("members.spannot_connected"), { span: <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" /> })}</span>
                   )}
                 </td>
@@ -446,13 +438,6 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
                     )}
                   >
                     {member.expiry ? formatDate(member.expiry) : "—"}
-                  </span>
-                </td>
-
-                {/* Last Payment */}
-                <td className="px-4 py-3">
-                  <span className="text-sm text-[var(--text-secondary)] tabular-nums">
-                    {member.lastPayment != null ? formatCurrency(member.lastPayment) : "—"}
                   </span>
                 </td>
 

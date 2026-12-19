@@ -82,14 +82,14 @@ export function ReportChatDialog({
         ) : (
           <form onSubmit={submit} className="space-y-4">
             {message?.body && (
-              <blockquote className="rounded-[10px] border-l-2 border-[var(--primary)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-secondary)] line-clamp-3">
+              <blockquote className="rounded-lg border-l-2 border-[var(--primary)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-secondary)] line-clamp-3">
                 {message.body}
               </blockquote>
             )}
             <fieldset className="space-y-2">
               <legend className="mb-1 text-sm font-medium text-[var(--text)]">{t("chat.report_reason", "What's wrong?")}</legend>
               {REPORT_REASONS.map((r) => (
-                <label key={r.id} className="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)] has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[var(--primary-soft)]">
+                <label key={r.id} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)] has-[:checked]:border-[var(--primary)] has-[:checked]:bg-[var(--primary-soft)]">
                   <input type="radio" name="reason" value={r.id} checked={reason === r.id} onChange={() => setReason(r.id)} className="accent-[var(--primary)]" />
                   {t(`chat.reason_${r.id}`, r.label)}
                 </label>
@@ -103,7 +103,7 @@ export function ReportChatDialog({
                 onChange={(e) => setDetails(e.target.value)}
                 maxLength={2000}
                 rows={3}
-                className="w-full resize-none rounded-[10px] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text)]"
+                className="w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
             {error && <FormAlert kind="error">{error}</FormAlert>}

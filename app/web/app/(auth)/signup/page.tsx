@@ -16,7 +16,7 @@ import { useTranslation, richText } from "@/lib/i18n";
 const TICKET_TTL_MS = 18 * 60 * 1000;
 
 const inputClass =
-  "flex h-10 w-full rounded-[8px] border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)]";
+  "flex h-10 w-full rounded-lg border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)]";
 
 type Errors = Partial<Record<"name" | "email" | "phone" | "password" | "confirm" | "form", string>>;
 
@@ -317,19 +317,19 @@ function SignupForm() {
         </p>
       </div>
 
-      <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] sm:p-8">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] sm:p-8">
         {showVerification ? (
           emailOnlyVerification ? (
             <form onSubmit={verifyEmailOnlyOtp} className="space-y-4">
               {otpError && (
-                <div role="alert" className="rounded-[8px] border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+                <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
                   {otpError}
                 </div>
               )}
-              <div className="rounded-[12px] border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+              <div className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-white">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
                       <Mail className="h-4 w-4" aria-hidden />
                     </span>
                     <div className="min-w-0">
@@ -342,7 +342,7 @@ function SignupForm() {
                       type="button"
                       onClick={handleSendEmailCode}
                       disabled={emailSending}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-[var(--primary)] px-3 text-xs font-semibold text-white hover:bg-[var(--primary-hover)] disabled:opacity-50"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-xs font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] disabled:opacity-50"
                     >
                       {emailSending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3 w-3" />}
                       {emailSending ? "Sending" : "Send code"}
@@ -369,7 +369,7 @@ function SignupForm() {
                       maxLength={6}
                       placeholder="Enter 6-digit code"
                       aria-label="Email verification code"
-                      className="h-11 w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-center text-lg font-semibold tracking-[0.4em] tabular-nums text-[var(--text)]"
+                      className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] text-center text-lg font-semibold tracking-[0.4em] tabular-nums text-[var(--text)]"
                     />
                     {emailTestMode && (
                       <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2.5 py-1">
@@ -384,7 +384,7 @@ function SignupForm() {
               <button
                 type="submit"
                 disabled={!emailCodeSent || emailOtpCode.length !== 6 || verifying}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {verifying && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                 {verifying ? "Verifying…" : "Verify & Create Free Account"}
@@ -467,7 +467,7 @@ function SignupForm() {
               type="button"
               onClick={onGoogleClick}
               disabled={loading}
-              className="flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] shadow-xs transition-colors hover:bg-[var(--surface-hover)] disabled:opacity-60"
+              className="flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] shadow-xs transition-colors hover:bg-[var(--surface-hover)] disabled:opacity-60"
             >
               <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden>
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -488,7 +488,7 @@ function SignupForm() {
             </div>
 
             {errors.form && (
-              <div role="alert" className="rounded-[8px] border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+              <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
                 {errors.form}{" "}
                 {errors.form.toLowerCase().includes("sign in") && (
                   <Link href="/login" className="font-semibold underline">{t("signup.go_to_sign_in")}</Link>
@@ -523,7 +523,7 @@ function SignupForm() {
             </Field>
 
             {ticket ? (
-              <div className="flex items-center gap-2 rounded-[8px] border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
                 <span>
                   {richText(t("signup.valueverified_on_whatsapp"), { value: <span className="font-semibold">{formatPhone(ticket.phone)}</span> })}
@@ -583,7 +583,7 @@ function SignupForm() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-50"
+              className="mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-label={t("signup.loading")} />

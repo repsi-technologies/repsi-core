@@ -184,7 +184,7 @@ export function FlexCarouselFeatures() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
             Core Platform
           </span>
           <motion.h2
@@ -226,7 +226,7 @@ export function FlexCarouselFeatures() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveIndex(idx)}
-                className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 border transition-all cursor-pointer ${
                   isSelected
                     ? "bg-[#17191C] dark:bg-[#E25822] text-white border-[#17191C] dark:border-[#E25822] shadow-sm"
                     : "bg-[#FAF9F6] dark:bg-[#17191C] text-[#6B6F76] dark:text-[#A6A8AC] border-[#E4E2DC] dark:border-[#3A3F45] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
@@ -240,7 +240,7 @@ export function FlexCarouselFeatures() {
         </div>
 
         {/* Unified SaaS Module Showcase Card */}
-        <div className="rounded-[28px] sm:rounded-[34px] border border-[#E4E2DC] dark:border-[#3A3F45] bg-[#FAF9F6] dark:bg-[#17191C] p-4 sm:p-6 lg:p-8 shadow-lg shadow-black/[0.03]">
+        <div className="rounded-lg sm:rounded-lg border border-[#E4E2DC] dark:border-[#3A3F45] bg-[#FAF9F6] dark:bg-[#17191C] p-4 sm:p-6 lg:p-8 shadow-lg shadow-black/[0.03]">
           <AnimatePresence mode="wait">
             <motion.div
               key={active.id}
@@ -340,7 +340,7 @@ export function FlexCarouselFeatures() {
                       </div>
                     </div>
 
-                    <div className="hidden sm:flex items-center gap-1.5 bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-full text-[11px] font-medium text-white">
+                    <div className="hidden sm:flex items-center gap-1.5 bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-lg text-[11px] font-medium text-white">
                       {modules.map((m, idx) => (
                         <button
                           key={m.id}

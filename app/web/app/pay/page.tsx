@@ -146,7 +146,7 @@ function PayOverview() {
               </Button>
             )}
             {sub.status !== "suspended" && !isDesktopApp() && (
-              <Link href="/pay/subscribe" className="inline-flex h-12 items-center justify-center rounded-[8px] bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
+              <Link href="/pay/subscribe" className="inline-flex h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
                 {renewLabel}
               </Link>
             )}

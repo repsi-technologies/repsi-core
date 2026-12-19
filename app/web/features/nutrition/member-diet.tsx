@@ -30,7 +30,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
+        "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-colors",
         on ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--nav-active-text)]" : "border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]",
       )}
     >
@@ -206,18 +206,18 @@ export function MemberDiet() {
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="space-y-1 text-sm">
             <span className="font-medium text-[var(--text)]">{t("diet.goal", "Goal")}</span>
-            <select value={goal} onChange={(e) => setGoal(e.target.value)} className="h-10 w-full rounded-[10px] border border-[var(--border)] bg-[var(--background)] px-3 text-[var(--text)]">
+            <select value={goal} onChange={(e) => setGoal(e.target.value)} className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-[var(--text)]">
               {(goalQ?.options ?? []).map(([v, label]) => <option key={String(v)} value={String(v)}>{label}</option>)}
             </select>
           </label>
           <label className="space-y-1 text-sm">
             <span className="font-medium text-[var(--text)]">{t("diet.weight", "Body weight (kg)")}</span>
             <input type="number" inputMode="decimal" min={25} max={250} value={weight} onChange={(e) => setWeight(e.target.value)}
-              className="h-10 w-full rounded-[10px] border border-[var(--border)] bg-[var(--background)] px-3 text-[var(--text)]" />
+              className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-[var(--text)]" />
           </label>
           <label className="space-y-1 text-sm">
             <span className="font-medium text-[var(--text)]">{t("diet.meals", "Meals per day")}</span>
-            <select value={meals} onChange={(e) => setMeals(Number(e.target.value))} className="h-10 w-full rounded-[10px] border border-[var(--border)] bg-[var(--background)] px-3 text-[var(--text)]">
+            <select value={meals} onChange={(e) => setMeals(Number(e.target.value))} className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-[var(--text)]">
               {[3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
@@ -226,7 +226,7 @@ export function MemberDiet() {
         <label className="block space-y-1 text-sm">
           <span className="font-medium text-[var(--text)]">{t("diet.avoid", "Allergies or foods to avoid (optional)")}</span>
           <input value={notes} maxLength={200} onChange={(e) => setNotes(e.target.value)}
-            className="h-10 w-full rounded-[10px] border border-[var(--border)] bg-[var(--background)] px-3 text-[var(--text)]" />
+            className="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-[var(--text)]" />
         </label>
 
         <div className="flex flex-wrap gap-2">
@@ -250,7 +250,7 @@ export function MemberDiet() {
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold text-[var(--text)]">{result.plan.name}</h2>
-                <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--text-muted)]">{SOURCE_LABEL[result.source]}</span>
+                <span className="rounded-lg border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--text-muted)]">{SOURCE_LABEL[result.source]}</span>
               </div>
               {result.notice && <p className="text-xs text-[var(--text-muted)]">{result.notice}</p>}
               <DietVersionView

@@ -142,7 +142,7 @@ export function ReferenceHero() {
               {/* Primary CTA: Solid Coral Orange */}
               <Link
                 href="/signup"
-                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3.5 sm:px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap transition-all duration-200 shadow-sm shadow-[#E25822]/30 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3.5 sm:px-6 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap transition-all duration-200 shadow-sm shadow-[#E25822]/30 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
               >
                 <span>{t("hero.cta_primary", "Get Started Free")}</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
@@ -152,7 +152,7 @@ export function ReferenceHero() {
               <a
                 href="#how-it-works"
                 onClick={(e) => handleScrollToSection(e, "how-it-works")}
-                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 sm:px-5 rounded-full bg-white hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap shadow-2xs hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0 active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 sm:px-5 rounded-lg bg-white hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold shrink-0 whitespace-nowrap shadow-2xs hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0 active:scale-[0.98]"
               >
                 <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-[#E25822] text-white flex items-center justify-center text-[8px] sm:text-[9px] pl-0.5 transition-transform duration-200 group-hover:scale-110">
                   ▶
@@ -185,13 +185,13 @@ export function ReferenceHero() {
         {/* ───────────────────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch pt-2">
           {/* Left Column: Balanced Desktop Monitor Chassis & Foreground iPhone */}
-          <div className="lg:col-span-7 bg-[#F5F2ED] border border-[#E7E4DE] rounded-[28px] sm:rounded-[32px] p-4 sm:p-5 lg:p-6 pb-6 sm:pb-7 relative shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-[#F5F2ED] border border-[#E7E4DE] rounded-lg sm:rounded-lg p-4 sm:p-5 lg:p-6 pb-6 sm:pb-7 relative shadow-sm flex flex-col justify-between">
             {/* Side-by-Side layout on mobile, docked overlay on desktop */}
             <div className="relative w-full flex flex-row items-end gap-2 xs:gap-3 sm:block sm:relative">
               {/* 1. BALANCED DESKTOP MONITOR MOCKUP CHASSIS */}
               <div className="flex-1 min-w-0 sm:w-full">
                 {/* Monitor Screen Frame */}
-                <div className="rounded-[16px] sm:rounded-[22px] border-[4px] sm:border-[7px] border-[#222429] bg-[#1E2024] shadow-[0_20px_45px_-10px_rgba(0,0,0,0.2)] overflow-hidden relative">
+                <div className="rounded-lg sm:rounded-lg border-[4px] sm:border-[7px] border-[#222429] bg-[#1E2024] shadow-[0_20px_45px_-10px_rgba(0,0,0,0.2)] overflow-hidden relative">
                   {/* Monitor Top Bezel with Camera Dot */}
                   <div className="w-full bg-[#222429] py-0.5 sm:py-1 flex items-center justify-center">
                     <div className="w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full bg-[#4A4D55] ring-1 ring-black/50" />
@@ -222,7 +222,7 @@ export function ReferenceHero() {
                     </div>
 
                     {/* Live Status Indicator */}
-                    <div className="flex items-center gap-1 bg-[#FAF9F6] px-1.5 sm:px-2 py-0.5 rounded-full border border-[#E7E4DE] shrink-0 whitespace-nowrap">
+                    <div className="flex items-center gap-1 bg-[#FAF9F6] px-1.5 sm:px-2 py-0.5 rounded-lg border border-[#E7E4DE] shrink-0 whitespace-nowrap">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                       <span className="text-[8px] sm:text-[9.5px] font-semibold text-[#191919] whitespace-nowrap">
                         <span className="sm:hidden">{t("hero.monitor_live", "342 live")}</span>
@@ -393,7 +393,7 @@ export function ReferenceHero() {
 
               {/* 2. HARMONIZED FOREGROUND IPHONE MOCKUP */}
               {/* Perfectly proportioned, placed side-by-side on mobile, anchored at lower right on desktop */}
-              <div className="w-[120px] xs:w-[135px] sm:w-[165px] md:w-[180px] lg:w-[195px] shrink-0 sm:absolute sm:right-2 md:right-3 lg:right-4 sm:-bottom-1.5 md:-bottom-2 lg:-bottom-2.5 rounded-[24px] sm:rounded-[38px] border-[4px] sm:border-[6px] border-[#222429] bg-white shadow-[0_24px_50px_-10px_rgba(0,0,0,0.32)] z-20 overflow-hidden text-[#191919] ring-1 ring-black/10 select-none">
+              <div className="w-[120px] xs:w-[135px] sm:w-[165px] md:w-[180px] lg:w-[195px] shrink-0 sm:absolute sm:right-2 md:right-3 lg:right-4 sm:-bottom-1.5 md:-bottom-2 lg:-bottom-2.5 rounded-lg sm:rounded-lg border-[4px] sm:border-[6px] border-[#222429] bg-white shadow-[0_24px_50px_-10px_rgba(0,0,0,0.32)] z-20 overflow-hidden text-[#191919] ring-1 ring-black/10 select-none">
                 {/* Dynamic Island & Speaker */}
                 <div className="w-full pt-1.5 pb-1 flex justify-center bg-white">
                   <div className="w-14 h-2 bg-[#1A1A1A] rounded-full flex items-center justify-end pr-1">
@@ -414,7 +414,7 @@ export function ReferenceHero() {
                 <div className="p-1.5 sm:p-2.5 space-y-1.5 sm:space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-[8px] sm:text-[9.5px] text-[#191919]">{t("hero.phone_digital_pass", "Digital Pass")}</span>
-                    <span className="text-[6px] sm:text-[7px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-full">
+                    <span className="text-[6px] sm:text-[7px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-lg">
                       {t("hero.phone_active", "Active")}
                     </span>
                   </div>
@@ -468,7 +468,7 @@ export function ReferenceHero() {
           </div>
 
           {/* Right Column: Primary Coral Orange Promotional Card */}
-          <div className="lg:col-span-5 bg-[#E25822] rounded-[28px] sm:rounded-[32px] p-5 sm:p-6 lg:p-6 xl:p-7 text-white shadow-md flex flex-col justify-between relative overflow-hidden">
+          <div className="lg:col-span-5 bg-[#E25822] rounded-lg sm:rounded-lg p-5 sm:p-6 lg:p-6 xl:p-7 text-white shadow-md flex flex-col justify-between relative overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center h-full">
               {/* Text Area */}
               <div className="md:col-span-7 space-y-3">
@@ -502,7 +502,7 @@ export function ReferenceHero() {
                 <div className="pt-2">
                   <Link
                     href="/signup"
-                    className="inline-flex items-center gap-1.5 bg-white text-[#E25822] px-5 py-2 rounded-full font-bold text-xs hover:bg-[#FAF9F6] transition-all shadow-sm active:scale-95 group"
+                    className="inline-flex items-center gap-1.5 bg-white text-[#E25822] px-5 py-2 rounded-lg font-bold text-xs hover:bg-[#FAF9F6] transition-all shadow-sm active:scale-95 group"
                   >
                     <span>{t("hero.promo_cta", "Explore REPSI")}</span>
                     <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>

@@ -160,7 +160,7 @@ export function FeaturesSection() {
             transition={{ duration: 0.4 }}
             className="mb-4"
           >
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E25822] animate-pulse" />
               BUILT FOR YOUR DAILY OPERATIONS
             </span>
@@ -216,12 +216,12 @@ export function FeaturesSection() {
         {/* ───────────────────────────────────────────────────────────── */}
         {/* 03. TWO-COLUMN FEATURE SHOWCASE (TEXT LEFT, PREVIEW RIGHT)    */}
         {/* ───────────────────────────────────────────────────────────── */}
-        <div className="bg-white rounded-[28px] sm:rounded-[36px] border border-[#E7E4DE] p-6 sm:p-9 lg:p-11 shadow-sm">
+        <div className="bg-white rounded-lg sm:rounded-lg border border-[#E7E4DE] p-6 sm:p-9 lg:p-11 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Column: Feature Details */}
             <div className="lg:col-span-5 space-y-6">
               <div>
-                <span className="font-mono text-xs font-bold text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7] px-3 py-1 rounded-full uppercase">
+                <span className="font-mono text-xs font-bold text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7] px-3 py-1 rounded-lg uppercase">
                   Module {currentModule.number}
                 </span>
                 <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#191919] mt-3.5 mb-2 leading-tight">
@@ -272,7 +272,7 @@ export function FeaturesSection() {
                         <Users className="w-4 h-4 text-[#E25822]" />
                         <span className="text-sm font-bold text-[#191919]">Member Directory</span>
                       </div>
-                      <span className="text-xs font-mono font-semibold text-[#62666D] bg-white border border-[#E7E4DE] px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs font-mono font-semibold text-[#62666D] bg-white border border-[#E7E4DE] px-2.5 py-0.5 rounded-lg">
                         342 Members
                       </span>
                     </div>
@@ -288,7 +288,7 @@ export function FeaturesSection() {
                             <div className="text-[11px] text-[#62666D]">+91 98765 43210 • Annual Plan</div>
                           </div>
                         </div>
-                        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
                           Active Pass
                         </span>
                       </div>
@@ -303,7 +303,7 @@ export function FeaturesSection() {
                             <div className="text-[11px] text-[#62666D]">+91 94450 12890 • 3-Month Plan</div>
                           </div>
                         </div>
-                        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
                           Active Pass
                         </span>
                       </div>
@@ -318,7 +318,7 @@ export function FeaturesSection() {
                             <div className="text-[11px] text-[#62666D]">+91 98201 55670 • Monthly Plan</div>
                           </div>
                         </div>
-                        <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+                        <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
                           Expires in 3d
                         </span>
                       </div>
@@ -341,7 +341,7 @@ export function FeaturesSection() {
                         <CalendarCheck className="w-4 h-4 text-[#E25822]" />
                         <span className="text-sm font-bold text-[#191919]">Today&apos;s Check-in Log</span>
                       </div>
-                      <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
                         118 Recorded
                       </span>
                     </div>
@@ -404,7 +404,7 @@ export function FeaturesSection() {
                         <RefreshCw className="w-4 h-4 text-[#E25822]" />
                         <span className="text-sm font-bold text-[#191919]">Renewal Status</span>
                       </div>
-                      <span className="text-xs font-mono font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs font-mono font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg">
                         9 Expiring Soon
                       </span>
                     </div>
@@ -415,7 +415,7 @@ export function FeaturesSection() {
                           <div className="text-xs font-bold text-[#191919]">Vikas Jain</div>
                           <div className="text-[11px] text-[#62666D]">Quarterly Plan • Expires in 2 days</div>
                         </div>
-                        <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+                        <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
                           Follow Up
                         </span>
                       </div>
@@ -425,7 +425,7 @@ export function FeaturesSection() {
                           <div className="text-xs font-bold text-[#191919]">Ananya Deshmukh</div>
                           <div className="text-[11px] text-[#62666D]">Annual Plan • Expires in 5 days</div>
                         </div>
-                        <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+                        <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
                           Follow Up
                         </span>
                       </div>
@@ -435,7 +435,7 @@ export function FeaturesSection() {
                           <div className="text-xs font-bold text-[#191919]">Deepak Malhotra</div>
                           <div className="text-[11px] text-[#62666D]">Monthly Plan • Expired Yesterday</div>
                         </div>
-                        <span className="text-[10px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">
+                        <span className="text-[10px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
                           Lapsed
                         </span>
                       </div>
@@ -458,7 +458,7 @@ export function FeaturesSection() {
                         <CreditCard className="w-4 h-4 text-[#E25822]" />
                         <span className="text-sm font-bold text-[#191919]">Payment Records</span>
                       </div>
-                      <span className="text-xs font-mono font-semibold text-[#191919] bg-white border border-[#E7E4DE] px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs font-mono font-semibold text-[#191919] bg-white border border-[#E7E4DE] px-2.5 py-0.5 rounded-lg">
                         ₹48,500 Recorded
                       </span>
                     </div>
@@ -515,7 +515,7 @@ export function FeaturesSection() {
                         <BarChart3 className="w-4 h-4 text-[#E25822]" />
                         <span className="text-sm font-bold text-[#191919]">Operational Overview</span>
                       </div>
-                      <span className="text-xs font-mono font-semibold text-[#62666D] bg-white border border-[#E7E4DE] px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs font-mono font-semibold text-[#62666D] bg-white border border-[#E7E4DE] px-2.5 py-0.5 rounded-lg">
                         This Month
                       </span>
                     </div>
@@ -556,7 +556,7 @@ export function FeaturesSection() {
                         <ShieldCheck className="w-4 h-4 text-[#E25822]" />
                         <span className="text-sm font-bold text-[#191919]">Team Roles & Access</span>
                       </div>
-                      <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
                         3 Accounts
                       </span>
                     </div>
@@ -567,7 +567,7 @@ export function FeaturesSection() {
                           <div className="text-xs font-bold text-[#191919]">Owner Account</div>
                           <div className="text-[11px] text-[#62666D]">Full administrative access</div>
                         </div>
-                        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
                           Full Control
                         </span>
                       </div>
@@ -577,7 +577,7 @@ export function FeaturesSection() {
                           <div className="text-xs font-bold text-[#191919]">Front Desk Staff</div>
                           <div className="text-[11px] text-[#62666D]">Check-ins, members & dues</div>
                         </div>
-                        <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">
+                        <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
                           Operations Access
                         </span>
                       </div>
@@ -602,14 +602,14 @@ export function FeaturesSection() {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/signup"
-              className="inline-flex items-center justify-center h-11 px-7 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#E25822]/25 hover:shadow-md active:scale-95"
+              className="inline-flex items-center justify-center h-11 px-7 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#E25822]/25 hover:shadow-md active:scale-95"
             >
               <span>Get Started Free</span>
             </Link>
 
             <Link
               href="/features"
-              className="group inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-white hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold transition-all active:scale-95"
+              className="group inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-white hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs sm:text-sm font-semibold transition-all active:scale-95"
             >
               <span>View All Features</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />

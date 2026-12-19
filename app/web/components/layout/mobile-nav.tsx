@@ -72,7 +72,7 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
       {/* Drawer */}
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-[280px] bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transition-transform duration-200 ease-in-out lg:hidden",
+          "dark fixed inset-y-0 left-0 z-50 w-[280px] text-[var(--text)] bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transition-transform duration-200 ease-in-out lg:hidden",
           open ? "translate-x-0" : "-translate-x-full"
         )}
         role="dialog"
@@ -82,12 +82,12 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
         {/* Header */}
         <div className="flex items-center justify-between px-4 h-14 border-b border-[var(--border)]">
           <Link href={`/${workspace}`} aria-label="REPSI home">
-            <RepsiWordmark className="h-9 w-[108px]" />
+            <RepsiWordmark className="h-6 w-[108px]" />
           </Link>
 
           <button
             onClick={onClose}
-            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--text)] transition-colors"
+            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--text)] transition-colors"
             aria-label="Close menu"
           >
             <X className="h-4 w-4" />
@@ -95,9 +95,9 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
         </div>
 
         {/* Gym info */}
-        <div className="mx-4 my-3 p-2.5 rounded-[8px] bg-[var(--surface)] border border-[var(--border)] flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded-[6px] bg-[var(--primary-soft)] flex items-center justify-center flex-shrink-0">
-            <Building2 className="h-3.5 w-3.5 text-[var(--primary-dark)] dark:text-[var(--primary-hover)]" />
+        <div className="mx-4 my-3 p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center gap-2.5">
+          <div className="w-6 h-6 rounded-lg bg-[var(--primary-soft)] flex items-center justify-center flex-shrink-0">
+            <Building2 className="h-3.5 w-3.5 text-[var(--text)]" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-medium text-[var(--text)] truncate">
@@ -131,7 +131,7 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
                     key={item.path}
                     href={href}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm font-medium transition-all duration-150",
+                      "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
                       isActive
                         ? "bg-[var(--nav-active-bg)] text-[var(--nav-active-text)]"
                         : "text-[var(--text-secondary)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--text)]"
@@ -156,7 +156,7 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
           <div className="flex items-center justify-between gap-2">
             <Link
               href={`/${workspace}${accountPathForRole(role)}`}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-[8px] bg-[var(--background)] flex-1 min-w-0 hover:bg-[var(--nav-hover-bg)]"
+              className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[var(--background)] flex-1 min-w-0 hover:bg-[var(--nav-hover-bg)]"
             >
               <div className="w-7 h-7 rounded-full bg-[var(--primary-soft)] flex items-center justify-center flex-shrink-0">
                 <span className="text-xs font-semibold text-[var(--primary-dark)] dark:text-[var(--primary-hover)]">{initials}</span>
@@ -178,7 +178,7 @@ export function MobileMenuButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="lg:hidden p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[8px] text-[var(--text-muted)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--text)] transition-colors"
+      className="lg:hidden p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--text)] transition-colors"
       aria-label="Open menu"
     >
       <Menu className="h-5 w-5" />

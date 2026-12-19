@@ -41,7 +41,7 @@ export function AppearanceSection() {
                   lang={lang.code}
                   onClick={() => setLanguage(lang.code)}
                   className={cn(
-                    "flex min-h-11 items-center justify-between gap-2 rounded-[10px] border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
+                    "flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
                     active ? "border-[var(--primary)] bg-[var(--primary-soft)]" : "border-[var(--border)] hover:border-[var(--border-strong)]",
                   )}
                 >

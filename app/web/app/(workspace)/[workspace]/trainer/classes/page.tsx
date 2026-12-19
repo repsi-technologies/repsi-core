@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { API_BASE } from "@/lib/api-base";
 import { useState, useEffect, use, useCallback } from "react";
 import { Users, CalendarCheck, CheckCircle2, XCircle, Clock, Loader2 } from "lucide-react";
@@ -103,7 +104,7 @@ export default function TrainerClassesPage(props: { params: Promise<{ workspace:
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-600 border border-purple-500/20">
+            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-purple-500/10 text-purple-600 border border-purple-500/20">
               STUDIO CLASSES & ATTENDANCE
             </span>
             <span className="text-xs text-[var(--text-muted)]">• {workspace}</span>
@@ -214,7 +215,7 @@ export default function TrainerClassesPage(props: { params: Promise<{ workspace:
                         <div key={p.attendance_id} className="py-2.5 flex items-center justify-between text-xs">
                           <div>
                             <p className="font-semibold text-[var(--text)]">{p.name}</p>
-                            <p className="text-[10px] text-[var(--text-muted)]">{p.phone} • {new Date(p.check_in_time).toLocaleTimeString()}</p>
+                            <p className="text-[10px] text-[var(--text-muted)]">{p.phone} • {apiDate(p.check_in_time).toLocaleTimeString()}</p>
                           </div>
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-600">
                             {p.status.toUpperCase()}

@@ -291,6 +291,8 @@ export const financeApi = {
     memberRequest(`/payments/${paymentId}/refunds`, "GET", undefined, "Could not load refunds"),
   refund: (paymentId: string, data: { amount: number; reason: string; method?: string; reference?: string }): Promise<Refund> =>
     memberRequest(`/payments/${paymentId}/refunds`, "POST", data, "Could not record the refund"),
+  summary: (): Promise<{ monthly_revenue: number; monthly_expenses: number; net_profit: number; pending_dues: number }> =>
+    memberRequest("/payments/summary", "GET", undefined, "Could not load the month's totals"),
   dues: (): Promise<{ total: number; by_age: Record<string, number>; items: DueItem[] }> =>
     memberRequest("/payments/dues/outstanding", "GET", undefined, "Could not load dues"),
   expected: (day: string): Promise<{ expected: Record<string, number>; total: number }> =>

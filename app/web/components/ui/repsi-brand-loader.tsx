@@ -78,7 +78,6 @@ export function RepsiBrandLoader({
             size={120}
             variant={variant}
             animated={!error}
-            priority={true}
           />
         </div>
 

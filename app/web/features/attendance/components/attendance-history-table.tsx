@@ -235,10 +235,10 @@ export function AttendanceHistoryTable({ records, gymName }: AttendanceHistoryTa
                   {/* Status */}
                   <td className="py-3 px-4 text-right">
                     {item.status === "in" ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                         {richText(t("attendance.spaninside"), { span: <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> })}</span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--surface-hover)] text-[var(--text-muted)] border border-[var(--border)]">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium bg-[var(--surface-hover)] text-[var(--text-muted)] border border-[var(--border)]">
                         {t("onboarding.completed")}
                       </span>
                     )}

@@ -242,7 +242,7 @@ export function FinanceTools() {
         {dues && Object.keys(dues.by_age).length > 0 && (
           <div className="flex flex-wrap gap-2 text-xs" aria-label="Dues by age">
             {["current", "1-30", "31-60", "60+"].filter((b) => dues.by_age[b]).map((b) => (
-              <span key={b} className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[var(--text-secondary)]">
+              <span key={b} className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-[var(--text-secondary)]">
                 {b === "current" ? "Not yet due" : `${b} days`}: <span className="font-medium tabular-nums text-[var(--text)]">{formatMoney(dues.by_age[b])}</span>
               </span>
             ))}

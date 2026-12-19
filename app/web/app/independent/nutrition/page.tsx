@@ -252,7 +252,7 @@ export default function IndependentNutritionPage() {
                 key={r.key || "all"}
                 type="button"
                 onClick={() => setRegion(r.key)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${region === r.key ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]" : "border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"}`}
+                className={`rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${region === r.key ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-dark)]" : "border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"}`}
               >
                 {r.label}
               </button>

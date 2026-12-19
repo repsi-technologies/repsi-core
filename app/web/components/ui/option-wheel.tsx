@@ -123,7 +123,7 @@ export function OptionWheel() {
     <section className="relative bg-[#FFFFFF] py-24 px-4 sm:px-6 lg:px-8 border-b border-[var(--border)] text-[var(--text)]">
       <div className="mx-auto max-w-7xl">
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[var(--primary-dark)] bg-[var(--surface-hover)] px-3.5 py-1.5 rounded-full border border-[var(--border)] mb-4">
+          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[var(--primary-dark)] bg-[var(--surface-hover)] px-3.5 py-1.5 rounded-lg border border-[var(--border)] mb-4">
             Adaptive Platform
           </span>
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text)]">
@@ -169,7 +169,7 @@ export function OptionWheel() {
             >
               {/* Left Details */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--primary-dark)] bg-[var(--primary)]/10 px-3 py-1 rounded-full border border-[var(--primary)]/20">
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--primary-dark)] bg-[var(--primary)]/10 px-3 py-1 rounded-lg border border-[var(--primary)]/20">
                   <activeOption.icon className="w-3.5 h-3.5" />
                   <span>{activeOption.name} Mode</span>
                 </div>

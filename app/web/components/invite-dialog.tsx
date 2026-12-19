@@ -181,7 +181,7 @@ export function InviteDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[460px] max-h-[90vh] overflow-y-auto p-4 sm:p-6 border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-xl rounded-[20px]">
+      <DialogContent className="sm:max-w-[460px] max-h-[90vh] overflow-y-auto p-4 sm:p-6 border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-xl rounded-lg">
         <DialogHeader className="space-y-1">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-[var(--primary-soft)] text-[var(--text)] flex items-center justify-center shrink-0 border border-[var(--border)]">

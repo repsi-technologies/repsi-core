@@ -79,7 +79,7 @@ export function OtpVerification({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--background)] p-3.5">
+      <div className="flex items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#25D366]/12 text-[#128C7E]">
           <MessageCircle className="h-4.5 w-4.5" aria-hidden />
         </span>
@@ -99,7 +99,7 @@ export function OtpVerification({
       </div>
 
       {testMode && (
-        <p className="rounded-[8px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
           {t("auth.test_mode_no_whatsapp_message_is")}
         </p>
       )}
@@ -145,7 +145,7 @@ export function OtpVerification({
                   if (e.key === "ArrowRight" && i < LENGTH - 1) refs.current[i + 1]?.focus();
                 }}
                 className={cn(
-                  "h-12 w-full min-w-0 max-w-[52px] rounded-[10px] border bg-[var(--surface)] text-center text-lg font-semibold tabular-nums text-[var(--text)] outline-none transition-colors focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)] disabled:opacity-60",
+                  "h-12 w-full min-w-0 max-w-[52px] rounded-lg border bg-[var(--surface)] text-center text-lg font-semibold tabular-nums text-[var(--text)] outline-none transition-colors focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)] disabled:opacity-60",
                   error ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]"
                 )}
               />
@@ -160,7 +160,7 @@ export function OtpVerification({
         <button
           type="submit"
           disabled={code.length !== LENGTH || verifying}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-sm transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-sm transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {verifying && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           {verifying ? t("auth.verifying") : submitLabel}

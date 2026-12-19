@@ -143,7 +143,7 @@ export function FeaturesBenefitsSection() {
             transition={{ duration: 0.4 }}
             className="mb-3.5"
           >
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E25822] animate-pulse" />
               Features & Business Benefits
             </span>
@@ -190,7 +190,7 @@ export function FeaturesBenefitsSection() {
                 <div>
                   {/* Top Bar with Number & Icon */}
                   <div className="flex items-center justify-between mb-4">
-                    <span className="font-mono text-xs font-bold text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7] px-2.5 py-0.5 rounded-full">
+                    <span className="font-mono text-xs font-bold text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7] px-2.5 py-0.5 rounded-lg">
                       MODULE {mod.number}
                     </span>
                     <div className="w-10 h-10 rounded-xl bg-[#FAF8F5] group-hover:bg-[#FDF1EB] text-[#6B6F76] group-hover:text-[#E25822] border border-[#E4E2DC] group-hover:border-[#FACBB7] flex items-center justify-center transition-colors">
@@ -253,7 +253,7 @@ export function FeaturesBenefitsSection() {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/features"
-              className="group inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all duration-200 shadow-md shadow-[#E25822]/25 hover:shadow-lg active:scale-95"
+              className="group inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all duration-200 shadow-md shadow-[#E25822]/25 hover:shadow-lg active:scale-95"
             >
               <span>Explore All Features</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -261,7 +261,7 @@ export function FeaturesBenefitsSection() {
 
             <Link
               href="/signup"
-              className="inline-flex items-center justify-center h-11 px-6 rounded-full bg-white hover:bg-[#F7F7F5] border border-[#E4E2DC] text-[#17191C] text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95"
+              className="inline-flex items-center justify-center h-11 px-6 rounded-lg bg-white hover:bg-[#F7F7F5] border border-[#E4E2DC] text-[#17191C] text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95"
             >
               <span>Get Started Free</span>
             </Link>

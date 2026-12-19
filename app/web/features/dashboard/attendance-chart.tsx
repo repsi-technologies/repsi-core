@@ -95,7 +95,7 @@ export function AttendanceChart({ data }: { data?: Array<{ label: string; value:
             width={32}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: "var(--surface-soft)", radius: 4 }} />
-          <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+          <Bar dataKey="value" radius={0}>
             {chartData.map((entry, index) => {
               const isLatest = index === chartData.length - 1;
               const hasActivity = entry.value > 0;
@@ -103,9 +103,7 @@ export function AttendanceChart({ data }: { data?: Array<{ label: string; value:
                 <Cell
                   key={`cell-${index}`}
                   fill={
-                    hasActivity || isLatest
-                      ? "var(--primary)"
-                      : "var(--surface-soft)"
+                    isLatest ? "var(--accent)" : hasActivity ? "var(--text)" : "var(--surface-soft)"
                   }
                 />
               );

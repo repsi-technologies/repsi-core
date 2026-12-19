@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n";
 
 export const controlClass =
-  "flex h-10 w-full rounded-[8px] border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60";
+  "flex h-10 w-full rounded-lg border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60";
 
 export function FormField({
   id,
@@ -124,7 +124,7 @@ export function PrimaryButton({
       {...props}
       disabled={loading || props.disabled}
       className={cn(
-        "inline-flex h-10 items-center justify-center gap-2 rounded-[8px] bg-[var(--primary)] px-4 text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
         className
       )}
     >
@@ -141,7 +141,7 @@ export function SecondaryButton({ className, ...props }: React.ButtonHTMLAttribu
     <button
       {...props}
       className={cn(
-        "inline-flex h-10 items-center justify-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60",
         className
       )}
     />
@@ -155,7 +155,7 @@ export function FormAlert({ kind = "error", children }: { kind?: "error" | "succ
     info: "border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]",
   }[kind];
   return (
-    <div role={kind === "error" ? "alert" : "status"} className={cn("rounded-[8px] border px-3.5 py-2.5 text-sm", styles)}>
+    <div role={kind === "error" ? "alert" : "status"} className={cn("rounded-lg border px-3.5 py-2.5 text-sm", styles)}>
       {children}
     </div>
   );
@@ -173,7 +173,7 @@ export function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)]">
+    <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)]">
       <header className="flex flex-col gap-3 border-b border-[var(--border)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-[var(--text)]">{title}</h2>

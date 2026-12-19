@@ -87,7 +87,7 @@ export default async function SolutionDetailPage({ params }: Props) {
 
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               {/* Solution Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary-dark)] text-xs sm:text-sm font-semibold mb-8 shadow-inner">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary-dark)] text-xs sm:text-sm font-semibold mb-8 shadow-inner">
                 <Sparkles className="w-4 h-4 text-[var(--primary-dark)]" />
                 <span>{solution.badge}</span>
               </div>
@@ -209,7 +209,7 @@ export default async function SolutionDetailPage({ params }: Props) {
             <section className="py-20 bg-[#24272B]/40 border-t border-zinc-800/60">
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-14">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--primary)]/10 text-[var(--primary-dark)] text-xs font-semibold mb-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--primary)]/10 text-[var(--primary-dark)] text-xs font-semibold mb-4">
                     <HelpCircle className="w-3.5 h-3.5" />
                     <span>Frequently Asked Questions</span>
                   </div>

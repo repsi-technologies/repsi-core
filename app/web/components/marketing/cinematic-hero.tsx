@@ -113,7 +113,7 @@ export function CinematicHero() {
             transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
             className="mb-4 sm:mb-5"
           >
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase text-[#E25822] bg-[#E25822]/10 border border-[#E25822]/25 backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase text-[#E25822] bg-[#E25822]/10 border border-[#E25822]/25 backdrop-blur-md">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E25822] animate-pulse" />
               Fitness Business Management Software
             </span>

@@ -130,7 +130,7 @@ export function PricingSection() {
                   key={cKey}
                   type="button"
                   onClick={() => setCurrency(cKey)}
-                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     isSelected
                       ? "bg-[#191919] text-white shadow-xs"
                       : "text-[#62666D] hover:text-[#191919]"
@@ -147,7 +147,7 @@ export function PricingSection() {
             <button
               type="button"
               onClick={() => setBillingCycle("monthly")}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 billingCycle === "monthly" ? "bg-[#191919] text-white shadow-xs" : "text-[#62666D] hover:text-[#191919]"
               }`}
             >
@@ -156,7 +156,7 @@ export function PricingSection() {
             <button
               type="button"
               onClick={() => setBillingCycle("3months")}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                 billingCycle === "3months" ? "bg-[#191919] text-white shadow-xs" : "text-[#62666D] hover:text-[#191919]"
               }`}
             >
@@ -166,7 +166,7 @@ export function PricingSection() {
             <button
               type="button"
               onClick={() => setBillingCycle("6months")}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                 billingCycle === "6months" ? "bg-[#191919] text-white shadow-xs" : "text-[#62666D] hover:text-[#191919]"
               }`}
             >
@@ -176,12 +176,12 @@ export function PricingSection() {
             <button
               type="button"
               onClick={() => setBillingCycle("yearly")}
-              className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                 billingCycle === "yearly" ? "bg-[#E25822] text-white shadow-xs" : "text-[#62666D] hover:text-[#191919]"
               }`}
             >
               <span>{t("pricing_preview.cycle_yearly", "1 Year")}</span>
-              <span className="text-[10px] bg-white/20 text-white font-bold px-1.5 rounded-full">
+              <span className="text-[10px] bg-white/20 text-white font-bold px-1.5 rounded-lg">
                 {t("pricing_preview.save_35", "Save 35%")}
               </span>
             </button>
@@ -209,7 +209,7 @@ export function PricingSection() {
                 }`}
               >
                 {isGrowth && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#E25822] text-white text-[10px] font-black tracking-wider uppercase shadow-sm">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-lg bg-[#E25822] text-white text-[10px] font-black tracking-wider uppercase shadow-sm">
                     {t("pricing_page.popular_badge", "Most Popular")}
                   </div>
                 )}
@@ -447,7 +447,7 @@ export function PricingSection() {
           </div>
           <a
             href="mailto:sales@repsi.app?subject=Enterprise%20Inquiry%20(400+%20members)"
-            className="px-6 py-2.5 rounded-full bg-[#191919] hover:bg-[#333333] text-white text-xs font-bold transition shrink-0"
+            className="px-6 py-2.5 rounded-lg bg-[#191919] hover:bg-[#333333] text-white text-xs font-bold transition shrink-0"
           >
             {t("pricing_page.enterprise_cta", "Book an Enterprise Consultation")}
           </a>
@@ -535,7 +535,7 @@ export function PricingSection() {
         </p>
         <Link
           href="/signup"
-          className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#E25822] hover:bg-[#C94715] text-white font-bold text-sm shadow-md shadow-[#E25822]/20 transition"
+          className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white font-bold text-sm shadow-md shadow-[#E25822]/20 transition"
         >
           <span>Start your free trial</span>
           <ArrowRight className="w-4 h-4" />

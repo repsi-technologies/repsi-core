@@ -117,7 +117,7 @@ export default function IndependentDashboardPage() {
         <Card className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">Today’s summary</h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--primary-dark)]">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--primary-dark)]">
               <Award className="h-3.5 w-3.5" aria-hidden="true" />
               {home.achievements_summary?.earned_count ?? 0}/{home.achievements_summary?.total_count ?? 7} milestones
             </span>

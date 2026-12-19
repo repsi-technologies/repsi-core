@@ -67,7 +67,7 @@ export function RevenueChart({ data }: { data?: Array<{ label: string; value: nu
         </div>
         <div className="flex items-center gap-4 text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--primary)] shadow-[0_0_8px_rgba(240,120,88,0.4)]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
             <span className="text-[var(--text-muted)] font-semibold">{t("dashboard.revenue")}</span>
           </div>
         </div>
@@ -78,8 +78,8 @@ export function RevenueChart({ data }: { data?: Array<{ label: string; value: nu
         <AreaChart data={chartData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.22} />
-              <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
+              <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.22} />
+              <stop offset="95%" stopColor="var(--accent)" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid
@@ -105,7 +105,7 @@ export function RevenueChart({ data }: { data?: Array<{ label: string; value: nu
           <Area
             type="monotone"
             dataKey="value"
-            stroke="var(--primary)"
+            stroke="var(--accent)"
             strokeWidth={2}
             fill="url(#revGradient)"
             dot={false}

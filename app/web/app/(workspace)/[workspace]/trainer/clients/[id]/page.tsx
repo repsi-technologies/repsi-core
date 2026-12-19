@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useCallback, useEffect, useState, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -139,7 +140,7 @@ function NotesTab({ clientId }: { clientId: string }) {
           <ul className="space-y-3">
             {notes.map((n) => (
               <li key={n.id} className="rounded-xl border border-[var(--border)] p-3">
-                <p className="text-xs text-[var(--text-muted)]">{new Date(n.created_at).toLocaleString()}</p>
+                <p className="text-xs text-[var(--text-muted)]">{apiDate(n.created_at).toLocaleString()}</p>
                 <p className="text-sm text-[var(--text)] whitespace-pre-wrap">{n.content}</p>
               </li>
             ))}
@@ -194,7 +195,7 @@ function SessionsTab({ clientId, clientName }: { clientId: string; clientName: s
               <Card className="p-3 flex items-center justify-between gap-2 text-sm">
                 <span>
                   <span className="block font-medium text-[var(--text)]">{s.title}</span>
-                  <span className="block text-xs text-[var(--text-muted)] flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(s.scheduled_at).toLocaleString()} · {s.duration_minutes} min</span>
+                  <span className="block text-xs text-[var(--text-muted)] flex items-center gap-1"><Calendar className="h-3 w-3" /> {apiDate(s.scheduled_at).toLocaleString()} · {s.duration_minutes} min</span>
                 </span>
                 <StatusBadge status={s.status.toLowerCase()} />
               </Card>

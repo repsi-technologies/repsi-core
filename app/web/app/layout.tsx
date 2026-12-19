@@ -3,7 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { DesktopShell } from "@/components/layout/desktop-shell";
 import { AuthProvider } from "@/components/providers/auth-provider";
-import { IBM_Plex_Sans, Noto_Sans_Tamil, Noto_Sans_Malayalam, Noto_Sans_Devanagari } from "next/font/google";
+import { Barlow_Condensed, IBM_Plex_Sans, Noto_Sans_Tamil, Noto_Sans_Malayalam, Noto_Sans_Devanagari } from "next/font/google";
 
 import { LanguageProvider } from "@/lib/i18n";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/languages";
@@ -20,6 +20,7 @@ const plex = IBM_Plex_Sans({
   display: "swap",
   variable: "--font-plex",
 });
+const barlow = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["700", "800"], display: "swap", variable: "--font-barlow" });
 const notoTamil = Noto_Sans_Tamil({ subsets: ["tamil"], weight: ["400", "600"], display: "swap", preload: false, variable: "--font-noto-ta" });
 const notoMalayalam = Noto_Sans_Malayalam({ subsets: ["malayalam"], weight: ["400", "600"], display: "swap", preload: false, variable: "--font-noto-ml" });
 const notoDevanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600"], display: "swap", preload: false, variable: "--font-noto-hi" });
@@ -29,8 +30,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF9F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#17191C" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F0F0F" },
   ],
 };
 
@@ -80,7 +81,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plex.variable} ${notoTamil.variable} ${notoMalayalam.variable} ${notoDevanagari.variable}`}
+      className={`${plex.variable} ${barlow.variable} ${notoTamil.variable} ${notoMalayalam.variable} ${notoDevanagari.variable}`}
     >
       <head>
         {/* Sets <html lang/dir> from the saved language before hydration (see lib/i18n). */}

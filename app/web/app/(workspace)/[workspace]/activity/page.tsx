@@ -1,5 +1,6 @@
 "use client";
 
+import { apiDate } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
 import { Activity, Loader2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -129,7 +130,7 @@ export default function WorkspaceActivityPage() {
                     </p>
                     {summary && <p className="text-xs text-[var(--text-secondary)] mt-0.5 break-words">{summary}</p>}
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                      by <strong>{log.actor_name || "System"}</strong> · {new Date(log.created_at).toLocaleString()}
+                      by <strong>{log.actor_name || "System"}</strong> · {apiDate(log.created_at).toLocaleString()}
                     </p>
                   </div>
                 </li>

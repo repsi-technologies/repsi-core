@@ -158,12 +158,12 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
       />
 
       {loadError ? (
-        <div role="alert" className="rounded-[12px] border border-rose-500/30 bg-rose-500/5 p-6 text-center text-sm text-rose-500">
+        <div role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-6 text-center text-sm text-rose-500">
           <p>{loadError}</p>
           <Button variant="secondary" size="sm" className="mt-3" onClick={fetchMembers}>{tr("onboarding.try_again")}</Button>
         </div>
       ) : !loading && members.length === 0 && hasFilters ? (
-        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-8 text-center text-sm text-[var(--text-muted)]">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-8 text-center text-sm text-[var(--text-muted)]">
           {tr("members.no_members_match_these_filters")}
         </div>
       ) : (

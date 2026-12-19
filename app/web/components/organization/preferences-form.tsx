@@ -60,7 +60,7 @@ export function OpeningHoursEditor({
 
   return (
     <div className="space-y-2">
-      <div className="divide-y divide-[var(--border)] rounded-[12px] border border-[var(--border)]">
+      <div className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
         {DAY_LABELS.map(({ key, label, short }) => {
           const d = value[key];
           const err = errors?.[key];
@@ -81,11 +81,11 @@ export function OpeningHoursEditor({
                   <div className="flex items-center gap-2">
                     <input type="time" aria-label={t("organization.label_opening_time", undefined, { label })} value={d.open || ""} disabled={disabled}
                       onChange={(e) => update(key, { open: e.target.value })}
-                      className={cn("h-9 rounded-[8px] border bg-[var(--surface)] px-2 text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]", err ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]")} />
+                      className={cn("h-9 rounded-lg border bg-[var(--surface)] px-2 text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]", err ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]")} />
                     <span className="text-sm text-[var(--text-muted)]">to</span>
                     <input type="time" aria-label={t("organization.label_closing_time", undefined, { label })} value={d.close || ""} disabled={disabled}
                       onChange={(e) => update(key, { close: e.target.value })}
-                      className={cn("h-9 rounded-[8px] border bg-[var(--surface)] px-2 text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]", err ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]")} />
+                      className={cn("h-9 rounded-lg border bg-[var(--surface)] px-2 text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]", err ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]")} />
                   </div>
                 )}
               </div>
@@ -204,7 +204,7 @@ export function PreferencesForm({ profile, submitLabel, disabled, onSubmit }: Pr
           <p className="text-xs text-[var(--text-muted)]">{t("organization.dates_when_the_business_is_closed")}</p>
         </div>
         {form.closed_dates.length === 0 ? (
-          <p className="flex items-center gap-2 rounded-[10px] border border-dashed border-[var(--border)] px-3 py-3 text-sm text-[var(--text-muted)]">
+          <p className="flex items-center gap-2 rounded-lg border border-dashed border-[var(--border)] px-3 py-3 text-sm text-[var(--text-muted)]">
             {richText(t("organization.calendarxno_closed_dates_added"), { calendarx: <CalendarX className="h-4 w-4" aria-hidden /> })}</p>
         ) : (
           <ul className="flex flex-wrap gap-2">

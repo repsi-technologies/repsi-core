@@ -148,7 +148,7 @@ function UserPicker({ picked, setPicked }: { picked: { id: string; name: string 
     <div>
       <Field label="Find users"><TextInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or email" /></Field>
       {(res.data ?? []).length > 0 && <ul className="mt-1 rounded-md border border-[var(--border)] text-sm">{res.data!.map((u) => <li key={u.id}><button className="w-full px-3 py-1.5 text-left hover:bg-[var(--surface-secondary)]" onClick={() => { if (!picked.some((p) => p.id === u.id)) setPicked([...picked, { id: u.id, name: u.full_name }]); setQ(""); }}>{u.full_name} <span className="text-[var(--text-muted)]">{u.email}</span></button></li>)}</ul>}
-      <div className="mt-2 flex flex-wrap gap-1.5">{picked.map((p) => <button key={p.id} onClick={() => setPicked(picked.filter((x) => x.id !== p.id))} className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-xs" title="Remove">{p.name} ×</button>)}</div>
+      <div className="mt-2 flex flex-wrap gap-1.5">{picked.map((p) => <button key={p.id} onClick={() => setPicked(picked.filter((x) => x.id !== p.id))} className="rounded-lg bg-[var(--primary-soft)] px-2 py-0.5 text-xs" title="Remove">{p.name} ×</button>)}</div>
     </div>
   );
 }

@@ -78,7 +78,7 @@ function SuccessContent() {
         {order.needs_review && (
           <p className="mt-2 text-xs text-[var(--text-muted)]">Our team will double-check this payment; no action is needed.</p>
         )}
-        <Link href="/pay" className="mt-5 inline-flex h-12 items-center justify-center rounded-[8px] bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
+        <Link href="/pay" className="mt-5 inline-flex h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
           View billing & invoice
         </Link>
       </PayCard>

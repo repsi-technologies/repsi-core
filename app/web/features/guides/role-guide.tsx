@@ -141,7 +141,7 @@ function Checklist({ block, query }: { block: Extract<GuideBlock, { type: "check
               />
               <span
                 className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--primary)] peer-focus-visible:ring-offset-2 ${
-                  done[i] ? "border-[var(--primary)] bg-[var(--primary)] text-white" : "border-[var(--border-strong)]"
+                  done[i] ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border-strong)]"
                 }`}
                 aria-hidden
               >
@@ -211,9 +211,9 @@ function FeeCalculator() {
             type="button"
             onClick={() => setMonths(m)}
             aria-pressed={months === m}
-            className={`rounded-full border px-3 py-1 text-sm transition-colors ${
+            className={`rounded-lg border px-3 py-1 text-sm transition-colors ${
               months === m
-                ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                 : "border-[var(--border)] text-[var(--text)] hover:border-[var(--primary)]"
             }`}
           >
@@ -435,9 +435,9 @@ export function RoleGuide({ guide }: { guide: Guide }) {
                   key={r}
                   href={g.path}
                   aria-current={current ? "page" : undefined}
-                  className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+                  className={`rounded-lg border px-4 py-1.5 text-sm font-medium transition-colors ${
                     current
-                      ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                      ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                       : "border-[var(--border)] bg-[var(--background)] text-[var(--text)] hover:border-[var(--primary)]"
                   }`}
                 >
@@ -476,7 +476,7 @@ export function RoleGuide({ guide }: { guide: Guide }) {
             </div>
             <a
               href={APP_URL}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 py-3 font-semibold text-white hover:bg-[var(--primary-hover)]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 py-3 font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
             >
               <Smartphone className="h-4 w-4" aria-hidden /> Open REPSI
             </a>
@@ -505,7 +505,7 @@ export function RoleGuide({ guide }: { guide: Guide }) {
           <a
             key={s.id}
             href={`#${s.id}`}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm ${
               active === s.id ? "bg-[var(--primary-soft)] font-semibold text-[var(--primary)]" : "text-[var(--text-muted)]"
             }`}
           >
@@ -550,7 +550,7 @@ export function RoleGuide({ guide }: { guide: Guide }) {
               <p className="mt-1 text-[var(--text-muted)]">Try a shorter word, or another guide:</p>
               <div className="mt-4 flex justify-center gap-2">
                 {others.map((g) => (
-                  <Link key={g.role} href={g.path} className="rounded-full border border-[var(--border)] px-4 py-1.5 text-sm hover:border-[var(--primary)]">
+                  <Link key={g.role} href={g.path} className="rounded-lg border border-[var(--border)] px-4 py-1.5 text-sm hover:border-[var(--primary)]">
                     {g.label}
                   </Link>
                 ))}
@@ -577,7 +577,7 @@ export function RoleGuide({ guide }: { guide: Guide }) {
                   </div>
                   <div className="flex items-center gap-1.5">
                     {s.where?.map((w) => (
-                      <span key={w} className="rounded-full bg-[var(--background-secondary)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)]">
+                      <span key={w} className="rounded-lg bg-[var(--background-secondary)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)]">
                         {w}
                       </span>
                     ))}

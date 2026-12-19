@@ -110,7 +110,7 @@ export function PricingSection() {
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-10">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--primary)]/10 border border-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase tracking-wider">
             Simple & Transparent Pricing
           </span>
           <h2 className="text-3xl sm:text-5xl font-black text-[var(--text)] tracking-tight leading-tight">
@@ -147,7 +147,7 @@ export function PricingSection() {
                 }`}
               >
                 <span>Yearly</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-black uppercase bg-white/20 text-white">
+                <span className="text-[10px] px-2 py-0.5 rounded-lg font-black uppercase bg-white/20 text-white">
                   SAVE UP TO 20%
                 </span>
               </button>
@@ -231,7 +231,7 @@ export function PricingSection() {
                   {/* Reserved Badge Slot */}
                   <div className="h-7 mb-2 flex items-center justify-center">
                     {tier.badge ? (
-                      <span className="px-3 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-black tracking-wide uppercase shadow-2xs">
+                      <span className="px-3 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-black tracking-wide uppercase shadow-2xs">
                         {tier.badge}
                       </span>
                     ) : (
@@ -243,7 +243,7 @@ export function PricingSection() {
                     <div className="flex items-center justify-between">
                       <h3 className="text-xl font-black text-[var(--text)] tracking-tight">{tier.name}</h3>
                       {recommendedTier.toLowerCase() === tier.id && (
-                        <span className="text-[10px] font-bold text-[var(--primary-dark)] bg-[var(--primary)]/10 px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-bold text-[var(--primary-dark)] bg-[var(--primary)]/10 px-2 py-0.5 rounded-lg">
                           Fits Your Gym
                         </span>
                       )}
