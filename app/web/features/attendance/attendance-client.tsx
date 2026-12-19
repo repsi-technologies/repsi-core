@@ -21,6 +21,7 @@ import {
   X,
   ArrowRight,
   ExternalLink,
+  TabletSmartphone,
   Settings,
   History,
   BarChart3,
@@ -386,6 +387,12 @@ export function AttendanceClient() {
                 <QrCode className="w-3.5 h-3.5" />
                 <span>{t("attendance.show_qr_pass")}</span>
               </Button>
+              <Link href={`/${workspace}/attendance/tablets`}>
+                <Button variant="outline" size="sm" className="text-xs gap-1.5 h-9 cursor-pointer">
+                  <TabletSmartphone className="w-3.5 h-3.5" />
+                  <span>Check-in tablets</span>
+                </Button>
+              </Link>
               <Link href={`/${workspace}/attendance/display`}>
                 <Button
                   variant="outline"

@@ -31,6 +31,7 @@ import {
   Target,
   Globe,
   Megaphone,
+  PartyPopper,
   TicketPercent,
   LifeBuoy,
   FileText,
@@ -83,6 +84,7 @@ const ownerNavGroups: NavGroupDef[] = [
       { label: "Attendance", path: "/attendance", icon: CalendarCheck },
       { label: "Trainers", path: "/trainers", icon: Dumbbell },
       { label: "Classes", path: "/classes", icon: Calendar },
+      { label: "Events", path: "/events", icon: PartyPopper },
       { label: "Payments", path: "/payments", icon: Banknote },
       { label: "Receipts & Day Close", path: "/payments/finance", icon: Receipt },
       { label: "Offers & Coupons", path: "/memberships/offers", icon: TicketPercent },
@@ -144,6 +146,7 @@ const memberNavGroups: NavGroupDef[] = [
       { label: "Trainer Chat", path: "/chat", icon: MessageSquare },
       { label: "Digital QR Pass", path: "/member/qr", icon: QrCode },
       { label: "Book Classes", path: "/member/classes", icon: Calendar },
+      { label: "Events", path: "/member/events", icon: PartyPopper },
     ],
   },
   {

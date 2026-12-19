@@ -63,6 +63,13 @@ export interface CollectionsReport {
   }[];
 }
 
+/** Paid status staff see next to a member's photo; null when the signed-in person may not see payments. */
+export interface ApiPaymentLabel {
+  status: "paid" | "due" | "expired" | "no_plan" | "exempt";
+  amount_due: number;
+  overdue: boolean;
+}
+
 export interface ApiMember {
   id: string;
   name: string;
@@ -115,6 +122,7 @@ export interface ApiCurrentlyInside {
   person_type: "member" | "trainer";
   avatar_url?: string;
   phone?: string;
+  payment?: ApiPaymentLabel | null;
   plan_name?: string;
   membership_status?: string;
   check_in_time: string;
@@ -460,7 +468,7 @@ export interface ApiAccessDecision {
 }
 
 export interface ApiAccessEligibility {
-  member: { id: string; name: string; phone?: string | null; avatar_url?: string | null; status: string; plan_name?: string | null };
+  member: { id: string; name: string; phone?: string | null; avatar_url?: string | null; status: string; plan_name?: string | null; payment?: ApiPaymentLabel | null };
   decision: ApiAccessDecision;
   can_override: boolean;
   active_visit: { id: string; check_in_time: string } | null;
@@ -617,7 +625,7 @@ export const repsiApi = {
           status: m.status || "active",
           plan: m.plan_name || "Monthly",
           joinedDate: m.joined_date || new Date().toLocaleDateString("en-GB"),
-          avatarUrl: undefined,
+          avatarUrl: m.avatar_url || undefined,
           gender: m.gender,
           emergencyContact: m.emergency_contact,
         }));
@@ -630,13 +638,25 @@ export const repsiApi = {
     }
   },
 
+  /** Set a member's photo (camera or file). Returns the updated member. */
+  async uploadMemberPhoto(id: string, file: File): Promise<any> {
+    const form = new FormData();
+    form.append("file", file);
+    return uploadAuthorized(`/members/${id}/photo`, form, "Could not save the photo");
+  },
+
+  async removeMemberPhoto(id: string): Promise<any> {
+    return memberRequest(`/members/${id}/photo`, "DELETE", undefined, "Could not remove the photo");
+  },
+
   async createMember(member: {
     name: string;
-    email: string;
+    email?: string;
     phone: string;
     password?: string;
     plan?: string;
     gender?: string;
+    dateOfBirth?: string;
     emergencyContact?: string;
     startDate?: string;
     category?: MemberCategory;
@@ -660,6 +680,7 @@ export const repsiApi = {
     if (member.password && member.password.trim()) payload.password = member.password.trim();
     if (member.startDate) payload.start_date = member.startDate;
     if (member.gender) payload.gender = member.gender;
+    if (member.dateOfBirth) payload.date_of_birth = member.dateOfBirth;
     if (member.emergencyContact) payload.emergency_contact = member.emergencyContact;
     if (member.category) payload.member_category = member.category;
     if (member.feeExempt !== undefined) payload.fee_exempt = member.feeExempt;

@@ -19,10 +19,11 @@ import {
   Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { MemberPhoto } from "@/features/members/member-photo";
+import { PaymentBadge } from "@/features/members/payment-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDate, getInitials } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { repsiApi, sectionLabel, type ApiMembership, type ApiMemberPersonalAttendance } from "@/lib/api";
 import { useMemberSections } from "@/features/members/use-member-sections";
 import { getAuthUser } from "@/lib/auth";
@@ -237,13 +238,13 @@ export default function WorkspaceMemberProfilePage(props: {
       <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-sm)]">
         <div className="flex flex-col sm:flex-row gap-4 sm:items-start sm:justify-between">
           <div className="flex items-start gap-4 min-w-0">
-            <Avatar className="h-16 w-16 flex-shrink-0">
-              <AvatarFallback className="text-lg">{getInitials(memberName)}</AvatarFallback>
-            </Avatar>
+            <MemberPhoto memberId={memberId} name={memberName} photoUrl={member.avatar_url}
+              onChange={(avatar_url) => setMember((m: any) => ({ ...m, avatar_url }))} />
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h1 className="text-xl font-bold text-[var(--text)] tracking-tight">{memberName}</h1>
                 <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                <PaymentBadge payment={member.payment} />
               </div>
               <p className="text-xs font-mono text-[var(--text-muted)] mt-0.5 break-all">ID: {member.id}</p>
               <p className="text-sm text-[var(--text-muted)] mt-0.5">

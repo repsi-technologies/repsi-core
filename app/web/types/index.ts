@@ -1,3 +1,5 @@
+import type { ApiPaymentLabel } from "@/lib/api";
+
 // ─── Shared Domain Types ──────────────────────────────────────────────────────
 // These types mirror the backend Pydantic schemas and are used across
 // all frontend features. When the FastAPI backend is integrated, the
@@ -28,6 +30,7 @@ export interface Member {
   expiry?: string | null; // ISO date string of the current membership end
   lastPayment?: number; // INR amount
   avatar?: string;
+  payment?: ApiPaymentLabel | null;
   trainerId?: string;
   notes?: string;
   /** College gyms: general | hosteller | day_scholar | staff */

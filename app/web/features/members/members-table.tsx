@@ -13,6 +13,7 @@ import {
   Ban,
   Trash2,
 } from "lucide-react";
+import { PaymentBadge } from "@/features/members/payment-badge";
 import { Badge } from "@/components/ui/badge";
 import { sectionLabel } from "@/lib/api";
 import { useMemberSections } from "@/features/members/use-member-sections";
@@ -365,9 +366,9 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
                 {/* Member */}
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8 flex-shrink-0">
+                    <Avatar className="h-12 w-12 flex-shrink-0">
                       {member.avatar && <AvatarImage src={member.avatar} alt={member.name} />}
-                      <AvatarFallback className="text-[10px]">
+                      <AvatarFallback className="text-sm">
                         {getInitials(member.name)}
                       </AvatarFallback>
                     </Avatar>
@@ -399,9 +400,12 @@ export function MembersTable({ members, onAddMember, onImportCsv, onDeleteMember
 
                 {/* Status */}
                 <td className="px-4 py-3">
-                  <Badge variant={statusBadgeVariant[member.status]}>
-                    {statusLabel[member.status]}
-                  </Badge>
+                  <span className="flex flex-col items-start gap-1.5">
+                    <Badge variant={statusBadgeVariant[member.status]}>
+                      {statusLabel[member.status]}
+                    </Badge>
+                    <PaymentBadge payment={member.payment} />
+                  </span>
                 </td>
 
                 {/* Repsi Access */}

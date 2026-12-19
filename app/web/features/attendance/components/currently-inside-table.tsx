@@ -12,11 +12,12 @@ import {
   User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PaymentBadge } from "@/features/members/payment-badge";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ApiCurrentlyInside, repsiApi } from "@/lib/api";
 import { getInitials } from "@/lib/utils";
-import { useTranslation, richText } from "@/lib/i18n";
+import { useTranslation } from "@/lib/i18n";
 
 interface CurrentlyInsideTableProps {
   members: ApiCurrentlyInside[];
@@ -116,14 +117,14 @@ export function CurrentlyInsideTable({ members, onRefresh }: CurrentlyInsideTabl
                   {/* Member Name & Avatar */}
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
-                      <Avatar className="w-8 h-8 rounded-full border border-[var(--border)]">
-                        {item.avatar_url && <AvatarImage src={item.avatar_url} />}
-                        <AvatarFallback className="text-[10px] font-bold bg-emerald-500/10 text-emerald-600">
+                      <Avatar className="h-14 w-14">
+                        {item.avatar_url && <AvatarImage src={item.avatar_url} alt="" />}
+                        <AvatarFallback className="text-base font-bold">
                           {getInitials(item.name)}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <p className="font-semibold text-[var(--text)] flex items-center gap-1.5">
+                        <p className="text-sm font-semibold text-[var(--text)] flex items-center gap-1.5">
                           <span>{item.name}</span>
                           {item.person_type === "trainer" && (
                             <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 border-blue-500/30 text-blue-600">
@@ -142,8 +143,7 @@ export function CurrentlyInsideTable({ members, onRefresh }: CurrentlyInsideTabl
                   <td className="py-3 px-4">
                     <div className="space-y-0.5">
                       <p className="font-medium text-[var(--text)]">{item.plan_name || t("attendance.standard_plan")}</p>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
-                        {richText(t("attendance.spanactive"), { span: <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> })}</span>
+                      <PaymentBadge payment={item.payment} />
                     </div>
                   </td>
 

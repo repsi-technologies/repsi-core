@@ -17,8 +17,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PaymentBadge } from "@/features/members/payment-badge";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { repsiApi, type ApiAccessEligibility } from "@/lib/api";
 import { formatDate, getInitials } from "@/lib/utils";
 import { QrCameraScanner } from "@/features/attendance/components/qr-camera-scanner";
@@ -209,11 +210,12 @@ export default function ReceptionCheckInPage() {
                         onClick={() => openPreview({ memberId: m.id })}
                         className="w-full p-3 flex items-center gap-3 text-left hover:bg-[var(--surface-hover)] focus-visible:bg-[var(--surface-hover)] outline-none"
                       >
-                        <Avatar className="h-9 w-9"><AvatarFallback>{getInitials(name)}</AvatarFallback></Avatar>
-                        <span>
+                        <Avatar className="h-12 w-12">{m.avatar_url && <AvatarImage src={m.avatar_url} alt="" />}<AvatarFallback>{getInitials(name)}</AvatarFallback></Avatar>
+                        <span className="min-w-0 flex-1">
                           <span className="block font-semibold text-sm text-[var(--text)]">{name}</span>
                           <span className="text-xs text-[var(--text-muted)]">{m.phone || m.email || m.id}</span>
                         </span>
+                        <PaymentBadge payment={m.payment} className="shrink-0" />
                       </button>
                     </li>
                   );
@@ -248,11 +250,12 @@ export default function ReceptionCheckInPage() {
           <CardContent className="p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <Avatar className="h-16 w-16"><AvatarFallback className="text-lg font-bold">{getInitials(preview.member.name)}</AvatarFallback></Avatar>
+                <Avatar className="h-28 w-28">{preview.member.avatar_url && <AvatarImage src={preview.member.avatar_url} alt="" />}<AvatarFallback className="text-3xl font-bold">{getInitials(preview.member.name)}</AvatarFallback></Avatar>
                 <div>
                   <h2 className="text-xl font-bold text-[var(--text)]">{preview.member.name}</h2>
                   <div className="flex flex-wrap items-center gap-2 mt-1">
                     <Badge variant={decision.allowed ? "active" : "cancelled"}>{decision.allowed ? "Access allowed" : "Access denied"}</Badge>
+                    <PaymentBadge payment={preview.member.payment} />
                     {preview.active_visit && <Badge variant="frozen">Inside since {timeOf(preview.active_visit.check_in_time)}</Badge>}
                   </div>
                   <p className="text-xs text-[var(--text-secondary)] mt-1.5">
