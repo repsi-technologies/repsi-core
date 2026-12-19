@@ -165,7 +165,7 @@ def get_financial_summary(
     repo = FinanceRepository(db, tenant.workspace_id)
     rev = repo.get_monthly_revenue()
     exp = repo.get_monthly_expenses()
-    dues = finance_ops.outstanding_dues(db, tenant.workspace_id, date.today())
+    dues = finance_ops.outstanding_dues(db, tenant.workspace_id, membership_lifecycle.workspace_today(db, tenant.workspace_id))
     return FinancialMetrics(
         monthly_revenue=rev,
         monthly_expenses=exp,
@@ -749,7 +749,7 @@ def list_refunds(
 
 @router.get("/dues/outstanding")
 def list_outstanding_dues(tenant: TenantContext = Depends(require_permission("payments.view")), db: Session = Depends(get_db)):
-    items = finance_ops.outstanding_dues(db, tenant.workspace_id, date.today())
+    items = finance_ops.outstanding_dues(db, tenant.workspace_id, membership_lifecycle.workspace_today(db, tenant.workspace_id))
     buckets: dict[str, float] = {}
     for d in items:
         buckets[d["age_bucket"]] = round(buckets.get(d["age_bucket"], 0) + d["balance"], 2)
@@ -774,7 +774,7 @@ def remind_outstanding_dues(
     to members with outstanding dues. At most one reminder per member per day."""
     from app.services.notify import reach_report, safe_notify
 
-    today = date.today()
+    today = membership_lifecycle.workspace_today(db, tenant.workspace_id)
     wanted = set(data.member_ids)
     dedupe = f"manual:{today.isoformat()}"
     results: list[dict] = []
@@ -858,7 +858,7 @@ def collections_report(
 ):
     """Daily collection report: each payment with who verified it, and totals per day, method,
     member category and approver. `format=csv` downloads it for the accounts office."""
-    end = end or date.today()
+    end = end or membership_lifecycle.workspace_today(db, tenant.workspace_id)
     start = start or end
     if start > end:
         raise HTTPException(status_code=422, detail="Start date must be on or before the end date.")
@@ -899,7 +899,7 @@ def reconciliation_close(
     tenant: TenantContext = Depends(require_permission("payments.manage")),
     db: Session = Depends(get_db),
 ):
-    if data.business_date > date.today():
+    if data.business_date > membership_lifecycle.workspace_today(db, tenant.workspace_id):
         raise HTTPException(status_code=422, detail="You can't close a future day.")
     rec = finance_ops.close_day(db, tenant.workspace_id, data.business_date, data.counted, tenant.user_id, data.notes)
     db.commit()

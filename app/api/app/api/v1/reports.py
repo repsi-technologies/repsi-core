@@ -19,6 +19,7 @@ from app.middleware.tenant import TenantContext
 from app.models.system import SavedReport
 from app.models.user import Workspace
 from app.services import reports as svc
+from app.services.membership_lifecycle import workspace_today
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
@@ -43,9 +44,9 @@ class SavedReportResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-def _filters(start: Optional[date], end: Optional[date], group_by: str, plan_id: Optional[str],
+def _filters(today: date, start: Optional[date], end: Optional[date], group_by: str, plan_id: Optional[str],
              branch_id: Optional[str], trainer_id: Optional[str]) -> svc.ReportFilters:
-    end = end or date.today()
+    end = end or today
     start = start or end - timedelta(days=89)
     return svc.ReportFilters(start, end, group_by, plan_id, branch_id, trainer_id)
 
@@ -59,7 +60,8 @@ def report_catalog(tenant: TenantContext = Depends(require_permission("reports.v
 def get_reports_summary(tenant: TenantContext = Depends(require_permission("reports.view")),
                         db: Session = Depends(get_db)):
     """Headline numbers for the last 30 days (replaces the old placeholder list)."""
-    f = svc.ReportFilters(date.today() - timedelta(days=29), date.today(), "month")
+    today = workspace_today(db, tenant.workspace_id)
+    f = svc.ReportFilters(today - timedelta(days=29), today, "month")
     rev = svc.revenue(db, tenant.workspace_id, f)["summary"]
     mem = svc.memberships(db, tenant.workspace_id, f)["summary"]
     att = svc.attendance(db, tenant.workspace_id, f)["summary"]
@@ -110,7 +112,7 @@ def run_saved_report(saved_id: str, tenant: TenantContext = Depends(require_perm
     if r is None or not (r.is_shared or r.created_by == tenant.user_id):
         raise HTTPException(status_code=404, detail="Saved report not found.")
     f = json.loads(r.filters or "{}")
-    end = date.fromisoformat(f["end"]) if f.get("end") else date.today()
+    end = date.fromisoformat(f["end"]) if f.get("end") else workspace_today(db, tenant.workspace_id)
     start = date.fromisoformat(f["start"]) if f.get("start") else end - timedelta(days=int(f.get("relative_days", 90)) - 1)
     return svc.run(db, tenant.workspace_id, r.report_type, svc.ReportFilters(
         start, end, f.get("group_by", "month"), f.get("plan_id"), f.get("branch_id"), f.get("trainer_id")))
@@ -128,7 +130,7 @@ def run_report(
     tenant: TenantContext = Depends(require_permission("reports.view")),
     db: Session = Depends(get_db),
 ):
-    return svc.run(db, tenant.workspace_id, report_type, _filters(start, end, group_by, plan_id, branch_id, trainer_id))
+    return svc.run(db, tenant.workspace_id, report_type, _filters(workspace_today(db, tenant.workspace_id), start, end, group_by, plan_id, branch_id, trainer_id))
 
 
 @router.get("/{report_type}/export")
@@ -146,7 +148,7 @@ def export_report(
 ):
     if not has_permission(db, tenant, "records.export"):
         raise HTTPException(status_code=403, detail="You don't have permission to export records.")
-    report = svc.run(db, tenant.workspace_id, report_type, _filters(start, end, group_by, plan_id, branch_id, trainer_id))
+    report = svc.run(db, tenant.workspace_id, report_type, _filters(workspace_today(db, tenant.workspace_id), start, end, group_by, plan_id, branch_id, trainer_id))
     ws = db.get(Workspace, tenant.workspace_id)
     name = f"{report_type}-{report['filters']['start']}-to-{report['filters']['end']}"
     if format == "xlsx":
