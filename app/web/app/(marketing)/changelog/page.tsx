@@ -7,6 +7,19 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.3.0",
+    date: "19 Dec 2026",
+    title: "Member photos, mobile number check-in, events and a new look",
+    items: [
+      "Every member can have a photo, taken with the camera or uploaded by the gym or the member. It shows in the member list, profile, payments and attendance, with a Paid, Due or Expired label beside the name.",
+      "Check in by mobile number: put a tablet at the entrance, and members type their number to see their photo and Checked in. If something needs attention it asks them to see the front desk. Amounts owed are only ever shown to staff.",
+      "Events: share gym events with your members. The dashboard also shows today's birthdays, so you can send a wish in the app.",
+      "Member counts on the dashboard: men, women, seniors, personal training, and members on each plan.",
+      "A new black and white look across the web dashboard, the website and the phone app, with a redrawn icon.",
+      "Fixes: payments recorded at the desk now count towards the membership, so paid members no longer show as due. The payments page shows only real figures. Web attendance times are correct for your time zone, attendance history and its export work again, and every member can be chosen when recording a payment.",
+    ],
+  },
+  {
     version: "0.2.9",
     date: "9 Dec 2026",
     title: "A much better Nutrition tab: photo scans, recipes, BMI and smarter tips",

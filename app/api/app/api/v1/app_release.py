@@ -7,13 +7,13 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 LATEST = {
-    "version": "0.2.9",
+    "version": "0.3.0",
     "notes": [
-        "Nutrition: scan your plate with the back or front camera, or upload a food photo, then check and swap each dish before adding it",
-        "Every dish has a picture, you can add photos to your own foods, and you can log single pieces like one idli or one gulab jamun",
-        "A Search tab for food, plus Meals & Recipes: save meals, home recipes split into servings, and whole-day plans to log in one tap",
-        "BMI speedometer in the calculator, an animated calorie ring, and tips when protein is low or you go over",
-        "Your walks and calories burned now show on the Nutrition tab",
+        "Member photos on lists, profiles and attendance, with a clear Paid, Due or Expired label on each person",
+        "Check in at the entrance by typing a mobile number on a tablet: open Check-in Tablets to set one up",
+        "Gym events, today's birthdays, and member counts by group and by plan",
+        "A new black and white look with bigger headlines, larger photos and a redrawn app icon",
+        "Fixes: payments recorded at the desk now clear what a member owes, and adding a member keeps their name",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",
