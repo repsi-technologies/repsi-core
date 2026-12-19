@@ -5,7 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.models.member import Member, Membership
+from app.models.finance import Invoice
+from app.models.member import Member, Membership, MemberStatus
 from app.models.system import Notification
 from app.models.user import User
 from tests.conftest import TestingSessionLocal
@@ -287,3 +288,73 @@ def test_dashboard_member_breakdown():
     b = client.get(f"{API}/dashboard/metrics", headers=gym.headers["OWNER"]).json()["member_breakdown"]
     assert (b["total"], b["male"], b["female"], b["not_set"], b["senior"], b["personal_training"]) == (2, 1, 1, 0, 1, 1)
     assert [p["value"] for p in b["by_plan"]] == [1]
+
+
+# ─── Payments recorded without naming a membership ─────────────────────
+
+
+def _pay(gym, amount, member_id=None, **extra):
+    r = client.post(f"{API}/payments/", headers=gym.headers["OWNER"],
+                    json={"member_id": member_id or gym.member_id, "amount": amount, "method": "cash", **extra})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def _label(gym):
+    return client.get(f"{API}/members/{gym.member_id}", headers=gym.headers["OWNER"]).json()["payment"]
+
+
+def _membership_id(gym):
+    with TestingSessionLocal() as db:
+        return db.query(Membership.id).filter(Membership.member_id == gym.member_id).order_by(Membership.start_date).first()[0]
+
+
+def test_a_payment_without_a_membership_settles_what_the_member_owes():
+    gym = make_gym("Desk Pay Gym")
+    _pay(gym, 500)
+    assert (_label(gym)["status"], _label(gym)["amount_due"]) == ("due", 1000.0)
+    detail = client.get(f"{API}/memberships/{_membership_id(gym)}", headers=gym.headers["OWNER"]).json()
+    assert (detail["amount_paid"], detail["balance_due"], detail["payment_status"]) == (500.0, 1000.0, "partial")
+    too_much = client.post(f"{API}/payments/", headers=gym.headers["OWNER"], json={
+        "member_id": gym.member_id, "amount": 1500, "method": "cash", "membership_id": _membership_id(gym)})
+    assert too_much.status_code == 422
+    _pay(gym, 1000)
+    assert _label(gym)["status"] == "paid"
+    assert client.get(f"{API}/payments/summary", headers=gym.headers["OWNER"]).json()["pending_dues"] == 0
+
+
+def test_unnamed_payments_go_to_the_oldest_membership_first_even_a_cancelled_one():
+    gym = make_gym("Oldest First Gym")
+    with TestingSessionLocal() as db:
+        db.add(Membership(workspace_id=gym.id, member_id=gym.member_id, plan_id=gym.plan_id, price_paid=1500.0,
+                          start_date=date.today() - timedelta(days=60), end_date=date.today() - timedelta(days=30),
+                          status=MemberStatus.CANCELLED))
+        db.commit()
+    _pay(gym, 1500)  # paid for the old membership; the current one is still owed
+    assert (_label(gym)["status"], _label(gym)["amount_due"]) == ("due", 1500.0)
+    _pay(gym, 1500)
+    assert _label(gym)["status"] == "paid"
+
+
+def test_unnamed_payment_never_clears_another_members_dues():
+    gym = make_gym("Other Payer Gym")
+    _pay(gym, 1500, member_id=gym.other_member_id)
+    assert _label(gym)["status"] == "due"
+
+
+def test_unnamed_payment_reduces_a_membership_bill_the_member_already_raised():
+    gym = make_gym("Raised Bill Gym")
+    with TestingSessionLocal() as db:
+        db.add(Invoice(workspace_id=gym.id, invoice_number=f"INV-{gym.slug}", member_id=gym.member_id, subtotal=1500,
+                       membership_id=_membership_id(gym), total_amount=1500, status="pending", due_date=date.today()))
+        db.commit()
+    _pay(gym, 1500)
+    assert _label(gym)["status"] == "paid"
+
+
+def test_staff_payment_list_names_the_member_newest_first():
+    gym = make_gym("Ledger Gym")
+    _pay(gym, 300)
+    _pay(gym, 200, member_id=gym.other_member_id)
+    rows = client.get(f"{API}/payments/", headers=gym.headers["OWNER"]).json()
+    assert [(r["member_name"], r["amount"]) for r in rows] == [("Noor Walkin", 200), ("Mia Member", 300)]

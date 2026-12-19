@@ -33,6 +33,7 @@ from app.models.finance import Payment, PaymentStatus
 from app.models.member import Member, Membership, MembershipPlan, MemberStatus
 from app.models.member_records import MembershipEvent, MembershipFreeze
 from app.models.user import Workspace
+from app.services.membership_balance import membership_payments
 
 logger = logging.getLogger(__name__)
 
@@ -139,12 +140,8 @@ def used_freeze_days(db: Session, membership: Membership) -> int:
 
 
 def amount_paid(db: Session, membership: Membership) -> float:
-    rows = db.query(Payment).filter(
-        Payment.workspace_id == membership.workspace_id,
-        Payment.membership_id == membership.id,
-        Payment.status == PaymentStatus.SUCCESS,
-    ).all()
-    return round(sum(p.amount for p in rows), 2)
+    paid, _ = membership_payments(db, membership.workspace_id, [membership.member_id])
+    return paid.get(membership.id, 0.0)
 
 
 def has_overlapping_period(db: Session, member_id: str, workspace_id: str, start: date, end: date,

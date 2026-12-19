@@ -24,6 +24,7 @@ from app.schemas.payment_settings import (
 
 from app.core.storage import LOCAL_ROOT, detect_mime_type, get_storage
 from app.services import proof_check
+from app.services.membership_balance import membership_payments
 
 # Base directory for private uploads (local storage backend)
 UPLOADS_BASE_DIR = LOCAL_ROOT
@@ -70,16 +71,12 @@ class ManualPaymentService:
             .order_by(Membership.start_date.desc())
             .all()
         )
+        paid_by_ms, _ = membership_payments(self.db, self.workspace_id, [member.id])
         for ms in memberships:
             if self.db.query(Invoice.id).filter(
                     Invoice.workspace_id == self.workspace_id, Invoice.membership_id == ms.id).first():
                 continue
-            paid = self.db.query(func.coalesce(func.sum(Payment.amount), 0.0)).filter(
-                Payment.workspace_id == self.workspace_id,
-                Payment.membership_id == ms.id,
-                Payment.status == PaymentStatus.SUCCESS,
-            ).scalar() or 0.0
-            balance = round((ms.price_paid or 0.0) - float(paid), 2)
+            balance = round((ms.price_paid or 0.0) - paid_by_ms.get(ms.id, 0.0), 2)
             if balance > 0.01:
                 return ms, balance
         return None, 0.0

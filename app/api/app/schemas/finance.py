@@ -18,6 +18,7 @@ class PaymentResponse(BaseModel):
     id: str
     workspace_id: str
     member_id: str
+    member_name: Optional[str] = None  # filled in the staff list
     amount: float
     currency: str
     method: PaymentMethod
