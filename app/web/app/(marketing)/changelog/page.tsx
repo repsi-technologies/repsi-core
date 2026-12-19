@@ -8,7 +8,7 @@ type Release = { version: string; date: string; title: string; items: string[] }
 const RELEASES: Release[] = [
   {
     version: "0.3.0",
-    date: "19 Dec 2026",
+    date: "20 Dec 2026",
     title: "Member photos, mobile number check-in, events and a new look",
     items: [
       "Every member can have a photo, taken with the camera or uploaded by the gym or the member. It shows in the member list, profile, payments and attendance, with a Paid, Due or Expired label beside the name.",
@@ -16,7 +16,7 @@ const RELEASES: Release[] = [
       "Events: share gym events with your members. The dashboard also shows today's birthdays, so you can send a wish in the app.",
       "Member counts on the dashboard: men, women, seniors, personal training, and members on each plan.",
       "A new black and white look across the web dashboard, the website and the phone app, with a redrawn icon.",
-      "Fixes: payments recorded at the desk now count towards the membership, so paid members no longer show as due. The payments page shows only real figures. Web attendance times are correct for your time zone, attendance history and its export work again, and every member can be chosen when recording a payment.",
+      "Fixes: payments recorded at the desk now count towards the membership, so paid members no longer show as due. The payments page shows only real figures. Web attendance times are correct for your time zone, attendance history and its export work again, every member can be chosen when recording a payment, and reports and step counts are right just after midnight.",
     ],
   },
   {

@@ -13,7 +13,7 @@ LATEST = {
         "Check in at the entrance by typing a mobile number on a tablet: open Check-in Tablets to set one up",
         "Gym events, today's birthdays, and member counts by group and by plan",
         "A new black and white look with bigger headlines, larger photos and a redrawn app icon",
-        "Fixes: payments recorded at the desk now clear what a member owes, and adding a member keeps their name",
+        "Fixes: payments recorded at the desk now clear what a member owes, adding a member keeps their name, and reports and step counts are right just after midnight",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",
