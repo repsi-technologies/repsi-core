@@ -879,7 +879,7 @@ export const Lanyard = ({
   anchor = 'center',
   strapLength = 0.42,
   strapImage,
-  strapColor = '#E25822',
+  strapColor = '#FF5A1F',
   strapWidth = 0.65,
   metal = 'silver',
   gravity = 1,

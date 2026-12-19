@@ -38,7 +38,7 @@ const CARDS = [
 export function DownloadSection() {
   const reduce = useReducedMotion();
   return (
-    <section id="download" className="w-full bg-[#17191C] text-white py-16 sm:py-24 lg:py-28 overflow-hidden relative border-b border-[#2E3237]">
+    <section id="download" className="on-ink w-full bg-[#111111] text-white py-16 sm:py-24 lg:py-28 overflow-hidden relative border-b border-[#262626]">
       {/* Subtle Grid & Ambient Orange Glow */}
       <div
         aria-hidden
@@ -52,10 +52,6 @@ export function DownloadSection() {
             "radial-gradient(ellipse 75% 70% at 50% 45%, #000 10%, transparent 100%)",
         }}
       />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-36 left-1/2 -translate-x-1/2 w-[820px] h-[440px] rounded-full bg-[#E25822]/22 blur-[140px]"
-      />
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 16 }}
@@ -64,7 +60,7 @@ export function DownloadSection() {
           transition={{ duration: 0.6, ease: EASE }}
           className="text-center max-w-2xl mx-auto mb-12"
         >
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#FF8A5B] bg-[#E25822]/15 border border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#FF8A5B] bg-[#FF5A1F]/15 border border-[#FF5A1F]/30 mb-4">
             Cross-Platform
           </span>
           <h2 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] tracking-tight leading-[1.12]">
@@ -82,7 +78,7 @@ export function DownloadSection() {
             const inner = (
               <>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-[#FF8A5B] transition-colors duration-200 group-hover:bg-[#E25822] group-hover:text-white group-hover:border-[#E25822]">
+                  <span className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-[#FF8A5B] transition-colors duration-200 group-hover:bg-[#FF5A1F] group-hover:text-white group-hover:border-[#FF5A1F]">
                     <Icon className="w-6 h-6" aria-hidden />
                   </span>
                   <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-white/70">

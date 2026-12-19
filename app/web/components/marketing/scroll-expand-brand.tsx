@@ -63,7 +63,7 @@ export function ScrollExpandBrand() {
     <section
       id="why-repsi"
       ref={containerRef}
-      className="relative w-full bg-[#FAF9F6] text-[#191919] py-20 sm:py-28 lg:py-36 border-b border-[#E7E4DE] overflow-hidden"
+      className="relative w-full bg-[#F5F5F5] text-[#111111] py-20 sm:py-28 lg:py-36 border-b border-[#E0E0E0] overflow-hidden"
     >
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col items-center justify-center">
         {/* Animated Brand Reveal Container */}
@@ -81,16 +81,16 @@ export function ScrollExpandBrand() {
                   borderRadius: containerRadius,
                 }
           }
-          className="relative bg-white border border-[#E7E4DE] shadow-xl shadow-black/[0.03] overflow-hidden flex flex-col items-center justify-center p-8 sm:p-12 lg:p-16 transition-shadow duration-300"
+          className="relative bg-white border border-[#E0E0E0] shadow-xl shadow-black/[0.03] overflow-hidden flex flex-col items-center justify-center p-8 sm:p-12 lg:p-16 transition-shadow duration-300"
         >
           {/* Subtle warm ambient radial glows (fades in as container expands) */}
           <motion.div
             style={shouldReduceMotion ? { opacity: 0.8 } : { opacity: ambientGlowOpacity }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[360px] bg-gradient-to-r from-[#FDF1EB] via-[#FFF5F1] to-[#FDF1EB] rounded-full blur-3xl pointer-events-none -z-10"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[360px] bg-gradient-to-r from-[#EDEDED] via-[#FFF5F1] to-[#EDEDED] rounded-full blur-3xl pointer-events-none -z-10"
           />
           <motion.div
             style={shouldReduceMotion ? { opacity: 0.6 } : { opacity: ambientGlowOpacity }}
-            className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[450px] h-[200px] bg-[#E25822]/10 rounded-full blur-3xl pointer-events-none -z-10"
+            className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[450px] h-[200px] bg-[#FF5A1F]/10 rounded-full blur-3xl pointer-events-none -z-10"
           />
 
           {/* Centered Official REPSI Logo */}
@@ -118,10 +118,10 @@ export function ScrollExpandBrand() {
               }
               className="mt-10 sm:mt-12 text-center select-none"
             >
-              <p className="text-xs sm:text-sm md:text-base font-semibold tracking-wider uppercase text-[#62666D]">
+              <p className="text-xs sm:text-sm md:text-base font-semibold tracking-wider uppercase text-[#595959]">
                 The Operating System for Modern Fitness Businesses
               </p>
-              <div className="mt-2.5 mx-auto w-12 h-0.5 rounded-full bg-[#E25822]" />
+              <div className="mt-2.5 mx-auto w-12 h-0.5 rounded-full bg-[#FF5A1F]" />
             </motion.div>
           </div>
         </motion.div>

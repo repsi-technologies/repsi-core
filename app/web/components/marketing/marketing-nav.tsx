@@ -104,7 +104,7 @@ export function MarketingNav() {
 
   const logoSrc = "/logos/logo-dark.png";
   const defaultLinkClass =
-    "text-[var(--text)] hover:text-[#E25822] transition-colors";
+    "text-[var(--text)] hover:text-[var(--brand-text)] transition-colors";
   const dropdownBg = "bg-[var(--surface)] backdrop-blur-xl border-[var(--border)] shadow-xl";
   const dropdownItemText = "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]";
 
@@ -137,7 +137,7 @@ export function MarketingNav() {
               alt="REPSI"
               width={160}
               height={50}
-              className="h-7 sm:h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] dark:invert"
+              className="h-7 sm:h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] brand-logo"
               priority
             />
           </Link>
@@ -189,8 +189,8 @@ export function MarketingNav() {
               href="/login"
               className={`text-sm font-semibold py-2 transition-colors ${
                 isHome
-                  ? "text-[#191919] hover:text-[#E25822] drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]"
-                  : "text-[#191919] hover:text-[#E25822]"
+                  ? "text-[#111111] hover:text-[var(--brand-text)] drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]"
+                  : "text-[#111111] hover:text-[var(--brand-text)]"
               }`}
             >
               {t("auth.signIn", "Sign in")}
@@ -198,7 +198,7 @@ export function MarketingNav() {
 
             <Link
               href="/signup"
-              className="group inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#E25822]/25 hover:shadow-md active:scale-95"
+              className="group inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold transition-all shadow-sm hover:shadow-md active:scale-95"
             >
               <span>{t("marketing.startFree", "Start for Free")} →</span>
             </Link>
@@ -208,7 +208,7 @@ export function MarketingNav() {
           <div className="lg:hidden flex items-center">
             <button
               onClick={() => setMobileOpen(true)}
-              className="p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#191919] hover:bg-black/5 transition-colors cursor-pointer"
+              className="p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#111111] hover:bg-black/5 transition-colors cursor-pointer"
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
@@ -237,16 +237,16 @@ export function MarketingNav() {
               role="dialog"
               aria-modal="true"
               aria-label="Mobile navigation"
-              className="fixed inset-y-0 right-0 w-3/5 xs:w-1/2 min-w-[240px] max-w-[320px] h-[100dvh] bg-white border-l border-[#E7E4DE] shadow-2xl flex flex-col justify-between overflow-hidden text-[#191919] animate-in slide-in-from-right duration-200"
+              className="fixed inset-y-0 right-0 w-3/5 xs:w-1/2 min-w-[240px] max-w-[320px] h-[100dvh] bg-white border-l border-[#E0E0E0] shadow-2xl flex flex-col justify-between overflow-hidden text-[#111111] animate-in slide-in-from-right duration-200"
             >
               {/* Header with Close Button */}
-              <div className="flex items-center justify-between h-[64px] sm:h-[72px] px-5 border-b border-[#E7E4DE] shrink-0 bg-[#FAF9F6]">
-                <span className="font-heading font-extrabold text-sm tracking-wider text-[#191919]">
+              <div className="flex items-center justify-between h-[64px] sm:h-[72px] px-5 border-b border-[#E0E0E0] shrink-0 bg-[#F5F5F5]">
+                <span className="font-heading font-extrabold text-sm tracking-wider text-[#111111]">
                   Menu
                 </span>
                 <button
                   onClick={() => setMobileOpen(false)}
-                  className="p-2 rounded-lg text-[#191919] hover:bg-black/5 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  className="p-2 rounded-lg text-[#111111] hover:bg-black/5 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                   aria-label="Close navigation menu"
                 >
                   <X className="w-5 h-5" />
@@ -261,22 +261,22 @@ export function MarketingNav() {
                       <Link
                         href={item.href}
                         onClick={() => setMobileOpen(false)}
-                        className="block text-sm font-bold text-[#191919] hover:text-[#E25822] py-1 transition-colors"
+                        className="block text-sm font-bold text-[#111111] hover:text-[var(--brand-text)] py-1 transition-colors"
                       >
                         {tr(item.title)}
                       </Link>
                     ) : (
                       <>
-                        <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#858890] pt-1">
+                        <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#666666] pt-1">
                           {tr(item.title)}
                         </h4>
-                        <div className="flex flex-col gap-1 pl-1.5 border-l-2 border-[#E7E4DE]/60 ml-0.5">
+                        <div className="flex flex-col gap-1 pl-1.5 border-l-2 border-[#E0E0E0]/60 ml-0.5">
                           {item.links?.map((link) => (
                             <Link
                               key={tr(link.label)}
                               href={link.href}
                               onClick={() => setMobileOpen(false)}
-                              className="block py-1 text-xs font-medium text-[#62666D] hover:text-[#E25822] transition-colors truncate"
+                              className="block py-1 text-xs font-medium text-[#595959] hover:text-[var(--brand-text)] transition-colors truncate"
                             >
                               {tr(link.label)}
                             </Link>
@@ -289,7 +289,7 @@ export function MarketingNav() {
               </div>
 
               {/* Bottom Actions */}
-              <div className="p-4 sm:p-5 pt-3 border-t border-[#E7E4DE] flex flex-col gap-2 shrink-0 bg-[#FAF9F6]">
+              <div className="p-4 sm:p-5 pt-3 border-t border-[#E0E0E0] flex flex-col gap-2 shrink-0 bg-[#F5F5F5]">
                 <div className="flex items-center justify-center gap-2">
                   <LanguageSelector />
                   <ThemeToggle />
@@ -297,14 +297,14 @@ export function MarketingNav() {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full min-h-[40px] flex items-center justify-center py-2 text-xs font-bold border border-[#E7E4DE] bg-white rounded-full transition-colors hover:bg-[#FAF9F6] text-[#191919] shadow-2xs"
+                  className="w-full min-h-[40px] flex items-center justify-center py-2 text-xs font-bold border border-[#E0E0E0] bg-white rounded-none transition-colors hover:bg-[#F5F5F5] text-[#111111] shadow-2xs"
                 >
                   {t("auth.signIn", "Sign in")}
                 </Link>
                 <Link
                   href="/signup"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full min-h-[40px] flex items-center justify-center py-2 text-xs font-bold bg-[#E25822] hover:bg-[#C94715] text-white rounded-full shadow-sm shadow-[#E25822]/30 transition-all active:scale-95"
+                  className="w-full min-h-[40px] flex items-center justify-center py-2 text-xs font-bold bg-[#FF5A1F] hover:bg-[#E04A12] text-white rounded-none shadow-sm shadow-[#FF5A1F]/30 transition-all active:scale-95"
                 >
                   {t("marketing.startFree", "Start for Free")} →
                 </Link>

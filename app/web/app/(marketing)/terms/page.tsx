@@ -13,7 +13,7 @@ export default function TermsOfServicePage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[#E25822] mb-8 transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--brand-text)] mb-8 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
@@ -24,14 +24,14 @@ export default function TermsOfServicePage() {
             <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[var(--text)]">
               Terms of Service & Cancellation Policy
             </h1>
-            <p className="text-xs text-[#6B6F76] mt-2">
+            <p className="text-xs text-[#595959] mt-2">
               Effective Date: October 2026 • REPSI Technologies Pvt. Ltd.
             </p>
           </div>
 
           <div className="space-y-6 text-sm text-[#4A4E54] leading-relaxed">
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#17191C]">
+              <h2 className="font-heading font-bold text-lg text-[#111111]">
                 1. Acceptance of Terms
               </h2>
               <p>
@@ -40,7 +40,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#17191C]">
+              <h2 className="font-heading font-bold text-lg text-[#111111]">
                 2. Subscription & Free Trial
               </h2>
               <p>
@@ -49,7 +49,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#17191C]">
+              <h2 className="font-heading font-bold text-lg text-[#111111]">
                 3. Cancellation & Refund Policy
               </h2>
               <p>
@@ -58,12 +58,12 @@ export default function TermsOfServicePage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#17191C]">
+              <h2 className="font-heading font-bold text-lg text-[#111111]">
                 4. Availability & Support
               </h2>
               <p>
                 We strive for 99.9% platform uptime for all cloud gate controllers and database sync. Official customer support is available via WhatsApp and email at{" "}
-                <a href="mailto:support@repsi.app" className="text-[#E25822] font-semibold underline">
+                <a href="mailto:support@repsi.app" className="text-[var(--brand-text)] font-semibold underline">
                   support@repsi.app
                 </a>.
               </p>

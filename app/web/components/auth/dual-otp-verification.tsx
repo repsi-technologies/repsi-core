@@ -271,7 +271,7 @@ export function DualOtpVerification({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Informational intro */}
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle,#F7F7F5)] p-3 text-xs text-[var(--text-secondary)]">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle,#F5F5F5)] p-3 text-xs text-[var(--text-secondary)]">
         <p className="font-semibold text-[var(--text)]">{t("auth.please_confirm_your_contact_details")}</p>
         <p className="mt-0.5">{t("auth.click")}{" "}<strong>{t("auth.send_code")}</strong> {t("auth.for_both_your_mobile_number_and")}</p>
       </div>

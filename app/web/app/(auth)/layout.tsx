@@ -21,7 +21,7 @@ export default function AuthLayout({
             alt="REPSI"
             width={120}
             height={40}
-            className="h-6 sm:h-7 w-auto object-contain dark:invert"
+            className="h-6 sm:h-7 w-auto object-contain brand-logo"
             priority
           />
         </Link>

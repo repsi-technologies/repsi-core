@@ -7,38 +7,40 @@ and `globals.css` disagree, `globals.css` wins and this file should be updated.
 
 ## Overview
 
-Professional B2B SaaS for gym owners, front-desk staff, trainers and members. Calm warm-neutral surfaces, one
-strong orange accent, dense but readable data screens. Owners use it on a laptop at the desk; members and trainers
-mostly on phones. It should feel like a tool, not a landing page.
+Gym management for owners, front-desk staff, trainers and members. Sportswear-style: black and white, heavy
+condensed headlines, square corners, large member photos, and REPSI orange only where it means something. Owners use
+it on a laptop at the desk; members and trainers mostly on phones; the entrance tablet is read from a metre away.
+Do not use another brand's logo, typeface or marks (no three stripes).
 
 ## Colors
 
-### Brand & Accent
+### Action and accent
 | Role | Light | Dark | Token |
 |---|---|---|---|
-| Primary (actions, active nav indicator, focus ring) | `#E25822` | `#E25822` | `--primary` |
-| Primary hover | `#C94715` | `#EB6D3A` | `--primary-hover` |
-| Link / accent text | `#AC3A0E` | `#EB6D3A` | `--link`, `--primary-dark` |
-| Primary soft (selected rows, active nav bg) | `#FDF1EB` | orange 15% | `--primary-soft` |
+| Primary (buttons) | `#111111`, white text | `#FFFFFF`, black text | `--primary`, `--primary-foreground` |
+| Primary hover | `#3D3D3D` | `#D6D6D6` | `--primary-hover` |
+| Accent (active nav bar, focus ring, chart highlight, logo slash) | `#FF5A1F` | `#FF5A1F` | `--accent` |
+| Link / accent text | `#B8360A` | `#FF8552` | `--link`, `--primary-dark`, `--brand-text` |
+| Selected rows, quiet fills | `#EDEDED` | `#2E2E2E` | `--primary-soft` |
 
-Use orange for one primary action per view, the active nav item and focus. Not for large backgrounds or body text.
+`#FF5A1F` fails contrast as text on white: use `--link`. On always-black bands add `.on-ink` so `--brand-text` turns
+bright. Always pair `--primary` with `--primary-foreground`, never `text-white`.
 
-### Surface
-`--background` `#F7F7F5` / `#17191C` · `--surface` `#FFFFFF` / `#24272B` · `--surface-secondary` `#EFEEEA` / `#2E3237`
-· `--border` `#E4E2DC` / `#3A3F45` · `--border-strong` `#C9C7C1` / `#4B5158`.
-
-### Text
-`--text` `#17191C` / `#F7F7F5` · `--text-secondary` `#6B6F76` / `#A6A8AC` · `--text-disabled` `#A6A8AC` / `#70747A`.
+### Surface and text
+Neutral greys with no warm tint; values live in `globals.css` (`--background`, `--surface`, `--surface-secondary`,
+`--border`, `--border-strong`, `--text`, `--text-secondary`, `--text-disabled`). The sidebar is always dark.
 
 ### Semantic
-Success `#047857`, warning `#A16207`, error `#BE123C`, info `#475569` (light), each with a `-soft` background.
-Status is always text + colour (badge label), never colour alone.
+Success, warning, error and info each have a `-soft` background. Status is always text + colour, never colour alone.
+Payment labels are **Paid**, **Due ₹X**, **Expired**; amounts are shown to staff and the member, never on the tablet.
 
 ## Typography
 
-- Family: IBM Plex Sans (`--font-sans`, `--font-heading`), system fallback. Caveat only for marketing accents.
-- Page title 24–28px/600, section title 18px/600, body 14–15px/400, table and meta 13px, labels 13px/500.
+- Headlines: Barlow Condensed 800 (`--font-display`). `main h1` gets it, upper case, without a class; use
+  `.font-display` for other titles and large numbers. On the marketing site h1 and h2 both get it.
+- Everything else: IBM Plex Sans. Body 14–15px/400, table and meta 13px, labels 13px/500.
 - Numbers in tables, KPIs and money use `tabular-nums`. Money via `formatCurrency` (INR by default).
+- The mobile app uses Barlow Condensed 700 (sentence case): heavier weights close up the 0 at phone sizes.
 
 ## Layout
 
@@ -53,18 +55,19 @@ shadow second. Dialogs use `--shadow-lg` plus an overlay.
 
 ## Shapes
 
-Radius scale: 6 / 8 (default, buttons, inputs) / 10 / 12 (cards) / 16px. Avatars and status dots are round.
+Square. Every `--radius*` token is 0; tags and chips are rectangles. Only dots, radio buttons and spinners are round.
+Avatars are square photos. Gyms' own public sites sit in `.gym-site`, which keeps rounded corners and their own colours.
 
 ## Components
 
-- **Buttons** (`components/ui/button.tsx`): variants default (orange), secondary, outline, ghost, destructive, link;
+- **Buttons** (`components/ui/button.tsx`): variants default (black, white in dark mode), secondary, outline, ghost, destructive, link;
   sizes sm 40px, default 48px, lg 52px, icon 48/40px. `loading` prop shows a spinner and disables the button.
-- **Cards** (`card.tsx`): surface background, 1px border, 12px radius.
+- **Cards** (`card.tsx`): surface background, 1px border, square.
 - **Inputs** (`input.tsx`, `phone-input.tsx`, `country-select.tsx`): labelled, start/end icon slots, inline error.
 - **Dialogs** (`dialog.tsx`, Radix): confirm destructive or money-related actions (refund, cancel, suspend, delete).
 - **Feedback**: `skeleton.tsx`/`dashboard-skeleton.tsx` for loading, `empty-state.tsx` for empty, toasts for success.
 - **Tables**: sticky header, right-aligned numbers, row actions in a dropdown menu; become cards below `md`.
-- **Charts**: recharts; neutral gridlines, orange for the primary series, semantic colours for status series.
+- **Charts**: recharts; neutral gridlines, `--accent` for the highlighted series, semantic colours for status series.
 
 ## Do's and Don'ts
 

@@ -75,7 +75,7 @@ export default async function SolutionDetailPage({ params }: Props) {
       <JsonLd data={faqSchema} />
       <JsonLd data={breadcrumbSchema} />
 
-      <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] flex flex-col selection:bg-[var(--primary)] selection:text-black">
+      <div className="min-h-screen bg-[#111111] text-[#F5F5F5] flex flex-col selection:bg-[var(--primary)] selection:text-black">
         <MarketingNav />
 
         <main className="flex-1">
@@ -140,7 +140,7 @@ export default async function SolutionDetailPage({ params }: Props) {
           </section>
 
           {/* Key Benefits Grid */}
-          <section className="py-20 bg-[#24272B]/60 border-y border-zinc-800/60">
+          <section className="py-20 bg-[#191919]/60 border-y border-zinc-800/60">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-3xl mx-auto mb-16">
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-4">
@@ -206,7 +206,7 @@ export default async function SolutionDetailPage({ params }: Props) {
 
           {/* FAQ Section */}
           {solution.faq.length > 0 && (
-            <section className="py-20 bg-[#24272B]/40 border-t border-zinc-800/60">
+            <section className="py-20 bg-[#191919]/40 border-t border-zinc-800/60">
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-14">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--primary)]/10 text-[var(--primary-dark)] text-xs font-semibold mb-4">

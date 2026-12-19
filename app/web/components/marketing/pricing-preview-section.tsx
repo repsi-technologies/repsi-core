@@ -29,12 +29,12 @@ export function PricingPreviewSection() {
   return (
     <section
       id="pricing"
-      className="relative w-full bg-[#FAF9F6] dark:bg-[#17191C] text-[#17191C] dark:text-[#F7F7F5] py-16 sm:py-24 lg:py-28 border-b border-[#E4E2DC] dark:border-[#3A3F45] overflow-hidden font-sans"
+      className="relative w-full bg-[#F5F5F5] dark:bg-[#111111] text-[#111111] dark:text-[#F5F5F5] py-16 sm:py-24 lg:py-28 border-b border-[#E0E0E0] dark:border-[#2E2E2E] overflow-hidden font-sans"
     >
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[var(--brand-text)] bg-[#EDEDED] dark:bg-[#FF5A1F]/15 border border-[#E0E0E0] dark:border-[#FF5A1F]/30 mb-4">
             Transparent Pricing
           </span>
           <motion.h2
@@ -42,10 +42,10 @@ export function PricingPreviewSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45 }}
-            className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] text-[#17191C] dark:text-[#F7F7F5] tracking-tight leading-[1.12] mb-3"
+            className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] text-[#111111] dark:text-[#F5F5F5] tracking-tight leading-[1.12] mb-3"
           >
             {t("pricing_preview.headline", "Predictable gym software starting at")}{" "}
-            <span className="text-[#E25822] tabular-nums">
+            <span className="text-[var(--brand-text)] tabular-nums">
               {curr.symbol}
               {GLOBAL_PLANS.find((p) => p.id === "lite")?.pricing[currency].yearly.perMonth}
               {t("pricing_preview.per_month", "/month")}
@@ -57,7 +57,7 @@ export function PricingPreviewSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45, delay: 0.08 }}
-            className="text-sm sm:text-base lg:text-lg text-[#6B6F76] dark:text-[#A6A8AC] max-w-2xl mx-auto leading-relaxed font-normal"
+            className="text-sm sm:text-base lg:text-lg text-[#595959] dark:text-[#B0B0B0] max-w-2xl mx-auto leading-relaxed font-normal"
           >
             {curr.taxNote}{" "}
             {t("pricing_preview.tax_note_suffix", "Only active members count, with a 10% grace cap and zero check-in blocks.")}
@@ -65,7 +65,7 @@ export function PricingPreviewSection() {
 
           {/* Currency & Billing Switchers */}
           <div className="mt-7 flex flex-col items-center gap-3">
-            <div className="flex flex-wrap items-center justify-center gap-1 p-1 bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] rounded-full shadow-2xs">
+            <div className="flex flex-wrap items-center justify-center gap-1 p-1 bg-white dark:bg-[#191919] border border-[#E0E0E0] dark:border-[#2E2E2E] rounded-none shadow-2xs">
               {(Object.keys(CURRENCIES) as CurrencyCode[]).map((cKey) => {
                 const cItem = CURRENCIES[cKey];
                 const isSelected = currency === cKey;
@@ -76,8 +76,8 @@ export function PricingPreviewSection() {
                     onClick={() => setCurrency(cKey)}
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                       isSelected
-                        ? "bg-[#17191C] dark:bg-[#E25822] text-white shadow-xs"
-                        : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
+                        ? "bg-[#111111] dark:bg-[#FF5A1F] text-white shadow-xs"
+                        : "text-[#595959] dark:text-[#B0B0B0] hover:text-[#111111] dark:hover:text-[#F5F5F5]"
                     }`}
                   >
                     <span>{cItem.symbol}</span>
@@ -87,14 +87,14 @@ export function PricingPreviewSection() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] rounded-full shadow-2xs">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-white dark:bg-[#191919] border border-[#E0E0E0] dark:border-[#2E2E2E] rounded-none shadow-2xs">
               <button
                 type="button"
                 onClick={() => setBillingCycle("monthly")}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   billingCycle === "monthly"
-                    ? "bg-[#17191C] dark:bg-[#F7F7F5] text-white dark:text-[#17191C] shadow-xs"
-                    : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
+                    ? "bg-[#111111] dark:bg-white text-white dark:text-black shadow-xs"
+                    : "text-[#595959] dark:text-[#B0B0B0] hover:text-[#111111] dark:hover:text-[#F5F5F5]"
                 }`}
               >
                 {t("pricing_preview.cycle_monthly", "Monthly")}
@@ -104,32 +104,32 @@ export function PricingPreviewSection() {
                 onClick={() => setBillingCycle("3months")}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                   billingCycle === "3months"
-                    ? "bg-[#17191C] dark:bg-[#F7F7F5] text-white dark:text-[#17191C] shadow-xs"
-                    : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
+                    ? "bg-[#111111] dark:bg-white text-white dark:text-black shadow-xs"
+                    : "text-[#595959] dark:text-[#B0B0B0] hover:text-[#111111] dark:hover:text-[#F5F5F5]"
                 }`}
               >
                 <span>{t("pricing_preview.cycle_3months", "3 Months")}</span>
-                <span className="text-[10px] text-[#E25822] font-bold">10% OFF</span>
+                <span className="text-[10px] text-[var(--brand-text)] font-bold">10% OFF</span>
               </button>
               <button
                 type="button"
                 onClick={() => setBillingCycle("6months")}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                   billingCycle === "6months"
-                    ? "bg-[#17191C] dark:bg-[#F7F7F5] text-white dark:text-[#17191C] shadow-xs"
-                    : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
+                    ? "bg-[#111111] dark:bg-white text-white dark:text-black shadow-xs"
+                    : "text-[#595959] dark:text-[#B0B0B0] hover:text-[#111111] dark:hover:text-[#F5F5F5]"
                 }`}
               >
                 <span>{t("pricing_preview.cycle_6months", "6 Months")}</span>
-                <span className="text-[10px] text-[#E25822] font-bold">25% OFF</span>
+                <span className="text-[10px] text-[var(--brand-text)] font-bold">25% OFF</span>
               </button>
               <button
                 type="button"
                 onClick={() => setBillingCycle("yearly")}
                 className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                   billingCycle === "yearly"
-                    ? "bg-[#E25822] text-white shadow-sm shadow-[#E25822]/30"
-                    : "text-[#6B6F76] dark:text-[#A6A8AC] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
+                    : "text-[#595959] dark:text-[#B0B0B0] hover:text-[#111111] dark:hover:text-[#F5F5F5]"
                 }`}
               >
                 <span>{t("pricing_preview.cycle_yearly", "1 Year")}</span>
@@ -137,7 +137,7 @@ export function PricingPreviewSection() {
                   className={`text-[10px] font-bold px-1.5 py-0.5 rounded-lg ${
                     billingCycle === "yearly"
                       ? "bg-white/20 text-white"
-                      : "bg-[#FDF1EB] dark:bg-[#E25822]/15 text-[#E25822]"
+                      : "bg-[#EDEDED] dark:bg-[#FF5A1F]/15 text-[var(--brand-text)]"
                   }`}
                 >
                   {t("pricing_preview.save_35", "Save 35%")}
@@ -145,7 +145,7 @@ export function PricingPreviewSection() {
               </button>
             </div>
 
-            <div className="text-xs font-medium text-[#6B6F76] dark:text-[#A6A8AC]">
+            <div className="text-xs font-medium text-[#595959] dark:text-[#B0B0B0]">
               ⚡ Founder Offer: First 50 gyms worldwide lock these prices for life.
             </div>
           </div>
@@ -166,12 +166,12 @@ export function PricingPreviewSection() {
                 transition={{ duration: 0.5, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative transition-all duration-200 hover:-translate-y-1 ${
                   plan.popular
-                    ? "bg-white dark:bg-[#24272B] text-[#17191C] dark:text-[#F7F7F5] shadow-xl border-2 border-[#E25822]"
-                    : "bg-white dark:bg-[#24272B] text-[#17191C] dark:text-[#F7F7F5] shadow-xs border border-[#E4E2DC] dark:border-[#3A3F45] hover:shadow-lg"
+                    ? "bg-white dark:bg-[#191919] text-[#111111] dark:text-[#F5F5F5] shadow-xl border-2 border-[#FF5A1F]"
+                    : "bg-white dark:bg-[#191919] text-[#111111] dark:text-[#F5F5F5] shadow-xs border border-[#E0E0E0] dark:border-[#2E2E2E] hover:shadow-lg"
                 }`}
               >
                 {plan.badge && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[10.5px] font-bold tracking-wider uppercase px-3.5 py-0.5 rounded-lg shadow-xs whitespace-nowrap bg-[#E25822] text-white">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[10.5px] font-bold tracking-wider uppercase px-3.5 py-0.5 rounded-lg shadow-xs whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]">
                     {plan.badge}
                   </div>
                 )}
@@ -181,36 +181,36 @@ export function PricingPreviewSection() {
                     <h3 className="font-heading font-extrabold text-2xl tracking-tight">
                       {plan.name}
                     </h3>
-                    <div className="text-xs font-mono font-semibold text-[#6B6F76] dark:text-[#A6A8AC] mt-0.5">
+                    <div className="text-xs font-mono font-semibold text-[#595959] dark:text-[#B0B0B0] mt-0.5">
                       {plan.memberCapacity}
                     </div>
                   </div>
 
-                  <p className="text-xs sm:text-[13px] text-[#6B6F76] dark:text-[#A6A8AC] mb-5 leading-relaxed min-h-[38px]">
+                  <p className="text-xs sm:text-[13px] text-[#595959] dark:text-[#B0B0B0] mb-5 leading-relaxed min-h-[38px]">
                     {plan.tagline}
                   </p>
 
-                  <div className="mb-5 pb-5 border-b border-[#E4E2DC] dark:border-[#3A3F45]">
+                  <div className="mb-5 pb-5 border-b border-[#E0E0E0] dark:border-[#2E2E2E]">
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-4xl font-heading font-extrabold tracking-tight tabular-nums">
                         {isFree ? `${curr.symbol}0` : `${curr.symbol}${pricingInfo.perMonth.toLocaleString()}`}
                       </span>
-                      <span className="text-xs font-medium text-[#6B6F76] dark:text-[#A6A8AC]">
+                      <span className="text-xs font-medium text-[#595959] dark:text-[#B0B0B0]">
                         {isFree ? "for 14 days" : "/ month"}
                       </span>
                     </div>
-                    <div className="text-[11px] mt-1 font-mono text-[#6B6F76] dark:text-[#A6A8AC]">
+                    <div className="text-[11px] mt-1 font-mono text-[#595959] dark:text-[#B0B0B0]">
                       {pricingInfo.note}
                     </div>
                   </div>
 
                   <div className="space-y-2.5 mb-6 text-xs">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B6F76] dark:text-[#A6A8AC]">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#595959] dark:text-[#B0B0B0]">
                       Included Features
                     </div>
                     {plan.features.map((feat) => (
                       <div key={feat} className="flex items-start gap-2.5">
-                        <Check className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#E25822]" />
+                        <Check className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--brand-text)]" />
                         <span className="leading-snug">{feat}</span>
                       </div>
                     ))}
@@ -224,10 +224,10 @@ export function PricingPreviewSection() {
                         ? "/contact"
                         : `/signup?plan=${plan.id}&billing=${billingCycle}&currency=${currency}`
                     }
-                    className={`group w-full inline-flex items-center justify-center gap-2 h-11 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 active:scale-95 ${
+                    className={`group w-full inline-flex items-center justify-center gap-2 h-11 rounded-none text-xs sm:text-sm font-semibold transition-all duration-200 active:scale-95 ${
                       plan.popular
-                        ? "bg-[#E25822] hover:bg-[#C94715] text-white shadow-md shadow-[#E25822]/25"
-                        : "bg-[#FAF9F6] dark:bg-[#17191C] hover:bg-[#EFEEEA] dark:hover:bg-[#2E3237] text-[#17191C] dark:text-[#F7F7F5] border border-[#E4E2DC] dark:border-[#3A3F45]"
+                        ? "bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]"
+                        : "bg-[#F5F5F5] dark:bg-[#111111] hover:bg-[#EDEDED] dark:hover:bg-[#262626] text-[#111111] dark:text-[#F5F5F5] border border-[#E0E0E0] dark:border-[#2E2E2E]"
                     }`}
                   >
                     <span>{plan.ctaText}</span>
@@ -240,15 +240,15 @@ export function PricingPreviewSection() {
         </div>
 
         {/* Full Comparison Banner */}
-        <div className="rounded-3xl bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xs">
+        <div className="rounded-3xl bg-white dark:bg-[#191919] border border-[#E0E0E0] dark:border-[#2E2E2E] p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xs">
           <div className="space-y-2 text-center lg:text-left max-w-2xl">
             <h3 className="font-heading font-extrabold text-xl sm:text-2xl">
               Compare all 245 features, limits & add-ons
             </h3>
-            <p className="text-xs sm:text-sm text-[#6B6F76] dark:text-[#A6A8AC] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#595959] dark:text-[#B0B0B0] leading-relaxed">
               Explore the complete side-by-side comparison matrix, add-on packs (+50 member packs, extra branches, WhatsApp), and multi-currency pricing. Existing gym owners can manage subscriptions directly via <strong>Settings → Billing</strong>.
             </p>
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-1 text-xs font-medium text-[#6B6F76] dark:text-[#A6A8AC]">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-1 text-xs font-medium text-[#595959] dark:text-[#B0B0B0]">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 Fixed prices per currency
@@ -267,7 +267,7 @@ export function PricingPreviewSection() {
           <div className="shrink-0 w-full lg:w-auto">
             <Link
               href="/pricing"
-              className="w-full lg:w-auto inline-flex items-center justify-center gap-2 h-11 px-7 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-all active:scale-95"
+              className="w-full lg:w-auto inline-flex items-center justify-center gap-2 h-11 px-7 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95"
             >
               <SlidersHorizontal className="w-4 h-4" />
               <span>Compare all plans & features</span>

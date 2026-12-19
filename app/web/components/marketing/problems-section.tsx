@@ -40,7 +40,7 @@ export function ProblemsSection() {
       imageSrc: "/images/scattered-records.jpg",
       imageAlt: "Member records, notebook, spreadsheet and phone scattered on a fitness reception desk",
       badgeText: t("problems.badge_records", "3+ disconnected apps just to check member status"),
-      accentColor: "#E25822",
+      accentColor: "#FF5A1F",
     },
     {
       id: "attendance",
@@ -97,12 +97,12 @@ export function ProblemsSection() {
   return (
     <section
       id="problems"
-      className="relative w-full bg-[#FAF9F6] dark:bg-[#17191C] text-[#17191C] dark:text-[#F7F7F5] py-16 sm:py-24 lg:py-28 border-b border-[#E4E2DC] dark:border-[#3A3F45] overflow-hidden"
+      className="relative w-full bg-[#F5F5F5] dark:bg-[#111111] text-[#111111] dark:text-[#F5F5F5] py-16 sm:py-24 lg:py-28 border-b border-[#E0E0E0] dark:border-[#2E2E2E] overflow-hidden"
     >
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-10 sm:mb-14">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[var(--brand-text)] bg-[#EDEDED] dark:bg-[#FF5A1F]/15 border border-[#E0E0E0] dark:border-[#FF5A1F]/30 mb-4">
             Why Operators Switch
           </span>
           <motion.h2
@@ -110,10 +110,10 @@ export function ProblemsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45 }}
-            className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] text-[#17191C] dark:text-[#F7F7F5] tracking-tight leading-[1.12] mb-4"
+            className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] text-[#111111] dark:text-[#F5F5F5] tracking-tight leading-[1.12] mb-4"
           >
             {t("problems.title_part1", "Behind every great fitness business,")}{" "}
-            <span className="text-[#E25822]">{t("problems.title_part2", "there’s a lot to manage.")}</span>
+            <span className="text-[var(--brand-text)]">{t("problems.title_part2", "there’s a lot to manage.")}</span>
           </motion.h2>
 
           <motion.p
@@ -121,13 +121,13 @@ export function ProblemsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45, delay: 0.08 }}
-            className="text-sm sm:text-base lg:text-lg text-[#6B6F76] dark:text-[#A6A8AC] leading-relaxed max-w-2xl mx-auto font-normal"
+            className="text-sm sm:text-base lg:text-lg text-[#595959] dark:text-[#B0B0B0] leading-relaxed max-w-2xl mx-auto font-normal"
           >
             {t(
               "problems.subtitle_part1",
               "Members, attendance, payments, renewals, staff and daily operations can quickly become overwhelming across disconnected tools — until"
             )}{" "}
-            <strong className="text-[#17191C] dark:text-[#F7F7F5] font-semibold">
+            <strong className="text-[#111111] dark:text-[#F5F5F5] font-semibold">
               {t("problems.subtitle_accent", "Repsi brings your entire fitness business all into one place")}
             </strong>
             .
@@ -149,8 +149,8 @@ export function ProblemsSection() {
                   onClick={() => setActiveId(item.id)}
                   className={`w-full text-left rounded-2xl border p-4 sm:p-5 transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? "bg-white dark:bg-[#24272B] border-[#E25822] shadow-md shadow-[#E25822]/8"
-                      : "bg-white/60 dark:bg-[#24272B]/50 border-[#E4E2DC] dark:border-[#3A3F45] hover:bg-white dark:hover:bg-[#24272B] hover:border-[#C9C7C1] dark:hover:border-[#4B5158]"
+                      ? "bg-white dark:bg-[#191919] border-[#FF5A1F] shadow-md shadow-[#FF5A1F]/8"
+                      : "bg-white/60 dark:bg-[#191919]/50 border-[#E0E0E0] dark:border-[#2E2E2E] hover:bg-white dark:hover:bg-[#191919] hover:border-[#B8B8B8] dark:hover:border-[#4B5158]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -158,37 +158,37 @@ export function ProblemsSection() {
                       <span
                         className={`font-mono text-xs font-bold px-2.5 py-1 rounded-lg border shrink-0 mt-0.5 ${
                           isActive
-                            ? "bg-[#FDF1EB] dark:bg-[#E25822]/15 border-[#FACBB7] dark:border-[#E25822]/30 text-[#E25822]"
-                            : "bg-[#FAF9F6] dark:bg-[#17191C] border-[#E4E2DC] dark:border-[#3A3F45] text-[#6B6F76] dark:text-[#A6A8AC]"
+                            ? "bg-[#EDEDED] dark:bg-[#FF5A1F]/15 border-[#E0E0E0] dark:border-[#FF5A1F]/30 text-[var(--brand-text)]"
+                            : "bg-[#F5F5F5] dark:bg-[#111111] border-[#E0E0E0] dark:border-[#2E2E2E] text-[#595959] dark:text-[#B0B0B0]"
                         }`}
                       >
                         {item.number}
                       </span>
                       <div className="min-w-0">
-                        <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#6B6F76] dark:text-[#A6A8AC] block mb-0.5">
+                        <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#595959] dark:text-[#B0B0B0] block mb-0.5">
                           {item.tag}
                         </span>
-                        <h3 className="font-heading font-bold text-base sm:text-lg text-[#17191C] dark:text-[#F7F7F5] leading-snug">
+                        <h3 className="font-heading font-bold text-base sm:text-lg text-[#111111] dark:text-[#F5F5F5] leading-snug">
                           {item.title}
                         </h3>
-                        <p className="text-xs text-[#6B6F76] dark:text-[#A6A8AC] mt-1">
+                        <p className="text-xs text-[#595959] dark:text-[#B0B0B0] mt-1">
                           {item.summary}
                         </p>
                       </div>
                     </div>
                     <ArrowRight
                       className={`w-4 h-4 shrink-0 mt-1 transition-transform ${
-                        isActive ? "text-[#E25822] translate-x-0.5" : "text-[#A6A8AC]"
+                        isActive ? "text-[var(--brand-text)] translate-x-0.5" : "text-[#B0B0B0]"
                       }`}
                       aria-hidden
                     />
                   </div>
 
                   {isActive && (
-                    <div className="mt-4 pt-3.5 border-t border-[#E4E2DC] dark:border-[#3A3F45] space-y-2">
+                    <div className="mt-4 pt-3.5 border-t border-[#E0E0E0] dark:border-[#2E2E2E] space-y-2">
                       {item.descriptionPoints.map((pt) => (
-                        <div key={pt} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[#6B6F76] dark:text-[#A6A8AC] leading-relaxed">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#E25822] shrink-0 mt-1.5" />
+                        <div key={pt} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[#595959] dark:text-[#B0B0B0] leading-relaxed">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F] shrink-0 mt-1.5" />
                           <span>{pt}</span>
                         </div>
                       ))}
@@ -208,10 +208,10 @@ export function ProblemsSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
                 transition={{ duration: 0.25 }}
-                className="rounded-3xl bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] p-4 sm:p-5 shadow-lg shadow-black/[0.04]"
+                className="rounded-3xl bg-white dark:bg-[#191919] border border-[#E0E0E0] dark:border-[#2E2E2E] p-4 sm:p-5 shadow-lg shadow-black/[0.04]"
               >
                 {/* Framed Image */}
-                <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-[#E4E2DC] dark:border-[#3A3F45] bg-[#EFEEEA] dark:bg-[#17191C]">
+                <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-[#E0E0E0] dark:border-[#2E2E2E] bg-[#EDEDED] dark:bg-[#111111]">
                   <ImageWithSkeleton
                     src={activeItem.imageSrc}
                     alt={activeItem.imageAlt}
@@ -220,24 +220,24 @@ export function ProblemsSection() {
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent pointer-events-none" />
-                  <div className="absolute bottom-3 left-3 right-3 bg-white/95 dark:bg-[#17191C]/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-white/40 dark:border-[#3A3F45] flex items-center gap-2.5 shadow-sm">
-                    <AlertCircle className="w-4 h-4 text-[#E25822] shrink-0" />
-                    <span className="text-xs font-semibold text-[#17191C] dark:text-[#F7F7F5] truncate">
+                  <div className="absolute bottom-3 left-3 right-3 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-white/40 dark:border-[#2E2E2E] flex items-center gap-2.5 shadow-sm">
+                    <AlertCircle className="w-4 h-4 text-[var(--brand-text)] shrink-0" />
+                    <span className="text-xs font-semibold text-[#111111] dark:text-[#F5F5F5] truncate">
                       {activeItem.badgeText}
                     </span>
                   </div>
                 </div>
 
                 {/* With REPSI Resolution Strip */}
-                <div className="mt-4 rounded-2xl bg-[#FAF9F6] dark:bg-[#17191C] border border-[#E4E2DC] dark:border-[#3A3F45] p-4 flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 text-[#E25822] flex items-center justify-center shrink-0">
+                <div className="mt-4 rounded-2xl bg-[#F5F5F5] dark:bg-[#111111] border border-[#E0E0E0] dark:border-[#2E2E2E] p-4 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-[#EDEDED] dark:bg-[#FF5A1F]/15 border border-[#E0E0E0] dark:border-[#FF5A1F]/30 text-[var(--brand-text)] flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#E25822]">
+                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--brand-text)]">
                       With REPSI
                     </div>
-                    <p className="text-xs sm:text-sm font-semibold text-[#17191C] dark:text-[#F7F7F5] mt-0.5 leading-snug">
+                    <p className="text-xs sm:text-sm font-semibold text-[#111111] dark:text-[#F5F5F5] mt-0.5 leading-snug">
                       {activeItem.solution}
                     </p>
                   </div>
@@ -249,14 +249,14 @@ export function ProblemsSection() {
 
         {/* Bottom Transition Banner */}
         <div className="mt-10 sm:mt-14 text-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-5 py-3 rounded-lg bg-white dark:bg-[#24272B] border border-[#FACBB7] dark:border-[#E25822]/30 shadow-2xs text-xs sm:text-sm">
-            <span className="font-heading font-extrabold text-[#E25822] tracking-wider uppercase">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-5 py-3 rounded-lg bg-white dark:bg-[#191919] border border-[#E0E0E0] dark:border-[#FF5A1F]/30 shadow-2xs text-xs sm:text-sm">
+            <span className="font-heading font-extrabold text-[var(--brand-text)] tracking-wider uppercase">
               REPSI
             </span>
-            <span className="text-[#C9C7C1] dark:text-[#4B5158] hidden sm:inline">•</span>
-            <span className="text-[#17191C] dark:text-[#F7F7F5] font-medium">
+            <span className="text-[#B8B8B8] dark:text-[#4B5158] hidden sm:inline">•</span>
+            <span className="text-[#111111] dark:text-[#F5F5F5] font-medium">
               {t("problems.banner_text", "Eliminating daily friction so your fitness business runs")}{" "}
-              <span className="text-[#E25822] font-bold">
+              <span className="text-[var(--brand-text)] font-bold">
                 {t("problems.banner_accent", "all in one place.")}
               </span>
             </span>

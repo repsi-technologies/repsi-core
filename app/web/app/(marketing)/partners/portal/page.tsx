@@ -88,7 +88,7 @@ export default function PartnerPortalPage() {
 
   if (!currentPartner) {
     return (
-      <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] flex flex-col justify-between">
+      <div className="min-h-screen bg-[#111111] text-[#F5F5F5] flex flex-col justify-between">
         <MarketingNav />
         <div className="text-center py-40">
           <p className="text-zinc-400">Loading Partner Dashboard...</p>
@@ -99,7 +99,7 @@ export default function PartnerPortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
       <MarketingNav />
 
       {/* Top Bar Header */}

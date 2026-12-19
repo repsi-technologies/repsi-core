@@ -51,7 +51,7 @@ export default function BlogIndexPage() {
     : filteredBlogs;
 
   return (
-    <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
       <MarketingNav />
 
       {/* Hero Header */}
@@ -78,7 +78,7 @@ export default function BlogIndexPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search topic clusters: WhatsApp, Retention, Software, UPI..."
-                className="w-full h-12 pl-11 pr-4 bg-zinc-900/90 border border-zinc-800 rounded-xl text-sm text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/50 focus:border-[var(--primary)]/50 shadow-lg shadow-black/40 transition-all"
+                className="w-full h-12 pl-11 pr-4 bg-zinc-900/90 border border-zinc-800 rounded-xl text-sm text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/50 focus:border-[var(--primary)]/50 shadow-lg shadow-black/40 transition-all"
               />
               {searchQuery && (
                 <button
@@ -237,7 +237,7 @@ export default function BlogIndexPage() {
                         </span>
                       </div>
 
-                      <h4 className="text-base font-bold text-[#F7F7F5] group-hover:text-[var(--primary-dark)] transition-colors leading-snug line-clamp-2">
+                      <h4 className="text-base font-bold text-[#F5F5F5] group-hover:text-[var(--primary-dark)] transition-colors leading-snug line-clamp-2">
                         {post.title}
                       </h4>
 

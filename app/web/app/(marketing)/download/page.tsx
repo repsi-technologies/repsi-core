@@ -50,7 +50,7 @@ const PLATFORMS: Platform[] = [
     category: "mobile",
     name: "iPhone & iPad",
     platform: "Safari on iOS 16.4+",
-    icon: <Apple className="w-8 h-8 text-[#191919]" />,
+    icon: <Apple className="w-8 h-8 text-[#111111]" />,
     description: "Install REPSI from Safari as a web app. It opens full screen from your home screen, like any other app.",
     highlights: ["No App Store needed", "Home-screen icon, full-screen", "Always the latest version", "Same account as Android and web"],
     primary: { label: "Open REPSI for iPhone", href: PWA_URL, external: true },
@@ -83,7 +83,7 @@ const PLATFORMS: Platform[] = [
     category: "web",
     name: "Web",
     platform: "Chrome, Edge, Safari, Firefox",
-    icon: <Globe className="w-8 h-8 text-[#E25822]" />,
+    icon: <Globe className="w-8 h-8 text-[var(--brand-text)]" />,
     description: "Nothing to install. Sign in from any browser and pick up where you left off.",
     highlights: ["Always up to date", "Gym dashboard and personal fitness", "Works on any computer"],
     primary: { label: "Open REPSI on the web", href: "/login" },
@@ -93,8 +93,8 @@ const PLATFORMS: Platform[] = [
 
 function ActionLink({ action, primary }: { action: Action; primary?: boolean }) {
   const className = primary
-    ? "group w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white text-sm font-semibold shadow-sm shadow-[#E25822]/30 transition-[background-color,transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98]"
-    : "w-full inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-[#FAF9F6] hover:bg-[#F5F2ED] border border-[#E7E4DE] text-[#191919] text-xs font-semibold transition-colors duration-200";
+    ? "group w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-sm font-semibold shadow-sm transition-[background-color,transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98]"
+    : "w-full inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-[#F5F5F5] hover:bg-[#EDEDED] border border-[#E0E0E0] text-[#111111] text-xs font-semibold transition-colors duration-200";
   const content = (
     <>
       {primary && action.download && <Download className="w-4 h-4" aria-hidden />}
@@ -126,7 +126,7 @@ export default function DownloadPage() {
   const filtered = selectedCategory === "all" ? PLATFORMS : PLATFORMS.filter((p) => p.category === selectedCategory);
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased selection:bg-[#E25822] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased selection:bg-[#FF5A1F] selection:text-white flex flex-col">
       <MarketingNav />
 
       <main className="flex-1 pt-12 sm:pt-16 pb-20">
@@ -135,7 +135,7 @@ export default function DownloadPage() {
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: EASE }}
-            className="font-heading font-extrabold text-3xl sm:text-5xl md:text-6xl text-[#191919] tracking-tight leading-[1.12]"
+            className="font-heading font-extrabold text-3xl sm:text-5xl md:text-6xl text-[#111111] tracking-tight leading-[1.12]"
           >
             {t("marketing_download.hero_title", "Download REPSI on every device")}
           </motion.h1>
@@ -144,7 +144,7 @@ export default function DownloadPage() {
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.08, ease: EASE }}
-            className="text-base sm:text-lg text-[#62666D] max-w-2xl mx-auto leading-relaxed"
+            className="text-base sm:text-lg text-[#595959] max-w-2xl mx-auto leading-relaxed"
           >
             Android, iPhone, Windows, Mac, Linux and the web. One account, the same data everywhere.
           </motion.p>
@@ -159,19 +159,19 @@ export default function DownloadPage() {
               href={GITHUB_LATEST_RELEASE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#191919] hover:bg-black text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#111111] hover:bg-black text-white text-sm font-semibold transition-colors"
             >
               <Package className="w-4 h-4" aria-hidden />
               Latest release on GitHub
             </a>
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#62666D]">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#595959]">
               <ShieldCheck className="w-4 h-4 text-emerald-600" aria-hidden />
               Built and signed by our public release pipeline
             </span>
           </motion.div>
 
           <div className="pt-6 flex items-center justify-center">
-            <div role="tablist" aria-label="Platform" className="inline-flex flex-wrap justify-center gap-1 p-1 bg-white border border-[#E7E4DE] rounded-full shadow-xs">
+            <div role="tablist" aria-label="Platform" className="inline-flex flex-wrap justify-center gap-1 p-1 bg-white border border-[#E0E0E0] rounded-full shadow-xs">
               {(
                 [
                   { id: "all", label: "All" },
@@ -193,11 +193,11 @@ export default function DownloadPage() {
                     {active && (
                       <motion.span
                         layoutId="download-tab"
-                        className="absolute inset-0 rounded-full bg-[#191919]"
+                        className="absolute inset-0 rounded-full bg-[#111111]"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       />
                     )}
-                    <span className={`relative ${active ? "text-white" : "text-[#62666D]"}`}>{tab.label}</span>
+                    <span className={`relative ${active ? "text-white" : "text-[#595959]"}`}>{tab.label}</span>
                   </button>
                 );
               })}
@@ -216,21 +216,21 @@ export default function DownloadPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={reduce ? undefined : { opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.45, delay: i * 0.04, ease: EASE }}
-                  className="rounded-lg bg-white border border-[#E7E4DE] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300"
+                  className="rounded-lg bg-white border border-[#E0E0E0] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-14 h-14 rounded-2xl bg-[#FAF9F6] border border-[#E7E4DE] flex items-center justify-center">{p.icon}</div>
+                      <div className="w-14 h-14 rounded-2xl bg-[#F5F5F5] border border-[#E0E0E0] flex items-center justify-center">{p.icon}</div>
                       <div>
-                        <h2 className="font-heading font-bold text-lg text-[#191919]">{p.name}</h2>
-                        <p className="text-xs text-[#858890]">{p.platform}</p>
+                        <h2 className="font-heading font-bold text-lg text-[#111111]">{p.name}</h2>
+                        <p className="text-xs text-[#666666]">{p.platform}</p>
                       </div>
                     </div>
-                    <p className="text-sm text-[#62666D] leading-relaxed">{p.description}</p>
+                    <p className="text-sm text-[#595959] leading-relaxed">{p.description}</p>
                     <ul className="space-y-2">
                       {p.highlights.map((h) => (
-                        <li key={h} className="flex items-start gap-2 text-xs text-[#191919]">
-                          <CheckCircle2 className="w-4 h-4 shrink-0 text-[#E25822]" aria-hidden />
+                        <li key={h} className="flex items-start gap-2 text-xs text-[#111111]">
+                          <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--brand-text)]" aria-hidden />
                           <span className="leading-snug">{h}</span>
                         </li>
                       ))}
@@ -247,12 +247,12 @@ export default function DownloadPage() {
         </section>
 
         <section id="ios-install" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 scroll-mt-24">
-          <div className="rounded-lg bg-white border border-[#E7E4DE] p-8 sm:p-12 shadow-sm">
+          <div className="rounded-lg bg-white border border-[#E0E0E0] p-8 sm:p-12 shadow-sm">
             <div className="text-center max-w-2xl mx-auto mb-10">
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[#191919] tracking-tight">
+              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[#111111] tracking-tight">
                 Install REPSI on iPhone in three taps
               </h2>
-              <p className="text-sm text-[#62666D] mt-2">Use Safari. Other browsers on iOS can&apos;t add web apps to the home screen.</p>
+              <p className="text-sm text-[#595959] mt-2">Use Safari. Other browsers on iOS can&apos;t add web apps to the home screen.</p>
             </div>
             <ol className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
               {[
@@ -261,13 +261,13 @@ export default function DownloadPage() {
                 { icon: <Download className="w-5 h-5" />, title: "Add to Home Screen", body: "REPSI now opens full screen from its own icon." },
               ].map((step, i) => (
                 <li key={step.title} className="space-y-2 text-center sm:text-left">
-                  <div className="w-10 h-10 rounded-xl bg-[#FDF1EB] border border-[#FACBB7] flex items-center justify-center text-[#E25822] mx-auto sm:mx-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#EDEDED] border border-[#E0E0E0] flex items-center justify-center text-[var(--brand-text)] mx-auto sm:mx-0">
                     {step.icon}
                   </div>
-                  <h3 className="font-heading font-bold text-base text-[#191919]">
+                  <h3 className="font-heading font-bold text-base text-[#111111]">
                     {i + 1}. {step.title}
                   </h3>
-                  <p className="text-xs text-[#62666D] leading-relaxed">{step.body}</p>
+                  <p className="text-xs text-[#595959] leading-relaxed">{step.body}</p>
                 </li>
               ))}
             </ol>
@@ -275,7 +275,7 @@ export default function DownloadPage() {
         </section>
 
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-center font-heading font-extrabold text-2xl sm:text-3xl text-[#191919] mb-8">Download questions</h2>
+          <h2 className="text-center font-heading font-extrabold text-2xl sm:text-3xl text-[#111111] mb-8">Download questions</h2>
           <div className="space-y-3">
             {[
               {
@@ -295,12 +295,12 @@ export default function DownloadPage() {
                 a: "No. Independent mode lets you track workouts, meals and progress on your own, and you can join a gym later without losing anything.",
               },
             ].map((faq) => (
-              <details key={faq.q} className="group bg-white rounded-2xl border border-[#E7E4DE] p-5 shadow-2xs open:shadow-sm transition-shadow">
-                <summary className="flex items-center justify-between cursor-pointer list-none font-heading font-bold text-sm sm:text-base text-[#191919]">
+              <details key={faq.q} className="group bg-white rounded-2xl border border-[#E0E0E0] p-5 shadow-2xs open:shadow-sm transition-shadow">
+                <summary className="flex items-center justify-between cursor-pointer list-none font-heading font-bold text-sm sm:text-base text-[#111111]">
                   {faq.q}
-                  <RefreshCw className="w-4 h-4 text-[#858890] transition-transform duration-300 group-open:rotate-180" aria-hidden />
+                  <RefreshCw className="w-4 h-4 text-[#666666] transition-transform duration-300 group-open:rotate-180" aria-hidden />
                 </summary>
-                <p className="text-sm text-[#62666D] leading-relaxed mt-2">{faq.a}</p>
+                <p className="text-sm text-[#595959] leading-relaxed mt-2">{faq.a}</p>
               </details>
             ))}
           </div>

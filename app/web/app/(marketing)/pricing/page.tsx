@@ -8,7 +8,7 @@ import { BackToTop } from "@/components/ui/back-to-top";
 
 export default function FullPricingPage() {
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased selection:bg-[#E25822] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased selection:bg-[#FF5A1F] selection:text-white flex flex-col">
       <MarketingNav />
 
       <main className="flex-1">

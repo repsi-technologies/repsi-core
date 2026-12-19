@@ -110,18 +110,18 @@ export function PricingSection() {
       {/* 1. HERO SECTION                                               */}
       {/* ───────────────────────────────────────────────────────────── */}
       <section className="pt-24 pb-12 px-4 sm:px-6 lg:px-8 text-center max-w-4xl mx-auto">
-        <h1 className="font-heading font-extrabold text-3xl sm:text-5xl md:text-6xl text-[#191919] tracking-tight leading-[1.12] mb-4">
+        <h1 className="font-heading font-extrabold text-3xl sm:text-5xl md:text-6xl text-[#111111] tracking-tight leading-[1.12] mb-4">
           {t("pricing_page.headline", "Predictable gym pricing that scales with your growth")}
         </h1>
 
-        <p className="text-base sm:text-lg text-[#62666D] max-w-2xl mx-auto leading-relaxed mb-8">
+        <p className="text-base sm:text-lg text-[#595959] max-w-2xl mx-auto leading-relaxed mb-8">
           {t("pricing_page.subheadline", "Fixed rates per currency. Only active members count with a 10% grace cap and zero check-in locks.")}
         </p>
 
         {/* Currency Switcher & Billing Toggle */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           {/* Currency Selector */}
-          <div className="flex items-center p-1 bg-white border border-[#E7E4DE] rounded-full shadow-xs">
+          <div className="flex items-center p-1 bg-white border border-[#E0E0E0] rounded-none shadow-xs">
             {(Object.keys(CURRENCIES) as CurrencyCode[]).map((cKey) => {
               const cItem = CURRENCIES[cKey];
               const isSelected = currency === cKey;
@@ -132,8 +132,8 @@ export function PricingSection() {
                   onClick={() => setCurrency(cKey)}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-[#191919] text-white shadow-xs"
-                      : "text-[#62666D] hover:text-[#191919]"
+                      ? "bg-[#111111] text-white shadow-xs"
+                      : "text-[#595959] hover:text-[#111111]"
                   }`}
                 >
                   {cKey}
@@ -143,12 +143,12 @@ export function PricingSection() {
           </div>
 
           {/* Billing Cycle Toggle (Default 1 year - Save 35%) */}
-          <div className="flex items-center p-1 bg-white border border-[#E7E4DE] rounded-full shadow-xs">
+          <div className="flex items-center p-1 bg-white border border-[#E0E0E0] rounded-none shadow-xs">
             <button
               type="button"
               onClick={() => setBillingCycle("monthly")}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                billingCycle === "monthly" ? "bg-[#191919] text-white shadow-xs" : "text-[#62666D] hover:text-[#191919]"
+                billingCycle === "monthly" ? "bg-[#111111] text-white shadow-xs" : "text-[#595959] hover:text-[#111111]"
               }`}
             >
               {t("pricing_preview.cycle_monthly", "Monthly")}
@@ -157,27 +157,27 @@ export function PricingSection() {
               type="button"
               onClick={() => setBillingCycle("3months")}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
-                billingCycle === "3months" ? "bg-[#191919] text-white shadow-xs" : "text-[#62666D] hover:text-[#191919]"
+                billingCycle === "3months" ? "bg-[#111111] text-white shadow-xs" : "text-[#595959] hover:text-[#111111]"
               }`}
             >
               <span>{t("pricing_preview.cycle_3months", "3 Mo")}</span>
-              <span className="text-[10px] text-[#E25822] font-bold">10% OFF</span>
+              <span className="text-[10px] text-[var(--brand-text)] font-bold">10% OFF</span>
             </button>
             <button
               type="button"
               onClick={() => setBillingCycle("6months")}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
-                billingCycle === "6months" ? "bg-[#191919] text-white shadow-xs" : "text-[#62666D] hover:text-[#191919]"
+                billingCycle === "6months" ? "bg-[#111111] text-white shadow-xs" : "text-[#595959] hover:text-[#111111]"
               }`}
             >
               <span>{t("pricing_preview.cycle_6months", "6 Mo")}</span>
-              <span className="text-[10px] text-[#E25822] font-bold">25% OFF</span>
+              <span className="text-[10px] text-[var(--brand-text)] font-bold">25% OFF</span>
             </button>
             <button
               type="button"
               onClick={() => setBillingCycle("yearly")}
               className={`px-3.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                billingCycle === "yearly" ? "bg-[#E25822] text-white shadow-xs" : "text-[#62666D] hover:text-[#191919]"
+                billingCycle === "yearly" ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs" : "text-[#595959] hover:text-[#111111]"
               }`}
             >
               <span>{t("pricing_preview.cycle_yearly", "1 Year")}</span>
@@ -204,24 +204,24 @@ export function PricingSection() {
                 key={plan.id}
                 className={`relative rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 ${
                   isGrowth
-                    ? "bg-white border-2 border-[#E25822] shadow-xl shadow-[#E25822]/10 ring-1 ring-[#E25822]/20 scale-[1.02] z-10"
-                    : "bg-white border border-[#E7E4DE] shadow-xs hover:border-[#D1CDC7]"
+                    ? "bg-white border-2 border-[#FF5A1F] shadow-xl shadow-[#FF5A1F]/10 ring-1 ring-[#FF5A1F]/20 scale-[1.02] z-10"
+                    : "bg-white border border-[#E0E0E0] shadow-xs hover:border-[#D1CDC7]"
                 }`}
               >
                 {isGrowth && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-lg bg-[#E25822] text-white text-[10px] font-black tracking-wider uppercase shadow-sm">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-black tracking-wider uppercase shadow-sm">
                     {t("pricing_page.popular_badge", "Most Popular")}
                   </div>
                 )}
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <h3 className="font-heading font-extrabold text-xl text-[#191919]">
+                    <h3 className="font-heading font-extrabold text-xl text-[#111111]">
                       {plan.name}
                     </h3>
                   </div>
 
-                  <p className="text-xs text-[#62666D] min-h-[32px] leading-relaxed mb-4">
+                  <p className="text-xs text-[#595959] min-h-[32px] leading-relaxed mb-4">
                     {plan.tagline}
                   </p>
 
@@ -229,26 +229,26 @@ export function PricingSection() {
                   <div className="mb-1">
                     {isEnterprise ? (
                       <div>
-                        <span className="text-xs text-[#858890] block font-medium">Custom pricing</span>
+                        <span className="text-xs text-[#666666] block font-medium">Custom pricing</span>
                         <div className="flex items-baseline gap-1">
-                          <span className="text-2xl font-black text-[#191919]">From {curr.symbol}{pricing.perMonth}</span>
-                          <span className="text-xs text-[#858890]">/mo</span>
+                          <span className="text-2xl font-black text-[#111111]">From {curr.symbol}{pricing.perMonth}</span>
+                          <span className="text-xs text-[#666666]">/mo</span>
                         </div>
                       </div>
                     ) : (
                       <div>
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-black text-[#191919] tracking-tight">
+                          <span className="text-3xl font-black text-[#111111] tracking-tight">
                             {curr.symbol}{pricing.perMonth}
                           </span>
-                          <span className="text-xs text-[#858890] font-medium">/ month</span>
+                          <span className="text-xs text-[#666666] font-medium">/ month</span>
                           {billingCycle !== "monthly" && (
-                            <span className="text-xs text-[#858890] line-through ml-1">
+                            <span className="text-xs text-[#666666] line-through ml-1">
                               {curr.symbol}{pricing.originalPerMonth}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#62666D] mt-0.5 font-medium">
+                        <div className="text-[11px] text-[#595959] mt-0.5 font-medium">
                           {pricing.billedNote}
                         </div>
                       </div>
@@ -256,8 +256,8 @@ export function PricingSection() {
                   </div>
 
                   {/* Member Cap badge */}
-                  <div className="my-4 pt-3 border-t border-[#E7E4DE]/60">
-                    <span className="inline-block text-[11px] font-mono font-bold text-[#E25822] bg-[#FDF1EB] border border-[#FACBB7] px-2.5 py-0.5 rounded-lg">
+                  <div className="my-4 pt-3 border-t border-[#E0E0E0]/60">
+                    <span className="inline-block text-[11px] font-mono font-bold text-[var(--brand-text)] bg-[#EDEDED] border border-[#E0E0E0] px-2.5 py-0.5 rounded-lg">
                       {plan.memberCapacity}
                     </span>
                   </div>
@@ -265,8 +265,8 @@ export function PricingSection() {
                   {/* 5-6 Highlights */}
                   <div className="space-y-2 mb-6">
                     {plan.features.map((feat, fIdx) => (
-                      <div key={fIdx} className="flex items-start gap-2 text-xs text-[#191919]">
-                        <Check className="w-3.5 h-3.5 text-[#E25822] shrink-0 mt-0.5" />
+                      <div key={fIdx} className="flex items-start gap-2 text-xs text-[#111111]">
+                        <Check className="w-3.5 h-3.5 text-[var(--brand-text)] shrink-0 mt-0.5" />
                         <span className="leading-snug">{feat}</span>
                       </div>
                     ))}
@@ -274,11 +274,11 @@ export function PricingSection() {
                 </div>
 
                 {/* CTA */}
-                <div className="pt-4 border-t border-[#E7E4DE]/60">
+                <div className="pt-4 border-t border-[#E0E0E0]/60">
                   {isEnterprise ? (
                     <a
                       href="mailto:sales@repsi.app?subject=Enterprise%20Inquiry"
-                      className="w-full h-11 rounded-full border border-[#191919] text-[#191919] hover:bg-[#191919] hover:text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+                      className="w-full h-11 rounded-none border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
                     >
                       <span>Talk to us</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -286,10 +286,10 @@ export function PricingSection() {
                   ) : (
                     <Link
                       href="/signup"
-                      className={`w-full h-11 rounded-full text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs ${
+                      className={`w-full h-11 rounded-none text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs ${
                         isGrowth
-                          ? "bg-[#E25822] hover:bg-[#C94715] text-white shadow-[#E25822]/20"
-                          : "bg-[#191919] hover:bg-[#333333] text-white"
+                          ? "bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]"
+                          : "bg-[#111111] hover:bg-[#333333] text-white"
                       }`}
                     >
                       <span>Start 14-day free trial</span>
@@ -306,20 +306,20 @@ export function PricingSection() {
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 3. TRUST STRIP                                                */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <section className="border-y border-[#E7E4DE] bg-white py-4 px-4">
-        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs font-medium text-[#62666D]">
+      <section className="border-y border-[#E0E0E0] bg-white py-4 px-4">
+        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs font-medium text-[#595959]">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#E25822]" />
+            <ShieldCheck className="w-4 h-4 text-[var(--brand-text)]" />
             14-day free trial, no card required
           </span>
-          <span className="hidden sm:inline text-[#E7E4DE]">·</span>
+          <span className="hidden sm:inline text-[#E0E0E0]">·</span>
           <span className="flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-[#E25822]" />
+            <Clock className="w-4 h-4 text-[var(--brand-text)]" />
             Cancel or change plan anytime
           </span>
-          <span className="hidden sm:inline text-[#E7E4DE]">·</span>
+          <span className="hidden sm:inline text-[#E0E0E0]">·</span>
           <span className="flex items-center gap-1.5">
-            <Check className="w-4 h-4 text-[#E25822]" />
+            <Check className="w-4 h-4 text-[var(--brand-text)]" />
             Your gym data is never deleted
           </span>
         </div>
@@ -330,40 +330,40 @@ export function PricingSection() {
       {/* ───────────────────────────────────────────────────────────── */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#191919] mb-2">
+          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#111111] mb-2">
             Compare plan features & limits
           </h2>
-          <p className="text-xs sm:text-sm text-[#62666D]">
+          <p className="text-xs sm:text-sm text-[#595959]">
             Detailed limits and capabilities by plan tier.
           </p>
         </div>
 
-        <div className="overflow-x-auto rounded-3xl border border-[#E7E4DE] bg-white shadow-xs">
+        <div className="overflow-x-auto rounded-3xl border border-[#E0E0E0] bg-white shadow-xs">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-[#FAF9F6] border-b border-[#E7E4DE]">
-                <th className="p-4 font-bold text-[#191919] w-1/3">Feature / Limit</th>
-                <th className="p-4 font-bold text-[#191919] text-center">Lite</th>
-                <th className="p-4 font-bold text-[#191919] text-center">Starter</th>
-                <th className="p-4 font-bold text-[#E25822] text-center bg-[#FDF1EB]/50">Growth ⭐</th>
-                <th className="p-4 font-bold text-[#191919] text-center">Pro</th>
-                <th className="p-4 font-bold text-[#191919] text-center">Enterprise</th>
+              <tr className="bg-[#F5F5F5] border-b border-[#E0E0E0]">
+                <th className="p-4 font-bold text-[#111111] w-1/3">Feature / Limit</th>
+                <th className="p-4 font-bold text-[#111111] text-center">Lite</th>
+                <th className="p-4 font-bold text-[#111111] text-center">Starter</th>
+                <th className="p-4 font-bold text-[var(--brand-text)] text-center bg-[#EDEDED]/50">Growth ⭐</th>
+                <th className="p-4 font-bold text-[#111111] text-center">Pro</th>
+                <th className="p-4 font-bold text-[#111111] text-center">Enterprise</th>
               </tr>
             </thead>
             <tbody>
               {comparisonRows.map((cat, cIdx) => (
                 <React.Fragment key={cIdx}>
-                  <tr className="bg-[#F5F2ED]/60 border-y border-[#E7E4DE]">
-                    <td colSpan={6} className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#858890]">
+                  <tr className="bg-[#EDEDED]/60 border-y border-[#E0E0E0]">
+                    <td colSpan={6} className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#666666]">
                       {cat.category}
                     </td>
                   </tr>
                   {cat.items.map((row, rIdx) => (
                     <tr
                       key={rIdx}
-                      className="border-b border-[#E7E4DE]/60 hover:bg-[#FAF9F6]/80 transition"
+                      className="border-b border-[#E0E0E0]/60 hover:bg-[#F5F5F5]/80 transition"
                     >
-                      <td className="p-4 font-medium text-[#191919]">{row.name}</td>
+                      <td className="p-4 font-medium text-[#111111]">{row.name}</td>
                       {(["lite", "starter", "growth", "pro", "enterprise"] as const).map((tierKey) => {
                         const val = (row as any)[tierKey];
                         const isGrowthCol = tierKey === "growth";
@@ -371,17 +371,17 @@ export function PricingSection() {
                           <td
                             key={tierKey}
                             className={`p-4 text-center ${
-                              isGrowthCol ? "bg-[#FDF1EB]/20 font-semibold" : ""
+                              isGrowthCol ? "bg-[#EDEDED]/20 font-semibold" : ""
                             }`}
                           >
                             {typeof val === "boolean" ? (
                               val ? (
-                                <Check className="w-4 h-4 text-[#E25822] mx-auto" />
+                                <Check className="w-4 h-4 text-[var(--brand-text)] mx-auto" />
                               ) : (
                                 <Minus className="w-3.5 h-3.5 text-[#B0B3BA] mx-auto" />
                               )
                             ) : (
-                              <span className="text-[#191919] font-medium">{val}</span>
+                              <span className="text-[#111111] font-medium">{val}</span>
                             )}
                           </td>
                         );
@@ -400,31 +400,31 @@ export function PricingSection() {
       {/* ───────────────────────────────────────────────────────────── */}
       <section className="py-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <h2 className="font-heading font-extrabold text-2xl text-[#191919] mb-1">
+          <h2 className="font-heading font-extrabold text-2xl text-[#111111] mb-1">
             {t("pricing_page.addons_title", "Flexible Add-on Packs")} ({currency})
           </h2>
-          <p className="text-xs text-[#62666D]">
+          <p className="text-xs text-[#595959]">
             {t("pricing_page.addons_subtitle", "Need a little extra capacity? Add only what you need without jumping an entire tier.")}
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[#E7E4DE] bg-white shadow-xs">
+        <div className="overflow-hidden rounded-2xl border border-[#E0E0E0] bg-white shadow-xs">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-[#FAF9F6] border-b border-[#E7E4DE]">
-                <th className="p-3.5 font-bold text-[#191919]">Add-on</th>
-                <th className="p-3.5 font-bold text-[#191919]">Price ({currency})</th>
-                <th className="p-3.5 font-bold text-[#191919]">Details</th>
+              <tr className="bg-[#F5F5F5] border-b border-[#E0E0E0]">
+                <th className="p-3.5 font-bold text-[#111111]">Add-on</th>
+                <th className="p-3.5 font-bold text-[#111111]">Price ({currency})</th>
+                <th className="p-3.5 font-bold text-[#111111]">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E7E4DE]/60">
+            <tbody className="divide-y divide-[#E0E0E0]/60">
               {ADDONS_LIST.map((addon, aIdx) => (
-                <tr key={aIdx} className="hover:bg-[#FAF9F6] transition">
-                  <td className="p-3.5 font-bold text-[#191919]">{addon.name}</td>
-                  <td className="p-3.5 font-mono font-bold text-[#E25822]">
+                <tr key={aIdx} className="hover:bg-[#F5F5F5] transition">
+                  <td className="p-3.5 font-bold text-[#111111]">{addon.name}</td>
+                  <td className="p-3.5 font-mono font-bold text-[var(--brand-text)]">
                     {addon.priceByCurrency[currency]}
                   </td>
-                  <td className="p-3.5 text-[#62666D]">{addon.details}</td>
+                  <td className="p-3.5 text-[#595959]">{addon.details}</td>
                 </tr>
               ))}
             </tbody>
@@ -436,18 +436,18 @@ export function PricingSection() {
       {/* 6. ENTERPRISE STRIP                                           */}
       {/* ───────────────────────────────────────────────────────────── */}
       <section className="py-12 max-w-4xl mx-auto px-4">
-        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E7E4DE] flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E0E0E0] flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
           <div>
-            <h3 className="font-heading font-extrabold text-xl text-[#191919] mb-1">
+            <h3 className="font-heading font-extrabold text-xl text-[#111111] mb-1">
               {t("pricing_page.enterprise_title", "Need custom turnstiles, hardware sync, or 10+ branches?")}
             </h3>
-            <p className="text-xs text-[#62666D]">
+            <p className="text-xs text-[#595959]">
               {t("pricing_page.enterprise_desc", "Our engineering team provides dedicated on-site turnstile setup, priority SLAs, custom database isolation, and migration from legacy gym software.")}
             </p>
           </div>
           <a
             href="mailto:sales@repsi.app?subject=Enterprise%20Inquiry%20(400+%20members)"
-            className="px-6 py-2.5 rounded-lg bg-[#191919] hover:bg-[#333333] text-white text-xs font-bold transition shrink-0"
+            className="px-6 py-2.5 rounded-lg bg-[#111111] hover:bg-[#333333] text-white text-xs font-bold transition shrink-0"
           >
             {t("pricing_page.enterprise_cta", "Book an Enterprise Consultation")}
           </a>
@@ -459,10 +459,10 @@ export function PricingSection() {
       {/* ───────────────────────────────────────────────────────────── */}
       <section className="py-16 max-w-3xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-10">
-          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#191919] mb-2">
+          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#111111] mb-2">
             {t("pricing_page.faqs_title", "Frequently Asked Questions")}
           </h2>
-          <p className="text-xs text-[#62666D]">
+          <p className="text-xs text-[#595959]">
             {t("pricing_page.faqs_subtitle", "Everything you need to know about plans, billing, and member limits.")}
           </p>
         </div>
@@ -473,22 +473,22 @@ export function PricingSection() {
             return (
               <div
                 key={fIdx}
-                className="rounded-2xl border border-[#E7E4DE] bg-white overflow-hidden transition"
+                className="rounded-2xl border border-[#E0E0E0] bg-white overflow-hidden transition"
               >
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : fIdx)}
-                  className="w-full p-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#FAF9F6]"
+                  className="w-full p-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#F5F5F5]"
                 >
-                  <span className="font-bold text-sm text-[#191919]">{faq.q}</span>
+                  <span className="font-bold text-sm text-[#111111]">{faq.q}</span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#62666D] shrink-0 transition-transform ${
-                      isOpen ? "rotate-180 text-[#E25822]" : ""
+                    className={`w-4 h-4 text-[#595959] shrink-0 transition-transform ${
+                      isOpen ? "rotate-180 text-[var(--brand-text)]" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-1 text-xs text-[#62666D] leading-relaxed border-t border-[#E7E4DE]/40">
+                  <div className="px-4 pb-4 pt-1 text-xs text-[#595959] leading-relaxed border-t border-[#E0E0E0]/40">
                     {faq.a}
                   </div>
                 )}
@@ -502,21 +502,21 @@ export function PricingSection() {
       {/* 8. FOUNDER OFFER (SLIM BANNER SHOWN ONCE)                     */}
       {/* ───────────────────────────────────────────────────────────── */}
       <section className="py-6 max-w-4xl mx-auto px-4">
-        <div className="rounded-2xl bg-gradient-to-r from-[#FDF1EB] via-white to-[#FAF9F6] border border-[#FACBB7] p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="rounded-2xl bg-gradient-to-r from-[#EDEDED] via-white to-[#F5F5F5] border border-[#E0E0E0] p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Sparkles className="w-5 h-5 text-[#E25822] shrink-0" />
+            <Sparkles className="w-5 h-5 text-[var(--brand-text)] shrink-0" />
             <div>
-              <span className="text-xs font-bold text-[#191919] block">
+              <span className="text-xs font-bold text-[#111111] block">
                 Founder Offer: Locked for life for the first 50 gyms
               </span>
-              <span className="text-[11px] text-[#62666D]">
+              <span className="text-[11px] text-[#595959]">
                 Your subscription rate is locked for life while active, with guaranteed founder rates on future plan upgrades.
               </span>
             </div>
           </div>
           <Link
             href="/signup"
-            className="text-xs font-bold text-[#E25822] hover:underline shrink-0 flex items-center gap-1"
+            className="text-xs font-bold text-[var(--brand-text)] hover:underline shrink-0 flex items-center gap-1"
           >
             Claim founder pricing <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -527,15 +527,15 @@ export function PricingSection() {
       {/* 9. FINAL CTA                                                  */}
       {/* ───────────────────────────────────────────────────────────── */}
       <section className="py-16 text-center max-w-2xl mx-auto px-4">
-        <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#191919] mb-3">
+        <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#111111] mb-3">
           Ready to run your gym with Repsi?
         </h2>
-        <p className="text-sm text-[#62666D] mb-6">
+        <p className="text-sm text-[#595959] mb-6">
           Set up in under 5 minutes. No credit card required.
         </p>
         <Link
           href="/signup"
-          className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-[#E25822] hover:bg-[#C94715] text-white font-bold text-sm shadow-md shadow-[#E25822]/20 transition"
+          className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-sm shadow-md transition"
         >
           <span>Start your free trial</span>
           <ArrowRight className="w-4 h-4" />

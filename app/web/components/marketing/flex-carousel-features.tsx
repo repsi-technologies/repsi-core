@@ -179,12 +179,12 @@ export function FlexCarouselFeatures() {
   return (
     <section
       id="features"
-      className="relative w-full bg-white dark:bg-[#24272B] text-[#17191C] dark:text-[#F7F7F5] py-16 sm:py-24 lg:py-28 border-b border-[#E4E2DC] dark:border-[#3A3F45] overflow-hidden"
+      className="relative w-full bg-white dark:bg-[#191919] text-[#111111] dark:text-[#F5F5F5] py-16 sm:py-24 lg:py-28 border-b border-[#E0E0E0] dark:border-[#2E2E2E] overflow-hidden"
     >
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#E25822] bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[var(--brand-text)] bg-[#EDEDED] dark:bg-[#FF5A1F]/15 border border-[#E0E0E0] dark:border-[#FF5A1F]/30 mb-4">
             Core Platform
           </span>
           <motion.h2
@@ -192,7 +192,7 @@ export function FlexCarouselFeatures() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45 }}
-            className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] text-[#17191C] dark:text-[#F7F7F5] tracking-tight leading-[1.12] mb-3"
+            className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] text-[#111111] dark:text-[#F5F5F5] tracking-tight leading-[1.12] mb-3"
           >
             {t("features_section.section_title", "Everything your gym needs, built into one platform.")}
           </motion.h2>
@@ -201,7 +201,7 @@ export function FlexCarouselFeatures() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45, delay: 0.08 }}
-            className="text-sm sm:text-base lg:text-lg text-[#6B6F76] dark:text-[#A6A8AC] leading-relaxed max-w-2xl mx-auto font-normal"
+            className="text-sm sm:text-base lg:text-lg text-[#595959] dark:text-[#B0B0B0] leading-relaxed max-w-2xl mx-auto font-normal"
           >
             {t(
               "features_section.section_subtitle",
@@ -228,8 +228,8 @@ export function FlexCarouselFeatures() {
                 onClick={() => setActiveIndex(idx)}
                 className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 border transition-all cursor-pointer ${
                   isSelected
-                    ? "bg-[#17191C] dark:bg-[#E25822] text-white border-[#17191C] dark:border-[#E25822] shadow-sm"
-                    : "bg-[#FAF9F6] dark:bg-[#17191C] text-[#6B6F76] dark:text-[#A6A8AC] border-[#E4E2DC] dark:border-[#3A3F45] hover:text-[#17191C] dark:hover:text-[#F7F7F5]"
+                    ? "bg-[#111111] dark:bg-[#FF5A1F] text-white border-[#111111] dark:border-[#FF5A1F] shadow-sm"
+                    : "bg-[#F5F5F5] dark:bg-[#111111] text-[#595959] dark:text-[#B0B0B0] border-[#E0E0E0] dark:border-[#2E2E2E] hover:text-[#111111] dark:hover:text-[#F5F5F5]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -240,7 +240,7 @@ export function FlexCarouselFeatures() {
         </div>
 
         {/* Unified SaaS Module Showcase Card */}
-        <div className="rounded-lg sm:rounded-lg border border-[#E4E2DC] dark:border-[#3A3F45] bg-[#FAF9F6] dark:bg-[#17191C] p-4 sm:p-6 lg:p-8 shadow-lg shadow-black/[0.03]">
+        <div className="rounded-lg sm:rounded-lg border border-[#E0E0E0] dark:border-[#2E2E2E] bg-[#F5F5F5] dark:bg-[#111111] p-4 sm:p-6 lg:p-8 shadow-lg shadow-black/[0.03]">
           <AnimatePresence mode="wait">
             <motion.div
               key={active.id}
@@ -253,20 +253,20 @@ export function FlexCarouselFeatures() {
               {/* Left Info & Highlights */}
               <div className="lg:col-span-6 space-y-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[#FDF1EB] dark:bg-[#E25822]/15 border border-[#FACBB7] dark:border-[#E25822]/30 text-[#E25822] flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-[#EDEDED] dark:bg-[#FF5A1F]/15 border border-[#E0E0E0] dark:border-[#FF5A1F]/30 text-[var(--brand-text)] flex items-center justify-center shrink-0">
                     <ActiveIcon className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#E25822] block">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--brand-text)] block">
                       MODULE {active.number} OF 06
                     </span>
-                    <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#17191C] dark:text-[#F7F7F5]">
+                    <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-[#111111] dark:text-[#F5F5F5]">
                       {active.title}
                     </h3>
                   </div>
                 </div>
 
-                <p className="text-sm sm:text-[15px] text-[#6B6F76] dark:text-[#A6A8AC] leading-relaxed">
+                <p className="text-sm sm:text-[15px] text-[#595959] dark:text-[#B0B0B0] leading-relaxed">
                   {active.longDesc}
                 </p>
 
@@ -275,9 +275,9 @@ export function FlexCarouselFeatures() {
                   {active.highlights.map((h) => (
                     <div
                       key={h}
-                      className="flex items-start gap-2.5 bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] rounded-xl p-3 text-xs text-[#17191C] dark:text-[#F7F7F5] font-medium"
+                      className="flex items-start gap-2.5 bg-white dark:bg-[#191919] border border-[#E0E0E0] dark:border-[#2E2E2E] rounded-xl p-3 text-xs text-[#111111] dark:text-[#F5F5F5] font-medium"
                     >
-                      <span className="w-4 h-4 rounded-full bg-[#FDF1EB] dark:bg-[#E25822]/20 text-[#E25822] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-4 h-4 rounded-full bg-[#EDEDED] dark:bg-[#FF5A1F]/20 text-[var(--brand-text)] flex items-center justify-center shrink-0 mt-0.5">
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </span>
                       <span className="leading-snug">{h}</span>
@@ -289,7 +289,7 @@ export function FlexCarouselFeatures() {
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                   <Link
                     href="/features"
-                    className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#E25822] hover:text-[#C94715] transition-colors"
+                    className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--brand-text)] hover:text-[#E04A12] transition-colors"
                   >
                     <span>Explore all features</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -302,7 +302,7 @@ export function FlexCarouselFeatures() {
                         setActiveIndex((prev) => (prev - 1 + modules.length) % modules.length)
                       }
                       aria-label="Previous module"
-                      className="w-9 h-9 rounded-full bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] flex items-center justify-center text-[#17191C] dark:text-[#F7F7F5] hover:border-[#E25822] hover:text-[#E25822] transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-white dark:bg-[#191919] border border-[#E0E0E0] dark:border-[#2E2E2E] flex items-center justify-center text-[#111111] dark:text-[#F5F5F5] hover:border-[#FF5A1F] hover:text-[var(--brand-text)] transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -310,7 +310,7 @@ export function FlexCarouselFeatures() {
                       type="button"
                       onClick={() => setActiveIndex((prev) => (prev + 1) % modules.length)}
                       aria-label="Next module"
-                      className="w-9 h-9 rounded-full bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] flex items-center justify-center text-[#17191C] dark:text-[#F7F7F5] hover:border-[#E25822] hover:text-[#E25822] transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-white dark:bg-[#191919] border border-[#E0E0E0] dark:border-[#2E2E2E] flex items-center justify-center text-[#111111] dark:text-[#F5F5F5] hover:border-[#FF5A1F] hover:text-[var(--brand-text)] transition-colors cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -320,7 +320,7 @@ export function FlexCarouselFeatures() {
 
               {/* Right High-Res Preview Frame */}
               <div className="lg:col-span-6">
-                <div className="relative w-full aspect-[16/11] rounded-2xl overflow-hidden border border-[#E4E2DC] dark:border-[#3A3F45] bg-[#EFEEEA] dark:bg-[#24272B] shadow-md">
+                <div className="relative w-full aspect-[16/11] rounded-2xl overflow-hidden border border-[#E0E0E0] dark:border-[#2E2E2E] bg-[#EDEDED] dark:bg-[#191919] shadow-md">
                   <Image
                     src={active.imageSrc}
                     alt={active.imageAlt}
@@ -331,11 +331,11 @@ export function FlexCarouselFeatures() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
 
                   <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-end justify-between gap-3">
-                    <div className="bg-white/95 dark:bg-[#17191C]/95 backdrop-blur-md border border-white/40 dark:border-[#3A3F45] rounded-xl px-3.5 py-2.5 shadow-sm">
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#6B6F76] dark:text-[#A6A8AC]">
+                    <div className="bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md border border-white/40 dark:border-[#2E2E2E] rounded-xl px-3.5 py-2.5 shadow-sm">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#595959] dark:text-[#B0B0B0]">
                         {active.metricLabel}
                       </div>
-                      <div className="text-xs sm:text-sm font-bold text-[#17191C] dark:text-[#F7F7F5]">
+                      <div className="text-xs sm:text-sm font-bold text-[#111111] dark:text-[#F5F5F5]">
                         {active.metricValue}
                       </div>
                     </div>
@@ -348,7 +348,7 @@ export function FlexCarouselFeatures() {
                           onClick={() => setActiveIndex(idx)}
                           aria-label={`Select ${m.shortLabel}`}
                           className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                            idx === activeIndex ? "w-5 bg-[#E25822]" : "w-1.5 bg-white/45 hover:bg-white/80"
+                            idx === activeIndex ? "w-5 bg-[#FF5A1F]" : "w-1.5 bg-white/45 hover:bg-white/80"
                           }`}
                         />
                       ))}

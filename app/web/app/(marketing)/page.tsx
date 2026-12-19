@@ -32,7 +32,7 @@ export const metadata: Metadata = constructMetadata({
 
 export default function MarketingLandingPage() {
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased selection:bg-[#E25822] selection:text-white">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased selection:bg-[#FF5A1F] selection:text-white">
       <JsonLd data={getWebsiteSchema()} />
       <JsonLd data={getFaqSchema(HOME_FAQS)} />
 

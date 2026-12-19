@@ -122,13 +122,13 @@ export function HomeLoadingScreen() {
       role="status"
       aria-live="polite"
       aria-label={t("common.loadingApp", "Loading REPSI")}
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center select-none cursor-pointer bg-[#FAF9F6] dark:bg-[#17191C] text-[#17191C] dark:text-[#FAF9F6] transition-opacity duration-300 ease-out ${
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center select-none cursor-pointer bg-[#F5F5F5] dark:bg-[#111111] text-[#111111] dark:text-[#F5F5F5] transition-opacity duration-300 ease-out ${
         isExiting ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
       <div className="relative z-10 flex flex-col items-center px-6 text-center">
         {/* Single centered REPSI R icon (pure visibility wrappers, no display collision) */}
-        <div className="flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-lg bg-white dark:bg-[#24272B] border border-[#E4E2DC] dark:border-[#3A3F45] shadow-[0_20px_50px_-15px_rgba(23,25,28,0.12)] dark:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.55)]">
+        <div className="flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-lg bg-white dark:bg-[#191919] border border-[#E0E0E0] dark:border-[#2E2E2E] shadow-[0_20px_50px_-15px_rgba(23,25,28,0.12)] dark:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.55)]">
           <div className="dark:hidden">
             <RepsiRLogo size={84} variant="light" animated />
           </div>
@@ -139,9 +139,9 @@ export function HomeLoadingScreen() {
 
         {/* Sleek Progress Track */}
         <div className="mt-7 flex flex-col items-center animate-repsi-indicator-reveal">
-          <div className="w-44 sm:w-52 h-1.5 rounded-full overflow-hidden bg-[#E7E4DE] dark:bg-[#2E3237] relative">
+          <div className="w-44 sm:w-52 h-1.5 rounded-full overflow-hidden bg-[#E0E0E0] dark:bg-[#262626] relative">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#FF7A45] to-[#E25822] transition-[width] duration-200 ease-out shadow-[0_0_8px_rgba(226,88,34,0.4)]"
+              className="h-full rounded-full bg-gradient-to-r from-[#FF7A45] to-[#FF5A1F] transition-[width] duration-200 ease-out shadow-[0_0_8px_rgba(255,90,31,0.4)]"
               style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
             />
           </div>

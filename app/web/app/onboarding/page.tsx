@@ -153,11 +153,11 @@ export default function OnboardingPage() {
                     aria-label={`Step ${i + 1}: ${s.label}`}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed",
-                      active ? "bg-[var(--surface)] font-semibold text-[var(--text)] shadow-xs ring-1 ring-[var(--border)]" : enabled ? "text-[var(--text-secondary)] hover:bg-[var(--surface)]" : "text-[var(--text-disabled,#A6A8AC)]"
+                      active ? "bg-[var(--surface)] font-semibold text-[var(--text)] shadow-xs ring-1 ring-[var(--border)]" : enabled ? "text-[var(--text-secondary)] hover:bg-[var(--surface)]" : "text-[var(--text-disabled,#B0B0B0)]"
                     )}>
                     <span className={cn(
                       "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                      done ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : active ? "border-2 border-[var(--primary)] text-[var(--primary-dark)]" : "border border-[var(--border-strong,#C9C7C1)]"
+                      done ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : active ? "border-2 border-[var(--primary)] text-[var(--primary-dark)]" : "border border-[var(--border-strong,#B8B8B8)]"
                     )}>
                       {done ? <Check className="h-3.5 w-3.5" aria-label={t("onboarding.completed")} /> : i + 1}
                     </span>
@@ -336,7 +336,7 @@ function Shell({ children, email }: { children: React.ReactNode; email?: string 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--text)]">
       <header className="flex h-16 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-4 sm:px-6">
-        <Image src="/logos/logo-dark.png" alt="REPSI" width={120} height={40} className="h-7 w-auto object-contain dark:invert" priority />
+        <Image src="/logos/logo-dark.png" alt="REPSI" width={120} height={40} className="h-7 w-auto object-contain brand-logo" priority />
         <div className="flex min-w-0 items-center gap-3">
           {email && <span className="hidden truncate text-sm text-[var(--text-muted)] sm:inline">{email}</span>}
           <button type="button" onClick={() => logoutSession()}

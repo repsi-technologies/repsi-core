@@ -121,7 +121,7 @@ export default function PartnersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
       <MarketingNav />
 
       {/* Hero Section */}
@@ -414,7 +414,7 @@ export default function PartnersPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Vikram Malhotra"
-                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                     />
                   </div>
                   <div className="space-y-1">
@@ -424,7 +424,7 @@ export default function PartnersPage() {
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder="ABC Fitness Consulting"
-                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                     />
                   </div>
                 </div>
@@ -438,7 +438,7 @@ export default function PartnersPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="vikram@example.com"
-                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                     />
                   </div>
                   <div className="space-y-1">
@@ -449,7 +449,7 @@ export default function PartnersPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98450 12345"
-                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                     />
                   </div>
                 </div>
@@ -459,7 +459,7 @@ export default function PartnersPage() {
                   <select
                     value={partnerType}
                     onChange={(e) => setPartnerType(e.target.value as any)}
-                    className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   >
                     <option value="Gym Consultant">Gym Consultant</option>
                     <option value="Fitness Equipment Dealer">Fitness Equipment Dealer</option>
@@ -478,7 +478,7 @@ export default function PartnersPage() {
                     value={preferredCode}
                     onChange={(e) => setPreferredCode(e.target.value.toUpperCase())}
                     placeholder="e.g. ABC50 or FITPRO"
-                    className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F7F7F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                   <p className="text-[10px] text-zinc-500">Your referral link will be: repsi.app/?ref={preferredCode || "CODE"}</p>
                 </div>

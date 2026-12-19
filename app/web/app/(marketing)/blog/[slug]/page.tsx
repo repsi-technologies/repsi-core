@@ -44,7 +44,7 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
     const found = allBlogs.find((b) => b.slug === slug);
     if (!found) {
       return (
-        <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] flex flex-col justify-between">
+        <div className="min-h-screen bg-[#111111] text-[#F5F5F5] flex flex-col justify-between">
           <MarketingNav />
           <div className="text-center py-40 px-4">
             <h1 className="text-3xl font-bold text-white mb-4">Article Not Found</h1>
@@ -118,7 +118,7 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
   } : null;
 
   return (
-    <div className="min-h-screen bg-[#17191C] text-[#F7F7F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
       <JsonLd data={articleSchema} />
       {faqSchema && <JsonLd data={faqSchema} />}
       <MarketingNav />
@@ -166,7 +166,7 @@ export default function BlogPostPage({ params }: { params: Promise<{ slug: strin
                 />
               </div>
               <div>
-                <div className="text-sm font-semibold text-[#F7F7F5]">{currentPost.author.name}</div>
+                <div className="text-sm font-semibold text-[#F5F5F5]">{currentPost.author.name}</div>
                 <div className="text-xs text-zinc-400 flex items-center gap-2">
                   <span>{currentPost.author.role}</span>
                   <span>•</span>
