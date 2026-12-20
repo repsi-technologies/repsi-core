@@ -26,7 +26,7 @@ from app.repositories.crm import CrmRepository
 from app.middleware.entitlements import assert_capacity
 from app.middleware.entitlements import require_addon
 from app.middleware.tenant import get_current_tenant, TenantContext
-from app.core.security import get_password_hash
+from app.services.auth import AuthService
 
 router = APIRouter(prefix="/crm", tags=["CRM"], dependencies=[Depends(require_addon("sales_crm"))])
 
@@ -262,7 +262,7 @@ def convert_lead_to_member(
     Converts lead to full gym member without creating duplicates.
     Prevents duplicate conversion if lead is already converted.
     If member with same phone or email exists, links the lead.
-    Otherwise provisions Member, User account, and initial membership.
+    Otherwise adds the Member and their first membership.
     """
     repo = CrmRepository(db, tenant.workspace_id)
     lead = repo.get(id)
@@ -308,40 +308,16 @@ def convert_lead_to_member(
         db.flush()
         member_id = new_member.id
 
-        # Provision user account
-        user = db.query(User).filter(
-            (func.lower(User.email) == clean_email) | (User.phone == clean_phone)
-        ).first()
-
-        raw_password = data.password or lead.phone or "CrmPassword123!"
-
-        if not user:
-            user = User(
-                email=clean_email or f"{clean_phone}@repsi.internal",
-                full_name=f"{lead.first_name} {lead.last_name or ''}".strip(),
-                hashed_password=get_password_hash(raw_password),
-                phone=clean_phone,
-                is_active=True,
-            )
-            db.add(user)
-            db.flush()
-        elif data.password:
-            user.hashed_password = get_password_hash(data.password)
-
-        new_member.user_id = user.id
-
-        # Link to workspace if not present
-        ws_mem = db.query(WorkspaceMember).filter(
-            WorkspaceMember.workspace_id == tenant.workspace_id,
-            WorkspaceMember.user_id == user.id
-        ).first()
-        if not ws_mem:
-            db.add(WorkspaceMember(
-                workspace_id=tenant.workspace_id,
-                user_id=user.id,
-                role=UserRole.USER,
-                is_active=True,
-            ))
+        # Link the account that has proven this number or email. Otherwise no login is made here: the
+        # account starts when the member first signs in with this number (WhatsApp code) or email (Google).
+        user = AuthService(db).find_proven_user(clean_phone, lead.email)
+        if user:
+            new_member.user_id = user.id
+            if not db.query(WorkspaceMember.id).filter(
+                WorkspaceMember.workspace_id == tenant.workspace_id, WorkspaceMember.user_id == user.id
+            ).first():
+                db.add(WorkspaceMember(workspace_id=tenant.workspace_id, user_id=user.id, role=UserRole.USER,
+                                       is_active=True))
             db.flush()
 
     # Link lead
@@ -364,7 +340,7 @@ def convert_lead_to_member(
         lead_id=lead.id,
         activity_type="conversion",
         title="Converted to Member",
-        description="Linked to existing member" if was_existing else "New Member account provisioned",
+        description="Linked to existing member" if was_existing else "Added as a new member",
         performed_by_id=tenant.user_id,
     )
 

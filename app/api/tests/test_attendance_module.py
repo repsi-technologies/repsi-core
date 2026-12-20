@@ -301,3 +301,39 @@ def test_gym_closing_time_smart_checkout():
     assert personal_data["total_visits"] >= 1
     assert "calendar_attendance_dates" in personal_data
 
+
+
+def test_attendance_days_and_hours_follow_the_gym_timezone():
+    """A 5:10 AM check-in in India is 23:40 UTC the day before; it must still count as today's, at 5 AM."""
+    from zoneinfo import ZoneInfo
+    from app.services.access_eligibility import local_day_bounds_utc
+    from app.services.attendance import AttendanceService
+
+    uid = uuid.uuid4().hex[:6]
+    reg = client.post("/api/v1/auth/register", json={
+        "full_name": "Early Owner", "email": f"early_{uid}@repsi.com", "password": "Password123!",
+        "gym_name": f"Early Gym {uid}", "gym_phone": f"+91 97{uuid.uuid4().int % 10**8:08d}", "gym_city": "Chennai",
+    })
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+    member = client.post("/api/v1/members", json={"first_name": "Early", "phone": f"+91 96{uuid.uuid4().int % 10**8:08d}"}, headers=headers)
+    assert member.status_code == 201, member.text
+    ws, member_id = member.json()["workspace_id"], member.json()["id"]
+
+    tz = ZoneInfo("Asia/Kolkata")
+    today = datetime.now(tz).date()
+    start = local_day_bounds_utc(tz, today)[0]
+    db = TestingSessionLocal()
+    for check_in in (start + timedelta(hours=5, minutes=10), start - timedelta(hours=18, minutes=50)):
+        db.add(Attendance(workspace_id=ws, member_id=member_id, check_in_time=check_in,
+                          check_out_time=check_in + timedelta(minutes=45), duration_minutes=45))
+    db.commit()
+    service = AttendanceService(db, ws)
+    summary = service.get_owner_summary()
+    assert summary.today_total == 1
+    assert summary.peak_hour.startswith("05:00 AM")
+    stats = service.get_member_personal_stats(member_id)
+    assert (stats.current_streak_days, stats.total_visits) == (2, 2)
+    analytics = client.get("/api/v1/attendance/analytics?days=14", headers=headers).json()
+    assert {"hour": "05:00", "count": 2} in analytics["hourly_distribution"]
+    assert {"date": today.isoformat(), "check_ins": 1} in analytics["daily_trends"]
+    db.close()

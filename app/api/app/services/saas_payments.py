@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import saas_catalog as cat
+from app.core.email import real_email
 from app.core.config import settings
 from app.models.saas import SaasOrder, SaasPaymentAttempt, SaasPlan, SaasPlanPrice, SaasRefund, SaasSubscription, SaasWebhookEvent
 from app.models.user import User, Workspace
@@ -305,7 +306,7 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
         created = provider.create_order(
             order_ref=order.order_ref, amount_minor=amount, currency=currency,
             customer_id=re.sub(r"[^A-Za-z0-9]", "", workspace_id)[:50] or "repsi",
-            customer_phone=phone, customer_email=user.email, customer_name=user.full_name,
+            customer_phone=phone, customer_email=real_email(user.email), customer_name=user.full_name,
             return_url=f"{settings.SAAS_CHECKOUT_URL.rstrip('/')}/success?order={order.order_ref}",
             notify_url=(f"{settings.SAAS_PUBLIC_API_URL.rstrip('/')}{settings.API_V1_STR}/saas-billing/webhooks/cashfree"
                         if settings.SAAS_PUBLIC_API_URL.startswith("https://") else None),

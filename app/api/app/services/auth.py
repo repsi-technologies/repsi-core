@@ -25,12 +25,12 @@ from datetime import datetime, timedelta, timezone
 import httpx
 from fastapi import HTTPException, status
 from jose import JWTError, jwt
-from sqlalchemy import func, or_
+from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.email import send_password_reset_email, send_registration_otp
+from app.core.email import PLACEHOLDER_EMAIL_DOMAIN, real_email, send_password_reset_email, send_registration_otp
 from app.core.phone import normalize_phone
 from app.core.security import create_access_token, get_password_hash, verify_password
 from app.models.auth import AuthIdentity, AuthSession, PasswordResetToken, PendingRegistration
@@ -204,7 +204,7 @@ class AuthService:
         response = UserResponse(
             id=str(user.id),
             rep_id=getattr(user, "rep_id", None),
-            email=str(user.email),
+            email=real_email(str(user.email)) or "",
             full_name=str(user.full_name),
             phone=phone_val,
             avatar_url=user.avatar_url or None,
@@ -500,6 +500,11 @@ class AuthService:
             return
         if any(i.provider == GOOGLE for i in user.identities):
             raise HTTPException(status_code=409, detail="A Google account is already connected. Disconnect it first.")
+        if profile.email_verified and user.email.endswith(PLACEHOLDER_EMAIL_DOMAIN):
+            # A phone-only account gets its first real email from Google, which has just proven it.
+            if self.get_by_email(profile.email):
+                raise HTTPException(status_code=409, detail="Another REPSI account already uses this Google email.")
+            user.email = normalize_email(profile.email)
         if not profile.email_verified or profile.email != normalize_email(user.email):
             raise HTTPException(
                 status_code=409,
@@ -530,7 +535,7 @@ class AuthService:
     def verify_phone_for_auth(self, phone_e164: str, code: str) -> tuple[User | None, str | None]:
         """Returns (user, None) for an existing account or (None, registration_token)."""
         PhoneOtpService(self.db).verify(phone_e164, PURPOSE_AUTH, code)
-        user = self.get_by_phone(phone_e164)
+        user = self.get_by_phone(phone_e164) or self._user_from_gym_record(phone_e164)
         if user is not None:
             if not user.is_active:
                 self.db.commit()
@@ -541,6 +546,44 @@ class AuthService:
             return user, None
         self.db.commit()
         return None, self._make_signup_token(phone_e164)
+
+    def find_proven_user(self, phone: str | None = None, email: str | None = None) -> User | None:
+        """
+        The active account that has proven it owns this number or email. Used when gym staff type contact
+        details: an unproven match could be someone else, so it must not be linked.
+        """
+        e164 = normalize_phone(phone, "IN") if phone else None
+        proven = []
+        if e164:
+            proven.append(and_(User.phone_e164 == e164, User.phone_verified.is_(True)))
+        if email:
+            proven.append(and_(func.lower(User.email) == normalize_email(email), User.email_verified.is_(True)))
+        if not proven:
+            return None
+        return self.db.query(User).filter(or_(*proven), User.is_active.is_(True)).first()
+
+    def _user_from_gym_record(self, phone_e164: str) -> User | None:
+        """
+        A gym added this person with just a name and mobile number. The number has now been proven, so
+        their account starts here, without a sign-up form. The gym's email is not copied: nobody proved it.
+        """
+        for model in (Trainer, Member):
+            rows = self.db.query(model).filter(
+                model.user_id.is_(None), model.phone.like(f"%{phone_e164[-8:]}%")
+            ).order_by(model.created_at.desc()).all()
+            record = next((r for r in rows if normalize_phone(r.phone, "IN") == phone_e164), None)
+            if record is None:
+                continue
+            name = record.name if model is Trainer else f"{record.first_name} {record.last_name or ''}"
+            user = User(
+                email=f"{phone_e164.lstrip('+')}{PLACEHOLDER_EMAIL_DOMAIN}", full_name=name.strip()[:255],
+                hashed_password=UNUSABLE_PASSWORD, phone=phone_e164, phone_e164=phone_e164,
+                phone_verified=True, email_verified=False, is_active=True,
+            )
+            self.db.add(user)
+            self.db.flush()
+            return user
+        return None
 
     @staticmethod
     def _make_signup_token(phone_e164: str) -> str:
@@ -565,7 +608,7 @@ class AuthService:
         return payload["phone"]
 
     def signup_user(self, req: SignupRequest) -> User:
-        email = normalize_email(req.email)
+        email = normalize_email(req.email) if req.email else None
 
         # Mode 1: Dual OTP verification (both WhatsApp and email verified)
         if req.phone_code and req.email_code:
@@ -621,7 +664,7 @@ class AuthService:
             phone = self._read_signup_token(req.registration_token)
             if self.get_by_phone(phone):
                 raise HTTPException(status_code=409, detail="This phone number already has an account. Please sign in.")
-            if self.get_by_email(email):
+            if email and self.get_by_email(email):
                 raise HTTPException(
                     status_code=409,
                     detail=(
@@ -630,9 +673,9 @@ class AuthService:
                     ),
                 )
             user = User(
-                email=email,
+                email=email or f"{phone.lstrip('+')}{PLACEHOLDER_EMAIL_DOMAIN}",
                 full_name=req.full_name,
-                hashed_password=get_password_hash(req.password),
+                hashed_password=get_password_hash(req.password) if req.password else UNUSABLE_PASSWORD,
                 phone=phone,
                 phone_e164=phone,
                 phone_verified=True,
@@ -1187,7 +1230,7 @@ RESERVED_SLUGS = {
     "docs", "site", "features", "solutions", "contact", "about",
     "signup", "invite", "verify-email", "forgot-password", "reset-password", "pay",
     # Public guides on repsi.app (/owner, /trainer, /user) and member pages.
-    "owner", "trainer", "user", "member",
+    "owner", "trainer", "user", "member", "privacy", "terms", "delete-account", "download", "blog", "changelog",
     # The check-in tablet page.
     "kiosk",
 }

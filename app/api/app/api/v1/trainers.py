@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.middleware.tenant import get_current_tenant, TenantContext
 from app.middleware.entitlements import check_trainer_capacity, require_feature
 from app.core.permissions import require_permission
+from app.core.phone import normalize_phone
 from app.models.trainer import (
     Trainer,
     TrainerStatus,
@@ -18,7 +19,8 @@ from app.models.trainer import (
     GymClass,
 )
 from app.models.member import Member
-from app.models.user import User
+from app.models.user import User, UserRole, WorkspaceMember
+from app.services.auth import AuthService
 from app.models.system import Notification
 from app.models.workout import Workout, WorkoutStatus
 from app.schemas.trainer import (
@@ -74,62 +76,33 @@ def create_trainer(
     clean_email = data.email.lower().strip() if data.email else None
     clean_phone = data.phone.strip() if data.phone else None
 
-    # Check if trainer with email already exists in workspace
-    if clean_email:
-        existing = db.query(Trainer).filter(
-            Trainer.workspace_id == tenant.workspace_id,
-            Trainer.email == clean_email,
-            Trainer.status != TrainerStatus.REMOVED
-        ).first()
-        if existing:
+    # One trainer per person in a gym, whichever detail was typed.
+    phone_key = normalize_phone(clean_phone, "IN") or clean_phone
+    for t in db.query(Trainer).filter(
+        Trainer.workspace_id == tenant.workspace_id, Trainer.status != TrainerStatus.REMOVED
+    ):
+        if clean_email and (t.email or "").lower() == clean_email:
             raise HTTPException(status_code=400, detail="Trainer with this email already exists.")
+        if phone_key and t.phone and (normalize_phone(t.phone, "IN") or t.phone) == phone_key:
+            raise HTTPException(status_code=400, detail="Trainer with this mobile number already exists.")
 
-    # Option to provision user account if password or email is provided
-    linked_user_id = None
-    if clean_email or clean_phone:
-        from sqlalchemy import func, or_
-        from app.models.user import WorkspaceMember, UserRole
-        from app.core.security import get_password_hash
-
-        filters = []
-        if clean_email:
-            filters.append(func.lower(User.email) == clean_email)
-        if clean_phone:
-            filters.append(User.phone == clean_phone)
-
-        user = db.query(User).filter(or_(*filters)).first()
-        raw_pwd = data.password or "TrainerPass123!"
-        if not user:
-            user = User(
-                email=clean_email or f"{clean_phone}@repsi.internal",
-                full_name=data.name.strip(),
-                hashed_password=get_password_hash(raw_pwd),
-                phone=clean_phone,
-                is_active=True,
-            )
-            db.add(user)
-            db.flush()
-
-        linked_user_id = user.id
-
+    # Link an account that has proven this number or email. Otherwise no login is made here: the account
+    # starts when the trainer first signs in with this number (WhatsApp code) or email (Google).
+    user = AuthService(db).find_proven_user(phone_key, clean_email)
+    if user:
         ws_member = db.query(WorkspaceMember).filter(
-            WorkspaceMember.workspace_id == tenant.workspace_id,
-            WorkspaceMember.user_id == user.id
+            WorkspaceMember.workspace_id == tenant.workspace_id, WorkspaceMember.user_id == user.id
         ).first()
         if not ws_member:
-            db.add(WorkspaceMember(
-                workspace_id=tenant.workspace_id,
-                user_id=user.id,
-                role=UserRole.TRAINER,
-                is_active=True
-            ))
-            db.flush()
-        else:
-            ws_member.role = UserRole.TRAINER
+            db.add(WorkspaceMember(workspace_id=tenant.workspace_id, user_id=user.id, role=UserRole.TRAINER,
+                                   is_active=True))
+        elif ws_member.role == UserRole.USER or not ws_member.is_active:
+            # Never turns an owner or manager into a trainer.
+            ws_member.role, ws_member.is_active = UserRole.TRAINER, True
 
     trainer = Trainer(
         workspace_id=tenant.workspace_id,
-        user_id=linked_user_id,
+        user_id=user.id if user else None,
         name=data.name.strip(),
         phone=clean_phone or "",
         email=clean_email,

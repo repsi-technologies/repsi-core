@@ -11,6 +11,15 @@ logger = logging.getLogger(__name__)
 ROLE_LABELS = {"trainer": "trainer", "staff": "staff member", "manager": "manager", "admin": "admin"}
 
 
+# users.email is required; someone who only has a verified number gets an address on this domain.
+PLACEHOLDER_EMAIL_DOMAIN = "@repsi.internal"
+
+
+def real_email(email: str | None) -> str | None:
+    """The address, or None for a missing or placeholder one. Never show or send to a placeholder."""
+    return None if not email or email.endswith(PLACEHOLDER_EMAIL_DOMAIN) else email
+
+
 def _smtp_configured() -> bool:
     return bool(settings.SMTP_USER and settings.SMTP_PASSWORD and settings.EMAIL_FROM)
 
@@ -280,6 +289,8 @@ def send_notification_email(email: str, subject: str, body: str) -> tuple[str, s
     Returns (status, error): "sent" only once the SMTP server accepted the message;
     "skipped_not_configured" without SMTP (nothing is sent or printed); "failed" otherwise.
     """
+    if not real_email(email):
+        return "failed", "No email address on this account"
     if not _smtp_configured():
         return "skipped_not_configured", "SMTP is not configured"
     message = EmailMessage()

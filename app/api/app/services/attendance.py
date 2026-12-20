@@ -660,7 +660,9 @@ class AttendanceService:
         # Run smart auto checkout to ensure real-time accuracy
         self.run_smart_auto_checkout()
 
-        today_start = datetime.combine(date.today(), time.min).replace(tzinfo=timezone.utc)
+        # The gym's own day and hours: a 5 AM check-in in India is still the previous day in UTC.
+        tz = workspace_tz(self.db, self.workspace_id)
+        today_start = local_day_bounds_utc(tz, datetime.now(tz).date())[0]
 
         base_query = self.db.query(Attendance).filter(
             Attendance.workspace_id == self.workspace_id,
@@ -682,7 +684,8 @@ class AttendanceService:
         # Peak hours computation
         hour_counts: Dict[int, int] = {}
         for r in today_records:
-            h = r.check_in_time.hour
+            check_in = r.check_in_time if r.check_in_time.tzinfo else r.check_in_time.replace(tzinfo=timezone.utc)
+            h = check_in.astimezone(tz).hour
             hour_counts[h] = hour_counts.get(h, 0) + 1
 
         if hour_counts:
@@ -692,7 +695,7 @@ class AttendanceService:
             end_str = f"{end_h % 12 or 12:02d}:00 {'AM' if end_h < 12 else 'PM'}"
             peak_hour = f"{start_str} – {end_str}"
         else:
-            peak_hour = "06:00 – 08:30 AM"
+            peak_hour = "—"
 
         # Abnormal sessions (>3.5 hours or overnight)
         abnormal = sum(1 for r in today_records if (r.duration_minutes or 0) > 210)
@@ -873,24 +876,22 @@ class AttendanceService:
         ).order_by(Attendance.check_in_time.desc()).all()
 
         total_visits = len(records)
-        now = datetime.now(timezone.utc)
-        week_start = now - timedelta(days=now.weekday())
-        month_start = datetime(now.year, now.month, 1, tzinfo=timezone.utc)
+        # Weeks, months and streaks follow the gym's calendar, not UTC.
+        tz = workspace_tz(self.db, self.workspace_id)
+        today = datetime.now(tz).date()
+        visit_days = [_to_utc(r.check_in_time).astimezone(tz).date() for r in records if r.check_in_time]
 
-        this_week_visits = sum(1 for r in records if (cin := _to_utc(r.check_in_time)) is not None and cin >= week_start)
-        this_month_visits = sum(1 for r in records if (cin := _to_utc(r.check_in_time)) is not None and cin >= month_start)
+        this_week_visits = sum(1 for d in visit_days if d >= today - timedelta(days=today.weekday()))
+        this_month_visits = sum(1 for d in visit_days if d >= today.replace(day=1))
 
         # Average duration
         durations = [r.duration_minutes for r in records if r.duration_minutes]
         avg_duration = int(sum(durations) / len(durations)) if durations else 60
 
         # Calculate streak (consecutive calendar days)
-        visit_dates = sorted(
-            list({r.check_in_time.date() for r in records if r.check_in_time}),
-            reverse=True,
-        )
+        visit_dates = sorted(set(visit_days), reverse=True)
         streak = 0
-        current_check = date.today()
+        current_check = today
         for v_date in visit_dates:
             if v_date == current_check or v_date == current_check - timedelta(days=1):
                 streak += 1
@@ -902,11 +903,7 @@ class AttendanceService:
         active_rec = next((r for r in records if r.check_out_time is None), None)
 
         # Calendar dates attended in current month
-        calendar_dates = [
-            r.check_in_time.strftime("%Y-%m-%d")
-            for r in records
-            if r.check_in_time.year == now.year and r.check_in_time.month == now.month
-        ]
+        calendar_dates = [d.isoformat() for d in visit_days if (d.year, d.month) == (today.year, today.month)]
 
         active_resp = None
         if active_rec:
@@ -982,14 +979,19 @@ class AttendanceService:
             Attendance.check_in_time >= cutoff,
         ).all()
 
+        # Days and hours are the gym's own, not UTC.
+        tz = workspace_tz(self.db, self.workspace_id)
+        local_times = {r.id: _to_utc(r.check_in_time).astimezone(tz) for r in records}
+
         # Daily trends
         day_map: Dict[str, int] = {}
         for d in range(days):
-            day_str = (now - timedelta(days=d)).strftime("%Y-%m-%d")
+            day_str = (now.astimezone(tz) - timedelta(days=d)).strftime("%Y-%m-%d")
             day_map[day_str] = 0
 
         # Hourly distribution
-        hour_map: Dict[int, int] = {h: 0 for h in range(6, 23)}
+        hours = [t.hour for t in local_times.values()]
+        hour_map: Dict[int, int] = {h: 0 for h in range(min([6, *hours]), max([22, *hours]) + 1)}
 
         # Day of week distribution
         dow_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -1001,15 +1003,14 @@ class AttendanceService:
         durations: List[int] = []
 
         for r in records:
-            day_key = r.check_in_time.strftime("%Y-%m-%d")
+            checked_in = local_times[r.id]
+            day_key = checked_in.strftime("%Y-%m-%d")
             if day_key in day_map:
                 day_map[day_key] += 1
 
-            h = r.check_in_time.hour
-            if h in hour_map:
-                hour_map[h] += 1
+            hour_map[checked_in.hour] += 1
 
-            dow_str = dow_names[r.check_in_time.weekday()]
+            dow_str = dow_names[checked_in.weekday()]
             dow_map[dow_str] += 1
 
             if r.member_id:
