@@ -638,7 +638,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get sendCodeWhatsApp => 'WhatsApp-இல் குறியீட்டை அனுப்பு';
 
   @override
-  String get emailOrMobile => 'மின்னஞ்சல் அல்லது மொபைல் எண்';
+  String get emailOrMobile => 'மொபைல் எண் அல்லது மின்னஞ்சல்';
 
   @override
   String get emailOrMobileRequired => 'மின்னஞ்சல் அல்லது மொபைல் எண் தேவை';
@@ -4171,14 +4171,17 @@ class AppLocalizationsTa extends AppLocalizations {
   String get dietEnterWeight => 'பரிந்துரை பெற உங்கள் எடையை உள்ளிடவும்.';
 
   @override
-  String get continueWithMobile => 'மொபைல் எண்ணுடன் தொடரவும்';
+  String get continueWithMobile => 'மொபைல் எண், OTP';
 
   @override
   String get authGymAddedHint =>
       'உங்கள் ஜிம் உங்களைச் சேர்த்ததா? அவர்களிடம் கொடுத்த மொபைல் எண்ணைப் பயன்படுத்தவும்.';
 
   @override
-  String get useEmailPassword => 'மின்னஞ்சல், கடவுச்சொல்லைப் பயன்படுத்தவும்';
+  String get mobileAndPassword => 'மொபைல் எண், கடவுச்சொல்';
+
+  @override
+  String get useEmailPassword => 'மின்னஞ்சல், கடவுச்சொல்';
 
   @override
   String get otherWaysToSignIn => 'உள்நுழைய வேறு வழிகள்';

@@ -7,9 +7,10 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/google_logo_icon.dart';
 import '../../../shared/widgets/repsi_button.dart';
 
-/// The three ways in, in the order REPSI wants them used: Google (free for us and one tap), then a mobile
-/// number (each WhatsApp code costs money), then email and password. Shared by sign-in and sign-up.
+/// The three ways in: Google on its own row (free for us and one tap), then a WhatsApp code and a password side by
+/// side. Sign-in takes a mobile number or email with the password; a new account needs an email.
 class AuthOptions extends StatelessWidget {
+  final bool signUp;
   final bool busy;
   final bool googleLoading;
   final VoidCallback onGoogle;
@@ -18,6 +19,7 @@ class AuthOptions extends StatelessWidget {
 
   const AuthOptions({
     super.key,
+    this.signUp = false,
     required this.busy,
     required this.googleLoading,
     required this.onGoogle,
@@ -48,27 +50,59 @@ class AuthOptions extends StatelessWidget {
           onPressed: busy ? null : onGoogle,
         ),
         const SizedBox(height: AppSpacing.md),
-        RepsiButton(
-          text: l.continueWithMobile,
-          isFullWidth: true,
-          size: RepsiButtonSize.large,
-          variant: RepsiButtonVariant.outline,
-          leadingIcon: Icon(Icons.phone_iphone_rounded, size: 20, color: p.text),
-          onPressed: busy ? null : onMobile,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _Tile(icon: Icons.phone_iphone_rounded, label: l.continueWithMobile, onPressed: busy ? null : onMobile)),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _Tile(
+                  icon: Icons.key_rounded,
+                  label: signUp ? l.useEmailPassword : l.mobileAndPassword,
+                  onPressed: busy ? null : onEmail,
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         Text(
           l.authGymAddedHint,
           textAlign: TextAlign.center,
           style: AppTypography.caption.copyWith(color: p.textSecondary, height: 1.4),
         ),
-        const SizedBox(height: AppSpacing.md),
-        TextButton(
-          onPressed: busy ? null : onEmail,
-          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: p.text),
-          child: Text(l.useEmailPassword, style: AppTypography.labelLarge.copyWith(color: p.text)),
-        ),
       ],
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  const _Tile({required this.icon, required this.label, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: p.text,
+        minimumSize: const Size(0, 92),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.md),
+        side: BorderSide(color: p.text),
+        shape: const RoundedRectangleBorder(),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 22, color: p.text),
+          const SizedBox(height: AppSpacing.sm),
+          Text(label, textAlign: TextAlign.center, style: AppTypography.labelLarge.copyWith(color: p.text, height: 1.25)),
+        ],
+      ),
     );
   }
 }

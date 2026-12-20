@@ -5,8 +5,8 @@ test.describe("independent fitness mode", () => {
   test("sign-in and sign-up offer Google, then mobile, then email", async ({ page }) => {
     for (const path of ["/login?web=1", "/signup?mode=independent&web=1"]) {
       await page.goto(path);
-      const order = await page.getByRole("button", { name: /Google|mobile number|email and password/ }).allInnerTexts();
-      expect(order.map((s) => s.trim())).toEqual(["Continue with Google", "Continue with mobile number", "Use email and password"]);
+      const order = await page.getByRole("button", { name: /Google|OTP|password/ }).allInnerTexts();
+      expect(order.map((s) => s.trim())).toEqual(["Continue with Google", "Mobile number with OTP", path.startsWith("/login") ? "Mobile number and password" : "Email and password"]);
     }
     await page.goto("/login?web=1");
     await expect(page.getByRole("link", { name: "Start free personal fitness" })).toHaveAttribute("href", "/signup?mode=independent");
@@ -15,7 +15,7 @@ test.describe("independent fitness mode", () => {
   test("email sign-up asks for one emailed code and no phone number", async ({ page }) => {
     await page.goto("/signup?mode=independent&web=1");
     await expect(page.getByRole("radio", { name: /Track my fitness/ })).toBeChecked();
-    await page.getByRole("button", { name: "Use email and password" }).click();
+    await page.getByRole("button", { name: "Email and password" }).click();
     await expect(page.getByLabel("Mobile number")).toHaveCount(0);
     await page.getByLabel("Full name").fill("Kaviya Rajan");
     await page.getByLabel("Email address").fill(`kaviya.${Date.now()}@example.com`);
@@ -32,7 +32,7 @@ test.describe("independent fitness mode", () => {
 
   test("mobile sign-up needs only the number, its code and a name", async ({ page }) => {
     await page.goto("/signup?mode=independent&web=1");
-    await page.getByRole("button", { name: "Continue with mobile number" }).click();
+    await page.getByRole("button", { name: "Mobile number with OTP" }).click();
     await page.locator("#signup-phone").fill(`98${String(Date.now()).slice(-8)}`);
     await page.getByRole("button", { name: "Send code" }).click();
     await page.getByLabel(/^Digit 1/).fill("123456");

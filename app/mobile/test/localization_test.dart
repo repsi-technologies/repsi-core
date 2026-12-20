@@ -201,13 +201,13 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       await tester.pumpWidget(ProviderScope(overrides: _overrides(prefs), child: const _Localized(LoginView())));
       await tester.pumpAndSettle();
-      expect(find.text('Continue with mobile number'), findsOneWidget);
+      expect(find.text('Mobile number with OTP'), findsOneWidget);
 
       final container = ProviderScope.containerOf(tester.element(find.byType(LoginView)));
       await container.read(localeNotifierProvider.notifier).setLanguage(AppLanguage.ta);
       await tester.pumpAndSettle();
-      expect(find.text('மொபைல் எண்ணுடன் தொடரவும்'), findsOneWidget);
-      expect(find.text('Continue with mobile number'), findsNothing);
+      expect(find.text('மொபைல் எண், OTP'), findsOneWidget);
+      expect(find.text('Mobile number with OTP'), findsNothing);
 
       await container.read(localeNotifierProvider.notifier).setLanguage(AppLanguage.en);
       await tester.pumpAndSettle();

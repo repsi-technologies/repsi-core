@@ -635,7 +635,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get sendCodeWhatsApp => 'WhatsApp-ൽ കോഡ് അയയ്ക്കുക';
 
   @override
-  String get emailOrMobile => 'ഇമെയിൽ അല്ലെങ്കിൽ മൊബൈൽ നമ്പർ';
+  String get emailOrMobile => 'മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ ഇമെയിൽ';
 
   @override
   String get emailOrMobileRequired => 'ഇമെയിലോ മൊബൈൽ നമ്പറോ ആവശ്യമാണ്';
@@ -4152,14 +4152,17 @@ class AppLocalizationsMl extends AppLocalizations {
   String get dietEnterWeight => 'നിർദ്ദേശം ലഭിക്കാൻ നിങ്ങളുടെ ഭാരം നൽകുക.';
 
   @override
-  String get continueWithMobile => 'മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് തുടരുക';
+  String get continueWithMobile => 'മൊബൈൽ നമ്പർ, OTP';
 
   @override
   String get authGymAddedHint =>
       'നിങ്ങളുടെ ജിം നിങ്ങളെ ചേർത്തതാണോ? അവർക്ക് നൽകിയ മൊബൈൽ നമ്പർ ഉപയോഗിക്കുക.';
 
   @override
-  String get useEmailPassword => 'ഇമെയിലും പാസ്‌വേഡും ഉപയോഗിക്കുക';
+  String get mobileAndPassword => 'മൊബൈൽ നമ്പർ, പാസ്‌വേഡ്';
+
+  @override
+  String get useEmailPassword => 'ഇമെയിൽ, പാസ്‌വേഡ്';
 
   @override
   String get otherWaysToSignIn => 'സൈൻ ഇൻ ചെയ്യാൻ മറ്റ് വഴികൾ';

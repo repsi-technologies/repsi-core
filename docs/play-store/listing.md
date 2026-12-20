@@ -64,7 +64,7 @@ Help: support@repsi.app
 
 **What's new**
 ```
-• Sign in with Google first, or with your mobile number
+• Sign in with Google, a mobile code, or your mobile number and password
 • Gyms can add people with just a name and mobile number
 • Privacy policy and account deletion in Settings
 ```

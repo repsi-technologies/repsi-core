@@ -629,7 +629,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendCodeWhatsApp => 'Send code on WhatsApp';
 
   @override
-  String get emailOrMobile => 'Email or mobile number';
+  String get emailOrMobile => 'Mobile number or email';
 
   @override
   String get emailOrMobileRequired => 'Email or mobile number is required';
@@ -4160,14 +4160,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dietEnterWeight => 'Enter your weight to get a suggestion.';
 
   @override
-  String get continueWithMobile => 'Continue with mobile number';
+  String get continueWithMobile => 'Mobile number with OTP';
 
   @override
   String get authGymAddedHint =>
       'Added by your gym? Use the mobile number you gave them.';
 
   @override
-  String get useEmailPassword => 'Use email and password';
+  String get mobileAndPassword => 'Mobile number and password';
+
+  @override
+  String get useEmailPassword => 'Email and password';
 
   @override
   String get otherWaysToSignIn => 'Other ways to sign in';

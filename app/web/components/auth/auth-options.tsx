@@ -1,14 +1,17 @@
 "use client";
 
-import { Smartphone } from "lucide-react";
+import { KeyRound, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n";
 
+const TILE = "h-auto min-h-[88px] w-full flex-col gap-2 whitespace-normal px-3 py-3 text-center text-sm leading-snug";
+
 /**
- * The three ways in, in the order REPSI wants them used: Google (one tap, no cost), then a mobile number
- * (each WhatsApp code costs money), then email and password. Shared by sign-in and sign-up.
+ * The three ways in: Google on its own row (one tap, no cost), then a code to the mobile number and a password
+ * side by side. Sign-in takes a mobile number or email with the password; a new account needs an email.
  */
-export function AuthOptions({ busy, googleLoading, onGoogle, onMobile, onEmail }: {
+export function AuthOptions({ mode, busy, googleLoading, onGoogle, onMobile, onEmail }: {
+  mode: "login" | "signup";
   busy: boolean;
   googleLoading: boolean;
   onGoogle: () => void;
@@ -27,16 +30,19 @@ export function AuthOptions({ busy, googleLoading, onGoogle, onMobile, onEmail }
         )}
         {t("login.continue_with_google")}
       </Button>
-      <Button type="button" variant="outline" className="h-12 w-full text-base" onClick={onMobile} disabled={busy}>
-        <Smartphone aria-hidden />
-        {t("auth.continue_with_mobile", "Continue with mobile number")}
-      </Button>
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" variant="outline" className={TILE} onClick={onMobile} disabled={busy}>
+          <Smartphone aria-hidden />
+          {t("auth.mobile_otp", "Mobile number with OTP")}
+        </Button>
+        <Button type="button" variant="outline" className={TILE} onClick={onEmail} disabled={busy}>
+          <KeyRound aria-hidden />
+          {mode === "login" ? t("auth.mobile_password", "Mobile number and password") : t("auth.email_password", "Email and password")}
+        </Button>
+      </div>
       <p className="text-center text-xs text-[var(--text-secondary)]">
         {t("auth.gym_added_hint", "Added by your gym? Use the mobile number you gave them.")}
       </p>
-      <Button type="button" variant="ghost" className="h-11 w-full" onClick={onEmail} disabled={busy}>
-        {t("auth.use_email_password", "Use email and password")}
-      </Button>
     </div>
   );
 }

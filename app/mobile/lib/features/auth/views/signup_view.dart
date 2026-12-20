@@ -264,6 +264,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
                 key: ValueKey(_step),
                 child: switch (_step) {
                   _Step.choose => AuthOptions(
+                      signUp: true,
                       busy: loading || _sending,
                       googleLoading: loading,
                       onGoogle: _google,

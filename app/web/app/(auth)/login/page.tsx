@@ -269,6 +269,7 @@ function LoginForm() {
           {method === "choose" ? (
             <>
               <AuthOptions
+                mode="login"
                 busy={loading || googleLoading}
                 googleLoading={googleLoading}
                 onGoogle={onGoogleClick}

@@ -32,9 +32,9 @@ export function ProductTour() {
   }
 
   return (
-    <section id="why-repsi" className="scroll-mt-20 border-b border-[#E0E0E0] bg-[#F5F5F5] py-20 sm:py-28">
+    <section id="why-repsi" className="scroll-mt-20 bg-[#F5F5F5] py-20 sm:py-28">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-        <h2 className="max-w-3xl text-[clamp(2.5rem,5vw,4rem)] text-[#111111]">{t("home.tour_title", "The whole gym on one screen")}</h2>
+        <h2 className="max-w-3xl text-[clamp(2.25rem,4.2vw,3.25rem)] text-[#111111]">{t("home.tour_title", "The whole gym on one screen")}</h2>
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-12">
           <div role="tablist" aria-label={t("home.tour_title", "The whole gym on one screen")} aria-orientation="vertical" onKeyDown={onKey}>
             {SCREENS.map((s, i) => {
@@ -77,7 +77,7 @@ export function ProductTour() {
             </Link>
           </div>
 
-          <div id="tour-panel" role="tabpanel" aria-labelledby={`tour-${screen.id}`} className="relative aspect-[4/3] overflow-hidden border border-[#111111] bg-white sm:aspect-[8/5]">
+          <div id="tour-panel" role="tabpanel" aria-labelledby={`tour-${screen.id}`} className="relative aspect-[4/3] overflow-hidden border border-[#D6D6D6] bg-white shadow-[0_20px_40px_-24px_rgba(17,17,17,0.35)] sm:aspect-[8/5]">
             <AnimatePresence initial={false}>
               <motion.div
                 key={screen.id}

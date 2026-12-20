@@ -399,12 +399,14 @@ html.dark .on-ink {
 html.dark .brand-logo {
   content: url("/logos/repsi-logo-white.png");
 }
+/* The website uses sentence case: calmer than the app's upper-case page titles. */
 .marketing-root :is(h1, .display-heading, h2) {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.005em;
-  line-height: 0.98;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+  text-transform: none;
+  text-wrap: balance;
 }
 .rounded {
   border-radius: var(--radius-sm);

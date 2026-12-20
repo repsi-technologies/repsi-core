@@ -629,7 +629,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sendCodeWhatsApp => 'WhatsApp पर कोड भेजें';
 
   @override
-  String get emailOrMobile => 'ईमेल या मोबाइल नंबर';
+  String get emailOrMobile => 'मोबाइल नंबर या ईमेल';
 
   @override
   String get emailOrMobileRequired => 'ईमेल या मोबाइल नंबर ज़रूरी है';
@@ -4112,14 +4112,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dietEnterWeight => 'सुझाव पाने के लिए अपना वजन डालें।';
 
   @override
-  String get continueWithMobile => 'मोबाइल नंबर से जारी रखें';
+  String get continueWithMobile => 'मोबाइल नंबर और OTP';
 
   @override
   String get authGymAddedHint =>
       'क्या आपके जिम ने आपको जोड़ा है? उन्हें दिया मोबाइल नंबर इस्तेमाल करें।';
 
   @override
-  String get useEmailPassword => 'ईमेल और पासवर्ड इस्तेमाल करें';
+  String get mobileAndPassword => 'मोबाइल नंबर और पासवर्ड';
+
+  @override
+  String get useEmailPassword => 'ईमेल और पासवर्ड';
 
   @override
   String get otherWaysToSignIn => 'साइन इन के दूसरे तरीके';

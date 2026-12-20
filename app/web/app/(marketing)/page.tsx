@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { HomeHero } from "@/components/marketing/home-hero";
+import { AudienceSection } from "@/components/marketing/audience-section";
 import { ProductTour } from "@/components/marketing/product-tour";
 import { StartSteps } from "@/components/marketing/start-steps";
 import { HomePricing } from "@/components/marketing/home-pricing";
@@ -37,6 +38,7 @@ export default function MarketingLandingPage() {
       <MarketingNav />
       <main>
         <HomeHero />
+        <AudienceSection />
         <ProductTour />
         <StartSteps />
         <ReviewsSection />

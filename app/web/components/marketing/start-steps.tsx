@@ -11,13 +11,13 @@ const STEPS = [
 export function StartSteps() {
   const { t } = useTranslation();
   return (
-    <section id="how-it-works" className="scroll-mt-20 border-b border-[#E0E0E0] bg-white py-20 sm:py-28">
+    <section id="how-it-works" className="scroll-mt-20 bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-        <h2 className="text-[clamp(2.5rem,5vw,4rem)] text-[#111111]">{t("home.steps_title", "Set up in an afternoon")}</h2>
+        <h2 className="text-[clamp(2.25rem,4.2vw,3.25rem)] text-[#111111]">{t("home.steps_title", "Set up in an afternoon")}</h2>
         <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="border-t-2 border-[#111111] pt-5">
-              <span className="font-display text-5xl font-extrabold leading-none text-[#111111]">{i + 1}</span>
+            <li key={s.title} className="border-t border-[#B5B5B5] pt-5">
+              <span className="font-display text-4xl font-bold leading-none text-[var(--brand-text)]">{i + 1}</span>
               <h3 className="mt-4 text-xl font-semibold text-[#111111]">{t(`home.step${i + 1}_title`, s.title)}</h3>
               <p className="mt-2 text-[#444444]">{t(`home.step${i + 1}_text`, s.text)}</p>
             </li>
