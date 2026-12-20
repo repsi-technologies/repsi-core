@@ -13,7 +13,7 @@ export function HomeFaqSection() {
     <section aria-labelledby="home-faq-title" className="bg-white py-20 sm:py-28">
       <div className="mx-auto grid max-w-[1240px] gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] lg:gap-16">
         <div>
-          <h2 id="home-faq-title" className="text-[clamp(2.5rem,5vw,4rem)] text-[#111111]">{t("home.faq_title", "Common questions")}</h2>
+          <h2 id="home-faq-title" className="text-[clamp(2.25rem,4.2vw,3.25rem)] text-[#111111]">{t("home.faq_title", "Common questions")}</h2>
           <p className="mt-4 text-lg text-[#444444]">
             {t("home.faq_text", "Something else?")}{" "}
             <Link href="/contact" className="font-semibold text-[var(--brand-text)] underline underline-offset-4">{t("home.faq_contact", "Ask us")}</Link>

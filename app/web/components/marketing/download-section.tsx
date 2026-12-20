@@ -15,10 +15,10 @@ const PLATFORMS = [
 export function DownloadSection() {
   const { t } = useTranslation();
   return (
-    <section id="download" className="scroll-mt-20 border-b border-[#E0E0E0] bg-[#F5F5F5] py-20 sm:py-28">
+    <section id="download" className="scroll-mt-20 bg-[#F5F5F5] py-20 sm:py-28">
       <div className="mx-auto grid max-w-[1240px] gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
         <div>
-          <h2 className="text-[clamp(2.5rem,5vw,4rem)] text-[#111111]">{t("home.apps_title", "On the phone and at the desk")}</h2>
+          <h2 className="text-[clamp(2.25rem,4.2vw,3.25rem)] text-[#111111]">{t("home.apps_title", "On the phone and at the desk")}</h2>
           <p className="mt-4 max-w-md text-lg text-[#444444]">{t("home.apps_text", "One account works everywhere. Change something on one device and the others show it.")}</p>
         </div>
         <ul className="divide-y divide-[#D6D6D6] border-y border-[#D6D6D6]">

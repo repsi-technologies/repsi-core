@@ -50,9 +50,7 @@ export function FrontDeskDemo() {
 
   return (
     <div ref={ref} className="relative">
-      {/* The slash from the REPSI mark. */}
-      <div aria-hidden className="absolute -inset-y-6 left-[18%] right-[-6%] bg-[#FF5A1F] [clip-path:polygon(26%_0,100%_0,74%_100%,0_100%)]" />
-      <div className="relative border border-[#111111] bg-white p-5 text-[#111111] shadow-[0_24px_48px_-24px_rgba(17,17,17,0.45)] sm:p-6">
+      <div className="border border-[#D6D6D6] bg-white p-5 pb-12 text-[#111111] shadow-[0_20px_40px_-20px_rgba(17,17,17,0.35)]">
         <p className="sr-only">{t("home.demo_alt", "Example: three members check in with their mobile number, and the desk sees who has paid and who owes money.")}</p>
         <div aria-hidden>
           <div className="flex items-center justify-between text-sm">
@@ -62,12 +60,12 @@ export function FrontDeskDemo() {
             </span>
           </div>
 
-          <div className="mt-4 flex h-14 items-center border-2 border-[#111111] px-4 text-2xl font-semibold tabular-nums tracking-wide">
+          <div className="mt-4 flex h-12 items-center border border-[#111111] px-4 text-xl font-semibold tabular-nums tracking-wide">
             {typed || <span className="text-base font-normal tracking-normal text-[#6B6B6B]">{t("home.demo_enter", "Enter mobile number")}</span>}
             {!found && <span className="ml-0.5 h-7 w-0.5 bg-[#FF5A1F]" />}
           </div>
 
-          <div className="mt-4 h-[104px]">
+          <div className="mt-3 h-[92px]">
             <AnimatePresence mode="wait" initial={false}>
               {found && (
                 <motion.div
@@ -76,9 +74,9 @@ export function FrontDeskDemo() {
                   animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex h-full items-center gap-4 bg-[#F5F5F5] p-4"
+                  className="flex h-full items-center gap-3 bg-[#F5F5F5] p-3"
                 >
-                  <span className="grid size-[72px] shrink-0 place-items-center bg-[#111111] font-display text-3xl font-extrabold text-white">{initials(current.name)}</span>
+                  <span className="grid size-16 shrink-0 place-items-center bg-[#111111] text-xl font-semibold text-white">{initials(current.name)}</span>
                   <span className="min-w-0">
                     <span className="block truncate text-lg font-semibold">{current.name}</span>
                     <span className="block text-sm text-[#595959]">{t(current.plan, current.planFallback)}</span>
@@ -95,7 +93,7 @@ export function FrontDeskDemo() {
             </AnimatePresence>
           </div>
 
-          <ul className="mt-4 h-[132px] overflow-hidden border-t border-[#E0E0E0]">
+          <ul className="mt-3 h-[89px] overflow-hidden border-t border-[#E0E0E0]">
             <AnimatePresence initial={false}>
               {arrived.map((a) => (
                 <motion.li
@@ -106,10 +104,10 @@ export function FrontDeskDemo() {
                   className="flex h-11 items-center justify-between gap-3 border-b border-[#E0E0E0] text-sm"
                 >
                   <span className="truncate font-medium">{a.name}</span>
-                  <span className={a.due ? "font-semibold text-[#A03008]" : "text-[#595959]"}>
+                  <span className={`whitespace-nowrap ${a.due ? "font-semibold text-[#A03008]" : "text-[#595959]"}`}>
                     {a.due ? `${t("home.demo_due", "Due")} ${a.due}` : t("home.demo_paid", "Paid")}
                   </span>
-                  <span className="ml-auto tabular-nums text-[#595959]">{a.time} am</span>
+                  <span className="ml-auto whitespace-nowrap tabular-nums text-[#595959]">{a.time} am</span>
                 </motion.li>
               ))}
             </AnimatePresence>
@@ -120,7 +118,7 @@ export function FrontDeskDemo() {
         <button
           type="button"
           onClick={() => { setAt({ person: 0, typed: 0 }); setRun((n) => n + 1); }}
-          className="absolute -bottom-12 right-0 inline-flex h-10 items-center gap-2 px-2 text-sm font-semibold text-[#111111] hover:underline"
+          className="absolute bottom-1 right-3 inline-flex h-10 items-center gap-2 px-2 text-sm font-semibold text-[#111111] hover:underline"
         >
           <RotateCcw className="size-4" aria-hidden /> {t("home.demo_replay", "Play again")}
         </button>

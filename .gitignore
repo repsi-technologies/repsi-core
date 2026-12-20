@@ -109,3 +109,6 @@ app/api/backups/
 # Build artifacts
 *.aab
 *.apk
+
+# Local marketing material
+/marketing/

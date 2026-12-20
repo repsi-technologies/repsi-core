@@ -37,7 +37,8 @@ Payment labels are **Paid**, **Due ₹X**, **Expired**; amounts are shown to sta
 ## Typography
 
 - Headlines: Barlow Condensed 800 (`--font-display`). `main h1` gets it, upper case, without a class; use
-  `.font-display` for other titles and large numbers. On the marketing site h1 and h2 both get it.
+  `.font-display` for other titles and large numbers. On the marketing site h1 and h2 both get it at 700 in sentence
+  case, with real photos of Indian gyms (`public/images/gym`, sources in its README) instead of decorative shapes.
 - Everything else: IBM Plex Sans. Body 14–15px/400, table and meta 13px, labels 13px/500.
 - Numbers in tables, KPIs and money use `tabular-nums`. Money via `formatCurrency` (INR by default).
 - The mobile app uses Barlow Condensed 700 (sentence case): heavier weights close up the 0 at phone sizes.

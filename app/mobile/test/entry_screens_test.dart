@@ -52,13 +52,13 @@ class _FakeAuthService extends AuthService {
   }
 }
 
-/// Google comes first on the sign-in screen; a mobile number is the second choice.
+/// Google has its own row on the sign-in screen; the code and password buttons share the row below.
 Future<void> _chooseMobile(WidgetTester tester) async {
   final google = tester.getTopLeft(find.text('Continue with Google')).dy;
-  final mobile = tester.getTopLeft(find.text('Continue with mobile number')).dy;
-  final email = tester.getTopLeft(find.text('Use email and password')).dy;
-  expect(google < mobile && mobile < email, isTrue);
-  await tester.tap(find.text('Continue with mobile number'));
+  final otp = tester.getCenter(find.byType(OutlinedButton).at(0));
+  final password = tester.getCenter(find.byType(OutlinedButton).at(1));
+  expect(google < otp.dy && otp.dy == password.dy && otp.dx < password.dx, isTrue);
+  await tester.tap(find.text('Mobile number with OTP'));
   await tester.pumpAndSettle();
 }
 
@@ -243,8 +243,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your session has expired. Please sign in again.'), findsWidgets);
 
-    await tester.ensureVisible(find.text('Use email and password'));
-    await tester.tap(find.text('Use email and password'));
+    await tester.ensureVisible(find.text('Mobile number and password'));
+    await tester.tap(find.text('Mobile number and password'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
 

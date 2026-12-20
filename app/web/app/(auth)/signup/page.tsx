@@ -257,7 +257,7 @@ function SignupForm() {
               ))}
             </div>
           </fieldset>
-          <AuthOptions busy={busy} googleLoading={googleLoading} onGoogle={onGoogle} onMobile={() => go("mobile")} onEmail={() => go("details")} />
+          <AuthOptions mode="signup" busy={busy} googleLoading={googleLoading} onGoogle={onGoogle} onMobile={() => go("mobile")} onEmail={() => go("details")} />
         </div>
       )}
 

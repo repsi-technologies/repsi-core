@@ -7,6 +7,16 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.3.2",
+    date: "20 Dec 2026",
+    title: "Three clear ways to sign in, updates from Google Play and a new home page",
+    items: [
+      "Sign in with Google, with a code to your mobile number, or with your mobile number and password. All three are on the first screen.",
+      "On Android, the app checks Google Play for updates.",
+      "The repsi.app home page is redesigned with photos from Indian gyms and studios.",
+    ],
+  },
+  {
     version: "0.3.1",
     date: "20 Dec 2026",
     title: "Simpler sign-in, adding people by mobile number, and pick-your-own pricing",

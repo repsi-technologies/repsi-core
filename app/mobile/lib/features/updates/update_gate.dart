@@ -10,6 +10,7 @@ import '../../app/theme/app_typography.dart';
 import '../../app/theme/repsi_palette.dart';
 import '../../core/providers/storage_provider.dart';
 import '../../core/web/page_reload.dart';
+import 'play_update.dart';
 import 'update_service.dart';
 
 const _seenKey = 'repsi_whats_new_seen';
@@ -24,8 +25,15 @@ class UpdateGate extends ConsumerStatefulWidget {
 
   /// Settings > Check for updates.
   static Future<void> checkNow(BuildContext context, WidgetRef ref) async {
-    if (isPlayStoreBuild) {
-      await launchUrl(Uri.parse(playStoreUrl), mode: LaunchMode.externalApplication);
+    if (updatesFromPlay) {
+      final result = await checkPlayForUpdate();
+      if (!context.mounted || result == PlayUpdate.shown) return;
+      if (result == PlayUpdate.upToDate) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("You're on the latest version ($appVersion).")));
+      } else {
+        // Not installed from Google Play, so Play can't answer: show the store page instead.
+        await launchUrl(Uri.parse(playStoreUrl), mode: LaunchMode.externalApplication);
+      }
       return;
     }
     final latest = await ref.read(updateServiceProvider).latest();
@@ -74,7 +82,10 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
       if (!mounted) return;
       await UpdateGate.showWhatsNew(context);
     }
-    if (isPlayStoreBuild) return; // Google Play updates this build.
+    if (updatesFromPlay) {
+      await checkPlayForUpdate();
+      return;
+    }
     final latest = await ref.read(updateServiceProvider).latest();
     if (!mounted || latest == null || !latest.isNewer) return;
     await _showUpdate(context, latest);
@@ -88,7 +99,6 @@ Future<void> _showUpdate(BuildContext context, AppRelease r) {
   final url = kIsWeb
       ? null
       : switch (defaultTargetPlatform) {
-          TargetPlatform.android => r.downloads['android'],
           TargetPlatform.windows => r.downloads['windows'],
           TargetPlatform.linux => r.downloads['linux'],
           _ => r.downloads['web'],

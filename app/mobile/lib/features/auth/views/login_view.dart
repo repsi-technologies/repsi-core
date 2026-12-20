@@ -356,7 +356,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
           children: [
             RepsiTextField(
               label: context.l10n.emailOrMobile,
-              hintText: context.l10n.commonEmailHint,
+              hintText: '98765 43210',
               controller: _identifierController,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,

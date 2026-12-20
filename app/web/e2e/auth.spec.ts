@@ -62,8 +62,8 @@ test.describe("authentication and sessions", () => {
   test("wrong password shows an error and stays on login", async ({ page }) => {
     const s = seed();
     await page.goto("/login?web=1");
-    await page.getByRole("button", { name: "Use email and password" }).click();
-    await page.getByLabel("Email or phone").fill(s.accounts.owner.email);
+    await page.getByRole("button", { name: "Mobile number and password" }).click();
+    await page.getByLabel("Mobile number or email").fill(s.accounts.owner.email);
     await page.getByLabel("Password", { exact: true }).fill("definitely-wrong");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByText(/incorrect email, phone or password/i)).toBeVisible();

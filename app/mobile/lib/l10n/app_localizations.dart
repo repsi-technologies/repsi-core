@@ -1227,7 +1227,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailOrMobile.
   ///
   /// In en, this message translates to:
-  /// **'Email or mobile number'**
+  /// **'Mobile number or email'**
   String get emailOrMobile;
 
   /// No description provided for @emailOrMobileRequired.
@@ -7348,7 +7348,7 @@ abstract class AppLocalizations {
   /// No description provided for @continueWithMobile.
   ///
   /// In en, this message translates to:
-  /// **'Continue with mobile number'**
+  /// **'Mobile number with OTP'**
   String get continueWithMobile;
 
   /// No description provided for @authGymAddedHint.
@@ -7357,10 +7357,16 @@ abstract class AppLocalizations {
   /// **'Added by your gym? Use the mobile number you gave them.'**
   String get authGymAddedHint;
 
+  /// No description provided for @mobileAndPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number and password'**
+  String get mobileAndPassword;
+
   /// No description provided for @useEmailPassword.
   ///
   /// In en, this message translates to:
-  /// **'Use email and password'**
+  /// **'Email and password'**
   String get useEmailPassword;
 
   /// No description provided for @otherWaysToSignIn.

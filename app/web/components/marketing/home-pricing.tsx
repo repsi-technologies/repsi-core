@@ -17,10 +17,10 @@ export function HomePricing() {
   const [extras, setExtras] = useState<Extras>({});
   const total = previewTotal(FLEX_CATALOG, "monthly", extras);
   return (
-    <section id="pricing" className="scroll-mt-20 border-b border-[#E0E0E0] bg-white py-20 sm:py-28">
+    <section id="pricing" className="scroll-mt-20 border-t border-[#E0E0E0] bg-white py-20 sm:py-28">
       <div className="mx-auto grid max-w-[1240px] items-start gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-20">
         <div>
-          <h2 className="text-[clamp(2.5rem,5vw,4rem)] text-[#111111]">{t("home.price_title", "Pay only for what you use")}</h2>
+          <h2 className="text-[clamp(2.25rem,4.2vw,3.25rem)] text-[#111111]">{t("home.price_title", "Pay only for what you use")}</h2>
           <p className="mt-4 max-w-xl text-lg text-[#444444]">
             {t("home.price_text", "Already have a CRM? Don't pay for ours. Start with Basic and tap the extras your gym needs.")}
           </p>
@@ -49,14 +49,14 @@ export function HomePricing() {
             })}
           </ul>
         </div>
-        <div className="border-t-4 border-[#FF5A1F] bg-[#F5F5F5] p-6 sm:p-8">
+        <div className="border border-[#D6D6D6] bg-white shadow-[0_20px_40px_-24px_rgba(17,17,17,0.3)] p-6 sm:p-8">
           <p className="text-lg font-semibold text-[#111111]">
             {Object.keys(extras).length
               ? t("home.price_with", "Basic with {count} extras", { count: Object.keys(extras).length })
               : t("home.price_basic", "Basic")}
           </p>
           <p className="mt-2 flex items-baseline gap-2 text-[#111111]" aria-live="polite">
-            <span className="font-display text-7xl font-extrabold leading-none tabular-nums">{perMonth(total, "monthly")}</span>
+            <span className="font-display text-6xl font-bold leading-none tabular-nums">{perMonth(total, "monthly")}</span>
             <span className="text-[#444444]">{t("home.price_month", "a month")}</span>
           </p>
           <p className="mt-4 text-[#444444]">
