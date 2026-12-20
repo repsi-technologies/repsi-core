@@ -193,6 +193,7 @@ from app.models.saas import (
     SaasWebhookEvent,
 )
 
+from app.models.meta_leads import MetaConnectSession, MetaLeadPage, MetaLeadRecord  # noqa: E402,F401
 from app.models.shop import SponsoredOffer, SponsoredOfferClick  # noqa: E402,F401
 
 from app.models.platform_admin import (  # noqa: E402,F401

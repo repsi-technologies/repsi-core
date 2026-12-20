@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
@@ -9,18 +10,26 @@ import '../../../shared/widgets/language_selector_sheet.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../shared/widgets/repsi_white_logo.dart';
-import '../../public/landing/widgets/product_previews.dart';
 import '../../../app/theme/repsi_palette.dart';
-/// Shared frame for the sign-in screens: a quiet canvas with one warm wash in the corner, a
-/// predictable back button, and content that scrolls above the keyboard with [footer] kept at the
-/// bottom on tall screens.
+
+/// Shared frame for the sign-in screens. Desktop: a gym photo on the left, the form centred on the
+/// right. Phones: the form alone, or under the photo on the first screen ([photoHeader]), where
+/// there is nothing to type and so no keyboard to make room for.
 class AuthLayout extends StatelessWidget {
   final Widget child;
   final Widget? footer;
   final bool showBack;
   final Widget? leading;
+  final bool photoHeader;
 
-  const AuthLayout({super.key, required this.child, this.footer, this.showBack = true, this.leading});
+  const AuthLayout({
+    super.key,
+    required this.child,
+    this.footer,
+    this.showBack = true,
+    this.leading,
+    this.photoHeader = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,136 +40,185 @@ class AuthLayout extends StatelessWidget {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         backgroundColor: canvas,
-        // A plain, quiet canvas: no glow or gradient wash, so the form carries the page.
         body: LayoutBuilder(builder: (context, outer) {
-          final form = SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.sm, AppSpacing.xxl, AppSpacing.xxl),
-                // Phone-width column, centred on tablets and in landscape.
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight - AppSpacing.xxl - AppSpacing.sm,
-                      maxWidth: 440,
-                    ),
-                    // No IntrinsicHeight: it under-measures wrapped text and text fields by a fraction
-                    // of a pixel, which overflowed when the error banner appeared. With an unbounded
-                    // height the column sizes to max(minHeight, content), and spaceBetween pushes the
-                    // footer to the bottom of any leftover space.
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            SizedBox(
-                              height: 48,
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: leading ??
-                                          (showBack && context.canPop()
-                                              ? _BackButton(onPressed: () => context.pop())
-                                              : const SizedBox.shrink()),
-                                    ),
-                                  ),
-                                  const LanguageButton(),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 40),
-                            child,
-                          ],
-                        ),
-                        if (footer != null)
-                          Padding(padding: const EdgeInsets.only(top: AppSpacing.xxl), child: footer!),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          // Desktop: brand panel on the left, the form on the right. Phones/tablets: form only.
-          if (outer.maxWidth < Breakpoints.desktop) return SizedBox.expand(child: form);
-          return Row(
-            children: [
-              Expanded(flex: 5, child: AuthBrandPanel(dense: outer.maxWidth < 1280)),
-              Expanded(flex: 6, child: form),
-            ],
-          );
+          if (outer.maxWidth >= Breakpoints.desktop) {
+            return Row(
+              children: [
+                const Expanded(flex: 5, child: AuthPhotoPanel()),
+                Expanded(flex: 6, child: _form(context, centred: true, besidePhoto: true)),
+              ],
+            );
+          }
+          // Short screens and landscape keep the room for the buttons.
+          if (photoHeader && outer.maxHeight >= 700 && outer.maxWidth < 600) {
+            return Column(children: [
+              SizedBox(height: outer.maxHeight * 0.36, child: const AuthPhotoPanel(compact: true)),
+              Expanded(child: _form(context, topBar: false)),
+            ]);
+          }
+          return SizedBox.expand(child: _form(context, centred: outer.maxWidth >= 600));
         }),
       ),
     );
   }
+
+  Widget _form(BuildContext context, {bool centred = false, bool topBar = true, bool besidePhoto = false}) => SafeArea(
+        top: topBar,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, AppSpacing.sm, AppSpacing.xxl, AppSpacing.xxl),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - AppSpacing.xxl - AppSpacing.sm,
+                  maxWidth: 440,
+                ),
+                // No IntrinsicHeight: it under-measures wrapped text and text fields by a fraction
+                // of a pixel, which overflowed when the error banner appeared. With an unbounded
+                // height the column sizes to max(minHeight, content), and spaceBetween shares out
+                // any leftover space: the form sits in the middle and the footer at the bottom.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (centred) ...[
+                      _bar(context, showLeading: !besidePhoto),
+                      Padding(padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl), child: child),
+                    ] else
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (topBar) ...[_bar(context), const SizedBox(height: 40)] else const SizedBox(height: 20),
+                          child,
+                        ],
+                      ),
+                    if (footer != null)
+                      Padding(padding: const EdgeInsets.only(top: AppSpacing.xxl), child: footer!)
+                    else if (centred)
+                      const SizedBox(height: 48),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  /// The photo already carries the logo, so next to it the bar leaves [leading] out.
+  Widget _bar(BuildContext context, {bool showLeading = true}) => SizedBox(
+        height: 48,
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: (showLeading ? leading : null) ??
+                    (showBack && context.canPop()
+                        ? _BackButton(onPressed: () => context.pop())
+                        : const SizedBox.shrink()),
+              ),
+            ),
+            const LanguageButton(),
+          ],
+        ),
+      );
 }
 
-/// The left half of the desktop sign-in screens: what REPSI is, with a product preview, so a
-/// 1440px window is not a phone-width form floating in black.
-class AuthBrandPanel extends StatelessWidget {
-  final bool dense;
-  const AuthBrandPanel({super.key, this.dense = false});
+/// A gym photo with the logo and one line about REPSI. The left half of the desktop sign-in, and
+/// with [compact] the top of the first screen on phones.
+class AuthPhotoPanel extends StatelessWidget {
+  final bool compact;
+  const AuthPhotoPanel({super.key, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
-    final base = AppTypography.display.copyWith(
-      fontSize: dense ? 38 : 46,
-      height: 1.06,
-      fontWeight: FontWeight.w700,
-      color: AppColors.inkText,
-    );
-    return Container(
-      // Opaque stops only: a gradient replaces `color`, so a translucent stop let the page canvas
-      // through (a pink wash in light mode, brown in dark). Same deep ink in both themes.
-      decoration: const BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0.6, 0.5),
-          radius: 1.0,
-          colors: [AppColors.ink, AppColors.ink],
-        ),
-      ),
-      padding: EdgeInsets.fromLTRB(dense ? 40 : 56, 40, dense ? 40 : 56, 36),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          InkWell(
-            onTap: () => context.go(RouteNames.welcome),
-            borderRadius: BorderRadius.circular(0),
-            child: const Padding(padding: EdgeInsets.all(4), child: RepsiWhiteLogo(height: 26)),
-          ),
-          const Spacer(),
-          Text.rich(
-            TextSpan(children: [
-              const TextSpan(text: 'Your Fitness.\nYour Community.\n'),
-              TextSpan(text: 'Your Progress.', style: base.copyWith(color: AppColors.primaryBright)),
-            ]),
-            style: base,
-          ),
-          const SizedBox(height: 16),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Text(
-              'Run your gym, train your members and track your own progress, in one app.',
-              style: AppTypography.body.copyWith(fontSize: 16, height: 1.55, color: AppColors.inkTextSecondary),
+    final l = context.l10n;
+    final pad = compact ? AppSpacing.xxl : 48.0;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: compact ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: ColoredBox(
+        color: Colors.black,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/sign_in_gym.webp',
+              fit: BoxFit.cover,
+              alignment: compact ? const Alignment(0, -0.72) : const Alignment(0, -0.4),
+              excludeFromSemantics: true,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
-          ),
-          const SizedBox(height: 32),
-          const Expanded(
-            flex: 3,
-            child: Align(alignment: Alignment.centerLeft, child: ProductPreviewFrame(child: InsightsPreview())),
-          ),
-          const Spacer(),
-          Text(
-            'Gym owners · trainers · members · individuals',
-            style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary, letterSpacing: 0.2),
-          ),
-        ],
+            // Dark at the top for the logo and at the bottom for the words, clear in the middle.
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0, 0.28, 0.45, 1],
+                  colors: [Color(0xB3000000), Color(0x00000000), Color(0x1A000000), Color(0xE6000000)],
+                ),
+              ),
+            ),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(pad, compact ? AppSpacing.sm : 36, compact ? AppSpacing.md : pad, compact ? 20 : 48),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      InkWell(
+                        onTap: () => context.go(RouteNames.welcome),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: RepsiWhiteLogo(height: compact ? 24 : 28),
+                        ),
+                      ),
+                      const Spacer(),
+                      if (compact) const LanguageButton(color: Colors.white),
+                    ]),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 500),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  l.authPhotoTitle,
+                                  overflow: TextOverflow.fade,
+                                  style: AppTypography.display.copyWith(
+                                    fontSize: compact ? 30 : 52,
+                                    height: 1.08,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              if (!compact) ...[
+                                const SizedBox(height: 16),
+                                Text(
+                                  l.authPhotoText,
+                                  style: AppTypography.body
+                                      .copyWith(fontSize: 17, height: 1.5, color: const Color(0xDEFFFFFF)),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -205,9 +263,9 @@ class AuthHeading extends StatelessWidget {
           child: Text(
             title,
             style: AppTypography.display.copyWith(
-              fontSize: 30,
-              height: 1.15,
-              fontWeight: FontWeight.w600,
+              fontSize: 34,
+              height: 1.1,
+              fontWeight: FontWeight.w700,
               color: isDark ? AppColors.darkText : context.palette.text,
             ),
           ),

@@ -2372,7 +2372,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get noDietPlanTrainer =>
-      'कोई डाइट प्लान असाइन नहीं है। वेब डैशबोर्ड से असाइन करें।';
+      'अभी कोई डाइट प्लान नहीं है। क्लाइंट के पेज से असाइन करें।';
 
   @override
   String get addWater => '+250 मि.ली.';
@@ -3932,7 +3932,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get noProgramsHint =>
-      'वेब पर प्रोग्राम बनाकर प्रकाशित करें, फिर यहाँ असाइन करें।';
+      '“Workouts” में प्रोग्राम बनाकर प्रकाशित करें, फिर यहाँ असाइन करें।';
 
   @override
   String programDays(int count) {
@@ -4152,4 +4152,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'गोपनीयता नीति';
+
+  @override
+  String get authPhotoTitle => 'आप जिम खोलिए। रजिस्टर हम संभालेंगे।';
+
+  @override
+  String get authPhotoText =>
+      'मालिक, ट्रेनर और सदस्य, सबके लिए चेक-इन, भुगतान और वर्कआउट एक ही जगह।';
 }

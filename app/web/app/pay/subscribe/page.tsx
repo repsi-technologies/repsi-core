@@ -79,7 +79,7 @@ export default function SubscribePage() {
   }, [state, owner, cycle, choice]);
 
   if (state === "loading") return <PayLoading label="Loading plans…" />;
-  if (state === "signin") return <SignInPrompt redirect="/pay/subscribe" />;
+  if (state === "signin") return <SignInPrompt />;
   if (state === "error" || !sub || !catalog) return <div className="mt-10"><PayError message={error} retry={load} /></div>;
   if (!owner)
     return (

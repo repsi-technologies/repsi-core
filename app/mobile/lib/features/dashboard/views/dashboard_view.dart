@@ -611,8 +611,14 @@ class _PulseStrip extends StatelessWidget {
                     Icon(icon, size: 16, color: palette.accentText),
                     const SizedBox(width: 6),
                     Flexible(
-                      child: Text(value,
-                          style: AppTypography.tabularNumber(fontSize: 20, fontWeight: FontWeight.w700, color: palette.text)),
+                      // Shrinks beside the badge on narrow phones instead of breaking the number over two lines.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(value,
+                            maxLines: 1,
+                            style:
+                                AppTypography.tabularNumber(fontSize: 20, fontWeight: FontWeight.w700, color: palette.text)),
+                      ),
                     ),
                     if (badge != null) ...[const SizedBox(width: 4), badge],
                   ]),

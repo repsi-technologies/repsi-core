@@ -9,7 +9,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
-import '../../../core/web/classic_web.dart';
 import '../../../shared/models/member_model.dart';
 import '../../../shared/widgets/repsi_bottom_sheet.dart';
 import '../../../shared/widgets/repsi_button.dart';
@@ -18,10 +17,11 @@ import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_search_field.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
-import '../../auth/providers/auth_provider.dart';
 import '../../members/providers/member_provider.dart';
 import '../../trainer/views/assign_plans_view.dart';
 import '../settings/owner_tool_ui.dart';
+import 'owner_exercise_library_view.dart';
+import 'owner_program_editor_view.dart';
 import 'owner_workouts_api.dart';
 
 final _day = DateFormat('d MMM');
@@ -31,8 +31,8 @@ String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1).rep
 
 /// Owner hub for the gym's training: adherence overview, the gym's workout programs (publish,
 /// duplicate, archive, assign to members) and the built-in templates. Per-member assignment
-/// reuses the trainer flow ([AssignPlansView]); the exercise-level program editor and exercise
-/// library stay on the web builder.
+/// reuses the trainer flow ([AssignPlansView]); programs are built in [OwnerProgramEditorView] from
+/// the exercises in [OwnerExerciseLibraryView].
 class OwnerWorkoutsView extends ConsumerStatefulWidget {
   const OwnerWorkoutsView({super.key});
 
@@ -49,9 +49,13 @@ class _OwnerWorkoutsViewState extends ConsumerState<OwnerWorkoutsView> with Sing
     super.dispose();
   }
 
-  Future<void> _openWeb(String path) async {
-    final ok = await ClassicWeb.open(ref.read(authProvider).activeWorkspaceSlug, path);
-    if (!ok && mounted) showOwnerSnack(context, 'Could not open the browser.', error: true);
+  Future<void> _openEditor([String? programId]) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => OwnerProgramEditorView(programId: programId)),
+    );
+    if (saved != true || !mounted) return;
+    ref.invalidate(ownerProgramsProvider);
+    _tabs.animateTo(1);
   }
 
   @override
@@ -64,11 +68,15 @@ class _OwnerWorkoutsViewState extends ConsumerState<OwnerWorkoutsView> with Sing
         title: Text('Workouts & training', style: AppTypography.heading.copyWith(color: p.text)),
         actions: [
           PopupMenuButton<String>(
+            tooltip: 'More',
             icon: const Icon(LucideIcons.ellipsis, size: 20),
-            onSelected: _openWeb,
+            onSelected: (v) => v == 'new'
+                ? _openEditor()
+                : Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => const OwnerExerciseLibraryView())),
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'workouts/new', child: Text('Build a new program (web)')),
-              PopupMenuItem(value: 'workouts?tab=exercises', child: Text('Exercise library (web)')),
+              PopupMenuItem(value: 'new', child: Text('New program')),
+              PopupMenuItem(value: 'exercises', child: Text('Exercises')),
             ],
           ),
         ],
@@ -86,7 +94,7 @@ class _OwnerWorkoutsViewState extends ConsumerState<OwnerWorkoutsView> with Sing
       ),
       body: TabBarView(controller: _tabs, children: [
         _OverviewTab(onBrowseTemplates: () => _tabs.animateTo(2)),
-        _ProgramsTab(onOpenWeb: _openWeb, onBrowseTemplates: () => _tabs.animateTo(2)),
+        _ProgramsTab(onEdit: _openEditor, onBrowseTemplates: () => _tabs.animateTo(2)),
         _TemplatesTab(onUsed: () => _tabs.animateTo(1)),
       ]),
     );
@@ -247,8 +255,8 @@ class _MemberRow extends StatelessWidget {
 // ─── Programs ──────────────────────────────────────────────────────────
 
 class _ProgramsTab extends ConsumerStatefulWidget {
-  const _ProgramsTab({required this.onOpenWeb, required this.onBrowseTemplates});
-  final Future<void> Function(String path) onOpenWeb;
+  const _ProgramsTab({required this.onEdit, required this.onBrowseTemplates});
+  final Future<void> Function([String? programId]) onEdit;
   final VoidCallback onBrowseTemplates;
 
   @override
@@ -312,7 +320,6 @@ class _ProgramsTabState extends ConsumerState<_ProgramsTab> with AutomaticKeepAl
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final p = context.palette;
     final programs = ref.watch(ownerProgramsProvider(_status));
     const filters = <(String?, String)>[(null, 'Active'), ('published', 'Published'), ('draft', 'Drafts'), ('archived', 'Archived')];
 
@@ -339,6 +346,19 @@ class _ProgramsTabState extends ConsumerState<_ProgramsTab> with AutomaticKeepAl
                 ]),
               ),
               const SizedBox(height: 12),
+              if (_status != 'archived') ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: RepsiButton(
+                    text: 'New program',
+                    size: RepsiButtonSize.small,
+                    variant: RepsiButtonVariant.outline,
+                    leadingIcon: Icon(LucideIcons.plus, size: 16, color: context.palette.text),
+                    onPressed: widget.onEdit,
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               programs.when(
                 loading: () => const _ListSkeleton(),
                 error: (e, _) => RepsiErrorState(
@@ -354,7 +374,7 @@ class _ProgramsTabState extends ConsumerState<_ProgramsTab> with AutomaticKeepAl
                         title: _status == 'archived' ? 'Nothing archived' : 'No programs yet',
                         message: _status == 'archived'
                             ? 'Archived programs show up here.'
-                            : 'Add a ready-made template or build a program on the web, then assign it to members.',
+                            : 'Start from a ready-made template or build your own, then assign it to members.',
                         actionLabel: _status == 'archived' ? null : 'Browse templates',
                         onAction: _status == 'archived' ? null : widget.onBrowseTemplates,
                       ),
@@ -371,15 +391,12 @@ class _ProgramsTabState extends ConsumerState<_ProgramsTab> with AutomaticKeepAl
                           'duplicate' => _run(prog, 'duplicate', 'Copy of ${prog.name} created as a draft'),
                           'archive' => _run(prog, 'archive', '${prog.name} archived'),
                           'restore' => _run(prog, 'restore', '${prog.name} restored'),
-                          _ => widget.onOpenWeb('workouts/programs/${prog.id}'),
+                          _ => widget.onEdit(prog.id),
                         },
                       ),
                   ]);
                 },
               ),
-              const SizedBox(height: 4),
-              Text('Exercise-level editing of programs happens in the web builder.',
-                  textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: p.textMuted)),
             ]),
           ),
         ],
@@ -406,7 +423,7 @@ class _ProgramCard extends StatelessWidget {
     };
     final meta = [
       '${pr.trainingDays} ${pr.trainingDays == 1 ? 'day' : 'days'}',
-      '${pr.exerciseCount} exercises',
+      '${pr.exerciseCount} ${pr.exerciseCount == 1 ? 'exercise' : 'exercises'}',
       if (pr.durationWeeks != null) '${pr.durationWeeks} weeks',
     ].join(' · ');
 
@@ -440,7 +457,7 @@ class _ProgramCard extends StatelessWidget {
                     if (!pr.isArchived && (pr.status == 'draft' || pr.hasUnpublishedChanges))
                       PopupMenuItem(value: 'publish', child: Text(pr.status == 'draft' ? 'Publish' : 'Publish changes')),
                     if (!pr.isArchived) const PopupMenuItem(value: 'duplicate', child: Text('Duplicate')),
-                    const PopupMenuItem(value: 'web', child: Text('Edit on web')),
+                    if (pr.canEdit && !pr.isArchived) const PopupMenuItem(value: 'edit', child: Text('Edit')),
                     if (pr.isArchived)
                       const PopupMenuItem(value: 'restore', child: Text('Restore'))
                     else

@@ -18,6 +18,7 @@ import '../../../shared/widgets/repsi_text_field.dart';
 import '../providers/member_detail_provider.dart';
 import '../providers/member_provider.dart';
 import '../../gym_admin/data/member_sections.dart';
+import '../../owner_tools/records/member_records_views.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
 
@@ -39,7 +40,14 @@ class MemberDetailView extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: canvas,
-      appBar: AppBar(backgroundColor: canvas, title: Text(context.l10n.commonMember)),
+      appBar: AppBar(backgroundColor: canvas, title: Text(context.l10n.commonMember), actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => MemberRecordsView(
+                  memberId: memberId, memberName: ref.read(memberDetailProvider(memberId)).valueOrNull?.fullName ?? context.l10n.commonMember))),
+          child: const Text('Records'),
+        ),
+      ]),
       body: member.when(
         loading: () => ListView(
           padding: const EdgeInsets.all(AppSpacing.xl),

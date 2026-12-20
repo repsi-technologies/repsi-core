@@ -10,6 +10,7 @@ import '../../member/presentation/views/trainer_chat_view.dart';
 import '../../nutrition/data/coaching_repository.dart';
 import 'assign_plans_view.dart';
 import 'trainer_diet_plan_view.dart';
+import 'trainer_records_views.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
 
@@ -78,6 +79,22 @@ class TrainerClientDetailView extends ConsumerWidget {
                     builder: (_) => AssignPlansView(memberId: id, memberName: name))),
               ),
             ),
+            const SizedBox(height: 8),
+            Row(children: [
+              for (final (icon, label, page) in [
+                (Icons.event_outlined, 'Sessions', ClientSessionsView(memberId: id, memberName: name) as Widget),
+                (Icons.sticky_note_2_outlined, 'Notes', ClientNotesView(memberId: id, memberName: name)),
+              ]) ...[
+                if (label == 'Notes') const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: Icon(icon),
+                    label: Text(label),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)),
+                  ),
+                ),
+              ],
+            ]),
             const SizedBox(height: 12),
             FutureBuilder<Map<String, dynamic>?>(
               future: ref.read(coachingRepositoryProvider).adherence(id),

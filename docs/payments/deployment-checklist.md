@@ -26,6 +26,7 @@
 - [ ] Apply the backfill: `... --apply`. Re-run it to confirm `skipped_existing` equals the number of workspaces.
 
 ## 4. Turn it on
+- [ ] Shortcut for sections 3 and 4: on the server run `bash deploy/enable-billing.sh`. It asks for the Cashfree keys without showing them, checks them with Cashfree, takes a backup, syncs the plans, shows the backfill as a dry run, and switches billing on only after you type "yes". If the API does not come back healthy it restores the old settings. To check keys alone: `python -m scripts.check_cashfree`.
 - [ ] Set `SAAS_BILLING_ENABLED=true` and restart the API and job runner.
 - [ ] Make sure cron runs `python -m scripts.run_jobs` every minute. Check that `saas_webhook_drain`, `saas_reconcile` and `saas_lifecycle` appear in `--list` and complete.
 - [ ] Do a ₹1 smoke test with an internal workspace and a founder override (`PUT /saas-billing/admin/workspaces/{id}/price-override`), or a low plan.

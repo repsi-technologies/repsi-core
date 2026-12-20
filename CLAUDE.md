@@ -3,8 +3,8 @@
 Multi-tenant gym management SaaS. Monorepo:
 
 - `app/api` — FastAPI + SQLAlchemy 2 + Pydantic 2. SQLite in tests/dev, PostgreSQL in production.
-- `app/web` — Next.js 16 (App Router) + React 19 + Tailwind 4 + Radix UI. See `app/web/AGENTS.md`: this Next.js differs from training data; read `app/web/node_modules/next/dist/docs/` before writing Next code.
-- `app/mobile` (Flutter), `app/desktop` (Tauri) — consume the same API.
+- `app/web` — Next.js 16 (App Router) + React 19 + Tailwind 4 + Radix UI. Public site, gym pages (`/site/[slug]`), tablet check-in (`/kiosk`), plan checkout (`/pay`) and the super admin control center only. No sign-in and no gym/member dashboard: those live in Flutter, and `middleware.ts` redirects old addresses to my.repsi.app. See `app/web/AGENTS.md`: this Next.js differs from training data; read `app/web/node_modules/next/dist/docs/` before writing Next code.
+- `app/mobile` (Flutter: Android, iOS, web at my.repsi.app) — the whole product for owners, staff, trainers, members and personal users. `app/desktop` (Tauri) is a window onto my.repsi.app.
 
 ## Independent mode (personal fitness without a gym)
 
@@ -15,7 +15,7 @@ Users can use REPSI with no gym workspace. Details: `docs/INDEPENDENT_FITNESS_IM
 - Personal data (`app/models/personal.py`, `/api/v1/personal`, `PersonalFitnessService`) is owned by `user_id`, never `workspace_id`. Always filter by `tenant.user_id`. It survives joining/leaving gyms and is erased in `AuthService.delete_account`; add any new personal table there too.
 - Joining a gym goes through `GymJoinRequest` approval or an invitation, never auto-granted. Switching: `POST /auth/switch-workspace` (`workspace_id: null` = personal).
 - Never store an unverified phone in `users.phone`/`phone_e164`: OTP sign-in looks users up by those columns.
-- Web: `app/web/app/independent/*`, `features/independent/`. Mobile: `app/mobile/lib/features/personal/`. Tests: `tests/test_independent_fitness.py`, `tests/test_independent_regressions.py`, `e2e/independent.spec.ts`.
+- App: `app/mobile/lib/features/personal/`. Tests: `tests/test_independent_fitness.py`, `tests/test_independent_regressions.py`.
 
 ## Commands
 

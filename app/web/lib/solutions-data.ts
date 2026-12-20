@@ -127,7 +127,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
       },
       {
         title: "Turnstile & Gate QR Check-ins",
-        description: "Enforce fast, turnstile-friendly entry with dynamic QR passes that instantly verify active memberships."
+        description: "Check members in by QR code or mobile number and see right away if their plan has ended."
       },
       {
         title: "Coaching Batches & Trainer Tracking",
@@ -172,7 +172,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
       },
       {
         title: "Turnstile & Gate QR Check-ins",
-        description: "Enforce fast, turnstile-friendly entry with dynamic QR passes that instantly verify active memberships."
+        description: "Check members in by QR code or mobile number and see right away if their plan has ended."
       },
       {
         title: "Coaching Batches & Trainer Tracking",
@@ -213,7 +213,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
       },
       {
         title: "High-Speed Turnstile & QR Attendance",
-        description: "Sub-second member verification with turnstile support and digital QR passes."
+        description: "Check members in by QR code, tablet or mobile number."
       },
       {
         title: "Trainer Payouts & Client Allocation",

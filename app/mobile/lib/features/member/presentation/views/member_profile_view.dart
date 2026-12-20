@@ -23,7 +23,9 @@ import '../../../personal/data/personal_repository.dart';
 import '../../../personal/views/health_steps_view.dart';
 import '../../../personal/views/join_gym_sheet.dart';
 import '../../../personal/views/personal_onboarding_view.dart';
+import '../../../owner_tools/records/member_records_views.dart';
 import 'member_activity_view.dart';
+import 'member_classes_view.dart';
 import '../../../../shared/widgets/theme_mode_sheet.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/language_selector_sheet.dart';
@@ -72,6 +74,8 @@ class MemberProfileView extends ConsumerWidget {
         'badge': hasGym ? 'GYM' : 'SOLO',
       },
       if (hasGym) ...[
+        {'icon': LucideIcons.calendarDays, 'title': 'Classes', 'route': 'classes', 'badge': null},
+        {'icon': LucideIcons.fileText, 'title': 'Documents', 'route': 'documents', 'badge': null},
         {
           'icon': LucideIcons.userRound,
           'title': context.l10n.myTrainer,
@@ -157,6 +161,10 @@ class MemberProfileView extends ConsumerWidget {
       _showAchievementsSheet(context, ref);
     } else if (route == 'joinGym') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const JoinGymView()));
+    } else if (route == 'classes') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const MemberClassesView()));
+    } else if (route == 'documents') {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const MemberDocumentsView(memberId: null, mine: true)));
     } else if (route == 'trainer') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const MyTrainerView()));
     } else if (route == 'messages') {

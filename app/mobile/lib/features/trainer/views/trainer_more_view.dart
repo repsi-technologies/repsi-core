@@ -13,6 +13,9 @@ import '../../../shared/widgets/language_selector_sheet.dart';
 import '../../../shared/widgets/theme_mode_sheet.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../member/presentation/views/qr_attendance_view.dart';
+import '../../owner_tools/classes/owner_classes_view.dart';
+import '../../owner_tools/records/gym_records_views.dart';
+import '../../owner_tools/workouts/owner_workouts_view.dart';
 import '../../staff/data/staff_api.dart';
 import '../../staff/views/my_shift_view.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -36,6 +39,9 @@ class TrainerMoreView extends ConsumerWidget {
       (LucideIcons.messageSquare, l.messages, () => onSelectTab?.call(3)),
       (LucideIcons.users, l.myClients, () => onSelectTab?.call(1)),
       (LucideIcons.calendarDays, l.mySchedule, () => onSelectTab?.call(2)),
+      if (perms.contains('bookings.manage')) (LucideIcons.calendarCheck, 'Classes', () => push(const OwnerClassesView())),
+      (LucideIcons.listChecks, 'Workout programs', () => push(const OwnerWorkoutsView())),
+      (LucideIcons.utensils, 'Diet plans', () => push(const DietPlansView())),
       (LucideIcons.bell, l.commonNotifications, () => context.push(RouteNames.notifications)),
       (LucideIcons.languages, l.commonLanguage, () => LanguageSelectorSheet.show(context)),
       (LucideIcons.sunMoon, l.appearance, () => ThemeModeSheet.show(context)),

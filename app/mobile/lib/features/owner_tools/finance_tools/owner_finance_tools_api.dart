@@ -97,6 +97,12 @@ class OwnerFinanceToolsApi {
     return DayCloseRecord.fromJson(res.data!);
   }
 
+  /// POST /payments/reconciliation/reopen — body matches `ReconciliationReopen`. The closed count stays in
+  /// the history, marked reopened.
+  Future<void> reopenDay(DateTime day, String reason) => _api.post<Map<String, dynamic>>(
+      '/payments/reconciliation/reopen',
+      data: {'business_date': isoDay(day), 'reason': reason});
+
   /// GET /payments/reconciliation/history
   Future<List<DayCloseRecord>> history() async {
     final res = await _api.get<List<dynamic>>('/payments/reconciliation/history');

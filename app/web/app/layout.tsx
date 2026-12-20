@@ -8,7 +8,6 @@ import { Barlow_Condensed, IBM_Plex_Sans, Noto_Sans_Tamil, Noto_Sans_Malayalam, 
 import { LanguageProvider } from "@/lib/i18n";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/languages";
 import { DynamicPageTitle } from "@/components/layout/dynamic-page-title";
-import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
 import { LIGHT_ONLY_PREFIXES } from "@/lib/marketing-routes";
 import { THEME_IDS } from "@/lib/themes";
 
@@ -142,7 +141,6 @@ export default function RootLayout({
           <AuthProvider>
             <LanguageProvider>
               <DynamicPageTitle />
-              <ImpersonationBanner />
               <DesktopShell />
               {children}
             </LanguageProvider>

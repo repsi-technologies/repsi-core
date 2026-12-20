@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../core/api/api_error.dart';
+import '../../../core/providers/api_provider.dart';
+import '../google/google_web_sign_in_error.dart';
 import '../providers/auth_provider.dart';
 
 import '../../../l10n/l10n.dart';
@@ -90,7 +92,7 @@ Future<void> showChangePasswordDialog(BuildContext context, WidgetRef ref) async
 }
 
 /// Permanent account deletion (store policy requires this in-app). Requires the password for
-/// accounts that have one, plus typing DELETE. Gym owners are told to close their gym on the web.
+/// accounts that have one, plus typing DELETE. Gym owners close their gym first, in Gym settings.
 Future<void> showDeleteAccountDialog(BuildContext context, WidgetRef ref) async {
   final password = TextEditingController();
   final confirm = TextEditingController();
@@ -162,4 +164,45 @@ Future<void> showDeleteAccountDialog(BuildContext context, WidgetRef ref) async 
   password.dispose();
   confirm.dispose();
   if (deleted == true && context.mounted) context.go(RouteNames.login);
+}
+
+/// Connects or disconnects the Google account used to sign in.
+Future<void> showGoogleLinkDialog(BuildContext context, WidgetRef ref) async {
+  final api = ref.read(apiClientProvider);
+  final messenger = ScaffoldMessenger.of(context);
+  void say(Object e) => messenger.showSnackBar(SnackBar(
+      content: Text(switch (e) {
+    final String s => s,
+    final ApiError a => a.message,
+    final GoogleWebSignInError g => g.message,
+    _ => 'Could not reach Google or REPSI. Try again.',
+  })));
+  try {
+    final ids = (await api.get<dynamic>('/auth/me/identities')).data as Map;
+    if (!context.mounted) return;
+    final linked = ids['google_linked'] == true;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Google sign-in'),
+        content: Text(linked ? 'Connected to ${ids['google_email'] ?? 'your Google account'}.' : 'Connect Google to sign in without a password or code.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Close')),
+          TextButton(onPressed: () => Navigator.pop(d, true), child: Text(linked ? 'Disconnect' : 'Connect')),
+        ],
+      ),
+    );
+    if (go != true) return;
+    if (linked) {
+      await api.delete<dynamic>('/auth/me/identities/google');
+      return say('Google disconnected');
+    }
+    final token = await ref.read(authProvider.notifier).googleAccessToken();
+    if (token == null) return;
+    if (token.isEmpty) return say('Google did not finish signing in. Try again.');
+    await api.post<dynamic>('/auth/me/identities/google', data: {'token': token});
+    say('Google connected');
+  } catch (e) {
+    say(e);
+  }
 }

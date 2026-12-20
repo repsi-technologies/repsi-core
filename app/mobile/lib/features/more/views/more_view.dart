@@ -29,8 +29,7 @@ final _branchesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>
   return list.whereType<Map<String, dynamic>>().toList();
 });
 
-/// Owner account and settings. Only destinations that exist in the app are listed; everything
-/// that is managed on the web is one clearly labelled link.
+/// Owner account and settings. Only destinations that exist in the app are listed.
 class MoreView extends ConsumerWidget {
   const MoreView({super.key});
 

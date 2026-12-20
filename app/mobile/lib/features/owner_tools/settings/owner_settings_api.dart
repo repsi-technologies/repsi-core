@@ -59,6 +59,20 @@ class OwnerSettingsApi {
     final res = await _api.get<Map<String, dynamic>>('/saas-billing/config');
     return res.data?['enabled'] == true;
   }
+
+  /// POST /saas-billing/handoff: a one-time link (5 minutes) that opens the payment page already
+  /// signed in as this owner, for this gym.
+  Future<Uri> checkoutLink() async {
+    final res = await _api.post<Map<String, dynamic>>('/saas-billing/handoff');
+    return Uri.parse(res.data!['url'] as String);
+  }
+
+  /// POST /workspaces/deregister: owner only; the server checks the typed name against the gym's.
+  Future<void> closeGym({required String typedName, String? reason}) =>
+      _api.post<Map<String, dynamic>>('/workspaces/deregister', data: {
+        'gym_name_confirmation': typedName,
+        if (reason != null && reason.isNotEmpty) 'reason': reason,
+      });
 }
 
 String? _str(Object? v) {

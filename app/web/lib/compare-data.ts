@@ -143,8 +143,8 @@ export const COMPARISON_DATA: Record<string, ComparisonDetail> = {
     ],
     faq: [
       {
-        question: "Can I connect existing gate turnstiles to Repsi?",
-        answer: "Yes, Repsi provides API connectors for turnstile gates, biometric readers, and tablet QR scanners.",
+        question: "Does Repsi work with a check-in tablet?",
+        answer: "Yes. Any tablet with a browser can show the check-in screen. Turnstile gates and biometric readers are not supported out of the box; ask us before you buy hardware.",
       },
     ],
   },

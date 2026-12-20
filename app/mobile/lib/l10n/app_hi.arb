@@ -670,7 +670,7 @@
   "noClientsAssigned": "अभी आपको कोई सदस्य असाइन नहीं है।",
   "noClientsMatch": "आपकी खोज से कोई क्लाइंट मेल नहीं खाता।",
   "noDietPlanMember": "आपके ट्रेनर ने अभी तक कोई डाइट प्लान असाइन नहीं किया है।",
-  "noDietPlanTrainer": "कोई डाइट प्लान असाइन नहीं है। वेब डैशबोर्ड से असाइन करें।",
+  "noDietPlanTrainer": "अभी कोई डाइट प्लान नहीं है। क्लाइंट के पेज से असाइन करें।",
   "addWater": "+250 मि.ली.",
   "coachingWorkspace": "कोचिंग वर्कस्पेस",
   "todaysClients": "आज के क्लाइंट",
@@ -1150,7 +1150,7 @@
   "dietAssigned": "डाइट प्लान असाइन हो गया",
   "chooseProgram": "वर्कआउट प्रोग्राम चुनें",
   "noProgramsYet": "कोई प्रकाशित प्रोग्राम नहीं",
-  "noProgramsHint": "वेब पर प्रोग्राम बनाकर प्रकाशित करें, फिर यहाँ असाइन करें।",
+  "noProgramsHint": "“Workouts” में प्रोग्राम बनाकर प्रकाशित करें, फिर यहाँ असाइन करें।",
   "programDays": "{count} दिन",
   "programWeeks": "{count} हफ़्ते",
   "startDate": "शुरू होने की तारीख",
@@ -1219,5 +1219,7 @@
   "repsiIdYesHint": "उनकी प्रोफ़ाइल से ID डालें",
   "signInWithNumberHint": "वे इसी नंबर से REPSI में साइन इन करते हैं। पासवर्ड देने की ज़रूरत नहीं।",
   "subscriptionNeedsAttention": "आपकी REPSI सदस्यता पर ध्यान देने की ज़रूरत है।",
-  "privacyPolicy": "गोपनीयता नीति"
+  "privacyPolicy": "गोपनीयता नीति",
+  "authPhotoTitle": "आप जिम खोलिए। रजिस्टर हम संभालेंगे।",
+  "authPhotoText": "मालिक, ट्रेनर और सदस्य, सबके लिए चेक-इन, भुगतान और वर्कआउट एक ही जगह।"
 }

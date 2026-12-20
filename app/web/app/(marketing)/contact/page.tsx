@@ -35,7 +35,7 @@ export default function ContactPage() {
               {t("marketing_contact.hero_title", "Let's talk about your fitness business.")}
             </h1>
             <p className="text-base text-[var(--text-secondary)] max-w-xl mx-auto">
-              {t("marketing_contact.hero_subtitle", "Looking for a custom demonstration, turnstile hardware consultation, or multi-branch enterprise pricing? Our team responds within 2 hours.")}
+              {t("marketing_contact.hero_subtitle", "Want a demo, help moving your members, or a price for many branches? Write to us.")}
             </p>
           </div>
 
@@ -122,7 +122,7 @@ export default function ContactPage() {
                   </div>
                   <h3 className="text-2xl font-bold">Thank you for reaching out!</h3>
                   <p className="text-sm text-[var(--text-secondary)] max-w-sm mx-auto">
-                    A fitness solutions specialist has received your inquiry and will connect via phone and WhatsApp within 2 hours.
+                    We have your message and will call or WhatsApp you.
                   </p>
                   <button
                     onClick={() => setSubmitted(false)}

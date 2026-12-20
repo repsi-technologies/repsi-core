@@ -7,6 +7,18 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.4.0",
+    date: "20 Dec 2026",
+    title: "One REPSI app for everything",
+    items: [
+      "The dashboard and sign-in on repsi.app are gone. Everything is in the REPSI app: on your phone, on your computer, or in any browser at my.repsi.app. Old links and email links open there.",
+      "Members can book classes, join the waiting list and read documents their gym shares.",
+      "Owners: renewals due with WhatsApp reminders, check-in rules, staff roles, machines, importing members from a file, and approving several payments at once.",
+      "Trainers: client notes, planned sessions, programs and diet plans.",
+      "Workout programs can be built in the app, and leads from Instagram ads can be added to your CRM from a file.",
+    ],
+  },
+  {
     version: "0.3.2",
     date: "20 Dec 2026",
     title: "Three clear ways to sign in, updates from Google Play and a new home page",

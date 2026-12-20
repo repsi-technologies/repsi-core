@@ -16,6 +16,7 @@ import '../../../shared/widgets/repsi_metric_card.dart';
 import '../../../shared/widgets/repsi_search_field.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import 'data/crm_api.dart';
+import 'instagram_leads_view.dart';
 import 'widgets/crm_sheets.dart';
 import 'widgets/crm_widgets.dart';
 
@@ -89,6 +90,15 @@ class _OwnerCrmViewState extends ConsumerState<OwnerCrmView> with SingleTickerPr
         backgroundColor: p.background,
         surfaceTintColor: Colors.transparent,
         title: Text('CRM & leads', style: AppTypography.heading.copyWith(color: p.text)),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => const InstagramLeadsView())),
+            icon: const Icon(LucideIcons.megaphone, size: 18),
+            label: const Text('Instagram'),
+          ),
+          const SizedBox(width: 8),
+        ],
         bottom: TabBar(
           controller: _tabs,
           isScrollable: narrow,

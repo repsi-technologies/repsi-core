@@ -20,6 +20,11 @@ class RouteNames {
   static const String signup = '/auth/signup';
   static const String verifyEmail = '/auth/verify-email';
   static const String forgotPassword = '/auth/forgot-password';
+  /// Links from emails: `?token=`.
+  static const String resetPassword = '/auth/reset-password';
+  static const String acceptInvite = '/invite/accept';
+  /// Read-only support view, opened from the control center with the token in the `#fragment`.
+  static const String support = '/auth/support';
   static const String verifyOtp = '/auth/verify-otp';
   static const String completeProfile = '/auth/complete-profile';
   static const String personalOnboarding = '/auth/personal-onboarding';

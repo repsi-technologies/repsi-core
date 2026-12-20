@@ -2391,7 +2391,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get noDietPlanTrainer =>
-      'ഡയറ്റ് പ്ലാൻ നൽകിയിട്ടില്ല. വെബ് ഡാഷ്‌ബോർഡിൽ നിന്ന് നൽകുക.';
+      'ഡയറ്റ് പ്ലാൻ നൽകിയിട്ടില്ല. ക്ലയന്റിന്റെ പേജിൽ നിന്ന് നൽകുക.';
 
   @override
   String get addWater => '+250 മി.ലി.';
@@ -3971,7 +3971,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get noProgramsHint =>
-      'വെബിൽ ഒരു വർക്ക്ഔട്ട് പ്രോഗ്രാം ഉണ്ടാക്കി പ്രസിദ്ധീകരിച്ച ശേഷം ഇവിടെ നൽകുക.';
+      '“Workouts” എന്നതിൽ ഒരു വർക്ക്ഔട്ട് പ്രോഗ്രാം ഉണ്ടാക്കി പ്രസിദ്ധീകരിച്ച ശേഷം ഇവിടെ നൽകുക.';
 
   @override
   String programDays(int count) {
@@ -4192,4 +4192,11 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'സ്വകാര്യതാ നയം';
+
+  @override
+  String get authPhotoTitle => 'ജിം തുറക്കൂ. രജിസ്റ്റർ ഞങ്ങൾ നോക്കിക്കോളാം.';
+
+  @override
+  String get authPhotoText =>
+      'ഉടമകൾക്കും പരിശീലകർക്കും അംഗങ്ങൾക്കും ചെക്ക്-ഇൻ, പേയ്‌മെന്റ്, വർക്കൗട്ട് ഒരിടത്ത്.';
 }

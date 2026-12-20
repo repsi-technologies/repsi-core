@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show FormData, MultipartFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_client.dart';
@@ -94,6 +95,68 @@ class CrmApi {
     return (res.data ?? const []).map((e) => AtRiskMember.fromJson(_map(e))).toList();
   }
 }
+
+/// Instagram and Facebook ad leads (`/crm/instagram*`, app/api/app/api/v1/meta_leads.py).
+extension CrmInstagramApi on CrmApi {
+  /// GET /crm/instagram
+  Future<InstagramStatus> instagram() async =>
+      InstagramStatus.fromJson((await _api.get<Map<String, dynamic>>('/crm/instagram')).data!);
+
+  /// POST /crm/instagram/connect: the Facebook sign-in page where the owner picks the gym's Page.
+  Future<Uri> instagramConnectLink() async =>
+      Uri.parse((await _api.post<Map<String, dynamic>>('/crm/instagram/connect')).data!['url'] as String);
+
+  /// POST /crm/instagram/sync: fetches recent leads from every connected Page.
+  Future<({int added, List<String> failed})> instagramSync() async {
+    final d = (await _api.post<Map<String, dynamic>>('/crm/instagram/sync')).data ?? const {};
+    return (added: _int(d['added']), failed: ((d['failed'] as List?) ?? const []).map((e) => '$e').toList());
+  }
+
+  /// DELETE /crm/instagram/{id}
+  Future<void> instagramDisconnect(String id) => _api.delete<dynamic>('/crm/instagram/${Uri.encodeComponent(id)}');
+
+  /// POST /crm/instagram/import: the CSV downloaded from Meta.
+  Future<({int added, int alreadyAdded, int skipped})> importLeads(List<int> bytes, String filename) async {
+    final d = (await _api.post<Map<String, dynamic>>('/crm/instagram/import',
+                data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: filename)})))
+            .data ??
+        const {};
+    return (added: _int(d['added']), alreadyAdded: _int(d['already_added']), skipped: _int(d['skipped']));
+  }
+}
+
+class InstagramPage {
+  const InstagramPage({required this.id, required this.name, this.instagram, required this.needsReconnect, this.lastLeadAt});
+  final String id;
+  final String name;
+  final String? instagram;
+  final bool needsReconnect;
+  final DateTime? lastLeadAt;
+
+  factory InstagramPage.fromJson(Map<String, dynamic> j) => InstagramPage(
+        id: j['id'].toString(),
+        name: j['page_name']?.toString() ?? 'Facebook Page',
+        instagram: (j['instagram_username']?.toString() ?? '').isEmpty ? null : j['instagram_username'].toString(),
+        needsReconnect: j['status'] != 'active',
+        lastLeadAt: parseApiDateTime(j['last_lead_at']),
+      );
+}
+
+class InstagramStatus {
+  const InstagramStatus({required this.canConnect, required this.canManage, required this.pages});
+  final bool canConnect;
+  final bool canManage;
+  final List<InstagramPage> pages;
+
+  factory InstagramStatus.fromJson(Map<String, dynamic> j) => InstagramStatus(
+        canConnect: j['can_connect'] == true,
+        canManage: j['can_manage'] == true,
+        pages: ((j['pages'] as List?) ?? const []).map((e) => InstagramPage.fromJson(_map(e))).toList(),
+      );
+}
+
+final crmInstagramProvider =
+    FutureProvider.autoDispose<InstagramStatus>((ref) => ref.watch(crmApiProvider).instagram());
 
 Map<String, dynamic> _map(Object? e) => Map<String, dynamic>.from(e as Map);
 double _num(Object? v) => (v as num?)?.toDouble() ?? 0;

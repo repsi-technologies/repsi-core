@@ -69,8 +69,7 @@ class AuthOptions extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         Text(
           l.authGymAddedHint,
-          textAlign: TextAlign.center,
-          style: AppTypography.caption.copyWith(color: p.textSecondary, height: 1.4),
+          style: AppTypography.bodySmall.copyWith(color: p.textSecondary, height: 1.4),
         ),
       ],
     );
@@ -90,17 +89,20 @@ class _Tile extends StatelessWidget {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         foregroundColor: p.text,
-        minimumSize: const Size(0, 92),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.md),
+        minimumSize: const Size(0, 104),
+        padding: const EdgeInsets.all(14),
+        visualDensity: VisualDensity.standard,
+        alignment: Alignment.topLeft,
         side: BorderSide(color: p.text),
         shape: const RoundedRectangleBorder(),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Icon(icon, size: 22, color: p.text),
-          const SizedBox(height: AppSpacing.sm),
-          Text(label, textAlign: TextAlign.center, style: AppTypography.labelLarge.copyWith(color: p.text, height: 1.25)),
+          const SizedBox(height: AppSpacing.md),
+          Text(label, style: AppTypography.labelLarge.copyWith(color: p.text, height: 1.25)),
         ],
       ),
     );

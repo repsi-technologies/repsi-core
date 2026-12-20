@@ -28,6 +28,22 @@
       "port": 3000
     },
     {
+      "name": "api-scratch",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd app\\api && C:\\Users\\nitheesh\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\python.exe -m uvicorn app.main:app --port 8000"],
+      "env": {
+        "DATABASE_URL": "sqlite:///C:/Users/nitheesh/AppData/Local/Temp/claude/s/801226901195/scratchpad/ui.db",
+        "PYTHONPATH": "C:\\Users\\nitheesh\\Desktop\\repsi\\app\\api\\.venv\\Lib\\site-packages",
+        "ENVIRONMENT": "development",
+        "OTP_PROVIDER": "test",
+        "OTP_TEST_CODE": "123456",
+        "AISENSY_API_KEY": "",
+        "GEMINI_API_KEY": "",
+        "BACKEND_CORS_ORIGINS": "[\"http://localhost:5180\",\"http://127.0.0.1:5180\",\"http://localhost:3000\"]"
+      },
+      "port": 8000
+    },
+    {
       "name": "flutter-web",
       "runtimeExecutable": "python",
       "runtimeArgs": [

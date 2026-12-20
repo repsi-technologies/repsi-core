@@ -25,14 +25,13 @@ export function seed(): Seed {
 
 export const API = "/api/v1";
 
-/** Signs in through the real login form. */
-export async function loginUi(page: Page, account: Account) {
-  await page.goto("/login?web=1");
-  await page.getByRole("button", { name: "Mobile number and password" }).click();
-  await page.getByLabel("Mobile number or email").fill(account.email);
-  await page.getByLabel("Password", { exact: true }).fill(account.password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+/** Opens checkout the way the app does: signed in with a one-time link. */
+export async function openPay(page: Page, request: APIRequestContext, account: Account) {
+  const res = await request.post(`${API}/saas-billing/handoff`, { headers: bearer(await apiToken(request, account)) });
+  expect(res.status(), await res.text()).toBe(200);
+  const link = new URL((await res.json()).url);
+  await page.goto(`/pay${link.search}`);
+  await expect(page).toHaveURL(/\/pay$/); // token removed from the address bar
 }
 
 /** API sign-in through the Next proxy; returns the bearer token. */

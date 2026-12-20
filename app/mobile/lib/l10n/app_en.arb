@@ -1462,7 +1462,7 @@
   "noClientsAssigned": "No members are assigned to you yet.",
   "noClientsMatch": "No clients match your search.",
   "noDietPlanMember": "Your trainer hasn't assigned a diet plan yet.",
-  "noDietPlanTrainer": "No diet plan assigned. Assign one from the web dashboard.",
+  "noDietPlanTrainer": "No diet plan yet. Assign one from the client’s page.",
   "addWater": "+250 ml",
   "coachingWorkspace": "Coaching workspace",
   "todaysClients": "Today's clients",
@@ -2190,7 +2190,7 @@
   "dietAssigned": "Diet plan assigned",
   "chooseProgram": "Choose a workout program",
   "noProgramsYet": "No published programs",
-  "noProgramsHint": "Create and publish a workout program on the web, then assign it here.",
+  "noProgramsHint": "Create and publish a workout program under Workouts, then assign it here.",
   "programDays": "{count, plural, =1{1 day} other{{count} days}}",
   "@programDays": {
     "placeholders": {
@@ -2273,5 +2273,7 @@
   "repsiIdYesHint": "Enter the ID from their profile",
   "signInWithNumberHint": "They sign in to REPSI with this number. No password to share.",
   "subscriptionNeedsAttention": "Your REPSI subscription needs attention.",
-  "privacyPolicy": "Privacy policy"
+  "privacyPolicy": "Privacy policy",
+  "authPhotoTitle": "Open the gym. We’ll keep the register.",
+  "authPhotoText": "Check-ins, payments and workouts in one place, for owners, trainers and members."
 }

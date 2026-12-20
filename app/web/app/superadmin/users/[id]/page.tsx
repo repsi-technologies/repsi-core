@@ -6,8 +6,7 @@ import { useState } from "react";
 import { ArrowLeft, Eye, KeyRound, ShieldAlert, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sa } from "@/lib/superadmin-api";
-import { getAuthCookie } from "@/lib/auth";
-import { applySession, type SessionToken } from "@/lib/auth-client";
+import { appLink } from "@/lib/app-url";
 import {
   Badge, Card, ConfirmDialog, EmptyBlock, ErrorBlock, Field, Modal, SkeletonRows, StatusBadge, Tabs, TextArea, TextInput,
   fmtDateTime, fmtNum, useAdmin, useAsync, useToast,
@@ -204,7 +203,7 @@ export default function UserProfilePage() {
             description="The user receives a single-use reset link by email and is signed out everywhere. You never see or set their password."
             onConfirm={() => act(() => sa.post(`/superadmin/accounts/${id}/reset-password`), "Reset link sent")} />
           <EditUser open={dlg === "edit"} p={p} onClose={() => setDlg(null)} onDone={() => { setDlg(null); q.reload(); }} />
-          <SupportMode open={dlg === "support"} p={p} onClose={() => setDlg(null)} onStarted={() => router.push("/")} />
+          <SupportMode open={dlg === "support"} p={p} onClose={() => setDlg(null)} />
         </>
       )}
     </div>
@@ -238,28 +237,17 @@ function EditUser({ open, p, onClose, onDone }: { open: boolean; p: Profile; onC
   );
 }
 
-/** Starts a read-only, 30 minute support session. The admin's own token is parked so the banner can restore it. */
-function SupportMode({ open, p, onClose, onStarted }: { open: boolean; p: Profile; onClose: () => void; onStarted: () => void }) {
+/** Starts a read-only, 30 minute support session. It opens in the app; this browser stays signed in to the control center. */
+function SupportMode({ open, p, onClose }: { open: boolean; p: Profile; onClose: () => void }) {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const start = async () => {
     setBusy(true); setErr("");
     try {
-      const r = await sa.post<{ access_token: string; user: unknown; target_name: string; admin_name: string; expires_in: number; workspace_slug?: string; next_path?: string }>(
-        `/superadmin/accounts/${p.id}/support-mode`, { reason });
-      const keep = ["repsi_auth_token", "repsi_refresh_token", "repsi_user", "repsi_workspace_slug"];
-      const backup: Record<string, string | null> = {};
-      keep.forEach((k) => (backup[k] = localStorage.getItem(k)));
-      backup.cookie = getAuthCookie();
-      localStorage.setItem("repsi_sa_backup", JSON.stringify(backup));
-      localStorage.setItem("repsi_support_mode", JSON.stringify({ target: r.target_name, admin: r.admin_name, until: Date.now() + r.expires_in * 1000, return_to: window.location.pathname }));
-      // Same session setup as a normal sign-in (cookie, user, gym), then drop the admin's refresh token
-      // so the 30 minute support token cannot be renewed into a long-lived one.
-      applySession(r as unknown as SessionToken);
-      localStorage.removeItem("repsi_refresh_token");
-      window.location.assign(r.next_path || "/");
-      onStarted();
+      const r = await sa.post<{ access_token: string }>(`/superadmin/accounts/${p.id}/support-mode`, { reason });
+      // The app shows the account. The token sits in the #fragment, so it never reaches a server log.
+      window.location.assign(`${appLink("/auth/support")}#${r.access_token}`);
     } catch (e) { setErr(e instanceof Error ? e.message : "Could not start support mode"); setBusy(false); }
   };
   return (

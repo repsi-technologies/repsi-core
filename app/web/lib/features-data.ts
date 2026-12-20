@@ -32,7 +32,7 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
       },
       {
         h2: "Track attendance with instant QR check-in",
-        description: "Eliminate front desk bottlenecks with high-speed QR code scanning, biometrics integration, and live access control.",
+        description: "Eliminate front desk bottlenecks with QR code scanning, a check-in tablet and a live list of who is inside.",
         bullets: ["Contactless QR check-in", "Live occupancy tracking", "Automated absent member follow-ups"],
       },
       {
@@ -82,8 +82,8 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
       },
       {
         h2: "Automated Membership Renewal Reminders",
-        description: "Never lose a member to missed renewals. Send automated WhatsApp and SMS alerts prior to expiration.",
-        bullets: ["WhatsApp renewal links", "Customized discount codes for early renewal", "Auto-recurring billing"],
+        description: "Never lose a member to missed renewals. Send WhatsApp reminders before a plan ends.",
+        bullets: ["WhatsApp renewal links", "See whose plan ends this week"],
       },
     ],
     faq: [
@@ -103,19 +103,19 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
     sections: [
       {
         h2: "Automated Lead Capture & Management",
-        description: "Automatically sync leads from Instagram, Google My Business, website forms, and walk-ins into a visual sales pipeline.",
+        description: "Bring leads from Instagram and Facebook ads, your website form and walk-ins into one visual sales pipeline.",
         bullets: ["Lead source tracking", "Automated trial session booking", "Pipeline stage management"],
       },
       {
-        h2: "WhatsApp & SMS Follow-up Sequences",
-        description: "Never let a potential member slip away. Set up automated WhatsApp drip campaigns for trial leads.",
+        h2: "WhatsApp follow-ups",
+        description: "Never let a potential member slip away. Set follow-up dates and message leads on WhatsApp in one tap.",
         bullets: ["1-click WhatsApp messaging", "Automated follow-up scheduling", "Conversion analytics"],
       },
     ],
     faq: [
       {
         question: "Can I connect Repsi CRM with WhatsApp?",
-        answer: "Yes, Repsi supports direct WhatsApp integration for automated lead greetings, follow-up messages, and trial booking confirmations.",
+        answer: "Yes. Open a WhatsApp chat with any lead in one tap, and plan the next follow-up.",
       },
     ],
   },
@@ -124,13 +124,13 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
     title: "Gym Billing & Invoicing Software with WhatsApp & UPI | Repsi",
     metaDescription: "Simplify gym payments with Repsi Gym Billing Software. Collect payments via UPI, generate GST invoices, and send instant WhatsApp receipts.",
     h1: "Gym Billing Software",
-    subtitle: "Fast, accurate, and GST-compliant invoicing with automated UPI payments.",
+    subtitle: "Record UPI, cash and card payments and give numbered receipts.",
     keywords: ["gym billing software", "gym billing software with WhatsApp", "gym billing software with UPI payments", "gym gst invoice software"],
     sections: [
       {
         h2: "Instant UPI & QR Code Billing",
         description: "Generate static or dynamic QR codes for instant UPI payment collection directly at the front desk.",
-        bullets: ["Direct UPI & GPay integration", "Instant payment reconciliation", "Zero manual data entry"],
+        bullets: ["Your UPI QR code at the desk", "Payment proof from members", "Day-end cash count"],
       },
       {
         h2: "GST Compliant Invoicing & Receipts",
@@ -141,27 +141,27 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
     faq: [
       {
         question: "Is Repsi compliant with Indian GST requirements?",
-        answer: "Yes, Repsi allows gym owners to configure GST registration numbers (GSTIN), set custom HSN/SAC codes, and issue compliant tax invoices.",
+        answer: "You can add your GSTIN so it is printed on receipts. Please check your GST filing with your accountant.",
       },
     ],
   },
   "gym-attendance": {
     slug: "gym-attendance",
-    title: "Gym Attendance Software with QR Code & Biometrics | Repsi",
-    metaDescription: "Track gym member and trainer attendance with contactless QR scanning, biometric integration, and live access control with Repsi.",
+    title: "Gym Attendance Software with QR Code | Repsi",
+    metaDescription: "Track gym member and trainer attendance with QR scanning, a check-in tablet and a live list of who is inside.",
     h1: "Gym Attendance Software",
-    subtitle: "High-speed, contactless attendance tracking with real-time access management.",
-    keywords: ["gym attendance software", "gym management software with QR attendance", "biometric gym attendance"],
+    subtitle: "Check members in by QR code, tablet or mobile number, and see who is inside.",
+    keywords: ["gym attendance software", "gym management software with QR attendance"],
     sections: [
       {
         h2: "Instant Contactless QR Attendance",
-        description: "Members scan their dynamic app QR code at the desk or turnstile for instant check-in approval.",
-        bullets: ["Sub-second scan validation", "Active membership check before entry", "Offline mode resilience"],
+        description: "Members scan a QR code or type their mobile number at the door.",
+        bullets: ["Active plan checked at the door", "Check-in from the front desk", "Visit history for every member"],
       },
       {
-        h2: "Biometric & Hardware Turnstile Integration",
-        description: "Seamlessly sync with facial recognition devices, RFID cards, and automated turnstile gates.",
-        bullets: ["Hardware API integration", "Automatic access revoking for unpaid members", "Real-time peak hours monitoring"],
+        h2: "A check-in tablet at the door",
+        description: "Turn any tablet into a check-in screen that shows when a plan has ended.",
+        bullets: ["Works on a tablet you already have", "Ended plans are shown right away", "Peak hours in reports"],
       },
     ],
     faq: [
@@ -208,7 +208,7 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
       {
         h2: "Rich Exercise Library & Routine Builder",
         description: "Build custom workout routines with video guides, rep/set specifications, and muscle group targeting.",
-        bullets: ["500+ exercise library", "Custom exercise creation", "1-click workout plan assignment"],
+        bullets: ["Exercise library with demonstrations", "Custom exercise creation", "1-click workout plan assignment"],
       },
     ],
     faq: [
@@ -235,16 +235,16 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
     faq: [
       {
         question: "Does the diet planner include Indian food items?",
-        answer: "Yes! Repsi features an extensive database of Indian dishes, regional meals, and precise macronutrient breakdowns.",
+        answer: "Yes. You can build plans with Indian dishes and their calories and protein.",
       },
     ],
   },
   "gym-website-builder": {
     slug: "gym-website-builder",
     title: "Gym Website Builder | Automated Local SEO & Booking | Repsi",
-    metaDescription: "Create a stunning, SEO-optimized website for your gym in under 5 minutes with Repsi Gym Website Builder. Includes Google Local Business schema.",
+    metaDescription: "Create a stunning, SEO-optimized website for your gym with Repsi Gym Website Builder. Includes Google Local Business schema.",
     h1: "Gym Website Builder",
-    subtitle: "Launch a high-converting, local SEO-optimized gym website with zero coding.",
+    subtitle: "Launch a high-converting, local SEO-optimized gym website without coding.",
     keywords: ["gym website builder", "fitness website builder", "local seo for gyms", "gym landing page builder"],
     sections: [
       {
@@ -297,7 +297,7 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
       {
         h2: "Automated Payment Links via WhatsApp",
         description: "Send direct payment links to members before due dates, allowing 1-tap payment through UPI, Paytm, or Credit Card.",
-        bullets: ["Direct WhatsApp link delivery", "Automatic status reconciliation", "Zero manual confirmation needed"],
+        bullets: ["Payment links on WhatsApp", "Paid and due status for every member", "Payment history"],
       },
     ],
     faq: [

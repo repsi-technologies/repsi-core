@@ -865,7 +865,7 @@ class _DayCloseFormState extends ConsumerState<_DayCloseForm> {
         ConfirmLine('Variance', variance.abs() < 0.005 ? 'Balanced' : _signed(variance)),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'The count is locked once the day is closed. To change it later the day must be reopened on the web dashboard.',
+          'The count is locked once the day is closed. To change it later, reopen the day.',
           style: AppTypography.bodySmall.copyWith(color: context.palette.textSecondary),
         ),
       ]),
@@ -885,9 +885,53 @@ class _DayCloseFormState extends ConsumerState<_DayCloseForm> {
     }
   }
 
+  Future<void> _reopen() async {
+    final day = _day;
+    final reason = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Reopen ${prettyDay(day)}?'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('You can then count and close it again. The first count stays in the history.',
+              style: AppTypography.bodySmall.copyWith(color: ctx.palette.textSecondary)),
+          const SizedBox(height: AppSpacing.lg),
+          TextField(
+            controller: reason,
+            autofocus: true,
+            maxLength: 500,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(labelText: 'Reason', counterText: ''),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: reason,
+            builder: (_, v, __) => FilledButton(
+              onPressed: v.text.trim().length >= 3 ? () => Navigator.pop(ctx, true) : null,
+              child: const Text('Reopen'),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(ownerFinanceToolsApiProvider).reopenDay(day, reason.text.trim());
+      if (!mounted) return;
+      ref.invalidate(ownerDayCloseHistoryProvider);
+      showSnack(context, '${prettyDay(day)} reopened.');
+    } catch (e) {
+      if (mounted) showSnack(context, errorText(e, 'Could not reopen the day.'), error: true);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final history = ref.watch(ownerDayCloseHistoryProvider).valueOrNull ?? const [];
     final alreadyClosed =
         history.any((h) => h.status == 'closed' && h.businessDate != null && isoDay(h.businessDate!) == isoDay(_day));
@@ -914,10 +958,8 @@ class _DayCloseFormState extends ConsumerState<_DayCloseForm> {
               Row(children: [
                 const OwnerPill('Already closed', tone: PillTone.success, icon: LucideIcons.lock),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text('Reopen it on the web dashboard to record a new count.',
-                      style: AppTypography.caption.copyWith(color: p.textMuted)),
-                ),
+                const Spacer(),
+                TextButton(onPressed: _saving ? null : _reopen, child: const Text('Reopen this day')),
               ]),
             ],
             const SizedBox(height: AppSpacing.lg),

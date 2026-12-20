@@ -346,11 +346,11 @@ export default function SuperAdminGymsPage() {
                         >
                           <Eye className="h-4 w-4" />
                         </Link>
-                        {/* Impersonate */}
+                        {/* Public page */}
                         <Link
-                          href={`/${g.slug}/dashboard`}
+                          href={`/${g.slug}`}
                           target="_blank"
-                          title="Impersonate / Support Access"
+                          title="Open the gym's public page"
                           className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-emerald-400 hover:bg-[var(--surface-secondary)] transition-colors"
                         >
                           <ExternalLink className="h-4 w-4" />

@@ -180,22 +180,6 @@ export default function PublicGymWebsitePage(props: { params: Promise<{ slug: st
               {t("site.view_membership_plans")}
             </a>
           </div>
-
-          {/* Social Proof Stats */}
-          <div className="mt-16 grid grid-cols-3 max-w-xl mx-auto border-t border-zinc-800/80 pt-8 text-center">
-            <div>
-              <div className="text-2xl md:text-3xl font-bold text-white">500+</div>
-              <div className="text-xs text-zinc-500 mt-1">{t("site.active_athletes")}</div>
-            </div>
-            <div>
-              <div className="text-2xl md:text-3xl font-bold text-white">100%</div>
-              <div className="text-xs text-zinc-500 mt-1">{t("site.certified_coaches")}</div>
-            </div>
-            <div>
-              <div className="text-2xl md:text-3xl font-bold text-white">4.9 ★</div>
-              <div className="text-xs text-zinc-500 mt-1">{t("site.community_rating")}</div>
-            </div>
-          </div>
         </div>
       </section>
 

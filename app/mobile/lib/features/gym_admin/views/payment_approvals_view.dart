@@ -109,7 +109,19 @@ class _PaymentApprovalsViewState extends ConsumerState<PaymentApprovalsView> {
                 message: e is ApiError ? e.message : 'Could not load payments.',
                 onRetry: () => ref.invalidate(paymentSubmissionsProvider(_query)),
               ),
-              data: (rows) => RepsiDataTable<PaymentSubmission>(
+              data: (rows) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (_status == 'pending_review' && rows.length > 1)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton(
+                        onPressed: _approving ? null : () => _approveAll(rows),
+                        child: Text(_approving ? 'Approving…' : 'Approve all ${rows.length}'),
+                      ),
+                    ),
+                  ),
+                RepsiDataTable<PaymentSubmission>(
                 rows: rows,
                 rowId: _id,
                 onRowTap: _open,
@@ -132,11 +144,42 @@ class _PaymentApprovalsViewState extends ConsumerState<PaymentApprovalsView> {
                 ],
                 mobileRowBuilder: (c, s) => _MobileRow(s: s),
               ),
+              ]),
             ),
           ],
         ),
       ),
     );
+  }
+
+  bool _approving = false;
+
+  Future<void> _approveAll(List<PaymentSubmission> rows) async {
+    final total = rows.fold<double>(0, (a, s) => a + s.amount);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text('Approve ${rows.length} payments?'),
+        content: Text('${_money.format(total)} in total is recorded as received. Check that the money reached your account first.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Approve all')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _approving = true);
+    String message;
+    try {
+      final (done, failed) = await ref.read(gymAdminRepositoryProvider).approveAll([for (final s in rows) s.id]);
+      message = '$done payments approved${failed == 0 ? '' : ', $failed could not be. Open them to see why'}';
+    } catch (e) {
+      message = e is ApiError ? e.message : 'Could not approve the payments.';
+    }
+    if (!mounted) return;
+    setState(() => _approving = false);
+    ref.invalidate(paymentSubmissionsProvider);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   static String _id(PaymentSubmission s) => s.id;

@@ -192,16 +192,17 @@ class _LoginViewState extends ConsumerState<LoginView> {
       },
       child: AuthLayout(
         showBack: false,
+        photoHeader: _method == _Method.choose,
         leading: RepsiWhiteLogo(height: 28, color: textColor),
         footer: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // One door for everyone: new numbers get an account, then pick gym owner, individual
             // or gym member once. Nothing to choose before signing in.
             Text(
               'New here? Just continue. You choose gym owner or personal fitness next.',
-              textAlign: TextAlign.center,
-              style: AppTypography.caption.copyWith(color: secondary, height: 1.4),
+              style: AppTypography.bodySmall.copyWith(color: secondary, height: 1.4),
             ),
             if (kDebugMode) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -230,7 +231,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 ),
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 28),
             if (authError != null) ...[
               RepsiErrorBanner(
                 icon: Icons.info_outline_rounded,

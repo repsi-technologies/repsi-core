@@ -11,7 +11,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
-import '../../../core/web/classic_web.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
@@ -57,8 +56,7 @@ Color _hex(String hex, [Color fallback = AppColors.primary]) {
 }
 
 /// Gym website builder on the phone: a form editor with collapsible sections, a publish switch,
-/// address check and a link to the live site. Image uploads, custom domains and the visual
-/// canvas stay on the web builder.
+/// address check and a link to the live site.
 class OwnerWebsiteView extends ConsumerStatefulWidget {
   const OwnerWebsiteView({super.key});
 
@@ -73,7 +71,6 @@ class _OwnerWebsiteViewState extends ConsumerState<OwnerWebsiteView> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final site = ref.watch(ownerWebsiteProvider);
-    final slug = ref.watch(authProvider.select((s) => s.activeWorkspaceSlug));
 
     return Scaffold(
       backgroundColor: p.background,
@@ -87,18 +84,6 @@ class _OwnerWebsiteViewState extends ConsumerState<OwnerWebsiteView> {
               icon: const Icon(LucideIcons.externalLink, size: 20),
               onPressed: () => _openSite(context, site.value!.publicUrl),
             ),
-          PopupMenuButton<String>(
-            icon: const Icon(LucideIcons.ellipsis, size: 20),
-            onSelected: (v) async {
-              if (v == 'web') {
-                final ok = await ClassicWeb.open(slug, 'website');
-                if (!ok && context.mounted) showOwnerSnack(context, 'Could not open the browser.', error: true);
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'web', child: Text('Open visual builder on web')),
-            ],
-          ),
         ],
       ),
       body: site.when(

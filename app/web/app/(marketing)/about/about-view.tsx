@@ -20,7 +20,7 @@ const values = [
   {
     icon: Award,
     title: "Relentless Engineering Quality",
-    description: "From sub-second turnstile scans to instant invoice generation, we build software with the performance expected of modern high-scale technology companies.",
+    description: "Check-in and payments are used all day with people waiting. We keep them quick and test them before every release.",
   },
   {
     icon: HeartHandshake,
@@ -45,26 +45,6 @@ export function AboutView() {
           <p className="text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
             {t("marketing_about.hero_subtitle", "REPSI was born out of frustration with legacy, slow desktop software and clunky apps that gyms were forced to use. We designed REPSI to bring world-class design, modern speed, and multi-tenant security to fitness businesses worldwide.")}
           </p>
-        </div>
-
-        {/* Numbers Bar */}
-        <div className="mx-auto max-w-5xl grid grid-cols-2 md:grid-cols-4 gap-6 p-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] mb-24">
-          <div className="text-center">
-            <div className="text-3xl sm:text-4xl font-black text-[var(--accent)]">&lt; 0.8s</div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1 font-medium">QR Check-in Speed</div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl sm:text-4xl font-black text-[var(--accent)]">100%</div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1 font-medium">Multi-Tenant Isolation</div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl sm:text-4xl font-black text-[var(--accent)]">99.9%</div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1 font-medium">Uptime Reliability</div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl sm:text-4xl font-black text-[var(--accent)]">All-in-One</div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1 font-medium">Unified Gym Operating System</div>
-          </div>
         </div>
 
         {/* Our Values */}
@@ -94,7 +74,7 @@ export function AboutView() {
         <div className="mx-auto max-w-3xl text-center rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-10 space-y-6">
           <h3 className="text-2xl sm:text-3xl font-bold">Ready to modernize your gym business?</h3>
           <p className="text-sm text-[var(--text-secondary)] max-w-lg mx-auto">
-            Take the 2-minute setup tour and see why gyms are switching to REPSI.
+            Try it with your own gym for 14 days. No card needed.
           </p>
           <div className="flex justify-center gap-4">
             <Link

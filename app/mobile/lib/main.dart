@@ -14,6 +14,7 @@ import 'core/providers/session_reset.dart';
 import 'core/providers/storage_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'features/auth/providers/auth_provider.dart';
+import 'features/auth/views/support_mode.dart';
 import 'features/notifications/views/notification_bell.dart';
 import 'l10n/l10n.dart';
 import 'shared/navigation/repsi_adaptive_scaffold.dart';
@@ -73,7 +74,7 @@ class RepsiApp extends ConsumerWidget {
           prefs: ref.watch(sharedPreferencesProvider),
           child: NotificationAlertsHost(
             onOpen: (route) => router.push(route),
-            child: child ?? const SizedBox.shrink(),
+            child: SupportBanner(child: child ?? const SizedBox.shrink()),
           ),
         ),
       ),
