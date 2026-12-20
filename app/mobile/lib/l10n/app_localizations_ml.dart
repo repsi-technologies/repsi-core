@@ -844,10 +844,8 @@ class AppLocalizationsMl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'സൗജന്യ ട്രയലിൽ $count ദിവസം ബാക്കി. എപ്പോൾ വേണമെങ്കിലും repsi.app-ൽ പ്ലാൻ തിരഞ്ഞെടുക്കാം.',
-      one:
-          'സൗജന്യ ട്രയലിൽ 1 ദിവസം ബാക്കി. എപ്പോൾ വേണമെങ്കിലും repsi.app-ൽ പ്ലാൻ തിരഞ്ഞെടുക്കാം.',
+      other: 'സൗജന്യ ട്രയലിൽ $count ദിവസം ബാക്കി.',
+      one: 'സൗജന്യ ട്രയലിൽ 1 ദിവസം ബാക്കി.',
     );
     return '$_temp0';
   }
@@ -1094,12 +1092,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get accountAndSettings => 'അക്കൗണ്ടും ക്രമീകരണങ്ങളും';
 
   @override
-  String get trialEnded =>
-      'നിങ്ങളുടെ സൗജന്യ ട്രയൽ അവസാനിച്ചു. REPSI തുടർന്നും ഉപയോഗിക്കാൻ repsi.app-ൽ ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക.';
-
-  @override
-  String get subscriptionManageOnWeb =>
-      'നിങ്ങളുടെ REPSI സബ്‌സ്‌ക്രിപ്‌ഷൻ ശ്രദ്ധിക്കേണ്ടതുണ്ട്. repsi.app-ൽ സബ്‌സ്‌ക്രിപ്‌ഷൻ നിയന്ത്രിക്കുക.';
+  String get trialEnded => 'നിങ്ങളുടെ സൗജന്യ ട്രയൽ അവസാനിച്ചു.';
 
   @override
   String get revenueThisMonth => 'ഈ മാസത്തെ വരുമാനം';
@@ -2468,7 +2461,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get insightsUpgrade =>
-      'ബിസിനസ് ഇൻസൈറ്റുകൾ ഉയർന്ന REPSI പ്ലാനുകളിലാണ് ഉള്ളത്. ഓണാക്കാൻ repsi.app-ൽ അപ്ഗ്രേഡ് ചെയ്യുക.';
+      'ബിസിനസ് ഇൻസൈറ്റുകൾ നിങ്ങളുടെ ജിമ്മിന്റെ പ്ലാനിൽ ഇല്ല.';
 
   @override
   String get summaryByAi => 'AI തയ്യാറാക്കിയ സംഗ്രഹം';

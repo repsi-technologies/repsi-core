@@ -353,7 +353,7 @@
       }
     }
   },
-  "dashTrialDaysLeft": "{count, plural, =1{1 day left in your free trial. Choose a plan on repsi.app anytime.} other{{count} days left in your free trial. Choose a plan on repsi.app anytime.}}",
+  "dashTrialDaysLeft": "{count, plural, =1{1 day left in your free trial.} other{{count} days left in your free trial.}}",
   "@dashTrialDaysLeft": {
     "placeholders": {
       "count": {
@@ -698,8 +698,7 @@
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
   "accountAndSettings": "Account and settings",
-  "trialEnded": "Your free trial has ended. Choose a plan on repsi.app to keep using REPSI.",
-  "subscriptionManageOnWeb": "Your REPSI subscription needs attention. Manage your subscription at repsi.app.",
+  "trialEnded": "Your free trial has ended.",
   "revenueThisMonth": "Revenue this month",
   "checkInsToday": "Check-ins today",
   "activeMembers": "Active members",
@@ -1486,7 +1485,7 @@
   "saveAsTemplate": "Save as gym template",
   "notOnPlan": "Not on your plan",
   "errorLoadInsights": "Couldn't load insights",
-  "insightsUpgrade": "Business insights are part of higher REPSI plans. Upgrade on repsi.app to turn them on.",
+  "insightsUpgrade": "Business insights aren't part of your gym's plan.",
   "summaryByAi": "Summary by AI",
   "summary": "Summary",
   "whatStandsOut": "What stands out",

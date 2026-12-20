@@ -1581,7 +1581,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashTrialDaysLeft.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day left in your free trial. Choose a plan on repsi.app anytime.} other{{count} days left in your free trial. Choose a plan on repsi.app anytime.}}'**
+  /// **'{count, plural, =1{1 day left in your free trial.} other{{count} days left in your free trial.}}'**
   String dashTrialDaysLeft(int count);
 
   /// No description provided for @dashRevenueSemantics.
@@ -1869,14 +1869,8 @@ abstract class AppLocalizations {
   /// No description provided for @trialEnded.
   ///
   /// In en, this message translates to:
-  /// **'Your free trial has ended. Choose a plan on repsi.app to keep using REPSI.'**
+  /// **'Your free trial has ended.'**
   String get trialEnded;
-
-  /// No description provided for @subscriptionManageOnWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Your REPSI subscription needs attention. Manage your subscription at repsi.app.'**
-  String get subscriptionManageOnWeb;
 
   /// No description provided for @revenueThisMonth.
   ///
@@ -4270,7 +4264,7 @@ abstract class AppLocalizations {
   /// No description provided for @insightsUpgrade.
   ///
   /// In en, this message translates to:
-  /// **'Business insights are part of higher REPSI plans. Upgrade on repsi.app to turn them on.'**
+  /// **'Business insights aren\'t part of your gym\'s plan.'**
   String get insightsUpgrade;
 
   /// No description provided for @summaryByAi.

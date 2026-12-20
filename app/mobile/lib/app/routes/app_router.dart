@@ -1,4 +1,5 @@
-import '../../features/gym_admin/views/invite_by_rep_id_view.dart';
+import '../../features/members/views/add_member_view.dart';
+import '../../features/trainer/views/add_trainer_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -316,7 +317,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildRepsiPageTransition(
           context: context,
           state: state,
-          child: const InviteByRepIdView(role: 'member'),
+          child: const AddMemberView(),
         ),
       ),
 
@@ -326,7 +327,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildRepsiPageTransition(
           context: context,
           state: state,
-          child: const InviteByRepIdView(role: 'trainer'),
+          child: const AddTrainerView(),
         ),
       ),
 

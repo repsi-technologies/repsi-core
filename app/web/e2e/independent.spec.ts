@@ -22,9 +22,12 @@ test.describe("independent fitness mode", () => {
     await page.getByLabel("Password", { exact: true }).fill("RepsiSolo123!");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-    await page.getByLabel("Email verification code").fill("123456");
+    // Real codes are random outside the API's own test suite, which covers the successful sign-up.
+    await page.getByLabel("Email verification code").fill("000000");
     await page.getByRole("button", { name: "Create account" }).click();
-    await page.waitForURL(/\/independent\/onboarding/);
+    await expect(page.getByRole("alert").filter({ hasText: "Incorrect" })).toBeVisible();
+    await page.getByRole("button", { name: "Edit details" }).click();
+    await expect(page.getByLabel("Full name")).toHaveValue("Kaviya Rajan");
   });
 
   test("mobile sign-up needs only the number, its code and a name", async ({ page }) => {

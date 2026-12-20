@@ -1,4 +1,3 @@
-import '../../../app/app_version.dart';
 import '../../owner_tools/owner_tools.dart';
 import '../../owner_tools/finance_tools/owner_finance_tools_api.dart';
 import '../../owner_tools/finance_tools/owner_finance_tools_view.dart';
@@ -351,7 +350,7 @@ class _TrialBanner extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final days = trial.daysRemaining;
     final text = trial.needsAttention
-        ? (isPlayStoreBuild ? context.l10n.subscriptionNeedsAttention : context.l10n.subscriptionManageOnWeb)
+        ? context.l10n.subscriptionNeedsAttention
         : trial.isExpired || days <= 0
             ? context.l10n.trialEnded
             : context.l10n.dashTrialDaysLeft(days);

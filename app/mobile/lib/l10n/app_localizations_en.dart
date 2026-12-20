@@ -837,9 +837,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count days left in your free trial. Choose a plan on repsi.app anytime.',
-      one: '1 day left in your free trial. Choose a plan on repsi.app anytime.',
+      other: '$count days left in your free trial.',
+      one: '1 day left in your free trial.',
     );
     return '$_temp0';
   }
@@ -1086,12 +1085,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountAndSettings => 'Account and settings';
 
   @override
-  String get trialEnded =>
-      'Your free trial has ended. Choose a plan on repsi.app to keep using REPSI.';
-
-  @override
-  String get subscriptionManageOnWeb =>
-      'Your REPSI subscription needs attention. Manage your subscription at repsi.app.';
+  String get trialEnded => 'Your free trial has ended.';
 
   @override
   String get revenueThisMonth => 'Revenue this month';
@@ -2448,7 +2442,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsUpgrade =>
-      'Business insights are part of higher REPSI plans. Upgrade on repsi.app to turn them on.';
+      'Business insights aren\'t part of your gym\'s plan.';
 
   @override
   String get summaryByAi => 'Summary by AI';

@@ -56,7 +56,7 @@ test.describe("authentication and sessions", () => {
   test("signup exposes the independent fitness path", async ({ page }) => {
     await page.goto("/signup?mode=independent&web=1");
     await expect(page.getByRole("radio", { name: /Track my fitness/ })).toBeChecked();
-    await expect(page.getByText("Track workouts, activities, and progress without joining a gym.")).toBeVisible();
+    await expect(page.getByText("Track workouts, food and progress. No gym or payment needed.")).toBeVisible();
   });
 
   test("wrong password shows an error and stays on login", async ({ page }) => {

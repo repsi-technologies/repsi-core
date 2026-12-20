@@ -733,7 +733,7 @@ class _MobileWelcome extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'New or returning, it starts with your mobile number.',
+                      'New or returning, continue with Google or your mobile number.',
                       textAlign: TextAlign.center,
                       style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary),
                     ),
