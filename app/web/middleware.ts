@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { APP_URL } from "@/lib/app-url";
 
 // Reserved top-level system paths that belong to Repsi platform
 const RESERVED_SLUGS = new Set([
@@ -67,6 +68,41 @@ const RESERVED_SLUGS = new Set([
   "user",
 ]);
 
+const APP_PATHS: Record<string, string> = {
+  "/login": "/auth/login",
+  "/signup": "/auth/signup",
+  "/forgot-password": "/auth/forgot-password",
+  "/verify-email": "/auth/login",
+  "/reset-password": "/auth/reset-password",
+  "/invite/accept": "/invite/accept",
+  "/onboarding": "/get-started",
+  "/independent": "/",
+  "/dashboard": "/",
+};
+
+// What an old link may carry over. Never an arbitrary redirect target.
+const KEPT_PARAMS = ["token", "plan", "ref", "utm_source", "utm_medium", "utm_campaign"];
+
+/** Where an address of the former web dashboard lives in the app, or null for a page of this site. */
+function appTarget(url: NextRequest["nextUrl"]): URL | null {
+  const path = url.pathname.replace(/\/+$/, "");
+  const [first, second] = path.split("/").filter(Boolean);
+  // /{gym}/members and the like; /{gym} alone is that gym's public page.
+  const wasDashboard = first === "onboarding" || first === "independent" || (second && !RESERVED_SLUGS.has(first.toLowerCase()));
+  const to = APP_PATHS[path] ?? (wasDashboard ? "/" : null);
+  if (!to) return null;
+  const target = new URL(to, APP_URL);
+  for (const key of KEPT_PARAMS) {
+    const value = url.searchParams.get(key);
+    if (value) target.searchParams.set(key, value);
+  }
+  if (path === "/signup") {
+    const mode = url.searchParams.get("mode");
+    if (mode) target.searchParams.set("as", mode === "gym" ? "owner" : "individual");
+  }
+  return target;
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -91,24 +127,16 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // One app for signed-in users: the Flutter app at my.repsi.app. Log in / sign up on the
-  // marketing site hand over to it. `?web=1` keeps the classic web dashboard reachable for
-  // screens that haven't moved to the app yet (see docs/FLUTTER_WEB_MIGRATION.md).
-  const appUrl = process.env.NEXT_PUBLIC_REPSI_APP_URL || "https://my.repsi.app";
-  const handoff: Record<string, string> = { "/login": "/auth/login", "/signup": "/auth/signup" };
-  // `redirect=` means the visitor came from inside the web dashboard (expired session, invite,
-  // pay link): keep them on web so they land back where they were.
-  const staysOnWeb =
-    request.nextUrl.searchParams.get("web") === "1" || request.nextUrl.searchParams.has("redirect");
-  if (handoff[pathname] && !staysOnWeb) {
-    const target = new URL(handoff[pathname], appUrl);
-    // Carry referral / plan hints, but never an arbitrary redirect target.
-    for (const key of ["plan", "ref", "utm_source", "utm_medium", "utm_campaign"]) {
-      const value = request.nextUrl.searchParams.get(key);
-      if (value) target.searchParams.set(key, value);
-    }
-    return NextResponse.redirect(target, 307);
+  // The app (Flutter, my.repsi.app) is the only place people sign in and work. Old web addresses,
+  // bookmarks and email links land on the same thing there.
+  if (pathname === "/login" && request.nextUrl.searchParams.get("redirect")?.startsWith("/superadmin")) {
+    // Apps up to 0.3.2 open the control center this way; the browser carries the #handoff code along.
+    const url = request.nextUrl.clone();
+    url.pathname = "/superadmin/enter";
+    return NextResponse.redirect(url, 307);
   }
+  const target = appTarget(request.nextUrl);
+  if (target) return NextResponse.redirect(target, 307);
 
   // Split path into segments
   const segments = pathname.split("/").filter(Boolean);

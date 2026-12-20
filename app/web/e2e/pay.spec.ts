@@ -1,13 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { API, apiToken, bearer, loginUi, seed } from "./helpers";
+import { API, apiToken, bearer, openPay, seed } from "./helpers";
 
 // Central checkout (repsi.app/pay). The e2e API has SAAS_BILLING_ENABLED=true and no Cashfree credentials,
 // so these cover sign-in, server-side pricing, roles and handoff; a real sandbox payment is a manual check.
 
-test("owner picks extras and the server prices them", async ({ page }) => {
-  await loginUi(page, seed().accounts.owner);
-  await page.goto("/pay");
+test("owner picks extras and the server prices them", async ({ page, request }) => {
+  await openPay(page, request, seed().accounts.owner);
   await expect(page.getByRole("heading", { name: "Free trial" })).toBeVisible();
   await page.getByRole("link", { name: "Choose a plan" }).click();
   await expect(page).toHaveURL(/\/pay\/subscribe/);
@@ -27,13 +26,15 @@ test("owner picks extras and the server prices them", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("alert")).toContainText("not configured");
 });
 
-test("the choice made on the public pricing page reaches checkout", async ({ page }) => {
+test("the choice made on the public pricing page reaches checkout", async ({ page, request }) => {
   await page.goto("/pricing");
   await page.getByRole("radio", { name: /Monthly/ }).click();
   await page.getByRole("checkbox", { name: "Diet plans" }).check({ force: true });
+  // Sign-up opens the app; don't leave for the real one in a test.
+  await page.route("**/signup*", (route) => route.abort());
   await page.getByRole("link", { name: "Start 14-day Free Trial" }).click();
-  await expect(page).toHaveURL(/\/signup/);
-  await loginUi(page, seed().accounts.owner);
+  await openPay(page, request, seed().accounts.owner);
+  await expect(page.getByRole("heading", { name: "Free trial" })).toBeVisible(); // signed in before leaving
   await page.goto("/pay/subscribe");
   await expect(page.getByRole("checkbox", { name: "Diet plans" })).toBeChecked();
   await expect(page.getByRole("button", { name: "Pay ₹448" })).toBeVisible();
@@ -46,21 +47,16 @@ test("public pages stay light whatever theme the app uses", async ({ page }) => 
     await expect(page.locator("html")).toHaveClass(/(^|\s)light(\s|$)/);
     await expect(page.locator("html")).not.toHaveClass(/midnight/);
   }
-  await page.goto("/login?web=1");
-  await expect(page.locator("html")).toHaveClass(/midnight/);
 });
 
 test("signed-out visitors are asked to sign in", async ({ page }) => {
   await page.goto("/pay");
   await expect(page.getByRole("heading", { name: "Sign in to manage billing" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login?redirect=%2Fpay");
+  await expect(page.getByRole("link", { name: "Open the REPSI app" })).toHaveAttribute("href", "https://my.repsi.app/settings");
 });
 
-test("staff cannot open billing or create orders", async ({ page, request }) => {
+test("staff cannot create orders", async ({ request }) => {
   const { staff } = seed().accounts;
-  await loginUi(page, staff);
-  await page.goto("/pay");
-  await expect(page.getByRole("heading", { name: "Billing is managed by the gym owner" })).toBeVisible();
   const token = await apiToken(request, staff);
   const res = await request.post(`${API}/saas-billing/orders`, {
     headers: bearer(token),

@@ -90,20 +90,19 @@ Future<_FakeRepo> _pump(WidgetTester tester, Widget screen, Size size, {bool dar
 }
 
 void main() {
-  test('classic web links go through the web login with a same-site redirect', () {
-    final u = ClassicWeb.pageUri('praveen', '/payments/finance');
-    expect(u.toString(), 'https://repsi.app/login?redirect=%2Fpraveen%2Fpayments%2Ffinance');
-    expect(ClassicWeb.pageUri(null, 'crm').queryParameters['redirect'], '/crm');
+  test('control center links go through the web login with a same-site redirect', () {
+    expect(ClassicWeb.adminUri('gyms').queryParameters['to'], '/superadmin/gyms');
+    expect(ClassicWeb.adminUri('/gyms', handoffCode: 'abc').fragment, 'handoff=abc');
   });
 
   test('control center link signs the admin in once with a code in the fragment', () {
     final u = ClassicWeb.adminUri('/gyms/abc', handoffCode: 'CODE123');
     expect(u.host, 'www.repsi.app');
-    expect(u.path, '/login');
-    expect(u.queryParameters['redirect'], '/superadmin/gyms/abc');
+    expect(u.path, '/superadmin/enter');
+    expect(u.queryParameters['to'], '/superadmin/gyms/abc');
     expect(u.fragment, 'handoff=CODE123'); // never sent to a server in the request line
     expect(ClassicWeb.adminUri('overview').fragment, isEmpty);
-    expect(ClassicWeb.adminUri('overview').queryParameters['redirect'], '/superadmin/overview');
+    expect(ClassicWeb.adminUri('overview').queryParameters['to'], '/superadmin/overview');
   });
 
   test('only loopback addresses may use http in release builds', () {

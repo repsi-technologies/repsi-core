@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, Plus } from "lucide-react";
 
 import { CTA } from "@/components/marketing/home-hero";
+import { FeaturePicture } from "@/components/pay/feature-picture";
 import { FLEX_CATALOG, perMonth, previewTotal, rememberChoice, setExtra, type Extras } from "@/lib/flex-plan";
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,8 @@ const PICKS = ["crm", "website", "diet", "classes", "members_50", "team_5", "bro
 export function HomePricing() {
   const { t } = useTranslation();
   const [extras, setExtras] = useState<Extras>({});
+  const [shown, setShown] = useState("crm"); // the extra whose picture is on screen
+  const about = FLEX_CATALOG.addons.find((a) => a.code === shown);
   const total = previewTotal(FLEX_CATALOG, "monthly", extras);
   return (
     <section id="pricing" className="scroll-mt-20 border-t border-[#E0E0E0] bg-white py-20 sm:py-28">
@@ -34,7 +37,9 @@ export function HomePricing() {
                   <button
                     type="button"
                     aria-pressed={on}
-                    onClick={() => setExtras((e) => setExtra(e, code, on ? 0 : 1))}
+                    onClick={() => { setShown(code); setExtras((e) => setExtra(e, code, on ? 0 : 1)); }}
+                    onPointerEnter={(e) => { if (e.pointerType === "mouse") setShown(code); }}
+                    onFocus={() => setShown(code)}
                     className={cn(
                       "flex min-h-12 items-center gap-3 border px-4 py-2 text-left font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-2",
                       on ? "border-[#111111] bg-[#111111] text-white" : "border-[#B5B5B5] bg-white text-[#111111] hover:border-[#111111]",
@@ -48,6 +53,15 @@ export function HomePricing() {
               );
             })}
           </ul>
+          {about && (
+            <div className="mt-8 grid border border-[#D6D6D6] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+              <FeaturePicture code={shown} className="h-48" />
+              <div className="flex flex-col justify-center border-t border-[#D6D6D6] p-5 sm:border-l sm:border-t-0">
+                <p className="text-lg font-semibold text-[#111111]">{about.name}</p>
+                <p className="mt-1 text-[#444444]">{about.about}</p>
+              </div>
+            </div>
+          )}
         </div>
         <div className="border border-[#D6D6D6] bg-white shadow-[0_20px_40px_-24px_rgba(17,17,17,0.3)] p-6 sm:p-8">
           <p className="text-lg font-semibold text-[#111111]">

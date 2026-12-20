@@ -87,7 +87,7 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
     return (
       <>
         {notice && <div className="mx-auto mt-6 max-w-md"><PayError message={notice} /></div>}
-        <SignInPrompt redirect="/pay" />
+        <SignInPrompt />
       </>
     );
   if (view === "disabled")

@@ -11,7 +11,9 @@ import '../../features/ai/views/ai_workout_coach_view.dart';
 import '../../features/auth/post_sign_in.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/views/complete_profile_view.dart';
+import '../../features/auth/views/email_link_views.dart';
 import '../../features/auth/views/forgot_password_view.dart';
+import '../../features/auth/views/support_mode.dart';
 import '../../features/auth/views/login_view.dart';
 import '../../features/auth/views/signup_view.dart';
 import '../../features/auth/views/verify_otp_view.dart';
@@ -71,6 +73,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isAuthRoute = location.startsWith('/auth') ||
           location == RouteNames.onboarding ||
           location == RouteNames.welcome ||
+          location == RouteNames.acceptInvite ||
           location == RouteNames.getStarted;
 
       // Only the initial session restore parks users on the splash; a sign-in attempt
@@ -223,6 +226,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             key: ValueKey(state.uri.queryParameters['as']),
             accountType: state.uri.queryParameters['as'] == 'owner' ? 'gym_owner' : 'independent',
           ),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.resetPassword,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: ResetPasswordView(token: state.uri.queryParameters['token'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.support,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: SupportEntryView(token: state.uri.fragment),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.acceptInvite,
+        pageBuilder: (context, state) => buildRepsiPageTransition(
+          context: context,
+          state: state,
+          child: AcceptInviteView(token: state.uri.queryParameters['token'] ?? ''),
         ),
       ),
       GoRoute(

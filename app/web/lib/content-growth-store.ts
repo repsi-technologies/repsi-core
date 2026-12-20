@@ -249,7 +249,7 @@ export const INITIAL_JOBS: JobPosting[] = [
     salaryRange: "₹24,00,000 – ₹38,00,000 + ESOPs",
     status: "published",
     publishDate: "2026-09-10",
-    description: "Join Repsi's core engineering team to architect high-throughput APIs, offline-first mobile sync protocols, and real-time attendance engines serving 500+ gyms across India.",
+    description: "Join Repsi's core engineering team to architect high-throughput APIs, offline-first mobile sync protocols, and real-time attendance for gyms across India.",
     responsibilities: [
       "Architect and scale core microservices using FastAPI, PostgreSQL, and Redis.",
       "Build high-performance, polished web interfaces in Next.js 15 and Tailwind CSS.",

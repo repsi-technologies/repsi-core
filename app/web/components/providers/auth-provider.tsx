@@ -12,14 +12,8 @@ const PUBLIC_PREFIXES = [
   "/about",
   "/contact",
   "/kiosk", // check-in tablet: opened with its own key, no account signed in
-  "/login",
-  "/signup",
-  "/verify-email",
-  "/forgot-password",
-  "/reset-password",
   "/unsubscribe", // signed one-click link from announcement emails; no sign-in
-  "/onboarding",
-  "/invite",
+  "/superadmin/enter", // one-time sign-in from the app
   "/how-it-works",
   "/integrations",
   "/tour",
@@ -62,18 +56,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const hasToken = document.cookie.split("; ").some((row) => row.startsWith("repsi_session="));
 
-    if (normalizedPath === "/dashboard") {
-      if (!hasToken) {
-        router.replace("/login");
-      } else {
-        const slug = localStorage.getItem("repsi_workspace_slug");
-        router.replace(slug ? `/${slug}/dashboard` : "/onboarding");
-      }
-      return;
-    }
-
     if (!isPublic && !hasToken) {
-      router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+      router.replace("/superadmin/enter");
     } else {
       setAuthorized(true);
     }

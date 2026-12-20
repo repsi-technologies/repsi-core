@@ -226,6 +226,14 @@ class Settings(BaseSettings):
     CASHFREE_SECRET_KEY: str = ""
     CASHFREE_ENV: str = "TEST"
 
+    # Instagram and Facebook lead ads (a Meta app with the Webhooks and Facebook Login products). Empty = gyms can
+    # still upload a leads file. Setup: docs/INSTAGRAM_LEADS.md
+    META_APP_ID: str = ""
+    META_APP_SECRET: str = ""
+    META_WEBHOOK_VERIFY_TOKEN: str = ""
+    META_GRAPH_VERSION: str = "v27.0"
+    META_REDIRECT_URL: str = "https://api.repsi.app/api/v1/integrations/meta/callback"
+
     # CORS
     # NoDecode lets the validator below accept comma-separated values as well as JSON lists;
     # without it pydantic-settings insists on JSON and refuses to start on a plain comma list.

@@ -33,6 +33,7 @@ import '../../data/member_self_provider.dart';
 import 'membership_payments_view.dart';
 import 'qr_attendance_view.dart';
 import '../../../trainer/views/trainer_diet_plan_view.dart';
+import 'member_classes_view.dart';
 import '../../../ai/views/ai_workout_coach_view.dart';
 import '../../../personal/data/personal_repository.dart';
 import '../widgets/home_dashboard.dart';
@@ -185,6 +186,7 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
         (LucideIcons.userRound, l.myTrainer, () => _push(const MyTrainerView())),
         (LucideIcons.clipboardList, 'Trainer plan', openTrainerPlan),
         (LucideIcons.salad, l.dietPlan, () => _push(const TrainerDietPlanView())),
+        (LucideIcons.calendarDays, 'Classes', () => _push(const MemberClassesView())),
         (LucideIcons.calendarHeart, 'Events', () => _push(const EventsView(manage: false))),
       ],
       (LucideIcons.footprints, 'Start Walk', () => _push(const RecordView(initialKind: ActivityKind.walk))),

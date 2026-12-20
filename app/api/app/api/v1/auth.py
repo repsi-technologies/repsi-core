@@ -544,7 +544,7 @@ def create_login_handoff(
     db: Session = Depends(get_db),
 ):
     """A single-use code, valid for 2 minutes, that signs this super admin into the web control
-    center opened from the app (repsi.app/login#handoff=CODE), so they don't sign in twice."""
+    center opened from the app (repsi.app/superadmin/enter#handoff=CODE), so they don't sign in twice."""
     import hashlib
     import secrets
     from datetime import timedelta

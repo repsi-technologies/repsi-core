@@ -8,6 +8,7 @@ from sqlalchemy import func, or_, desc, String
 from app.core.database import get_db
 from app.core.security import get_password_hash, verify_password
 from app.middleware.tenant import TenantContext, get_current_tenant
+from app.models.meta_leads import MetaConnectSession, MetaLeadPage, MetaLeadRecord
 from app.models.user import User, Workspace, WorkspaceMember, UserRole
 from app.models.member import Member, Membership, MembershipPlan, MemberStatus
 from app.models.trainer import (
@@ -459,6 +460,8 @@ def delete_workspace_permanently(
         db.query(GymClass).filter(GymClass.workspace_id == id).delete(synchronize_session=False)
         db.query(GymMachine).filter(GymMachine.workspace_id == id).delete(synchronize_session=False)
         db.query(GymInvitation).filter(GymInvitation.workspace_id == id).delete(synchronize_session=False)
+        for meta_model in (MetaConnectSession, MetaLeadRecord, MetaLeadPage):
+            db.query(meta_model).filter(meta_model.workspace_id == id).delete(synchronize_session=False)
         db.query(LeadFollowUp).filter(LeadFollowUp.workspace_id == id).delete(synchronize_session=False)
         db.query(LeadActivity).filter(LeadActivity.workspace_id == id).delete(synchronize_session=False)
         db.query(Lead).filter(Lead.workspace_id == id).delete(synchronize_session=False)

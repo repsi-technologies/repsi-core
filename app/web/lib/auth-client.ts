@@ -310,7 +310,7 @@ export function applySession(token: SessionToken): string {
   const localChoice = applyAccountLanguage(u?.preferred_language);
   // This browser's explicit choice wins; keep the account in step with it.
   if (localChoice) import("@/lib/api").then((m) => m.repsiApi.updateUserLanguage(localChoice)).catch(() => { });
-  return token.next_path || (slug ? `/${slug}/dashboard` : "/onboarding");
+  return token.next_path || "/";
 }
 
 /** Only allow same-site relative redirects (prevents open redirects via ?redirect=). */

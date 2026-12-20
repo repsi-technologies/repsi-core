@@ -31,6 +31,58 @@ class OwnerWorkoutsApi {
   Future<GymProgram> action(String programId, String action) async => GymProgram.fromJson(
       (await _api.post<Map<String, dynamic>>('/fitness/programs/${Uri.encodeComponent(programId)}/$action')).data!);
 
+  /// GET /fitness/programs/{id} (ProgramDetailResponse): the version being edited, with its days.
+  Future<ProgramDetail> program(String id) async => ProgramDetail.fromJson(
+      (await _api.get<Map<String, dynamic>>('/fitness/programs/${Uri.encodeComponent(id)}')).data!);
+
+  /// POST /fitness/programs, or PUT /fitness/programs/{id} (ProgramSave).
+  Future<GymProgram> saveProgram(String? id, Map<String, dynamic> body) async {
+    final res = id == null
+        ? await _api.post<Map<String, dynamic>>('/fitness/programs', data: body)
+        : await _api.put<Map<String, dynamic>>('/fitness/programs/${Uri.encodeComponent(id)}', data: body);
+    return GymProgram.fromJson(res.data!);
+  }
+
+  /// GET /fitness/exercises (ExerciseListResponse): REPSI's exercises plus this gym's own.
+  Future<({List<GymExercise> items, int total})> exercises({
+    String search = '',
+    String? category,
+    bool gymOnly = false,
+    bool includeArchived = false,
+    int page = 1,
+  }) async {
+    final res = await _api.get<Map<String, dynamic>>('/fitness/exercises', queryParameters: {
+      if (search.isNotEmpty) 'search': search,
+      if (category != null) 'category': category,
+      if (gymOnly) 'scope': 'gym',
+      if (includeArchived) 'include_archived': true,
+      'page': page,
+      'page_size': 50,
+    });
+    return (
+      items: ((res.data?['items'] as List?) ?? const [])
+          .map((e) => GymExercise(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      total: (res.data?['total'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// POST /fitness/exercises, or PUT /fitness/exercises/{id}. The PUT replaces the whole exercise, so
+  /// everything this form does not show (muscles, safety tips…) is sent back unchanged.
+  Future<GymExercise> saveExercise(GymExercise? current, Map<String, dynamic> changes) async {
+    if (current == null) {
+      return GymExercise((await _api.post<Map<String, dynamic>>('/fitness/exercises', data: changes)).data!);
+    }
+    final body = {for (final k in GymExercise.editable) k: current.raw[k], ...changes};
+    return GymExercise(
+        (await _api.put<Map<String, dynamic>>('/fitness/exercises/${Uri.encodeComponent(current.id)}', data: body))
+            .data!);
+  }
+
+  /// POST /fitness/exercises/{id}/archive | restore
+  Future<void> setExerciseArchived(String id, bool archived) => _api.post<Map<String, dynamic>>(
+      '/fitness/exercises/${Uri.encodeComponent(id)}/${archived ? 'archive' : 'restore'}');
+
   /// GET /fitness/templates: the built-in template catalogue.
   Future<List<WorkoutTemplate>> templates() async {
     final res = await _api.get<List<dynamic>>('/fitness/templates');
@@ -188,6 +240,157 @@ class GymProgram {
         exerciseCount: (j['exercise_count'] as num?)?.toInt() ?? 0,
         activeAssignments: (j['active_assignments'] as num?)?.toInt() ?? 0,
         canEdit: j['can_edit'] == true,
+      );
+}
+
+// The values the API accepts (schemas/fitness.py).
+const exerciseCategories = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'full_body', 'cardio', 'mobility'];
+const exerciseEquipment = [
+  'bodyweight', 'barbell', 'dumbbell', 'kettlebell', 'cable', 'machine', 'bench', 'squat_rack', //
+  'pull_up_bar', 'resistance_band', 'medicine_ball', 'treadmill', 'rower', 'bike', 'other',
+];
+const workoutLevels = ['beginner', 'intermediate', 'advanced'];
+const programGoals = ['general_fitness', 'strength', 'hypertrophy', 'fat_loss', 'endurance', 'mobility', 'rehab'];
+const trackingLabels = {
+  'weight_reps': 'Weight and reps',
+  'reps': 'Reps only',
+  'duration': 'Time',
+  'distance': 'Distance',
+  'duration_distance': 'Time and distance',
+};
+
+/// One exercise as the API returns it. [raw] keeps every field, so editing never drops one.
+class GymExercise {
+  const GymExercise(this.raw);
+  final Map<String, dynamic> raw;
+
+  /// ExerciseBase in schemas/fitness.py.
+  static const editable = [
+    'name', 'description', 'category', 'movement_pattern', 'primary_muscles', 'secondary_muscles', 'equipment', //
+    'difficulty', 'exercise_type', 'tracking_type', 'instructions', 'breathing', 'safety_tips', 'common_mistakes',
+    'media_type', 'media_url',
+  ];
+
+  String get id => raw['id'].toString();
+  String get name => raw['name']?.toString() ?? '';
+  String get category => raw['category']?.toString() ?? '';
+  String get difficulty => raw['difficulty']?.toString() ?? 'beginner';
+  String get trackingType => raw['tracking_type']?.toString() ?? 'weight_reps';
+  List<String> get equipment => ((raw['equipment'] as List?) ?? const []).map((e) => '$e').toList();
+  bool get isGymOwned => raw['scope'] == 'gym';
+  bool get isArchived => raw['status'] == 'archived';
+  bool get canEdit => raw['can_edit'] == true;
+}
+
+/// 60.0 -> "60", 22.5 -> "22.5", null -> "".
+String plainNumber(Object? v) => v is num ? (v == v.roundToDouble() ? '${v.toInt()}' : '$v') : '';
+
+/// One exercise inside a program day. [fields] are the ItemIn fields of schemas/fitness.py.
+class ProgramItem {
+  const ProgramItem({required this.exerciseName, required this.trackingType, required this.fields});
+  final String exerciseName;
+  final String trackingType;
+  final Map<String, dynamic> fields;
+
+  static const _keys = [
+    'exercise_id', 'section', 'group_type', 'group_label', 'sets', 'reps_min', 'reps_max', //
+    'target_weight_kg', 'duration_seconds', 'distance_m', 'rest_seconds', 'tempo', 'notes',
+  ];
+
+  factory ProgramItem.fromJson(Map<String, dynamic> j) => ProgramItem(
+        exerciseName: j['exercise_name']?.toString() ?? 'Exercise',
+        trackingType: j['tracking_type']?.toString() ?? 'weight_reps',
+        fields: {for (final k in _keys) k: j[k]},
+      );
+
+  /// A sensible starting point for a newly added exercise; the owner changes it from there.
+  factory ProgramItem.forExercise(GymExercise e) => ProgramItem(
+        exerciseName: e.name,
+        trackingType: e.trackingType,
+        fields: {
+          'exercise_id': e.id,
+          'section': 'main',
+          ...switch (e.trackingType) {
+            'duration' => {'sets': 3, 'duration_seconds': 30, 'rest_seconds': 30},
+            'distance' => {'distance_m': 1000},
+            'duration_distance' => {'duration_seconds': 600},
+            _ => {'sets': 3, 'reps_min': 8, 'reps_max': 12, 'rest_seconds': 60},
+          },
+        },
+      );
+
+  ProgramItem withFields(Map<String, dynamic> changes) =>
+      ProgramItem(exerciseName: exerciseName, trackingType: trackingType, fields: {...fields, ...changes});
+
+  String get summary {
+    final lo = fields['reps_min'], hi = fields['reps_max'], sets = fields['sets'];
+    final reps = lo == null ? null : (hi == null || hi == lo ? '$lo reps' : '$lo to $hi reps');
+    final time = fields['duration_seconds'] as num?;
+    return [
+      if (sets != null) sets == 1 ? '1 set' : '$sets sets',
+      if (reps != null) reps,
+      if (fields['target_weight_kg'] != null) '${plainNumber(fields['target_weight_kg'])} kg',
+      if (time != null) time >= 60 && time % 60 == 0 ? '${time ~/ 60} min' : '${time.toInt()} sec',
+      if (fields['distance_m'] != null) '${plainNumber(fields['distance_m'])} m',
+      if (fields['rest_seconds'] != null) '${fields['rest_seconds']} sec rest',
+      if (fields['group_label'] != null) '${fields['group_type'] == 'circuit' ? 'circuit' : 'superset'} ${fields['group_label']}',
+    ].join(', ');
+  }
+}
+
+/// A day of a program while it is being edited.
+class ProgramDay {
+  ProgramDay({required this.name, this.isRest = false, this.notes, List<ProgramItem>? items}) : items = items ?? [];
+  String name;
+  bool isRest;
+  final String? notes;
+  final List<ProgramItem> items;
+
+  ProgramDay copy() => ProgramDay(name: '$name copy', isRest: isRest, notes: notes, items: [...items]);
+
+  factory ProgramDay.fromJson(Map<String, dynamic> j) => ProgramDay(
+        name: j['name']?.toString() ?? 'Day',
+        isRest: j['is_rest_day'] == true,
+        notes: j['notes']?.toString(),
+        items: ((j['items'] as List?) ?? const [])
+            .map((e) => ProgramItem.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'is_rest_day': isRest,
+        'notes': notes,
+        'items': [for (final i in items) i.fields],
+      };
+}
+
+class ProgramDetail {
+  const ProgramDetail({
+    required this.name,
+    this.description,
+    this.objective,
+    required this.difficulty,
+    this.durationWeeks,
+    required this.days,
+  });
+
+  final String name;
+  final String? description;
+  final String? objective;
+  final String difficulty;
+  final int? durationWeeks;
+  final List<ProgramDay> days;
+
+  factory ProgramDetail.fromJson(Map<String, dynamic> j) => ProgramDetail(
+        name: j['name']?.toString() ?? '',
+        description: j['description']?.toString(),
+        objective: j['objective']?.toString(),
+        difficulty: j['difficulty']?.toString() ?? 'beginner',
+        durationWeeks: (j['duration_weeks'] as num?)?.toInt(),
+        days: ((j['days'] as List?) ?? const [])
+            .map((e) => ProgramDay.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
       );
 }
 

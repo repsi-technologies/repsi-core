@@ -2372,7 +2372,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noDietPlanTrainer =>
-      'No diet plan assigned. Assign one from the web dashboard.';
+      'No diet plan yet. Assign one from the client’s page.';
 
   @override
   String get addWater => '+250 ml';
@@ -3967,7 +3967,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noProgramsHint =>
-      'Create and publish a workout program on the web, then assign it here.';
+      'Create and publish a workout program under Workouts, then assign it here.';
 
   @override
   String programDays(int count) {
@@ -4200,4 +4200,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get authPhotoTitle => 'Open the gym. We’ll keep the register.';
+
+  @override
+  String get authPhotoText =>
+      'Check-ins, payments and workouts in one place, for owners, trainers and members.';
 }

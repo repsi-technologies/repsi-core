@@ -164,6 +164,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await _establishSession(AuthResponse.fromJson(json));
   }
 
+  /// Opens an account read-only for REPSI support (super admin, 30 minutes, audited). The saved
+  /// session goes first: its refresh token must never renew a support session.
+  Future<void> startSupportSession(String token) async {
+    await _storage.clearAll();
+    await _storage.saveToken(token);
+    final UserModel me;
+    try {
+      me = await _authService.getMe();
+    } catch (_) {
+      await _storage.clearAll();
+      state = const AuthState(status: AuthStatus.unauthenticated);
+      rethrow;
+    }
+    await _establishSession(AuthResponse(
+        accessToken: token, user: me, workspaceId: me.workspaceId));
+  }
+
   Future<bool> _guarded(
       Future<void> Function() action, String fallbackMessage) async {
     state = state.copyWith(status: AuthStatus.loading, clearError: true);
@@ -195,19 +212,19 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }, L10n.current.authSignInFailed);
   }
 
+  /// Asks Google for an access token (the backend checks it). Null when the person closed the window.
+  Future<String?> googleAccessToken() async {
+    if (kIsWeb) return requestGoogleWebAccessToken();
+    final account = await GoogleSignIn(scopes: const ['email', 'profile']).signIn();
+    return account == null ? null : (await account.authentication).accessToken ?? '';
+  }
+
   Future<bool> loginWithGoogle({String? accountType}) async {
     if (state.status == AuthStatus.loading) return false;
     state = state.copyWith(status: AuthStatus.loading, clearError: true);
     try {
       // The backend validates an OAuth *access* token with Google (tokeninfo), not an ID token.
-      String? token;
-      if (kIsWeb) {
-        token = await requestGoogleWebAccessToken();
-      } else {
-        final googleSignIn = GoogleSignIn(scopes: const ['email', 'profile']);
-        final account = await googleSignIn.signIn();
-        token = account == null ? null : (await account.authentication).accessToken ?? '';
-      }
+      final token = await googleAccessToken();
       if (token == null) {
         // Closed the Google window: back to the form, no error.
         state = const AuthState(status: AuthStatus.unauthenticated);

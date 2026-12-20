@@ -191,6 +191,12 @@ class GymAdminRepository {
 
   Future<void> approve(String id) => _guard(() => _api.post('/payments/submissions/$id/approve'));
 
+  /// Each proof is approved on its own; returns how many went through and how many could not.
+  Future<(int, int)> approveAll(List<String> ids) => _guard(() async {
+        final r = (await _api.post('/payments/submissions/bulk-approve', data: {'submission_ids': ids})).data as Map;
+        return ((r['approved'] as List).length, (r['failed'] as List).length);
+      });
+
   Future<void> reject(String id, String reason) =>
       _guard(() => _api.post('/payments/submissions/$id/reject', data: {'decision': 'reject', 'rejection_reason': reason}));
 

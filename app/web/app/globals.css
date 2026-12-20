@@ -876,3 +876,6 @@ td {
     animation: none !important;
   }
 }
+
+/* Sign-in titles: sentence case, unlike page titles inside the app. */
+main h1.auth-title { font-size: clamp(2.5rem, 4vw, 3.25rem); line-height: 1; font-weight: 700; text-transform: none; }

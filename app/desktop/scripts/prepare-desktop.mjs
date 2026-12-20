@@ -2,10 +2,9 @@ import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
 const target = resolve("desktop-dist/index.html");
-const origin = (process.env.REPSI_DESKTOP_URL || "https://repsi.app").replace(/\/+$/, "");
-// The desktop app is the workspace, not the marketing site: open on sign-in like the mobile app.
-// Signed-in users are sent on from /login to their dashboard.
-const destination = `${origin}/login`;
+const origin = (process.env.REPSI_DESKTOP_URL || "https://my.repsi.app").replace(/\/+$/, "");
+// The desktop app opens the same Flutter app as the phones and my.repsi.app.
+const destination = `${origin}/`;
 
 await mkdir(dirname(target), { recursive: true });
 await copyFile(resolve("src-tauri/icons/128x128@2x.png"), resolve("desktop-dist/icon.png"));

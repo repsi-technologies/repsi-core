@@ -101,6 +101,12 @@ class SettingsView extends ConsumerWidget {
             const SizedBox(height: 16),
             _Card(
               child: Column(children: [
+                _Tile(
+                  icon: LucideIcons.link,
+                  title: 'Google sign-in',
+                  subtitle: 'Connect or disconnect your Google account',
+                  onTap: () => showGoogleLinkDialog(context, ref),
+                ),
                 _Tile(icon: LucideIcons.logOut, title: 'Sign out', onTap: () => SignOutDialog.show(context)),
                 _Tile(
                   icon: LucideIcons.trash2,

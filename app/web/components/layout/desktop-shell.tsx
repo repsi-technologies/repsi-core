@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { appLink } from "@/lib/app-url";
 import { isMarketingPath } from "@/lib/marketing-routes";
 import { isDesktopApp } from "@/lib/saas-billing";
 
@@ -11,7 +12,6 @@ import { isDesktopApp } from "@/lib/saas-billing";
  */
 export function DesktopShell() {
   const pathname = usePathname();
-  const router = useRouter();
 
   useEffect(() => {
     if (!isDesktopApp()) return;
@@ -26,8 +26,8 @@ export function DesktopShell() {
   }, []);
 
   useEffect(() => {
-    if (pathname && isDesktopApp() && isMarketingPath(pathname)) router.replace("/login");
-  }, [pathname, router]);
+    if (pathname && isDesktopApp() && isMarketingPath(pathname)) window.location.replace(appLink("/"));
+  }, [pathname]);
 
   return null;
 }

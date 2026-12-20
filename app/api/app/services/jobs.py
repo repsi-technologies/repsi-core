@@ -223,6 +223,12 @@ def saas_lifecycle(db: Session) -> dict:
     return {"lifecycle": lifecycle_tick(db), "reminders": send_renewal_reminders(db)}
 
 
+def meta_leads(db: Session) -> dict:
+    """Fetch leads that Meta announced from gyms' Instagram and Facebook ads."""
+    from app.services.meta_leads import drain
+    return drain(db)
+
+
 def platform_campaigns(db: Session) -> dict:
     """Admin emails / notifications that are scheduled or were interrupted mid-send."""
     from app.services.platform_comms import run_due_campaigns
@@ -240,6 +246,7 @@ JOBS: dict[str, Job] = {j.name: j for j in (    Job("dispatch_notifications", 1,
     Job("saas_webhook_drain", 1, saas_webhook_drain, "Process queued payment webhooks (central SaaS billing)."),
     Job("saas_reconcile", 10, saas_reconcile, "Reconcile pending SaaS orders with Cashfree and expire stale ones."),
     Job("saas_lifecycle", 60, saas_lifecycle, "SaaS trial/grace/read-only transitions and 7/3/1-day renewal reminders."),
+    Job("meta_leads", 1, meta_leads, "Add new Instagram and Facebook ad leads to the CRM."),
     Job("platform_campaigns", 1, platform_campaigns, "Send scheduled super admin emails and notifications."),
 )}
 

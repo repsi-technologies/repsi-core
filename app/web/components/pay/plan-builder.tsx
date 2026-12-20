@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 
+import { FeaturePicture } from "@/components/pay/feature-picture";
 import {
   BASIC_INCLUDES, CYCLE_NAMES, limitsWith, perMonth, setExtra,
   type Extras, type FlexCatalog, type FlexExtra,
@@ -82,7 +83,7 @@ function Stepper({ extra, qty, onQty, disabled }: { extra: FlexExtra; qty: numbe
   );
 }
 
-function ExtraRow({ extra, cycle, qty, onQty, disabled, note }: {
+function ExtraCard({ extra, cycle, qty, onQty, disabled, note }: {
   extra: FlexExtra; cycle: BillingCycle; qty: number; onQty: (n: number) => void; disabled?: boolean; note?: string;
 }) {
   const id = useId();
@@ -94,42 +95,49 @@ function ExtraRow({ extra, cycle, qty, onQty, disabled, note }: {
       {note && <span className="mt-1 block text-xs font-medium text-[var(--link)]">{note}</span>}
     </>
   );
-  const row = cn(
-    "flex items-start gap-3 border-l-2 bg-[var(--surface)] px-4 py-4 transition-colors sm:items-center sm:gap-4",
-    on ? "border-l-[var(--accent)]" : "border-l-transparent",
-  );
+  const card = cn("flex h-full flex-col border bg-[var(--surface)]", on ? "border-[var(--text)] outline outline-1 outline-[var(--text)]" : "border-[var(--border)]");
+  const picture = <FeaturePicture code={extra.code} className="border-b border-[var(--border)]" />;
   if (extra.max_qty > 1)
     return (
-      <li className={cn(row, "flex-wrap sm:flex-nowrap")}>
-        <div className="min-w-0 flex-1">{text}</div>
-        <div className="flex w-full items-center justify-between gap-4 sm:w-auto">
-          <Price extra={extra} cycle={cycle} qty={qty} />
-          <Stepper extra={extra} qty={qty} onQty={onQty} disabled={disabled} />
+      <li className={card}>
+        {picture}
+        <div className="flex flex-1 flex-col justify-between gap-4 p-4">
+          <div>{text}</div>
+          <div className="flex min-h-11 items-center justify-between gap-4">
+            <Price extra={extra} cycle={cycle} qty={qty} />
+            <Stepper extra={extra} qty={qty} onQty={onQty} disabled={disabled} />
+          </div>
         </div>
       </li>
     );
   return (
-    <li>
-      <label htmlFor={id} className={cn(row, "cursor-pointer hover:bg-[var(--surface-hover)]")}>
-        <input
-          id={id}
-          type="checkbox"
-          className="peer sr-only"
-          checked={on}
-          aria-label={extra.name}
-          onChange={(e) => onQty(e.target.checked ? 1 : 0)}
-        />
-        <span
-          aria-hidden
-          className={cn(
-            "mt-0.5 grid size-5 shrink-0 place-items-center border peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--ring)] peer-focus-visible:ring-offset-2 sm:mt-0",
-            on ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border-strong)] bg-[var(--surface)]",
-          )}
-        >
-          {on && <Check className="size-3.5" strokeWidth={3} />}
+    <li className={card}>
+      <label htmlFor={id} className="group flex flex-1 cursor-pointer flex-col">
+        {picture}
+        <span className="flex flex-1 flex-col justify-between gap-4 p-4 transition-colors group-hover:bg-[var(--surface-hover)]">
+          <span>{text}</span>
+          <span className="flex min-h-11 items-center justify-between gap-4">
+            <Price extra={extra} cycle={cycle} qty={1} />
+            <input
+              id={id}
+              type="checkbox"
+              className="peer sr-only"
+              checked={on}
+              aria-label={extra.name}
+              onChange={(e) => onQty(e.target.checked ? 1 : 0)}
+            />
+            <span
+              aria-hidden
+              className={cn(
+                "flex h-11 items-center gap-2 border px-4 text-sm font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--ring)] peer-focus-visible:ring-offset-2",
+                on ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border-strong)] bg-[var(--surface)]",
+              )}
+            >
+              {on ? <Check className="size-4" strokeWidth={3} /> : <Plus className="size-4" />}
+              {on ? "Added" : "Add"}
+            </span>
+          </span>
         </span>
-        <span className="min-w-0 flex-1">{text}</span>
-        <Price extra={extra} cycle={cycle} qty={1} />
       </label>
     </li>
   );
@@ -183,7 +191,7 @@ export function PlanBuilder({ catalog, cycle, onCycle, cycleLocked, extras, onEx
         {GROUPS.map((g) => (
           <section key={g.title} aria-label={g.title}>
             <h3 className="mb-3 text-lg font-semibold text-[var(--text)]">{g.title}</h3>
-            <ul className="divide-y divide-[var(--border)] border border-[var(--border)]">
+            <ul className="grid gap-4 sm:grid-cols-2">
               {g.codes.map((code) => {
                 const extra = byCode.get(code);
                 if (!extra) return null;
@@ -191,7 +199,7 @@ export function PlanBuilder({ catalog, cycle, onCycle, cycleLocked, extras, onEx
                 const had = owned?.[code] ?? 0;
                 const replaced = code === "members_50" && !!extras.members_unlimited;
                 return (
-                  <ExtraRow
+                  <ExtraCard
                     key={code}
                     extra={extra}
                     cycle={cycle}
@@ -209,7 +217,7 @@ export function PlanBuilder({ catalog, cycle, onCycle, cycleLocked, extras, onEx
             </ul>
           </section>
         ))}
-        <a href="#plan-total" className="sticky bottom-0 z-30 -mx-4 flex min-h-14 items-center justify-between gap-4 border-t border-[var(--border)] bg-[var(--primary)] px-4 text-[var(--primary-foreground)] sm:mx-0 lg:hidden">
+        <a href="#plan-total" data-plan-bar className="sticky bottom-0 z-30 -mx-4 flex min-h-14 items-center justify-between gap-4 border-t border-[var(--border)] bg-[var(--primary)] px-4 text-[var(--primary-foreground)] sm:mx-0 lg:hidden">
           <span className="text-lg font-semibold tabular-nums" aria-live="polite">{total}</span>
           <span className="text-sm font-semibold underline underline-offset-4">Review plan</span>
         </a>

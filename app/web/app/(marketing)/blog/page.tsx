@@ -272,7 +272,7 @@ export default function BlogIndexPage() {
               Ready to automate attendance, billing, and member renewals?
             </h3>
             <p className="text-sm text-zinc-400">
-              Join 500+ top fitness centers across India already running on Repsi. Set up your club in under 5 minutes.
+              Try Repsi with your own gym for 14 days. No card needed.
             </p>
             <div className="pt-2 flex flex-wrap gap-4">
               <Link

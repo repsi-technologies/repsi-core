@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.3.2_LTS-84CC16?style=flat-square" alt="Version 0.3.2 LTS" />
+    <img src="https://img.shields.io/badge/Version-0.4.0_LTS-84CC16?style=flat-square" alt="Version 0.4.0 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -26,7 +26,13 @@
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
 
-## New in v0.3.2 (LTS)
+## New in v0.4.0 (LTS)
+
+- One app: the web dashboard and sign-in on repsi.app are removed. Gyms, trainers, members and personal users all use the Flutter app (phones, desktop and my.repsi.app). Old links redirect there.
+- The screens that were only on the web are now in the app: class booking, documents, renewals, check-in rules, staff roles, machines, CSV import, bulk payment approval, client notes and sessions, program editor.
+- Instagram ad leads in the CRM (CSV upload now; live connection needs a Meta app, see `docs/INSTAGRAM_LEADS.md`).
+
+## New in v0.3.2
 
 - Sign in with Google, a mobile code, or a mobile number and password, all on the first screen.
 - Android checks Google Play for updates.

@@ -356,6 +356,16 @@ class AuthService {
     }
   }
 
+  /// Sets a new password from the emailed link and signs the person in.
+  Future<Map<String, dynamic>> resetPassword({required String token, required String next}) async {
+    try {
+      return Map<String, dynamic>.from(
+          (await _apiClient.post('/auth/reset-password', data: {'token': token, 'new_password': next})).data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
   Future<void> changePassword({required String current, required String next}) async {
     await _apiClient.put(
       ApiEndpoints.changePassword,

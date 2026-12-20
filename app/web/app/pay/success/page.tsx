@@ -61,7 +61,7 @@ function SuccessContent() {
     };
   }, [ref, router]);
 
-  if (signin) return <SignInPrompt redirect={`/pay/success?order=${encodeURIComponent(ref)}`} />;
+  if (signin) return <SignInPrompt />;
   if (error) return <div className="mt-10 max-w-md mx-auto"><PayError message={error} /><Link href="/pay" className="mt-4 inline-block underline text-sm">Back to billing</Link></div>;
   if (!order) return <PayLoading label="Confirming your payment…" />;
 

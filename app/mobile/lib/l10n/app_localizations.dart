@@ -4126,7 +4126,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDietPlanTrainer.
   ///
   /// In en, this message translates to:
-  /// **'No diet plan assigned. Assign one from the web dashboard.'**
+  /// **'No diet plan yet. Assign one from the client’s page.'**
   String get noDietPlanTrainer;
 
   /// No description provided for @addWater.
@@ -7006,7 +7006,7 @@ abstract class AppLocalizations {
   /// No description provided for @noProgramsHint.
   ///
   /// In en, this message translates to:
-  /// **'Create and publish a workout program on the web, then assign it here.'**
+  /// **'Create and publish a workout program under Workouts, then assign it here.'**
   String get noProgramsHint;
 
   /// No description provided for @programDays.
@@ -7422,6 +7422,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy'**
   String get privacyPolicy;
+
+  /// No description provided for @authPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the gym. We’ll keep the register.'**
+  String get authPhotoTitle;
+
+  /// No description provided for @authPhotoText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins, payments and workouts in one place, for owners, trainers and members.'**
+  String get authPhotoText;
 }
 
 class _AppLocalizationsDelegate

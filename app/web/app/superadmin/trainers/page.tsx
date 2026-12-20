@@ -173,7 +173,7 @@ export default function SuperAdminTrainersPage() {
                     <td className="py-3.5 px-4">
                       <p className="font-semibold text-[var(--text)]">{t.gym_name}</p>
                       <Link
-                        href={`/${t.gym_slug}/dashboard`}
+                        href={`/${t.gym_slug}`}
                         target="_blank"
                         className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline font-mono inline-flex items-center gap-1"
                       >

@@ -59,7 +59,7 @@ export default function SuperAdminDashboardPage() {
           </p>
         </div>
         <div className="flex flex-col gap-2 pt-2">
-          <Link href="/login?redirect=/superadmin/dashboard">
+          <Link href="/superadmin/enter">
             <Button className="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs">
               Sign in as Super Admin
             </Button>

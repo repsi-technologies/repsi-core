@@ -13,8 +13,8 @@ import '../widgets/auth_layout.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
-/// Requests a password reset email. The link in that email opens the website, where the new
-/// password is set; the server answers the same way whether or not the address has an account.
+/// Requests a password reset email. The link in that email opens
+/// ResetPasswordView, where the new password is set; the server answers the same way whether or not the address has an account.
 class ForgotPasswordView extends ConsumerStatefulWidget {
   const ForgotPasswordView({super.key});
 

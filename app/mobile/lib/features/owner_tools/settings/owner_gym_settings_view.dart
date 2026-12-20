@@ -1,15 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/app_version.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
-import '../../../core/web/classic_web.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
@@ -21,7 +22,7 @@ import 'owner_tool_ui.dart';
 final _date = DateFormat('d MMM yyyy');
 
 /// Gym settings & billing for owners: business profile (with the 30-day rename rule), the REPSI
-/// subscription and usage. Deregistering the gym and paying for a plan stay on the web.
+/// subscription and usage, and closing the gym. Plan payments open REPSI's payment page, already signed in.
 class OwnerGymSettingsView extends ConsumerStatefulWidget {
   const OwnerGymSettingsView({super.key});
 
@@ -68,6 +69,7 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isOwner = ref.watch(authProvider.select((s) => s.user?.isOwner ?? false));
     final profile = ref.watch(ownerGymProfileProvider(slug));
     return profile.when(
       loading: () => const OwnerSkeletonPage(),
@@ -86,8 +88,8 @@ class _Body extends ConsumerWidget {
                 _GymHeader(gym: gym),
                 const SizedBox(height: 16),
                 _ProfileCard(key: ValueKey('profile-${gym.id}-${gym.name}'), gym: gym, slug: slug),
-                _BillingCard(slug: slug),
-                _DangerCard(slug: slug, gymName: gym.name),
+                const _BillingCard(),
+                if (isOwner) _CloseGymCard(gymName: gym.name),
               ]),
             ),
           ],
@@ -415,8 +417,7 @@ class _TwoUp extends StatelessWidget {
 // ─── Subscription & billing ────────────────────────────────────────────
 
 class _BillingCard extends ConsumerWidget {
-  const _BillingCard({required this.slug});
-  final String slug;
+  const _BillingCard();
 
   static String _statusLabel(String s) => switch (s.toLowerCase()) {
         'trialing' || 'trial' => 'Trial',
@@ -449,9 +450,18 @@ class _BillingCard extends ConsumerWidget {
           'Online plan payments are not open yet. Your gym keeps full access meanwhile. Contact billing@repsi.app.');
       return;
     }
-    // Plan checkout runs on repsi.app (Cashfree's hosted page), so it opens in the browser.
-    final opened = await ClassicWeb.open(slug, 'settings/billing');
-    if (!opened && context.mounted) showOwnerSnack(context, 'Could not open the browser.', error: true);
+    // The card details are entered on Cashfree's own page, reached through a one-time signed-in link.
+    // On the web it replaces this tab: a new tab opened after a request is blocked by some browsers.
+    try {
+      final link = await ref.read(ownerSettingsApiProvider).checkoutLink();
+      final opened = await launchUrl(link,
+          mode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication, webOnlyWindowName: '_self');
+      if (!opened && context.mounted) showOwnerSnack(context, 'Could not open the payment page.', error: true);
+    } catch (e) {
+      if (context.mounted) {
+        showOwnerSnack(context, ownerErrorText(e, 'Could not open the payment page. Try again.'), error: true);
+      }
+    }
   }
 
   @override
@@ -563,12 +573,11 @@ class _BillingCard extends ConsumerWidget {
                 RepsiButton(
                   text: 'Change plan or pay',
                   variant: RepsiButtonVariant.outline,
-                  trailingIcon: Icon(LucideIcons.externalLink, size: 16, color: p.text),
                   onPressed: () => _manage(context, ref),
                 ),
               ]),
               const SizedBox(height: 6),
-              Text('Plan payments are completed securely on repsi.app in your browser.',
+              Text('You pay on a secure page by UPI, card or net banking.',
                   textAlign: TextAlign.end, style: AppTypography.caption.copyWith(color: p.textMuted)),
             ],
           ]);
@@ -618,40 +627,130 @@ class _Meter extends StatelessWidget {
   }
 }
 
-// ─── Danger zone ───────────────────────────────────────────────────────
+// ─── Close this gym ────────────────────────────────────────────────────
 
-class _DangerCard extends StatelessWidget {
-  const _DangerCard({required this.slug, required this.gymName});
-  final String slug;
+class _CloseGymCard extends ConsumerWidget {
+  const _CloseGymCard({required this.gymName});
   final String gymName;
 
+  Future<void> _close(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final auth = ref.read(authProvider.notifier);
+    final closed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _CloseGymDialog(gymName: gymName),
+    );
+    if (closed != true) return;
+    messenger.showSnackBar(SnackBar(content: Text('$gymName is closed. You have been signed out.')));
+    // The session still points at the closed gym, so start again from sign-in.
+    await auth.logout();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     return OwnerSectionCard(
       icon: LucideIcons.triangleAlert,
-      title: 'Danger zone',
+      title: 'Close this gym',
       tone: p.error,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
-          'Deregistering $gymName closes the workspace for staff and members and cancels its subscription. '
-          'This is done on the web, where you confirm it with your gym name.',
+          'Staff and members can no longer open $gymName, and its REPSI plan is cancelled.',
           style: AppTypography.bodySmall.copyWith(color: p.textSecondary),
         ),
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerRight,
           child: RepsiButton(
-            text: 'Open web settings',
+            text: 'Close this gym',
             variant: RepsiButtonVariant.outline,
-            trailingIcon: Icon(LucideIcons.externalLink, size: 16, color: p.text),
-            onPressed: () async {
-              final opened = await ClassicWeb.open(slug, 'settings');
-              if (!opened && context.mounted) showOwnerSnack(context, 'Could not open the browser.', error: true);
-            },
+            onPressed: () => _close(context, ref),
           ),
         ),
       ]),
+    );
+  }
+}
+
+class _CloseGymDialog extends ConsumerStatefulWidget {
+  const _CloseGymDialog({required this.gymName});
+  final String gymName;
+
+  @override
+  ConsumerState<_CloseGymDialog> createState() => _CloseGymDialogState();
+}
+
+class _CloseGymDialogState extends ConsumerState<_CloseGymDialog> {
+  final _typed = TextEditingController();
+  final _reason = TextEditingController();
+  bool _closing = false;
+  String? _error;
+
+  bool get _matches => _typed.text.trim().toLowerCase() == widget.gymName.trim().toLowerCase();
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() {
+      _closing = true;
+      _error = null;
+    });
+    try {
+      await ref.read(ownerSettingsApiProvider).closeGym(typedName: _typed.text.trim(), reason: _reason.text.trim());
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _closing = false;
+          _error = ownerErrorText(e, 'Could not close the gym. Try again.');
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return AlertDialog(
+      title: Text('Close ${widget.gymName}?'),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(
+              'Everyone loses access straight away and the plan is cancelled. Only REPSI support can open the gym again.',
+              style: AppTypography.body.copyWith(color: p.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            RepsiTextField(
+              controller: _typed,
+              label: 'Type ${widget.gymName} to confirm',
+              enabled: !_closing,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 14),
+            RepsiTextField(controller: _reason, label: 'Why are you closing? (optional)', enabled: !_closing),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              OwnerNotice(_error!, tone: OwnerPillTone.error),
+            ],
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _closing ? null : () => Navigator.pop(context, false), child: const Text('Keep it open')),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+          onPressed: _matches && !_closing ? _submit : null,
+          child: Text(_closing ? 'Closing…' : 'Close gym'),
+        ),
+      ],
     );
   }
 }

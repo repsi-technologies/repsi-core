@@ -88,6 +88,14 @@ def main() -> int:
         warnings.append("BACKEND_CORS_ORIGINS still allows localhost.")
     if not (get("SMTP_USER") and get("SMTP_PASSWORD")):
         warnings.append("SMTP is not configured; verification and reset emails cannot be sent.")
+    if get("SAAS_BILLING_ENABLED").lower() == "true":
+        if not (get("CASHFREE_APP_ID") and get("CASHFREE_SECRET_KEY")):
+            errors.append("SAAS_BILLING_ENABLED=true needs CASHFREE_APP_ID and CASHFREE_SECRET_KEY, or gyms can't pay. Run deploy/enable-billing.sh.")
+        if not get("SAAS_CHECKOUT_URL").startswith("https://"):
+            errors.append("SAAS_BILLING_ENABLED=true needs SAAS_CHECKOUT_URL=https://repsi.app/pay.")
+    meta = [bool(get(k)) for k in ("META_APP_ID", "META_APP_SECRET", "META_WEBHOOK_VERIFY_TOKEN")]
+    if any(meta) and not all(meta):
+        errors.append("Instagram leads need META_APP_ID, META_APP_SECRET and META_WEBHOOK_VERIFY_TOKEN together.")
     if get("CASHFREE_ENV").upper() == "TEST" and get("CASHFREE_APP_ID"):
         warnings.append("CASHFREE_ENV=TEST with live-looking keys.")
     if get("STORAGE_BACKEND").lower() == "s3" and not (get("STORAGE_S3_BUCKET") and get("STORAGE_S3_ACCESS_KEY_ID")):

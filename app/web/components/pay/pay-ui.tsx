@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Loader2 } from "lucide-react";
 
+import { appLink } from "@/lib/app-url";
 import { cn } from "@/lib/utils";
 import { formatDate, type SaasSubscription } from "@/lib/saas-billing";
 
@@ -35,17 +35,17 @@ export function PayError({ message, retry }: { message: string; retry?: () => vo
   );
 }
 
-export function SignInPrompt({ redirect }: { redirect: string }) {
+export function SignInPrompt() {
   return (
     <PayCard className="max-w-md mx-auto mt-10 text-center">
       <h1 className="text-xl font-semibold">Sign in to manage billing</h1>
-      <p className="mt-2 text-sm text-[var(--text-secondary)]">Use your gym owner account to view your plan, pay and download invoices.</p>
-      <Link
-        href={`/login?redirect=${encodeURIComponent(redirect)}`}
+      <p className="mt-2 text-sm text-[var(--text-secondary)]">Sign in to the REPSI app as the gym owner. Under Gym settings and billing, choose Manage plan to come back here signed in.</p>
+      <a
+        href={appLink("/settings")}
         className="mt-5 inline-flex h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
       >
-        Sign in
-      </Link>
+        Open the REPSI app
+      </a>
     </PayCard>
   );
 }

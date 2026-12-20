@@ -7,6 +7,7 @@ import 'classes/owner_classes_view.dart';
 import 'crm/owner_crm_view.dart';
 import 'finance_tools/owner_finance_tools_view.dart';
 import 'offers/owner_offers_view.dart';
+import 'records/gym_records_views.dart';
 import 'reports/owner_reports_view.dart';
 import 'settings/owner_gym_settings_view.dart';
 import 'trainers/owner_trainers_view.dart';
@@ -35,4 +36,5 @@ const ownerTools = [
   OwnerTool(LucideIcons.megaphone, 'Broadcasts', 'Message all or some members', OwnerBroadcastsView()),
   OwnerTool(LucideIcons.globe, 'Website', 'Your public gym page', OwnerWebsiteView()),
   OwnerTool(LucideIcons.building2, 'Gym settings & billing', 'Profile, address, subscription', OwnerGymSettingsView()),
+  OwnerTool(LucideIcons.wrench, 'More gym tools', 'Check-in rules, renewals, staff roles, machines, imports', MoreGymToolsView()),
 ];

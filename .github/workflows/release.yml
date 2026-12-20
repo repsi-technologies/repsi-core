@@ -17,7 +17,7 @@ permissions:
 
 env:
   RELEASE_VERSION: ${{ github.event.inputs.tag_name || github.ref_name }}
-  REPSI_DESKTOP_URL: https://repsi.app
+  REPSI_DESKTOP_URL: https://my.repsi.app
 
 jobs:
   mobile-release:

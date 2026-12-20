@@ -860,7 +860,7 @@ class AuthService:
         if owned:
             raise HTTPException(
                 status_code=409,
-                detail="You own a gym on REPSI. Transfer or close it from the web dashboard before deleting your account.",
+                detail="You own a gym on REPSI. Close it in Gym settings before deleting your account.",
             )
 
         from app.core.audit import record_audit

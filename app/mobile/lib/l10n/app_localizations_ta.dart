@@ -2405,7 +2405,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get noDietPlanTrainer =>
-      'உணவுத் திட்டம் எதுவும் ஒதுக்கப்படவில்லை. இணைய டாஷ்போர்டிலிருந்து ஒதுக்கவும்.';
+      'உணவுத் திட்டம் இன்னும் இல்லை. வாடிக்கையாளரின் பக்கத்திலிருந்து ஒதுக்கவும்.';
 
   @override
   String get addWater => '+250 மி.லி.';
@@ -3991,7 +3991,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get noProgramsHint =>
-      'இணையத்தில் ஒரு பயிற்சித் திட்டத்தை உருவாக்கி வெளியிட்டு, இங்கே நியமியுங்கள்.';
+      '“Workouts” பகுதியில் ஒரு பயிற்சித் திட்டத்தை உருவாக்கி வெளியிட்டு, இங்கே நியமியுங்கள்.';
 
   @override
   String programDays(int count) {
@@ -4211,4 +4211,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'தனியுரிமைக் கொள்கை';
+
+  @override
+  String get authPhotoTitle =>
+      'ஜிம்மைத் திறங்கள். பதிவேட்டை நாங்கள் பார்த்துக்கொள்கிறோம்.';
+
+  @override
+  String get authPhotoText =>
+      'உரிமையாளர், பயிற்சியாளர், உறுப்பினர் அனைவருக்கும் செக்-இன், கட்டணம், பயிற்சி ஒரே இடத்தில்.';
 }

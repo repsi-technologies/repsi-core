@@ -84,10 +84,8 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
   const [searchLoading, setSearchLoading] = useState(false);
 
   useEffect(() => {
-    // Sign in on the web and come back here. A bare /login would hand the visitor to the app
-    // (my.repsi.app), which links straight back to this page, so the admin could never get in.
-    const signIn = () =>
-      router.replace(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+    // Super admins sign in to the app, which opens the control center with a one-time code.
+    const signIn = () => router.replace("/superadmin/enter");
     const u = getAuthUser();
     if (!u || u.role !== "SUPER_ADMIN") {
       signIn();

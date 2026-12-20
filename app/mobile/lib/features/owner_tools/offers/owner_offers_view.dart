@@ -13,6 +13,7 @@ import '../../../shared/widgets/repsi_empty_state.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
 import '../finance_tools/owner_tools_common.dart';
+import '../records/gym_access_views.dart';
 import 'owner_offers_api.dart';
 
 /// Offers & coupons for owners (mirrors the web dashboard's coupons manager): create codes for
@@ -232,9 +233,15 @@ class _CouponCard extends StatelessWidget {
                     : PopupMenuButton<String>(
                         tooltip: 'Coupon actions',
                         icon: Icon(LucideIcons.ellipsisVertical, size: 20, color: p.textSecondary),
-                        onSelected: (v) => v == 'edit' ? onEdit() : onToggle(),
+                        onSelected: (v) => switch (v) {
+                          'edit' => onEdit(),
+                          'uses' => Navigator.of(context)
+                              .push(MaterialPageRoute<void>(builder: (_) => CouponUsesView(couponId: c.id, code: c.code))),
+                          _ => onToggle(),
+                        },
                         itemBuilder: (_) => [
                           const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                          const PopupMenuItem(value: 'uses', child: Text('Who used it')),
                           PopupMenuItem(value: 'toggle', child: Text(c.isActive ? 'Turn off' : 'Turn on again')),
                         ],
                       ),
