@@ -11,10 +11,12 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/models/dashboard_metrics_model.dart';
+import '../../../shared/widgets/photo_banner.dart';
 import '../../../shared/widgets/repsi_avatar.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_payment_badge.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
+import '../../../shared/widgets/scan_art.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../notifications/providers/notification_provider.dart';
 import '../../workspaces/providers/workspace_provider.dart';
@@ -72,7 +74,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(gutter, desktop ? AppSpacing.xxl : AppSpacing.md, desktop ? gutter : AppSpacing.md, 0),
+                padding: EdgeInsets.fromLTRB(gutter, desktop ? AppSpacing.xxl : AppSpacing.md, gutter, 0),
                 sliver: SliverToBoxAdapter(
                   child: _Header(
                     gymName: gymName,
@@ -134,7 +136,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         _SectionTitle('Manage your gym', palette: c),
         _ManageGrid(palette: c),
         const SizedBox(height: AppSpacing.xxl),
-        _SectionTitle(context.l10n.checkIns, trailing: context.l10n.dashPeakHour(metrics.attendancePeakHour), palette: c),
+        _SectionTitle(context.l10n.checkIns, trailing: metrics.checkinsThisWeek > 0 ? context.l10n.dashPeakHour(metrics.attendancePeakHour) : null, palette: c),
         _AttendanceChart(points: metrics.attendanceChart, palette: c),
         const SizedBox(height: AppSpacing.xxl),
         _InsideNowSection(palette: c),
@@ -153,7 +155,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 _RevenueCard(metrics: metrics, palette: c),
                 const SizedBox(height: AppSpacing.xxl),
                 _SectionTitle(context.l10n.checkIns,
-                    trailing: context.l10n.dashPeakHour(metrics.attendancePeakHour), palette: c),
+                    trailing: metrics.checkinsThisWeek > 0 ? context.l10n.dashPeakHour(metrics.attendancePeakHour) : null, palette: c),
                 _AttendanceChart(points: metrics.attendanceChart, palette: c),
                 _MembersSection(breakdown: metrics.breakdown, palette: c),
                 const SizedBox(height: AppSpacing.xxl),
@@ -282,10 +284,17 @@ class _Header extends StatelessWidget {
     final now = DateTime.now();
     final greeting = now.hour < 12 ? context.l10n.greetingMorning : (now.hour < 17 ? context.l10n.greetingAfternoon : context.l10n.greetingEvening);
     final first = userName.trim().split(' ').first;
-    return Row(
+    const onPhoto = Colors.white;
+    return PhotoBanner(
+      photo: 'assets/images/banner_owner.webp',
+      alignment: const Alignment(0, -0.1),
+      minHeight: MediaQuery.sizeOf(context).width >= 1024 ? 132 : 104,
+      padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
+      child: Row(
       children: [
         Expanded(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -294,7 +303,7 @@ class _Header extends StatelessWidget {
                     : context.l10n.dashGreetingNameLine(greeting, first, DateFormat('EEE d MMM', L10n.localeName).format(now)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(color: palette.secondary),
+                style: AppTypography.caption.copyWith(color: const Color(0xDEFFFFFF)),
               ),
               const SizedBox(height: 2),
               Semantics(
@@ -303,7 +312,7 @@ class _Header extends StatelessWidget {
                   gymName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.heading.copyWith(color: palette.text, fontWeight: FontWeight.w700),
+                  style: AppTypography.heading.copyWith(color: onPhoto, fontSize: 30, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -312,7 +321,7 @@ class _Header extends StatelessWidget {
         IconButton(
           tooltip: context.l10n.commonSearch,
           onPressed: onSearch,
-          icon: Icon(Icons.search_rounded, color: palette.text),
+          icon: const Icon(Icons.search_rounded, color: onPhoto),
         ),
         IconButton(
           tooltip: unread > 0 ? context.l10n.dashNotificationsUnread(unread) : context.l10n.commonNotifications,
@@ -320,7 +329,7 @@ class _Header extends StatelessWidget {
           icon: Badge(
             isLabelVisible: unread > 0,
             label: Text(unread > 9 ? '9+' : '$unread'),
-            child: Icon(Icons.notifications_none_rounded, color: palette.text),
+            child: const Icon(Icons.notifications_none_rounded, color: onPhoto),
           ),
         ),
         Semantics(
@@ -336,7 +345,7 @@ class _Header extends StatelessWidget {
           ),
         ),
       ],
-    );
+    ));
   }
 }
 
@@ -459,9 +468,12 @@ class _RevenueCard extends StatelessWidget {
         ? metrics.revenueChart.sublist(metrics.revenueChart.length - 12)
         : metrics.revenueChart;
     final maxV = bars.fold<double>(0, (m, p) => p.value > m ? p.value : m);
-
+    // Nothing earned last month: a percentage would be meaningless (it read "0.0%").
+    final compare = bars.length < 2 || bars[bars.length - 2].value > 0;
     return Semantics(
-      label: up
+      label: !compare
+          ? '${context.l10n.revenueThisMonth}: ${_inr.format(metrics.monthlyRevenue)}'
+          : up
           ? context.l10n.dashRevenueSemantics(_inr.format(metrics.monthlyRevenue), growth.abs().toStringAsFixed(1))
           : context.l10n.dashRevenueSemanticsDown(_inr.format(metrics.monthlyRevenue), growth.abs().toStringAsFixed(1)),
       child: _Surface(
@@ -479,14 +491,17 @@ class _RevenueCard extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(
-                        _inr.format(metrics.monthlyRevenue),
+                      child: CountUp(
+                        metrics.monthlyRevenue,
+                        format: _inr.format,
                         style: AppTypography.tabularNumber(fontSize: 32, fontWeight: FontWeight.w700, color: palette.text)
                             .copyWith(letterSpacing: -0.8),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Row(
+                    if (!compare)
+                      Text('Nothing recorded last month', style: AppTypography.caption.copyWith(color: palette.secondary))
+                    else Row(
                       children: [
                         Icon(up ? Icons.trending_up_rounded : Icons.trending_down_rounded,
                             size: 16, color: up ? palette.success : palette.error),
@@ -699,11 +714,16 @@ class _QuickActions extends StatelessWidget {
                           child: Icon(icon, size: 22, color: palette.accentText),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        Text(label,
-                            maxLines: 2,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.caption.copyWith(color: palette.text, fontWeight: FontWeight.w500)),
+                        // Shrinks a long word a little instead of cutting it off.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(label,
+                                maxLines: 1,
+                                style: AppTypography.caption.copyWith(color: palette.text, fontWeight: FontWeight.w500)),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -832,11 +852,11 @@ class _MembersSection extends StatelessWidget {
           palette: palette,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Wrap(spacing: AppSpacing.lg, runSpacing: AppSpacing.lg, children: [
-              figure('Men', b.male),
-              figure('Women', b.female),
+              if (b.male > 0) figure('Men', b.male),
+              if (b.female > 0) figure('Women', b.female),
               if (b.other > 0) figure('Other', b.other),
-              figure('Aged 60+', b.senior),
-              figure('With a trainer', b.personalTraining),
+              if (b.senior > 0) figure('Aged 60+', b.senior),
+              if (b.personalTraining > 0) figure('With a trainer', b.personalTraining),
               if (b.notSet > 0) figure('Gender not set', b.notSet),
             ]),
             if (b.byPlan.isNotEmpty) ...[
@@ -956,7 +976,24 @@ class _AttendanceChart extends StatelessWidget {
     if (data.isEmpty || total == 0) {
       return _Surface(
         palette: palette,
-        child: Text(context.l10n.noCheckinsThisWeek, style: AppTypography.bodySmall.copyWith(color: palette.secondary)),
+        child: Row(children: [
+          const ScanArt(),
+          const SizedBox(width: AppSpacing.xl),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(context.l10n.noCheckinsThisWeek,
+                  style: AppTypography.bodySmall.copyWith(color: palette.text, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text('Put your gym QR at the entrance, or check someone in at the front desk.',
+                  style: AppTypography.caption.copyWith(color: palette.secondary)),
+              TextButton(
+                onPressed: () => context.go(RouteNames.operations),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: palette.accentText),
+                child: const Text('Open front desk'),
+              ),
+            ]),
+          ),
+        ]),
       );
     }
     final maxV = data.fold<double>(0, (m, p) => p.value > m ? p.value : m);

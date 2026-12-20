@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import '../../../app/config/app_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/api_provider.dart';
@@ -18,6 +19,7 @@ class FinanceSummary {
 }
 
 final financeSummaryProvider = FutureProvider.autoDispose<FinanceSummary>((ref) async {
+  ref.smooth();
   final j = (await ref.watch(apiClientProvider).get('/payments/summary')).data as Map<String, dynamic>;
   return FinanceSummary(
     revenue: _n(j['monthly_revenue']),
@@ -39,6 +41,7 @@ class DueItem {
 }
 
 final duesProvider = FutureProvider.autoDispose<List<DueItem>>((ref) async {
+  ref.smooth();
   final j = (await ref.watch(apiClientProvider).get('/reports/dues')).data as Map<String, dynamic>;
   return (j['rows'] as List<dynamic>? ?? const [])
       .whereType<Map<String, dynamic>>()
@@ -70,6 +73,7 @@ class RevenueReport {
 }
 
 final revenueReportProvider = FutureProvider.autoDispose<RevenueReport>((ref) async {
+  ref.smooth();
   final now = DateTime.now();
   final start = DateTime(now.year, now.month - 5, 1);
   final j = (await ref.watch(apiClientProvider).get('/reports/revenue', queryParameters: {
@@ -97,6 +101,7 @@ class ExpenseItem {
 }
 
 final expensesProvider = FutureProvider.autoDispose<List<ExpenseItem>>((ref) async {
+  ref.smooth();
   final list = (await ref.watch(apiClientProvider).get('/expenses/')).data as List<dynamic>? ?? const [];
   return list
       .whereType<Map<String, dynamic>>()

@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_time.dart';
@@ -65,6 +66,7 @@ class TrainerSchedule {
 }
 
 final trainerScheduleProvider = FutureProvider.autoDispose<TrainerSchedule>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get<Map<String, dynamic>>('/trainers/me/schedule');
   final data = res.data ?? const {};
   return TrainerSchedule(

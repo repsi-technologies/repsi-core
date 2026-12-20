@@ -7,6 +7,20 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.5.0",
+    date: "20 Dec 2026",
+    title: "Faster screens, a clearer menu and simpler checkout",
+    items: [
+      "Screens you have already opened come back at once, without a loading screen.",
+      "The menu on a computer is grouped: Members, Money, Training, Grow, Team and Gym.",
+      "Sign-in is simpler: Google, Mobile OTP or Email / password, with a side for gym owners and a side for personal use.",
+      "Dashboards have photos and friendlier empty screens.",
+      "Form messages now sit under the box they belong to.",
+      "The plan and checkout pages list each extra on one line with a small icon, its price and one button.",
+      "The repsi.app home page has a new look with motion.",
+    ],
+  },
+  {
     version: "0.4.0",
     date: "20 Dec 2026",
     title: "One REPSI app for everything",

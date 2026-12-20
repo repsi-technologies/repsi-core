@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter/material.dart';
 import '../../../core/providers/api_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -330,6 +331,7 @@ String _roleLabel(Object? role) {
 }
 
 final myGymInvitesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get('/invitations/my-invites');
   final items = (res.data is Map ? res.data['items'] : null) as List? ?? const [];
   return items.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();

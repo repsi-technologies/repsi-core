@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,6 +11,7 @@ import '../../../core/providers/api_provider.dart';
 
 /// This gym's channel preferences for the signed-in user (GET/PUT /notifications/preferences).
 final notificationPreferencesProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get<Map<String, dynamic>>('/notifications/preferences');
   return res.data ?? const {};
 });

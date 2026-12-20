@@ -7,11 +7,13 @@ import '../../features/member/data/member_repository.dart';
 import '../../features/members/providers/member_provider.dart';
 import '../../features/notifications/providers/notification_provider.dart';
 import '../../features/workspaces/providers/workspace_provider.dart';
+import 'smooth_cache.dart';
 
 /// Drops every provider that caches per-user or per-gym data, so the next account to sign in on
 /// this device never sees the previous one's members, attendance, payments or AI history.
 /// Add any new keep-alive provider that holds tenant data to this list.
 void resetSessionProviders(WidgetRef ref) {
+  clearSmoothCache();
   ref.invalidate(attendanceProvider);
   ref.invalidate(dashboardProvider);
   ref.invalidate(memberListProvider);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/photo_banner.dart';
 import '../../notifications/views/notification_bell.dart';
 import '../../personal/views/mode_toggle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,14 +88,9 @@ const NotificationBell(),
               const ModeToggle(),
               RepsiStaggerItem(
                 index: i++,
-                child: Container(
+                child: PhotoBanner(
+                  photo: 'assets/images/goals/strength.jpg',
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                    gradient: const LinearGradient(
-                        colors: AppColors.energyGradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
-
-                  ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(DateFormat.MMMMEEEEd(L10n.localeName).format(now),
                         style: AppTypography.caption.copyWith(color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w600)),

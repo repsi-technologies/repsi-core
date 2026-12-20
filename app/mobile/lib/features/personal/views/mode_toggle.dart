@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../providers/personal_provider.dart';
 
 final _myGymsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  ref.smooth();
   ref.watch(authProvider.select((s) => s.user?.id));
   try {
     return await ref.read(authServiceProvider).getMyWorkspaces();

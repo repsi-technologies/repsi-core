@@ -4219,4 +4219,33 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get authPhotoText =>
       'உரிமையாளர், பயிற்சியாளர், உறுப்பினர் அனைவருக்கும் செக்-இன், கட்டணம், பயிற்சி ஒரே இடத்தில்.';
+
+  @override
+  String get authMobileShort => 'மொபைல் OTP';
+
+  @override
+  String get authEmailShort => 'மின்னஞ்சல் / கடவுச்சொல்';
+
+  @override
+  String get authOr => 'அல்லது';
+
+  @override
+  String get authForOwner => 'ஜிம் உரிமையாளர்';
+
+  @override
+  String get authForMe => 'எனக்கு மட்டும்';
+
+  @override
+  String get authOwnerTitle => 'உங்கள் ஜிம், ஒரே திரையில்.';
+
+  @override
+  String get authOwnerText =>
+      'உறுப்பினர்கள், கட்டணம், வருகை, பணியாளர்கள். உள்நுழைந்து ஜிம்மைத் திறங்கள்.';
+
+  @override
+  String get authMeTitle => 'உங்கள் பயிற்சி, உங்கள் முன்னேற்றம்.';
+
+  @override
+  String get authMeText =>
+      'பயிற்சி, ஓட்டம், உணவு, அடிகள். ஜிம் இருந்தாலும் இல்லாவிட்டாலும் இலவசம்.';
 }

@@ -183,7 +183,7 @@ export function MarketingNav() {
           {/* Desktop Auth & CTA */}
           <div className="hidden sm:flex items-center gap-3 lg:gap-4">
             <LanguageSelector showLabel={false} />
-            <Link
+            <a
               href="/login"
               className={`text-sm font-semibold py-2 transition-colors ${
                 isHome
@@ -192,14 +192,14 @@ export function MarketingNav() {
               }`}
             >
               {t("auth.signIn", "Sign in")}
-            </Link>
+            </a>
 
-            <Link
+            <a
               href="/signup"
-              className="group inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold transition-colors"
+              className="group inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-[#FF5A1F] hover:bg-[#FF7A47] text-[#111111] text-xs sm:text-sm font-semibold transition-colors"
             >
               <span>{t("home.start_trial", "Start free trial")}</span>
-            </Link>
+            </a>
           </div>
 
           {/* Mobile menu hamburger button */}
@@ -291,20 +291,20 @@ export function MarketingNav() {
                 <div className="flex items-center justify-center gap-2">
                   <LanguageSelector />
                 </div>
-                <Link
+                <a
                   href="/login"
                   onClick={() => setMobileOpen(false)}
                   className="w-full min-h-[40px] flex items-center justify-center py-2 text-xs font-bold border border-[#E0E0E0] bg-white rounded-none transition-colors hover:bg-[#F5F5F5] text-[#111111] shadow-2xs"
                 >
                   {t("auth.signIn", "Sign in")}
-                </Link>
-                <Link
+                </a>
+                <a
                   href="/signup"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full min-h-[40px] flex items-center justify-center py-2 text-xs font-bold bg-[#111111] hover:bg-[#3D3D3D] text-white transition-colors"
+                  className="w-full min-h-[40px] flex items-center justify-center py-2 text-xs font-bold bg-[#FF5A1F] hover:bg-[#FF7A47] text-[#111111] transition-colors"
                 >
                   {t("home.start_trial", "Start free trial")}
-                </Link>
+                </a>
               </div>
             </div>
           </div>,

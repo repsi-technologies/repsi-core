@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -46,7 +47,8 @@ class _SplashViewState extends ConsumerState<SplashView> with SingleTickerProvid
     _taglineFade = CurvedAnimation(parent: _controller, curve: const Interval(0.45, 1, curve: Curves.easeOut));
     _controller.forward();
 
-    _minTimer = Timer(const Duration(milliseconds: 1100), () {
+    // The web page already shows the logo while the app downloads, so a refresh doesn't wait again.
+    _minTimer = Timer(kIsWeb ? Duration.zero : const Duration(milliseconds: 600), () {
       _minTimeElapsed = true;
       _navigateIfReady();
     });

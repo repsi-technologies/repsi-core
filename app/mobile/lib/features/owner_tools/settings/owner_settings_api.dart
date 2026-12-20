@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -233,12 +234,12 @@ class GymBilling {
 final ownerSettingsApiProvider = Provider<OwnerSettingsApi>((ref) => OwnerSettingsApi(ref.watch(apiClientProvider)));
 
 final ownerGymProfileProvider =
-    FutureProvider.autoDispose.family<GymProfile, String>((ref, slug) => ref.watch(ownerSettingsApiProvider).profile(slug));
+    FutureProvider.autoDispose.family<GymProfile, String>((ref, slug) => (ref..smooth()).watch(ownerSettingsApiProvider).profile(slug));
 
 final ownerRenameEligibilityProvider =
-    FutureProvider.autoDispose<RenameEligibility>((ref) => ref.watch(ownerSettingsApiProvider).renameEligibility());
+    FutureProvider.autoDispose<RenameEligibility>((ref) => (ref..smooth()).watch(ownerSettingsApiProvider).renameEligibility());
 
-final ownerBillingProvider = FutureProvider.autoDispose<GymBilling>((ref) => ref.watch(ownerSettingsApiProvider).billing());
+final ownerBillingProvider = FutureProvider.autoDispose<GymBilling>((ref) => (ref..smooth()).watch(ownerSettingsApiProvider).billing());
 
 final ownerCheckoutEnabledProvider =
-    FutureProvider.autoDispose<bool>((ref) => ref.watch(ownerSettingsApiProvider).checkoutEnabled());
+    FutureProvider.autoDispose<bool>((ref) => (ref..smooth()).watch(ownerSettingsApiProvider).checkoutEnabled());

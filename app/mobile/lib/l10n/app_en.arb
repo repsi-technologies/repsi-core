@@ -2275,5 +2275,14 @@
   "subscriptionNeedsAttention": "Your REPSI subscription needs attention.",
   "privacyPolicy": "Privacy policy",
   "authPhotoTitle": "Open the gym. We’ll keep the register.",
-  "authPhotoText": "Check-ins, payments and workouts in one place, for owners, trainers and members."
+  "authPhotoText": "Check-ins, payments and workouts in one place, for owners, trainers and members.",
+  "authMobileShort": "Mobile OTP",
+  "authEmailShort": "Email / password",
+  "authOr": "or",
+  "authForOwner": "Gym owner",
+  "authForMe": "Just me",
+  "authOwnerTitle": "Your gym, run from one screen.",
+  "authOwnerText": "Members, fees, check-ins and staff. Sign in and open the doors.",
+  "authMeTitle": "Your training, your progress.",
+  "authMeText": "Workouts, runs, meals and steps. Free, with or without a gym."
 }

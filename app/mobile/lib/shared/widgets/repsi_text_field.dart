@@ -122,21 +122,11 @@ class _RepsiTextFieldState extends State<RepsiTextField> with SingleTickerProvid
 
     final double activeBorderWidth = _isFocused ? 1.5 : 1.0;
 
-    final activeShadow = _isFocused
-        ? [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.12),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ]
-        : [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 2,
-              offset: const Offset(0, 1),
-            ),
-          ];
+    // The border belongs to the field itself, so a validation message sits under the box, not in it.
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusInput),
+          borderSide: BorderSide(color: color, width: width),
+        );
 
     return AnimatedBuilder(
       animation: _shakeAnimation,
@@ -163,82 +153,73 @@ class _RepsiTextFieldState extends State<RepsiTextField> with SingleTickerProvid
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
-          AnimatedContainer(
-            duration: RepsiMotion.input,
-            curve: Curves.easeOutCubic,
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : context.palette.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusInput),
-              border: Border.all(
-                color: activeBorderColor,
-                width: activeBorderWidth,
-              ),
-              boxShadow: activeShadow,
+          TextFormField(
+            controller: widget.controller,
+            initialValue: widget.initialValue,
+            obscureText: widget.isPassword ? _obscureText : false,
+            keyboardType: widget.keyboardType,
+            enabled: widget.enabled,
+            maxLines: widget.isPassword ? 1 : widget.maxLines,
+            minLines: widget.minLines,
+            textInputAction: widget.textInputAction,
+            focusNode: _focusNode,
+            onChanged: widget.onChanged,
+            onFieldSubmitted: widget.onSubmitted,
+            validator: widget.validator,
+            inputFormatters: widget.inputFormatters,
+            autofillHints: widget.autofillHints,
+            textCapitalization: widget.textCapitalization,
+            style: AppTypography.body.copyWith(
+              color: isDark ? AppColors.darkText : context.palette.text,
             ),
-            child: TextFormField(
-              controller: widget.controller,
-              initialValue: widget.initialValue,
-              obscureText: widget.isPassword ? _obscureText : false,
-              keyboardType: widget.keyboardType,
-              enabled: widget.enabled,
-              maxLines: widget.isPassword ? 1 : widget.maxLines,
-              minLines: widget.minLines,
-              textInputAction: widget.textInputAction,
-              focusNode: _focusNode,
-              onChanged: widget.onChanged,
-              onFieldSubmitted: widget.onSubmitted,
-              validator: widget.validator,
-              inputFormatters: widget.inputFormatters,
-              autofillHints: widget.autofillHints,
-              textCapitalization: widget.textCapitalization,
-              style: AppTypography.body.copyWith(
-                color: isDark ? AppColors.darkText : context.palette.text,
+            decoration: InputDecoration(
+              hintText: widget.hintText,
+              hintStyle: AppTypography.body.copyWith(
+                color: isDark ? AppColors.darkTextMuted : context.palette.textMuted,
               ),
-              decoration: InputDecoration(
-                hintText: widget.hintText,
-                hintStyle: AppTypography.body.copyWith(
-                  color: isDark ? AppColors.darkTextMuted : context.palette.textMuted,
-                ),
-                prefixIcon: widget.prefixIcon != null
-                    ? AnimatedTheme(
-                        data: Theme.of(context).copyWith(
-                          iconTheme: IconThemeData(
-                            color: _isFocused
-                                ? AppColors.primary
-                                : (isDark ? AppColors.darkTextMuted : context.palette.textSecondary),
-                            size: 20,
-                          ),
-                        ),
-                        child: widget.prefixIcon!,
-                      )
-                    : null,
-                suffixIcon: widget.isPassword
-                    ? IconButton(
-                        icon: Icon(
-                          _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                          size: 20,
+              prefixIcon: widget.prefixIcon != null
+                  ? AnimatedTheme(
+                      data: Theme.of(context).copyWith(
+                        iconTheme: IconThemeData(
                           color: _isFocused
                               ? AppColors.primary
                               : (isDark ? AppColors.darkTextMuted : context.palette.textSecondary),
+                          size: 20,
                         ),
-                        onPressed: () {
-                          setState(() {
-                            _obscureText = !_obscureText;
-                          });
-                        },
-                      )
-                    : widget.suffixIcon,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                filled: false,
+                      ),
+                      child: widget.prefixIcon!,
+                    )
+                  : null,
+              suffixIcon: widget.isPassword
+                  ? IconButton(
+                      icon: Icon(
+                        _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                        size: 20,
+                        color: _isFocused
+                            ? AppColors.primary
+                            : (isDark ? AppColors.darkTextMuted : context.palette.textSecondary),
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscureText = !_obscureText;
+                        });
+                      },
+                    )
+                  : widget.suffixIcon,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
               ),
+              border: border(activeBorderColor, activeBorderWidth),
+              enabledBorder: border(activeBorderColor, activeBorderWidth),
+              disabledBorder: border(activeBorderColor, activeBorderWidth),
+              focusedBorder: border(activeBorderColor, activeBorderWidth),
+              errorBorder: border(context.palette.error, 1),
+              focusedErrorBorder: border(context.palette.error, 1.5),
+              errorStyle: AppTypography.caption.copyWith(color: context.palette.error, fontSize: 12),
+              errorMaxLines: 3,
+              filled: true,
+              fillColor: isDark ? AppColors.darkSurface : context.palette.surface,
             ),
           ),
           if (hasError) ...[

@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,7 +19,7 @@ import '../data/coaching_api.dart';
 import '../data/coaching_models.dart';
 
 final _gymTrainersProvider =
-    FutureProvider.autoDispose<List<CoachProfile>>((ref) => ref.watch(coachingApiProvider).gymTrainers());
+    FutureProvider.autoDispose<List<CoachProfile>>((ref) => (ref..smooth()).watch(coachingApiProvider).gymTrainers());
 
 /// Owner / manager: members asking for a trainer or personal training.
 class TrainerRequestsView extends ConsumerWidget {

@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import '../../gym_admin/views/member_sections_view.dart';
 import '../../coaching/data/coaching_api.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -25,6 +26,7 @@ import '../../../shared/widgets/language_selector_sheet.dart';
 import '../../../app/theme/repsi_palette.dart';
 
 final _branchesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  ref.smooth();
   final list = (await ref.watch(apiClientProvider).get('/branches')).data as List<dynamic>? ?? const [];
   return list.whereType<Map<String, dynamic>>().toList();
 });

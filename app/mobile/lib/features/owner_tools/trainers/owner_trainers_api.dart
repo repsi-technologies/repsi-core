@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -99,4 +100,4 @@ class OwnerTrainersApi {
 final ownerTrainersApiProvider = Provider<OwnerTrainersApi>((ref) => OwnerTrainersApi(ref.watch(apiClientProvider)));
 
 final ownerTrainersProvider =
-    FutureProvider.autoDispose<List<OwnerTrainer>>((ref) => ref.watch(ownerTrainersApiProvider).list());
+    FutureProvider.autoDispose<List<OwnerTrainer>>((ref) => (ref..smooth()).watch(ownerTrainersApiProvider).list());

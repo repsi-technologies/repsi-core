@@ -4199,4 +4199,33 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get authPhotoText =>
       'ഉടമകൾക്കും പരിശീലകർക്കും അംഗങ്ങൾക്കും ചെക്ക്-ഇൻ, പേയ്‌മെന്റ്, വർക്കൗട്ട് ഒരിടത്ത്.';
+
+  @override
+  String get authMobileShort => 'മൊബൈൽ OTP';
+
+  @override
+  String get authEmailShort => 'ഇമെയിൽ / പാസ്‌വേഡ്';
+
+  @override
+  String get authOr => 'അല്ലെങ്കിൽ';
+
+  @override
+  String get authForOwner => 'ജിം ഉടമ';
+
+  @override
+  String get authForMe => 'എനിക്ക് മാത്രം';
+
+  @override
+  String get authOwnerTitle => 'നിങ്ങളുടെ ജിം, ഒരൊറ്റ സ്ക്രീനിൽ.';
+
+  @override
+  String get authOwnerText =>
+      'അംഗങ്ങൾ, ഫീസ്, ചെക്ക്-ഇൻ, ജീവനക്കാർ. സൈൻ ഇൻ ചെയ്ത് ജിം തുറക്കൂ.';
+
+  @override
+  String get authMeTitle => 'നിങ്ങളുടെ പരിശീലനം, നിങ്ങളുടെ പുരോഗതി.';
+
+  @override
+  String get authMeText =>
+      'വർക്കൗട്ട്, ഓട്ടം, ഭക്ഷണം, ചുവടുകൾ. ജിം ഉണ്ടെങ്കിലും ഇല്ലെങ്കിലും സൗജന്യം.';
 }

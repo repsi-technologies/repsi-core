@@ -2095,5 +2095,12 @@
   "home.audience_studios": "Yoga and fitness studios",
   "home.audience_studios_text": "Class timings, bookings and waiting lists your members manage on their phones.",
   "home.audience_trainers": "Personal trainers",
-  "home.audience_trainers_text": "Workout and diet plans for each client, with progress they can follow."
+  "home.audience_trainers_text": "Workout and diet plans for each client, with progress they can follow.",
+  "home.hero_toast": "₹1,499 received by UPI",
+  "home.strip_1": "QR check-in",
+  "home.strip_2": "UPI, cash and card",
+  "home.strip_3": "WhatsApp reminders",
+  "home.strip_4": "Class bookings",
+  "home.strip_5": "Workout and diet plans",
+  "home.strip_6": "Day close and reports"
 }

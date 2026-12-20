@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -238,12 +239,12 @@ class JoinRequest {
 }
 
 final joinRequestsProvider =
-    FutureProvider.autoDispose<List<JoinRequest>>((ref) => ref.watch(gymAdminRepositoryProvider).pendingJoinRequests());
+    FutureProvider.autoDispose<List<JoinRequest>>((ref) => (ref..smooth()).watch(gymAdminRepositoryProvider).pendingJoinRequests());
 
 final gymAdminRepositoryProvider = Provider<GymAdminRepository>((ref) => GymAdminRepository(ref.watch(apiClientProvider)));
 
-final gymPlansProvider = FutureProvider.autoDispose<List<GymPlan>>((ref) => ref.watch(gymAdminRepositoryProvider).plans());
+final gymPlansProvider = FutureProvider.autoDispose<List<GymPlan>>((ref) => (ref..smooth()).watch(gymAdminRepositoryProvider).plans());
 
 final paymentSubmissionsProvider = FutureProvider.autoDispose.family<List<PaymentSubmission>, ({String? status, String search})>(
-  (ref, q) => ref.watch(gymAdminRepositoryProvider).submissions(status: q.status, search: q.search),
+  (ref, q) => (ref..smooth()).watch(gymAdminRepositoryProvider).submissions(status: q.status, search: q.search),
 );

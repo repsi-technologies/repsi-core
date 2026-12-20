@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ import 'personal_records_view.dart';
 
 /// Full stream of one of the user's own activities (owner-only endpoint).
 final _streamProvider = FutureProvider.autoDispose.family<Map<String, dynamic>?, String>((ref, id) async {
+  ref.smooth();
   final api = ref.watch(apiClientProvider);
   try {
     final res = await api.get(ApiEndpoints.personalActivityStream(id));

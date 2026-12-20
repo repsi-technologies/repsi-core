@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -105,4 +106,4 @@ final ownerOffersApiProvider = Provider<OwnerOffersApi>((ref) => OwnerOffersApi(
 
 /// Every coupon, inactive included; the screen filters locally.
 final ownerCouponsProvider =
-    FutureProvider.autoDispose<List<Coupon>>((ref) => ref.watch(ownerOffersApiProvider).list(includeInactive: true));
+    FutureProvider.autoDispose<List<Coupon>>((ref) => (ref..smooth()).watch(ownerOffersApiProvider).list(includeInactive: true));

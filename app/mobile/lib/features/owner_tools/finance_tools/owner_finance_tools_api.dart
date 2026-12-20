@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -303,16 +304,16 @@ final ownerFinanceToolsApiProvider =
     Provider<OwnerFinanceToolsApi>((ref) => OwnerFinanceToolsApi(ref.watch(apiClientProvider)));
 
 final ownerPaymentsProvider =
-    FutureProvider.autoDispose<List<PaymentRow>>((ref) => ref.watch(ownerFinanceToolsApiProvider).payments());
+    FutureProvider.autoDispose<List<PaymentRow>>((ref) => (ref..smooth()).watch(ownerFinanceToolsApiProvider).payments());
 
 final ownerDuesProvider =
-    FutureProvider.autoDispose<DuesSummary>((ref) => ref.watch(ownerFinanceToolsApiProvider).dues());
+    FutureProvider.autoDispose<DuesSummary>((ref) => (ref..smooth()).watch(ownerFinanceToolsApiProvider).dues());
 
 final ownerDayCloseHistoryProvider =
-    FutureProvider.autoDispose<List<DayCloseRecord>>((ref) => ref.watch(ownerFinanceToolsApiProvider).history());
+    FutureProvider.autoDispose<List<DayCloseRecord>>((ref) => (ref..smooth()).watch(ownerFinanceToolsApiProvider).history());
 
 final ownerPaymentRefundsProvider = FutureProvider.autoDispose
-    .family<List<RefundRow>, String>((ref, id) => ref.watch(ownerFinanceToolsApiProvider).refunds(id));
+    .family<List<RefundRow>, String>((ref, id) => (ref..smooth()).watch(ownerFinanceToolsApiProvider).refunds(id));
 
 final ownerExpectedProvider = FutureProvider.autoDispose
-    .family<ExpectedCollections, DateTime>((ref, day) => ref.watch(ownerFinanceToolsApiProvider).expected(day));
+    .family<ExpectedCollections, DateTime>((ref, day) => (ref..smooth()).watch(ownerFinanceToolsApiProvider).expected(day));

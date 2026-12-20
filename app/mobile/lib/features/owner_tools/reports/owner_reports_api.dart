@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,7 +130,7 @@ typedef ReportQuery = ({String type, int days, String groupBy});
 final ownerReportsApiProvider = Provider<OwnerReportsApi>((ref) => OwnerReportsApi(ref.watch(apiClientProvider)));
 
 final ownerReportProvider = FutureProvider.autoDispose.family<ReportResult, ReportQuery>((ref, q) =>
-    ref.watch(ownerReportsApiProvider).run(q.type, ReportQueryFilters(days: q.days, groupBy: q.groupBy)));
+    (ref..smooth()).watch(ownerReportsApiProvider).run(q.type, ReportQueryFilters(days: q.days, groupBy: q.groupBy)));
 
 final ownerSavedReportsProvider =
-    FutureProvider.autoDispose<List<SavedReportView>>((ref) => ref.watch(ownerReportsApiProvider).saved());
+    FutureProvider.autoDispose<List<SavedReportView>>((ref) => (ref..smooth()).watch(ownerReportsApiProvider).saved());

@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -224,14 +225,14 @@ final staffApiProvider = Provider<StaffApi>((ref) => StaffApi(ref.watch(apiClien
 
 /// What the signed-in user may do in this gym; empty on failure so UI fails closed.
 final myPermissionsProvider = FutureProvider.autoDispose<Set<String>>(
-    (ref) => ref.watch(staffApiProvider).myPermissions().catchError((_) => <String>{}));
+    (ref) => (ref..smooth()).watch(staffApiProvider).myPermissions().catchError((_) => <String>{}));
 
-final myShiftProvider = FutureProvider.autoDispose<MyShift>((ref) => ref.watch(staffApiProvider).myShift());
-final staffReportProvider = FutureProvider.autoDispose<List<StaffHours>>((ref) => ref.watch(staffApiProvider).report());
+final myShiftProvider = FutureProvider.autoDispose<MyShift>((ref) => (ref..smooth()).watch(staffApiProvider).myShift());
+final staffReportProvider = FutureProvider.autoDispose<List<StaffHours>>((ref) => (ref..smooth()).watch(staffApiProvider).report());
 final pendingCorrectionsProvider = FutureProvider.autoDispose<List<CorrectionRequest>>(
-    (ref) => ref.watch(staffApiProvider).correctionRequests(status: 'pending'));
-final teamProvider = FutureProvider.autoDispose<List<TeamMember>>((ref) => ref.watch(staffApiProvider).team());
+    (ref) => (ref..smooth()).watch(staffApiProvider).correctionRequests(status: 'pending'));
+final teamProvider = FutureProvider.autoDispose<List<TeamMember>>((ref) => (ref..smooth()).watch(staffApiProvider).team());
 final permissionCatalogProvider =
-    FutureProvider.autoDispose<PermissionCatalog>((ref) => ref.watch(staffApiProvider).catalog());
+    FutureProvider.autoDispose<PermissionCatalog>((ref) => (ref..smooth()).watch(staffApiProvider).catalog());
 
 String formatMinutes(int minutes) => '${minutes ~/ 60}h ${(minutes % 60).toString().padLeft(2, '0')}m';

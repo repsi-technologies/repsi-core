@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/offline/offline_workout_queue.dart';
@@ -137,5 +138,6 @@ final personalFitnessProvider = StateNotifierProvider<PersonalFitnessNotifier, P
 );
 
 final personalProgressProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, int>((ref, days) {
+  ref.smooth();
   return ref.watch(personalRepositoryProvider).fetchProgress(days: days);
 });

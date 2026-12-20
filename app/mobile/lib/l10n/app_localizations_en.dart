@@ -4207,4 +4207,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authPhotoText =>
       'Check-ins, payments and workouts in one place, for owners, trainers and members.';
+
+  @override
+  String get authMobileShort => 'Mobile OTP';
+
+  @override
+  String get authEmailShort => 'Email / password';
+
+  @override
+  String get authOr => 'or';
+
+  @override
+  String get authForOwner => 'Gym owner';
+
+  @override
+  String get authForMe => 'Just me';
+
+  @override
+  String get authOwnerTitle => 'Your gym, run from one screen.';
+
+  @override
+  String get authOwnerText =>
+      'Members, fees, check-ins and staff. Sign in and open the doors.';
+
+  @override
+  String get authMeTitle => 'Your training, your progress.';
+
+  @override
+  String get authMeText =>
+      'Workouts, runs, meals and steps. Free, with or without a gym.';
 }

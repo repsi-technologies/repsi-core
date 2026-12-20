@@ -1,6 +1,6 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.4.0');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.5.0');
 
 /// True in the bundle uploaded to Google Play (`--dart-define=PLAY_STORE=true`). Play updates the app
 /// itself and doesn't allow downloads or payments that bypass it, so that build shows neither.
@@ -9,11 +9,11 @@ const playStoreUrl = 'https://play.google.com/store/apps/details?id=app.repsi.mo
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'Everything REPSI does is now in this one app: the old dashboard on repsi.app is gone, and its links open here',
-  'Members can book classes, join the waiting list and read documents their gym shares',
-  'Owners: renewals due with WhatsApp reminders, check-in rules, staff roles, machines, importing members from a file, and approving several payments at once',
-  'Trainers: client notes, planned sessions, programs and diet plans',
-  'Workout programs can be built in the app, and leads from Instagram ads can be added to your CRM from a file',
+  'Screens you have already opened come back at once, without a loading screen',
+  'The menu on a computer is grouped: Members, Money, Training, Grow, Team and Gym',
+  'Sign-in is simpler: Google, Mobile OTP or Email / password, with a side for gym owners and a side for personal use',
+  'Dashboards have photos and friendlier empty screens',
+  'Form messages now sit under the box they belong to',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

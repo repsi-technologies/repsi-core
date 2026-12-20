@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/models/payment_label.dart';
 import '../../../app/config/app_config.dart';
@@ -99,6 +100,7 @@ class InsideNow {
 
 /// Who is in the gym now. Auto-disposed, so it never outlives the dashboard (or the session).
 final currentlyInsideProvider = FutureProvider.autoDispose<List<InsideNow>>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get(ApiEndpoints.attendanceCurrentlyInside);
   final list = res.data as List<dynamic>? ?? const [];
   return list.map((e) => InsideNow.fromJson(e as Map<String, dynamic>)).toList();
@@ -134,6 +136,7 @@ int _daysUntil(String? iso) {
 }
 
 final trialStatusProvider = FutureProvider.autoDispose<TrialStatus?>((ref) async {
+  ref.smooth();
   final api = ref.watch(apiClientProvider);
   try {
     final j = (await api.get(ApiEndpoints.saasSubscription)).data as Map<String, dynamic>;

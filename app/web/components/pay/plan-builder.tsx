@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 
-import { FeaturePicture } from "@/components/pay/feature-picture";
+import { ExtraIcon } from "@/components/pay/extra-icon";
 import {
   BASIC_INCLUDES, CYCLE_NAMES, limitsWith, perMonth, setExtra,
   type Extras, type FlexCatalog, type FlexExtra,
@@ -60,9 +60,9 @@ export function CyclePicker({ catalog, value, onChange, disabled }: {
 
 function Price({ extra, cycle, qty }: { extra: FlexExtra; cycle: BillingCycle; qty: number }) {
   return (
-    <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-[var(--text)]">
+    <span className="whitespace-nowrap text-base font-semibold tabular-nums text-[var(--text)]">
       {perMonth(extra.prices[cycle] * Math.max(1, qty), cycle)}
-      <span className="font-normal text-[var(--text-secondary)]">/month</span>
+      <span className="text-sm font-normal text-[var(--text-secondary)]">/month</span>
     </span>
   );
 }
@@ -83,59 +83,56 @@ function Stepper({ extra, qty, onQty, disabled }: { extra: FlexExtra; qty: numbe
   );
 }
 
-function ExtraCard({ extra, cycle, qty, onQty, disabled, note }: {
+function ExtraRow({ extra, cycle, qty, onQty, disabled, note }: {
   extra: FlexExtra; cycle: BillingCycle; qty: number; onQty: (n: number) => void; disabled?: boolean; note?: string;
 }) {
   const id = useId();
   const on = qty > 0;
   const text = (
-    <>
-      <span className="block text-[15px] font-semibold text-[var(--text)]">{extra.name}</span>
-      <span className="mt-0.5 block text-sm text-[var(--text-secondary)]">{extra.about}</span>
-      {note && <span className="mt-1 block text-xs font-medium text-[var(--link)]">{note}</span>}
-    </>
+    <span className="min-w-0 flex-1">
+      <span className="block text-base font-semibold text-[var(--text)]">{extra.name}</span>
+      <span className="mt-0.5 block text-[15px] leading-snug text-[var(--text-secondary)]">{extra.about}</span>
+      {note && <span className="mt-1 block text-sm font-medium text-[var(--link)]">{note}</span>}
+    </span>
   );
-  const card = cn("flex h-full flex-col border bg-[var(--surface)]", on ? "border-[var(--text)] outline outline-1 outline-[var(--text)]" : "border-[var(--border)]");
-  const picture = <FeaturePicture code={extra.code} className="border-b border-[var(--border)]" />;
+  const row = cn("flex flex-wrap items-center gap-x-4 gap-y-3 p-4 transition-colors sm:flex-nowrap sm:p-5", on && "bg-[var(--surface-hover)]");
+  // Price and button share a line under the words on phones, and sit at the right edge from tablets up.
+  const end = "flex w-full items-center justify-between gap-4 pl-16 sm:w-auto sm:shrink-0 sm:pl-0";
   if (extra.max_qty > 1)
     return (
-      <li className={card}>
-        {picture}
-        <div className="flex flex-1 flex-col justify-between gap-4 p-4">
-          <div>{text}</div>
-          <div className="flex min-h-11 items-center justify-between gap-4">
-            <Price extra={extra} cycle={cycle} qty={qty} />
-            <Stepper extra={extra} qty={qty} onQty={onQty} disabled={disabled} />
-          </div>
+      <li className={row}>
+        <ExtraIcon code={extra.code} on={on} />
+        {text}
+        <div className={end}>
+          <Price extra={extra} cycle={cycle} qty={qty} />
+          <Stepper extra={extra} qty={qty} onQty={onQty} disabled={disabled} />
         </div>
       </li>
     );
   return (
-    <li className={card}>
-      <label htmlFor={id} className="group flex flex-1 cursor-pointer flex-col">
-        {picture}
-        <span className="flex flex-1 flex-col justify-between gap-4 p-4 transition-colors group-hover:bg-[var(--surface-hover)]">
-          <span>{text}</span>
-          <span className="flex min-h-11 items-center justify-between gap-4">
-            <Price extra={extra} cycle={cycle} qty={1} />
-            <input
-              id={id}
-              type="checkbox"
-              className="peer sr-only"
-              checked={on}
-              aria-label={extra.name}
-              onChange={(e) => onQty(e.target.checked ? 1 : 0)}
-            />
-            <span
-              aria-hidden
-              className={cn(
-                "flex h-11 items-center gap-2 border px-4 text-sm font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--ring)] peer-focus-visible:ring-offset-2",
-                on ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border-strong)] bg-[var(--surface)]",
-              )}
-            >
-              {on ? <Check className="size-4" strokeWidth={3} /> : <Plus className="size-4" />}
-              {on ? "Added" : "Add"}
-            </span>
+    <li>
+      <label htmlFor={id} className={cn(row, "cursor-pointer hover:bg-[var(--surface-hover)]")}>
+        <ExtraIcon code={extra.code} on={on} />
+        {text}
+        <span className={end}>
+          <Price extra={extra} cycle={cycle} qty={1} />
+          <input
+            id={id}
+            type="checkbox"
+            className="peer sr-only"
+            checked={on}
+            aria-label={extra.name}
+            onChange={(e) => onQty(e.target.checked ? 1 : 0)}
+          />
+          <span
+            aria-hidden
+            className={cn(
+              "flex h-11 w-[122px] items-center justify-center gap-2 border text-sm font-semibold transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--ring)] peer-focus-visible:ring-offset-2",
+              on ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border-strong)] bg-[var(--surface)]",
+            )}
+          >
+            {on ? <Check className="size-4" strokeWidth={3} /> : <Plus className="size-4" />}
+            {on ? "Added" : "Add"}
           </span>
         </span>
       </label>
@@ -178,8 +175,8 @@ export function PlanBuilder({ catalog, cycle, onCycle, cycleLocked, extras, onEx
               <span className="text-sm font-normal text-[var(--text-secondary)]">/month</span>
             </span>
           </div>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">{limitSentence(catalog.base.limits)}</p>
-          <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+          <p className="mt-1 text-[15px] text-[var(--text-secondary)]">{limitSentence(catalog.base.limits)}</p>
+          <ul className="mt-4 grid gap-x-6 gap-y-2.5 text-[15px] sm:grid-cols-2">
             {BASIC_INCLUDES.map((line) => (
               <li key={line} className="flex items-start gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-[var(--link)]" aria-hidden /> {line}
@@ -190,8 +187,8 @@ export function PlanBuilder({ catalog, cycle, onCycle, cycleLocked, extras, onEx
 
         {GROUPS.map((g) => (
           <section key={g.title} aria-label={g.title}>
-            <h3 className="mb-3 text-lg font-semibold text-[var(--text)]">{g.title}</h3>
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <h3 className="mb-3 text-xl font-semibold text-[var(--text)]">{g.title}</h3>
+            <ul className="divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
               {g.codes.map((code) => {
                 const extra = byCode.get(code);
                 if (!extra) return null;
@@ -199,7 +196,7 @@ export function PlanBuilder({ catalog, cycle, onCycle, cycleLocked, extras, onEx
                 const had = owned?.[code] ?? 0;
                 const replaced = code === "members_50" && !!extras.members_unlimited;
                 return (
-                  <ExtraCard
+                  <ExtraRow
                     key={code}
                     extra={extra}
                     cycle={cycle}

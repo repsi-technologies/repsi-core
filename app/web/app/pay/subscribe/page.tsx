@@ -28,6 +28,7 @@ export default function SubscribePage() {
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
   const [extras, setExtras] = useState<Extras>({});
   const [quote, setQuote] = useState<SaasQuote | null>(null);
+  const [pricing, setPricing] = useState(true); // the old price stays on screen while the new one is worked out
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -69,11 +70,11 @@ export default function SubscribePage() {
   useEffect(() => {
     if (state !== "ready" || !owner) return;
     let stale = false;
-    setQuote(null);
+    setPricing(true);
     const timer = setTimeout(() => {
       saasBillingApi.quote({ billing_cycle: cycle, addons: decodeExtras(choice) })
-        .then((q) => { if (!stale) { setQuote(q); setError(""); } })
-        .catch((e) => { if (!stale) setError(e instanceof Error ? e.message : "Could not work out the price."); });
+        .then((q) => { if (!stale) { setQuote(q); setPricing(false); setError(""); } })
+        .catch((e) => { if (!stale) { setQuote(null); setPricing(false); setError(e instanceof Error ? e.message : "Could not work out the price."); } });
     }, 200);
     return () => { stale = true; clearTimeout(timer); };
   }, [state, owner, cycle, choice]);
@@ -171,10 +172,10 @@ export default function SubscribePage() {
             <h2 id="summary-title" className="text-lg font-semibold">Your plan</h2>
             <ChoiceLimits catalog={catalog} extras={extras} />
 
-            <div className="mt-4 min-h-28" aria-live="polite" aria-busy={!quote}>
+            <div className="mt-4 min-h-28" aria-live="polite" aria-busy={pricing}>
               {quote ? (
                 <>
-                  <ul className="space-y-2 text-sm">
+                  <ul className="space-y-2.5 text-[15px]">
                     {quote.line_items.map((i) => (
                       <li key={i.code} className="flex justify-between gap-4">
                         <span>{i.name}{i.qty > 1 && ` × ${i.qty}`}</span>
@@ -184,7 +185,7 @@ export default function SubscribePage() {
                   </ul>
                   <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-[var(--border)] pt-4">
                     <span className="font-semibold">{quote.action === "pay" ? "To pay now" : "From your next renewal"}</span>
-                    <span className="text-2xl font-semibold tabular-nums">
+                    <span className="text-3xl font-semibold tabular-nums">
                       {formatMoney(quote.action === "pay" ? quote.amount_minor : quote.recurring_minor, quote.currency)}
                     </span>
                   </div>
@@ -222,11 +223,11 @@ export default function SubscribePage() {
             {info && <p role="status" className="mt-4 text-sm font-medium text-[var(--success)]">{info}</p>}
 
             {quote?.action === "schedule" ? (
-              <Button className="mt-5 w-full" size="lg" loading={busy} disabled={short.length > 0 || alreadyScheduled} onClick={schedule}>
+              <Button className="mt-5 w-full" size="lg" loading={busy} disabled={pricing || short.length > 0 || alreadyScheduled} onClick={schedule}>
                 {alreadyScheduled ? "Saved for your renewal" : "Save for my next renewal"}
               </Button>
             ) : (
-              <Button className="mt-5 w-full" size="lg" loading={busy} disabled={!quote || short.length > 0}
+              <Button className="mt-5 w-full bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[#FF7A47]" size="lg" loading={busy} disabled={!quote || pricing || short.length > 0}
                 onClick={() => pay(catalog.base.code, cycle, extras)}>
                 {quote ? `Pay ${formatMoney(quote.amount_minor, quote.currency)}` : "Pay"}
               </Button>

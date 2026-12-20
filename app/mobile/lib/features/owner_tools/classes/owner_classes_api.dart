@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -199,13 +200,14 @@ class OwnerClassesApi {
 final ownerClassesApiProvider = Provider<OwnerClassesApi>((ref) => OwnerClassesApi(ref.watch(apiClientProvider)));
 
 final ownerClassTypesProvider =
-    FutureProvider.autoDispose<List<GymClassType>>((ref) => ref.watch(ownerClassesApiProvider).classes());
+    FutureProvider.autoDispose<List<GymClassType>>((ref) => (ref..smooth()).watch(ownerClassesApiProvider).classes());
 
 /// Sessions for today and the next 14 days, like the web page.
 final ownerUpcomingSessionsProvider = FutureProvider.autoDispose<List<GymClassSession>>((ref) {
+  ref.smooth();
   final today = DateTime.now();
   return ref.watch(ownerClassesApiProvider).sessions(start: today, end: today.add(const Duration(days: 14)));
 });
 
 final ownerSessionBookingsProvider = FutureProvider.autoDispose.family<List<GymClassBooking>, String>(
-    (ref, sessionId) => ref.watch(ownerClassesApiProvider).bookings(sessionId));
+    (ref, sessionId) => (ref..smooth()).watch(ownerClassesApiProvider).bookings(sessionId));

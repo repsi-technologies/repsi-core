@@ -1,3 +1,4 @@
+import '../../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_client.dart';
@@ -301,10 +302,10 @@ class MessageTemplate {
 
 final broadcastsApiProvider = Provider<BroadcastsApi>((ref) => BroadcastsApi(ref.watch(apiClientProvider)));
 
-final broadcastsProvider = FutureProvider.autoDispose<BroadcastPage>((ref) => ref.watch(broadcastsApiProvider).list(pageSize: 50));
+final broadcastsProvider = FutureProvider.autoDispose<BroadcastPage>((ref) => (ref..smooth()).watch(broadcastsApiProvider).list(pageSize: 50));
 final broadcastProvider =
-    FutureProvider.autoDispose.family<Broadcast, String>((ref, id) => ref.watch(broadcastsApiProvider).get(id));
+    FutureProvider.autoDispose.family<Broadcast, String>((ref, id) => (ref..smooth()).watch(broadcastsApiProvider).get(id));
 final broadcastDeliveriesProvider = FutureProvider.autoDispose.family<DeliveryPage, ({String id, String? status})>(
-    (ref, q) => ref.watch(broadcastsApiProvider).deliveries(q.id, status: q.status));
+    (ref, q) => (ref..smooth()).watch(broadcastsApiProvider).deliveries(q.id, status: q.status));
 final messageTemplatesProvider = FutureProvider.autoDispose.family<List<MessageTemplate>, bool>(
-    (ref, includeInactive) => ref.watch(broadcastsApiProvider).templates(includeInactive: includeInactive));
+    (ref, includeInactive) => (ref..smooth()).watch(broadcastsApiProvider).templates(includeInactive: includeInactive));

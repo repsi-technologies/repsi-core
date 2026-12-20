@@ -17,9 +17,9 @@ class RepsiStaggerItem extends StatefulWidget {
     super.key,
     required this.child,
     this.index = 0,
-    this.delay = const Duration(milliseconds: 70),
-    this.duration = const Duration(milliseconds: 400),
-    this.translationY = 20.0,
+    this.delay = const Duration(milliseconds: 35),
+    this.duration = const Duration(milliseconds: 260),
+    this.translationY = 10.0,
   });
 
   @override
