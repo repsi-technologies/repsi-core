@@ -73,12 +73,13 @@ def _checkin(client, headers, **body):
     return client.post("/api/v1/attendance/check-in", headers=headers, json={"method": "manual", **body})
 
 
-def _backdate_checkout(attendance_id, minutes=5):
+def _backdate_checkout(attendance_id, minutes=5, keep_check_in=False):
     """Close a visit in the past so the 30-second re-entry guard doesn't interfere."""
     db = TestingSessionLocal()
     try:
         rec = db.query(Attendance).filter(Attendance.id == attendance_id).first()
-        rec.check_in_time = datetime.now(timezone.utc) - timedelta(minutes=minutes + 30)
+        if not keep_check_in:
+            rec.check_in_time = datetime.now(timezone.utc) - timedelta(minutes=minutes + 30)
         rec.check_out_time = datetime.now(timezone.utc) - timedelta(minutes=minutes)
         rec.status = "CHECKED_OUT"
         db.commit()
@@ -182,7 +183,8 @@ def test_daily_visit_limit(gym):
     try:
         first = _checkin(c, staff, member_id=m["id"])
         assert first.status_code == 201
-        _backdate_checkout(first.json()["id"], minutes=1)
+        # The visit must stay on the gym's today, even when this runs just after midnight.
+        _backdate_checkout(first.json()["id"], minutes=1, keep_check_in=True)
         second = _checkin(c, staff, member_id=m["id"])
         assert second.status_code == 403 and "daily limit" in second.json()["detail"].lower()
     finally:
