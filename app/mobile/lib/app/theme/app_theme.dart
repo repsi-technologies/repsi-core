@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/animations/repsi_page_transition.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
@@ -15,6 +16,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      pageTransitionsTheme: repsiPageTransitions,
       extensions: const [RepsiPalette.light],
       brightness: Brightness.light,
       primaryColor: AppColors.primary,
@@ -192,6 +194,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      pageTransitionsTheme: repsiPageTransitions,
       extensions: const [RepsiPalette.dark],
       brightness: Brightness.dark,
       primaryColor: AppColors.darkPrimary,

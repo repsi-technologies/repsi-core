@@ -45,31 +45,33 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
   }
 
   List<RepsiSideLink> _ownerLinks(BuildContext context) {
-    RepsiSideLink tool(IconData icon, String label, Widget page) => RepsiSideLink(
-          icon: icon,
-          label: label,
-          group: 'Manage',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => page)),
-        );
+    void open(Widget page) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    RepsiSideLink route(String group, IconData icon, String label, String path) =>
+        RepsiSideLink(icon: icon, label: label, group: group, onTap: () => context.push(path));
+    RepsiSideLink page(String group, IconData icon, String label, Widget page) =>
+        RepsiSideLink(icon: icon, label: label, group: group, onTap: () => open(page));
+    // Owner tools by the job they belong to, so the list reads like the gym's day.
+    List<RepsiSideLink> tools(String group) =>
+        [for (final t in ownerTools) if (t.group == group) page(group, t.icon, t.label, t.page)];
+    final l = context.l10n;
     return [
-      RepsiSideLink(icon: LucideIcons.userPlus, label: context.l10n.addMember, group: 'Quick actions', onTap: () => context.push(RouteNames.addMember)),
-      RepsiSideLink(icon: LucideIcons.qrCode, label: 'Gym code & join requests', group: 'Quick actions', onTap: () => context.push(RouteNames.gymJoin)),
-      RepsiSideLink(icon: LucideIcons.badgeCheck, label: 'Payment approvals', group: 'Gym', onTap: () => context.push(RouteNames.paymentApprovals)),
-      RepsiSideLink(icon: LucideIcons.creditCard, label: context.l10n.membershipPlans, group: 'Gym', onTap: () => context.push(RouteNames.membershipPlans)),
-      RepsiSideLink(icon: LucideIcons.tags, label: 'Member sections', group: 'Gym',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MemberSectionsView()))),
-      RepsiSideLink(icon: LucideIcons.lightbulb, label: context.l10n.businessInsights, group: 'Gym', onTap: () => context.push(RouteNames.aiInsights)),
-      RepsiSideLink(icon: LucideIcons.bell, label: context.l10n.commonNotifications, group: 'Gym', onTap: () => context.push(RouteNames.notifications)),
-      // Everything that was under More on phones.
-      RepsiSideLink(icon: LucideIcons.userPlus, label: context.l10n.addTrainer, group: 'Staff', onTap: () => context.push(RouteNames.addTrainer)),
-      RepsiSideLink(icon: LucideIcons.inbox, label: context.l10n.trainerRequests, group: 'Staff',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TrainerRequestsView()))),
-      RepsiSideLink(icon: LucideIcons.shieldCheck, label: context.l10n.staffAndPermissions, group: 'Staff',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StaffPermissionsView()))),
-      RepsiSideLink(icon: LucideIcons.clock3, label: context.l10n.staffAttendance, group: 'Staff',
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StaffAttendanceView()))),
-      for (final t in ownerTools) tool(t.icon, t.label, t.page),
-      RepsiSideLink(icon: LucideIcons.settings, label: 'Settings', group: 'Manage', onTap: () => context.push(RouteNames.settings)),
+      route('Members', LucideIcons.userPlus, l.addMember, RouteNames.addMember),
+      route('Members', LucideIcons.qrCode, 'Join requests', RouteNames.gymJoin),
+      page('Members', LucideIcons.tags, 'Member sections', const MemberSectionsView()),
+      route('Money', LucideIcons.badgeCheck, 'Payment approvals', RouteNames.paymentApprovals),
+      route('Money', LucideIcons.creditCard, l.membershipPlans, RouteNames.membershipPlans),
+      ...tools('Money'),
+      ...tools('Training'),
+      ...tools('Grow'),
+      route('Grow', LucideIcons.lightbulb, l.businessInsights, RouteNames.aiInsights),
+      ...tools('Team'),
+      route('Team', LucideIcons.userRoundPlus, l.addTrainer, RouteNames.addTrainer),
+      page('Team', LucideIcons.inbox, l.trainerRequests, const TrainerRequestsView()),
+      page('Team', LucideIcons.shieldCheck, l.staffAndPermissions, const StaffPermissionsView()),
+      page('Team', LucideIcons.clock3, l.staffAttendance, const StaffAttendanceView()),
+      ...tools('Gym'),
+      route('Gym', LucideIcons.bell, l.commonNotifications, RouteNames.notifications),
+      route('Gym', LucideIcons.settings, 'Settings', RouteNames.settings),
     ];
   }
 

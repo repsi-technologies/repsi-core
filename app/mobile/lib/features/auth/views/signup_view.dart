@@ -214,6 +214,8 @@ class _SignupViewState extends ConsumerState<SignupView> {
         if (!didPop) _go(_step == _Step.emailCode ? _Step.emailDetails : _Step.choose);
       },
       child: AuthLayout(
+        photoHeader: _step == _Step.choose,
+        audience: _owner ? AuthAudience.owner : AuthAudience.personal,
         leading: _step == _Step.choose
             ? null
             : _StepBack(onPressed: () => _go(_step == _Step.emailCode ? _Step.emailDetails : _Step.choose)),
@@ -236,22 +238,20 @@ class _SignupViewState extends ConsumerState<SignupView> {
                 ),
               ],
             ),
-            if (_step == _Step.choose)
-              TextButton(
-                onPressed: () => context.pushReplacement(RouteNames.signupAs(_owner ? 'independent' : 'gym_owner')),
-                child: Text(
-                  _owner
-                      ? 'Just tracking your own fitness? Sign up as an individual'
-                      : 'Own a gym? Create a gym account instead',
-                  textAlign: TextAlign.center,
-                  style: AppTypography.bodySmall.copyWith(color: link, fontWeight: FontWeight.w600),
-                ),
-              ),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_step == _Step.choose) ...[
+              AuthAudienceSwitch(
+                value: _owner ? AuthAudience.owner : AuthAudience.personal,
+                onChanged: loading || _sending
+                    ? null
+                    : (a) => context.pushReplacement(RouteNames.signupAs(a == AuthAudience.owner ? 'gym_owner' : 'independent')),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+            ],
             AuthHeading(title: title, subtitle: Text(subtitle)),
             const SizedBox(height: 32),
             if (error != null) ...[

@@ -12,6 +12,71 @@ import '../../../core/responsive/responsive.dart';
 import '../../../shared/widgets/repsi_white_logo.dart';
 import '../../../app/theme/repsi_palette.dart';
 
+/// Who the screen speaks to. Changes the photo and the words, never who may sign in.
+enum AuthAudience {
+  everyone('assets/images/sign_in_gym.webp', Alignment(0, -0.4)),
+  owner('assets/images/auth_owner.webp', Alignment(-0.1, -0.3)),
+  personal('assets/images/auth_personal.webp', Alignment(0, -0.5));
+
+  const AuthAudience(this.photo, this.at);
+  final String photo;
+  final Alignment at;
+
+  String title(BuildContext c) => switch (this) {
+        everyone => c.l10n.authPhotoTitle,
+        owner => c.l10n.authOwnerTitle,
+        personal => c.l10n.authMeTitle,
+      };
+  String text(BuildContext c) => switch (this) {
+        everyone => c.l10n.authPhotoText,
+        owner => c.l10n.authOwnerText,
+        personal => c.l10n.authMeText,
+      };
+}
+
+/// "Gym owner | Just me", above the sign-in options.
+class AuthAudienceSwitch extends StatelessWidget {
+  final AuthAudience value;
+  final ValueChanged<AuthAudience>? onChanged;
+  const AuthAudienceSwitch({super.key, required this.value, this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    Widget option(AuthAudience a, IconData icon, String label) {
+      final on = a == value;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: InkWell(
+            onTap: onChanged == null || on ? null : () => onChanged!(a),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3, color: on ? AppColors.primary : p.border))),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, size: 18, color: on ? p.text : p.textSecondary),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(label,
+                      style: AppTypography.labelLarge.copyWith(color: on ? p.text : p.textSecondary, height: 1.2)),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(children: [
+      option(AuthAudience.owner, Icons.storefront_rounded, context.l10n.authForOwner),
+      option(AuthAudience.personal, Icons.directions_run_rounded, context.l10n.authForMe),
+    ]);
+  }
+}
+
 /// Shared frame for the sign-in screens. Desktop: a gym photo on the left, the form centred on the
 /// right. Phones: the form alone, or under the photo on the first screen ([photoHeader]), where
 /// there is nothing to type and so no keyboard to make room for.
@@ -21,6 +86,7 @@ class AuthLayout extends StatelessWidget {
   final bool showBack;
   final Widget? leading;
   final bool photoHeader;
+  final AuthAudience audience;
 
   const AuthLayout({
     super.key,
@@ -29,6 +95,7 @@ class AuthLayout extends StatelessWidget {
     this.showBack = true,
     this.leading,
     this.photoHeader = false,
+    this.audience = AuthAudience.everyone,
   });
 
   @override
@@ -44,7 +111,7 @@ class AuthLayout extends StatelessWidget {
           if (outer.maxWidth >= Breakpoints.desktop) {
             return Row(
               children: [
-                const Expanded(flex: 5, child: AuthPhotoPanel()),
+                Expanded(flex: 5, child: AuthPhotoPanel(audience: audience)),
                 Expanded(flex: 6, child: _form(context, centred: true, besidePhoto: true)),
               ],
             );
@@ -52,7 +119,7 @@ class AuthLayout extends StatelessWidget {
           // Short screens and landscape keep the room for the buttons.
           if (photoHeader && outer.maxHeight >= 700 && outer.maxWidth < 600) {
             return Column(children: [
-              SizedBox(height: outer.maxHeight * 0.36, child: const AuthPhotoPanel(compact: true)),
+              SizedBox(height: outer.maxHeight * 0.3, child: AuthPhotoPanel(compact: true, audience: audience, showBack: showBack)),
               Expanded(child: _form(context, topBar: false)),
             ]);
           }
@@ -130,11 +197,12 @@ class AuthLayout extends StatelessWidget {
 /// with [compact] the top of the first screen on phones.
 class AuthPhotoPanel extends StatelessWidget {
   final bool compact;
-  const AuthPhotoPanel({super.key, this.compact = false});
+  final AuthAudience audience;
+  final bool showBack;
+  const AuthPhotoPanel({super.key, this.compact = false, this.audience = AuthAudience.everyone, this.showBack = false});
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final pad = compact ? AppSpacing.xxl : 48.0;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: compact ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
@@ -143,12 +211,18 @@ class AuthPhotoPanel extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              'assets/images/sign_in_gym.webp',
-              fit: BoxFit.cover,
-              alignment: compact ? const Alignment(0, -0.72) : const Alignment(0, -0.4),
-              excludeFromSemantics: true,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 350),
+              layoutBuilder: (current, previous) =>
+                  Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
+              child: Image.asset(
+                audience.photo,
+                key: ValueKey(audience),
+                fit: BoxFit.cover,
+                alignment: compact ? Alignment(audience.at.x, -0.72) : audience.at,
+                excludeFromSemantics: true,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
             ),
             // Dark at the top for the logo and at the bottom for the words, clear in the middle.
             const DecoratedBox(
@@ -169,6 +243,12 @@ class AuthPhotoPanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(children: [
+                      if (showBack && context.canPop())
+                        IconButton(
+                          tooltip: context.l10n.commonBack,
+                          onPressed: () => context.pop(),
+                          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                        ),
                       InkWell(
                         onTap: () => context.go(RouteNames.welcome),
                         child: Padding(
@@ -190,7 +270,7 @@ class AuthPhotoPanel extends StatelessWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  l.authPhotoTitle,
+                                  audience.title(context),
                                   overflow: TextOverflow.fade,
                                   style: AppTypography.display.copyWith(
                                     fontSize: compact ? 30 : 52,
@@ -203,7 +283,7 @@ class AuthPhotoPanel extends StatelessWidget {
                               if (!compact) ...[
                                 const SizedBox(height: 16),
                                 Text(
-                                  l.authPhotoText,
+                                  audience.text(context),
                                   style: AppTypography.body
                                       .copyWith(fontSize: 17, height: 1.5, color: const Color(0xDEFFFFFF)),
                                 ),

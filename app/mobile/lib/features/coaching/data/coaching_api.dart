@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -134,25 +135,25 @@ class CoachingApi {
 final coachingApiProvider = Provider<CoachingApi>((ref) => CoachingApi(ref.watch(apiClientProvider)));
 
 final coachingOverviewProvider =
-    FutureProvider.autoDispose<CoachingOverview>((ref) => ref.watch(coachingApiProvider).me());
+    FutureProvider.autoDispose<CoachingOverview>((ref) => (ref..smooth()).watch(coachingApiProvider).me());
 
 final workoutSuggestionsProvider =
-    FutureProvider.autoDispose<WorkoutPlanSuggestion?>((ref) => ref.watch(coachingApiProvider).suggestions());
+    FutureProvider.autoDispose<WorkoutPlanSuggestion?>((ref) => (ref..smooth()).watch(coachingApiProvider).suggestions());
 
 final workoutTemplatesProvider =
-    FutureProvider.autoDispose<List<TemplateWorkoutProgram>>((ref) => ref.watch(coachingApiProvider).templates());
+    FutureProvider.autoDispose<List<TemplateWorkoutProgram>>((ref) => (ref..smooth()).watch(coachingApiProvider).templates());
 
 final activeGymAssignmentProvider =
-    FutureProvider.autoDispose<TemplateWorkoutProgram?>((ref) => ref.watch(coachingApiProvider).activeGymAssignment());
+    FutureProvider.autoDispose<TemplateWorkoutProgram?>((ref) => (ref..smooth()).watch(coachingApiProvider).activeGymAssignment());
 
 final availableTrainersProvider =
-    FutureProvider.autoDispose<List<CoachProfile>>((ref) => ref.watch(coachingApiProvider).trainers());
+    FutureProvider.autoDispose<List<CoachProfile>>((ref) => (ref..smooth()).watch(coachingApiProvider).trainers());
 
 final trainerRequestsProvider = FutureProvider.autoDispose.family<TrainerRequestPage, String?>(
-    (ref, status) => ref.watch(coachingApiProvider).requests(status: status));
+    (ref, status) => (ref..smooth()).watch(coachingApiProvider).requests(status: status));
 
 final memberGoalProvider = FutureProvider.autoDispose.family<MemberGoal?, String>(
-    (ref, memberId) => ref.watch(coachingApiProvider).memberGoal(memberId));
+    (ref, memberId) => (ref..smooth()).watch(coachingApiProvider).memberGoal(memberId));
 
 final defaultFallbackTemplates = [
   TemplateWorkoutProgram(

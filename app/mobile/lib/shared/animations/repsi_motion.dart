@@ -8,8 +8,8 @@ class RepsiMotion {
   static const Duration input = Duration(milliseconds: 180);
   static const Duration icon = Duration(milliseconds: 180);
   static const Duration nav = Duration(milliseconds: 200);
-  static const Duration card = Duration(milliseconds: 400);
-  static const Duration page = Duration(milliseconds: 400);
+  static const Duration card = Duration(milliseconds: 260);
+  static const Duration page = Duration(milliseconds: 220);
   static const Duration success = Duration(milliseconds: 700);
 
   // Stagger intervals

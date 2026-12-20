@@ -1,3 +1,4 @@
+import '../../../../core/providers/smooth_cache.dart';
 import 'package:dio/dio.dart' show FormData, MultipartFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -156,7 +157,7 @@ class InstagramStatus {
 }
 
 final crmInstagramProvider =
-    FutureProvider.autoDispose<InstagramStatus>((ref) => ref.watch(crmApiProvider).instagram());
+    FutureProvider.autoDispose<InstagramStatus>((ref) => (ref..smooth()).watch(crmApiProvider).instagram());
 
 Map<String, dynamic> _map(Object? e) => Map<String, dynamic>.from(e as Map);
 double _num(Object? v) => (v as num?)?.toDouble() ?? 0;
@@ -398,16 +399,17 @@ class ConvertResult {
 
 final crmApiProvider = Provider<CrmApi>((ref) => CrmApi(ref.watch(apiClientProvider)));
 
-final crmDashboardProvider = FutureProvider.autoDispose<CrmDashboard>((ref) => ref.watch(crmApiProvider).dashboard());
-final crmPipelineProvider = FutureProvider.autoDispose<List<PipelineStage>>((ref) => ref.watch(crmApiProvider).pipeline());
+final crmDashboardProvider = FutureProvider.autoDispose<CrmDashboard>((ref) => (ref..smooth()).watch(crmApiProvider).dashboard());
+final crmPipelineProvider = FutureProvider.autoDispose<List<PipelineStage>>((ref) => (ref..smooth()).watch(crmApiProvider).pipeline());
 final crmLeadsProvider = FutureProvider.autoDispose.family<LeadPage, ({String query, String? status})>(
-    (ref, q) => ref.watch(crmApiProvider).leads(query: q.query, status: q.status));
+    (ref, q) => (ref..smooth()).watch(crmApiProvider).leads(query: q.query, status: q.status));
 final crmFollowUpsProvider =
-    FutureProvider.autoDispose.family<List<FollowUp>, String>((ref, status) => ref.watch(crmApiProvider).followUps(status: status));
-final crmAtRiskProvider = FutureProvider.autoDispose<List<AtRiskMember>>((ref) => ref.watch(crmApiProvider).atRisk());
+    FutureProvider.autoDispose.family<List<FollowUp>, String>((ref, status) => (ref..smooth()).watch(crmApiProvider).followUps(status: status));
+final crmAtRiskProvider = FutureProvider.autoDispose<List<AtRiskMember>>((ref) => (ref..smooth()).watch(crmApiProvider).atRisk());
 
 /// Open leads to attach a follow-up to (converted leads are refused by the API).
 final crmOpenLeadsProvider = FutureProvider.autoDispose<List<Lead>>((ref) async {
+  ref.smooth();
   final page = await ref.watch(crmApiProvider).leads(pageSize: 100);
   return page.items.where((l) => !l.isConverted).toList();
 });

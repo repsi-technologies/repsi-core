@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -95,7 +96,7 @@ class DietPlanSummary {
 final assignApiProvider = Provider<AssignApi>((ref) => AssignApi(ref.watch(apiClientProvider)));
 
 final assignableProgramsProvider =
-    FutureProvider.autoDispose<List<WorkoutProgramSummary>>((ref) => ref.watch(assignApiProvider).programs());
+    FutureProvider.autoDispose<List<WorkoutProgramSummary>>((ref) => (ref..smooth()).watch(assignApiProvider).programs());
 
 final assignableDietPlansProvider =
-    FutureProvider.autoDispose<List<DietPlanSummary>>((ref) => ref.watch(assignApiProvider).dietPlans());
+    FutureProvider.autoDispose<List<DietPlanSummary>>((ref) => (ref..smooth()).watch(assignApiProvider).dietPlans());

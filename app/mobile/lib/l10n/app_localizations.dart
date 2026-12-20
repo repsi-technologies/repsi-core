@@ -7434,6 +7434,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check-ins, payments and workouts in one place, for owners, trainers and members.'**
   String get authPhotoText;
+
+  /// No description provided for @authMobileShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile OTP'**
+  String get authMobileShort;
+
+  /// No description provided for @authEmailShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Email / password'**
+  String get authEmailShort;
+
+  /// No description provided for @authOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get authOr;
+
+  /// No description provided for @authForOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym owner'**
+  String get authForOwner;
+
+  /// No description provided for @authForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Just me'**
+  String get authForMe;
+
+  /// No description provided for @authOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your gym, run from one screen.'**
+  String get authOwnerTitle;
+
+  /// No description provided for @authOwnerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Members, fees, check-ins and staff. Sign in and open the doors.'**
+  String get authOwnerText;
+
+  /// No description provided for @authMeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your training, your progress.'**
+  String get authMeTitle;
+
+  /// No description provided for @authMeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts, runs, meals and steps. Free, with or without a gym.'**
+  String get authMeText;
 }
 
 class _AppLocalizationsDelegate

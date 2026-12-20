@@ -1,5 +1,6 @@
 "use client";
 
+import { Reveal } from "@/components/ui/reveal";
 import { useTranslation } from "@/lib/i18n";
 
 const STEPS = [
@@ -16,10 +17,12 @@ export function StartSteps() {
         <h2 className="text-[clamp(2.25rem,4.2vw,3.25rem)] text-[#111111]">{t("home.steps_title", "Set up in an afternoon")}</h2>
         <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="border-t border-[#B5B5B5] pt-5">
+            <li key={s.title}>
+              <Reveal delay={i * 0.1} className="border-t-2 border-[#FF5A1F] pt-5">
               <span className="font-display text-4xl font-bold leading-none text-[var(--brand-text)]">{i + 1}</span>
               <h3 className="mt-4 text-xl font-semibold text-[#111111]">{t(`home.step${i + 1}_title`, s.title)}</h3>
               <p className="mt-2 text-[#444444]">{t(`home.step${i + 1}_text`, s.text)}</p>
+              </Reveal>
             </li>
           ))}
         </ol>

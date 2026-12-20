@@ -4159,4 +4159,33 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get authPhotoText =>
       'मालिक, ट्रेनर और सदस्य, सबके लिए चेक-इन, भुगतान और वर्कआउट एक ही जगह।';
+
+  @override
+  String get authMobileShort => 'मोबाइल OTP';
+
+  @override
+  String get authEmailShort => 'ईमेल / पासवर्ड';
+
+  @override
+  String get authOr => 'या';
+
+  @override
+  String get authForOwner => 'जिम मालिक';
+
+  @override
+  String get authForMe => 'सिर्फ़ मैं';
+
+  @override
+  String get authOwnerTitle => 'पूरा जिम, एक स्क्रीन पर।';
+
+  @override
+  String get authOwnerText =>
+      'सदस्य, फ़ीस, चेक-इन और स्टाफ़। साइन इन करें और जिम खोलें।';
+
+  @override
+  String get authMeTitle => 'आपकी ट्रेनिंग, आपकी प्रगति।';
+
+  @override
+  String get authMeText =>
+      'वर्कआउट, दौड़, खाना और कदम। मुफ़्त, जिम हो या न हो।';
 }

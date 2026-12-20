@@ -18,23 +18,26 @@ import 'workouts/owner_workouts_view.dart';
 /// (tablet/desktop) and the More tab (phones).
 class OwnerTool {
   final IconData icon;
+
+  /// The sidebar section it sits in.
+  final String group;
   final String label;
   final String subtitle;
   final Widget page;
-  const OwnerTool(this.icon, this.label, this.subtitle, this.page);
+  const OwnerTool(this.icon, this.group, this.label, this.subtitle, this.page);
 }
 
 const ownerTools = [
-  OwnerTool(LucideIcons.dumbbell, 'Trainers', 'Team, clients and assignments', OwnerTrainersView()),
-  OwnerTool(LucideIcons.calendarDays, 'Classes', 'Schedule, bookings and check-ins', OwnerClassesView()),
-  OwnerTool(LucideIcons.calendarHeart, 'Events', 'Open days, challenges, who is coming', EventsView(manage: true)),
-  OwnerTool(LucideIcons.listChecks, 'Workouts', 'Programs and member assignments', OwnerWorkoutsView()),
-  OwnerTool(LucideIcons.receipt, 'Receipts & day close', 'Receipts, refunds, dues, cash count', OwnerFinanceToolsView()),
-  OwnerTool(LucideIcons.ticketPercent, 'Offers & coupons', 'Discount codes for joining', OwnerOffersView()),
-  OwnerTool(LucideIcons.chartColumn, 'Reports', 'Run, save and export reports', OwnerReportsView()),
-  OwnerTool(LucideIcons.target, 'CRM & leads', 'Enquiries, follow-ups, at-risk members', OwnerCrmView()),
-  OwnerTool(LucideIcons.megaphone, 'Broadcasts', 'Message all or some members', OwnerBroadcastsView()),
-  OwnerTool(LucideIcons.globe, 'Website', 'Your public gym page', OwnerWebsiteView()),
-  OwnerTool(LucideIcons.building2, 'Gym settings & billing', 'Profile, address, subscription', OwnerGymSettingsView()),
-  OwnerTool(LucideIcons.wrench, 'More gym tools', 'Check-in rules, renewals, staff roles, machines, imports', MoreGymToolsView()),
+  OwnerTool(LucideIcons.dumbbell, 'Team', 'Trainers', 'Team, clients and assignments', OwnerTrainersView()),
+  OwnerTool(LucideIcons.calendarDays, 'Training', 'Classes', 'Schedule, bookings and check-ins', OwnerClassesView()),
+  OwnerTool(LucideIcons.calendarHeart, 'Training', 'Events', 'Open days, challenges, who is coming', EventsView(manage: true)),
+  OwnerTool(LucideIcons.listChecks, 'Training', 'Workouts', 'Programs and member assignments', OwnerWorkoutsView()),
+  OwnerTool(LucideIcons.receipt, 'Money', 'Receipts & day close', 'Receipts, refunds, dues, cash count', OwnerFinanceToolsView()),
+  OwnerTool(LucideIcons.ticketPercent, 'Money', 'Offers & coupons', 'Discount codes for joining', OwnerOffersView()),
+  OwnerTool(LucideIcons.chartColumn, 'Money', 'Reports', 'Run, save and export reports', OwnerReportsView()),
+  OwnerTool(LucideIcons.target, 'Grow', 'CRM & leads', 'Enquiries, follow-ups, at-risk members', OwnerCrmView()),
+  OwnerTool(LucideIcons.megaphone, 'Grow', 'Broadcasts', 'Message all or some members', OwnerBroadcastsView()),
+  OwnerTool(LucideIcons.globe, 'Grow', 'Website', 'Your public gym page', OwnerWebsiteView()),
+  OwnerTool(LucideIcons.building2, 'Gym', 'Gym settings & billing', 'Profile, address, subscription', OwnerGymSettingsView()),
+  OwnerTool(LucideIcons.wrench, 'Gym', 'More gym tools', 'Check-in rules, renewals, staff roles, machines, imports', MoreGymToolsView()),
 ];

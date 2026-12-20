@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ import '../../../shared/widgets/repsi_card.dart';
 /// Sponsored partner offers. REPSI never takes payment here: tapping opens the partner's own store.
 /// Key: "category|merchant|search" (empty parts mean "any").
 final shopOffersProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String?>((ref, key) async {
+  ref.smooth();
   final parts = (key ?? '').split('|');
   String? part(int i) => parts.length > i && parts[i].isNotEmpty ? parts[i] : null;
   final res = await ref.watch(apiClientProvider).get(
@@ -34,6 +36,7 @@ final shopOffersProvider = FutureProvider.autoDispose.family<List<Map<String, dy
 
 /// Offers matched to the user's goal (from their personal fitness profile).
 final shopRecommendedProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get('/shop/recommended');
   final items = (res.data is Map ? (res.data as Map)['items'] : null) as List? ?? const [];
   return items.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();

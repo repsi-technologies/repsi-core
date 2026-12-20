@@ -879,3 +879,19 @@ td {
 
 /* Sign-in titles: sentence case, unlike page titles inside the app. */
 main h1.auth-title { font-size: clamp(2.5rem, 4vw, 3.25rem); line-height: 1; font-weight: 700; text-transform: none; }
+
+/* Home page motion. Nothing starts invisible, so a slow phone still shows the words at once. */
+@keyframes hero-rise { from { transform: translateY(22px); } to { transform: none; } }
+@keyframes hero-photo { from { transform: scale(1.1); } to { transform: scale(1); } }
+@keyframes hero-toast { 0% { opacity: 0; transform: translateY(-14px); } 100% { opacity: 1; transform: none; } }
+@keyframes strip { to { transform: translateX(-25%); } }
+.hero-rise > * { animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-rise > :nth-child(2) { animation-duration: 0.85s; }
+.hero-rise > :nth-child(n + 3) { animation-duration: 1s; }
+.hero-photo { animation: hero-photo 5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-toast { animation: hero-toast 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1.6s both; }
+.strip-track { animation: strip 28s linear infinite; }
+.strip-track:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise > *, .hero-photo, .hero-toast, .strip-track { animation: none; }
+}

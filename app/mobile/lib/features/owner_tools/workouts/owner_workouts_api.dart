@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -452,11 +453,11 @@ class WorkoutTemplate {
 final ownerWorkoutsApiProvider = Provider<OwnerWorkoutsApi>((ref) => OwnerWorkoutsApi(ref.watch(apiClientProvider)));
 
 final ownerTrainingOverviewProvider =
-    FutureProvider.autoDispose<TrainingOverview>((ref) => ref.watch(ownerWorkoutsApiProvider).overview());
+    FutureProvider.autoDispose<TrainingOverview>((ref) => (ref..smooth()).watch(ownerWorkoutsApiProvider).overview());
 
 /// Programs by status filter (null = all non-archived and archived alike, as the API returns them).
 final ownerProgramsProvider = FutureProvider.autoDispose
-    .family<List<GymProgram>, String?>((ref, status) => ref.watch(ownerWorkoutsApiProvider).programs(status: status));
+    .family<List<GymProgram>, String?>((ref, status) => (ref..smooth()).watch(ownerWorkoutsApiProvider).programs(status: status));
 
 final ownerWorkoutTemplatesProvider =
-    FutureProvider.autoDispose<List<WorkoutTemplate>>((ref) => ref.watch(ownerWorkoutsApiProvider).templates());
+    FutureProvider.autoDispose<List<WorkoutTemplate>>((ref) => (ref..smooth()).watch(ownerWorkoutsApiProvider).templates());

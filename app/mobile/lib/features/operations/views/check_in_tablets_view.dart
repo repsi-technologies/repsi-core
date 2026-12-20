@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +31,7 @@ class CheckInTablet {
 }
 
 final checkInTabletsProvider = FutureProvider.autoDispose<List<CheckInTablet>>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get<List<dynamic>>('/attendance/kiosks');
   return (res.data ?? const []).whereType<Map<String, dynamic>>().map(CheckInTablet.fromJson).toList();
 });

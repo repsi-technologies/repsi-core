@@ -11,6 +11,7 @@ import 'app/theme/app_theme.dart';
 import 'app/theme/app_typography.dart';
 import 'core/localization/locale_provider.dart';
 import 'core/providers/session_reset.dart';
+import 'core/providers/smooth_cache.dart';
 import 'core/providers/storage_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'features/auth/providers/auth_provider.dart';
@@ -48,6 +49,11 @@ class RepsiApp extends ConsumerWidget {
     ref.listen(authProvider.select((s) => s.user?.id), (previous, next) {
       if (previous != null && previous != next) resetSessionProviders(ref);
     });
+    // Another gym, or personal mode, for the same person: forget the pages kept for the last one.
+    ref.listen(
+      authProvider.select((s) => (s.user?.id, s.activeWorkspaceId, s.user?.workspaceId, s.user?.role, s.user?.fitnessMode)),
+      (previous, next) => clearSmoothCache(),
+    );
     final themeMode = ref.watch(themeNotifierProvider);
     // Changing the language rebuilds the whole tree in place: no restart needed.
     final language = ref.watch(localeNotifierProvider);

@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_endpoints.dart';
 import '../../../core/providers/api_provider.dart';
@@ -14,6 +15,7 @@ import '../../../l10n/l10n.dart';
 /// auto-disposed families, so nothing outlives the screen or carries over between gyms.
 
 final memberDetailProvider = FutureProvider.autoDispose.family<MemberModel, String>((ref, id) {
+  ref.smooth();
   return ref.watch(memberServiceProvider).getMemberById(id);
 });
 
@@ -51,6 +53,7 @@ class VisitItem {
 DateTime? _date(Object? v) => parseApiDateTime(v);
 
 final memberVisitsProvider = FutureProvider.autoDispose.family<MemberVisits, String>((ref, id) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get('/attendance/member/$id');
   final j = res.data as Map<String, dynamic>;
   final recent = (j['recent_sessions'] as List<dynamic>? ?? const [])
@@ -93,6 +96,7 @@ class MemberPayment {
 }
 
 final memberPaymentsListProvider = FutureProvider.autoDispose.family<List<MemberPayment>, String>((ref, id) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get('${ApiEndpoints.payments}/', queryParameters: {'member_id': id});
   return (res.data as List<dynamic>? ?? const [])
       .whereType<Map<String, dynamic>>()
@@ -147,6 +151,7 @@ class MemberHistoryEntry {
 }
 
 final memberHistoryProvider = FutureProvider.autoDispose.family<List<MemberHistoryEntry>, String>((ref, id) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get('${ApiEndpoints.members}/$id/history', queryParameters: {'limit': 100});
   return (res.data as List<dynamic>? ?? const [])
       .whereType<Map<String, dynamic>>()
@@ -170,6 +175,7 @@ class MemberNoteItem {
 }
 
 final memberNotesProvider = FutureProvider.autoDispose.family<List<MemberNoteItem>, String>((ref, id) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get('${ApiEndpoints.members}/$id/notes');
   return (res.data as List<dynamic>? ?? const [])
       .whereType<Map<String, dynamic>>()
@@ -191,6 +197,7 @@ class PlanOption {
 }
 
 final membershipPlansProvider = FutureProvider.autoDispose<List<PlanOption>>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get(ApiEndpoints.membershipPlans);
   return (res.data as List<dynamic>? ?? const [])
       .whereType<Map<String, dynamic>>()

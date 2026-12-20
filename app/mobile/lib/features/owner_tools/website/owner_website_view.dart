@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -26,7 +27,7 @@ final _money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigi
 
 /// Trainers shown on the site: the gym's active trainers (same call as the web builder, GET /trainers).
 final _siteTrainersProvider =
-    FutureProvider.autoDispose<List<CoachProfile>>((ref) => ref.watch(coachingApiProvider).gymTrainers());
+    FutureProvider.autoDispose<List<CoachProfile>>((ref) => (ref..smooth()).watch(coachingApiProvider).gymTrainers());
 
 class _Template {
   const _Template(this.id, this.name, this.category, this.accent, this.dark);

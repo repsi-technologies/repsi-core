@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -189,10 +190,10 @@ class NutritionDay {
 final coachingRepositoryProvider = Provider<CoachingRepository>((ref) => CoachingRepository(ref.watch(apiClientProvider)));
 
 final trainerClientsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
-    (ref) => ref.watch(coachingRepositoryProvider).trainerClients());
+    (ref) => (ref..smooth()).watch(coachingRepositoryProvider).trainerClients());
 
 final conversationsProvider = FutureProvider.autoDispose<List<Conversation>>(
-    (ref) => ref.watch(coachingRepositoryProvider).conversations());
+    (ref) => (ref..smooth()).watch(coachingRepositoryProvider).conversations());
 
 final nutritionDayProvider = FutureProvider.autoDispose.family<NutritionDay, String?>(
-    (ref, memberId) => ref.watch(coachingRepositoryProvider).day(memberId: memberId));
+    (ref, memberId) => (ref..smooth()).watch(coachingRepositoryProvider).day(memberId: memberId));

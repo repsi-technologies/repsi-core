@@ -49,22 +49,38 @@ class AuthOptions extends StatelessWidget {
           ),
           onPressed: busy ? null : onGoogle,
         ),
-        const SizedBox(height: AppSpacing.md),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: _Tile(icon: Icons.phone_iphone_rounded, label: l.continueWithMobile, onPressed: busy ? null : onMobile)),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: _Tile(
-                  icon: Icons.key_rounded,
-                  label: signUp ? l.useEmailPassword : l.mobileAndPassword,
-                  onPressed: busy ? null : onEmail,
-                ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(children: [
+            Expanded(child: Divider(height: 1, color: p.border)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Text(l.authOr, style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+            ),
+            Expanded(child: Divider(height: 1, color: p.border)),
+          ]),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: _SmallOption(
+                icon: Icons.phone_iphone_rounded,
+                label: l.authMobileShort,
+                description: l.continueWithMobile,
+                onPressed: busy ? null : onMobile,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: _SmallOption(
+                icon: Icons.mail_outline_rounded,
+                label: l.authEmailShort,
+                // Signing in also takes a mobile number with the password.
+                description: signUp ? l.useEmailPassword : l.mobileAndPassword,
+                onPressed: busy ? null : onEmail,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
@@ -76,34 +92,39 @@ class AuthOptions extends StatelessWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
+class _SmallOption extends StatelessWidget {
   final IconData icon;
   final String label;
+
+  /// The full wording, for screen readers and the tooltip.
+  final String description;
   final VoidCallback? onPressed;
-  const _Tile({required this.icon, required this.label, this.onPressed});
+  const _SmallOption({required this.icon, required this.label, required this.description, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: p.text,
-        minimumSize: const Size(0, 104),
-        padding: const EdgeInsets.all(14),
-        visualDensity: VisualDensity.standard,
-        alignment: Alignment.topLeft,
-        side: BorderSide(color: p.text),
-        shape: const RoundedRectangleBorder(),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Icon(icon, size: 22, color: p.text),
-          const SizedBox(height: AppSpacing.md),
-          Text(label, style: AppTypography.labelLarge.copyWith(color: p.text, height: 1.25)),
-        ],
+    return Tooltip(
+      message: description,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: p.text,
+          minimumSize: const Size(0, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          visualDensity: VisualDensity.standard,
+          side: BorderSide(color: p.borderStrong),
+          shape: const RoundedRectangleBorder(),
+        ),
+        // One line on every phone and in every language: it shrinks a little before it would wrap.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 20, color: p.text),
+            const SizedBox(width: 8),
+            Text(label, maxLines: 1, style: AppTypography.labelLarge.copyWith(color: p.text)),
+          ]),
+        ),
       ),
     );
   }

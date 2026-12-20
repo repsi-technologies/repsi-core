@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
@@ -91,5 +92,6 @@ final attendanceProvider =
 /// and never outlives the session that fetched it.
 final myAttendanceProvider =
     FutureProvider.autoDispose<MemberAttendance>((ref) {
+  ref.smooth();
   return ref.watch(attendanceServiceProvider).getMyAttendance();
 });

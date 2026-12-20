@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_endpoints.dart';
@@ -47,6 +48,7 @@ class MemberSelf {
 }
 
 final memberSelfProvider = FutureProvider.autoDispose<MemberSelf>((ref) async {
+  ref.smooth();
   final response =
       await ref.watch(apiClientProvider).get(ApiEndpoints.myMemberProfile);
   return MemberSelf.fromJson(response.data as Map<String, dynamic>);

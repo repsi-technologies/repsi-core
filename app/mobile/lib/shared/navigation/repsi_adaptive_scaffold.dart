@@ -340,7 +340,7 @@ class RepsiSideNav extends StatelessWidget {
     final active = palette.text;
 
     return Container(
-      width: extended ? 240 : 76,
+      width: extended ? 248 : 76,
       decoration: BoxDecoration(
         color: palette.surface,
         border: Border(right: BorderSide(color: palette.border)),
@@ -365,7 +365,7 @@ class RepsiSideNav extends StatelessWidget {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                 children: [
                   for (var i = 0; i < items.length; i++)
                     // "More" is a phone tab: on wide screens its pages are sidebar links.
@@ -382,19 +382,18 @@ class RepsiSideNav extends StatelessWidget {
                     if (i == 0 || links[i].group != links[i - 1].group)
                       extended && links[i].group != null
                           ? Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 18, 12, 6),
+                              padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
                               child: Text(
-                                links[i].group!.toUpperCase(),
+                                links[i].group!,
                                 style: AppTypography.caption.copyWith(
-                                  fontSize: 11,
-                                  letterSpacing: 0.6,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: palette.textMuted,
                                 ),
                               ),
                             )
                           : Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
                               child: Divider(height: 1, color: palette.border),
                             ),
                     _tile(
@@ -445,11 +444,11 @@ class RepsiSideNav extends StatelessWidget {
         borderRadius: BorderRadius.circular(0),
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: extended ? 12 : 0, vertical: 11),
+          padding: EdgeInsets.symmetric(horizontal: extended ? 12 : 0, vertical: extended ? 9 : 11),
           child: Row(
             mainAxisAlignment: extended ? MainAxisAlignment.start : MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 20, color: color),
+              Icon(icon, size: extended ? 18 : 20, color: color),
               if (extended) ...[
                 const SizedBox(width: 12),
                 Expanded(
@@ -472,7 +471,7 @@ class RepsiSideNav extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 2),
       child: Semantics(
         selected: selected,
         button: true,

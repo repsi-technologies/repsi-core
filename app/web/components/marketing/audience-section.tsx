@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 
+import { Reveal } from "@/components/ui/reveal";
 import { useTranslation } from "@/lib/i18n";
 
 const AUDIENCES = [
@@ -21,13 +22,15 @@ export function AudienceSection() {
           {t("home.audience_text", "Cash, UPI and card in one place. Reminders on WhatsApp. English, Tamil, Malayalam and Hindi.")}
         </p>
         <ul className="mt-10 grid gap-x-6 gap-y-10 md:grid-cols-3">
-          {AUDIENCES.map((a) => (
+          {AUDIENCES.map((a, i) => (
             <li key={a.id}>
+              <Reveal delay={i * 0.08} className="group">
               <div className="relative aspect-[4/3] overflow-hidden bg-[#EDEDED] md:aspect-[4/5]">
-                <Image src={a.photo} alt="" fill sizes="(min-width: 768px) 390px, 100vw" className={`object-cover ${a.at}`} />
+                <Image src={a.photo} alt="" fill sizes="(min-width: 768px) 390px, 100vw" className={`object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none ${a.at}`} />
               </div>
               <h3 className="mt-5 text-xl font-semibold text-[#111111]">{t(`home.audience_${a.id}`, a.title)}</h3>
               <p className="mt-1.5 text-[#444444]">{t(`home.audience_${a.id}_text`, a.text)}</p>
+              </Reveal>
             </li>
           ))}
         </ul>

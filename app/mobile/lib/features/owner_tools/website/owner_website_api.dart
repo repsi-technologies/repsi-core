@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -158,4 +159,4 @@ class GymWebsite {
 
 final ownerWebsiteApiProvider = Provider<OwnerWebsiteApi>((ref) => OwnerWebsiteApi(ref.watch(apiClientProvider)));
 
-final ownerWebsiteProvider = FutureProvider.autoDispose<GymWebsite>((ref) => ref.watch(ownerWebsiteApiProvider).load());
+final ownerWebsiteProvider = FutureProvider.autoDispose<GymWebsite>((ref) => (ref..smooth()).watch(ownerWebsiteApiProvider).load());

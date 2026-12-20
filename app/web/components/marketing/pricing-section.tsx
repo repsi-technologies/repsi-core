@@ -55,7 +55,7 @@ export function PricingSection() {
             <Link
               href="/signup"
               onClick={() => rememberChoice(cycle, extras)}
-              className="mt-5 flex h-[52px] items-center justify-center bg-[var(--primary)] px-5 text-base font-semibold text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)]"
+              className="mt-5 flex h-[52px] items-center justify-center bg-[#FF5A1F] px-5 text-base font-semibold text-[#111111] transition-colors hover:bg-[#FF7A47]"
             >
               {t("pricing_preview.cta_start", "Start 14-day Free Trial")}
             </Link>

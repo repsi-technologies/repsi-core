@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,11 +25,13 @@ final adminHealthProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
 );
 
 final adminGymsProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>((ref, q) async {
+  ref.smooth();
   final list = await _get<List>(ref, '/superadmin/workspaces', query: {if (q.isNotEmpty) 'q': q, 'limit': 200});
   return [for (final e in list) Map<String, dynamic>.from(e as Map)];
 });
 
 final adminUsersProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>((ref, q) async {
+  ref.smooth();
   final list = await _get<List>(ref, '/superadmin/users', query: {if (q.isNotEmpty) 'q': q, 'limit': 200});
   return [for (final e in list) Map<String, dynamic>.from(e as Map)];
 });

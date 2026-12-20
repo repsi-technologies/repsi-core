@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/config/app_config.dart';
 import '../../../core/providers/api_provider.dart';
@@ -28,6 +29,7 @@ class AttendanceToday {
 }
 
 final attendanceTodayProvider = FutureProvider.autoDispose<AttendanceToday>((ref) async {
+  ref.smooth();
   final j = (await ref.watch(apiClientProvider).get('/attendance/summary')).data as Map<String, dynamic>;
   return AttendanceToday(
     total: (j['today_total'] as num?)?.toInt() ?? 0,
@@ -61,6 +63,7 @@ class InsidePerson {
 }
 
 final insideListProvider = FutureProvider.autoDispose<List<InsidePerson>>((ref) async {
+  ref.smooth();
   final list = (await ref.watch(apiClientProvider).get('/attendance/currently-inside')).data as List<dynamic>? ?? const [];
   return list
       .whereType<Map<String, dynamic>>()
@@ -127,6 +130,7 @@ String leadStageLabel(String status) {
 }
 
 final leadsProvider = FutureProvider.autoDispose.family<List<LeadItem>, String>((ref, status) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get('/crm/leads', queryParameters: {
     'page_size': 100,
     if (status.isNotEmpty) 'status': status,
@@ -156,6 +160,7 @@ class GymQr {
 }
 
 final gymQrProvider = FutureProvider.autoDispose<GymQr>((ref) async {
+  ref.smooth();
   final j = (await ref.watch(apiClientProvider).get('/attendance/qr')).data as Map<String, dynamic>;
   return GymQr(payload: j['payload']?.toString() ?? '', label: j['label']?.toString() ?? L10n.current.qrGymCheckIn, expiresAt: _dt(j['expires_at']));
 });
@@ -171,6 +176,7 @@ class TeamPerson {
 }
 
 final teamProvider = FutureProvider.autoDispose<List<TeamPerson>>((ref) async {
+  ref.smooth();
   final list = (await ref.watch(apiClientProvider).get('/team')).data as List<dynamic>? ?? const [];
   return list
       .whereType<Map<String, dynamic>>()

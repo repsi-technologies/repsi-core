@@ -47,6 +47,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
   }
 
   _Method _method = _Method.choose;
+  AuthAudience _audience = AuthAudience.owner;
   bool _sendingCode = false;
   String? _phoneError;
   bool _lastMethodWasGoogle = false;
@@ -193,6 +194,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
       child: AuthLayout(
         showBack: false,
         photoHeader: _method == _Method.choose,
+        audience: _audience,
         leading: RepsiWhiteLogo(height: 28, color: textColor),
         footer: Column(
           mainAxisSize: MainAxisSize.min,
@@ -201,7 +203,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
             // One door for everyone: new numbers get an account, then pick gym owner, individual
             // or gym member once. Nothing to choose before signing in.
             Text(
-              'New here? Just continue. You choose gym owner or personal fitness next.',
+              _audience == AuthAudience.owner
+                  ? 'New here? Just continue, then add your gym. It takes about 3 minutes.'
+                  : 'New here? Just continue. Your free account is ready in a minute.',
               style: AppTypography.bodySmall.copyWith(color: secondary, height: 1.4),
             ),
             if (kDebugMode) ...[
@@ -213,6 +217,10 @@ class _LoginViewState extends ConsumerState<LoginView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_method == _Method.choose) ...[
+              AuthAudienceSwitch(value: _audience, onChanged: busy ? null : (a) => setState(() => _audience = a)),
+              const SizedBox(height: AppSpacing.xxl),
+            ],
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               layoutBuilder: (current, previous) => Stack(
@@ -224,7 +232,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 title: _method == _Method.email ? context.l10n.welcomeBack : 'Welcome to REPSI',
                 subtitle: Text(
                   switch (_method) {
-                    _Method.choose => 'Sign in, or create your free account.',
+                    _Method.choose => _audience == AuthAudience.owner
+                        ? 'Sign in to run your gym. Staff and trainers too.'
+                        : 'Sign in to train on your own or with your gym.',
                     _Method.mobile => 'We send a 6-digit code to your number on WhatsApp.',
                     _Method.email => context.l10n.loginPasswordSubtitle,
                   },

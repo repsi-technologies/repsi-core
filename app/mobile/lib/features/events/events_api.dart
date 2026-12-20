@@ -1,3 +1,4 @@
+import '../../core/providers/smooth_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/config/app_config.dart';
@@ -48,11 +49,13 @@ typedef EventGuest = ({String name, String? phone, String? avatarUrl});
 
 /// 'upcoming' or 'past'.
 final gymEventsProvider = FutureProvider.autoDispose.family<List<GymEvent>, String>((ref, scope) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get<List<dynamic>>('/events', queryParameters: {'scope': scope});
   return (res.data ?? const []).whereType<Map<String, dynamic>>().map(GymEvent.fromJson).toList();
 });
 
 final eventGuestsProvider = FutureProvider.autoDispose.family<List<EventGuest>, String>((ref, id) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get<List<dynamic>>('/events/$id/attendees');
   return [
     for (final j in (res.data ?? const []).whereType<Map<String, dynamic>>())

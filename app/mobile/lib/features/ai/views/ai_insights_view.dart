@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_colors.dart';
@@ -29,6 +30,7 @@ class BusinessInsights {
 /// GET /ai/insights: a short read of the gym's own numbers, written by the AI model when it is
 /// configured and by fixed rules otherwise (`source` says which).
 final businessInsightsProvider = FutureProvider.autoDispose<BusinessInsights>((ref) async {
+  ref.smooth();
   final j = (await ref.watch(apiClientProvider).get('/ai/insights')).data as Map<String, dynamic>;
   List<String> list(Object? v) => (v as List<dynamic>? ?? const []).map((e) => e.toString()).toList();
   return BusinessInsights(

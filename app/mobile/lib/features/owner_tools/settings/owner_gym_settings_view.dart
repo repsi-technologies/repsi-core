@@ -440,7 +440,7 @@ class _BillingCard extends ConsumerWidget {
   Future<void> _manage(BuildContext context, WidgetRef ref) async {
     bool enabled;
     try {
-      enabled = await ref.read(ownerCheckoutEnabledProvider.future);
+      enabled = await ref.refresh(ownerCheckoutEnabledProvider.future);
     } catch (_) {
       enabled = false;
     }

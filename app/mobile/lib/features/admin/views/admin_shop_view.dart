@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,11 +7,13 @@ import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
 
 final _adminOffersProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get('/shop/admin/offers');
   return (res.data as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
 });
 
 final _adminShopStatsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get('/shop/admin/stats', queryParameters: {'days': 30});
   return Map<String, dynamic>.from(res.data as Map);
 });

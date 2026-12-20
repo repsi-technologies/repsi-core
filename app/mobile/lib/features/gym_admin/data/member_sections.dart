@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -91,6 +92,7 @@ final memberSectionsApiProvider = Provider<MemberSectionsApi>((ref) => MemberSec
 
 /// Active sections (built-ins first). Falls back to the built-ins if the request fails.
 final memberSectionsProvider = FutureProvider.autoDispose<List<MemberSection>>((ref) async {
+  ref.smooth();
   try {
     return await ref.watch(memberSectionsApiProvider).list();
   } catch (_) {

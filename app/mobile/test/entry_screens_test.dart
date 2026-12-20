@@ -58,7 +58,7 @@ Future<void> _chooseMobile(WidgetTester tester) async {
   final otp = tester.getCenter(find.byType(OutlinedButton).at(0));
   final password = tester.getCenter(find.byType(OutlinedButton).at(1));
   expect(google < otp.dy && otp.dy == password.dy && otp.dx < password.dx, isTrue);
-  await tester.tap(find.text('Mobile number with OTP'));
+  await tester.tap(find.text('Mobile OTP'));
   await tester.pumpAndSettle();
 }
 
@@ -243,8 +243,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your session has expired. Please sign in again.'), findsWidgets);
 
-    await tester.ensureVisible(find.text('Mobile number and password'));
-    await tester.tap(find.text('Mobile number and password'));
+    await tester.ensureVisible(find.text('Email / password'));
+    await tester.tap(find.text('Email / password'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
 

@@ -1,3 +1,4 @@
+import '../../../core/providers/smooth_cache.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -110,6 +111,7 @@ final activityHistoryProvider =
 typedef StatsQuery = ({String period, String sport});
 
 final activityStatsProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, StatsQuery>((ref, q) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get(
     ApiEndpoints.personalActivityStats,
     queryParameters: {'period': q.period, 'sport': q.sport},
@@ -118,16 +120,19 @@ final activityStatsProvider = FutureProvider.autoDispose.family<Map<String, dyna
 });
 
 final personalRecordsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get(ApiEndpoints.personalRecords);
   return Map<String, dynamic>.from((res.data as Map)['sports'] as Map? ?? const {});
 });
 
 final activityRecordsProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>((ref, id) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get(ApiEndpoints.personalActivityRecords(id));
   return [for (final r in (res.data as Map)['records'] as List) Map<String, dynamic>.from(r as Map)];
 });
 
 final activityByIdProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, id) async {
+  ref.smooth();
   final res = await ref.watch(apiClientProvider).get(ApiEndpoints.personalActivityDetail(id));
   return Map<String, dynamic>.from(res.data as Map);
 });

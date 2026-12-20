@@ -753,7 +753,7 @@ void _showError(BuildContext context, Object e) {
 }
 
 Future<void> _showRenew(BuildContext context, WidgetRef ref, MemberModel member) async {
-  final plans = await ref.read(membershipPlansProvider.future).catchError((Object e) {
+  final plans = await ref.refresh(membershipPlansProvider.future).catchError((Object e) {
     if (context.mounted) _showError(context, e);
     return <PlanOption>[];
   });

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, Plus } from "lucide-react";
 
-import { CTA } from "@/components/marketing/home-hero";
+import { TrialButton } from "@/components/marketing/home-hero";
 import { FeaturePicture } from "@/components/pay/feature-picture";
 import { FLEX_CATALOG, perMonth, previewTotal, rememberChoice, setExtra, type Extras } from "@/lib/flex-plan";
 import { useTranslation } from "@/lib/i18n";
@@ -78,7 +78,7 @@ export function HomePricing() {
           </p>
           <p className="mt-2 text-[#444444]">{t("home.price_save", "Pay yearly and save 35%.")}</p>
           <div className="mt-6 grid gap-3">
-            <Link href="/signup" onClick={() => rememberChoice("monthly", extras)} className={CTA}>{t("home.start_trial", "Start free trial")}</Link>
+            <TrialButton onClick={() => rememberChoice("monthly", extras)} label={t("home.start_trial", "Start free trial")} />
             <Link href="/pricing" className="py-2 text-center font-semibold text-[#111111] underline underline-offset-4">{t("home.price_all", "See all extras and prices")}</Link>
           </div>
         </div>

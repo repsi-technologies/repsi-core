@@ -8,6 +8,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/photo_banner.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../data/admin_api.dart';
@@ -76,23 +77,26 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    return Row(
+    return PhotoBanner(
+      photo: 'assets/images/banner_admin.webp',
+      minHeight: 120,
+      child: Row(
       children: [
         Expanded(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(context.l10n.systemAdmin,
-                  style: AppTypography.heading.copyWith(fontSize: 26, fontWeight: FontWeight.w700, color: p.text)),
+                  style: AppTypography.heading.copyWith(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white)),
               const SizedBox(height: 2),
-              Text(context.l10n.platformMetrics, style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+              Text(context.l10n.platformMetrics, style: AppTypography.bodySmall.copyWith(color: const Color(0xDEFFFFFF))),
             ],
           ),
         ),
-        IconButton(tooltip: 'Refresh', onPressed: onRefresh, icon: Icon(LucideIcons.refreshCw, size: 18, color: p.textSecondary)),
+        IconButton(tooltip: 'Refresh', onPressed: onRefresh, icon: const Icon(LucideIcons.refreshCw, size: 18, color: Colors.white)),
       ],
-    );
+    ));
   }
 }
 
@@ -108,6 +112,7 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final money = NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹', decimalDigits: 1);
+    String rupees(double v) => v == 0 ? '₹0' : money.format(v);
     final count = NumberFormat.decimalPattern('en_IN');
     final growth = _d('mrr_growth_pct');
     final stats = [
@@ -116,11 +121,11 @@ class _Body extends StatelessWidget {
       _Stat('Paying gyms', count.format(_i('paid_gyms')), '${_i('trial_gyms')} on trial', LucideIcons.badgeCheck),
       _Stat('Members', count.format(_i('total_members')), '+${_i('new_users_this_month')} new users this month', LucideIcons.users),
       _Stat('Trainers', count.format(_i('total_trainers')), 'Across all gyms', LucideIcons.dumbbell),
-      _Stat('Platform revenue', money.format(_d('monthly_revenue')),
-          '${growth >= 0 ? '+' : ''}${growth.toStringAsFixed(1)}% vs last month', LucideIcons.wallet,
+      _Stat('Platform revenue', rupees(_d('monthly_revenue')),
+          growth == 0 ? 'Same as last month' : '${growth > 0 ? '+' : ''}${growth.toStringAsFixed(1)}% vs last month', LucideIcons.wallet,
           accent: true),
       _Stat('New gyms', count.format(_i('new_gyms_this_month')), 'This month', LucideIcons.trendingUp),
-      _Stat('Failed payments', count.format(_i('failed_payments_count')), money.format(_d('failed_payments_amount')),
+      _Stat('Failed payments', count.format(_i('failed_payments_count')), rupees(_d('failed_payments_amount')),
           LucideIcons.circleAlert,
           warn: _i('failed_payments_count') > 0),
       _Stat('Alerts', count.format(_i('system_alerts')), 'System alerts', LucideIcons.bellRing, warn: _i('system_alerts') > 0),
@@ -276,6 +281,18 @@ class _Bars extends StatelessWidget {
   }
 }
 
+/// Audit details are stored as JSON; an admin only needs who did it.
+String _activityDetail(Object? raw) {
+  final text = '${raw ?? ''}'.trim();
+  if (!text.startsWith('{')) return text;
+  return RegExp(r'"email"\s*:\s*"([^"]+)"').firstMatch(text)?.group(1) ?? '';
+}
+
+String _activityTime(Object? raw) {
+  final at = DateTime.tryParse('${raw ?? ''}')?.toLocal();
+  return at == null ? '${raw ?? ''}' : DateFormat('d MMM, h:mm a').format(at);
+}
+
 class _Activity extends StatelessWidget {
   final List<Map<String, dynamic>> items;
   const _Activity({required this.items});
@@ -299,11 +316,12 @@ class _Activity extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('${e['title'] ?? ''}', style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w600)),
-                      Text('${e['subtitle'] ?? ''}', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                      if (_activityDetail(e['subtitle']) case final detail when detail.isNotEmpty)
+                        Text(detail, style: AppTypography.caption.copyWith(color: p.textSecondary)),
                     ],
                   ),
                 ),
-                Text('${e['timestamp'] ?? ''}', style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
+                Text(_activityTime(e['timestamp']), style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
               ],
             ),
           ),
