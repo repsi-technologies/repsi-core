@@ -102,6 +102,9 @@ class SaasSubscription(Base, TimestampMixin):
     cancel_requested_at = Column(DateTime(timezone=True), nullable=True)
     pending_plan_id = Column(String(36), ForeignKey("saas_plan.id", ondelete="RESTRICT"), nullable=True)
     pending_billing_cycle = Column(String(20), nullable=True)
+    # Extras on the Basic plan, {addon code: quantity} (saas_catalog.ADDONS). Null on the old packages.
+    addons = Column(JSON(none_as_null=True), nullable=True)
+    pending_addons = Column(JSON(none_as_null=True), nullable=True)  # takes effect with pending_plan_id
 
     # Founder price lock: renewals of the same plan/cycle charge this instead of the catalogue price.
     price_override_minor = Column(BigInteger, nullable=True)
@@ -140,6 +143,9 @@ class SaasOrder(Base, TimestampMixin):
     currency = Column(String(3), nullable=False)
     amount_minor = Column(BigInteger, nullable=False)  # total charged, tax included
     tax_minor = Column(BigInteger, nullable=True)  # null until tax is enabled
+    addons = Column(JSON(none_as_null=True), nullable=True)  # extras active once paid
+    next_addons = Column(JSON(none_as_null=True), nullable=True)  # extras from the next period, when some are dropped
+    line_items = Column(JSON(none_as_null=True), nullable=True)  # what was bought, at the price paid then
     status = Column(String(20), nullable=False, default="created")
     needs_review = Column(Boolean, nullable=False, default=False)  # e.g. verified payment after expiry
     idempotency_key = Column(String(100), nullable=False)

@@ -97,8 +97,8 @@ class ExpiringMembershipItem(BaseModel):
     membership_id: str
     member_id: str
     member_name: str
-    phone: str
-    email: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
     plan_name: str
     start_date: date
     end_date: date
@@ -110,8 +110,8 @@ class ExpiringMembershipItem(BaseModel):
 class RenewalReminderItem(BaseModel):
     member_id: str
     member_name: str
-    phone: str
-    email: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
     plan_name: str
     expiry_date: date
     days_remaining: int

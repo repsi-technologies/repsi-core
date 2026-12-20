@@ -39,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/changelog", 0.4, "weekly"),
     entry("/privacy", 0.2, "yearly"),
     entry("/terms", 0.2, "yearly"),
+    entry("/delete-account", 0.2, "yearly"),
     ...Object.keys(FEATURES_DATA).map((slug) => entry(`/features/${slug}`, 0.85)),
     ...Object.keys(SOLUTIONS_DATA)
       .filter((slug) => !(slug in SOLUTION_ALIASES))

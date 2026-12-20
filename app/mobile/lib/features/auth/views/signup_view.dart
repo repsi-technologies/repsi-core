@@ -12,7 +12,6 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../../../l10n/l10n.dart';
-import '../../../shared/widgets/google_logo_icon.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_code_field.dart';
 import '../../../shared/widgets/repsi_error_banner.dart';
@@ -20,14 +19,16 @@ import '../../../shared/widgets/repsi_text_field.dart';
 import '../../../shared/widgets/whatsapp_mark.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_layout.dart';
+import '../widgets/auth_options.dart';
 import '../post_sign_in.dart';
 import 'verify_otp_view.dart';
 
-enum _Step { choose, emailDetails, emailCode }
+enum _Step { choose, mobile, emailDetails, emailCode }
 
 /// Account sign-up for one journey ([accountType] `independent` or `gym_owner`), one decision
 /// per screen:
-/// 1. choose: mobile number → WhatsApp code (default), or Google, or email;
+/// 1. choose: Google first, then a mobile number, then email;
+///    mobile: the number, then a WhatsApp code;
 /// 2. emailDetails: name, email, password;
 /// 3. emailCode: the 6-digit code sent to that email.
 /// The WhatsApp path continues on the shared verify-code and complete-profile screens.
@@ -117,9 +118,11 @@ class _SignupViewState extends ConsumerState<SignupView> {
     });
     try {
       // 'auth' (not 'login') so a number without an account can sign up.
-      final challenge = await ref.read(authServiceProvider).requestPhoneOtp(phone: number, country: 'IN', purpose: 'auth');
+      final challenge =
+          await ref.read(authServiceProvider).requestPhoneOtp(phone: number, country: 'IN', purpose: 'auth');
       if (!mounted) return;
-      context.push(RouteNames.verifyOtp, extra: VerifyOtpArgs(challenge: challenge, nationalNumber: number, purpose: 'auth'));
+      context.push(RouteNames.verifyOtp,
+          extra: VerifyOtpArgs(challenge: challenge, nationalNumber: number, purpose: 'auth'));
     } catch (e) {
       if (mounted) setState(() => _error = _messageFor(e, context.l10n.codeSendFailed));
     } finally {
@@ -146,14 +149,17 @@ class _SignupViewState extends ConsumerState<SignupView> {
       _error = null;
     });
     try {
-      final res = await ref.read(authServiceProvider).requestEmailOtp(email: _emailController.text.trim(), purpose: 'auth');
+      final res =
+          await ref.read(authServiceProvider).requestEmailOtp(email: _emailController.text.trim(), purpose: 'auth');
       if (!mounted) return;
       _codeController.clear();
       _testMode = res['test_mode'] == true;
       _startCountdown((res['resend_in'] as num?)?.toInt() ?? 60);
       setState(() => _step = _Step.emailCode);
     } catch (e) {
-      if (mounted) setState(() => _error = _messageFor(e, 'We couldn\'t send the email code. Check the address and try again.'));
+      if (mounted) {
+        setState(() => _error = _messageFor(e, 'We couldn\'t send the email code. Check the address and try again.'));
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -192,8 +198,12 @@ class _SignupViewState extends ConsumerState<SignupView> {
 
     final (title, subtitle) = switch (_step) {
       _Step.choose => _owner
-          ? ('Create your gym account', "Start with your account. Next you'll add your gym's details; it takes about 3 minutes.")
+          ? (
+              'Create your gym account',
+              "Start with your account. Next you'll add your gym's details; it takes about 3 minutes."
+            )
           : ('Create your free account', 'Track workouts, runs, steps and meals. No gym needed.'),
+      _Step.mobile => ('What\'s your mobile number?', 'We send a 6-digit code to it on WhatsApp.'),
       _Step.emailDetails => ('Sign up with email', 'We\'ll email you a 6-digit code to confirm it\'s you.'),
       _Step.emailCode => ('Check your email', 'Enter the code we sent to ${_emailController.text.trim()}.'),
     };
@@ -220,7 +230,8 @@ class _SignupViewState extends ConsumerState<SignupView> {
                   borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-                    child: Text('Sign in', style: AppTypography.bodySmall.copyWith(color: link, fontWeight: FontWeight.w600)),
+                    child: Text('Sign in',
+                        style: AppTypography.bodySmall.copyWith(color: link, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
@@ -229,18 +240,11 @@ class _SignupViewState extends ConsumerState<SignupView> {
               TextButton(
                 onPressed: () => context.pushReplacement(RouteNames.signupAs(_owner ? 'independent' : 'gym_owner')),
                 child: Text(
-                  _owner ? 'Just tracking your own fitness? Sign up as an individual' : 'Own a gym? Create a gym account instead',
+                  _owner
+                      ? 'Just tracking your own fitness? Sign up as an individual'
+                      : 'Own a gym? Create a gym account instead',
                   textAlign: TextAlign.center,
                   style: AppTypography.bodySmall.copyWith(color: link, fontWeight: FontWeight.w600),
-                ),
-              ),
-            if (_step == _Step.choose && !_owner)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  'Gym member? Your gym adds you — just sign in with the number they registered.',
-                  textAlign: TextAlign.center,
-                  style: AppTypography.caption.copyWith(color: secondary),
                 ),
               ),
           ],
@@ -259,7 +263,14 @@ class _SignupViewState extends ConsumerState<SignupView> {
               child: KeyedSubtree(
                 key: ValueKey(_step),
                 child: switch (_step) {
-                  _Step.choose => _choose(loading),
+                  _Step.choose => AuthOptions(
+                      busy: loading || _sending,
+                      googleLoading: loading,
+                      onGoogle: _google,
+                      onMobile: () => _go(_Step.mobile),
+                      onEmail: () => _go(_Step.emailDetails),
+                    ),
+                  _Step.mobile => _mobile(loading),
                   _Step.emailDetails => _emailDetails(loading),
                   _Step.emailCode => _emailCode(loading, p),
                 },
@@ -271,7 +282,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
     );
   }
 
-  Widget _choose(bool loading) {
+  Widget _mobile(bool loading) {
     final busy = loading || _sending;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -298,29 +309,6 @@ class _SignupViewState extends ConsumerState<SignupView> {
           isLoading: _sending,
           leadingIcon: const WhatsAppMark(size: 20),
           onPressed: busy ? null : _sendWhatsAppCode,
-        ),
-        const SizedBox(height: 32),
-        _Divider(),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: _QuietButton(
-                icon: const GoogleLogoIcon(size: 18),
-                label: 'Google',
-                onPressed: busy ? null : _google,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _QuietButton(
-                icon: Icon(Icons.mail_outline_rounded, size: 18, color: context.palette.text),
-                label: 'Email',
-                semanticLabel: 'Sign up with email',
-                onPressed: busy ? null : () => _go(_Step.emailDetails),
-              ),
-            ),
-          ],
         ),
       ],
     );
@@ -435,63 +423,6 @@ class _StepBack extends StatelessWidget {
       onPressed: onPressed,
       style: IconButton.styleFrom(fixedSize: const Size.square(44), side: BorderSide(color: p.border)),
       icon: Icon(Icons.arrow_back_rounded, size: 20, color: p.text),
-    );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Row(
-      children: [
-        const Expanded(child: Divider()),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Text('or continue with', style: AppTypography.caption.copyWith(color: p.textSecondary)),
-        ),
-        const Expanded(child: Divider()),
-      ],
-    );
-  }
-}
-
-class _QuietButton extends StatelessWidget {
-  final Widget icon;
-  final String label;
-  final String? semanticLabel;
-  final VoidCallback? onPressed;
-
-  const _QuietButton({required this.icon, required this.label, this.semanticLabel, this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      excludeSemantics: semanticLabel != null,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(52),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          foregroundColor: p.text,
-          side: BorderSide(color: p.border),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            icon,
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.button.copyWith(color: p.text)),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

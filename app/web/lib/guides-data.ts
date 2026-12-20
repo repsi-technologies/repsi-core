@@ -90,7 +90,7 @@ const owner: Guide = {
             { title: "Gym details", body: "Gym name, business email (optional), address, city, state and PIN code." },
             { title: "Hours & region", body: "Opening hours, time zone and currency." },
             { title: "Membership plans", body: "At least one plan with a name, price and length, for example Monthly ₹1,000 or Quarterly ₹2,700." },
-            { title: "Trainers & features", body: "How many trainers you need and which features you want. Invite trainers now by REP ID or QR, or later." },
+            { title: "Trainers & features", body: "How many trainers you need and which features you want. Invite trainers now by REPSI ID or QR, or later." },
             { title: "Member sections", body: "Your member groups, such as Morning batch or Hostellers. Each can have its own monthly fee or be marked No fee." },
             { title: "Payment details", body: "UPI ID, UPI number, the name shown on UPI, a payment QR image and bank details. Members see these when they pay." },
             { title: "Branding", body: "Upload your gym logo." },
@@ -204,12 +204,12 @@ const owner: Guide = {
       title: "Trainers and staff",
       icon: "dumbbell",
       where: ["App", "Web"],
-      summary: "Trainers join with their REP ID or your trainer code. Staff and roles are managed in Team & Roles.",
+      summary: "Trainers join with their REPSI ID or your trainer code. Staff and roles are managed in Team & Roles.",
       blocks: [
         {
           type: "list",
           items: [
-            "**Invite by REP ID:** every REPSI user has a REP ID with a QR on their profile. Enter it or scan it; they accept in their app.",
+            "**Invite by REPSI ID:** every REPSI user has a REPSI ID with a QR on their profile. Enter it or scan it; they accept in their app.",
             "**Trainer code:** give trainers TR- plus your gym code. They type it in Join a Gym and you approve them.",
             "**Assign a trainer** when approving a member, or later from the member's profile.",
           ],
@@ -344,7 +344,7 @@ const trainer: Guide = {
           type: "steps",
           items: [
             { title: "Sign in", body: "Install REPSI and sign in with your mobile number and the WhatsApp code." },
-            { title: "Share your REP ID, or use the trainer code", body: "Your REP ID and its QR are on your profile. The owner can invite you with it. Or open Join a Gym and type the trainer code (TR- plus the gym code)." },
+            { title: "Share your REPSI ID, or use the trainer code", body: "Your REPSI ID and its QR are on your profile. The owner can invite you with it. Or open Join a Gym and type the trainer code (TR- plus the gym code)." },
             { title: "Wait for approval", body: "The owner approves you, and the trainer tools appear in your app." },
           ],
         },
@@ -571,12 +571,12 @@ const user: Guide = {
       title: "Profile and help",
       icon: "help",
       where: ["App"],
-      summary: "Your REP ID, goals, connected services and notifications live in Profile.",
+      summary: "Your REPSI ID, goals, connected services and notifications live in Profile.",
       blocks: [
         {
           type: "faq",
           items: [
-            { q: "What is my REP ID?", a: "Your REPSI identity, shown on your profile with a QR code. Gyms use it to invite you as a trainer." },
+            { q: "What is my REPSI ID?", a: "Your REPSI identity, shown on your profile with a QR code. Gyms use it to invite you as a trainer." },
             { q: "Will I lose my data if I leave a gym?", a: "No. Your personal workouts, food and activity stay with you. Only the gym's pass, fees and trainer disappear." },
             { q: "Steps show 0", a: "On Android, open Profile → Steps & Health Connect and allow access. Elsewhere, log steps or a walk yourself." },
             { q: "Can I use my own AI key?", a: "Yes. Profile → Connect your own AI." },

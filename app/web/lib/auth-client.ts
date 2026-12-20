@@ -108,6 +108,8 @@ export function apiUrl(path: string): string {
 
 export interface SessionUser {
   id: string;
+  /** Shown as "REPSI ID": gyms invite people by it. */
+  rep_id?: string | null;
   email: string;
   full_name: string;
   phone?: string | null;
@@ -352,12 +354,10 @@ export const authApi = {
     }),
   signup: (payload: {
     full_name: string;
-    email: string;
-    password: string;
+    /** Optional once a mobile number is verified (registration_token). */
+    email?: string;
+    password?: string;
     registration_token?: string;
-    phone?: string;
-    country?: string;
-    phone_code?: string;
     email_code?: string;
     account_type?: "gym_owner" | "independent";
   }) =>

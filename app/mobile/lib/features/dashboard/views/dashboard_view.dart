@@ -350,7 +350,7 @@ class _TrialBanner extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final days = trial.daysRemaining;
     final text = trial.needsAttention
-        ? context.l10n.subscriptionManageOnWeb
+        ? context.l10n.subscriptionNeedsAttention
         : trial.isExpired || days <= 0
             ? context.l10n.trialEnded
             : context.l10n.dashTrialDaysLeft(days);

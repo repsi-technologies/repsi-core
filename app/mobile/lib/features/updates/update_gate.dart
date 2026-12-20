@@ -24,6 +24,10 @@ class UpdateGate extends ConsumerStatefulWidget {
 
   /// Settings > Check for updates.
   static Future<void> checkNow(BuildContext context, WidgetRef ref) async {
+    if (isPlayStoreBuild) {
+      await launchUrl(Uri.parse(playStoreUrl), mode: LaunchMode.externalApplication);
+      return;
+    }
     final latest = await ref.read(updateServiceProvider).latest();
     if (!context.mounted) return;
     if (latest != null && latest.isNewer) {
@@ -70,6 +74,7 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
       if (!mounted) return;
       await UpdateGate.showWhatsNew(context);
     }
+    if (isPlayStoreBuild) return; // Google Play updates this build.
     final latest = await ref.read(updateServiceProvider).latest();
     if (!mounted || latest == null || !latest.isNewer) return;
     await _showUpdate(context, latest);

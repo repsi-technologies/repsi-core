@@ -201,13 +201,13 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       await tester.pumpWidget(ProviderScope(overrides: _overrides(prefs), child: const _Localized(LoginView())));
       await tester.pumpAndSettle();
-      expect(find.text('Send code on WhatsApp'), findsOneWidget);
+      expect(find.text('Continue with mobile number'), findsOneWidget);
 
       final container = ProviderScope.containerOf(tester.element(find.byType(LoginView)));
       await container.read(localeNotifierProvider.notifier).setLanguage(AppLanguage.ta);
       await tester.pumpAndSettle();
-      expect(find.text('WhatsApp-இல் குறியீட்டை அனுப்பு'), findsOneWidget);
-      expect(find.text('Send code on WhatsApp'), findsNothing);
+      expect(find.text('மொபைல் எண்ணுடன் தொடரவும்'), findsOneWidget);
+      expect(find.text('Continue with mobile number'), findsNothing);
 
       await container.read(localeNotifierProvider.notifier).setLanguage(AppLanguage.en);
       await tester.pumpAndSettle();

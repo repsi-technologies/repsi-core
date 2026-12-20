@@ -64,7 +64,7 @@ export default function UserProfilePage() {
                 <Badge tone="primary">{p.role.replace("_", " ").toLowerCase()}</Badge>
                 <Badge>{p.mode}</Badge>
                 <Badge tone={p.email_verified ? "success" : "warning"}>{p.email_verified ? "verified" : "unverified"}</Badge>
-                {p.rep_id && <Badge>REP ID {p.rep_id}</Badge>}
+                {p.rep_id && <Badge>REPSI ID {p.rep_id}</Badge>}
               </div>
             </div>
             <div className="flex flex-wrap gap-2">

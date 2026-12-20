@@ -79,6 +79,13 @@ jobs:
           MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
         run: flutter build apk --release --dart-define=APP_VERSION="${RELEASE_VERSION#v}" --dart-define=API_BASE_URL=https://api.repsi.app/api/v1 --dart-define=MAPTILER_KEY="$MAPTILER_KEY"
 
+      # The bundle to upload in Play Console. PLAY_STORE=true leaves out the APK updater and outside payment links.
+      - name: Build Google Play bundle
+        working-directory: app/mobile
+        env:
+          MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
+        run: flutter build appbundle --release --dart-define=PLAY_STORE=true --dart-define=APP_VERSION="${RELEASE_VERSION#v}" --dart-define=API_BASE_URL=https://api.repsi.app/api/v1 --dart-define=MAPTILER_KEY="$MAPTILER_KEY"
+
       - name: Verify APK signature
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
@@ -89,12 +96,13 @@ jobs:
           mkdir -p release-assets
           TAG="${{ github.event.inputs.tag_name || github.ref_name }}"
           cp app/mobile/build/app/outputs/flutter-apk/app-release.apk "release-assets/Repsi-android.apk"
+          cp app/mobile/build/app/outputs/bundle/release/app-release.aab "release-assets/Repsi-google-play.aab"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: repsi-android-apk
-          path: release-assets/Repsi-android.apk
+          name: repsi-android
+          path: release-assets/*
 
   # iPhone/iPad web app served at my.repsi.app. deploy/pwa.sh on the VPS installs this zip.
   pwa-release:

@@ -37,6 +37,7 @@ const RESERVED_SLUGS = new Set([
   "download",
   "downloads",
   "privacy",
+  "delete-account",
   "terms",
   "gym-management-software-india",
   "verify-email",

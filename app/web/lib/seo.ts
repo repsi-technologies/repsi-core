@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GLOBAL_PLANS } from "@/lib/pricing-data";
+import { FLEX_CATALOG } from "@/lib/flex-plan";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://repsi.app";
 
@@ -129,11 +129,10 @@ export function getOrganizationSchema() {
 
 /**
  * Generate SoftwareApplication JSON-LD Schema.
- * Prices come from the public plan catalogue (monthly INR). No ratings are claimed: only add an
+ * The price is the Basic plan, monthly, in INR (lib/flex-catalog.json). No ratings are claimed: only add an
  * aggregateRating here once it is backed by real, published reviews.
  */
 export function getSoftwareAppSchema() {
-  const monthly = GLOBAL_PLANS.map((p) => p.pricing.INR.monthly.perMonth);
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -145,11 +144,9 @@ export function getSoftwareAppSchema() {
     applicationSubCategory: "Gym management software",
     inLanguage: ["en", "ta", "ml", "hi"],
     offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "INR",
-      lowPrice: String(Math.min(...monthly)),
-      highPrice: String(Math.max(...monthly)),
-      offerCount: String(monthly.length),
+      "@type": "Offer",
+      priceCurrency: FLEX_CATALOG.currency,
+      price: String(FLEX_CATALOG.base.prices.monthly / 100),
       url: `${SITE_URL}/pricing`,
     },
     featureList: [

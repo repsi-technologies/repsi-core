@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { HomeLoadingScreen } from "@/components/marketing/home-loading-screen";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
-import { ReferenceHero } from "@/components/marketing/reference-hero";
-import { ProblemsSection } from "@/components/marketing/problems-section";
-import { FlexCarouselFeatures } from "@/components/marketing/flex-carousel-features";
-import { PricingPreviewSection } from "@/components/marketing/pricing-preview-section";
-import { HowItWorksSection } from "@/components/marketing/how-it-works-section";
+import { HomeHero } from "@/components/marketing/home-hero";
+import { ProductTour } from "@/components/marketing/product-tour";
+import { StartSteps } from "@/components/marketing/start-steps";
+import { HomePricing } from "@/components/marketing/home-pricing";
 import { IndependentSection } from "@/components/marketing/independent-section";
 import { ReviewsSection } from "@/components/marketing/reviews-section";
 import { DownloadSection } from "@/components/marketing/download-section";
@@ -20,7 +18,7 @@ import { constructMetadata, getFaqSchema, getWebsiteSchema } from "@/lib/seo";
 export const metadata: Metadata = constructMetadata({
   title: "Repsi — Gym Management Software for Gyms, Studios & Trainers",
   description:
-    "Repsi is gym management software for gyms, fitness studios and personal trainers in India. Manage members, memberships, QR attendance, UPI payments, renewals, trainers, workouts and diet plans in one app. Plans from ₹199/month.",
+    "Repsi is gym management software for gyms, fitness studios and personal trainers in India. Manage members, memberships, QR attendance, UPI payments, renewals, trainers, workouts and diet plans in one app. Plans from ₹299/month.",
   keywords: [
     "best gym management software",
     "gym management app",
@@ -32,21 +30,19 @@ export const metadata: Metadata = constructMetadata({
 
 export default function MarketingLandingPage() {
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased selection:bg-[#FF5A1F] selection:text-white">
+    <div className="min-h-screen bg-white text-[var(--text)] font-sans antialiased selection:bg-[#FF5A1F] selection:text-white">
       <JsonLd data={getWebsiteSchema()} />
       <JsonLd data={getFaqSchema(HOME_FAQS)} />
 
-      <HomeLoadingScreen />
       <MarketingNav />
       <main>
-        <ReferenceHero />
-        <ProblemsSection />
-        <FlexCarouselFeatures />
-        <HowItWorksSection />
-        <IndependentSection />
+        <HomeHero />
+        <ProductTour />
+        <StartSteps />
         <ReviewsSection />
-        <PricingPreviewSection />
+        <HomePricing />
         <DownloadSection />
+        <IndependentSection />
         <HomeFaqSection />
         <FinalCtaSection />
       </main>

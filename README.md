@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.3.0_LTS-84CC16?style=flat-square" alt="Version 0.3.0 LTS" />
+    <img src="https://img.shields.io/badge/Version-0.3.1_LTS-84CC16?style=flat-square" alt="Version 0.3.1 LTS" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,13 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v0.3.1 (LTS)
+
+- Google first, then mobile number, then email and password on every sign-in screen. Mobile sign-up needs only a name.
+- Add members and trainers by REPSI ID, or with just a name and mobile number.
+- Pick-your-own plans: Basic plus the extras a gym chooses (`app/api/app/core/saas_catalog.py`). Online billing is off until it is switched on.
+- New light-only website home page. Google Play bundle, listing and declarations in `docs/play-store/`.
 
 ## New in v0.3.0 (LTS)
 

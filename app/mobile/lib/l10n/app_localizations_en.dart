@@ -837,9 +837,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count days left in your free trial. Choose a plan on repsi.app anytime.',
-      one: '1 day left in your free trial. Choose a plan on repsi.app anytime.',
+      other: '$count days left in your free trial.',
+      one: '1 day left in your free trial.',
     );
     return '$_temp0';
   }
@@ -1086,12 +1085,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountAndSettings => 'Account and settings';
 
   @override
-  String get trialEnded =>
-      'Your free trial has ended. Choose a plan on repsi.app to keep using REPSI.';
-
-  @override
-  String get subscriptionManageOnWeb =>
-      'Your REPSI subscription needs attention. Manage your subscription at repsi.app.';
+  String get trialEnded => 'Your free trial has ended.';
 
   @override
   String get revenueThisMonth => 'Revenue this month';
@@ -2448,7 +2442,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsUpgrade =>
-      'Business insights are part of higher REPSI plans. Upgrade on repsi.app to turn them on.';
+      'Business insights aren\'t part of your gym\'s plan.';
 
   @override
   String get summaryByAi => 'Summary by AI';
@@ -4164,4 +4158,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dietEnterWeight => 'Enter your weight to get a suggestion.';
+
+  @override
+  String get continueWithMobile => 'Continue with mobile number';
+
+  @override
+  String get authGymAddedHint =>
+      'Added by your gym? Use the mobile number you gave them.';
+
+  @override
+  String get useEmailPassword => 'Use email and password';
+
+  @override
+  String get otherWaysToSignIn => 'Other ways to sign in';
+
+  @override
+  String get repsiIdQuestion => 'Do they have a REPSI ID?';
+
+  @override
+  String get repsiIdNo => 'No, they\'re new';
+
+  @override
+  String get repsiIdNoHint => 'Add their name and mobile number';
+
+  @override
+  String get repsiIdYes => 'Yes, they have one';
+
+  @override
+  String get repsiIdYesHint => 'Enter the ID from their profile';
+
+  @override
+  String get signInWithNumberHint =>
+      'They sign in to REPSI with this number. No password to share.';
+
+  @override
+  String get subscriptionNeedsAttention =>
+      'Your REPSI subscription needs attention.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
 }

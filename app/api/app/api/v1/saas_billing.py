@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.core import saas_catalog as cat
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limit import client_ip, enforce_rate_limit
@@ -18,7 +19,8 @@ from app.services.saas_billing import (
     render_invoice_pdf,
 )
 from app.services.saas_payments import (
-    checkout_view, create_order, ingest_webhook, subscription_view, sync_order, usage_over_limits,
+    check_plan_for_sale, checkout_view, create_order, ingest_webhook, merge_addons, normalize_addons, quote,
+    subscription_view, sync_order, usage_over_limits,
 )
 
 router = APIRouter(prefix="/saas-billing", tags=["SaaS billing"])
@@ -90,7 +92,36 @@ def list_plans(db: Session = Depends(get_db)):
     return out
 
 
+@router.get("/catalog")
+def plan_catalog():
+    """The Basic plan and every extra, with a price for each billing period. Extra prices are per unit."""
+    _enabled()
+    return cat.flex_catalog()
+
+
 # --- subscription ---------------------------------------------------------------------------------
+
+Addons = dict[str, int]
+
+
+class QuoteRequest(BaseModel):
+    plan_code: str = Field(default=cat.FLEX_PLAN_CODE, max_length=50)
+    billing_cycle: str = Field(max_length=20)
+    addons: Addons = Field(default_factory=dict, max_length=50)
+
+
+@router.post("/quote")
+def get_quote(req: QuoteRequest, tenant: TenantContext = Depends(_viewer), db: Session = Depends(get_db)):
+    """Price of a choice for this gym: what is due now and what each renewal costs. Nothing is stored."""
+    try:
+        sub = get_or_create_subscription(db, tenant.workspace_id)
+        plan = db.query(SaasPlan).filter_by(code=req.plan_code, is_active=True).first()
+        if plan is None:
+            raise BillingError(400, "UNKNOWN_PLAN", "Unknown plan.")
+        return quote(db, sub, plan, req.billing_cycle, "INR", req.addons)
+    except BillingError as e:
+        raise _billing_error(e)
+
 
 @router.get("/subscription")
 def get_subscription(tenant: TenantContext = Depends(_viewer), db: Session = Depends(get_db)):
@@ -106,24 +137,36 @@ def get_subscription(tenant: TenantContext = Depends(_viewer), db: Session = Dep
 class DowngradeRequest(BaseModel):
     plan_code: str = Field(max_length=50)
     billing_cycle: str = Field(max_length=20)
+    addons: Addons = Field(default_factory=dict, max_length=50)
 
 
 @router.post("/subscription/downgrade")
 def schedule_downgrade(req: DowngradeRequest, tenant: TenantContext = Depends(_owner), db: Session = Depends(get_db)):
+    """Remove extras, or move from an old package to Basic, when the paid period ends."""
     sub = get_or_create_subscription(db, tenant.workspace_id)
     current = db.get(SaasPlan, sub.plan_id)
     target = db.query(SaasPlan).filter_by(code=req.plan_code, is_active=True).first()
-    if sub.status != "active" or target is None or target.rank >= current.rank:
+    addons = None
+    if target is not None:
+        try:
+            check_plan_for_sale(sub, target)
+            addons = normalize_addons(target, req.addons)
+        except BillingError as e:
+            raise _billing_error(e)
+    removes_only = (target is not None and target.id == current.id and addons is not None
+                    and addons != (sub.addons or {}) and merge_addons(sub.addons, addons) == (sub.addons or {}))
+    if sub.status != "active" or target is None or not (target.rank < current.rank or removes_only):
         raise HTTPException(status_code=409, detail={"error_code": "DOWNGRADE_NOT_ALLOWED",
                                                      "message": "Downgrades can be scheduled from an active paid plan to a lower plan."})
     if not db.query(SaasPlanPrice).filter_by(plan_id=target.id, billing_cycle=req.billing_cycle, currency=sub.currency, is_enabled=True).first():
         raise HTTPException(status_code=400, detail={"error_code": "PRICE_UNAVAILABLE", "message": "That billing cycle is not available."})
-    over = usage_over_limits(db, tenant.workspace_id, target)
+    over = usage_over_limits(db, tenant.workspace_id, target, addons)
     if over:
         raise HTTPException(status_code=409, detail={"error_code": "USAGE_EXCEEDS_PLAN", "resources": over,
                                                      "message": f"Reduce {', '.join(over)} to fit {target.name} first."})
-    sub.pending_plan_id, sub.pending_billing_cycle = target.id, req.billing_cycle
-    audit(db, "subscription", sub, "downgrade_scheduled", actor=tenant.user_id, meta={"to_plan": target.code, "cycle": req.billing_cycle})
+    sub.pending_plan_id, sub.pending_billing_cycle, sub.pending_addons = target.id, req.billing_cycle, addons
+    audit(db, "subscription", sub, "downgrade_scheduled", actor=tenant.user_id,
+          meta={"to_plan": target.code, "cycle": req.billing_cycle, "addons": addons})
     db.commit()
     return subscription_view(db, sub)
 
@@ -132,7 +175,7 @@ def schedule_downgrade(req: DowngradeRequest, tenant: TenantContext = Depends(_o
 def cancel_downgrade(tenant: TenantContext = Depends(_owner), db: Session = Depends(get_db)):
     sub = get_or_create_subscription(db, tenant.workspace_id)
     if sub.pending_plan_id:
-        sub.pending_plan_id = sub.pending_billing_cycle = None
+        sub.pending_plan_id = sub.pending_billing_cycle = sub.pending_addons = None
         audit(db, "subscription", sub, "downgrade_cancelled", actor=tenant.user_id)
         db.commit()
     return subscription_view(db, sub)
@@ -168,6 +211,7 @@ class OrderRequest(BaseModel):
     plan_code: str = Field(max_length=50)
     billing_cycle: str = Field(max_length=20)
     currency: str = Field(default="INR", max_length=3)
+    addons: Addons = Field(default_factory=dict, max_length=50)
     idempotency_key: str = Field(min_length=8, max_length=100)
 
 
@@ -177,7 +221,8 @@ def post_order(req: OrderRequest, request: Request, tenant: TenantContext = Depe
     user = db.get(User, tenant.user_id)
     try:
         order = create_order(db, workspace_id=tenant.workspace_id, user=user, plan_code=req.plan_code,
-                             billing_cycle=req.billing_cycle, currency=req.currency, idempotency_key=req.idempotency_key)
+                             billing_cycle=req.billing_cycle, currency=req.currency, idempotency_key=req.idempotency_key,
+                             addons=req.addons)
     except BillingError as e:
         raise _billing_error(e)
     return checkout_view(db, order, _provider_env())
@@ -207,7 +252,7 @@ def _invoice_view(db: Session, inv: SaasInvoice) -> dict:
     return {"id": inv.id, "invoice_number": inv.invoice_number, "issued_at": inv.issued_at.isoformat(),
             "amount_minor": inv.amount_minor, "amount": to_major(inv.amount_minor), "currency": inv.currency,
             "tax_minor": inv.tax_minor, "order_ref": order.order_ref, "plan_name": plan.name,
-            "billing_cycle": order.billing_cycle, "kind": order.kind}
+            "billing_cycle": order.billing_cycle, "kind": order.kind, "line_items": order.line_items or []}
 
 
 @router.get("/invoices")

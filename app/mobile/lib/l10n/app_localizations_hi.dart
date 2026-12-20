@@ -837,10 +837,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'आपके फ़्री ट्रायल में $count दिन बाकी हैं। repsi.app पर कभी भी प्लान चुनें।',
-      one:
-          'आपके फ़्री ट्रायल में 1 दिन बाकी है। repsi.app पर कभी भी प्लान चुनें।',
+      other: 'आपके फ़्री ट्रायल में $count दिन बाकी हैं।',
+      one: 'आपके फ़्री ट्रायल में 1 दिन बाकी है।',
     );
     return '$_temp0';
   }
@@ -1088,12 +1086,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get accountAndSettings => 'खाता और सेटिंग्स';
 
   @override
-  String get trialEnded =>
-      'आपका फ़्री ट्रायल खत्म हो गया है। REPSI इस्तेमाल करते रहने के लिए repsi.app पर प्लान चुनें।';
-
-  @override
-  String get subscriptionManageOnWeb =>
-      'आपकी REPSI सदस्यता पर ध्यान देने की ज़रूरत है। repsi.app पर अपनी सदस्यता प्रबंधित करें।';
+  String get trialEnded => 'आपका फ़्री ट्रायल खत्म हो गया है।';
 
   @override
   String get revenueThisMonth => 'इस महीने की आमदनी';
@@ -2449,7 +2442,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get insightsUpgrade =>
-      'बिज़नेस इनसाइट्स ऊंचे REPSI प्लान में मिलती हैं। इन्हें चालू करने के लिए repsi.app पर अपग्रेड करें।';
+      'बिज़नेस इनसाइट्स आपके जिम के प्लान में शामिल नहीं हैं।';
 
   @override
   String get summaryByAi => 'AI का सारांश';
@@ -4117,4 +4110,43 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dietEnterWeight => 'सुझाव पाने के लिए अपना वजन डालें।';
+
+  @override
+  String get continueWithMobile => 'मोबाइल नंबर से जारी रखें';
+
+  @override
+  String get authGymAddedHint =>
+      'क्या आपके जिम ने आपको जोड़ा है? उन्हें दिया मोबाइल नंबर इस्तेमाल करें।';
+
+  @override
+  String get useEmailPassword => 'ईमेल और पासवर्ड इस्तेमाल करें';
+
+  @override
+  String get otherWaysToSignIn => 'साइन इन के दूसरे तरीके';
+
+  @override
+  String get repsiIdQuestion => 'क्या उनके पास REPSI ID है?';
+
+  @override
+  String get repsiIdNo => 'नहीं, वे नए हैं';
+
+  @override
+  String get repsiIdNoHint => 'उनका नाम और मोबाइल नंबर जोड़ें';
+
+  @override
+  String get repsiIdYes => 'हाँ, उनके पास है';
+
+  @override
+  String get repsiIdYesHint => 'उनकी प्रोफ़ाइल से ID डालें';
+
+  @override
+  String get signInWithNumberHint =>
+      'वे इसी नंबर से REPSI में साइन इन करते हैं। पासवर्ड देने की ज़रूरत नहीं।';
+
+  @override
+  String get subscriptionNeedsAttention =>
+      'आपकी REPSI सदस्यता पर ध्यान देने की ज़रूरत है।';
+
+  @override
+  String get privacyPolicy => 'गोपनीयता नीति';
 }

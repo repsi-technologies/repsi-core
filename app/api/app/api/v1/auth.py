@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.core.email import real_email
 from app.core.config import settings
 from app.services import superadmin_rbac as rbac
 from app.core.database import get_db
@@ -392,7 +393,7 @@ def get_avatar(user_id: str, filename: str):
 def get_identities(user: User = Depends(get_current_user)):
     google = next((i for i in user.identities if i.provider == "google"), None)
     return IdentitySummary(
-        email=user.email,
+        email=real_email(user.email) or "",
         email_verified=bool(user.email_verified),
         has_password=has_usable_password(user),
         phone=user.phone_e164,

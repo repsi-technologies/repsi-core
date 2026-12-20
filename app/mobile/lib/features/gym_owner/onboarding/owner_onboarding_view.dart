@@ -399,11 +399,11 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
     });
   }
 
-  /// Invites a trainer by REP ID (same call as Invite a trainer); they join after accepting.
+  /// Invites a trainer by REPSI ID (same call as Invite a trainer); they join after accepting.
   Future<void> _inviteTrainer() async {
     final id = _trainerRepId.text.trim().toUpperCase();
     if (!RegExp(r'^REP[A-Z0-9]{4,}$').hasMatch(id)) {
-      setState(() => _error = 'Enter the REP ID from their profile, e.g. REP7K2M9Q.');
+      setState(() => _error = 'Enter the REPSI ID from their profile, e.g. REP7K2M9Q.');
       return;
     }
     await _run(() async {
@@ -1332,14 +1332,14 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Enter the REP ID from their REPSI profile. They join as your trainer once they accept.',
+                  'Enter the REPSI ID from their REPSI profile. They join as your trainer once they accept.',
                   style: AppTypography.caption.copyWith(color: p.textMuted),
                 ),
                 const SizedBox(height: 10),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Expanded(
                     child: RepsiTextField(
-                      label: 'Trainer REP ID',
+                      label: 'Trainer REPSI ID',
                       hintText: 'REP7K2M9Q',
                       controller: _trainerRepId,
                       textCapitalization: TextCapitalization.characters,
@@ -1365,7 +1365,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
                     onPressed: () => Navigator.of(context)
                         .push(MaterialPageRoute<void>(builder: (_) => const InviteByRepIdView(role: 'trainer'))),
                     icon: const Icon(LucideIcons.scanLine, size: 16),
-                    label: const Text('Scan their REP ID QR instead'),
+                    label: const Text('Scan their REPSI ID QR instead'),
                   ),
                 ),
               ],

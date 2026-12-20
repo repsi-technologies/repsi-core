@@ -55,18 +55,27 @@ test.describe("authentication and sessions", () => {
 
   test("signup exposes the independent fitness path", async ({ page }) => {
     await page.goto("/signup?mode=independent&web=1");
-    await expect(page.getByRole("radio", { name: /Independent fitness/ })).toBeChecked();
-    await expect(page.getByText("Track workouts, activities, and progress without joining a gym.")).toBeVisible();
+    await expect(page.getByRole("radio", { name: /Track my fitness/ })).toBeChecked();
+    await expect(page.getByText("Track workouts, food and progress. No gym or payment needed.")).toBeVisible();
   });
 
   test("wrong password shows an error and stays on login", async ({ page }) => {
     const s = seed();
     await page.goto("/login?web=1");
+    await page.getByRole("button", { name: "Use email and password" }).click();
     await page.getByLabel("Email or phone").fill(s.accounts.owner.email);
     await page.getByLabel("Password", { exact: true }).fill("definitely-wrong");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByText(/incorrect email, phone or password/i)).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("privacy policy and account deletion open without signing in", async ({ page }) => {
+    await page.goto("/delete-account");
+    await expect(page.getByRole("heading", { level: 1, name: "Delete your REPSI account" })).toBeVisible();
+    await page.goto("/privacy");
+    await expect(page.getByRole("heading", { name: "Health Connect data" })).toBeVisible();
+    await expect(page).toHaveURL(/\/privacy$/);
   });
 
   test("protected pages redirect to login without a session", async ({ page }) => {

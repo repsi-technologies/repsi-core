@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 PASSWORD_MIN_LENGTH = 8
 
@@ -188,15 +188,27 @@ class SignupOtpsResponse(BaseModel):
 class SignupRequest(BaseModel):
     registration_token: str | None = None
     full_name: str = Field(min_length=2, max_length=255)
-    email: EmailStr
-    password: str
+    # Both optional with a registration_token: the mobile number is already proven, so a name is enough.
+    email: EmailStr | None = None
+    password: str | None = None
     phone: str | None = None
     country: str | None = None
     phone_code: str | None = None
     email_code: str | None = None
     account_type: Literal["gym_owner", "independent"] | None = None
 
-    _pw = field_validator("password")(_check_password)
+    @field_validator("password")
+    @classmethod
+    def _pw(cls, v: str | None) -> str | None:
+        return None if v is None else _check_password(v)
+
+    @model_validator(mode="after")
+    def _needs_email_and_password(self):
+        if not self.registration_token and not (self.email and self.password):
+            raise ValueError("Enter your email address and a password.")
+        if self.account_type == "gym_owner" and not self.email:
+            raise ValueError("Enter your email address. Receipts and account recovery use it.")
+        return self
 
     @field_validator("full_name")
     @classmethod

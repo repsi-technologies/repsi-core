@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { constructMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Pricing — Gym Management Software Plans from ₹199/month",
-  description: "Simple monthly plans for gyms, studios and trainers, priced by active members. Compare Lite, Starter, Growth, Pro and Enterprise, with savings on 3-, 6- and 12-month billing.",
+  title: "Pricing — Gym Management Software from ₹299/month",
+  description: "Start with the Basic plan at ₹299 a month and add only the extras your gym needs: CRM, website, diet plans, classes or more members. Save up to 35% when you pay yearly.",
   path: "/pricing",
 });
 

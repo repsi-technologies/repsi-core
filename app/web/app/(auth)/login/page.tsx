@@ -3,10 +3,12 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, ArrowRight, Loader2, Mail, MessageCircle } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useGoogleLogin } from "@react-oauth/google";
 
 import { PhoneInput } from "@/components/ui/phone-input";
+import { AuthOptions, BackToOptions } from "@/components/auth/auth-options";
+import { Button } from "@/components/ui/button";
 import { OtpVerification } from "@/components/auth/otp-verification";
 import { ApiError, SIGNUP_TICKET_KEY, applySession, authApi, safeRedirect, type SessionToken } from "@/lib/auth-client";
 import { isValidPhone, splitPhone } from "@/lib/countries";
@@ -18,7 +20,7 @@ import { useTranslation } from "@/lib/i18n";
 const SHOW_DEV_LOGIN = process.env.NODE_ENV !== "production";
 
 const inputClass =
-  "flex h-10 w-full rounded-lg border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)]";
+  "flex h-11 w-full border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)]";
 
 function LoginForm() {
   const { t } = useTranslation();
@@ -26,7 +28,8 @@ function LoginForm() {
   const params = useSearchParams();
   const redirect = safeRedirect(params.get("redirect"));
 
-  const [method, setMethod] = useState<"email" | "phone">("email");
+  const [method, setMethod] = useState<"choose" | "email" | "phone">("choose");
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -196,16 +199,19 @@ function LoginForm() {
 
   const handleGoogleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
-      setLoading(true);
       setError("");
       try {
         finish(await authApi.google(tokenResponse.access_token));
       } catch (err) {
         setError(err instanceof ApiError ? err.message : t("login.google_sign_in_failed_please_try"));
-        setLoading(false);
+        setGoogleLoading(false);
       }
     },
-    onError: () => setError(t("login.google_sign_in_was_cancelled_or")),
+    onError: () => {
+      setGoogleLoading(false);
+      setError(t("login.google_sign_in_was_cancelled_or"));
+    },
+    onNonOAuthError: () => setGoogleLoading(false),
   });
 
   function onGoogleClick() {
@@ -213,6 +219,7 @@ function LoginForm() {
       setError(t("login.google_sign_in_is_not_configured"));
       return;
     }
+    setGoogleLoading(true);
     handleGoogleLogin();
   }
 
@@ -228,7 +235,7 @@ function LoginForm() {
     <div className="w-full max-w-[400px]">
       <div className="mb-6 text-center">
         <h1 className="text-[28px] font-bold tracking-tight text-[var(--text)] sm:text-[30px]">{t("login.welcome_back")}</h1>
-        <p className="mt-1.5 text-[15px] text-[var(--text-muted)]">Sign in to your personal fitness space or gym workspace</p>
+        <p className="mt-1.5 text-[15px] text-[var(--text-muted)]">{t("login.subtitle", "Sign in to your gym or your own fitness")}</p>
       </div>
 
       {otpPhone ? (
@@ -251,66 +258,35 @@ function LoginForm() {
         </div>
       ) : (
         <div className="space-y-4">
-          <button
-            type="button"
-            onClick={onGoogleClick}
-            disabled={loading}
-            className="flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] shadow-xs transition-colors hover:bg-[var(--surface-hover)] disabled:opacity-60"
-          >
-            <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden>
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-            </svg>
-            {t("login.continue_with_google")}
-          </button>
-
-          <div className="relative my-5">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[var(--border)]" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-[var(--background)] px-3 text-[var(--text-muted)]">{t("login.or_sign_in_with")}</span>
-            </div>
-          </div>
-
-          <div role="tablist" aria-label={t("login.sign_in_method")} className="grid grid-cols-2 gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] p-1">
-            {([
-              { id: "email", label: t("login.email"), icon: Mail },
-              { id: "phone", label: t("login.whatsapp_otp"), icon: MessageCircle },
-            ] as const).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={method === tab.id}
-                onClick={() => {
-                  setMethod(tab.id);
-                  setError("");
-                }}
-                className={cn(
-                  "flex h-8 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors",
-                  method === tab.id
-                    ? "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-xs"
-                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
-                )}
-              >
-                <tab.icon className="h-3.5 w-3.5" aria-hidden />
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
           <div aria-live="polite">
             {error && (
-              <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+              <div role="alert" className="border border-[var(--error)] bg-[var(--error-soft)] px-3.5 py-2.5 text-sm text-[var(--error)]">
                 {error}
               </div>
             )}
           </div>
 
-          {method === "email" ? (
+          {method === "choose" ? (
+            <>
+              <AuthOptions
+                busy={loading || googleLoading}
+                googleLoading={googleLoading}
+                onGoogle={onGoogleClick}
+                onMobile={() => { setMethod("phone"); setError(""); }}
+                onEmail={() => { setMethod("email"); setError(""); }}
+              />
+            {SHOW_DEV_LOGIN && (
+              <button
+                type="button"
+                onClick={handleIndividualLogin}
+                disabled={loading}
+                className="inline-flex h-8 w-full cursor-pointer items-center justify-center rounded-lg border border-dashed border-[var(--border)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Dev · Independent test login
+              </button>
+            )}
+            </>
+          ) : method === "email" ? (
             <form onSubmit={handlePasswordLogin} className="space-y-4" noValidate>
               <div>
                 <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[var(--text)]">
@@ -358,16 +334,7 @@ function LoginForm() {
               </div>
 
               <SubmitButton loading={loading} label={t("auth.signIn")} />
-              {SHOW_DEV_LOGIN && (
-                <button
-                  type="button"
-                  onClick={handleIndividualLogin}
-                  disabled={loading}
-                  className="inline-flex h-8 w-full cursor-pointer items-center justify-center rounded-lg border border-dashed border-[var(--border)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  Dev · Independent test login
-                </button>
-              )}
+              <BackToOptions onClick={() => { setMethod("choose"); setError(""); }} disabled={loading} />
             </form>
           ) : (
             <form onSubmit={sendOtp} className="space-y-4" noValidate>
@@ -387,6 +354,7 @@ function LoginForm() {
                 <p className="mt-1.5 text-xs text-[var(--text-muted)]">{t("login.we_ll_send_a_one_time")}</p>
               </div>
               <SubmitButton loading={loading} label={t("login.send_code")} />
+              <BackToOptions onClick={() => { setMethod("choose"); setError(""); }} disabled={loading} />
             </form>
           )}
         </div>
@@ -395,14 +363,14 @@ function LoginForm() {
       <div className="mt-8 border-t border-[var(--border)] pt-5 text-center text-sm text-[var(--text-muted)]">
         <p>
           {t("login.don_t_have_an_account")}{" "}
-          <Link href="/signup?mode=independent" className="font-semibold text-[var(--primary-dark)] hover:underline">
-            Start free personal fitness
+          <Link href="/signup?mode=independent" className="font-semibold text-[var(--link)] hover:underline">
+            {t("login.start_free", "Start free personal fitness")}
           </Link>
         </p>
         <p className="mt-1.5 text-xs">
-          Run a gym or studio?{" "}
+          {t("login.run_a_gym", "Run a gym or studio?")}{" "}
           <Link href="/signup?mode=gym" className="font-medium text-[var(--text)] underline-offset-2 hover:underline">
-            Set up a gym
+            {t("login.set_up_gym", "Set up a gym")}
           </Link>
         </p>
       </div>
@@ -411,21 +379,7 @@ function LoginForm() {
 }
 
 function SubmitButton({ loading, label }: { loading: boolean; label: string }) {
-  const { t } = useTranslation();
-  return (
-    <button
-      type="submit"
-      disabled={loading}
-      className="mt-1 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-label={t("login.loading")} /> : (
-        <>
-          {label}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-        </>
-      )}
-    </button>
-  );
+  return <Button type="submit" className="h-11 w-full" loading={loading}>{label}</Button>;
 }
 
 export default function LoginPage() {

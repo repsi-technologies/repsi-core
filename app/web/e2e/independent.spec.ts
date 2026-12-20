@@ -2,38 +2,45 @@ import { expect, test } from "@playwright/test";
 import { loginUi, seed } from "./helpers";
 
 test.describe("independent fitness mode", () => {
-  test("login and signup highlight free personal fitness and email-only OTP", async ({ page }) => {
+  test("sign-in and sign-up offer Google, then mobile, then email", async ({ page }) => {
+    for (const path of ["/login?web=1", "/signup?mode=independent&web=1"]) {
+      await page.goto(path);
+      const order = await page.getByRole("button", { name: /Google|mobile number|email and password/ }).allInnerTexts();
+      expect(order.map((s) => s.trim())).toEqual(["Continue with Google", "Continue with mobile number", "Use email and password"]);
+    }
     await page.goto("/login?web=1");
-    const freeLink = page.getByRole("link", { name: "Start free personal fitness" });
-    await expect(freeLink).toBeVisible();
-    await expect(freeLink).toHaveAttribute("href", "/signup?mode=independent");
+    await expect(page.getByRole("link", { name: "Start free personal fitness" })).toHaveAttribute("href", "/signup?mode=independent");
+  });
 
+  test("email sign-up asks for one emailed code and no phone number", async ({ page }) => {
     await page.goto("/signup?mode=independent&web=1");
-    await expect(page.getByRole("radio", { name: /Independent fitness/ })).toBeChecked();
-
+    await expect(page.getByRole("radio", { name: /Track my fitness/ })).toBeChecked();
+    await page.getByRole("button", { name: "Use email and password" }).click();
+    await expect(page.getByLabel("Mobile number")).toHaveCount(0);
     await page.getByLabel("Full name").fill("Kaviya Rajan");
     await page.getByLabel("Email address").fill(`kaviya.${Date.now()}@example.com`);
     await page.getByLabel("Password", { exact: true }).fill("RepsiSolo123!");
-    await page.getByLabel("Confirm password").fill("RepsiSolo123!");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-
-    await expect(page.getByText("Email verification")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+    // Real codes are random outside the API's own test suite, which covers the successful sign-up.
+    await page.getByLabel("Email verification code").fill("000000");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Incorrect" })).toBeVisible();
+    await page.getByRole("button", { name: "Edit details" }).click();
+    await expect(page.getByLabel("Full name")).toHaveValue("Kaviya Rajan");
   });
 
-  test("a phone entered at independent signup is verified on WhatsApp, not stored unverified", async ({ page }) => {
+  test("mobile sign-up needs only the number, its code and a name", async ({ page }) => {
     await page.goto("/signup?mode=independent&web=1");
+    await page.getByRole("button", { name: "Continue with mobile number" }).click();
+    await page.locator("#signup-phone").fill(`98${String(Date.now()).slice(-8)}`);
+    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByLabel(/^Digit 1/).fill("123456");
+    await expect(page.getByRole("heading", { name: "Almost there" })).toBeVisible();
+    await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
     await page.getByLabel("Full name").fill("Kaviya Rajan");
-    await page.getByLabel("Email address").fill(`kaviya.phone.${Date.now()}@example.com`);
-    await page.locator("#signup-phone").fill("9876543210");
-    await page.getByLabel("Password", { exact: true }).fill("RepsiSolo123!");
-    await page.getByLabel("Confirm password").fill("RepsiSolo123!");
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-
-    await expect(
-      page.getByText("Send a 6-digit verification code to your email to finish creating your account.")
-    ).toHaveCount(0);
-    await expect(page.getByText(/whatsapp/i).first()).toBeVisible();
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.waitForURL(/\/independent\/onboarding/);
   });
 
   test("shop lists sponsored partner offers with a disclosure", async ({ page }) => {

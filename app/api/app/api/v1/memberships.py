@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
+from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
@@ -35,6 +36,9 @@ STAFF_ROLES = ("OWNER", "ADMIN", "MANAGER", "STAFF", "SUPER_ADMIN")
 require_staff = require_roles(*STAFF_ROLES)
 
 router = APIRouter(prefix="/memberships", tags=["Memberships"])
+
+RENEWAL_LOOKBACK_DAYS = 90
+NOT_RENEWING = (MemberStatus.CANCELLED, MemberStatus.SUSPENDED, MemberStatus.INACTIVE, MemberStatus.ARCHIVED)
 
 
 def _plan_fields(values: dict) -> dict:
@@ -264,21 +268,33 @@ def get_renewal_reminders(
     db: Session = Depends(get_db)
 ):
     """
-    Pre-generates custom WhatsApp reminder links and SMS message templates for upcoming renewals.
+    Members to ask for a renewal, with a ready WhatsApp message. One row per member, from their latest
+    membership: someone who already renewed isn't listed for the old one, and neither is anyone who left
+    or whose membership ended more than RENEWAL_LOOKBACK_DAYS ago (that is win-back, not renewal).
     """
-    today = date.today()
+    today = lifecycle.workspace_today(db, tenant.workspace_id)
     max_date = today + timedelta(days=days)
 
     ws = db.query(Workspace).filter(Workspace.id == tenant.workspace_id).first()
     gym_name = ws.name if ws else "the gym"
 
+    latest = (
+        db.query(Membership.member_id, func.max(Membership.end_date).label("end_date"))
+        .filter(Membership.workspace_id == tenant.workspace_id)
+        .group_by(Membership.member_id)
+        .subquery()
+    )
     records = (
         db.query(Membership, Member, MembershipPlan)
+        .join(latest, and_(latest.c.member_id == Membership.member_id, latest.c.end_date == Membership.end_date))
         .join(Member, Membership.member_id == Member.id)
         .join(MembershipPlan, Membership.plan_id == MembershipPlan.id)
         .filter(
             Membership.workspace_id == tenant.workspace_id,
             Membership.end_date <= max_date,
+            Membership.end_date >= today - timedelta(days=RENEWAL_LOOKBACK_DAYS),
+            Member.status.notin_(NOT_RENEWING),
+            Membership.status.notin_(NOT_RENEWING),
         )
         .order_by(Membership.end_date.asc())
         .limit(50)
@@ -286,7 +302,11 @@ def get_renewal_reminders(
     )
 
     reminders = []
+    seen: set[str] = set()
     for mem, member, plan in records:
+        if member.id in seen:  # two memberships ending on the same day
+            continue
+        seen.add(member.id)
         days_left = (mem.end_date - today).days
         if days_left < 0:
             urgency = f"expired on {mem.end_date.strftime('%d %b')}"
@@ -304,7 +324,7 @@ def get_renewal_reminders(
         )
 
         # Format clean international or Indian phone for WhatsApp (e.g. 919876543210)
-        clean_phone = "".join(c for c in member.phone if c.isdigit())
+        clean_phone = "".join(c for c in (member.phone or "") if c.isdigit())
         if len(clean_phone) == 10:
             clean_phone = "91" + clean_phone
 

@@ -13,6 +13,8 @@
 - [ ] Desktop: build on a machine with Rust (`cd app/desktop && npm run build`). Confirm "Renew in browser" opens the system browser and comes back signed in.
 - [ ] Android and iOS: confirm no prices or links appear. Review the store payment rules.
 
+- [ ] Pick-your-own plan: buy Basic with two extras, add an extra mid-period (charged only for the days left), then remove one (applies at the next renewal). The amount on Cashfree's page must match the one shown on `/pay`.
+
 ## 2. Production environment variables (names only; values never go in git)
 `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, `CASHFREE_ENV=PROD`, `CASHFREE_API_VERSION=2026-01-01`, `SAAS_PUBLIC_API_URL=https://<api>`, `SAAS_CHECKOUT_URL=https://repsi.app/pay`, `SAAS_ALERT_EMAIL=<ops inbox>`, `SAAS_GRACE_DAYS=7`, `SAAS_TRIAL_DAYS=14`, `SAAS_ORDER_TTL_MINUTES=30`, `SAAS_HANDOFF_TTL_SECONDS=300`. **Leave `SAAS_BILLING_ENABLED=false` for now.**
 

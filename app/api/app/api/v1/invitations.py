@@ -514,14 +514,12 @@ def direct_add_user(
             email=normalized_email,
             full_name=data.name.strip(),
             hashed_password=get_password_hash(password) if password else UNUSABLE_PASSWORD,
-            phone=data.phone.strip() if data.phone else None,
+            # The phone goes on the member/trainer record below, not here: sign-in looks people up by it.
             email_verified=False,
             is_active=True,
         )
         db.add(user)
         db.flush()
-    elif data.phone and not user.phone:
-        user.phone = data.phone.strip()
 
     assigned_role = ROLE_MAP[data.role]
     ws_member = db.query(WorkspaceMember).filter(

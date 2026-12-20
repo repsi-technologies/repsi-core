@@ -284,7 +284,18 @@ export const shopApi = {
     memberRequest<{ destination_url: string }>(`/shop/offers/${encodeURIComponent(id)}/click`, "POST", { platform: "web" }, "Couldn't open this offer"),
 };
 
+export interface GymInvite {
+  id: string;
+  gym_name: string;
+  role: "member" | "trainer";
+  message?: string | null;
+}
+
 export const personalApi = {
+  gymInvites: async () =>
+    (await memberRequest<{ items: GymInvite[] }>("/invitations/my-invites", "GET", undefined, "Couldn't load your invitations")).items,
+  answerGymInvite: (id: string, accept: boolean) =>
+    memberRequest(`/invitations/my-invites/${encodeURIComponent(id)}/${accept ? "accept" : "decline"}`, "POST", undefined, "Couldn't answer the invitation"),
   home: () => memberRequest<PersonalHome>("/personal/home", "GET", undefined, "Couldn't load your personal dashboard"),
   profile: () => memberRequest<PersonalProfile>("/personal/profile", "GET", undefined, "Couldn't load your fitness profile"),
   saveProfile: (data: Partial<Omit<PersonalProfile, "user_id" | "updated_at">>) =>

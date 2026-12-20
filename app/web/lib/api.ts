@@ -659,7 +659,6 @@ export const repsiApi = {
     name: string;
     email?: string;
     phone: string;
-    password?: string;
     plan?: string;
     gender?: string;
     dateOfBirth?: string;
@@ -683,7 +682,6 @@ export const repsiApi = {
     };
     if (member.email && member.email.trim()) payload.email = member.email.trim();
     if (member.phone && member.phone.trim()) payload.phone = member.phone.trim();
-    if (member.password && member.password.trim()) payload.password = member.password.trim();
     if (member.startDate) payload.start_date = member.startDate;
     if (member.gender) payload.gender = member.gender;
     if (member.dateOfBirth) payload.date_of_birth = member.dateOfBirth;
@@ -1788,29 +1786,9 @@ export const repsiApi = {
     }
   },
 
-  async directAddUser(data: {
-    name: string;
-    email: string;
-    phone?: string;
-    role: "member" | "trainer";
-    password?: string;
-    specialization?: string;
-  }): Promise<{ status: string; message: string; user_id?: string; email?: string; password?: string }> {
-    const res = await fetch(`${API_BASE}/invitations/direct-add`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...getAuthHeader(),
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (res.ok) {
-      return await res.json();
-    } else {
-      const err = await res.json();
-      throw new Error(err.detail || "Failed to add user directly");
-    }
+  /** Invites someone who already has a REPSI account; they join after accepting in their app. */
+  inviteByRepsiId(repId: string, role: "member" | "trainer"): Promise<{ user_name?: string }> {
+    return memberRequest("/invitations/invite-by-rep-id", "POST", { rep_id: repId, role }, "Couldn't send the invitation");
   },
 
   async verifyInvitation(tokenStr: string): Promise<{
@@ -2387,7 +2365,7 @@ export const repsiApi = {
     return await res.json();
   },
 
-  async convertLeadToMember(id: string, data?: { plan_id?: string; plan_name?: string; start_date?: string; amount_paid?: number; payment_method?: string; password?: string }): Promise<any> {
+  async convertLeadToMember(id: string, data?: { plan_id?: string; plan_name?: string; start_date?: string; amount_paid?: number; payment_method?: string }): Promise<any> {
     const res = await fetch(`${API_BASE}/crm/leads/${id}/convert`, {
       method: "POST",
       headers: {

@@ -844,10 +844,8 @@ class AppLocalizationsMl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'സൗജന്യ ട്രയലിൽ $count ദിവസം ബാക്കി. എപ്പോൾ വേണമെങ്കിലും repsi.app-ൽ പ്ലാൻ തിരഞ്ഞെടുക്കാം.',
-      one:
-          'സൗജന്യ ട്രയലിൽ 1 ദിവസം ബാക്കി. എപ്പോൾ വേണമെങ്കിലും repsi.app-ൽ പ്ലാൻ തിരഞ്ഞെടുക്കാം.',
+      other: 'സൗജന്യ ട്രയലിൽ $count ദിവസം ബാക്കി.',
+      one: 'സൗജന്യ ട്രയലിൽ 1 ദിവസം ബാക്കി.',
     );
     return '$_temp0';
   }
@@ -1094,12 +1092,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get accountAndSettings => 'അക്കൗണ്ടും ക്രമീകരണങ്ങളും';
 
   @override
-  String get trialEnded =>
-      'നിങ്ങളുടെ സൗജന്യ ട്രയൽ അവസാനിച്ചു. REPSI തുടർന്നും ഉപയോഗിക്കാൻ repsi.app-ൽ ഒരു പ്ലാൻ തിരഞ്ഞെടുക്കുക.';
-
-  @override
-  String get subscriptionManageOnWeb =>
-      'നിങ്ങളുടെ REPSI സബ്‌സ്‌ക്രിപ്‌ഷൻ ശ്രദ്ധിക്കേണ്ടതുണ്ട്. repsi.app-ൽ സബ്‌സ്‌ക്രിപ്‌ഷൻ നിയന്ത്രിക്കുക.';
+  String get trialEnded => 'നിങ്ങളുടെ സൗജന്യ ട്രയൽ അവസാനിച്ചു.';
 
   @override
   String get revenueThisMonth => 'ഈ മാസത്തെ വരുമാനം';
@@ -2468,7 +2461,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get insightsUpgrade =>
-      'ബിസിനസ് ഇൻസൈറ്റുകൾ ഉയർന്ന REPSI പ്ലാനുകളിലാണ് ഉള്ളത്. ഓണാക്കാൻ repsi.app-ൽ അപ്ഗ്രേഡ് ചെയ്യുക.';
+      'ബിസിനസ് ഇൻസൈറ്റുകൾ നിങ്ങളുടെ ജിമ്മിന്റെ പ്ലാനിൽ ഇല്ല.';
 
   @override
   String get summaryByAi => 'AI തയ്യാറാക്കിയ സംഗ്രഹം';
@@ -4157,4 +4150,43 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get dietEnterWeight => 'നിർദ്ദേശം ലഭിക്കാൻ നിങ്ങളുടെ ഭാരം നൽകുക.';
+
+  @override
+  String get continueWithMobile => 'മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് തുടരുക';
+
+  @override
+  String get authGymAddedHint =>
+      'നിങ്ങളുടെ ജിം നിങ്ങളെ ചേർത്തതാണോ? അവർക്ക് നൽകിയ മൊബൈൽ നമ്പർ ഉപയോഗിക്കുക.';
+
+  @override
+  String get useEmailPassword => 'ഇമെയിലും പാസ്‌വേഡും ഉപയോഗിക്കുക';
+
+  @override
+  String get otherWaysToSignIn => 'സൈൻ ഇൻ ചെയ്യാൻ മറ്റ് വഴികൾ';
+
+  @override
+  String get repsiIdQuestion => 'അവർക്ക് REPSI ID ഉണ്ടോ?';
+
+  @override
+  String get repsiIdNo => 'ഇല്ല, പുതിയ ആളാണ്';
+
+  @override
+  String get repsiIdNoHint => 'അവരുടെ പേരും മൊബൈൽ നമ്പറും ചേർക്കുക';
+
+  @override
+  String get repsiIdYes => 'ഉണ്ട്';
+
+  @override
+  String get repsiIdYesHint => 'അവരുടെ പ്രൊഫൈലിലെ ID നൽകുക';
+
+  @override
+  String get signInWithNumberHint =>
+      'ഈ നമ്പർ ഉപയോഗിച്ച് അവർ REPSI-ൽ സൈൻ ഇൻ ചെയ്യും. പാസ്‌വേഡ് വേണ്ട.';
+
+  @override
+  String get subscriptionNeedsAttention =>
+      'നിങ്ങളുടെ REPSI സബ്സ്ക്രിപ്ഷൻ ശ്രദ്ധിക്കേണ്ടതുണ്ട്.';
+
+  @override
+  String get privacyPolicy => 'സ്വകാര്യതാ നയം';
 }

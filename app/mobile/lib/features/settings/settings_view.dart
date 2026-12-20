@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/app_version.dart';
 import '../../app/theme/app_colors.dart';
@@ -10,7 +11,9 @@ import '../../core/localization/app_locale.dart';
 import '../../core/localization/locale_provider.dart';
 import '../../core/providers/theme_provider.dart';
 import '../auth/providers/auth_provider.dart';
+import '../auth/views/account_security_dialogs.dart';
 import '../auth/views/sign_out_dialog.dart';
+import '../../l10n/l10n.dart';
 import '../owner_tools/settings/owner_gym_settings_view.dart';
 import '../updates/update_gate.dart';
 
@@ -88,16 +91,24 @@ class SettingsView extends ConsumerWidget {
                   onTap: () => UpdateGate.checkNow(context, ref),
                 ),
                 _Tile(icon: LucideIcons.sparkles, title: "What's new", onTap: () => UpdateGate.showWhatsNew(context)),
+                _Tile(
+                  icon: LucideIcons.shieldCheck,
+                  title: context.l10n.privacyPolicy,
+                  onTap: () => launchUrl(Uri.parse('https://repsi.app/privacy'), mode: LaunchMode.externalApplication),
+                ),
               ]),
             ),
             const SizedBox(height: 16),
             _Card(
-              child: _Tile(
-                icon: LucideIcons.logOut,
-                title: 'Sign out',
-                color: p.error,
-                onTap: () => SignOutDialog.show(context),
-              ),
+              child: Column(children: [
+                _Tile(icon: LucideIcons.logOut, title: 'Sign out', onTap: () => SignOutDialog.show(context)),
+                _Tile(
+                  icon: LucideIcons.trash2,
+                  title: context.l10n.deleteAccount,
+                  color: p.error,
+                  onTap: () => showDeleteAccountDialog(context, ref),
+                ),
+              ]),
             ),
           ]),
         ),

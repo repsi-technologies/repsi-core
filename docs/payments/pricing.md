@@ -1,9 +1,31 @@
-# REPSI SaaS Pricing (Phase 1)
+# REPSI pricing: Basic plus the extras a gym picks
 
-> **Status: DERIVED, owner confirmation required before production.** I copied these prices from the
-> published catalogue in `app/web/lib/pricing-data.ts` (commit `bbe1a3f`). The backend source of truth is
-> `app/api/app/core/saas_catalog.py`. `python -m scripts.sync_saas_plans` loads it into `saas_plan*`.
-> The legacy `subscription_plans` catalogue (codes basic, premium, pro_plus) is superseded.
+> Prices chosen by the owner on 20 December 2026. The source of truth is `app/api/app/core/saas_catalog.py`.
+> After a change run `python -m scripts.export_flex_catalog` (website price list) and, on the server,
+> `python -m scripts.sync_saas_plans`.
+
+## Basic (`flex`): ₹299 a month
+50 members, 3 trainers, 3 staff and 1 branch, with members, QR check-in, payments, dues, reminders, workouts, reports and the member app.
+
+| Extra (code) | Per month |
+|---|---:|
+| 50 more members (`members_50`), up to 15 packs | ₹99 |
+| Unlimited members (`members_unlimited`) | ₹1,499 |
+| 5 more trainers and 5 more staff (`team_5`) | ₹99 |
+| Extra branch (`branch`) | ₹299 |
+| CRM and leads (`crm`) | ₹199 |
+| Gym website (`website`) | ₹199 |
+| Diet plans (`diet`) | ₹149 |
+| Classes and batches (`classes`) | ₹149 |
+| Broadcast messages (`broadcasts`) | ₹149 |
+| AI insights (`ai_insights`) | ₹149 |
+| Expenses and profit (`expenses`) | ₹99 |
+
+Paying for 3 months saves 10%, 6 months 25%, a year 35%. The server works out every total and stores the chosen extras, with each
+line's price, on the order. The browser only sends codes and quantities.
+
+## Retired packages
+New buyers can't choose these. A gym already on one keeps it, at its price, until it switches.
 
 Amounts are totals per billing period in INR, GST-inclusive at whatever rate is set later. INR is the only enabled currency. USD, EUR, GBP and AED prices are stored but disabled.
 
@@ -26,7 +48,7 @@ Amounts are totals per billing period in INR, GST-inclusive at whatever rate is 
 
 **Member grace:** the enforced limit is `floor(cap × 1.1)`, computed as `cap * 11 // 10` (so Lite allows 22 and Growth 165). Above that limit, only adding or reactivating members is blocked. Check-ins, renewals and payments always continue.
 
-## Features
+## Features of the retired packages
 - **All plans:** members, QR attendance, payment records, workouts, dashboard, reminders, data export, trainer accounts, AI assistant and AI workouts.
 - **Starter and up:** member portal, growth analytics.
 - **Growth and up:** AI insights, broadcasts, structured workouts, diet plans, sales CRM.

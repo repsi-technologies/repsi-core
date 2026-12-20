@@ -135,7 +135,6 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
     plan_name: "Annual Elite",
     amount_paid: 12000,
     payment_method: "upi",
-    password: "",
   });
 
   // Follow-up Form State
@@ -215,7 +214,6 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
         plan_name: convertData.plan_name,
         amount_paid: Number(convertData.amount_paid),
         payment_method: convertData.payment_method,
-        password: convertData.password || undefined,
       });
       setSelectedLeadForConvert(null);
       loadData();
@@ -273,15 +271,9 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-primary border border-primary text-primary">
-              <Target className="w-6 h-6" />
-            </div>
             <div>
               <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-text flex items-center gap-3">
-                Gym CRM & Customer Lifecycle
-                <span className="text-xs px-2.5 py-0.5 rounded-lg bg-primary-soft text-primary border border-primary font-medium">
-                  Workspace Scoped
-                </span>
+                CRM and leads
               </h1>
               <p className="text-sm text-text-secondary">
                 Turn prospects into long-term gym members. Track inquiries, calls, visits, trials, and at-risk renewals.
@@ -458,13 +450,13 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
             guideLinkText="View CRM guide →"
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-7 gap-4 overflow-x-auto pb-4">
+          <div className="grid grid-cols-1 gap-4 overflow-x-auto pb-4 md:grid-flow-col md:auto-cols-[260px] md:grid-cols-none">
           {PIPELINE_STAGES.map((stage) => {
             const stageLeads = leads.filter((l) => l.status.toLowerCase() === stage.key);
             const totalValue = stageLeads.reduce((acc, l) => acc + (l.expected_value || 0), 0);
 
             return (
-              <div key={stage.key} className="flex flex-col rounded-2xl bg-surface border border-border p-3 min-w-[260px]">
+              <div key={stage.key} className="flex flex-col rounded-2xl bg-surface border border-border p-3">
                 <div className="flex items-center justify-between pb-3 border-b border-border mb-3">
                   <div className="flex items-center gap-2">
                     <span className={`w-2.5 h-2.5 rounded-full ${stage.color.split(" ")[0].replace("border-", "bg-")}`} />
@@ -522,7 +514,8 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                           <select
                             value={lead.status.toLowerCase()}
                             onChange={(e) => handleUpdateStatus(lead.id, e.target.value)}
-                            className="bg-surface-elevated text-[11px] text-text-secondary rounded px-1.5 py-1 border border-border outline-none"
+                            aria-label={`Stage for ${lead.first_name} ${lead.last_name}`}
+                            className="min-w-0 flex-1 truncate bg-surface-elevated text-[11px] text-text-secondary rounded px-1.5 py-1 border border-border"
                           >
                             {PIPELINE_STAGES.map((s) => (
                               <option key={s.key} value={s.key}>
@@ -534,7 +527,7 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                           {lead.status.toLowerCase() !== "converted" && (
                             <button
                               onClick={() => setSelectedLeadForConvert(lead)}
-                              className="text-[11px] px-2 py-1 rounded bg-success-soft text-success border border-success hover:bg-success-soft transition flex items-center gap-1"
+                              className="shrink-0 text-[11px] px-2 py-1 rounded bg-success-soft text-success border border-success hover:bg-success-soft transition flex items-center gap-1"
                               title="Convert to Gym Member"
                             >
                               <UserCheck className="w-3 h-3" />
@@ -1326,16 +1319,7 @@ export default function CrmManagementPage(props: { params: Promise<{ workspace: 
                 </div>
               </div>
 
-              <div>
-                <label className="text-xs text-text-secondary block mb-1">Set Member Login Password (Optional)</label>
-                <input
-                  type="password"
-                  placeholder="Min. 6 chars (Auto-generated if blank)"
-                  value={convertData.password}
-                  onChange={(e) => setConvertData({ ...convertData, password: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-elevated border border-border text-sm text-text outline-none"
-                />
-              </div>
+              <p className="text-sm text-text-secondary">They can sign in to REPSI with the mobile number on this lead. No password needed.</p>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
                 <button

@@ -74,7 +74,7 @@ export function AttendanceClient() {
     today_total: 0,
     currently_inside: 0,
     total_checked_out: 0,
-    peak_hour: "06:00 – 08:30 AM",
+    peak_hour: "—",
     average_dwell_minutes: 60,
     abnormal_sessions_count: 0,
     auto_checkouts_count: 0,
@@ -219,9 +219,6 @@ export function AttendanceClient() {
             <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight">
               {t("attendance.attendance_command_hub")}
             </h1>
-            <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-xs font-semibold">
-              {t("attendance.live_access")}
-            </Badge>
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-1">
             {t("attendance.real_time_gym_attendance_secure_revocable")}

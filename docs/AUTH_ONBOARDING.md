@@ -3,6 +3,13 @@
 Status as of 2026-10-21. Covers the FastAPI backend (`app/api`) and the Next.js web app (`app/web`).
 The Flutter mobile app and Tauri desktop shell were not changed.
 
+> **Changed in 0.3.1.** Sign-in and sign-up offer Google, then mobile number, then email and password, on web and mobile.
+> `POST /auth/signup` with a `registration_token` (proven mobile number) needs only a name; gym owners also give an email. Email
+> sign-up uses one emailed code and never asks for a phone. An account without an email stores a `<digits>@repsi.internal`
+> placeholder, which the API returns as `""` and never sends to. A gym adds people by REPSI ID (an invitation they accept) or by name
+> and mobile number. That typed number stays on the member or trainer record, never on `users`. The first WhatsApp sign-in with it
+> creates the account and attaches the record. Tests: `tests/test_add_by_mobile.py`.
+
 ## 1. Architecture (as found, and what changed)
 
 | Layer | Before | Now |

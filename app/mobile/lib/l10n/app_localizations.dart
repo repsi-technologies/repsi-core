@@ -1581,7 +1581,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashTrialDaysLeft.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day left in your free trial. Choose a plan on repsi.app anytime.} other{{count} days left in your free trial. Choose a plan on repsi.app anytime.}}'**
+  /// **'{count, plural, =1{1 day left in your free trial.} other{{count} days left in your free trial.}}'**
   String dashTrialDaysLeft(int count);
 
   /// No description provided for @dashRevenueSemantics.
@@ -1869,14 +1869,8 @@ abstract class AppLocalizations {
   /// No description provided for @trialEnded.
   ///
   /// In en, this message translates to:
-  /// **'Your free trial has ended. Choose a plan on repsi.app to keep using REPSI.'**
+  /// **'Your free trial has ended.'**
   String get trialEnded;
-
-  /// No description provided for @subscriptionManageOnWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Your REPSI subscription needs attention. Manage your subscription at repsi.app.'**
-  String get subscriptionManageOnWeb;
 
   /// No description provided for @revenueThisMonth.
   ///
@@ -4270,7 +4264,7 @@ abstract class AppLocalizations {
   /// No description provided for @insightsUpgrade.
   ///
   /// In en, this message translates to:
-  /// **'Business insights are part of higher REPSI plans. Upgrade on repsi.app to turn them on.'**
+  /// **'Business insights aren\'t part of your gym\'s plan.'**
   String get insightsUpgrade;
 
   /// No description provided for @summaryByAi.
@@ -7350,6 +7344,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your weight to get a suggestion.'**
   String get dietEnterWeight;
+
+  /// No description provided for @continueWithMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with mobile number'**
+  String get continueWithMobile;
+
+  /// No description provided for @authGymAddedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by your gym? Use the mobile number you gave them.'**
+  String get authGymAddedHint;
+
+  /// No description provided for @useEmailPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Use email and password'**
+  String get useEmailPassword;
+
+  /// No description provided for @otherWaysToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to sign in'**
+  String get otherWaysToSignIn;
+
+  /// No description provided for @repsiIdQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do they have a REPSI ID?'**
+  String get repsiIdQuestion;
+
+  /// No description provided for @repsiIdNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, they\'re new'**
+  String get repsiIdNo;
+
+  /// No description provided for @repsiIdNoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add their name and mobile number'**
+  String get repsiIdNoHint;
+
+  /// No description provided for @repsiIdYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, they have one'**
+  String get repsiIdYes;
+
+  /// No description provided for @repsiIdYesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the ID from their profile'**
+  String get repsiIdYesHint;
+
+  /// No description provided for @signInWithNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They sign in to REPSI with this number. No password to share.'**
+  String get signInWithNumberHint;
+
+  /// No description provided for @subscriptionNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Your REPSI subscription needs attention.'**
+  String get subscriptionNeedsAttention;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
 }
 
 class _AppLocalizationsDelegate

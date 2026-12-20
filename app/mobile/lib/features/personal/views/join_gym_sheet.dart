@@ -335,7 +335,7 @@ final myGymInvitesProvider = FutureProvider.autoDispose<List<Map<String, dynamic
   return items.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
 });
 
-/// Gyms that invited this person by REP ID. Nothing happens until they accept.
+/// Gyms that invited this person by REPSI ID. Nothing happens until they accept.
 class MyGymInvites extends ConsumerStatefulWidget {
   const MyGymInvites({super.key});
 

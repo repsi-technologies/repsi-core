@@ -4,24 +4,29 @@
  */
 import { API_BASE } from "@/lib/api-base";
 import { apiRequest, getToken, type SessionToken } from "@/lib/auth-client";
+import type { Extras, FlexCatalog } from "@/lib/flex-plan";
 
 export type BillingCycle = "monthly" | "quarterly" | "half_yearly" | "annual";
 
-export interface SaasPrice {
-  billing_cycle: BillingCycle;
-  period_months: number;
-  currency: string;
-  amount_minor: number;
-  amount: string;
-}
-
-export interface SaasPlan {
+/** A plan or extra on an order. Extras added mid-period share one pro-rated total, so they have no own amount. */
+export interface SaasLineItem {
   code: string;
   name: string;
-  rank: number;
-  prices: SaasPrice[];
-  limits: Record<string, number>;
-  features: Record<string, boolean>;
+  qty: number;
+  amount_minor: number | null;
+}
+
+export interface SaasQuote {
+  action: "pay" | "schedule";
+  kind: "new" | "renewal" | "upgrade" | null;
+  billing_cycle: BillingCycle;
+  currency: string;
+  amount_minor: number;
+  recurring_minor: number;
+  line_items: SaasLineItem[];
+  addons: Extras | null;
+  next_addons: Extras | null;
+  over_limits: string[];
 }
 
 export interface SaasSubscription {
@@ -37,10 +42,13 @@ export interface SaasSubscription {
   cancel_at_period_end: boolean;
   pending_plan_code: string | null;
   pending_billing_cycle: BillingCycle | null;
+  addons: Extras;
+  pending_addons: Extras | null;
   is_grandfathered: boolean;
   is_complimentary: boolean;
   has_price_override: boolean;
   can_manage: boolean;
+  features: Record<string, boolean>;
   limits: Record<string, number>;
   usage?: Record<string, number>;
 }
@@ -72,6 +80,7 @@ export interface SaasInvoice {
   plan_name: string;
   billing_cycle: BillingCycle;
   kind: string;
+  line_items: SaasLineItem[];
 }
 
 export const CYCLE_LABELS: Record<BillingCycle, string> = {
@@ -96,9 +105,11 @@ export function formatDate(iso: string | null): string {
 
 export const saasBillingApi = {
   config: () => apiRequest<{ enabled: boolean; environment: string | null }>("/saas-billing/config", { auth: false }),
-  plans: () => apiRequest<SaasPlan[]>("/saas-billing/plans", { auth: false }),
+  catalog: () => apiRequest<FlexCatalog>("/saas-billing/catalog", { auth: false }),
+  quote: (body: { billing_cycle: BillingCycle; addons: Extras }) =>
+    apiRequest<SaasQuote>("/saas-billing/quote", { method: "POST", body }),
   subscription: () => apiRequest<SaasSubscription>("/saas-billing/subscription"),
-  createOrder: (body: { plan_code: string; billing_cycle: BillingCycle; currency: string; idempotency_key: string }) =>
+  createOrder: (body: { plan_code: string; billing_cycle: BillingCycle; addons: Extras; currency: string; idempotency_key: string }) =>
     apiRequest<SaasOrder>("/saas-billing/orders", { method: "POST", body }),
   order: (ref: string) => apiRequest<SaasOrder>(`/saas-billing/orders/${encodeURIComponent(ref)}`),
   invoices: () => apiRequest<SaasInvoice[]>("/saas-billing/invoices"),
@@ -107,8 +118,8 @@ export const saasBillingApi = {
     apiRequest<SessionToken>("/saas-billing/handoff/consume", { method: "POST", auth: false, body: { token } }),
   cancel: () => apiRequest<SaasSubscription>("/saas-billing/subscription/cancel", { method: "POST" }),
   resume: () => apiRequest<SaasSubscription>("/saas-billing/subscription/resume", { method: "POST" }),
-  scheduleDowngrade: (plan_code: string, billing_cycle: BillingCycle) =>
-    apiRequest<SaasSubscription>("/saas-billing/subscription/downgrade", { method: "POST", body: { plan_code, billing_cycle } }),
+  scheduleDowngrade: (plan_code: string, billing_cycle: BillingCycle, addons: Extras) =>
+    apiRequest<SaasSubscription>("/saas-billing/subscription/downgrade", { method: "POST", body: { plan_code, billing_cycle, addons } }),
   cancelDowngrade: () => apiRequest<SaasSubscription>("/saas-billing/subscription/downgrade", { method: "DELETE" }),
 
   /** Downloads an invoice PDF with the session token; invoice ids alone never authorize anything. */

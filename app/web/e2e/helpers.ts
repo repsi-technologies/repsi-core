@@ -28,9 +28,10 @@ export const API = "/api/v1";
 /** Signs in through the real login form. */
 export async function loginUi(page: Page, account: Account) {
   await page.goto("/login?web=1");
+  await page.getByRole("button", { name: "Use email and password" }).click();
   await page.getByLabel("Email or phone").fill(account.email);
   await page.getByLabel("Password", { exact: true }).fill(account.password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 }
 

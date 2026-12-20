@@ -96,21 +96,10 @@ more than ~10 minutes past midnight). They pass at other times of day.
    `KEY_ALIAS`, `KEY_PASSWORD`. Release builds fail without a keystore unless `-PALLOW_DEBUG_SIGNING=true`
    (unpublishable).
 2. **Version** — bump `version:` in `pubspec.yaml` (`1.0.1+2` today; the `+N` build number must increase per upload).
-3. **Build** — `flutter build appbundle --release --dart-define=API_BASE_URL=https://api.repsi.app/api/v1`.
-   R8 minification and resource shrinking are on; **run the release build on a device** before uploading, since
-   keep rules for Health Connect and the scanner were written without a build.
-4. **Google sign-in** — create the Android OAuth client (package + SHA-1 of the *Play app-signing* key and your
-   upload key), add its client ID to the API env `GOOGLE_MOBILE_CLIENT_IDS`.
-5. **Play Console declarations**
-   - Data safety: account info, email/phone, health & fitness (steps, distance, calories), attendance. Encrypted in
-     transit; deletion available in-app (More → Delete Account) and on the web.
-   - Health Connect permission declaration for `READ_STEPS`, `READ_DISTANCE`, `READ_ACTIVE_CALORIES_BURNED`, with a
-     privacy policy that names health data (check `app/web/app/(marketing)/privacy` covers it before submitting).
-   - Camera permission: used only for QR check-in.
-   - Provide a test account with an active membership for reviewers.
-6. Assets: launcher icon via `dart run flutter_launcher_icons`; store listing graphics are not in the repo.
-
-Nothing here has been uploaded or published.
+3. **Build** — every release tag builds `Repsi-google-play.aab` (GitHub release, `release.yml`). By hand:
+   `flutter build appbundle --release --dart-define=PLAY_STORE=true --dart-define=API_BASE_URL=https://api.repsi.app/api/v1`.
+   `PLAY_STORE=true` matters: that build never offers an APK download or a payment link, which Play doesn't allow.
+4. **Listing, declarations and the upload steps** — see [`docs/play-store/`](play-store/README.md).
 
 ### GitHub release APK (`.github/workflows/release.yml`)
 

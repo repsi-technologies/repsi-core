@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { authApi, applySession, type AuthWorkspace, type SessionUser } from "@/lib/auth-client";
-import { personalApi } from "@/lib/personal-api";
+import { personalApi, type GymInvite } from "@/lib/personal-api";
 
 export default function IndependentProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [workspaces, setWorkspaces] = useState<AuthWorkspace[]>([]);
+  const [invites, setInvites] = useState<GymInvite[]>([]);
+  const [answering, setAnswering] = useState("");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -24,9 +26,10 @@ export default function IndependentProfilePage() {
     setLoading(true);
     setError("");
     try {
-      const [profile, gyms] = await Promise.all([authApi.me(), authApi.workspaces()]);
+      const [profile, gyms, pending] = await Promise.all([authApi.me(), authApi.workspaces(), personalApi.gymInvites()]);
       setUser(profile);
       setWorkspaces(gyms);
+      setInvites(pending);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -50,6 +53,21 @@ export default function IndependentProfilePage() {
       setError((e as Error).message);
     } finally {
       setJoining(false);
+    }
+  }
+
+  async function answer(invite: GymInvite, accept: boolean) {
+    setAnswering(invite.id);
+    setError("");
+    setMessage("");
+    try {
+      await personalApi.answerGymInvite(invite.id, accept);
+      await load();
+      setMessage(accept ? `You joined ${invite.gym_name}. Open it from your gym workspaces below.` : "Invitation declined.");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setAnswering("");
     }
   }
 
@@ -77,11 +95,32 @@ export default function IndependentProfilePage() {
       {error && <Notice message={error} onRetry={() => void load()} />}
       {message && <p role="status" aria-live="polite" className="rounded-lg border border-[var(--success)] bg-[var(--success-soft)] p-3 text-sm text-[var(--success)]">{message}</p>}
 
+      {invites.length > 0 && (
+        <Card className="p-5">
+          <h2 className="font-semibold text-[var(--text)]">Gym invitations</h2>
+          <ul className="mt-3 divide-y divide-[var(--border)]">
+            {invites.map((invite) => (
+              <li key={invite.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-[var(--text)]">{invite.gym_name}</p>
+                  <p className="text-sm text-[var(--text-secondary)]">{invite.message || `Invites you as a ${invite.role}`}</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" disabled={Boolean(answering)} onClick={() => void answer(invite, false)}>Decline</Button>
+                  <Button size="sm" loading={answering === invite.id} disabled={Boolean(answering)} onClick={() => void answer(invite, true)}>Accept</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       <Card className="p-5">
         <h2 className="font-semibold text-[var(--text)]">Account details</h2>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           <Detail label="Name" value={user?.full_name || "—"} />
           <Detail label="Email" value={user?.email || "—"} />
+          <Detail label="REPSI ID (give this to a gym so it can add you)" value={user?.rep_id || "—"} />
           <Detail label="Fitness mode" value="Independent fitness" />
           <Detail label="Gym membership" value={workspaces.length ? `${workspaces.length} connected ${workspaces.length === 1 ? "gym" : "gyms"}` : "Not connected"} />
         </dl>

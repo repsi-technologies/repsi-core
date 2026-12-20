@@ -18,6 +18,7 @@ from app.schemas.website import (
     WebsiteResponse,
     PublicWebsiteData,
 )
+from app.middleware.entitlements import has_addon, require_addon
 from app.middleware.tenant import get_current_tenant, TenantContext
 from app.core.permissions import require_permission
 from app.core.rate_limit import client_ip, enforce_rate_limit
@@ -125,8 +126,8 @@ def get_my_website(
     return _get_or_create_website(db, tenant.workspace_id)
 
 
-@router.put("/my-website", response_model=WebsiteResponse)
-@router.patch("/my-website", response_model=WebsiteResponse)
+@router.put("/my-website", response_model=WebsiteResponse, dependencies=[Depends(require_addon("gym_website"))])
+@router.patch("/my-website", response_model=WebsiteResponse, dependencies=[Depends(require_addon("gym_website"))])
 def update_my_website(
     data: WebsiteUpdate,
     tenant: TenantContext = Depends(require_permission("website.manage")),
@@ -179,7 +180,8 @@ def update_my_website(
     return site
 
 
-@router.post("/my-website/publish", response_model=WebsiteResponse)
+@router.post("/my-website/publish", response_model=WebsiteResponse,
+             dependencies=[Depends(require_addon("gym_website"))])
 def publish_my_website(
     tenant: TenantContext = Depends(require_permission("website.manage")),
     db: Session = Depends(get_db),
@@ -204,7 +206,7 @@ def unpublish_my_website(
     return site
 
 
-@router.post("/my-website/media")
+@router.post("/my-website/media", dependencies=[Depends(require_addon("gym_website"))])
 async def upload_website_media(
     file: UploadFile = File(...),
     tenant: TenantContext = Depends(require_permission("website.manage")),
@@ -236,7 +238,7 @@ def get_website_media(workspace_id: str, filename: str):
     return Response(content=data, media_type=mime, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
-@router.post("/my-website/domain")
+@router.post("/my-website/domain", dependencies=[Depends(require_addon("gym_website"))])
 def connect_custom_domain(
     data: CustomDomainRequest,
     tenant: TenantContext = Depends(require_permission("website.manage")),
@@ -326,7 +328,7 @@ def get_public_website(
     )
 
     # A public read never creates or publishes a site: only the owner's publish action does.
-    if not site or not site.is_published:
+    if not site or not site.is_published or not has_addon(db, site.workspace_id, "gym_website"):
         raise HTTPException(status_code=404, detail="Gym website not found")
 
     # Increment view counter
@@ -403,7 +405,7 @@ def submit_public_website_lead(
         .first()
     )
 
-    if not site or not site.is_published:
+    if not site or not site.is_published or not has_addon(db, site.workspace_id, "gym_website"):
         raise HTTPException(status_code=404, detail="Gym not found")
 
     parts = data.name.strip().split(None, 1)

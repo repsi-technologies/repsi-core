@@ -251,8 +251,8 @@ void main() {
     await _tapText(tester, 'Continue');
     expect(find.text('Trainers & features'), findsWidgets);
     await _tapText(tester, '2');
-    // Trainers can be invited by REP ID right here.
-    await tester.enterText(_field('Trainer REP ID'), 'rep7k2m9q');
+    // Trainers can be invited by REPSI ID right here.
+    await tester.enterText(_field('Trainer REPSI ID'), 'rep7k2m9q');
     await _tapText(tester, 'Invite');
     expect(api.calls, contains('invite:REP7K2M9Q'));
     expect(find.text('Karthik · invited'), findsOneWidget);

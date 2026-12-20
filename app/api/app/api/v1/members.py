@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.images import ImageUploadFailed, delete_image, read_local_image, upload_image, validate_image
+from app.core.phone import normalize_phone
 from app.core.security import get_password_hash
 from app.models.member import Member, MemberStatus, Membership, MembershipPlan
 from app.models.user import User, WorkspaceMember, UserRole
@@ -25,6 +26,7 @@ from app.repositories.member import MemberRepository
 from app.middleware.tenant import get_current_tenant, require_roles, TenantContext
 from app.services.member_lifecycle import change_member_status, record_member_event, ACCOUNT_STATUSES, get_or_create_member_for_user
 from app.services import membership_lifecycle
+from app.services.auth import AuthService
 from app.middleware.entitlements import capacity_error, check_member_capacity
 
 router = APIRouter(prefix="/members", tags=["Members"])
@@ -313,7 +315,12 @@ def create_member(
     # 1. Prevent duplicate member creation within this gym
     dup_filters = []
     if clean_phone:
-        dup_filters.append(Member.phone == clean_phone)
+        # The same number can be typed with or without the country code.
+        key = normalize_phone(clean_phone, "IN")
+        same = [m.id for m in db.query(Member.id, Member.phone).filter(
+            Member.workspace_id == tenant.workspace_id, Member.phone.like(f"%{clean_phone[-8:]}%")
+        ) if key and normalize_phone(m.phone, "IN") == key]
+        dup_filters.append(or_(Member.phone == clean_phone, Member.id.in_(same)))
     if clean_email:
         dup_filters.append(func.lower(Member.email) == clean_email)
 
@@ -323,7 +330,8 @@ def create_member(
             or_(*dup_filters)
         ).first()
         if existing_member:
-            matched = "phone number" if existing_member.phone == clean_phone else "email"
+            by_email = clean_email and (existing_member.email or "").lower() == clean_email
+            matched = "email" if by_email else "phone number"
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"A member with this {matched} is already registered in your gym."
@@ -331,23 +339,21 @@ def create_member(
 
     linked_user_id = None
     if clean_email or clean_phone:
-        filters = []
-        if clean_email:
-            filters.append(func.lower(User.email) == clean_email)
-        if clean_phone:
-            filters.append(User.phone == clean_phone)
-
-        existing_user = db.query(User).filter(or_(*filters)).first()
+        # A number only matches an account that has proven it; a typed one could be someone else's.
+        existing_user = AuthService(db).find_proven_user(clean_phone, clean_email) or (
+            db.query(User).filter(func.lower(User.email) == clean_email).first() if clean_email else None
+        )
         if existing_user:
             linked_user_id = existing_user.id
-        elif data.password and data.password.strip():
-            # Staff chose a password to hand to the member. Without one, no login is created: the
-            # member claims this record later by verified sign-up or invitation (never a shared default).
+        elif clean_email and data.password and data.password.strip():
+            # Staff chose a password to hand to the member. Without one, no login is created: the account
+            # starts when the member first signs in with this mobile number (WhatsApp code) or email
+            # (Google). The number stays on the member record only: it isn't proven, and sign-in
+            # looks people up by users.phone.
             existing_user = User(
-                email=clean_email or f"{clean_phone}@repsi.internal",
+                email=clean_email,
                 full_name=f"{data.first_name} {data.last_name or ''}".strip(),
                 hashed_password=get_password_hash(data.password.strip()),
-                phone=clean_phone,
                 is_active=True
             )
             db.add(existing_user)
