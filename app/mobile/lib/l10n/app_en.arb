@@ -2261,5 +2261,17 @@
   "dietNowFollowing": "This is now your diet plan.",
   "dietTrainerAsked": "Sent to your trainer. They'll assign a plan that fits your foods.",
   "dietNoTrainer": "Saved. You don't have a trainer yet — the gym can assign one.",
-  "dietEnterWeight": "Enter your weight to get a suggestion."
+  "dietEnterWeight": "Enter your weight to get a suggestion.",
+  "continueWithMobile": "Continue with mobile number",
+  "authGymAddedHint": "Added by your gym? Use the mobile number you gave them.",
+  "useEmailPassword": "Use email and password",
+  "otherWaysToSignIn": "Other ways to sign in",
+  "repsiIdQuestion": "Do they have a REPSI ID?",
+  "repsiIdNo": "No, they're new",
+  "repsiIdNoHint": "Add their name and mobile number",
+  "repsiIdYes": "Yes, they have one",
+  "repsiIdYesHint": "Enter the ID from their profile",
+  "signInWithNumberHint": "They sign in to REPSI with this number. No password to share.",
+  "subscriptionNeedsAttention": "Your REPSI subscription needs attention.",
+  "privacyPolicy": "Privacy policy"
 }

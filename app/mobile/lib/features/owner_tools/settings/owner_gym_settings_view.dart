@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../app/app_version.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -124,8 +125,8 @@ class _GymHeader extends StatelessWidget {
           height: 56,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
-          child: Text(initials,
-              style: AppTypography.heading.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+          child:
+              Text(initials, style: AppTypography.heading.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -227,14 +228,16 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
     try {
       if (_nameChanged) {
         if (eligibility != null && !eligibility.canRename) {
-          throw StateError(eligibility.message.isEmpty ? 'Gym name changes are on a 30-day cooldown.' : eligibility.message);
+          throw StateError(
+              eligibility.message.isEmpty ? 'Gym name changes are on a 30-day cooldown.' : eligibility.message);
         }
         if (_nameState == _NameState.checking) throw StateError('Wait for the name check to finish.');
         if (_nameState == _NameState.unavailable) throw StateError(_nameMessage ?? 'This gym name is not available.');
         final ok = await confirmOwnerAction(
           context,
           title: 'Rename your gym?',
-          message: 'Members will see "${_name.text.trim()}" everywhere. You can change the name again only after 30 days. '
+          message:
+              'Members will see "${_name.text.trim()}" everywhere. You can change the name again only after 30 days. '
               'Your gym link (repsi.app/${widget.slug}) stays the same.',
           confirmLabel: 'Rename',
         );
@@ -264,7 +267,8 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _saveError = e is StateError ? e.message : ownerErrorText(e, 'Could not save. Check the details and try again.');
+        _saveError =
+            e is StateError ? e.message : ownerErrorText(e, 'Could not save. Check the details and try again.');
       });
     }
   }
@@ -280,7 +284,8 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
     switch (_nameState) {
       case _NameState.checking:
         nameSuffix = const Padding(
-            padding: EdgeInsets.all(14), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)));
+            padding: EdgeInsets.all(14),
+            child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)));
       case _NameState.available:
         nameSuffix = Icon(LucideIcons.circleCheck, size: 18, color: p.success);
         nameColor = p.successDark;
@@ -495,7 +500,8 @@ class _BillingCard extends ConsumerWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      Text(b.planName, style: AppTypography.sectionHeading.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+                      Text(b.planName,
+                          style: AppTypography.sectionHeading.copyWith(color: p.text, fontWeight: FontWeight.w800)),
                       OwnerPill(_statusLabel(b.status), tone: _statusTone(b.status)),
                     ]),
                     if (price != null) ...[
@@ -540,7 +546,8 @@ class _BillingCard extends ConsumerWidget {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(inv.id, style: AppTypography.body.copyWith(color: p.text, fontWeight: FontWeight.w600)),
-                        if (inv.date != null) Text(inv.date!, style: AppTypography.caption.copyWith(color: p.textMuted)),
+                        if (inv.date != null)
+                          Text(inv.date!, style: AppTypography.caption.copyWith(color: p.textMuted)),
                       ]),
                     ),
                     Text(inv.amount, style: AppTypography.body.copyWith(color: p.text, fontWeight: FontWeight.w600)),
@@ -550,18 +557,20 @@ class _BillingCard extends ConsumerWidget {
                   ]),
                 ),
             ],
-            const SizedBox(height: 16),
-            Wrap(spacing: 10, runSpacing: 10, alignment: WrapAlignment.end, children: [
-              RepsiButton(
-                text: 'Change plan or pay',
-                variant: RepsiButtonVariant.outline,
-                trailingIcon: Icon(LucideIcons.externalLink, size: 16, color: p.text),
-                onPressed: () => _manage(context, ref),
-              ),
-            ]),
-            const SizedBox(height: 6),
-            Text('Plan payments are completed securely on repsi.app in your browser.',
-                textAlign: TextAlign.end, style: AppTypography.caption.copyWith(color: p.textMuted)),
+            if (!isPlayStoreBuild) ...[
+              const SizedBox(height: 16),
+              Wrap(spacing: 10, runSpacing: 10, alignment: WrapAlignment.end, children: [
+                RepsiButton(
+                  text: 'Change plan or pay',
+                  variant: RepsiButtonVariant.outline,
+                  trailingIcon: Icon(LucideIcons.externalLink, size: 16, color: p.text),
+                  onPressed: () => _manage(context, ref),
+                ),
+              ]),
+              const SizedBox(height: 6),
+              Text('Plan payments are completed securely on repsi.app in your browser.',
+                  textAlign: TextAlign.end, style: AppTypography.caption.copyWith(color: p.textMuted)),
+            ],
           ]);
         },
       ),

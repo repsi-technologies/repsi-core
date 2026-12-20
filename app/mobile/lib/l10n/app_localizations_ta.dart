@@ -4176,4 +4176,43 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get dietEnterWeight => 'பரிந்துரை பெற உங்கள் எடையை உள்ளிடவும்.';
+
+  @override
+  String get continueWithMobile => 'மொபைல் எண்ணுடன் தொடரவும்';
+
+  @override
+  String get authGymAddedHint =>
+      'உங்கள் ஜிம் உங்களைச் சேர்த்ததா? அவர்களிடம் கொடுத்த மொபைல் எண்ணைப் பயன்படுத்தவும்.';
+
+  @override
+  String get useEmailPassword => 'மின்னஞ்சல், கடவுச்சொல்லைப் பயன்படுத்தவும்';
+
+  @override
+  String get otherWaysToSignIn => 'உள்நுழைய வேறு வழிகள்';
+
+  @override
+  String get repsiIdQuestion => 'அவர்களிடம் REPSI ID உள்ளதா?';
+
+  @override
+  String get repsiIdNo => 'இல்லை, அவர்கள் புதியவர்';
+
+  @override
+  String get repsiIdNoHint =>
+      'அவர்களின் பெயரையும் மொபைல் எண்ணையும் சேர்க்கவும்';
+
+  @override
+  String get repsiIdYes => 'ஆம், உள்ளது';
+
+  @override
+  String get repsiIdYesHint => 'அவர்களின் சுயவிவரத்தில் உள்ள ID-ஐ உள்ளிடவும்';
+
+  @override
+  String get signInWithNumberHint =>
+      'இந்த எண்ணைக் கொண்டு அவர்கள் REPSI-இல் உள்நுழைவார்கள். கடவுச்சொல் தேவையில்லை.';
+
+  @override
+  String get subscriptionNeedsAttention => 'உங்கள் REPSI சந்தாவில் கவனம் தேவை.';
+
+  @override
+  String get privacyPolicy => 'தனியுரிமைக் கொள்கை';
 }

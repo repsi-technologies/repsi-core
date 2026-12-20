@@ -10,6 +10,7 @@ import '../../../core/api/api_error.dart';
 import '../../../shared/widgets/repsi_avatar_picker.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
+import '../../gym_admin/views/invite_by_rep_id_view.dart';
 import '../providers/member_detail_provider.dart';
 import '../providers/member_provider.dart';
 import '../../../l10n/l10n.dart';
@@ -35,6 +36,7 @@ class _AddMemberViewState extends ConsumerState<AddMemberView> {
   DateTime? _dob;
   String? _planId;
   bool _busy = false;
+  bool _hasId = false;
 
   @override
   void dispose() {
@@ -144,89 +146,99 @@ class _AddMemberViewState extends ConsumerState<AddMemberView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: RepsiAvatarPicker(
-                        name: _name.text,
-                        previewBytes: _photo?.bytes,
-                        size: 120,
-                        frontCamera: false,
-                        caption: 'Helps staff recognise them at check-in',
-                        onPicked: (photo) => setState(() => _photo = photo),
-                        onRemove: () => setState(() => _photo = null),
+                    RepsiIdQuestion(hasId: _hasId, onChanged: (v) => setState(() => _hasId = v)),
+                    gap,
+                    if (_hasId)
+                      const RepsiIdInviteForm(role: 'member')
+                    else ...[
+                      Center(
+                        child: RepsiAvatarPicker(
+                          name: _name.text,
+                          previewBytes: _photo?.bytes,
+                          size: 120,
+                          frontCamera: false,
+                          caption: 'Helps staff recognise them at check-in',
+                          onPicked: (photo) => setState(() => _photo = photo),
+                          onRemove: () => setState(() => _photo = null),
+                        ),
                       ),
-                    ),
-                    gap,
-                    RepsiTextField(
-                      label: l.fullNameRequiredLabel,
-                      hintText: l.nameHintExample,
-                      controller: _name,
-                      textCapitalization: TextCapitalization.words,
-                      prefixIcon: const Icon(LucideIcons.user, size: 18),
-                      validator: (v) => v == null || v.trim().isEmpty ? l.nameRequired : null,
-                    ),
-                    gap,
-                    RepsiTextField(
-                      label: '${l.phoneNumber} *',
-                      hintText: '+91 98765 43210',
-                      controller: _phone,
-                      keyboardType: TextInputType.phone,
-                      prefixIcon: const Icon(LucideIcons.phone, size: 18),
-                      validator: (v) => (v ?? '').replaceAll(RegExp(r'\D'), '').length < 8
-                          ? 'Enter their mobile number. They use it to check in.'
-                          : null,
-                    ),
-                    gap,
-                    RepsiTextField(
-                      label: 'Email (optional)',
-                      hintText: l.commonEmailHint,
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      prefixIcon: const Icon(LucideIcons.mail, size: 18),
-                      validator: (v) => (v ?? '').trim().isNotEmpty && !v!.contains('@') ? l.commonEnterValidEmail : null,
-                    ),
-                    gap,
-                    label(l.gender),
-                    Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-                      for (final (value, text) in const [('male', 'Male'), ('female', 'Female'), ('other', 'Other')])
-                        _chip(text, _gender == value, () => setState(() => _gender = _gender == value ? null : value)),
-                    ]),
-                    gap,
-                    label('Date of birth'),
-                    RepsiButton(
-                      text: _dob == null ? 'Choose a date' : DateFormat('d MMMM yyyy').format(_dob!),
-                      variant: RepsiButtonVariant.outline,
-                      isFullWidth: true,
-                      leadingIcon: Icon(LucideIcons.cake, size: 18, color: p.text),
-                      onPressed: _pickDob,
-                    ),
-                    gap,
-                    RepsiTextField(
-                      label: l.emergencyContactPhone,
-                      hintText: '+91 98765 00000',
-                      controller: _emergency,
-                      keyboardType: TextInputType.phone,
-                      prefixIcon: const Icon(LucideIcons.phoneCall, size: 18),
-                    ),
-                    gap,
-                    label(l.membershipPlan),
-                    if (plans.isEmpty)
-                      Text('No plans to choose from. You can give them one later from their profile.',
-                          style: AppTypography.bodySmall.copyWith(color: p.textSecondary))
-                    else
+                      gap,
+                      RepsiTextField(
+                        label: l.fullNameRequiredLabel,
+                        hintText: l.nameHintExample,
+                        controller: _name,
+                        textCapitalization: TextCapitalization.words,
+                        prefixIcon: const Icon(LucideIcons.user, size: 18),
+                        validator: (v) => v == null || v.trim().isEmpty ? l.nameRequired : null,
+                      ),
+                      gap,
+                      RepsiTextField(
+                        label: '${l.phoneNumber} *',
+                        hintText: '+91 98765 43210',
+                        controller: _phone,
+                        keyboardType: TextInputType.phone,
+                        prefixIcon: const Icon(LucideIcons.phone, size: 18),
+                        validator: (v) => (v ?? '').replaceAll(RegExp(r'\D'), '').length < 8
+                            ? 'Enter their mobile number. They use it to check in.'
+                            : null,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(l.signInWithNumberHint, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                      gap,
+                      RepsiTextField(
+                        label: 'Email (optional)',
+                        hintText: l.commonEmailHint,
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        prefixIcon: const Icon(LucideIcons.mail, size: 18),
+                        validator: (v) =>
+                            (v ?? '').trim().isNotEmpty && !v!.contains('@') ? l.commonEnterValidEmail : null,
+                      ),
+                      gap,
+                      label(l.gender),
                       Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-                        _chip(l.noPlan, _planId == null, () => setState(() => _planId = null)),
-                        for (final plan in plans)
-                          _chip('${plan.name} · ${money.format(plan.price)}', _planId == plan.id,
-                              () => setState(() => _planId = plan.id)),
+                        for (final (value, text) in const [('male', 'Male'), ('female', 'Female'), ('other', 'Other')])
+                          _chip(
+                              text, _gender == value, () => setState(() => _gender = _gender == value ? null : value)),
                       ]),
-                    const SizedBox(height: AppSpacing.xxl),
-                    RepsiButton(
-                      text: l.saveMember,
-                      isLoading: _busy,
-                      onPressed: _submit,
-                      isFullWidth: true,
-                      size: RepsiButtonSize.large,
-                    ),
+                      gap,
+                      label('Date of birth'),
+                      RepsiButton(
+                        text: _dob == null ? 'Choose a date' : DateFormat('d MMMM yyyy').format(_dob!),
+                        variant: RepsiButtonVariant.outline,
+                        isFullWidth: true,
+                        leadingIcon: Icon(LucideIcons.cake, size: 18, color: p.text),
+                        onPressed: _pickDob,
+                      ),
+                      gap,
+                      RepsiTextField(
+                        label: l.emergencyContactPhone,
+                        hintText: '+91 98765 00000',
+                        controller: _emergency,
+                        keyboardType: TextInputType.phone,
+                        prefixIcon: const Icon(LucideIcons.phoneCall, size: 18),
+                      ),
+                      gap,
+                      label(l.membershipPlan),
+                      if (plans.isEmpty)
+                        Text('No plans to choose from. You can give them one later from their profile.',
+                            style: AppTypography.bodySmall.copyWith(color: p.textSecondary))
+                      else
+                        Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+                          _chip(l.noPlan, _planId == null, () => setState(() => _planId = null)),
+                          for (final plan in plans)
+                            _chip('${plan.name} · ${money.format(plan.price)}', _planId == plan.id,
+                                () => setState(() => _planId = plan.id)),
+                        ]),
+                      const SizedBox(height: AppSpacing.xxl),
+                      RepsiButton(
+                        text: l.saveMember,
+                        isLoading: _busy,
+                        onPressed: _submit,
+                        isFullWidth: true,
+                        size: RepsiButtonSize.large,
+                      ),
+                    ],
                   ],
                 ),
               ),

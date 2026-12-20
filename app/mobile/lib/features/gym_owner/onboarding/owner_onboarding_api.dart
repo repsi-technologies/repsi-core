@@ -97,7 +97,7 @@ class OwnerOnboardingApi {
         return OwnerOnboardingState.fromJson(Map<String, dynamic>.from(res.data as Map));
       });
 
-  /// Invites someone as a trainer by the REP ID on their profile. Returns their name when known.
+  /// Invites someone as a trainer by the REPSI ID on their profile. Returns their name when known.
   Future<String?> inviteTrainer(String repId) => _call(() async {
         final res = await _client.post('/invitations/invite-by-rep-id', data: {'rep_id': repId, 'role': 'trainer'});
         final data = res.data;

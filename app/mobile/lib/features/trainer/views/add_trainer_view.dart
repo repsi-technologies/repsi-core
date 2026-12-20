@@ -9,6 +9,7 @@ import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
+import '../../gym_admin/views/invite_by_rep_id_view.dart';
 import '../../operations/providers/operations_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -30,6 +31,7 @@ class _AddTrainerViewState extends ConsumerState<AddTrainerView> {
 
   String _selectedSpecialization = 'Strength & Conditioning';
   bool _isLoading = false;
+  bool _hasId = false;
 
   final List<String> _specializations = [
     'Strength & Conditioning',
@@ -61,45 +63,6 @@ class _AddTrainerViewState extends ConsumerState<AddTrainerView> {
     _bioController.dispose();
     _hourlyRateController.dispose();
     super.dispose();
-  }
-
-  /// Adds an existing REPSI user (e.g. an independent trainer) by the ID shown on their profile.
-  Future<void> _addByRepsiId() async {
-    final ctrl = TextEditingController();
-    final ref0 = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Add trainer by REPSI ID'),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'REPSI ID or email', helperText: 'Ask the trainer: Profile → REPSI ID'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Add')),
-        ],
-      ),
-    );
-    ctrl.dispose();
-    if (ref0 == null || ref0.length < 3 || !mounted) return;
-    setState(() => _isLoading = true);
-    try {
-      await ref.read(apiClientProvider).post('/invitations/add-trainer-by-id', data: {
-        'user_ref': ref0,
-        'specialization': _selectedSpecialization,
-      });
-      ref.invalidate(teamProvider);
-      if (!mounted) return;
-      setState(() => _isLoading = false);
-      context.pop(true);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.trainerAdded)));
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e is ApiError ? e.message : context.l10n.trainerAddFailed)));
-    }
   }
 
   Future<void> _handleSubmit() async {
@@ -146,13 +109,6 @@ class _AddTrainerViewState extends ConsumerState<AddTrainerView> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        actions: [
-          TextButton.icon(
-            onPressed: _isLoading ? null : _addByRepsiId,
-            icon: const Icon(LucideIcons.idCard, size: 16),
-            label: const Text('Add by REPSI ID'),
-          ),
-        ],
         title: Text(
           context.l10n.addNewTrainer,
           style: AppTypography.headingSmall.copyWith(
@@ -175,97 +131,105 @@ class _AddTrainerViewState extends ConsumerState<AddTrainerView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                RepsiTextField(
-                  label: context.l10n.fullNameRequiredLabel,
-                  hintText: context.l10n.trainerNameHint,
-                  controller: _nameController,
-                  prefixIcon: const Icon(LucideIcons.user, size: 18),
-                  validator: (val) =>
-                      val == null || val.trim().length < 2 ? context.l10n.trainerNameRequired : null,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                RepsiTextField(
-                  label: context.l10n.mobileRequiredLabel,
-                  hintText: '+91 98765 43210',
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  prefixIcon: const Icon(LucideIcons.phone, size: 18),
-                  validator: (val) {
-                    if (val == null || val.trim().isEmpty) return context.l10n.mobileRequired;
-                    if (val.replaceAll(RegExp(r'\D'), '').length < 8) {
-                      return context.l10n.commonEnterValidMobile;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppSpacing.md),
-                RepsiTextField(
-                  label: context.l10n.emailOptional,
-                  hintText: context.l10n.commonEmailHint,
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  prefixIcon: const Icon(LucideIcons.mail, size: 18),
-                  validator: (val) {
-                    if (val != null && val.trim().isNotEmpty && !val.contains('@')) {
-                      return context.l10n.commonEnterValidEmail;
-                    }
-                    return null;
-                  },
-                ),
+                RepsiIdQuestion(hasId: _hasId, onChanged: (v) => setState(() => _hasId = v)),
                 const SizedBox(height: AppSpacing.lg),
-                Text(
-                  context.l10n.specialization,
-                  style: AppTypography.labelMedium.copyWith(
-                    color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
+                if (_hasId)
+                  const RepsiIdInviteForm(role: 'trainer')
+                else ...[
+                  RepsiTextField(
+                    label: context.l10n.fullNameRequiredLabel,
+                    hintText: context.l10n.trainerNameHint,
+                    controller: _nameController,
+                    prefixIcon: const Icon(LucideIcons.user, size: 18),
+                    validator: (val) => val == null || val.trim().length < 2 ? context.l10n.trainerNameRequired : null,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  children: _specializations.map((spec) {
-                    final isSelected = _selectedSpecialization == spec;
-                    return ChoiceChip(
-                      label: Text(_specLabel(spec)),
-                      selected: isSelected,
-                      onSelected: (selected) {
-                        if (selected) setState(() => _selectedSpecialization = spec);
-                      },
-                      selectedColor: context.palette.primarySoft,
-                      backgroundColor: isDark ? AppColors.darkSurface : context.palette.surface,
-                      labelStyle: TextStyle(
-                        color: isSelected
-                            ? AppColors.primary
-                            : (isDark ? AppColors.darkTextPrimary : context.palette.textPrimary),
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        fontSize: 12,
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                RepsiTextField(
-                  label: context.l10n.hourlyRateOptional,
-                  hintText: 'e.g. 800',
-                  controller: _hourlyRateController,
-                  keyboardType: TextInputType.number,
-                  prefixIcon: const Icon(LucideIcons.indianRupee, size: 18),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                RepsiTextField(
-                  label: context.l10n.bioOptional,
-                  hintText: context.l10n.bioHint,
-                  controller: _bioController,
-                  maxLines: 3,
-                  prefixIcon: const Icon(LucideIcons.fileText, size: 18),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                RepsiButton(
-                  text: context.l10n.saveTrainer,
-                  isLoading: _isLoading,
-                  isFullWidth: true,
-                  onPressed: _handleSubmit,
-                ),
+                  const SizedBox(height: AppSpacing.md),
+                  RepsiTextField(
+                    label: context.l10n.mobileRequiredLabel,
+                    hintText: '+91 98765 43210',
+                    controller: _phoneController,
+                    keyboardType: TextInputType.phone,
+                    prefixIcon: const Icon(LucideIcons.phone, size: 18),
+                    validator: (val) {
+                      if (val == null || val.trim().isEmpty) return context.l10n.mobileRequired;
+                      if (val.replaceAll(RegExp(r'\D'), '').length < 8) {
+                        return context.l10n.commonEnterValidMobile;
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(context.l10n.signInWithNumberHint,
+                      style: AppTypography.caption.copyWith(color: context.palette.textSecondary)),
+                  const SizedBox(height: AppSpacing.md),
+                  RepsiTextField(
+                    label: context.l10n.emailOptional,
+                    hintText: context.l10n.commonEmailHint,
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    prefixIcon: const Icon(LucideIcons.mail, size: 18),
+                    validator: (val) {
+                      if (val != null && val.trim().isNotEmpty && !val.contains('@')) {
+                        return context.l10n.commonEnterValidEmail;
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    context.l10n.specialization,
+                    style: AppTypography.labelMedium.copyWith(
+                      color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: _specializations.map((spec) {
+                      final isSelected = _selectedSpecialization == spec;
+                      return ChoiceChip(
+                        label: Text(_specLabel(spec)),
+                        selected: isSelected,
+                        onSelected: (selected) {
+                          if (selected) setState(() => _selectedSpecialization = spec);
+                        },
+                        selectedColor: context.palette.primarySoft,
+                        backgroundColor: isDark ? AppColors.darkSurface : context.palette.surface,
+                        labelStyle: TextStyle(
+                          color: isSelected
+                              ? AppColors.primary
+                              : (isDark ? AppColors.darkTextPrimary : context.palette.textPrimary),
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontSize: 12,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  RepsiTextField(
+                    label: context.l10n.hourlyRateOptional,
+                    hintText: 'e.g. 800',
+                    controller: _hourlyRateController,
+                    keyboardType: TextInputType.number,
+                    prefixIcon: const Icon(LucideIcons.indianRupee, size: 18),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  RepsiTextField(
+                    label: context.l10n.bioOptional,
+                    hintText: context.l10n.bioHint,
+                    controller: _bioController,
+                    maxLines: 3,
+                    prefixIcon: const Icon(LucideIcons.fileText, size: 18),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  RepsiButton(
+                    text: context.l10n.saveTrainer,
+                    isLoading: _isLoading,
+                    isFullWidth: true,
+                    onPressed: _handleSubmit,
+                  ),
+                ],
               ],
             ),
           ),

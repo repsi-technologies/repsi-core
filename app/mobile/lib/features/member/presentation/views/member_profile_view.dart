@@ -271,16 +271,16 @@ class MemberProfileView extends ConsumerWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.caption.copyWith(color: palette.textSecondary, fontSize: 13)),
                             if ((user?.repId ?? '').isNotEmpty)
-                              // REP ID: a gym can invite this person as a member or trainer with it.
+                              // REPSI ID: a gym can invite this person as a member or trainer with it.
                               InkWell(
                                 onTap: () {
                                   Clipboard.setData(ClipboardData(text: user.repId!));
                                   ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(content: Text('REP ID copied')));
+                                      .showSnackBar(const SnackBar(content: Text('REPSI ID copied')));
                                 },
                                 // Long-press (or tap the QR icon) to show it as a QR a gym can scan.
                                 onLongPress: () => _showRepQr(context, user.repId!),
-                                child: Text('REP ID: ${user!.repId}  ⧉  ▦',
+                                child: Text('REPSI ID: ${user!.repId}  ⧉  ▦',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.caption.copyWith(color: palette.textMuted, fontSize: 11)),
@@ -374,12 +374,12 @@ class MemberProfileView extends ConsumerWidget {
 }
 
 
-/// The user's REP ID as a QR: a gym owner scans it from "Add trainer" / "Add member".
+/// The user's REPSI ID as a QR: a gym owner scans it from "Add trainer" / "Add member".
 void _showRepQr(BuildContext context, String repId) {
   showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('My REP ID'),
+      title: const Text('My REPSI ID'),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
           color: Colors.white,

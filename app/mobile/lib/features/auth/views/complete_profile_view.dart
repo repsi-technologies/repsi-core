@@ -21,8 +21,8 @@ class CompleteProfileArgs {
   const CompleteProfileArgs({required this.registrationToken, required this.phone});
 }
 
-/// Step 3 for a new number: name, email and password create the account (the phone is already
-/// verified); an optional photo is uploaded once the account exists. Any gym records that staff
+/// Step 3 for a new number: a name creates the account (the phone is already verified, so no password is
+/// needed; gym owners also give an email for receipts); an optional photo is uploaded once the account exists. Any gym records that staff
 /// created with this phone are linked by the server.
 class CompleteProfileView extends ConsumerStatefulWidget {
   final CompleteProfileArgs args;
@@ -37,7 +37,6 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _password = TextEditingController();
   PickedPhoto? _photo;
   bool _uploadingPhoto = false;
 
@@ -47,7 +46,6 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
   void dispose() {
     _name.dispose();
     _email.dispose();
-    _password.dispose();
     super.dispose();
   }
 
@@ -60,7 +58,6 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
       registrationToken: widget.args.registrationToken,
       fullName: _name.text,
       email: _email.text,
-      password: _password.text,
       accountType: signupIntent,
     );
     if (!created || !mounted) return;
@@ -133,26 +130,19 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
               ),
               const SizedBox(height: AppSpacing.lg),
               RepsiTextField(
-                label: context.l10n.commonEmail,
+                label: signupIntent == 'gym_owner' ? context.l10n.commonEmail : context.l10n.emailOptional,
                 hintText: context.l10n.commonEmailHint,
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
                 autofillHints: const [AutofillHints.email],
                 prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20),
-                validator: (v) => _emailPattern.hasMatch((v ?? '').trim()) ? null : context.l10n.commonEnterValidEmail,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              RepsiTextField(
-                label: context.l10n.commonPassword,
-                hintText: context.l10n.commonAtLeast8Chars,
-                controller: _password,
-                isPassword: true,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.newPassword],
-                prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
-                onSubmitted: (_) => _submit(),
-                validator: (v) => (v ?? '').length < 8 ? context.l10n.commonUseAtLeast8Chars : null,
+                validator: (v) {
+                  final email = (v ?? '').trim();
+                  if (email.isEmpty && signupIntent != 'gym_owner') return null;
+                  return _emailPattern.hasMatch(email) ? null : context.l10n.commonEnterValidEmail;
+                },
               ),
               const SizedBox(height: AppSpacing.xxl),
               RepsiButton(

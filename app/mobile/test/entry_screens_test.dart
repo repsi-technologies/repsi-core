@@ -52,6 +52,16 @@ class _FakeAuthService extends AuthService {
   }
 }
 
+/// Google comes first on the sign-in screen; a mobile number is the second choice.
+Future<void> _chooseMobile(WidgetTester tester) async {
+  final google = tester.getTopLeft(find.text('Continue with Google')).dy;
+  final mobile = tester.getTopLeft(find.text('Continue with mobile number')).dy;
+  final email = tester.getTopLeft(find.text('Use email and password')).dy;
+  expect(google < mobile && mobile < email, isTrue);
+  await tester.tap(find.text('Continue with mobile number'));
+  await tester.pumpAndSettle();
+}
+
 class _Auth extends AuthNotifier {
   _Auth(AuthService service, SecureStorageService storage, AuthState initial)
       : super(authService: service, storage: storage) {
@@ -156,6 +166,7 @@ void main() {
 
     await tester.pumpWidget(_app(const LoginView(), service: service));
     await tester.pumpAndSettle();
+    await _chooseMobile(tester);
     expect(find.text('Welcome to REPSI'), findsOneWidget);
     // One door: no separate "create account" or "gym account" sign-up links.
     expect(find.text('Create an account'), findsNothing);
@@ -215,8 +226,10 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pump();
     expect(find.text('Enter your full name'), findsOneWidget);
-    expect(find.text('Enter a valid email address'), findsOneWidget);
-    expect(find.text('Use at least 8 characters'), findsOneWidget);
+    // The number is proven, so only a name is needed: no password, and email is optional.
+    expect(find.text('Email address (optional)'), findsOneWidget);
+    expect(find.text('Enter a valid email address'), findsNothing);
+    expect(find.text('Password'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -230,8 +243,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your session has expired. Please sign in again.'), findsWidgets);
 
-    await tester.ensureVisible(find.bySemanticsLabel('Sign in with email and password'));
-    await tester.tap(find.bySemanticsLabel('Sign in with email and password'));
+    await tester.ensureVisible(find.text('Use email and password'));
+    await tester.tap(find.text('Use email and password'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
 
@@ -250,6 +263,7 @@ void main() {
 
     await tester.pumpWidget(_app(const LoginView(), service: service));
     await tester.pumpAndSettle();
+    await _chooseMobile(tester);
 
     await tester.enterText(find.byType(TextFormField), '9876543210');
     await tester.tap(find.text('Send code on WhatsApp'));
@@ -271,6 +285,7 @@ void main() {
 
     await tester.pumpWidget(_app(const LoginView(), service: service));
     await tester.pumpAndSettle();
+    await _chooseMobile(tester);
 
     // Tap country dial code picker (+91)
     expect(find.text('+91'), findsOneWidget);

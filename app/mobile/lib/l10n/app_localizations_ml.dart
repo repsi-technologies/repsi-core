@@ -4157,4 +4157,43 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get dietEnterWeight => 'നിർദ്ദേശം ലഭിക്കാൻ നിങ്ങളുടെ ഭാരം നൽകുക.';
+
+  @override
+  String get continueWithMobile => 'മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് തുടരുക';
+
+  @override
+  String get authGymAddedHint =>
+      'നിങ്ങളുടെ ജിം നിങ്ങളെ ചേർത്തതാണോ? അവർക്ക് നൽകിയ മൊബൈൽ നമ്പർ ഉപയോഗിക്കുക.';
+
+  @override
+  String get useEmailPassword => 'ഇമെയിലും പാസ്‌വേഡും ഉപയോഗിക്കുക';
+
+  @override
+  String get otherWaysToSignIn => 'സൈൻ ഇൻ ചെയ്യാൻ മറ്റ് വഴികൾ';
+
+  @override
+  String get repsiIdQuestion => 'അവർക്ക് REPSI ID ഉണ്ടോ?';
+
+  @override
+  String get repsiIdNo => 'ഇല്ല, പുതിയ ആളാണ്';
+
+  @override
+  String get repsiIdNoHint => 'അവരുടെ പേരും മൊബൈൽ നമ്പറും ചേർക്കുക';
+
+  @override
+  String get repsiIdYes => 'ഉണ്ട്';
+
+  @override
+  String get repsiIdYesHint => 'അവരുടെ പ്രൊഫൈലിലെ ID നൽകുക';
+
+  @override
+  String get signInWithNumberHint =>
+      'ഈ നമ്പർ ഉപയോഗിച്ച് അവർ REPSI-ൽ സൈൻ ഇൻ ചെയ്യും. പാസ്‌വേഡ് വേണ്ട.';
+
+  @override
+  String get subscriptionNeedsAttention =>
+      'നിങ്ങളുടെ REPSI സബ്സ്ക്രിപ്ഷൻ ശ്രദ്ധിക്കേണ്ടതുണ്ട്.';
+
+  @override
+  String get privacyPolicy => 'സ്വകാര്യതാ നയം';
 }

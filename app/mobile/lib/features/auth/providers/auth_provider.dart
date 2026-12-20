@@ -283,7 +283,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String registrationToken,
     required String fullName,
     required String email,
-    required String password,
     String? accountType,
   }) {
     if (state.status == AuthStatus.loading) return Future.value(false);
@@ -292,7 +291,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
         registrationToken: registrationToken,
         fullName: fullName,
         email: email,
-        password: password,
         accountType: accountType,
       );
       await _establishSession(response);

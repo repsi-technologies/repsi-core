@@ -4164,4 +4164,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dietEnterWeight => 'Enter your weight to get a suggestion.';
+
+  @override
+  String get continueWithMobile => 'Continue with mobile number';
+
+  @override
+  String get authGymAddedHint =>
+      'Added by your gym? Use the mobile number you gave them.';
+
+  @override
+  String get useEmailPassword => 'Use email and password';
+
+  @override
+  String get otherWaysToSignIn => 'Other ways to sign in';
+
+  @override
+  String get repsiIdQuestion => 'Do they have a REPSI ID?';
+
+  @override
+  String get repsiIdNo => 'No, they\'re new';
+
+  @override
+  String get repsiIdNoHint => 'Add their name and mobile number';
+
+  @override
+  String get repsiIdYes => 'Yes, they have one';
+
+  @override
+  String get repsiIdYesHint => 'Enter the ID from their profile';
+
+  @override
+  String get signInWithNumberHint =>
+      'They sign in to REPSI with this number. No password to share.';
+
+  @override
+  String get subscriptionNeedsAttention =>
+      'Your REPSI subscription needs attention.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
 }

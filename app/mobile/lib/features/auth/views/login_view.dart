@@ -8,7 +8,6 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/api/api_error.dart';
-import '../../../shared/widgets/google_logo_icon.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_error_banner.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
@@ -17,13 +16,16 @@ import '../../../shared/widgets/whatsapp_mark.dart';
 import '../post_sign_in.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_layout.dart';
+import '../widgets/auth_options.dart';
 import 'verify_otp_view.dart';
 import '../widgets/country_dial_code_picker.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
-/// Sign-in entry. Mobile number + WhatsApp code is the default; email/password and Google stay
-/// available for accounts that use them.
+
+enum _Method { choose, mobile, email }
+
+/// Sign-in entry: Google first, then a mobile number (WhatsApp code), then email and password.
 class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
 
@@ -44,7 +46,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
     clearSignupIntent();
   }
 
-  bool _emailMode = false;
+  _Method _method = _Method.choose;
   bool _sendingCode = false;
   String? _phoneError;
   bool _lastMethodWasGoogle = false;
@@ -157,7 +159,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
-              setState(() => _emailMode = false);
+              setState(() => _method = _Method.mobile);
             },
             child: Text(context.l10n.useMobileNumber),
           ),
@@ -183,83 +185,80 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
     final busy = signingIn || _sendingCode;
 
-    return AuthLayout(
-      showBack: false,
-      leading: RepsiWhiteLogo(height: 28, color: textColor),
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // One door for everyone: new numbers get an account, then pick gym owner, individual
-          // or gym member once. Nothing to choose before signing in.
-          Text(
-            'New here? Just continue. You choose gym owner or personal fitness after signing in.',
-            textAlign: TextAlign.center,
-            style: AppTypography.caption.copyWith(color: secondary, height: 1.4),
-          ),
-          if (kDebugMode) ...[
-            const SizedBox(height: AppSpacing.sm),
-            _DevLoginChip(enabled: !busy, onTap: _devIndependentLogin),
-          ],
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            layoutBuilder: (current, previous) => Stack(
-              alignment: Alignment.topLeft,
-              children: [...previous, if (current != null) current],
+    return PopScope(
+      canPop: _method == _Method.choose,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _method = _Method.choose);
+      },
+      child: AuthLayout(
+        showBack: false,
+        leading: RepsiWhiteLogo(height: 28, color: textColor),
+        footer: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // One door for everyone: new numbers get an account, then pick gym owner, individual
+            // or gym member once. Nothing to choose before signing in.
+            Text(
+              'New here? Just continue. You choose gym owner or personal fitness next.',
+              textAlign: TextAlign.center,
+              style: AppTypography.caption.copyWith(color: secondary, height: 1.4),
             ),
-            child: AuthHeading(
-              key: ValueKey(_emailMode),
-              title: _emailMode ? context.l10n.welcomeBack : 'Welcome to REPSI',
-              subtitle: Text(
-                _emailMode
-                    ? context.l10n.loginPasswordSubtitle
-                    : 'Sign in or create an account with your mobile number. We send a code on WhatsApp.',
-              ),
-            ),
-          ),
-          const SizedBox(height: 40),
-          if (authError != null) ...[
-            RepsiErrorBanner(
-              icon: Icons.info_outline_rounded,
-              message: authError,
-              onRetry: _emailMode && !signingIn && !_lastMethodWasGoogle ? _handleLogin : null,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-          ],
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: _emailMode ? _emailForm(signingIn, secondary) : _phoneForm(),
-          ),
-          const SizedBox(height: 32),
-          _OrDivider(color: secondary),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: _SecondaryAuthButton(
-                  icon: const GoogleLogoIcon(size: 18),
-                  label: 'Google',
-                  onPressed: busy ? null : _handleGoogleLogin,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: _SecondaryAuthButton(
-                  icon: Icon(_emailMode ? Icons.phone_iphone_rounded : Icons.mail_outline_rounded, size: 18, color: textColor),
-                  label: _emailMode ? 'Mobile' : 'Email',
-                  semanticLabel: _emailMode ? context.l10n.useMobileInstead : context.l10n.signInWithEmailPassword,
-                  onPressed: busy ? null : () => setState(() => _emailMode = !_emailMode),
-                ),
-              ),
+            if (kDebugMode) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _DevLoginChip(enabled: !busy, onTap: _devIndependentLogin),
             ],
-          ),
-        ],
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              layoutBuilder: (current, previous) => Stack(
+                alignment: Alignment.topLeft,
+                children: [...previous, if (current != null) current],
+              ),
+              child: AuthHeading(
+                key: ValueKey(_method),
+                title: _method == _Method.email ? context.l10n.welcomeBack : 'Welcome to REPSI',
+                subtitle: Text(
+                  switch (_method) {
+                    _Method.choose => 'Sign in, or create your free account.',
+                    _Method.mobile => 'We send a 6-digit code to your number on WhatsApp.',
+                    _Method.email => context.l10n.loginPasswordSubtitle,
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 40),
+            if (authError != null) ...[
+              RepsiErrorBanner(
+                icon: Icons.info_outline_rounded,
+                message: authError,
+                onRetry: _method == _Method.email && !signingIn && !_lastMethodWasGoogle ? _handleLogin : null,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: switch (_method) {
+                _Method.choose => AuthOptions(
+                    busy: busy,
+                    googleLoading: signingIn && _lastMethodWasGoogle,
+                    onGoogle: _handleGoogleLogin,
+                    onMobile: () => setState(() => _method = _Method.mobile),
+                    onEmail: () => setState(() => _method = _Method.email),
+                  ),
+                _Method.mobile => _phoneForm(),
+                _Method.email => _emailForm(signingIn, secondary),
+              },
+            ),
+            if (_method != _Method.choose)
+              AuthBackToOptions(onPressed: busy ? null : () => setState(() => _method = _Method.choose)),
+          ],
+        ),
       ),
     );
   }
@@ -381,7 +380,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
               child: TextButton(
                 onPressed: () => context.push(RouteNames.forgotPassword),
                 style: TextButton.styleFrom(foregroundColor: secondary, minimumSize: const Size(44, 44)),
-                child: Text(context.l10n.forgotPassword, style: AppTypography.caption.copyWith(color: secondary, fontWeight: FontWeight.w600)),
+                child: Text(context.l10n.forgotPassword,
+                    style: AppTypography.caption.copyWith(color: secondary, fontWeight: FontWeight.w600)),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -390,48 +390,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
               isLoading: signingIn && !_lastMethodWasGoogle,
               onPressed: signingIn ? null : _handleLogin,
               isFullWidth: true,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SecondaryAuthButton extends StatelessWidget {
-  final Widget icon;
-  final String label;
-  final String? semanticLabel;
-  final VoidCallback? onPressed;
-
-  const _SecondaryAuthButton({required this.icon, required this.label, this.semanticLabel, this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final text = isDark ? AppColors.darkText : context.palette.text;
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      excludeSemantics: semanticLabel != null,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(52),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          foregroundColor: text,
-          backgroundColor: isDark ? AppColors.darkSurface : context.palette.surface,
-          side: BorderSide(color: isDark ? AppColors.darkBorder : context.palette.border),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            icon,
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.button.copyWith(color: text)),
             ),
           ],
         ),
@@ -455,26 +413,6 @@ class _DevLoginChip extends StatelessWidget {
       onPressed: enabled ? onTap : null,
       side: BorderSide(color: p.border),
       backgroundColor: Colors.transparent,
-    );
-  }
-}
-
-class _OrDivider extends StatelessWidget {
-  final Color color;
-
-  const _OrDivider({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(child: Divider()),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Text('or continue with', style: AppTypography.caption.copyWith(color: color, letterSpacing: 0.2)),
-        ),
-        const Expanded(child: Divider()),
-      ],
     );
   }
 }

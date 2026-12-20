@@ -244,8 +244,7 @@ class AuthService {
   Future<AuthResponse> signupWithVerifiedPhone({
     required String registrationToken,
     required String fullName,
-    required String email,
-    required String password,
+    String email = '',
     String? accountType,
   }) async {
     final response = await _apiClient.post(
@@ -253,8 +252,7 @@ class AuthService {
       data: {
         'registration_token': registrationToken,
         'full_name': fullName.trim(),
-        'email': email.trim(),
-        'password': password,
+        if (email.trim().isNotEmpty) 'email': email.trim(),
         if (accountType != null) 'account_type': accountType,
       },
     );
