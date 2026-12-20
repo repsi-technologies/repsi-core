@@ -7,6 +7,20 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "0.3.1",
+    date: "20 Dec 2026",
+    title: "Simpler sign-in, adding people by mobile number, and pick-your-own pricing",
+    items: [
+      "Sign-in and sign-up put Google first, then your mobile number, then email and password. Signing up with a mobile number needs only your name, and signing up with email needs only one emailed code.",
+      "Adding a member or trainer starts with one question: do they have a REPSI ID? If yes, enter it and they accept the invitation. If not, add their name and mobile number, and they can sign in with that number. There is no password to share.",
+      "Pick-your-own pricing: a Basic plan, plus only the extras your gym wants, such as CRM, a website, more members or another branch. Gyms already on a package keep it. Online payment isn't open yet, so nothing changes for your gym today.",
+      "A new repsi.app home page that shows the real product, with the same light look for everyone.",
+      "Attendance follows your gym's own clock: today's check-ins, the busiest time, streaks and analytics now count early morning visits on the right day.",
+      "Privacy policy and account deletion are in Settings in the app for everyone, and on repsi.app.",
+      "Fixes: trainers and converted leads no longer get a shared starting password, converting a lead never changes an existing person's password, the renewals list opens when a member has no email and shows each member once, and CRM lead cards fit their column.",
+    ],
+  },
+  {
     version: "0.3.0",
     date: "20 Dec 2026",
     title: "Member photos, mobile number check-in, events and a new look",
