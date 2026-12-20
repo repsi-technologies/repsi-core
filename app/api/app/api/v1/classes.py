@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.permissions import has_permission, require_permission
+from app.middleware.entitlements import require_addon
 from app.middleware.tenant import TenantContext, get_current_tenant
 from app.models.attendance import ClassAttendance
 from app.models.booking import ClassBooking, ClassSession
@@ -161,7 +162,8 @@ def get_classes(
     return db.scalars(q.order_by(GymClass.name)).all()
 
 
-@router.post("/", response_model=ClassResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=ClassResponse, status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(require_addon("classes"))])
 def create_class(
     data: ClassCreate,
     tenant: TenantContext = Depends(require_permission("classes.manage")),
@@ -214,7 +216,7 @@ def archive_class(
 # ─── Sessions and calendar ─────────────────────────────────────────────
 
 
-@router.post("/{class_id}/sessions", status_code=status.HTTP_201_CREATED)
+@router.post("/{class_id}/sessions", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_addon("classes"))])
 def create_class_sessions(
     class_id: str,
     data: SessionCreate,
@@ -354,7 +356,8 @@ def schedule_calendar(
 # ─── Bookings ──────────────────────────────────────────────────────────
 
 
-@router.post("/sessions/{session_id}/book", status_code=status.HTTP_201_CREATED)
+@router.post("/sessions/{session_id}/book", status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(require_addon("classes"))])
 def book_session(
     session_id: str,
     data: BookRequest,

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.middleware.entitlements import require_addon
 from app.middleware.tenant import TenantContext, get_current_tenant
 from app.services.nutrition import REPORT_REASONS, REPORT_STATUSES, ChatReportService, ChatService, NutritionService
 
@@ -89,7 +90,7 @@ def list_plans(search: Optional[str] = None, include_archived: bool = False, s: 
     return s.list_plans(search, include_archived)
 
 
-@router.post("/plans", status_code=201)
+@router.post("/plans", status_code=201, dependencies=[Depends(require_addon("diet_plans"))])
 def create_plan(data: DietPlanSave, s: NutritionService = Depends(svc)):
     return s.create_plan(data)
 
@@ -99,7 +100,7 @@ def get_plan(plan_id: str, s: NutritionService = Depends(svc)):
     return s.get_plan(plan_id)
 
 
-@router.put("/plans/{plan_id}")
+@router.put("/plans/{plan_id}", dependencies=[Depends(require_addon("diet_plans"))])
 def revise_plan(plan_id: str, data: DietPlanSave, s: NutritionService = Depends(svc)):
     return s.revise_plan(plan_id, data)
 
@@ -109,7 +110,7 @@ def set_plan_status(plan_id: str, data: StatusIn, s: NutritionService = Depends(
     return s.set_plan_status(plan_id, data.status)
 
 
-@router.post("/members/{member_id}/assignments", status_code=201)
+@router.post("/members/{member_id}/assignments", status_code=201, dependencies=[Depends(require_addon("diet_plans"))])
 def assign_plan(member_id: str, data: DietAssignIn, s: NutritionService = Depends(svc)):
     return s.assign(member_id, data)
 

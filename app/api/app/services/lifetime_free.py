@@ -60,7 +60,7 @@ def grant(db: Session, workspace_id: str, actor_user_id: Optional[str], reason: 
         saas.is_complimentary = True
         saas.paid_until = None  # no end date: the lifecycle job never moves it to grace or read-only
         saas.cancel_at_period_end = False
-        saas.pending_plan_id = saas.pending_billing_cycle = None
+        saas.pending_plan_id = saas.pending_billing_cycle = saas.pending_addons = None
         if saas.status != "active":
             saas_billing.transition(db, "subscription", saas, "active", actor=actor_user_id or "superadmin",
                                     reason=f"Lifetime free: {reason}")

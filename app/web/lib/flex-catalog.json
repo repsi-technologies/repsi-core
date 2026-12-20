@@ -1,0 +1,223 @@
+{
+  "currency": "INR",
+  "cycles": [
+    {
+      "code": "monthly",
+      "months": 1,
+      "discount_percent": 0
+    },
+    {
+      "code": "quarterly",
+      "months": 3,
+      "discount_percent": 10
+    },
+    {
+      "code": "half_yearly",
+      "months": 6,
+      "discount_percent": 25
+    },
+    {
+      "code": "annual",
+      "months": 12,
+      "discount_percent": 35
+    }
+  ],
+  "base": {
+    "code": "flex",
+    "name": "Basic",
+    "limits": {
+      "members": 50,
+      "trainers": 3,
+      "staff": 3,
+      "branches": 1
+    },
+    "prices": {
+      "monthly": 29900,
+      "quarterly": 80700,
+      "half_yearly": 134400,
+      "annual": 232800
+    }
+  },
+  "addons": [
+    {
+      "code": "members_50",
+      "name": "50 more members",
+      "about": "Add as many packs as you need, up to 800 members.",
+      "max_qty": 15,
+      "limits": {
+        "members": 50
+      },
+      "features": [],
+      "prices": {
+        "monthly": 9900,
+        "quarterly": 26700,
+        "half_yearly": 44400,
+        "annual": 76800
+      }
+    },
+    {
+      "code": "members_unlimited",
+      "name": "Unlimited members",
+      "about": "No member limit. Replaces the packs of 50.",
+      "max_qty": 1,
+      "limits": {
+        "members": -1
+      },
+      "features": [],
+      "prices": {
+        "monthly": 149900,
+        "quarterly": 404700,
+        "half_yearly": 674400,
+        "annual": 1168800
+      }
+    },
+    {
+      "code": "team_5",
+      "name": "5 more trainers and 5 more staff",
+      "about": "Each person gets their own sign-in.",
+      "max_qty": 20,
+      "limits": {
+        "trainers": 5,
+        "staff": 5
+      },
+      "features": [],
+      "prices": {
+        "monthly": 9900,
+        "quarterly": 26700,
+        "half_yearly": 44400,
+        "annual": 76800
+      }
+    },
+    {
+      "code": "branch",
+      "name": "Extra branch",
+      "about": "Run another location from the same account.",
+      "max_qty": 50,
+      "limits": {
+        "branches": 1
+      },
+      "features": [
+        "multi_branch"
+      ],
+      "prices": {
+        "monthly": 29900,
+        "quarterly": 80700,
+        "half_yearly": 134400,
+        "annual": 232800
+      }
+    },
+    {
+      "code": "crm",
+      "name": "CRM and leads",
+      "about": "Track enquiries, follow-ups and trials until they join.",
+      "max_qty": 1,
+      "limits": {},
+      "features": [
+        "sales_crm"
+      ],
+      "prices": {
+        "monthly": 19900,
+        "quarterly": 53700,
+        "half_yearly": 89400,
+        "annual": 154800
+      }
+    },
+    {
+      "code": "website",
+      "name": "Gym website",
+      "about": "Your own public page with plans, photos and an enquiry form.",
+      "max_qty": 1,
+      "limits": {},
+      "features": [
+        "gym_website",
+        "custom_domain"
+      ],
+      "prices": {
+        "monthly": 19900,
+        "quarterly": 53700,
+        "half_yearly": 89400,
+        "annual": 154800
+      }
+    },
+    {
+      "code": "diet",
+      "name": "Diet plans",
+      "about": "Build meal plans and assign them to members.",
+      "max_qty": 1,
+      "limits": {},
+      "features": [
+        "diet_plans"
+      ],
+      "prices": {
+        "monthly": 14900,
+        "quarterly": 40200,
+        "half_yearly": 67200,
+        "annual": 116400
+      }
+    },
+    {
+      "code": "classes",
+      "name": "Classes and batches",
+      "about": "Timetables, bookings and waiting lists.",
+      "max_qty": 1,
+      "limits": {},
+      "features": [
+        "classes"
+      ],
+      "prices": {
+        "monthly": 14900,
+        "quarterly": 40200,
+        "half_yearly": 67200,
+        "annual": 116400
+      }
+    },
+    {
+      "code": "broadcasts",
+      "name": "Broadcast messages",
+      "about": "Send one message to a group of members.",
+      "max_qty": 1,
+      "limits": {},
+      "features": [
+        "member_broadcasts"
+      ],
+      "prices": {
+        "monthly": 14900,
+        "quarterly": 40200,
+        "half_yearly": 67200,
+        "annual": 116400
+      }
+    },
+    {
+      "code": "ai_insights",
+      "name": "AI insights",
+      "about": "Plain-language summaries of how the gym is doing.",
+      "max_qty": 1,
+      "limits": {},
+      "features": [
+        "ai_insights"
+      ],
+      "prices": {
+        "monthly": 14900,
+        "quarterly": 40200,
+        "half_yearly": 67200,
+        "annual": 116400
+      }
+    },
+    {
+      "code": "expenses",
+      "name": "Expenses and profit",
+      "about": "Record costs and see monthly profit.",
+      "max_qty": 1,
+      "limits": {},
+      "features": [
+        "expense_tracking"
+      ],
+      "prices": {
+        "monthly": 9900,
+        "quarterly": 26700,
+        "half_yearly": 44400,
+        "annual": 76800
+      }
+    }
+  ]
+}

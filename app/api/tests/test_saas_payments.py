@@ -81,6 +81,10 @@ def cf(monkeypatch):
     fake.alerts = alerts
     with TestingSessionLocal() as db:
         sync_catalog(db)
+        # The packages are retired (tests/test_flex_plans.py). Their rules still apply to gyms that have one,
+        # so these tests put them on sale.
+        db.query(SaasPlan).update({SaasPlan.is_public: True})
+        db.commit()
     yield fake
     payment_providers.set_provider_for_tests(None)
 
@@ -142,6 +146,8 @@ def test_plan_sync_is_idempotent_and_leaves_overrides(cf):
         again = sync_catalog(db)
         assert again["plans_created"] == again["prices_created"] == again["prices_updated"] == 0
         assert _sub(db, gym).price_override_minor == 49900
+        db.query(SaasPlan).update({SaasPlan.is_public: True})  # the re-sync retired the packages again
+        db.commit()
     plans = client.get("/api/v1/saas-billing/plans").json()
     growth = next(p for p in plans if p["code"] == "growth")
     assert {p["currency"] for p in growth["prices"]} == {"INR"}  # other currencies disabled

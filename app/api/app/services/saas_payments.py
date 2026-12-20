@@ -14,6 +14,7 @@ from typing import Optional
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core import saas_catalog as cat
 from app.core.config import settings
 from app.models.saas import SaasOrder, SaasPaymentAttempt, SaasPlan, SaasPlanPrice, SaasRefund, SaasSubscription, SaasWebhookEvent
 from app.models.user import User, Workspace
@@ -50,13 +51,64 @@ def resolve_price(db: Session, sub: SaasSubscription, plan: SaasPlan, cycle: str
     return amount, row.period_months
 
 
-def prorated_upgrade_amount(db: Session, sub: SaasSubscription, target: SaasPlan, now: datetime) -> int:
+def normalize_addons(plan: SaasPlan, addons: Optional[dict]) -> Optional[dict]:
+    """The owner's choice as {code: quantity}, checked against the catalogue. None for the old packages."""
+    if plan.code != cat.FLEX_PLAN_CODE:
+        if addons:
+            raise BillingError(400, "ADDONS_NOT_AVAILABLE", "Extras can only be added to the Basic plan.")
+        return None
+    clean = {}
+    for code, qty in (addons or {}).items():
+        addon = cat.ADDONS.get(code)
+        if addon is None:
+            raise BillingError(400, "UNKNOWN_ADDON", "One of the chosen extras is no longer available.")
+        if isinstance(qty, bool) or not isinstance(qty, int) or qty < 0 or qty > addon.get("max_qty", 1):
+            raise BillingError(400, "BAD_ADDON_QUANTITY", f"Choose up to {addon.get('max_qty', 1)} of {addon['name']}.")
+        if qty:
+            clean[code] = qty
+    if "members_unlimited" in clean:
+        clean.pop("members_50", None)
+    return dict(sorted(clean.items()))
+
+
+def merge_addons(a: Optional[dict], b: Optional[dict]) -> dict:
+    """Everything in either choice, at the larger quantity."""
+    a, b = a or {}, b or {}
+    merged = {code: max(a.get(code, 0), b.get(code, 0)) for code in sorted({**a, **b})}
+    if "members_unlimited" in merged:
+        merged.pop("members_50", None)
+    return merged
+
+
+def line_items(db: Session, sub: SaasSubscription, plan: SaasPlan, cycle: str, currency: str,
+               addons: Optional[dict]) -> list[dict]:
+    """The plan and each extra with its price for one billing period. A founder price applies to the plan itself."""
+    amount, _ = resolve_price(db, sub, plan, cycle, currency)
+    items = [{"code": plan.code, "name": f"{plan.name} plan", "qty": 1, "amount_minor": amount}]
+    if addons and currency not in cat.ENABLED_CURRENCIES:
+        raise BillingError(400, "PRICE_UNAVAILABLE", f"Extras are not available in {currency}.")
+    for code, qty in (addons or {}).items():
+        addon = cat.ADDONS.get(code)
+        if addon is None:  # retired since it was bought: nothing to charge for
+            continue
+        items.append({"code": code, "name": addon["name"], "qty": qty,
+                      "amount_minor": cat.cycle_amount(addon["monthly"], cycle) * qty})
+    return items
+
+
+def _total(items: list[dict]) -> int:
+    return sum(i["amount_minor"] for i in items)
+
+
+def prorated_upgrade_amount(db: Session, sub: SaasSubscription, target: SaasPlan, now: datetime,
+                            addons: Optional[dict] = None) -> int:
     """Price difference for the unused part of the current period, rounded up to a whole rupee (min ₹1)."""
     current = db.get(SaasPlan, sub.plan_id)
     cycle = sub.billing_cycle or "monthly"
     currency = (sub.currency or "INR").upper()
-    cur_amount, months = resolve_price(db, sub, current, cycle, currency)
-    new_amount, _ = resolve_price(db, sub, target, cycle, currency)
+    _, months = resolve_price(db, sub, current, cycle, currency)
+    cur_amount = _total(line_items(db, sub, current, cycle, currency, sub.addons))
+    new_amount = _total(line_items(db, sub, target, cycle, currency, addons))
     diff = new_amount - cur_amount
     if diff <= 0:
         return 100  # Minimum ₹1 transition fee if target costs same or less under override
@@ -71,18 +123,13 @@ def prorated_upgrade_amount(db: Session, sub: SaasSubscription, target: SaasPlan
 
 
 
-def usage_over_limits(db: Session, workspace_id: str, plan: SaasPlan) -> list[str]:
-    """Resources whose current usage exceeds `plan`'s hard caps (downgrade blockers)."""
-    from app.models.saas import SaasEntitlement
+def usage_over_limits(db: Session, workspace_id: str, plan: SaasPlan, addons: Optional[dict] = None) -> list[str]:
+    """Resources whose current usage exceeds the hard caps of `plan` with `addons` (downgrade blockers)."""
     from app.services.billing import BillingService
 
     usage = BillingService.get_workspace_usage(db, workspace_id)
-    over = []
-    for ent in db.query(SaasEntitlement).filter_by(plan_id=plan.id, kind="limit"):
-        cap = ent.int_value
-        if cap is not None and cap >= 0 and usage.get(ent.key, {}).get("current", 0) > cap:
-            over.append(ent.key)
-    return sorted(over)
+    limits = entitlements_for(db, SaasSubscription(plan_id=plan.id, status="active", addons=addons))["limits"]
+    return sorted(k for k, cap in limits.items() if cap >= 0 and usage.get(k, {}).get("current", 0) > cap)
 
 
 # --- orders --------------------------------------------------------------------------------------------
@@ -105,17 +152,74 @@ def _customer_phone(user: Optional[User], ws: Workspace) -> str:
     raise BillingError(400, "PHONE_REQUIRED", "Add a mobile number to your profile or gym before paying.")
 
 
-def _order_kind(db: Session, sub: SaasSubscription, plan: SaasPlan, now: datetime) -> str:
+def _order_kind(db: Session, sub: SaasSubscription, plan: SaasPlan, now: datetime, addons: Optional[dict] = None) -> str:
     current = db.get(SaasPlan, sub.plan_id)
     paid_through = sub.status in ("active", "grace") and not sub.is_complimentary and sub.paid_until is not None
     if paid_through and plan.id == current.id:
-        return "renewal"
+        if (addons or {}) == (sub.addons or {}):
+            return "renewal"
+        if sub.status == "active" and as_utc(sub.paid_until) > now:
+            if merge_addons(sub.addons, addons) != (sub.addons or {}):
+                return "upgrade"
+            raise BillingError(409, "DOWNGRADE_REQUIRES_SCHEDULE",
+                               "You've already paid for these extras, so removing them starts at your next renewal.")
+        return "new"
     if sub.status == "active" and paid_through and as_utc(sub.paid_until) > now:
         if plan.rank > current.rank:
             return "upgrade"
         raise BillingError(409, "DOWNGRADE_REQUIRES_SCHEDULE",
                            "Lower plans start at the end of your current period. Schedule a downgrade instead.")
     return "new"
+
+
+def check_plan_for_sale(sub: SaasSubscription, plan: SaasPlan) -> None:
+    """Retired packages can only be renewed by a gym that already pays for that package."""
+    if not plan.is_public and not (sub.plan_id == plan.id and sub.billing_cycle and sub.status != "trialing"):
+        raise BillingError(409, "PLAN_RETIRED", f"{plan.name} is no longer sold. Choose Basic and add the extras you need.")
+
+
+def quote(db: Session, sub: SaasSubscription, plan: SaasPlan, cycle: str, currency: str, addons: Optional[dict],
+          now: Optional[datetime] = None) -> dict:
+    """What this choice costs and when it starts. `create_order` charges exactly this.
+
+    action: pay (amount_minor is due now) | schedule (nothing due; it starts at the next renewal)."""
+    now = as_utc(now) or _now()
+    check_plan_for_sale(sub, plan)
+    addons = normalize_addons(plan, addons)
+    over = usage_over_limits(db, sub.workspace_id, plan, addons)
+    resolve_price(db, sub, plan, cycle, currency)  # refuses an unknown or disabled cycle/currency
+    try:
+        kind = _order_kind(db, sub, plan, now, addons)
+    except BillingError as e:
+        if e.code != "DOWNGRADE_REQUIRES_SCHEDULE":
+            raise
+        items = line_items(db, sub, plan, cycle, currency, addons)
+        return {"action": "schedule", "kind": None, "plan_code": plan.code, "billing_cycle": cycle,
+                "period_months": resolve_price(db, sub, plan, cycle, currency)[1], "currency": currency,
+                "amount_minor": 0, "recurring_minor": _total(items), "line_items": items,
+                "addons": addons, "next_addons": None, "over_limits": over}
+    active_addons, next_addons = addons, None
+    if kind == "upgrade":
+        cycle, currency = sub.billing_cycle or cycle, (sub.currency or currency).upper()
+        if plan.id == sub.plan_id:
+            active_addons = merge_addons(sub.addons, addons) if addons is not None else None
+            next_addons = addons if addons != active_addons else None
+        amount = prorated_upgrade_amount(db, sub, plan, now, active_addons)
+        before = sub.addons or {}
+        # One pro-rated total: list what is being added without inventing a price per line.
+        items = [{"code": c, "name": cat.ADDONS[c]["name"], "qty": q - before.get(c, 0), "amount_minor": None}
+                 for c, q in (active_addons or {}).items() if c in cat.ADDONS and q > before.get(c, 0)]
+        items = items or [{"code": plan.code, "name": f"{plan.name} plan", "qty": 1, "amount_minor": None}]
+    else:
+        items = line_items(db, sub, plan, cycle, currency, addons)
+        amount = _total(items)
+    # Renewing what a gym already has, or only adding to it, is never blocked by its current usage.
+    blocked = over if next_addons is not None or (kind == "new" and (
+        plan.code == cat.FLEX_PLAN_CODE or plan.rank < db.get(SaasPlan, sub.plan_id).rank)) else []
+    return {"action": "pay", "kind": kind, "plan_code": plan.code, "billing_cycle": cycle,
+            "period_months": resolve_price(db, sub, plan, cycle, currency)[1], "currency": currency,
+            "amount_minor": amount, "recurring_minor": _total(line_items(db, sub, plan, cycle, currency, addons)),
+            "line_items": items, "addons": active_addons, "next_addons": next_addons, "over_limits": blocked}
 
 
 def checkout_view(db: Session, order: SaasOrder, provider_env: Optional[str] = None) -> dict:
@@ -128,6 +232,8 @@ def checkout_view(db: Session, order: SaasOrder, provider_env: Optional[str] = N
         "kind": order.kind,
         "plan_code": plan_code,
         "billing_cycle": order.billing_cycle,
+        "addons": order.addons,
+        "line_items": order.line_items or [],
         "amount_minor": order.amount_minor,
         "currency": order.currency,
         "needs_review": order.needs_review,
@@ -139,14 +245,15 @@ def checkout_view(db: Session, order: SaasOrder, provider_env: Optional[str] = N
 
 
 def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, billing_cycle: str, currency: str,
-                 idempotency_key: str, provider: Optional[PaymentProvider] = None, now: Optional[datetime] = None) -> SaasOrder:
+                 idempotency_key: str, addons: Optional[dict] = None, provider: Optional[PaymentProvider] = None,
+                 now: Optional[datetime] = None) -> SaasOrder:
     """Create (or return the existing) order for this idempotency key and its provider checkout session."""
     now = as_utc(now) or _now()
     if not idempotency_key or not re.fullmatch(r"[A-Za-z0-9_\-:.]{8,100}", idempotency_key):
         raise BillingError(400, "BAD_IDEMPOTENCY_KEY", "A valid idempotency key is required.")
     existing = db.query(SaasOrder).filter_by(workspace_id=workspace_id, idempotency_key=idempotency_key).first()
     if existing:
-        return _same_request(db, existing, plan_code, billing_cycle, currency)
+        return _same_request(db, existing, plan_code, billing_cycle, currency, addons)
 
     ws = db.get(Workspace, workspace_id)
     if ws is None or ws.is_active is False:
@@ -163,24 +270,22 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
     except ProviderError as e:
         raise BillingError(503, "PROVIDER_NOT_CONFIGURED", "Online payments are not configured yet.") from e
 
-    kind = _order_kind(db, sub, plan, now)
-    current = db.get(SaasPlan, sub.plan_id)
-    if kind != "upgrade" and plan.rank < current.rank:
-        over = usage_over_limits(db, workspace_id, plan)
-        if over:
-            raise BillingError(409, "USAGE_EXCEEDS_PLAN", f"Your current usage exceeds {plan.name} limits: {', '.join(over)}.")
-    if kind == "upgrade":
-        billing_cycle = sub.billing_cycle or billing_cycle or "monthly"
-        currency = (sub.currency or currency or "INR").upper()
-        amount, months = prorated_upgrade_amount(db, sub, plan, now), 0
-    else:
-        amount, months = resolve_price(db, sub, plan, billing_cycle, currency)
+    q = quote(db, sub, plan, billing_cycle, currency, addons, now)
+    if q["action"] == "schedule":
+        raise BillingError(409, "DOWNGRADE_REQUIRES_SCHEDULE",
+                           "This change starts at the end of your current period. Schedule it instead of paying now.")
+    if q["over_limits"]:
+        raise BillingError(409, "USAGE_EXCEEDS_PLAN",
+                           f"Your gym already has more {', '.join(q['over_limits'])} than this choice covers.")
+    kind, amount, months = q["kind"], q["amount_minor"], q["period_months"]
+    billing_cycle, currency = q["billing_cycle"], q["currency"]
 
     order = SaasOrder(
         workspace_id=workspace_id, subscription_id=sub.id, order_ref=f"rps_{uuid.uuid4().hex}", kind=kind,
         # Upgrades never extend paid_until; period_months=1 only satisfies the CHECK constraint.
         plan_id=plan.id, billing_cycle=billing_cycle, period_months=max(1, months) if kind != "upgrade" else 1,
         currency=currency, amount_minor=amount, tax_minor=None, status="created", idempotency_key=idempotency_key,
+        addons=q["addons"], next_addons=q["next_addons"], line_items=q["line_items"],
         provider="cashfree", expires_at=now + timedelta(minutes=settings.SAAS_ORDER_TTL_MINUTES),
         created_by_user_id=user.id,
     )
@@ -190,9 +295,9 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
     except IntegrityError:  # double click raced us
         db.rollback()
         existing = db.query(SaasOrder).filter_by(workspace_id=workspace_id, idempotency_key=idempotency_key).one()
-        return _same_request(db, existing, plan_code, billing_cycle, currency)
+        return _same_request(db, existing, plan_code, billing_cycle, currency, addons)
     audit(db, "order", order, "created", actor=user.id, to="created",
-          meta={"plan": plan.code, "cycle": billing_cycle, "amount_minor": amount, "kind": kind})
+          meta={"plan": plan.code, "cycle": billing_cycle, "amount_minor": amount, "kind": kind, "addons": order.addons})
     db.commit()  # durable before calling the provider
 
     try:
@@ -219,9 +324,12 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
     return order
 
 
-def _same_request(db: Session, order: SaasOrder, plan_code: str, cycle: str, currency: str) -> SaasOrder:
+def _same_request(db: Session, order: SaasOrder, plan_code: str, cycle: str, currency: str,
+                  addons: Optional[dict] = None) -> SaasOrder:
     plan = db.get(SaasPlan, order.plan_id)
-    if plan.code != plan_code or (order.kind != "upgrade" and (order.billing_cycle != cycle or order.currency != (currency or "INR").upper())):
+    asked = order.next_addons if order.next_addons is not None else order.addons
+    same_extras = plan.code == plan_code and (normalize_addons(plan, addons) or {}) == (asked or {})
+    if not same_extras or (order.kind != "upgrade" and (order.billing_cycle != cycle or order.currency != (currency or "INR").upper())):
         raise BillingError(409, "IDEMPOTENCY_CONFLICT", "This idempotency key was used for a different purchase.")
     return order
 
@@ -261,8 +369,14 @@ def _activate(db: Session, sub: SaasSubscription, order: SaasOrder, now: datetim
     plan_changed = sub.plan_id != order.plan_id
     if order.kind == "upgrade":
         sub.plan_id = order.plan_id
-        sub.pending_plan_id = sub.pending_billing_cycle = None
-        sub.price_override_minor = sub.price_override_currency = None
+        # Another order may have added extras since this one was created: never drop something already paid for.
+        sub.addons = order.addons if plan_changed or order.addons is None else merge_addons(sub.addons, order.addons)
+        sub.pending_plan_id = sub.pending_billing_cycle = sub.pending_addons = None
+        if order.next_addons is not None:
+            sub.pending_plan_id, sub.pending_billing_cycle = order.plan_id, order.billing_cycle
+            sub.pending_addons = order.next_addons
+        if plan_changed:
+            sub.price_override_minor = sub.price_override_currency = None
         sub.version = (sub.version or 0) + 1
         if sub.status == "active" and sub.paid_until and as_utc(sub.paid_until) > now:
             audit(db, "subscription", sub, "upgraded", actor="payment", meta={"order": order.order_ref, "plan": order.plan_id})
@@ -272,11 +386,18 @@ def _activate(db: Session, sub: SaasSubscription, order: SaasOrder, now: datetim
         return
     paid_until = as_utc(sub.paid_until)
     base = max(now, paid_until) if (sub.status in ("active", "grace") and paid_until and not sub.is_complimentary) else now
+    if (order.kind == "renewal" and sub.status == "active" and paid_until and paid_until > now
+            and not plan_changed and (sub.addons or {}) != (order.addons or {})):
+        order.needs_review = True  # extras changed between checkout and payment: keep what was already paid for
+        sub.addons = merge_addons(sub.addons, order.addons)
+        audit(db, "subscription", sub, "renewal_addons_changed", actor="payment", meta={"order": order.order_ref})
+    else:
+        sub.addons = order.addons
     sub.paid_until = add_months(base, order.period_months)
     sub.plan_id, sub.billing_cycle, sub.currency = order.plan_id, order.billing_cycle, order.currency
     sub.cancel_at_period_end, sub.cancel_requested_at = False, None
     sub.grace_ends_at = sub.read_only_since = None
-    sub.pending_plan_id = sub.pending_billing_cycle = None
+    sub.pending_plan_id = sub.pending_billing_cycle = sub.pending_addons = None
     sub.is_complimentary = False
     if plan_changed:
         sub.price_override_minor = sub.price_override_currency = None
@@ -530,6 +651,8 @@ def subscription_view(db: Session, sub: SaasSubscription) -> dict:
         "cancel_at_period_end": bool(sub.cancel_at_period_end),
         "pending_plan_code": pending.code if pending else None,
         "pending_billing_cycle": sub.pending_billing_cycle,
+        "addons": sub.addons or {},
+        "pending_addons": (sub.pending_addons or {}) if sub.pending_plan_id else None,
         "is_grandfathered": bool(sub.is_grandfathered),
         "is_complimentary": bool(sub.is_complimentary),
         "has_price_override": sub.price_override_minor is not None,

@@ -24,10 +24,11 @@ from app.schemas.crm import (
 )
 from app.repositories.crm import CrmRepository
 from app.middleware.entitlements import assert_capacity
+from app.middleware.entitlements import require_addon
 from app.middleware.tenant import get_current_tenant, TenantContext
 from app.core.security import get_password_hash
 
-router = APIRouter(prefix="/crm", tags=["CRM"])
+router = APIRouter(prefix="/crm", tags=["CRM"], dependencies=[Depends(require_addon("sales_crm"))])
 
 
 def require_crm_access(tenant: TenantContext = Depends(get_current_tenant)) -> TenantContext:

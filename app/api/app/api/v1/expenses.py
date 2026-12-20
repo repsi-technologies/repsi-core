@@ -6,9 +6,10 @@ from app.core.database import get_db
 from app.models.finance import Expense
 from app.schemas.finance import ExpenseCreate, ExpenseResponse
 from app.repositories.base import BaseTenantRepository
+from app.middleware.entitlements import require_addon
 from app.middleware.tenant import get_current_tenant, TenantContext
 
-router = APIRouter(prefix="/expenses", tags=["Expenses"])
+router = APIRouter(prefix="/expenses", tags=["Expenses"], dependencies=[Depends(require_addon("expense_tracking"))])
 
 
 @router.get("/", response_model=List[ExpenseResponse])

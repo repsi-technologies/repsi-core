@@ -365,12 +365,29 @@ def entitlements_for(db: Session, sub: SaasSubscription) -> dict:
     if sub.status == "trialing":
         plan = db.query(SaasPlan).filter_by(code=cat.TRIAL_PLAN_CODE).first() or plan
     rows = db.query(SaasEntitlement).filter_by(plan_id=plan.id).all()
-    return {
+    ents = {
         "plan_code": plan.code,
         "plan_name": plan.name,
         "features": {e.key: bool(e.bool_value) for e in rows if e.kind == "feature"},
         "limits": {e.key: int(e.int_value) for e in rows if e.kind == "limit"},
     }
+    return apply_addons(ents, sub.addons) if plan.code == cat.FLEX_PLAN_CODE else ents
+
+
+def apply_addons(ents: dict, addons: Optional[dict]) -> dict:
+    """Add the extras' features and limits to an entitlements dict. Unknown (retired) codes add nothing."""
+    from app.core import saas_catalog as cat
+
+    for code, qty in (addons or {}).items():
+        addon = cat.ADDONS.get(code)
+        if addon is None:
+            continue
+        for key in addon.get("features", ()):
+            ents["features"][key] = True
+        for key, extra in addon.get("limits", {}).items():
+            current = ents["limits"].get(key, 0)
+            ents["limits"][key] = -1 if extra < 0 or current < 0 else current + extra * qty
+    return ents
 
 
 def member_limit_with_grace(cap: int) -> int:
@@ -443,11 +460,14 @@ def lifecycle_tick(db: Session, now: Optional[datetime] = None) -> dict:
                 counts["trial_ended"] += 1
             elif sub.status == "active" and sub.paid_until and as_utc(sub.paid_until) <= now:
                 if sub.pending_plan_id:
-                    old = sub.plan_id
+                    old, old_addons = sub.plan_id, sub.addons
                     sub.plan_id, sub.billing_cycle = sub.pending_plan_id, sub.pending_billing_cycle or sub.billing_cycle
-                    sub.pending_plan_id = sub.pending_billing_cycle = None
-                    sub.price_override_minor = sub.price_override_currency = None
-                    audit(db, "subscription", sub, "downgrade_applied", meta={"from_plan": old, "to_plan": sub.plan_id})
+                    sub.addons = sub.pending_addons
+                    sub.pending_plan_id = sub.pending_billing_cycle = sub.pending_addons = None
+                    if sub.plan_id != old:
+                        sub.price_override_minor = sub.price_override_currency = None
+                    audit(db, "subscription", sub, "downgrade_applied",
+                          meta={"from_plan": old, "to_plan": sub.plan_id, "from_addons": old_addons, "to_addons": sub.addons})
                     counts["downgrades_applied"] += 1
                 if sub.cancel_at_period_end or sub.is_complimentary:
                     transition(db, "subscription", sub, "read_only",
@@ -559,6 +579,9 @@ def render_invoice_pdf(db: Session, invoice) -> bytes:
         "",
         f"Plan: {plan.name} ({order.billing_cycle.replace('_', ' ')}, {order.period_months} month(s))",
         f"Type: {order.kind}",
+        *[f"  - {i['name']}" + (f" x {i['qty']}" if i.get("qty", 1) > 1 else "")
+          + (f": {invoice.currency} {to_major(i['amount_minor'])}" if i.get("amount_minor") is not None else "")
+          for i in (order.line_items or [])],
         f"Amount: {invoice.currency} {to_major(invoice.amount_minor)}",
     ]
     if invoice.tax_minor is not None:
