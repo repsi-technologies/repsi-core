@@ -3,30 +3,25 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Mail, RefreshCw, Send } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { useGoogleLogin } from "@react-oauth/google";
 
+import { AuthOptions, BackToOptions } from "@/components/auth/auth-options";
+import { OtpVerification, useCountdown } from "@/components/auth/otp-verification";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
-import { DualOtpVerification } from "@/components/auth/dual-otp-verification";
-import { ApiError, SIGNUP_TICKET_KEY, applySession, authApi } from "@/lib/auth-client";
+import { ApiError, SIGNUP_TICKET_KEY, applySession, authApi, type SessionToken } from "@/lib/auth-client";
 import { formatPhone, isValidPhone, splitPhone } from "@/lib/countries";
 import { cn } from "@/lib/utils";
 import { useTranslation, richText } from "@/lib/i18n";
 
 const TICKET_TTL_MS = 18 * 60 * 1000;
 
-const inputClass =
-  "flex h-10 w-full rounded-lg border bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:border-[var(--ring)]";
+type Step = "choose" | "mobile" | "details" | "emailCode";
+type Errors = Partial<Record<"name" | "email" | "phone" | "password" | "code" | "form", string>>;
 
-type Errors = Partial<Record<"name" | "email" | "phone" | "password" | "confirm" | "form", string>>;
-
-function Field({
-  id,
-  label,
-  error,
-  hint,
-  children,
-}: {
+function Field({ id, label, error, hint, children }: {
   id: string;
   label: string;
   error?: string;
@@ -35,574 +30,313 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-[var(--text)]">
-        {label}
-      </label>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-[var(--text)]">{label}</label>
       {children}
-      {error ? (
-        <p id={`${id}-error`} className="mt-1 text-xs font-medium text-[var(--error,#DC2626)]">
-          {error}
-        </p>
-      ) : hint ? (
-        <p className="mt-1 text-xs text-[var(--text-muted)]">{hint}</p>
-      ) : null}
+      {error
+        ? <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-[var(--error)]">{error}</p>
+        : hint ? <p className="mt-1 text-xs text-[var(--text-secondary)]">{hint}</p> : null}
     </div>
   );
 }
 
+/**
+ * One decision per screen: choose how to sign up (Google first), then
+ * mobile: number, WhatsApp code, name; or email: name, email and password, emailed code.
+ * The email path never asks for a mobile number, so it costs no WhatsApp code.
+ */
 function SignupForm() {
   const { t } = useTranslation();
   const router = useRouter();
   const params = useSearchParams();
 
+  const [step, setStep] = useState<Step>("choose");
+  const [accountType, setAccountType] = useState<"gym_owner" | "independent">(params.get("mode") === "gym" ? "gym_owner" : "independent");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [country, setCountry] = useState("IN");
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [accountType, setAccountType] = useState<"gym_owner" | "independent">("independent");
-  const [showPwd, setShowPwd] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [code, setCode] = useState("");
   const [errors, setErrors] = useState<Errors>({});
-  const [loading, setLoading] = useState(false);
-
+  const [busy, setBusy] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [otp, setOtp] = useState<{ phone: string; resendIn: number; testMode: boolean } | null>(null);
+  const [emailTestMode, setEmailTestMode] = useState(false);
+  const [emailResendIn, setEmailResendIn] = useCountdown(0);
+  /** A number just proven by a WhatsApp code: signing up needs only a name after that. */
   const [ticket, setTicket] = useState<{ token: string; phone: string } | null>(null);
 
-  const [showVerification, setShowVerification] = useState(false);
-  const [emailOnlyVerification, setEmailOnlyVerification] = useState(false);
-  const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
-  const [phoneCodeSent, setPhoneCodeSent] = useState(false);
-  const [emailCodeSent, setEmailCodeSent] = useState(false);
-  const [phoneSending, setPhoneSending] = useState(false);
-  const [emailSending, setEmailSending] = useState(false);
-  const [phoneResendIn, setPhoneResendIn] = useState(30);
-  const [emailResendIn, setEmailResendIn] = useState(60);
-  const [phoneTestMode, setPhoneTestMode] = useState(false);
-  const [emailTestMode, setEmailTestMode] = useState(false);
-  const [emailOtpCode, setEmailOtpCode] = useState("");
-  const [otpError, setOtpError] = useState("");
-  const [verifying, setVerifying] = useState(false);
-  const [phoneResending, setPhoneResending] = useState(false);
-  const [emailResending, setEmailResending] = useState(false);
+  const owner = accountType === "gym_owner";
 
-  useEffect(() => {
-    const mode = params.get("mode");
-    if (mode === "gym") setAccountType("gym_owner");
-    else if (mode === "independent") setAccountType("independent");
-  }, [params]);
-
+  // Sign-in sends new numbers here with their verified-phone ticket.
   useEffect(() => {
     if (params.get("continue") !== "1") return;
     try {
-      const raw = sessionStorage.getItem(SIGNUP_TICKET_KEY);
-      const saved = raw ? JSON.parse(raw) : null;
+      const saved = JSON.parse(sessionStorage.getItem(SIGNUP_TICKET_KEY) || "null");
       if (saved?.token && Date.now() - saved.at < TICKET_TTL_MS) {
         setTicket({ token: saved.token, phone: saved.phone });
-        setPhone(saved.phone);
+        setStep("details");
       }
     } catch {
       /* ignore malformed storage */
     }
   }, [params]);
 
-  const isGoogleConfigured = Boolean(
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID &&
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID !== "placeholder"
-  );
+  const go = (next: Step) => { setErrors({}); setStep(next); };
+  const messageOf = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback);
 
-  const handleGoogleSignup = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      setLoading(true);
-      setErrors({});
-      try {
-        const session = await authApi.google(tokenResponse.access_token, accountType);
-        finishSignup(session);
-      } catch (err) {
-        const api = err instanceof ApiError ? err : null;
-        setErrors({ form: api?.message || "Google sign-up failed. Please try again." });
-        setLoading(false);
-      }
-    },
-    onError: () => setErrors({ form: "Google sign-up was cancelled or failed." }),
-  });
-
-  function onGoogleClick() {
-    if (!isGoogleConfigured) {
-      setErrors({ form: "Google sign-in is not configured in this environment." });
-      return;
-    }
-    handleGoogleSignup();
-  }
-
-  function validate(): boolean {
-    const e: Errors = {};
-    if (name.trim().length < 2) e.name = "Enter your full name.";
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = "Enter a valid email address.";
-    const hasPhone = phone.trim().length > 0;
-    if (!ticket) {
-      if (accountType === "gym_owner" && !isValidPhone(phone, country as never)) {
-        e.phone = "Enter a valid mobile number for the selected country.";
-      } else if (accountType === "independent" && hasPhone && !isValidPhone(phone, country as never)) {
-        e.phone = "Enter a valid mobile number or leave it blank to verify by email.";
-      }
-    }
-    if (password.length < 8) e.password = "Use at least 8 characters.";
-    if (confirm !== password) e.confirm = "Passwords don't match.";
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  }
-
-  function finishSignup(session: Parameters<typeof applySession>[0]) {
+  function finish(session: SessionToken, existing = false) {
     sessionStorage.removeItem(SIGNUP_TICKET_KEY);
     const next = applySession(session);
-    router.replace(accountType === "independent" ? "/independent/onboarding" : next);
+    router.replace(!existing && !owner ? "/independent/onboarding" : next);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!validate()) return;
-    setErrors({});
-    if (ticket) {
-      setLoading(true);
+  const googleSignup = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      setErrors({});
       try {
-        const session = await authApi.signup({
-          registration_token: ticket.token,
-          full_name: name.trim(),
-          email: email.trim(),
-          password,
-          account_type: accountType,
-        });
-        finishSignup(session);
+        finish(await authApi.google(tokenResponse.access_token, accountType));
       } catch (err) {
-        const api = err instanceof ApiError ? err : null;
-        setErrors({ form: api?.message || t("signup.couldn_t_create_account") });
-      } finally {
-        setLoading(false);
+        setErrors({ form: messageOf(err, t("login.google_sign_in_failed_please_try")) });
+        setGoogleLoading(false);
       }
+    },
+    onError: () => { setGoogleLoading(false); setErrors({ form: t("login.google_sign_in_was_cancelled_or") }); },
+    onNonOAuthError: () => setGoogleLoading(false),
+  });
+
+  function onGoogle() {
+    const id = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    if (!id || id === "placeholder") {
+      setErrors({ form: t("login.google_sign_in_is_not_configured") });
       return;
     }
-
-    // Independent users may skip the phone. If they enter one, verify it by WhatsApp too:
-    // the API never stores an unverified number, so an email-only signup would drop it.
-    const useEmailOnly = accountType === "independent" && phone.trim().length === 0;
-    setEmailOnlyVerification(useEmailOnly);
-    setOtpError("");
-    setEmailOtpCode("");
-    setShowVerification(true);
+    setGoogleLoading(true);
+    googleSignup();
   }
 
-  async function handleSendPhoneCode() {
-    setPhoneSending(true);
-    setOtpError("");
+  // ─── Mobile ─────────────────────────────────────────────────────────
+  async function sendPhoneCode(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!isValidPhone(phone, country as never)) {
+      setErrors({ phone: t("login.enter_a_valid_mobile_number_for") });
+      return;
+    }
+    setBusy(true);
+    setErrors({});
     try {
-      const { national } = splitPhone(phone, country as never);
-      const res = await authApi.requestOtp(national, country);
-      setVerifiedPhone(res.phone);
-      setPhoneResendIn(res.resend_in);
-      setPhoneTestMode(res.test_mode);
-      setPhoneCodeSent(true);
+      const res = await authApi.requestOtp(splitPhone(phone, country as never).national, country);
+      setOtp({ phone: res.phone, resendIn: res.resend_in, testMode: res.test_mode });
     } catch (err) {
-      setOtpError(err instanceof ApiError ? err.message : t("signup.couldn_t_send_whatsapp_verification_code"));
+      setErrors(otp ? { code: messageOf(err, t("login.couldn_t_resend_the_code")) } : { phone: messageOf(err, t("login.couldn_t_send_the_code_please")) });
     } finally {
-      setPhoneSending(false);
+      setBusy(false);
     }
   }
 
-  async function handleSendEmailCode() {
-    setEmailSending(true);
-    setOtpError("");
+  async function verifyPhoneCode(value: string) {
+    if (!otp) return;
+    setBusy(true);
+    setErrors({});
+    try {
+      const res = await authApi.verifyOtp(otp.phone, country, value);
+      if (res.status === "authenticated" && res.token) {
+        finish(res.token, true); // this number already has an account, or a gym added it
+        return;
+      }
+      setTicket({ token: res.registration_token as string, phone: res.phone });
+      go("details");
+    } catch (err) {
+      setErrors({ code: messageOf(err, t("login.verification_failed_please_try_again")) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // ─── Details, then the emailed code ─────────────────────────────────
+  async function sendEmailCode() {
+    setBusy(true);
     try {
       const res = await authApi.requestEmailOtp(email.trim());
       setEmailResendIn(res.resend_in);
       setEmailTestMode(res.test_mode);
-      setEmailCodeSent(true);
+      setCode("");
+      go("emailCode");
     } catch (err) {
-      setOtpError(err instanceof ApiError ? err.message : t("signup.couldn_t_send_email_verification_code"));
+      setErrors({ form: messageOf(err, t("signup.couldn_t_send_email_verification_code")) });
     } finally {
-      setEmailSending(false);
+      setBusy(false);
     }
   }
 
-  async function verifyDualOtp(phoneCode: string, emailCode: string) {
-    setVerifying(true);
-    setOtpError("");
-    try {
-      const session = await authApi.signup({
-        full_name: name.trim(),
-        email: email.trim(),
-        password,
-        phone: verifiedPhone || phone,
-        country,
-        phone_code: phoneCode,
-        email_code: emailCode,
-        account_type: accountType,
-      });
-      finishSignup(session);
-    } catch (err) {
-      setOtpError(err instanceof ApiError ? err.message : t("signup.verification_failed_please_check_both_codes"));
-      setVerifying(false);
-    }
-  }
-
-  async function verifyEmailOnlyOtp(e: React.FormEvent) {
+  async function submitDetails(e: React.FormEvent) {
     e.preventDefault();
-    if (emailOtpCode.length !== 6) return;
-    setVerifying(true);
-    setOtpError("");
+    const found: Errors = {};
+    const emailNeeded = !ticket || owner;
+    if (name.trim().length < 2) found.name = t("signup.enter_full_name", "Enter your full name.");
+    if (email.trim() ? !/^\S+@\S+\.\S+$/.test(email.trim()) : emailNeeded) found.email = t("signup.enter_valid_email", "Enter a valid email address.");
+    if (!ticket && password.length < 8) found.password = t("signup.at_least_8_characters");
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    if (!ticket) return sendEmailCode();
+    setBusy(true);
     try {
-      const session = await authApi.signup({
-        full_name: name.trim(),
-        email: email.trim(),
-        password,
-        email_code: emailOtpCode,
-        account_type: "independent",
-      });
-      finishSignup(session);
+      finish(await authApi.signup({
+        registration_token: ticket.token, full_name: name.trim(), email: email.trim() || undefined, account_type: accountType,
+      }));
     } catch (err) {
-      setOtpError(err instanceof ApiError ? err.message : "Verification failed. Check your 6-digit code.");
-      setVerifying(false);
+      setErrors({ form: messageOf(err, t("signup.couldn_t_create_account")) });
+      setBusy(false);
     }
   }
 
-  async function resendPhone() {
-    const target = verifiedPhone || phone;
-    if (!target) return;
-    setPhoneResending(true);
-    setOtpError("");
+  async function createWithEmailCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (code.length !== 6) return;
+    setBusy(true);
+    setErrors({});
     try {
-      const { national } = splitPhone(target, country as never);
-      const res = await authApi.requestOtp(national, country);
-      setPhoneResendIn(res.resend_in);
-      setPhoneTestMode(res.test_mode);
+      finish(await authApi.signup({
+        full_name: name.trim(), email: email.trim(), password, email_code: code, account_type: accountType,
+      }));
     } catch (err) {
-      setOtpError(err instanceof ApiError ? err.message : t("signup.couldn_t_resend_whatsapp_code"));
-    } finally {
-      setPhoneResending(false);
+      setErrors({ code: messageOf(err, t("login.verification_failed_please_try_again")) });
+      setBusy(false);
     }
   }
 
-  async function resendEmail() {
-    if (!email) return;
-    setEmailResending(true);
-    setOtpError("");
-    try {
-      const res = await authApi.requestEmailOtp(email.trim());
-      setEmailResendIn(res.resend_in);
-      setEmailTestMode(res.test_mode);
-    } catch (err) {
-      setOtpError(err instanceof ApiError ? err.message : t("signup.couldn_t_resend_email_code"));
-    } finally {
-      setEmailResending(false);
-    }
-  }
+  // ─── Layout ─────────────────────────────────────────────────────────
+  const [title, subtitle] = {
+    choose: owner
+      ? [t("signup.gym_title", "Create your gym account"), t("signup.start_your_14_day_free_trial")]
+      : [t("signup.solo_title", "Start free personal fitness"), t("signup.solo_subtitle", "Track workouts, food and progress. No gym or payment needed.")],
+    mobile: [t("signup.mobile_title", "What's your mobile number?"), t("login.we_ll_send_a_one_time")],
+    details: ticket
+      ? [t("signup.almost_there", "Almost there"), t("signup.almost_there_subtitle", "Your number is verified. Tell us your name.")]
+      : [t("signup.email_title", "Sign up with email"), t("signup.email_subtitle", "We'll email you a 6-digit code to confirm it's you.")],
+    emailCode: [t("signup.check_email", "Check your email"), t("signup.check_email_subtitle", "Enter the code we sent to {email}.", { email: email.trim() })],
+  }[step];
 
   return (
-    <div className="mx-auto w-full max-w-[440px] space-y-6">
-      <div className="space-y-1.5 text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-[28px]">
-          {showVerification
-            ? t("signup.confirm_details_verify")
-            : accountType === "independent"
-              ? "Start free personal fitness"
-              : t("signup.create_your_account")}
-        </h1>
-        <p className="text-sm text-[var(--text-muted)]">
-          {showVerification
-            ? (emailOnlyVerification
-                ? "Send a 6-digit verification code to your email to finish creating your account."
-                : t("signup.confirm_your_contact_details_and_click"))
-            : accountType === "independent"
-              ? "Free personal fitness — no gym, trainer, or subscription required."
-              : t("signup.start_your_14_day_free_trial")}
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-[400px]">
+      {!(step === "mobile" && otp) && (
+        <div className="mb-6 text-center">
+          <h1 className="text-[28px] font-bold tracking-tight text-[var(--text)] sm:text-[30px]">{title}</h1>
+          <p className="mt-1.5 text-[15px] text-[var(--text-secondary)]">{subtitle}</p>
+        </div>
+      )}
 
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] sm:p-8">
-        {showVerification ? (
-          emailOnlyVerification ? (
-            <form onSubmit={verifyEmailOnlyOtp} className="space-y-4">
-              {otpError && (
-                <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-                  {otpError}
-                </div>
-              )}
-              <div className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
-                      <Mail className="h-4 w-4" aria-hidden />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Email verification</span>
-                      <span className="block truncate text-sm font-semibold text-[var(--text)]">{email}</span>
-                    </div>
-                  </div>
-                  {!emailCodeSent ? (
-                    <button
-                      type="button"
-                      onClick={handleSendEmailCode}
-                      disabled={emailSending}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-xs font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] disabled:opacity-50"
-                    >
-                      {emailSending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3 w-3" />}
-                      {emailSending ? "Sending" : "Send code"}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={resendEmail}
-                      disabled={emailResending}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline disabled:opacity-50"
-                    >
-                      <RefreshCw className={cn("h-3 w-3", emailResending && "animate-spin")} />
-                      {emailResending ? "Sending" : "Resend"}
-                    </button>
+      {errors.form && (
+        <div role="alert" className="mb-4 border border-[var(--error)] bg-[var(--error-soft)] px-3.5 py-2.5 text-sm text-[var(--error)]">
+          {errors.form}{" "}
+          {errors.form.toLowerCase().includes("sign in") && <Link href="/login" className="font-semibold underline">{t("signup.go_to_sign_in")}</Link>}
+        </div>
+      )}
+
+      {step === "choose" && (
+        <div className="space-y-6">
+          <fieldset>
+            <legend className="mb-2 text-sm font-semibold text-[var(--text)]">{t("signup.who_for", "What do you want to do?")}</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                { value: "independent", title: t("signup.for_me", "Track my fitness"), hint: t("signup.for_me_hint", "Free, no gym needed") },
+                { value: "gym_owner", title: t("signup.for_gym", "Run my gym"), hint: t("signup.for_gym_hint", "14-day free trial") },
+              ] as const).map((o) => (
+                <label
+                  key={o.value}
+                  className={cn(
+                    "cursor-pointer border p-3 focus-within:ring-2 focus-within:ring-[var(--ring)]",
+                    accountType === o.value ? "border-[var(--primary)] bg-[var(--primary-soft)]" : "border-[var(--border)] bg-[var(--surface)]"
                   )}
-                </div>
-
-                {emailCodeSent && (
-                  <div className="space-y-2 pt-1">
-                    <input
-                      value={emailOtpCode}
-                      onChange={(e) => setEmailOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                      inputMode="numeric"
-                      maxLength={6}
-                      placeholder="Enter 6-digit code"
-                      aria-label="Email verification code"
-                      className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] text-center text-lg font-semibold tracking-[0.4em] tabular-nums text-[var(--text)]"
-                    />
-                    {emailTestMode && (
-                      <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2.5 py-1">
-                        Test mode active: enter 123456
-                      </p>
-                    )}
-                    <p className="text-[11px] text-[var(--text-muted)]">Check your Spam or Promotions folder if you don’t see the email.</p>
-                  </div>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={!emailCodeSent || emailOtpCode.length !== 6 || verifying}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {verifying && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-                {verifying ? "Verifying…" : "Verify & Create Free Account"}
-              </button>
-
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => setShowVerification(false)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Edit details
-                </button>
-              </div>
-            </form>
-          ) : (
-            <DualOtpVerification
-              phone={verifiedPhone || phone}
-              email={email}
-              phoneCodeSent={phoneCodeSent}
-              emailCodeSent={emailCodeSent}
-              phoneSending={phoneSending}
-              emailSending={emailSending}
-              phoneResendIn={phoneResendIn}
-              emailResendIn={emailResendIn}
-              phoneTestMode={phoneTestMode}
-              verifying={verifying}
-              phoneResending={phoneResending}
-              emailResending={emailResending}
-              error={otpError}
-              onSendPhoneCode={handleSendPhoneCode}
-              onSendEmailCode={handleSendEmailCode}
-              onVerify={verifyDualOtp}
-              onResendPhone={resendPhone}
-              onResendEmail={resendEmail}
-              onEditDetails={() => setShowVerification(false)}
-            />
-          )
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-semibold text-[var(--text)]">Choose how to use REPSI</legend>
-              <label className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors hover:bg-[var(--surface-hover)]",
-                accountType === "independent" ? "border-[var(--primary)] bg-[var(--primary-soft)]/40" : "border-[var(--border)]"
-              )}>
-                <input
-                  type="radio"
-                  name="account_type"
-                  value="independent"
-                  checked={accountType === "independent"}
-                  onChange={() => setAccountType("independent")}
-                  className="mt-1 accent-[var(--primary)]"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-[var(--text)]">Independent fitness (Free)</span>
-                  <span className="block text-xs text-[var(--text-muted)]">Track workouts, activities, and progress without joining a gym.</span>
-                </span>
-              </label>
-              <label className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors hover:bg-[var(--surface-hover)]",
-                accountType === "gym_owner" ? "border-[var(--primary)] bg-[var(--primary-soft)]/40" : "border-[var(--border)]"
-              )}>
-                <input
-                  type="radio"
-                  name="account_type"
-                  value="gym_owner"
-                  checked={accountType === "gym_owner"}
-                  onChange={() => setAccountType("gym_owner")}
-                  className="mt-1 accent-[var(--primary)]"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-[var(--text)]">Gym-connected</span>
-                  <span className="block text-xs text-[var(--text-muted)]">Set up a gym workspace or continue through your gym invitation.</span>
-                </span>
-              </label>
-            </fieldset>
-
-            <button
-              type="button"
-              onClick={onGoogleClick}
-              disabled={loading}
-              className="flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] shadow-xs transition-colors hover:bg-[var(--surface-hover)] disabled:opacity-60"
-            >
-              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden>
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-              </svg>
-              Continue with Google
-            </button>
-
-            <div className="relative my-2">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-[var(--border)]" />
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="bg-[var(--surface)] px-3 text-[var(--text-muted)]">or sign up with email</span>
-              </div>
+                  <input type="radio" name="account_type" value={o.value} className="sr-only" checked={accountType === o.value} onChange={() => setAccountType(o.value)} />
+                  <span className="block text-sm font-semibold text-[var(--text)]">{o.title}</span>
+                  <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">{o.hint}</span>
+                </label>
+              ))}
             </div>
+          </fieldset>
+          <AuthOptions busy={busy} googleLoading={googleLoading} onGoogle={onGoogle} onMobile={() => go("mobile")} onEmail={() => go("details")} />
+        </div>
+      )}
 
-            {errors.form && (
-              <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-                {errors.form}{" "}
-                {errors.form.toLowerCase().includes("sign in") && (
-                  <Link href="/login" className="font-semibold underline">{t("signup.go_to_sign_in")}</Link>
-                )}
-              </div>
-            )}
+      {step === "mobile" && (otp ? (
+        <OtpVerification
+          phone={otp.phone} resendIn={otp.resendIn} testMode={otp.testMode} verifying={busy} resending={busy} error={errors.code}
+          onVerify={verifyPhoneCode} onResend={() => void sendPhoneCode()} onChangeNumber={() => { setOtp(null); setErrors({}); }}
+          submitLabel={t("signup.continue")}
+        />
+      ) : (
+        <form onSubmit={sendPhoneCode} className="space-y-4" noValidate>
+          <Field id="signup-phone" label={t("login.mobile_number")} error={errors.phone}>
+            <PhoneInput id="signup-phone" value={phone} onChange={(v) => { setPhone(v); setErrors({}); }} onCountryChange={(c) => setCountry(c.code)} error={Boolean(errors.phone)} />
+          </Field>
+          <Button type="submit" className="h-11 w-full" loading={busy}>{t("login.send_code")}</Button>
+          <BackToOptions onClick={() => go("choose")} disabled={busy} />
+        </form>
+      ))}
 
-            <Field id="name" label={t("signup.full_name")} error={errors.name}>
-              <input
-                id="name"
-                autoComplete="name"
-                placeholder={t("signup.arjun_nair")}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                aria-invalid={Boolean(errors.name) || undefined}
-                className={cn(inputClass, errors.name ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]")}
-                autoFocus
-              />
-            </Field>
-
-            <Field id="email" label={accountType === "independent" ? "Email address" : t("signup.work_email")} error={errors.email}>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder={accountType === "independent" ? "you@example.com" : "you@gym.com"}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                aria-invalid={Boolean(errors.email) || undefined}
-                className={cn(inputClass, errors.email ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]")}
-              />
-            </Field>
-
-            {ticket ? (
-              <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
-                <span>
-                  {richText(t("signup.valueverified_on_whatsapp"), { value: <span className="font-semibold">{formatPhone(ticket.phone)}</span> })}
-                </span>
-              </div>
-            ) : (
-              <Field
-                id="signup-phone"
-                label={accountType === "independent" ? "Mobile number (Optional — WhatsApp OTP)" : t("signup.mobile_number_whatsapp")}
-                error={errors.phone}
-                hint={accountType === "independent" ? "Leave blank to verify using email only." : t("signup.we_ll_send_a_verification_code")}
-              >
-                <PhoneInput
-                  id="signup-phone"
-                  value={phone}
-                  onChange={setPhone}
-                  onCountryChange={(c) => setCountry(c.code)}
-                  error={Boolean(errors.phone)}
-                />
-              </Field>
-            )}
-
+      {step === "details" && (
+        <form onSubmit={submitDetails} className="space-y-4" noValidate>
+          {ticket && (
+            <p className="flex items-center gap-2 border border-[var(--success)] bg-[var(--success-soft)] px-3 py-2.5 text-sm text-[var(--text)]">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--success)]" aria-hidden />
+              <span>{richText(t("signup.valueverified_on_whatsapp"), { value: <span className="font-semibold">{formatPhone(ticket.phone)} </span> })}</span>
+            </p>
+          )}
+          <Field id="name" label={t("signup.full_name")} error={errors.name}>
+            <Input id="name" autoComplete="name" autoFocus placeholder={t("signup.arjun_nair")} value={name} onChange={(e) => setName(e.target.value)} aria-invalid={Boolean(errors.name) || undefined} className="h-11" />
+          </Field>
+          <Field
+            id="email" error={errors.email}
+            label={ticket && !owner ? t("signup.email_optional", "Email address (optional)") : t("auth.email_address")}
+            hint={ticket && owner ? t("signup.email_receipts", "For receipts and account recovery.") : undefined}
+          >
+            <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={Boolean(errors.email) || undefined} className="h-11" />
+          </Field>
+          {!ticket && (
             <Field id="password" label={t("signup.password")} error={errors.password} hint={t("signup.at_least_8_characters")}>
               <div className="relative">
-                <input
-                  id="password"
-                  type={showPwd ? "text" : "password"}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  aria-invalid={Boolean(errors.password) || undefined}
-                  className={cn(inputClass, "pr-10", errors.password ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]")}
-                />
+                <Input id="password" type={showPassword ? "text" : "password"} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={Boolean(errors.password) || undefined} className="h-11 pr-11" />
                 <button
-                  type="button"
-                  onClick={() => setShowPwd((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)]"
-                  aria-label={showPwd ? t("signup.hide_password") : t("signup.show_password")}
+                  type="button" onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text)]"
+                  aria-label={showPassword ? t("signup.hide_password") : t("signup.show_password")}
                 >
-                  {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
                 </button>
               </div>
             </Field>
+          )}
+          <Button type="submit" className="h-11 w-full" loading={busy}>{ticket ? t("signup.create_account") : t("signup.continue")}</Button>
+          {!ticket && <BackToOptions onClick={() => go("choose")} disabled={busy} />}
+        </form>
+      )}
 
-            <Field id="confirm" label={t("signup.confirm_password")} error={errors.confirm}>
-              <input
-                id="confirm"
-                type={showPwd ? "text" : "password"}
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                aria-invalid={Boolean(errors.confirm) || undefined}
-                className={cn(inputClass, errors.confirm ? "border-[var(--error,#DC2626)]" : "border-[var(--border)]")}
-              />
-            </Field>
+      {step === "emailCode" && (
+        <form onSubmit={createWithEmailCode} className="space-y-4" noValidate>
+          <Field id="email-code" label={t("signup.email_code", "Email verification code")} error={errors.code} hint={t("signup.check_spam", "Not in your inbox? Check Spam or Promotions.")}>
+            <Input
+              id="email-code" value={code} autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              className="h-12 text-center text-lg font-semibold tabular-nums tracking-[0.4em]"
+            />
+          </Field>
+          {emailTestMode && <p className="text-center text-xs text-[var(--text-secondary)]">Test server: use code 123456</p>}
+          <Button type="submit" className="h-11 w-full" loading={busy} disabled={code.length !== 6}>{t("signup.create_account")}</Button>
+          <div className="flex justify-between">
+            <Button type="button" variant="ghost" onClick={() => go("details")} disabled={busy}>{t("signup.edit_details", "Edit details")}</Button>
+            <Button type="button" variant="ghost" onClick={() => void sendEmailCode()} disabled={busy || emailResendIn > 0}>
+              {emailResendIn > 0 ? t("signup.resend_in", "Resend in {seconds}s", { seconds: emailResendIn }) : t("signup.resend", "Resend code")}
+            </Button>
+          </div>
+        </form>
+      )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-50"
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-label={t("signup.loading")} />
-              ) : (
-                <>
-                  {ticket ? t("signup.create_account") : t("signup.continue")}
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </>
-              )}
-            </button>
-          </form>
-        )}
-      </div>
-
-      <p className="text-center text-sm text-[var(--text-muted)]">
+      <p className="mt-8 border-t border-[var(--border)] pt-5 text-center text-sm text-[var(--text-secondary)]">
         {t("signup.already_have_an_account")}{" "}
-        <Link href="/login" className="font-semibold text-[var(--text)] hover:text-[var(--primary-dark)]">
-          {t("auth.signIn")}
-        </Link>
+        <Link href="/login" className="font-semibold text-[var(--link)] underline-offset-2 hover:underline">{t("auth.signIn")}</Link>
       </p>
     </div>
   );

@@ -2,19 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { isMarketingPath } from "@/lib/marketing-routes";
 import { isDesktopApp } from "@/lib/saas-billing";
-
-// Marketing pages (the (marketing) route group). Privacy and terms stay reachable from the sign-in footer.
-const MARKETING_PREFIXES = [
-  "/about", "/blog", "/careers", "/changelog", "/cities", "/compare", "/contact", "/docs", "/download",
-  "/downloads", "/features", "/gym-management-software-india", "/guides", "/help", "/how-it-works",
-  "/integrations", "/partners", "/pricing", "/solutions", "/tour", "/use-cases",
-];
-
-function isMarketingPath(path: string): boolean {
-  const p = path.replace(/\/+$/, "") || "/";
-  return p === "/" || MARKETING_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));
-}
 
 /**
  * Inside the REPSI desktop (Tauri) shell the app behaves like the mobile app: it opens on sign-in,

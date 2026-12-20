@@ -9,6 +9,7 @@ import { LanguageProvider } from "@/lib/i18n";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/languages";
 import { DynamicPageTitle } from "@/components/layout/dynamic-page-title";
 import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
+import { LIGHT_ONLY_PREFIXES } from "@/lib/marketing-routes";
 import { THEME_IDS } from "@/lib/themes";
 
 // Self-hosted by next/font: no render-blocking request to Google Fonts, and the Latin face is
@@ -104,7 +105,7 @@ export default function RootLayout({
         {/*
           Inline script to prevent flash of incorrect theme.
           Runs before React hydration — sets the class immediately.
-          Defaults to light theme. Theme ids double as the <html> class (see lib/themes).
+          Defaults to light theme, and the public site is always light. Theme ids double as the <html> class (see lib/themes).
         */}
         <script
           suppressHydrationWarning
@@ -114,7 +115,12 @@ export default function RootLayout({
                 try {
                   var themes = ${JSON.stringify(THEME_IDS)};
                   var theme = localStorage.getItem('repsi-theme');
-                  if (themes.indexOf(theme) === -1) theme = 'light';
+                  // The public site is always light, like ThemeProvider's forcedTheme.
+                  var path = location.pathname.replace(/\\/+$/, '') || '/';
+                  var isSite = path === '/' || ${JSON.stringify(LIGHT_ONLY_PREFIXES)}.some(function (p) {
+                    return path === p || path.indexOf(p + '/') === 0;
+                  });
+                  if (isSite || themes.indexOf(theme) === -1) theme = 'light';
                   var cl = document.documentElement.classList;
                   themes.forEach(function (t) { cl.remove(t); });
                   cl.add(theme);

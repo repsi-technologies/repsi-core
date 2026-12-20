@@ -38,6 +38,7 @@ const PUBLIC_PREFIXES = [
   "/careers",
   "/partners",
   "/privacy",
+  "/delete-account",
   "/terms",
   "/compare",
   "/cities",

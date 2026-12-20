@@ -207,55 +207,16 @@ export default function PartnersPage() {
             Generous, Uncapped Commission Tiers
           </h2>
           <p className="text-xs sm:text-sm text-zinc-400 max-w-xl mx-auto">
-            Earn on every subscription tier with zero cap on total earnings.
+            You earn on every gym you bring. There is no upper limit.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-7 rounded-2xl border border-zinc-800 bg-zinc-900/70 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Starter Plan</h3>
-              <span className="px-2.5 py-0.5 rounded bg-zinc-800 text-xs text-zinc-300">₹4,999/yr</span>
-            </div>
-            <div className="text-3xl font-black text-[var(--primary-dark)] font-mono">20%</div>
-            <p className="text-xs text-zinc-400">
-              Ideal for single studio setups, personal training studios, and boutique fitness centers.
-            </p>
-            <div className="pt-3 border-t border-zinc-800 text-xs text-zinc-300 font-medium">
-              You earn: <span className="text-[var(--primary-dark)] font-bold">₹999.80 / gym</span>
-            </div>
-          </div>
-
-          <div className="p-7 rounded-2xl border-2 border-[var(--primary)]/50 bg-gradient-to-b from-[var(--primary)]/10 to-zinc-900/90 space-y-4 relative shadow-xl">
-            <div className="absolute -top-3 right-6 px-2.5 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-extrabold uppercase">
-              Most Popular
-            </div>
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Pro Plan</h3>
-              <span className="px-2.5 py-0.5 rounded bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold">₹9,999/yr</span>
-            </div>
-            <div className="text-3xl font-black text-[var(--primary-dark)] font-mono">20%</div>
-            <p className="text-xs text-zinc-300">
-              Full QR attendance, WhatsApp automated billing, trainer scheduling, and member portal.
-            </p>
-            <div className="pt-3 border-t border-[var(--primary)]/30 text-xs text-zinc-200 font-medium">
-              You earn: <span className="text-[var(--primary-dark)] font-bold">₹1,999.80 / gym</span>
-            </div>
-          </div>
-
-          <div className="p-7 rounded-2xl border border-zinc-800 bg-zinc-900/70 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Business Plan</h3>
-              <span className="px-2.5 py-0.5 rounded bg-zinc-800 text-xs text-zinc-300">₹19,999/yr</span>
-            </div>
-            <div className="text-3xl font-black text-[var(--primary-dark)] font-mono">20% – 25%</div>
-            <p className="text-xs text-zinc-400">
-              Multi-branch commercial gyms and high-volume health clubs with unlimited members.
-            </p>
-            <div className="pt-3 border-t border-zinc-800 text-xs text-zinc-300 font-medium">
-              You earn: <span className="text-[var(--primary-dark)] font-bold">₹3,999.80+ / gym</span>
-            </div>
-          </div>
+        <div className="mx-auto max-w-2xl border border-zinc-800 p-7 text-center">
+          <p className="font-display text-6xl font-extrabold text-white">20%</p>
+          <p className="mt-3 text-zinc-300">of what the gym pays REPSI, whichever extras it picks.</p>
+          <p className="mt-4 border-t border-zinc-800 pt-4 text-sm text-zinc-400">
+            For example, a gym on Basic with CRM pays ₹3,876 a year, so you earn ₹775.
+          </p>
         </div>
       </section>
 

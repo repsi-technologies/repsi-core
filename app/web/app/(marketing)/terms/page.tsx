@@ -44,7 +44,7 @@ export default function TermsOfServicePage() {
                 2. Subscription & Free Trial
               </h2>
               <p>
-                REPSI provides a 14-day free trial on new accounts with no payment card required. Following the trial, continued access to write operations and active turnstile gate synchronization requires an active subscription to either Starter or Growth tier.
+                REPSI provides a 14-day free trial on new accounts with no payment card required. Following the trial, continued access to write operations and active turnstile gate synchronization requires an active paid REPSI plan.
               </p>
             </section>
 

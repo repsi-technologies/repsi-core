@@ -8,7 +8,6 @@ import Image from "next/image";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { navLabelKey, useTranslation } from "@/lib/i18n";
 import { LanguageSelector } from "@/components/language-selector";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export function MarketingNav() {
   const pathname = usePathname();
@@ -129,7 +128,7 @@ export function MarketingNav() {
       <header
         className={`${headerPositionClass} transition-colors duration-200 ${navBgClass}`}
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 flex h-[64px] sm:h-[76px] items-center justify-between">
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-8 flex h-[64px] sm:h-[76px] items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center group shrink-0">
             <Image
@@ -184,12 +183,11 @@ export function MarketingNav() {
           {/* Desktop Auth & CTA */}
           <div className="hidden sm:flex items-center gap-3 lg:gap-4">
             <LanguageSelector showLabel={false} />
-            <ThemeToggle />
             <Link
               href="/login"
               className={`text-sm font-semibold py-2 transition-colors ${
                 isHome
-                  ? "text-[#111111] hover:text-[var(--brand-text)] drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]"
+                  ? "text-[#111111] hover:text-[var(--brand-text)]"
                   : "text-[#111111] hover:text-[var(--brand-text)]"
               }`}
             >
@@ -198,9 +196,9 @@ export function MarketingNav() {
 
             <Link
               href="/signup"
-              className="group inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold transition-all shadow-sm hover:shadow-md active:scale-95"
+              className="group inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold transition-colors"
             >
-              <span>{t("marketing.startFree", "Start for Free")} →</span>
+              <span>{t("home.start_trial", "Start free trial")}</span>
             </Link>
           </div>
 
@@ -292,7 +290,6 @@ export function MarketingNav() {
               <div className="p-4 sm:p-5 pt-3 border-t border-[#E0E0E0] flex flex-col gap-2 shrink-0 bg-[#F5F5F5]">
                 <div className="flex items-center justify-center gap-2">
                   <LanguageSelector />
-                  <ThemeToggle />
                 </div>
                 <Link
                   href="/login"
@@ -304,9 +301,9 @@ export function MarketingNav() {
                 <Link
                   href="/signup"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full min-h-[40px] flex items-center justify-center py-2 text-xs font-bold bg-[#FF5A1F] hover:bg-[#E04A12] text-white rounded-none shadow-sm shadow-[#FF5A1F]/30 transition-all active:scale-95"
+                  className="w-full min-h-[40px] flex items-center justify-center py-2 text-xs font-bold bg-[#111111] hover:bg-[#3D3D3D] text-white transition-colors"
                 >
-                  {t("marketing.startFree", "Start for Free")} →
+                  {t("home.start_trial", "Start free trial")}
                 </Link>
               </div>
             </div>

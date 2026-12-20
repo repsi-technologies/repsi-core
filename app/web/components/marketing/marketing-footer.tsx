@@ -202,6 +202,14 @@ export function MarketingFooter() {
                 </li>
                 <li>
                   <Link
+                    href="/delete-account"
+                    className="hover:text-[var(--brand-text)] transition-colors focus:outline-none focus-visible:underline"
+                  >
+                    {t("footer.link_delete", "Delete your account")}
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href="/terms#cancellation"
                     className="hover:text-[var(--brand-text)] transition-colors focus:outline-none focus-visible:underline"
                   >

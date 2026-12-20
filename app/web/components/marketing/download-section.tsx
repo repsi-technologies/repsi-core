@@ -1,141 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { Apple, ArrowRight, Download, Monitor, Package } from "lucide-react";
-import { DOWNLOADS, GITHUB_LATEST_RELEASE_URL, PWA_URL } from "@/lib/releases";
+import { Globe, Monitor, Smartphone } from "lucide-react";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+import { DOWNLOADS, PWA_URL } from "@/lib/releases";
+import { useTranslation } from "@/lib/i18n";
 
-const CARDS = [
-  {
-    title: "Android",
-    badge: "Signed APK",
-    body: "Signed APK. Every new version installs smoothly over the last one.",
-    cta: "Download APK",
-    href: DOWNLOADS.androidApk,
-    icon: Download,
-  },
-  {
-    title: "iPhone & iPad",
-    badge: "Web App (PWA)",
-    body: "Open in Safari, tap Share, then Add to Home Screen for instant pass access.",
-    cta: "Open my.repsi.app",
-    href: PWA_URL,
-    icon: Apple,
-  },
-  {
-    title: "Windows & Linux",
-    badge: "Desktop Client",
-    body: "A desktop app for the front desk, synced in real time with your phone.",
-    cta: "Get the desktop app",
-    href: "/download",
-    icon: Monitor,
-  },
+const PLATFORMS = [
+  { id: "android", icon: Smartphone, title: "Android", text: "For owners, trainers and members.", cta: "Download for Android", href: DOWNLOADS.androidApk },
+  { id: "iphone", icon: Globe, title: "iPhone and iPad", text: "Open it in Safari and add it to your home screen.", cta: "Open the web app", href: PWA_URL },
+  { id: "desktop", icon: Monitor, title: "Windows and Linux", text: "For the computer at your front desk.", cta: "Get the desktop app", href: "/download" },
 ];
 
-/** Homepage download band: one card per platform plus the GitHub release link. */
 export function DownloadSection() {
-  const reduce = useReducedMotion();
+  const { t } = useTranslation();
   return (
-    <section id="download" className="on-ink w-full bg-[#111111] text-white py-16 sm:py-24 lg:py-28 overflow-hidden relative border-b border-[#262626]">
-      {/* Subtle Grid & Ambient Orange Glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.14]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse 75% 70% at 50% 45%, #000 10%, transparent 100%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 75% 70% at 50% 45%, #000 10%, transparent 100%)",
-        }}
-      />
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="text-center max-w-2xl mx-auto mb-12"
-        >
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#FF8A5B] bg-[#FF5A1F]/15 border border-[#FF5A1F]/30 mb-4">
-            Cross-Platform
-          </span>
-          <h2 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[44px] tracking-tight leading-[1.12]">
-            REPSI on every screen you own
-          </h2>
-          <p className="mt-3 text-sm sm:text-base lg:text-lg text-white/70">
-            Phone in the gym, laptop at the desk, browser anywhere. Sign in once and everything follows you.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {CARDS.map((card, i) => {
-            const Icon = card.icon;
-            const internal = card.href.startsWith("/");
-            const inner = (
-              <>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-[#FF8A5B] transition-colors duration-200 group-hover:bg-[#FF5A1F] group-hover:text-white group-hover:border-[#FF5A1F]">
-                    <Icon className="w-6 h-6" aria-hidden />
-                  </span>
-                  <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-white/70">
-                    {card.badge}
-                  </span>
-                </div>
-                <span className="block">
-                  <span className="block font-heading font-bold text-xl">{card.title}</span>
-                  <span className="block mt-1.5 text-sm text-white/65 leading-relaxed">{card.body}</span>
-                </span>
-                <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF8A5B] group-hover:text-white transition-colors pt-2">
-                  {card.cta}
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
-                </span>
-              </>
-            );
-            const className =
-              "group h-full flex flex-col gap-5 rounded-3xl bg-white/[0.04] border border-white/10 p-6 sm:p-7 backdrop-blur-sm transition-all duration-200 hover:bg-white/[0.08] hover:border-white/20 hover:-translate-y-1";
-            return (
-              <motion.div
-                key={card.title}
-                initial={reduce ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: i * 0.06, ease: EASE }}
-              >
-                {internal ? (
-                  <Link href={card.href} className={className}>
-                    {inner}
-                  </Link>
-                ) : (
-                  <a
-                    href={card.href}
-                    className={className}
-                    {...(card.href === PWA_URL ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  >
-                    {inner}
-                  </a>
-                )}
-              </motion.div>
-            );
-          })}
+    <section id="download" className="scroll-mt-20 border-b border-[#E0E0E0] bg-[#F5F5F5] py-20 sm:py-28">
+      <div className="mx-auto grid max-w-[1240px] gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
+        <div>
+          <h2 className="text-[clamp(2.5rem,5vw,4rem)] text-[#111111]">{t("home.apps_title", "On the phone and at the desk")}</h2>
+          <p className="mt-4 max-w-md text-lg text-[#444444]">{t("home.apps_text", "One account works everywhere. Change something on one device and the others show it.")}</p>
         </div>
-
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-white/60">
-          <a
-            href={GITHUB_LATEST_RELEASE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 font-semibold text-white hover:text-[#FF8A5B] transition-colors"
-          >
-            <Package className="w-4 h-4" aria-hidden />
-            All files on GitHub Releases
-          </a>
-          <span aria-hidden className="hidden sm:block h-4 w-px bg-white/20" />
-          <span>Free to install. One account across every device.</span>
-        </div>
+        <ul className="divide-y divide-[#D6D6D6] border-y border-[#D6D6D6]">
+          {PLATFORMS.map(({ id, icon: Icon, title, text, cta, href }) => (
+            <li key={id} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-6">
+              <Icon className="size-7 text-[#111111]" strokeWidth={1.75} aria-hidden />
+              <div className="min-w-52 flex-1">
+                <h3 className="text-lg font-semibold text-[#111111]">{t(`home.apps_${id}`, title)}</h3>
+                <p className="text-[#444444]">{t(`home.apps_${id}_text`, text)}</p>
+              </div>
+              <Link href={href} className="inline-flex h-11 items-center border border-[#111111] bg-white px-4 text-sm font-semibold text-[#111111] transition-colors hover:bg-[#111111] hover:text-white">
+                {t(`home.apps_${id}_cta`, cta)}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

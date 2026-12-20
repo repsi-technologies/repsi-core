@@ -65,8 +65,8 @@ function UserMenu({ workspace }: { workspace?: string }) {
     }
   };
 
-  const displayName = user?.name || t("layout.nitheesh_kumar");
-  const displayEmail = user?.email || "owner@apexfitness.in";
+  const displayName = user?.name || t("user.account", "Account");
+  const displayEmail = user?.email || "";
   const initials = displayName
     .split(" ")
     .map((n) => n[0])
@@ -95,7 +95,7 @@ function UserMenu({ workspace }: { workspace?: string }) {
         <DropdownMenuLabel className="font-normal py-2">
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-semibold text-[var(--text)]">{displayName}</span>
-            <span className="text-xs text-[var(--text-muted)] truncate">{displayEmail}</span>
+            {displayEmail && <span className="text-xs text-[var(--text-muted)] truncate">{displayEmail}</span>}
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

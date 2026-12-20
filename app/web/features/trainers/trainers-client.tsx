@@ -6,6 +6,7 @@ import { Plus, Star, Users, Phone, Mail, Edit3, UserPlus, ShieldAlert, Trash2, S
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { InviteDialog } from "@/components/invite-dialog";
+import { AddTrainerDialog } from "./add-trainer-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { repsiApi, ApiMember } from "@/lib/api";
 import { useTranslation, tr, richText } from "@/lib/i18n";
@@ -21,17 +22,6 @@ export function TrainersClient() {
 
   // Add Trainer Modal state
   const [addModalOpen, setAddModalOpen] = useState(false);
-  const [addTrainerData, setAddTrainerData] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    specialization: "Strength & Conditioning",
-    hourly_rate: 0,
-    bio: "",
-  });
-  const [addingTrainer, setAddingTrainer] = useState(false);
-  const [addError, setAddError] = useState<string | null>(null);
-
   useEffect(() => {
     if (searchParams.get("new") === "true") {
       setAddModalOpen(true);
@@ -49,40 +39,6 @@ export function TrainersClient() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editTrainerData, setEditTrainerData] = useState<any>(null);
   const [updating, setUpdating] = useState(false);
-
-  const handleCreateTrainer = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!addTrainerData.name.trim() || !addTrainerData.phone.trim()) {
-      setAddError("Full Name and Phone Number are required.");
-      return;
-    }
-    setAddingTrainer(true);
-    setAddError(null);
-    try {
-      await repsiApi.createTrainer({
-        name: addTrainerData.name.trim(),
-        phone: addTrainerData.phone.trim(),
-        email: addTrainerData.email.trim() || undefined,
-        specialization: addTrainerData.specialization.trim() || t("trainers.general_fitness"),
-        hourly_rate: Number(addTrainerData.hourly_rate) || 0,
-        bio: addTrainerData.bio.trim() || undefined,
-      });
-      setAddModalOpen(false);
-      setAddTrainerData({
-        name: "",
-        phone: "",
-        email: "",
-        specialization: "Strength & Conditioning",
-        hourly_rate: 0,
-        bio: "",
-      });
-      loadData();
-    } catch (err: any) {
-      setAddError(err.message || t("trainers.failed_to_create_trainer"));
-    } finally {
-      setAddingTrainer(false);
-    }
-  };
 
   const loadData = async () => {
     setLoading(true);
@@ -311,147 +267,11 @@ export function TrainersClient() {
       <InviteDialog
         open={inviteDialogOpen}
         onOpenChange={setInviteDialogOpen}
-        defaultRole="trainer"
+        role="trainer"
         onSuccess={loadData}
       />
 
-      {/* Direct Add Trainer Modal */}
-      {addModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-[var(--text)]">{t("trainers.add_new_trainer")}</h3>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                  {t("trainers.onboard_a_coach_or_certified_trainer")}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAddModalOpen(false)}
-                className="p-1 rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-hover)]"
-              >
-                ✕
-              </button>
-            </div>
-
-            {addError && (
-              <div className="p-3 text-xs rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
-                {addError}
-              </div>
-            )}
-
-            <form onSubmit={handleCreateTrainer} className="space-y-3.5">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[var(--text)]">
-                  {t("trainers.full_name")}{" "}<span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder={t("trainers.e_g_vikram_rathore")}
-                  value={addTrainerData.name}
-                  onChange={(e) => setAddTrainerData({ ...addTrainerData, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[var(--text)]">
-                  {t("trainers.mobile_number")}{" "}<span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  required
-                  placeholder="+91 98450 12345"
-                  value={addTrainerData.phone}
-                  onChange={(e) => setAddTrainerData({ ...addTrainerData, phone: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[var(--text)]">
-                  {t("auth.email_address")}{" "}<span className="text-[var(--text-muted)] font-normal">{t("trainers.optional")}</span>
-                </label>
-                <input
-                  type="email"
-                  placeholder="trainer@example.com"
-                  value={addTrainerData.email}
-                  onChange={(e) => setAddTrainerData({ ...addTrainerData, email: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[var(--text)]">{t("trainers.specialization_track")}</label>
-                <select
-                  value={addTrainerData.specialization}
-                  onChange={(e) => setAddTrainerData({ ...addTrainerData, specialization: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
-                >
-                  <option value="Strength & Conditioning">{t("trainers.strength_conditioning")}</option>
-                  <option value="Personal Training">{t("trainers.personal_training")}</option>
-                  <option value="HIIT & Functional">{t("trainers.hiit_functional")}</option>
-                  <option value="CrossFit">{t("trainers.crossfit")}</option>
-                  <option value="Yoga & Mobility">{t("trainers.yoga_mobility")}</option>
-                  <option value="Rehabilitation">{t("trainers.rehabilitation")}</option>
-                  <option value="General Fitness">{t("trainers.general_fitness")}</option>
-                </select>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[var(--text)]">
-                  {t("trainers.hourly_pt_rate")}{" "}<span className="text-[var(--text-muted)] font-normal">{t("trainers.optional")}</span>
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="50"
-                  placeholder="e.g. 800"
-                  value={addTrainerData.hourly_rate || ""}
-                  onChange={(e) => setAddTrainerData({ ...addTrainerData, hourly_rate: Number(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[var(--text)]">
-                  {t("trainers.bio_certifications")}{" "}<span className="text-[var(--text-muted)] font-normal">{t("trainers.optional")}</span>
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder={t("trainers.e_g_certified_ace_trainer_with")}
-                  value={addTrainerData.bio}
-                  onChange={(e) => setAddTrainerData({ ...addTrainerData, bio: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)] resize-none"
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setAddModalOpen(false)}
-                  disabled={addingTrainer}
-                  className="text-xs"
-                >
-                  {t("common.cancel")}
-                </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={addingTrainer}
-                  className="text-xs bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-dark)]"
-                >
-                  {addingTrainer ? t("trainers.adding_trainer") : t("trainers.save_trainer")}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <AddTrainerDialog open={addModalOpen} onOpenChange={setAddModalOpen} onAdded={loadData} />
 
       {/* Assign Client Modal */}
       {assignModalOpen && selectedTrainer && (

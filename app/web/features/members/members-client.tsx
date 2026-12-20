@@ -204,18 +204,18 @@ export function MembersClient({ initialMembers }: MembersClientProps) {
       <InviteDialog
         open={inviteDialogOpen}
         onOpenChange={setInviteDialogOpen}
-        defaultRole="member"
+        role="member"
       />
 
       <AddMemberDialog
         open={addDialogOpen}
         onOpenChange={setAddDialogOpen}
+        onInvited={fetchMembers}
         onSubmit={async (data) => {
           const created = await repsiApi.createMember({
             name: data.name,
             email: data.email,
             phone: data.phone,
-            password: data.password,
             plan: data.plan,
             startDate: data.startDate,
             category: data.category,

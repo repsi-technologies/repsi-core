@@ -1,7 +1,7 @@
 /**
  * Homepage FAQ. Rendered as visible content and as FAQPage JSON-LD, so answers must stay
  * factual and match what the product actually does (search engines and AI answer engines
- * quote these directly). Keep pricing in sync with lib/pricing-data.ts.
+ * quote these directly). Keep pricing in sync with lib/flex-catalog.json.
  */
 export interface HomeFaq {
   id: string;
@@ -32,7 +32,7 @@ export const HOME_FAQS: HomeFaq[] = [
     id: "pricing",
     question: "How much does Repsi cost?",
     answer:
-      "Plans start at ₹199 per month for small facilities and scale with the number of active members, with discounts for 3-, 6- and 12-month billing. You can start with a free trial; see the pricing page for current plans.",
+      "The Basic plan is ₹299 per month and covers 50 members, 3 trainers and 3 staff. You add extras such as a CRM, a gym website, diet plans or more members only if you need them, from ₹99 per month each. Paying for 3, 6 or 12 months at a time costs less, and every gym starts with a 14-day free trial.",
   },
   {
     id: "mobile",

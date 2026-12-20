@@ -8,7 +8,7 @@ import { formatDate, type SaasSubscription } from "@/lib/saas-billing";
 
 export function PayCard({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-sm", className)}>
+    <section className={cn("rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 ", className)}>
       {children}
     </section>
   );
@@ -51,11 +51,11 @@ export function SignInPrompt({ redirect }: { redirect: string }) {
 }
 
 const STATUS_TEXT: Record<SaasSubscription["status"], { label: string; tone: string }> = {
-  trialing: { label: "Free trial", tone: "bg-blue-50 text-blue-700" },
-  active: { label: "Active", tone: "bg-emerald-50 text-emerald-700" },
-  grace: { label: "Payment due", tone: "bg-amber-50 text-amber-800" },
-  read_only: { label: "Read-only", tone: "bg-red-50 text-red-700" },
-  suspended: { label: "Suspended", tone: "bg-red-50 text-red-700" },
+  trialing: { label: "Free trial", tone: "bg-[var(--info-soft)] text-[var(--info)]" },
+  active: { label: "Active", tone: "bg-[var(--success-soft)] text-[var(--success)]" },
+  grace: { label: "Payment due", tone: "bg-[var(--warning-soft)] text-[var(--warning)]" },
+  read_only: { label: "Read-only", tone: "bg-[var(--error-soft)] text-[var(--error)]" },
+  suspended: { label: "Suspended", tone: "bg-[var(--error-soft)] text-[var(--error)]" },
 };
 
 export function StatusBadge({ status }: { status: SaasSubscription["status"] }) {
@@ -66,7 +66,7 @@ export function StatusBadge({ status }: { status: SaasSubscription["status"] }) 
 export function subscriptionSummary(sub: SaasSubscription): string {
   switch (sub.status) {
     case "trialing":
-      return `Your free trial (Growth features) ends on ${formatDate(sub.trial_ends_at)}.`;
+      return `Your trial includes every extra and ends on ${formatDate(sub.trial_ends_at)}.`;
     case "active":
       if (sub.is_complimentary && !sub.paid_until) return "Complimentary access from REPSI.";
       return sub.cancel_at_period_end
@@ -75,7 +75,7 @@ export function subscriptionSummary(sub: SaasSubscription): string {
     case "grace":
       return `Your plan expired on ${formatDate(sub.paid_until)}. Renew before ${formatDate(sub.grace_ends_at)} to avoid read-only mode.`;
     case "read_only":
-      return "Your workspace is read-only. Check-ins, member payments and exports still work. Renew to restore full access.";
+      return "Your gym is read-only. Check-ins, member payments and exports still work. Choose a plan to use everything again.";
     case "suspended":
       return "This workspace is suspended. Contact REPSI support.";
   }
