@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-0.5.0_LTS-84CC16?style=flat-square" alt="Version 0.5.0 LTS" />
+    <img src="https://img.shields.io/badge/Version-1.0.0-0F4A4C?style=flat-square" alt="Version 1.0.0" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,18 @@
 - **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v1.0.0
+
+- A new look on every screen, in light and dark, with photos and calmer colours.
+- Personal trainers can use Repsi without a gym: clients, workout and diet plans, a calendar, video calls, payments and reminders.
+- Running, walking, steps, food and progress are clearer and easier to use.
+- Gym owners can use a coupon code when they pay for Repsi.
+- Anyone can open a gym's public page again without signing in.
+- The repsi.app website is redesigned.
+- Super admin can block one gym's website, switch features on or off for a gym, and create coupons for Repsi plans.
+- `app/company` is the new Repsi Technologies site (repsitechnologies.in).
+- CI upgrades a PostgreSQL copy of the last release before anything deploys (`app/api/scripts/check_upgrade.py`).
 
 ## New in v0.5.0 (LTS)
 

@@ -7,13 +7,13 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 LATEST = {
-    "version": "0.5.0",
+    "version": "1.0.0",
     "notes": [
-        "Screens you have already opened come back at once, without a loading screen",
-        "The menu on a computer is grouped: Members, Money, Training, Grow, Team and Gym",
-        "Sign-in is simpler: Google, Mobile OTP or Email / password, with a side for gym owners and a side for personal use",
-        "Dashboards have photos and friendlier empty screens",
-        "Form messages now sit under the box they belong to",
+        "A new look on every screen, in light and dark, with photos and calmer colours",
+        "Personal trainers can use Repsi without a gym: clients, workout and diet plans, a calendar, video calls, payments and reminders",
+        "Running, walking, steps, food and progress are clearer and easier to use",
+        "Gym owners can use a coupon code when they pay for Repsi",
+        "Anyone can open a gym's public page again without signing in",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",

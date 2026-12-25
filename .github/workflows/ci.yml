@@ -7,7 +7,7 @@ on:
       - 'docs/**'
 
   push:
-    branches: [main, master]
+    branches: [main, master, 'feat/**']  # only main/master deploy (deploy.yml, pwa.yml)
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
@@ -153,6 +153,63 @@ jobs:
       - run: uv run pytest -q
       - name: Dependency audit (report only)
         run: uvx pip-audit --progress-spinner off || true
+
+  database:
+    name: Database upgrade (PostgreSQL)
+    needs: changes
+    if: ${{ needs.changes.outputs.api == 'true' }}
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: repsi_upgrade_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      ENVIRONMENT: development
+      SCHEDULER_ENABLED: "false"
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/repsi_upgrade_test
+      SECRET_KEY: ci-only-secret-key-long-enough-for-hs256-signing
+      DEMO_ACCOUNT_PASSWORD: ci-only-password-1234
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: latest
+      - name: Install this release and the last one
+        run: |
+          LAST=$(git describe --tags --abbrev=0 --match 'v*' HEAD)
+          echo "Upgrading from $LAST"
+          git worktree add --detach "$RUNNER_TEMP/last" "$LAST"
+          (cd app/api && uv sync --locked)
+          (cd "$RUNNER_TEMP/last/app/api" && uv sync --locked)
+      - name: The last release creates the database and a gym with data
+        run: |
+          cd "$RUNNER_TEMP/last/app/api" && uv run --no-sync python -m scripts.seed_demo --yes
+          cd "$GITHUB_WORKSPACE/app/api" && uv run --no-sync python -m scripts.check_upgrade count --file "$RUNNER_TEMP/before.json"
+      - name: This release upgrades it
+        working-directory: app/api
+        run: uv run --no-sync python -m scripts.check_upgrade verify --file "$RUNNER_TEMP/before.json"
+      - name: The last release still works afterwards (rollback)
+        env:
+          DEMO_ACCOUNT_EMAIL: rollback@repsi.test
+          DEMO_WORKSPACE_SLUG: rollback-demo
+        run: cd "$RUNNER_TEMP/last/app/api" && uv run --no-sync python -m scripts.seed_demo --yes
+      - name: Trainer, gym block, coupon and time tests on PostgreSQL
+        working-directory: app/api
+        env:
+          REPSI_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/repsi_feature_test
+        run: |
+          PGPASSWORD=postgres createdb -h localhost -U postgres repsi_feature_test
+          set -o pipefail
+          uv run --no-sync pytest -q tests/test_solo_trainers.py tests/test_superadmin_gym_controls.py tests/test_local_time.py tests/test_superadmin_control_center.py 2>&1 | tee pg.txt || {
+            grep -E '^(FAILED|ERROR|E  )' pg.txt | head -9 | while IFS= read -r line; do echo "::error title=PostgreSQL test::$line"; done
+            exit 1
+          }
 
   mobile:
     name: Mobile

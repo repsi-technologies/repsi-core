@@ -1,6 +1,6 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.5.0');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 
 /// True in the bundle uploaded to Google Play (`--dart-define=PLAY_STORE=true`). Play updates the app
 /// itself and doesn't allow downloads or payments that bypass it, so that build shows neither.
@@ -9,11 +9,11 @@ const playStoreUrl = 'https://play.google.com/store/apps/details?id=app.repsi.mo
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'Screens you have already opened come back at once, without a loading screen',
-  'The menu on a computer is grouped: Members, Money, Training, Grow, Team and Gym',
-  'Sign-in is simpler: Google, Mobile OTP or Email / password, with a side for gym owners and a side for personal use',
-  'Dashboards have photos and friendlier empty screens',
-  'Form messages now sit under the box they belong to',
+  'A new look on every screen, in light and dark, with photos and calmer colours',
+  'Personal trainers can use Repsi without a gym: clients, workout and diet plans, a calendar, video calls, payments and reminders',
+  'Running, walking, steps, food and progress are clearer and easier to use',
+  'Gym owners can use a coupon code when they pay for Repsi',
+  'Anyone can open a gym\'s public page again without signing in',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").
