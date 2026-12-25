@@ -93,7 +93,7 @@ class PlatformCampaign(Base, TimestampMixin):
     action_url = Column(String(512), nullable=True)
     audience = Column(JSON, nullable=False, default=dict)
     template_id = Column(String(64), nullable=True)
-    status = Column(String(20), nullable=False, default="draft")
+    status = Column(String(30), nullable=False, default="draft")
     # draft | scheduled | sending | completed | completed_with_errors | failed | cancelled
     scheduled_at = Column(DateTime, nullable=True)
     started_at = Column(DateTime, nullable=True)

@@ -51,10 +51,12 @@ def problems(before: dict[str, int]) -> list[str]:
             if not db.has_table(table.name):
                 out.append(f"{table.name}: table missing")
                 continue
-            have = {c["name"] for c in db.get_columns(table.name)}
+            have = {c["name"]: getattr(c["type"], "length", None) for c in db.get_columns(table.name)}
             for col in table.columns:
                 if col.name not in have:
                     out.append(f"{table.name}.{col.name}: column missing")
+                elif not getattr(col.type, "enums", None) and (have[col.name] or 10**9) < (getattr(col.type, "length", None) or 0):
+                    out.append(f"{table.name}.{col.name}: holds {have[col.name]} characters, needs {col.type.length}")
                 name = getattr(col.type, "name", None)
                 missing = set(getattr(col.type, "enums", None) or ()) - labels.get(name, set()) if name in labels else set()
                 if missing:

@@ -74,6 +74,7 @@ test("a coupon made by the super admin takes money off at checkout", async ({ pa
   const context = await browser.newContext({ baseURL: "http://localhost:3000" });
   const pay = await context.newPage();
   await openPay(pay, request, seed().accounts.owner);
+  await expect(pay.getByRole("heading", { name: "Free trial" })).toBeVisible(); // signed in before leaving
   await pay.goto("/pay/subscribe");
   const plan = pay.getByRole("region", { name: "Your plan" });
   await expect(plan.getByRole("button", { name: "Pay ₹299" })).toBeVisible();

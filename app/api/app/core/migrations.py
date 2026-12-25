@@ -131,6 +131,7 @@ def run_database_migrations():
         _apply_operations_module_migrations(conn, inspector, dialect_name)
         _apply_platform_admin_migrations(conn, inspector)
         _apply_coaching_and_blocks_migrations(conn, inspector)
+        _widen_text_columns(conn, inspector, dialect_name)
 
         # Check invoices columns (amount_paid, membership_id)
         if inspector.has_table("invoices"):
@@ -264,6 +265,24 @@ def _apply_coaching_and_blocks_migrations(conn, inspector) -> None:
     _add_missing_columns(conn, inspector, "members", [("injuries", "TEXT")])
     _add_missing_columns(conn, inspector, "websites", [("blocked_at", "TIMESTAMP"), ("blocked_reason", "VARCHAR(500)")])
     _add_missing_columns(conn, inspector, "saas_order", [("coupon_code", "VARCHAR(40)"), ("discount_minor", "BIGINT")])
+
+
+def _widen_text_columns(conn, inspector, dialect_name: str) -> None:
+    """Columns too short for a value the code writes. PostgreSQL refuses those; SQLite ignores the length."""
+    if "postgres" not in dialect_name:
+        return
+    for table, column, length in (("platform_campaigns", "status", 30),):  # "completed_with_errors" is 21
+        if not inspector.has_table(table):
+            continue
+        now = next((c["type"].length for c in inspector.get_columns(table) if c["name"] == column), None)
+        if now is None or now >= length:
+            continue
+        try:
+            with conn.begin_nested():
+                conn.execute(text(f"ALTER TABLE {table} ALTER COLUMN {column} TYPE VARCHAR({length})"))
+            logger.info(f"Widened {table}.{column} to {length}.")
+        except Exception as e:
+            logger.warning(f"Could not widen {table}.{column}: {e}")
 
 
 def _apply_operations_module_migrations(conn, inspector, dialect_name: str) -> None:
