@@ -92,8 +92,8 @@ jobs:
           cache-dependency-path: app/company/package-lock.json
       - run: npm ci
       - run: npx eslint .
+      - run: npm run build  # also writes next-env.d.ts, which the type check needs
       - run: npx tsc --noEmit
-      - run: npm run build
 
   e2e:
     name: Web end-to-end (Playwright)
