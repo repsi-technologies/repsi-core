@@ -34,6 +34,7 @@
 - Gym owners can use a coupon code when they pay for Repsi.
 - Anyone can open a gym's public page again without signing in.
 - The repsi.app website is redesigned.
+- Fixed: approving or rejecting a member's payment proof could fail, and a broadcast with one failed message could lose its results.
 - Super admin can block one gym's website, switch features on or off for a gym, and create coupons for Repsi plans.
 - `app/company` is the new Repsi Technologies site (repsitechnologies.in).
 - CI upgrades a PostgreSQL copy of the last release before anything deploys (`app/api/scripts/check_upgrade.py`).

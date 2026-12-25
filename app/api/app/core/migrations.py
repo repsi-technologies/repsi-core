@@ -271,7 +271,7 @@ def _widen_text_columns(conn, inspector, dialect_name: str) -> None:
     """Columns too short for a value the code writes. PostgreSQL refuses those; SQLite ignores the length."""
     if "postgres" not in dialect_name:
         return
-    for table, column, length in (("platform_campaigns", "status", 30),):  # "completed_with_errors" is 21
+    for table, column, length in (("platform_campaigns", "status", 30), ("broadcasts", "status", 30)):  # "completed_with_errors" is 21
         if not inspector.has_table(table):
             continue
         now = next((c["type"].length for c in inspector.get_columns(table) if c["name"] == column), None)

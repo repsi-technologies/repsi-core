@@ -419,7 +419,8 @@ def test_trial_expiry_grace_and_read_only(cf):
         assert _sub(db, gym).status == "grace"
         lifecycle_tick(db, now=end + timedelta(days=7, seconds=1))
         assert _sub(db, gym).status == "read_only"
-        actions = [a.to_state for a in db.query(SaasAudit).filter_by(entity="subscription", entity_id=sub.id, action="transition")]
+        actions = [a.to_state for a in db.query(SaasAudit).filter_by(entity="subscription", entity_id=sub.id, action="transition")
+                   .order_by(SaasAudit.created_at)]
         assert actions[-3:] == ["active", "grace", "read_only"]
 
 

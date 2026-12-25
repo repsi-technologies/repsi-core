@@ -66,7 +66,7 @@ class Broadcast(Base, TimestampMixin, TenantMixin):
     channels = Column(JSON, nullable=False, default=list)
     audience = Column(JSON, nullable=False, default=dict)  # {"segment": ..., "member_ids": [...], "days": n}
     template_id = Column(String(64), nullable=True)
-    status = Column(String(20), nullable=False, default="sending")  # sending | completed | completed_with_errors
+    status = Column(String(30), nullable=False, default="sending")  # sending | completed | completed_with_errors
     recipient_count = Column(Integer, nullable=False, default=0)
     created_by = Column(String(64), nullable=True)
     completed_at = Column(DateTime, nullable=True)

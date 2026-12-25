@@ -145,6 +145,8 @@ def setup_tenants(db: Session):
         status=MemberStatus.ACTIVE, price_paid=1500.0,
     ))
 
+    db.flush()  # the member has to exist before its invoice
+
     # Invoice for Member 1 in Alpha Gym (Unpaid / Pending)
     inv1 = Invoice(
         id="inv_alpha_101",

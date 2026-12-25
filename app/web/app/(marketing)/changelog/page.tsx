@@ -17,6 +17,7 @@ const RELEASES: Release[] = [
       "Gym owners can use a coupon code when they pay for Repsi.",
       "Anyone can open a gym's public page again without signing in.",
       "The repsi.app website is redesigned.",
+      "Fixed: approving or rejecting a member's payment proof could fail, and a broadcast with one failed message could lose its results.",
     ],
   },
   {

@@ -35,8 +35,8 @@ def test_payment_gets_sequential_receipt_and_confirmation(gym):
         rows = db.query(NotificationDelivery).filter(NotificationDelivery.member_id == gym.member_id,
                                                      NotificationDelivery.event_type == "payment_receipt").all()
         assert {r.channel for r in rows} >= {"in_app", "email"}
-        email = next(r for r in rows if r.channel == "email")
-        assert email.status == "queued" and first["receipt_number"] in email.body
+        emails = [r for r in rows if r.channel == "email"]
+        assert all(e.status == "queued" for e in emails) and any(first["receipt_number"] in e.body for e in emails)
     finally:
         db.close()
 
