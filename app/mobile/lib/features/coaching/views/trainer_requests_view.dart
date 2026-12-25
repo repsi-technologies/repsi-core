@@ -179,7 +179,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: palette.border),
+        border: palette.cardBorder,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +202,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
               child: Text(statusLabel, style: AppTypography.caption.copyWith(color: fg, fontWeight: FontWeight.w700)),
             ),
           ]),
@@ -229,7 +229,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
               child: Text(r.message!, style: AppTypography.bodySmall.copyWith(color: palette.text, height: 1.4)),
             ),
           ],
@@ -271,7 +271,7 @@ class _Chip extends StatelessWidget {
     final c = color ?? palette.textSecondary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 14, color: c),
         const SizedBox(width: 4),

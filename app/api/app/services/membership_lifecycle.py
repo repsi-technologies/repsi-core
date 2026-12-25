@@ -67,13 +67,29 @@ def period_end(start: date, duration_months: int) -> date:
     return target - timedelta(days=1)
 
 
-def workspace_today(db: Session, workspace_id: str) -> date:
+def workspace_now(db: Session, workspace_id: str) -> datetime:
+    """The current time on the gym's own clock."""
     ws = db.query(Workspace).filter(Workspace.id == workspace_id).first()
     tz_name = (ws.timezone if ws else None) or settings.DEFAULT_TIMEZONE
     try:
-        return datetime.now(ZoneInfo(tz_name)).date()
+        return datetime.now(ZoneInfo(tz_name))
     except Exception:
-        return datetime.now(timezone.utc).date()
+        return datetime.now(timezone.utc)
+
+
+def workspace_today(db: Session, workspace_id: str) -> date:
+    return workspace_now(db, workspace_id).date()
+
+
+def gym_midnight_utc(now: datetime, day: date) -> datetime:
+    """When `day` starts on the gym's clock (`now` carries its time zone), as naive UTC like stored times."""
+    return datetime.combine(day, datetime.min.time(), tzinfo=now.tzinfo).astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def to_gym_time(value: datetime, now: datetime) -> datetime:
+    """A stored UTC time on the gym's clock."""
+    aware = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    return aware.astimezone(now.tzinfo)
 
 
 def effective_status(membership: Membership, today: date) -> str:

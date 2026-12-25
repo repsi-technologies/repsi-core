@@ -3,7 +3,8 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { DesktopShell } from "@/components/layout/desktop-shell";
 import { AuthProvider } from "@/components/providers/auth-provider";
-import { Barlow_Condensed, IBM_Plex_Sans, Noto_Sans_Tamil, Noto_Sans_Malayalam, Noto_Sans_Devanagari } from "next/font/google";
+import { Noto_Sans_Tamil, Noto_Sans_Malayalam, Noto_Sans_Devanagari } from "next/font/google";
+import localFont from "next/font/local";
 
 import { LanguageProvider } from "@/lib/i18n";
 import { SUPPORTED_LANGUAGES } from "@/lib/i18n/languages";
@@ -14,13 +15,25 @@ import { THEME_IDS } from "@/lib/themes";
 // Self-hosted by next/font: no render-blocking request to Google Fonts, and the Latin face is
 // preloaded. The Indic faces are not preloaded; a browser fetches them only when that script is on
 // the page.
-const plex = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Figtree and Gabarito are the same files the app uses (Open Font License, see app/fonts/OFL.txt).
+const figtree = localFont({
+  src: [
+    { path: "./fonts/Figtree-Regular.ttf", weight: "400" },
+    { path: "./fonts/Figtree-Medium.ttf", weight: "500" },
+    { path: "./fonts/Figtree-SemiBold.ttf", weight: "600" },
+    { path: "./fonts/Figtree-Bold.ttf", weight: "700 900" },
+  ],
   display: "swap",
-  variable: "--font-plex",
+  variable: "--font-figtree",
 });
-const barlow = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["700", "800"], display: "swap", variable: "--font-barlow" });
+const gabarito = localFont({
+  src: [
+    { path: "./fonts/Gabarito-SemiBold.ttf", weight: "500 600" },
+    { path: "./fonts/Gabarito-Bold.ttf", weight: "700 900" },
+  ],
+  display: "swap",
+  variable: "--font-gabarito",
+});
 const notoTamil = Noto_Sans_Tamil({ subsets: ["tamil"], weight: ["400", "600"], display: "swap", preload: false, variable: "--font-noto-ta" });
 const notoMalayalam = Noto_Sans_Malayalam({ subsets: ["malayalam"], weight: ["400", "600"], display: "swap", preload: false, variable: "--font-noto-ml" });
 const notoDevanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600"], display: "swap", preload: false, variable: "--font-noto-hi" });
@@ -30,8 +43,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F0F0F" },
+    { media: "(prefers-color-scheme: light)", color: "#F2F6F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A1F20" },
   ],
 };
 
@@ -81,7 +94,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plex.variable} ${barlow.variable} ${notoTamil.variable} ${notoMalayalam.variable} ${notoDevanagari.variable}`}
+      className={`${figtree.variable} ${gabarito.variable} ${notoTamil.variable} ${notoMalayalam.variable} ${notoDevanagari.variable}`}
     >
       <head>
         {/* Sets <html lang/dir> from the saved language before hydration (see lib/i18n). */}

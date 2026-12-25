@@ -187,7 +187,7 @@ class OwnerPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: p.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: p.border),
+        border: p.cardBorder,
       ),
       child: child,
     );
@@ -324,7 +324,7 @@ class OwnerInlineEmpty extends StatelessWidget {
         Container(
           width: 36,
           height: 36,
-          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
           child: Icon(icon, size: 18, color: p.textMuted),
         ),
         const SizedBox(width: AppSpacing.md),

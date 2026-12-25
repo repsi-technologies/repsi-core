@@ -51,20 +51,19 @@ export default function BlogIndexPage() {
     : filteredBlogs;
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased flex flex-col">
       <MarketingNav />
 
       {/* Hero Header */}
-      <section className="relative pt-32 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-white/5">
-        {/* Ambient background glow */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[var(--primary)]/10 rounded-full blur-[140px] pointer-events-none -z-10" />
+      <section className="relative pt-32 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[var(--border)]">
+        {/* Ambient background glow */}
 
         <div className="max-w-6xl mx-auto text-center space-y-4">
           <FadeIn>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-3xl mx-auto leading-tight">
-              The <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] via-[var(--primary-hover)] to-[var(--primary-dark)]">Repsi Blog</span> for Fitness Leaders
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[var(--text)] max-w-3xl mx-auto leading-tight">
+              The <span>Repsi Blog</span> for Fitness Leaders
             </h1>
-            <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto pt-2">
+            <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl mx-auto pt-2">
               Data-backed growth strategies, WhatsApp automation playbooks, and modern software tactics to scale your gym profitably.
             </p>
           </FadeIn>
@@ -72,18 +71,18 @@ export default function BlogIndexPage() {
           {/* Search bar */}
           <div className="pt-6 max-w-xl mx-auto">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text)]0" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search topic clusters: WhatsApp, Retention, Software, UPI..."
-                className="w-full h-12 pl-11 pr-4 bg-zinc-900/90 border border-zinc-800 rounded-xl text-sm text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/50 focus:border-[var(--primary)]/50 shadow-lg shadow-black/40 transition-all"
+                className="w-full h-12 pl-11 pr-4 bg-[var(--surface)] border border-[var(--border)] rounded-xl text-sm text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/50 focus:border-transparent transition-all"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-500 hover:text-zinc-300 px-1.5 py-0.5"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text)]0 hover:text-[var(--text-secondary)] px-1.5 py-0.5"
                 >
                   Clear
                 </button>
@@ -101,8 +100,8 @@ export default function BlogIndexPage() {
                   onClick={() => setSelectedCategory(topic)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     active
-                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-md shadow-[var(--primary)]/20"
-                      : "bg-zinc-900/80 text-zinc-400 border border-zinc-800/80 hover:bg-zinc-800/80 hover:text-zinc-200"
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] "
+                      : "bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--border)] hover:bg-[var(--teal-soft)] hover:text-[var(--text)]"
                   }`}
                 >
                   {topic}
@@ -118,38 +117,38 @@ export default function BlogIndexPage() {
         {/* Featured Post (Only show on default filter) */}
         {selectedCategory === "All Topics" && !searchQuery && featuredPost && (
           <section className="space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--primary-dark)]">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--primary-dark)]">
               <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" />
               <span>Featured Publication</span>
             </div>
 
             <Link
               href={`/blog/${featuredPost.slug}`}
-              className="group block relative rounded-2xl border border-white/10 bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 overflow-hidden hover:border-[var(--primary)]/40 transition-all duration-300 shadow-2xl hover:shadow-[var(--primary)]/10"
+              className="group block relative rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden hover:border-transparent transition-all duration-300 hover:shadow-[var(--primary)]/10"
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4">
                   <div className="flex items-center gap-3">
-                    <span className="px-3 py-1 rounded-md bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase">
+                    <span className="px-3 py-1 rounded-md bg-[var(--primary-soft)] text-[var(--primary-dark)] text-xs font-bold uppercase">
                       {featuredPost.category}
                     </span>
-                    <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+                    <span className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                       <Clock className="w-3.5 h-3.5" />
                       {featuredPost.readTime}
                     </span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white group-hover:text-[var(--primary-dark)] transition-colors leading-snug">
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)] group-hover:text-[var(--primary-dark)] transition-colors leading-snug">
                     {featuredPost.title}
                   </h2>
 
-                  <p className="text-sm sm:text-base text-zinc-400 line-clamp-3 leading-relaxed">
+                  <p className="text-sm sm:text-base text-[var(--text-secondary)] line-clamp-3 leading-relaxed">
                     {featuredPost.summary}
                   </p>
 
-                  <div className="pt-4 flex items-center justify-between border-t border-zinc-800/80">
+                  <div className="pt-4 flex items-center justify-between border-t border-[var(--border)]">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full overflow-hidden bg-zinc-800 border border-zinc-700">
+                      <div className="w-8 h-8 rounded-full overflow-hidden bg-[var(--teal-soft)] border border-[var(--border)]">
                         <img
                           src={featuredPost.author.avatar}
                           alt={featuredPost.author.name}
@@ -157,8 +156,8 @@ export default function BlogIndexPage() {
                         />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-zinc-200">{featuredPost.author.name}</div>
-                        <div className="text-[11px] text-zinc-500">{featuredPost.publishDate}</div>
+                        <div className="text-xs font-semibold text-[var(--text)]">{featuredPost.author.name}</div>
+                        <div className="text-xs text-[var(--text)]0">{featuredPost.publishDate}</div>
                       </div>
                     </div>
 
@@ -175,7 +174,7 @@ export default function BlogIndexPage() {
                     alt={featuredPost.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-l from-zinc-950 via-zinc-950/20 to-transparent" />
+                  <div className="absolute inset-0 bg-[var(--surface)] lg:bg-[var(--surface)] " />
                 </div>
               </div>
             </Link>
@@ -184,17 +183,17 @@ export default function BlogIndexPage() {
 
         {/* Blog Posts Grid */}
         <section className="space-y-6">
-          <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+            <h3 className="text-lg font-bold text-[var(--text)] flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-[var(--primary-dark)]" />
               <span>Articles & Guides ({filteredBlogs.length})</span>
             </h3>
-            <span className="text-xs text-zinc-500">Updated weekly</span>
+            <span className="text-xs text-[var(--text)]0">Updated weekly</span>
           </div>
 
           {filteredBlogs.length === 0 ? (
-            <div className="text-center py-16 bg-zinc-900/40 rounded-2xl border border-zinc-800/60 p-8">
-              <p className="text-zinc-400 text-sm">No articles matched your filter.</p>
+            <div className="text-center py-16 bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-8">
+              <p className="text-[var(--text-secondary)] text-sm">No articles matched your filter.</p>
               <button
                 onClick={() => {
                   setSelectedCategory("All Topics");
@@ -211,16 +210,16 @@ export default function BlogIndexPage() {
                 <Link
                   key={post.id}
                   href={`/blog/${post.slug}`}
-                  className="group flex flex-col rounded-xl border border-zinc-800/80 bg-zinc-900/60 hover:bg-zinc-900 hover:border-[var(--primary)]/40 transition-all duration-200 overflow-hidden shadow-lg hover:shadow-[var(--primary)]/5"
+                  className="group flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--teal-soft)] hover:border-transparent transition-all duration-200 overflow-hidden hover:shadow-[var(--primary)]/5"
                 >
-                  <div className="h-48 w-full relative overflow-hidden bg-zinc-800">
+                  <div className="h-48 w-full relative overflow-hidden bg-[var(--teal-soft)]">
                     <img
                       src={post.featuredImage}
                       alt={post.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute top-3 left-3">
-                      <span className="px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md text-[var(--primary-dark)] border border-white/10 text-[11px] font-bold">
+                      <span className="px-2.5 py-1 rounded-md bg-black/70 text-[var(--primary-dark)] border border-[var(--border)] text-xs font-bold">
                         {post.category}
                       </span>
                     </div>
@@ -228,31 +227,31 @@ export default function BlogIndexPage() {
 
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-[11px] text-zinc-400">
+                      <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                         <span>{post.publishDate}</span>
                         <span>•</span>
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-zinc-500" />
+                          <Clock className="w-3 h-3 text-[var(--text)]0" />
                           {post.readTime}
                         </span>
                       </div>
 
-                      <h4 className="text-base font-bold text-[#F5F5F5] group-hover:text-[var(--primary-dark)] transition-colors leading-snug line-clamp-2">
+                      <h4 className="text-base font-bold text-[var(--text)] group-hover:text-[var(--primary-dark)] transition-colors leading-snug line-clamp-2">
                         {post.title}
                       </h4>
 
-                      <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
                         {post.summary}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs">
+                    <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
                         <Tag className="w-3 h-3 text-[var(--primary-dark)]/70" />
-                        <span className="text-[11px] text-zinc-400">{post.tags[0]}</span>
+                        <span className="text-xs text-[var(--text-secondary)]">{post.tags[0]}</span>
                       </div>
                       <span className="text-[var(--primary-dark)] font-semibold group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
-                        Read →
+                        Read
                       </span>
                     </div>
                   </div>
@@ -263,28 +262,28 @@ export default function BlogIndexPage() {
         </section>
 
         {/* CTA Growth Box */}
-        <section className="rounded-2xl border border-[var(--primary)]/30 bg-gradient-to-r from-[var(--primary)]/10 via-zinc-900 to-zinc-950 p-8 sm:p-10 relative overflow-hidden">
+        <section className="rounded-2xl border border-transparent bg-[var(--surface)] p-8 sm:p-10 relative overflow-hidden">
           <div className="max-w-2xl space-y-3 relative z-10">
-            <span className="px-3 py-1 rounded-lg bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-lg bg-[var(--primary-soft)] text-[var(--primary-dark)] text-xs font-bold">
               Supercharge Your Gym Operations
             </span>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h3 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">
               Ready to automate attendance, billing, and member renewals?
             </h3>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-[var(--text-secondary)]">
               Try Repsi with your own gym for 14 days. No card needed.
             </p>
             <div className="pt-2 flex flex-wrap gap-4">
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-xs shadow-lg shadow-[var(--primary)]/20 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-xs transition-all"
               >
                 <span>Start with Repsi</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 href="/partners"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-white font-semibold text-xs border border-zinc-700 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--teal-soft)] hover:bg-[var(--teal-soft)] text-[var(--text)] font-semibold text-xs border border-[var(--border)] transition-all"
               >
                 <span>Join Partner Program</span>
               </Link>

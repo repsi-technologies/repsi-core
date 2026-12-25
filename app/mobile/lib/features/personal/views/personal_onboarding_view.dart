@@ -357,7 +357,7 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: p.primarySoft,
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                       ),
                       child: Row(
                         children: [
@@ -745,7 +745,7 @@ class _StepImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: SizedBox(
         height: 132,
         child: Stack(fit: StackFit.expand, children: [
@@ -808,9 +808,9 @@ class _OptionTile extends StatelessWidget {
       selected: selected,
       child: Material(
         color: selected ? p.primarySoft : p.surface,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         child: InkWell(
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           onTap: () {
             HapticFeedback.selectionClick();
             onTap();
@@ -820,7 +820,7 @@ class _OptionTile extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 56),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               border: Border.all(color: selected ? AppColors.primary : p.border, width: selected ? 1.6 : 1),
             ),
             child: Row(children: [

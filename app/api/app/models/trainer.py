@@ -1,10 +1,11 @@
 import enum
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Integer, Float, Boolean, Text, ForeignKey, Time, Date, DateTime, Enum, Index
+from sqlalchemy import Column, String, Integer, Float, Boolean, Text, ForeignKey, Time, Date, DateTime, Enum, Index, event, select
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
 from app.models.base import TimestampMixin, TenantMixin, generate_uuid
+from app.models.member import Member
 
 
 class TrainerStatus(str, enum.Enum):
@@ -86,6 +87,7 @@ class TrainingSession(Base, TimestampMixin, TenantMixin):
     source = Column(String(20), nullable=True)  # trainer | member | staff
     booked_by_user_id = Column(String(64), nullable=True)
     location = Column(String(150), nullable=True)
+    meeting_link = Column(String(500), nullable=True)  # set = online session; https only
     cancelled_at = Column(DateTime(timezone=True), nullable=True)
     cancelled_by_user_id = Column(String(64), nullable=True)
     cancel_reason = Column(String(255), nullable=True)
@@ -119,3 +121,44 @@ class GymClass(Base, TimestampMixin, TenantMixin):
     cancel_cutoff_hours = Column(Integer, nullable=False, default=2)
     waitlist_enabled = Column(Boolean, nullable=False, default=True)
 
+
+class FormCheck(Base, TimestampMixin, TenantMixin):
+    """A client's video of one exercise (a link they share, not a file we host) and the trainer's feedback."""
+    __tablename__ = "form_checks"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    member_id = Column(String(64), ForeignKey("members.id", ondelete="CASCADE"), nullable=False, index=True)
+    exercise = Column(String(120), nullable=False)
+    video_url = Column(String(500), nullable=False)
+    note = Column(Text, nullable=True)
+    feedback = Column(Text, nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+
+
+# ─── Solo trainers: every client is the trainer's client ──────────────────
+# People reach a coaching space by invitation, join request, QR code, import or by hand. Linking them here
+# covers every one of those paths, so a client can never exist without showing up on the trainer's list.
+
+def _solo_trainer_id(connection, workspace_id):
+    from app.models.user import Workspace
+
+    ws, t = Workspace.__table__, Trainer.__table__
+    return connection.execute(
+        select(t.c.id).join(ws, ws.c.id == t.c.workspace_id)
+        .where(ws.c.id == workspace_id, ws.c.kind == "coaching").order_by(t.c.created_at).limit(1)).scalar()
+
+
+@event.listens_for(Member, "before_insert")
+def _give_client_their_trainer(mapper, connection, member):
+    if not member.trainer_id:
+        member.trainer_id = _solo_trainer_id(connection, member.workspace_id)
+        member._solo_trainer = bool(member.trainer_id)
+
+
+@event.listens_for(Member, "after_insert")
+def _link_client_to_trainer(mapper, connection, member):
+    if getattr(member, "_solo_trainer", False):
+        now = datetime.now(timezone.utc)
+        connection.execute(TrainerClient.__table__.insert().values(
+            id=generate_uuid(), workspace_id=member.workspace_id, trainer_id=member.trainer_id, client_id=member.id,
+            status=TrainerClientStatus.ACTIVE, assigned_at=now, started_at=now, created_at=now, updated_at=now))

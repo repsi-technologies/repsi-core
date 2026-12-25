@@ -8,6 +8,7 @@ import '../providers/auth_provider.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../app/theme/app_spacing.dart';
 class SignOutDialog extends ConsumerStatefulWidget {
   const SignOutDialog({super.key});
 
@@ -107,7 +108,7 @@ class _SignOutDialogState extends ConsumerState<SignOutDialog> {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                 ),
                 child: Text(context.l10n.commonSignOut),
               ),

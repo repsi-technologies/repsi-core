@@ -37,10 +37,8 @@ class RepsiCard extends StatelessWidget {
     final radius = BorderRadius.circular(borderRadius ?? AppSpacing.radiusCard);
     final bg = backgroundColor ?? (isDark ? AppColors.darkSurface : context.palette.surface);
     final border = borderSide ??
-        BorderSide(
-          color: isDark ? AppColors.darkBorder : context.palette.border,
-          width: 1,
-        );
+        // White on the pale ground is enough separation; dark mode needs the hairline.
+        (isDark ? const BorderSide(color: AppColors.darkBorder) : BorderSide.none);
 
     final defaultShadow = boxShadow ?? const <BoxShadow>[];
 
@@ -57,7 +55,7 @@ class RepsiCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: radius,
-        border: Border.fromBorderSide(border),
+        border: border == BorderSide.none ? null : Border.fromBorderSide(border),
         boxShadow: defaultShadow,
       ),
       child: child,

@@ -1,4 +1,4 @@
-/// Totals for one local calendar day, as read from Health Connect and sent to the backend.
+/// Totals for one local calendar day, as read from the phone and sent to the backend.
 class DailyActivity {
   final DateTime day;
   final int steps;
@@ -64,6 +64,9 @@ class HealthSummary {
     return null;
   }
 
+  /// Today's steps, or null when nothing has counted any yet. Screens say so instead of showing 0.
+  int? get stepsToday => todaySteps > 0 ? todaySteps : null;
+
   factory HealthSummary.fromJson(Map<String, dynamic> json) {
     return HealthSummary(
       days: [
@@ -83,7 +86,7 @@ class HealthSummary {
 }
 
 enum HealthAvailability {
-  /// Not Android (or an emulator without Health Connect support).
+  /// A browser or computer: no phone health store to read.
   unsupported,
   notInstalled,
   updateRequired,

@@ -126,7 +126,8 @@ def get_daily_activity(
         total_steps=total_steps,
         total_distance_meters=round(sum(r.distance_meters for r in chosen), 1),
         total_active_calories=round(sum(r.active_calories for r in chosen), 1),
-        average_steps=round(total_steps / days),
+        # Days without a reading aren't zero-step days, so they don't pull the average down.
+        average_steps=round(total_steps / len(chosen)) if chosen else 0,
         today_steps=best[today].steps if today in best else 0,
         last_synced_at=last_synced,
     )

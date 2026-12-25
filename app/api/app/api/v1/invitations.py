@@ -13,6 +13,7 @@ Organization invitations.
 """
 import hashlib
 import json
+import re
 import secrets
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal, Optional
@@ -25,7 +26,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.email import send_direct_credentials_email, send_gym_invitation
-from app.core.phone import normalize_phone, optional_phone
+from app.core.phone import mask_phone, normalize_phone, optional_phone
 from app.core.rate_limit import client_ip, enforce_rate_limit
 from app.core.security import decode_access_token, get_password_hash
 from app.middleware.entitlements import assert_capacity
@@ -37,6 +38,7 @@ from app.models.personal import GymJoinRequest
 from app.models.trainer import Trainer, TrainerStatus
 from app.models.user import User, UserRole, Workspace, WorkspaceMember
 from app.schemas.auth import PASSWORD_MIN_LENGTH, Token
+from app.services import tool_access
 from app.services.auth import UNUSABLE_PASSWORD, AuthService, normalize_email
 from app.services.billing import STAFF_LIMIT_ROLES
 from app.services.organization import OrganizationService
@@ -127,6 +129,8 @@ def _branch_ids(inv: GymInvitation) -> list[str]:
 
 def _assert_join_capacity(db: Session, workspace_id: str, role: InvitationRole, user_id: Optional[str], email: str) -> None:
     """Rejects (409 PLAN_LIMIT_REACHED) a join that would add an active member, trainer or staff account over quota."""
+    if role != InvitationRole.MEMBER:
+        tool_access.require_gym(db.get(Workspace, workspace_id))
     if role == InvitationRole.MEMBER:
         already = db.query(Member.id).filter(
             Member.workspace_id == workspace_id, func.lower(Member.email) == email,
@@ -495,6 +499,7 @@ def direct_add_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only gym owners and managers can provision user accounts directly.",
         )
+    tool_access.require_gym(db.get(Workspace, tenant.workspace_id))  # a trainer's clients accept an invitation first
     if data.role not in (InvitationRole.MEMBER, InvitationRole.TRAINER):
         raise HTTPException(status_code=422, detail="Direct add supports members and trainers. Invite staff instead.")
 
@@ -965,7 +970,7 @@ def _grant_trainer(db: Session, workspace_id: str, user: User, specialization: O
 
 
 class InviteByRepIdRequest(BaseModel):
-    # The person's REP ID (Profile → REP ID); a REPSI account email also works.
+    # The person's REP ID (Profile → REP ID); their account email or verified phone number also works.
     rep_id: str = Field(min_length=3, max_length=255)
     role: Literal["member", "trainer"] = "member"
     message: Optional[str] = Field(default=None, max_length=300)
@@ -976,8 +981,18 @@ class AddTrainerByIdRequest(BaseModel):  # v0.2.1 apps
     specialization: Optional[str] = Field(default=None, max_length=120)
 
 
-def _find_user_by_ref(db: Session, ref: str) -> Optional[User]:
+def _phone_ref(ref: str, country: Optional[str]) -> Optional[str]:
+    """The E.164 number when `ref` is a phone number, else None."""
+    if not re.fullmatch(r"\+?[\d\s()-]{8,20}", ref.strip()):
+        return None
+    return normalize_phone(ref, country or "IN")
+
+
+def _find_user_by_ref(db: Session, ref: str, country: Optional[str] = None) -> Optional[User]:
     ref = ref.strip()
+    phone = _phone_ref(ref, country)
+    if phone:  # only numbers their owner has verified live in this column
+        return db.query(User).filter(User.is_active == True, User.phone_e164 == phone).first()
     return db.query(User).filter(
         User.is_active == True,
         (func.upper(User.rep_id) == ref.upper()) | (User.id == ref) | (func.lower(User.email) == ref.lower()),
@@ -999,10 +1014,16 @@ def invite_by_rep_id(
     """Invite an existing REPSI user to join this gym as a member or trainer. They get an in-app
     notification and join only after accepting."""
     enforce_rate_limit(f"invite-rep:{tenant.workspace_id}", 60, 3600)
-    user = _find_user_by_ref(db, data.rep_id)
-    if not user:
-        raise HTTPException(status_code=404, detail="No REPSI account matches that REP ID.")
     workspace = db.query(Workspace).filter(Workspace.id == tenant.workspace_id).first()
+    coaching = workspace is not None and workspace.kind == tool_access.COACHING
+    if data.role == "trainer":
+        tool_access.require_gym(workspace)
+    country = workspace.country_code if workspace else None
+    phone = _phone_ref(data.rep_id, country)
+    user = _find_user_by_ref(db, data.rep_id, country)
+    if not user:
+        raise HTTPException(status_code=404, detail="No REPSI account uses that phone number yet." if phone
+                            else "No REPSI account matches that REP ID.")
     existing = db.query(WorkspaceMember).filter(
         WorkspaceMember.workspace_id == tenant.workspace_id, WorkspaceMember.user_id == user.id,
         WorkspaceMember.is_active == True,
@@ -1010,7 +1031,8 @@ def invite_by_rep_id(
     want = UserRole.TRAINER if data.role == "trainer" else UserRole.USER
     if existing and (existing.role == want or existing.role in (UserRole.OWNER, UserRole.ADMIN, UserRole.MANAGER)
                      or (want == UserRole.USER and existing.role == UserRole.TRAINER)):
-        raise HTTPException(status_code=409, detail="This person is already part of your gym.")
+        raise HTTPException(status_code=409, detail="This person is already your client." if coaching
+                            else "This person is already part of your gym.")
     pending = db.query(GymJoinRequest).filter(
         GymJoinRequest.workspace_id == tenant.workspace_id, GymJoinRequest.user_id == user.id,
         GymJoinRequest.status == "pending", GymJoinRequest.direction == "invite",
@@ -1019,15 +1041,52 @@ def invite_by_rep_id(
     if pending is None:
         pending = GymJoinRequest(workspace_id=tenant.workspace_id, user_id=user.id, status="pending",
                                  requested_role=data.role, direction="invite",
+                                 # Found by number: the sender sees the number they typed, not whose it is.
+                                 invite_code=mask_phone(phone) if phone else None,
                                  message=(data.message or "").strip() or None, reviewed_by_user_id=tenant.user_id)
         db.add(pending)
         db.flush()
         _notify(db, tenant.workspace_id, user.id,
+                f"{workspace.name} would like to coach you" if coaching else
                 f"{workspace.name if workspace else 'A gym'} invited you to join as {'a trainer' if data.role == 'trainer' else 'a member'}",
                 "Open your invitations to accept or decline.", f"/invites/{pending.id}")
     db.commit()
-    return {"status": "invited", "invite_id": pending.id, "user_name": user.full_name, "rep_id": user.rep_id,
-            "role": data.role}
+    return {"status": "invited", "invite_id": pending.id, "user_name": None if phone else user.full_name,
+            "rep_id": None if phone else user.rep_id, "role": data.role}
+
+
+@router.get("/sent-invites")
+def list_sent_invites(
+    tenant: TenantContext = Depends(require_roles("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """In-app invitations this workspace sent that nobody has answered yet."""
+    rows = (
+        db.query(GymJoinRequest, User).join(User, User.id == GymJoinRequest.user_id)
+        .filter(GymJoinRequest.workspace_id == tenant.workspace_id, GymJoinRequest.direction == "invite",
+                GymJoinRequest.status == "pending")
+        .order_by(GymJoinRequest.created_at.desc()).limit(100).all()
+    )
+    return {"items": [{"id": r.id, "name": r.invite_code or u.full_name, "role": r.requested_role,
+                       "created_at": r.created_at} for r, u in rows]}
+
+
+@router.post("/sent-invites/{invite_id}/cancel")
+def cancel_sent_invite(
+    invite_id: str,
+    tenant: TenantContext = Depends(require_roles("OWNER", "ADMIN", "MANAGER", "SUPER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    inv = db.query(GymJoinRequest).filter(
+        GymJoinRequest.id == invite_id, GymJoinRequest.workspace_id == tenant.workspace_id,
+        GymJoinRequest.direction == "invite").first()
+    if inv is None:
+        raise HTTPException(status_code=404, detail="Invitation not found.")
+    if inv.status != "pending":
+        raise HTTPException(status_code=409, detail=f"This invitation is already {inv.status}.")
+    inv.status, inv.reviewed_at = "cancelled", datetime.now(timezone.utc).replace(tzinfo=None)
+    db.commit()
+    return {"status": "cancelled"}
 
 
 @router.post("/add-trainer-by-id", status_code=status.HTTP_201_CREATED)
@@ -1050,7 +1109,7 @@ def list_my_invites(tenant: TenantContext = Depends(get_current_tenant), db: Ses
         .order_by(GymJoinRequest.created_at.desc()).limit(50).all()
     )
     return {"items": [{"id": r.id, "workspace_id": r.workspace_id, "gym_name": ws.name, "gym_slug": ws.slug,
-                       "gym_logo_url": ws.logo_url, "role": r.requested_role, "message": r.message,
+                       "gym_logo_url": ws.logo_url, "kind": ws.kind or "gym", "role": r.requested_role, "message": r.message,
                        "created_at": r.created_at} for r, ws in rows]}
 
 

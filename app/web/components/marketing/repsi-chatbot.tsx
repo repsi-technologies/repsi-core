@@ -195,7 +195,7 @@ export function RepsiChatbot() {
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
         {/* Unread Teaser Pill (Only appears when scrolling to pricing section) */}
         {!isOpen && !hasDismissedBubble && showPricingBubble && (
-          <div className="mb-3 px-3.5 py-2 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-xl text-xs font-semibold text-slate-800 dark:text-[#F5F5F5] flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-[240px]">
+          <div className="mb-3 px-3.5 py-2 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-xl text-xs font-semibold text-slate-800 dark:text-[#F2F6F5] flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300 max-w-[240px]">
             <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-ping" />
             <span className="truncate">Need help choosing a plan?</span>
             <button
@@ -259,14 +259,14 @@ export function RepsiChatbot() {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white tracking-tight truncate">
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate">
                     Repsi AI Guide
                   </h3>
-                  <span className="bg-[var(--primary)]/10 text-[var(--primary-dark)] dark:text-[var(--primary-dark)] font-extrabold text-[10px] px-1.5 py-0.2 rounded border border-[var(--primary)]/20 uppercase tracking-wider">
+                  <span className="bg-[var(--primary)]/10 text-[var(--primary-dark)] dark:text-[var(--primary-dark)] font-bold text-xs px-1.5 py-0.2 rounded border border-[var(--primary)]/20">
                     AI
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+                <p className="text-xs text-slate-500 dark:text-zinc-400 truncate">
                   Your gym management assistant
                 </p>
               </div>
@@ -292,7 +292,7 @@ export function RepsiChatbot() {
                   <p className="font-bold text-slate-900 dark:text-white text-xs">
                     Hi! I’m your Repsi AI Guide.
                   </p>
-                  <p className="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
                     I can help you understand Repsi, pricing, features, setup, and getting started.
                   </p>
                 </div>
@@ -301,13 +301,13 @@ export function RepsiChatbot() {
                 <div className="space-y-2">
                   <button
                     onClick={() => openScreen("features", "fitness")}
-                    className="w-full p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 hover:border-[var(--primary)]/40 hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-left transition flex items-center justify-between group shadow-2xs"
+                    className="w-full p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 hover:border-[var(--primary)]/40 hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-left transition flex items-center justify-between group"
                   >
                     <div>
                       <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
                         <span>Explore Repsi</span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                         Members • Attendance • Trainers • CRM
                       </p>
                     </div>
@@ -316,13 +316,13 @@ export function RepsiChatbot() {
 
                   <button
                     onClick={() => openScreen("pricing", "onboarding")}
-                    className="w-full p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 hover:border-[var(--primary)]/40 hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-left transition flex items-center justify-between group shadow-2xs"
+                    className="w-full p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 hover:border-[var(--primary)]/40 hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-left transition flex items-center justify-between group"
                   >
                     <div>
                       <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
                         <span>Pricing & Plans</span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                         Plans from ₹416/month
                       </p>
                     </div>
@@ -331,13 +331,13 @@ export function RepsiChatbot() {
 
                   <button
                     onClick={() => openScreen("website", "website")}
-                    className="w-full p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 hover:border-[var(--primary)]/40 hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-left transition flex items-center justify-between group shadow-2xs"
+                    className="w-full p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 hover:border-[var(--primary)]/40 hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-left transition flex items-center justify-between group"
                   >
                     <div>
                       <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
                         <span>Website Builder</span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                         Create your gym website
                       </p>
                     </div>
@@ -346,14 +346,14 @@ export function RepsiChatbot() {
 
                   <button
                     onClick={() => openScreen("qa", "support")}
-                    className="w-full p-3 rounded-2xl border border-[var(--primary)]/30 bg-[var(--primary)]/5 hover:bg-[var(--primary-hover)]/10 text-left transition flex items-center justify-between group shadow-2xs"
+                    className="w-full p-3 rounded-2xl border border-[var(--primary)]/30 bg-[var(--primary)]/5 hover:bg-[var(--primary-hover)]/10 text-left transition flex items-center justify-between group"
                   >
                     <div>
                       <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
                         <BrainCircuit className="w-3.5 h-3.5 text-[var(--primary-dark)]" />
                         <span>Ask Repsi AI</span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                         Get instant answers
                       </p>
                     </div>
@@ -364,7 +364,7 @@ export function RepsiChatbot() {
                 {/* Divider Header */}
                 <div className="pt-2">
                   <div className="relative text-center">
-                    <span className="bg-white dark:bg-zinc-900 px-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider relative z-10">
+                    <span className="bg-white dark:bg-zinc-900 px-2 text-xs font-bold text-slate-400 relative z-10">
                       Need personal help?
                     </span>
                     <div className="absolute inset-0 flex items-center">
@@ -382,7 +382,7 @@ export function RepsiChatbot() {
                         <Video className="w-4 h-4" />
                         <div>
                           <div className="text-xs">Book a Live Demo</div>
-                          <p className="text-[10px] font-normal opacity-90">15-minute personalized walkthrough</p>
+                          <p className="text-xs font-normal opacity-90">15-minute personalized walkthrough</p>
                         </div>
                       </div>
                       <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
@@ -398,7 +398,7 @@ export function RepsiChatbot() {
                         <MessageSquare className="w-4 h-4 text-[var(--primary-dark)]" />
                         <div>
                           <div className="font-bold text-slate-900 dark:text-white text-xs">Talk to the Repsi Team</div>
-                          <p className="text-[10px] text-slate-500 dark:text-zinc-400">WhatsApp support & sales</p>
+                          <p className="text-xs text-slate-500 dark:text-zinc-400">WhatsApp support & sales</p>
                         </div>
                       </div>
                       <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[var(--primary-dark)] transition-transform group-hover:translate-x-0.5" />
@@ -420,7 +420,7 @@ export function RepsiChatbot() {
                         className={`p-3 rounded-2xl max-w-[85%] text-xs leading-relaxed ${
                           m.sender === "user"
                             ? "bg-[var(--primary)] text-[var(--primary-foreground)] font-medium rounded-br-none"
-                            : "bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-[#F5F5F5] rounded-bl-none shadow-2xs whitespace-pre-line"
+                            : "bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-[#F2F6F5] rounded-bl-none whitespace-pre-line"
                         }`}
                       >
                         {m.text}
@@ -432,14 +432,14 @@ export function RepsiChatbot() {
                             <Link
                               href={m.action.href}
                               onClick={() => setIsOpen(false)}
-                              className="text-[11px] font-bold text-[var(--primary-dark)] dark:text-[var(--primary-dark)] hover:underline inline-flex items-center gap-1"
+                              className="text-xs font-bold text-[var(--primary-dark)] dark:text-[var(--primary-dark)] hover:underline inline-flex items-center gap-1"
                             >
                               {m.action.label}
                             </Link>
                           ) : m.action.screen ? (
                             <button
                               onClick={() => openScreen(m.action!.screen!)}
-                              className="text-[11px] font-bold text-[var(--primary-dark)] dark:text-[var(--primary-dark)] hover:underline inline-flex items-center gap-1"
+                              className="text-xs font-bold text-[var(--primary-dark)] dark:text-[var(--primary-dark)] hover:underline inline-flex items-center gap-1"
                             >
                               {m.action.label}
                             </button>
@@ -453,7 +453,7 @@ export function RepsiChatbot() {
 
                 {/* Popular Suggested Question Chips */}
                 <div className="pt-2 border-t border-slate-200 dark:border-zinc-800 space-y-1.5">
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block">
+                  <span className="text-xs font-bold text-slate-500 dark:text-zinc-400 block">
                     Popular questions:
                   </span>
                   <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
@@ -461,7 +461,7 @@ export function RepsiChatbot() {
                       <button
                         key={q}
                         onClick={() => processUserQuery(q)}
-                        className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-[var(--primary)] text-[11px] font-semibold text-slate-700 dark:text-zinc-300 hover:text-[var(--primary-dark)] dark:hover:text-[var(--primary-dark)] transition"
+                        className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-[var(--primary)] text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-[var(--primary-dark)] dark:hover:text-[var(--primary-dark)] transition"
                       >
                         {q}
                       </button>
@@ -496,7 +496,7 @@ export function RepsiChatbot() {
               <div className="space-y-4">
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">Plans from ₹416/month</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">Annual billing • Save 17%</p>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400">Annual billing • Save 17%</p>
                 </div>
 
                 <div className="space-y-2.5">
@@ -505,20 +505,20 @@ export function RepsiChatbot() {
                       <span className="font-bold text-slate-900 dark:text-white text-xs">STARTER</span>
                       <span className="font-bold text-[var(--primary-dark)] dark:text-[var(--primary-dark)]">₹416 / mo</span>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                       Up to 100 members • Attendance & Member Management (Billed ₹4,990/yr)
                     </p>
                   </div>
 
                   <div className="p-3 rounded-xl border-2 border-[var(--primary)] bg-[var(--primary)]/5 relative">
-                    <span className="absolute -top-2 right-3 text-[9px] font-bold bg-[var(--primary)] text-[var(--primary-foreground)] px-2 py-0.5 rounded-lg">
+                    <span className="absolute -top-2 right-3 text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] px-2 py-0.5 rounded-lg">
                       ★ MOST POPULAR
                     </span>
                     <div className="flex justify-between items-center">
                       <span className="font-bold text-slate-900 dark:text-white text-xs">GROWTH</span>
                       <span className="font-bold text-[var(--primary-dark)] dark:text-[var(--primary-dark)]">₹833 / mo</span>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                       Up to 500 members • CRM Leads • Gym Website (Billed ₹9,990/yr)
                     </p>
                   </div>
@@ -528,7 +528,7 @@ export function RepsiChatbot() {
                       <span className="font-bold text-slate-900 dark:text-white text-xs">PRO</span>
                       <span className="font-bold text-[var(--primary-dark)] dark:text-[var(--primary-dark)]">₹1,499 / mo</span>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                       Up to 1,500 members • Custom Domain • Multi-branch (Billed ₹17,990/yr)
                     </p>
                   </div>
@@ -554,7 +554,7 @@ export function RepsiChatbot() {
               <div className="space-y-4">
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">Repsi Gym Website Builder</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                  <p className="text-xs text-slate-500 dark:text-zinc-400">
                     Get a clean public gym address: <strong className="font-mono text-[var(--primary-dark)] dark:text-[var(--primary-dark)]">repsi.app/{gymName || "fitzone"}</strong>
                   </p>
                 </div>
@@ -586,25 +586,25 @@ export function RepsiChatbot() {
               <div className="space-y-4">
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">Repsi Core Features</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">Everything needed to run and grow your facility</p>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400">Everything needed to run and grow your facility</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                     <span className="font-bold text-slate-900 dark:text-white block">Member Management</span>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400">Profiles, renewals & CSV import</span>
+                    <span className="text-xs text-slate-500 dark:text-zinc-400">Profiles, renewals & CSV import</span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                     <span className="font-bold text-slate-900 dark:text-white block">QR Attendance</span>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400">Live QR scan & daily check-ins</span>
+                    <span className="text-xs text-slate-500 dark:text-zinc-400">Live QR scan & daily check-ins</span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                     <span className="font-bold text-slate-900 dark:text-white block">Gym CRM & Leads</span>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400">Lead pipeline & conversion</span>
+                    <span className="text-xs text-slate-500 dark:text-zinc-400">Lead pipeline & conversion</span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                     <span className="font-bold text-slate-900 dark:text-white block">Trainer Portal</span>
-                    <span className="text-[10px] text-slate-500 dark:text-zinc-400">Client assignment & workouts</span>
+                    <span className="text-xs text-slate-500 dark:text-zinc-400">Client assignment & workouts</span>
                   </div>
                 </div>
 
@@ -613,7 +613,7 @@ export function RepsiChatbot() {
                   onClick={() => setIsOpen(false)}
                   className="w-full py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 font-bold text-xs flex items-center justify-center gap-1.5 transition"
                 >
-                  <span>View Full Features Matrix →</span>
+                  <span>View Full Features Matrix</span>
                 </Link>
               </div>
             )}
@@ -625,11 +625,11 @@ export function RepsiChatbot() {
               <form onSubmit={handleBookDemo} className="space-y-3">
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">🎥 Book a 1-on-1 Live Demo</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">15-minute personalized walkthrough with Repsi product team</p>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400">15-minute personalized walkthrough with Repsi product team</p>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-zinc-300 block mb-1">Your Name *</label>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block mb-1">Your Name *</label>
                   <input
                     type="text"
                     required
@@ -641,7 +641,7 @@ export function RepsiChatbot() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-zinc-300 block mb-1">WhatsApp Phone *</label>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block mb-1">WhatsApp Phone *</label>
                   <input
                     type="tel"
                     required
@@ -653,7 +653,7 @@ export function RepsiChatbot() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-zinc-300 block mb-1">Gym Name</label>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block mb-1">Gym Name</label>
                   <input
                     type="text"
                     placeholder="e.g. FitZone Studio"
@@ -665,7 +665,7 @@ export function RepsiChatbot() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-700 dark:text-zinc-300 block mb-1">Date</label>
+                    <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block mb-1">Date</label>
                     <select
                       value={preferredDate}
                       onChange={(e) => setPreferredDate(e.target.value)}
@@ -677,7 +677,7 @@ export function RepsiChatbot() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-700 dark:text-zinc-300 block mb-1">Time</label>
+                    <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 block mb-1">Time</label>
                     <select
                       value={preferredTime}
                       onChange={(e) => setPreferredTime(e.target.value)}
@@ -723,7 +723,7 @@ export function RepsiChatbot() {
           </div>
 
           {/* FOOTER BAR */}
-          <div className="h-9 px-4 bg-slate-50 dark:bg-zinc-950 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between text-[10px] text-slate-400 dark:text-zinc-500 shrink-0 font-medium">
+          <div className="h-9 px-4 bg-slate-50 dark:bg-zinc-950 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs text-slate-400 dark:text-zinc-500 shrink-0 font-medium">
             <span>Repsi • AI Guide • Human support</span>
             <a
               href="https://wa.me/918667783321"
@@ -731,7 +731,7 @@ export function RepsiChatbot() {
               rel="noopener noreferrer"
               className="text-[var(--primary-dark)] dark:text-[var(--primary-dark)] hover:underline font-bold"
             >
-              WhatsApp →
+              WhatsApp
             </a>
           </div>
         </div>

@@ -96,7 +96,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
           height: MediaQuery.of(context).size.height * 0.7,
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
           ),
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -125,12 +125,12 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: ClipRRect(
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                         child: ExerciseDemonstrationMedia(
                           exerciseName: exName,
                           width: 48,
                           height: 48,
-                          borderRadius: BorderRadius.circular(0),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                           showControls: false,
                         ),
                       ),
@@ -176,7 +176,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSheet)),
               title: Text(context.l10n.assignToClient, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -253,7 +253,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
             onPressed: _showAssignModal,
             child: Text(
               context.l10n.assignNow,
-              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+              style: TextStyle(color: context.palette.primaryDark, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -297,7 +297,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                       icon: const Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
                       label: Text(
                         context.l10n.addExercise,
-                        style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 13),
+                        style: TextStyle(color: context.palette.primaryDark, fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),
                   ],
@@ -336,7 +336,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                                   height: 28,
                                   decoration: BoxDecoration(
                                     color: context.palette.primarySoft,
-                                    borderRadius: BorderRadius.circular(0),
+                                    borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                                   ),
                                   child: Center(
                                     child: Text(
@@ -350,12 +350,12 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                                 ),
                                 const SizedBox(width: 8),
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(0),
+                                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                   child: ExerciseDemonstrationMedia(
                                     exerciseName: ex['name'] as String,
                                     width: 48,
                                     height: 48,
-                                    borderRadius: BorderRadius.circular(0),
+                                    borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                                     showControls: false,
                                   ),
                                 ),
@@ -404,7 +404,7 @@ class _TrainerCreateWorkoutViewState extends State<TrainerCreateWorkoutView> {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
                                 color: context.palette.surfaceSubtle,
-                                borderRadius: BorderRadius.circular(0),
+                                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

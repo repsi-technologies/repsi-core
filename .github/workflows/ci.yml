@@ -21,6 +21,7 @@ jobs:
       api: ${{ steps.filter.outputs.api }}
       mobile: ${{ steps.filter.outputs.mobile }}
       desktop: ${{ steps.filter.outputs.desktop }}
+      company: ${{ steps.filter.outputs.company }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -37,6 +38,9 @@ jobs:
               - '.github/workflows/ci.yml'
             mobile:
               - 'app/mobile/**'
+              - '.github/workflows/ci.yml'
+            company:
+              - 'app/company/**'
               - '.github/workflows/ci.yml'
             desktop:
               - 'app/desktop/**'
@@ -71,6 +75,26 @@ jobs:
       - name: Dependency audit (report only)
         run: npm audit --omit=dev --audit-level=high || true
 
+  company:
+    name: Company site
+    needs: changes
+    if: ${{ needs.changes.outputs.company == 'true' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/company
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/company/package-lock.json
+      - run: npm ci
+      - run: npx eslint .
+      - run: npx tsc --noEmit
+      - run: npm run build
+
   e2e:
     name: Web end-to-end (Playwright)
     needs: changes
@@ -94,7 +118,7 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-      - name: Run Playwright (scratch SQLite API + next dev; no secrets)
+      - name: Run Playwright (scratch SQLite API + the built site; no secrets)
         working-directory: app/web
         env:
           E2E_PYTHON: ${{ github.workspace }}/app/api/.venv/bin/python

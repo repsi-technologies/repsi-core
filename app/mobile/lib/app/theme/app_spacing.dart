@@ -20,16 +20,18 @@ class AppSpacing {
   static const double xxl = space24;
   static const double xxxl = space32;
 
-  // Corners are square everywhere; only dots and true circles are round.
-  static const double radiusSm = 0.0;
-  static const double radiusDefault = 0.0;
-  static const double radiusInput = 0.0;
-  static const double radiusButton = 0.0;
-  static const double radiusCard = 0.0;
-  static const double radiusLg = 0.0;
-  static const double radiusSheet = 0.0;
-  static const double radiusPill = 0.0;
-  static const double radiusBadge = 0.0;
+  // Buttons and badges are pills, cards 24, sheets 32. Something inside a card is rounder than square but
+  // less round than the card.
+  static const double radiusSm = 10.0;
+  static const double radiusTile = 14.0; // icon tiles and small thumbnails
+  static const double radiusDefault = 16.0;
+  static const double radiusInput = 16.0;
+  static const double radiusButton = 999.0;
+  static const double radiusCard = 24.0;
+  static const double radiusLg = 20.0;
+  static const double radiusSheet = 32.0;
+  static const double radiusPill = 999.0;
+  static const double radiusBadge = 999.0;
   static const double radiusMd = radiusInput;
   static const double radiusXl = radiusSheet;
   static const double radiusFull = radiusPill;

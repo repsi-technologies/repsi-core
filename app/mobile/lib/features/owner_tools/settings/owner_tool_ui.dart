@@ -6,6 +6,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Shared building blocks for the owner tool screens (settings, website, workouts):
 /// a width-constrained page, titled section cards, small pills and a consistent snackbar.
@@ -96,7 +97,7 @@ class OwnerSectionCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: p.surface,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: tone == null ? p.border : accent.withValues(alpha: 0.45)),
       ),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
@@ -105,7 +106,7 @@ class OwnerSectionCard extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
             child: Icon(icon, size: 18, color: accent),
           ),
           const SizedBox(width: 12),
@@ -148,7 +149,7 @@ class OwnerPill extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 4)],
         Text(label, style: AppTypography.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: fg)),
@@ -174,7 +175,7 @@ class OwnerNotice extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 16, color: fg),
         const SizedBox(width: 8),
@@ -195,10 +196,10 @@ class OwnerSkeletonPage extends StatelessWidget {
         children: [
           OwnerPageWidth(
             child: Column(children: [
-              RepsiSkeleton(height: 92, borderRadius: BorderRadius.circular(0)),
+              RepsiSkeleton(height: 92, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
               for (var i = 0; i < cards; i++) ...[
                 const SizedBox(height: 16),
-                RepsiSkeleton(height: 180, borderRadius: BorderRadius.circular(0)),
+                RepsiSkeleton(height: 180, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
               ],
             ]),
           ),

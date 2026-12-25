@@ -7,6 +7,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../app/theme/repsi_palette.dart';
 import 'exercise_guides.g.dart';
+import '../../app/theme/app_spacing.dart';
 
 /// Start/end photos come from free-exercise-db (public domain) through jsDelivr's CDN, which
 /// sends CORS headers so they load in the web app too. Offline, the icon fallback shows.
@@ -57,7 +58,7 @@ class _ExerciseDemoState extends State<ExerciseDemo> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final guide = guideFor(widget.name);
-    final radius = widget.radius ?? BorderRadius.circular(0);
+    final radius = widget.radius ?? BorderRadius.circular(AppSpacing.radiusLg);
     Widget fallback() => Container(
           color: p.primarySoft,
           alignment: Alignment.center,
@@ -112,7 +113,7 @@ Future<void> showExerciseGuide(BuildContext context, String name) {
             Text(name, style: AppTypography.heading.copyWith(fontSize: 22, fontWeight: FontWeight.w800, color: p.text)),
             const SizedBox(height: 12),
             LayoutBuilder(
-              builder: (_, c) => ExerciseDemo(name: name, size: c.maxWidth.clamp(0, 420).toDouble(), radius: BorderRadius.circular(0)),
+              builder: (_, c) => ExerciseDemo(name: name, size: c.maxWidth.clamp(0, 420).toDouble(), radius: BorderRadius.circular(AppSpacing.radiusLg)),
             ),
             const SizedBox(height: 14),
             if (guide == null)
@@ -138,7 +139,7 @@ Future<void> showExerciseGuide(BuildContext context, String name) {
                     CircleAvatar(
                       radius: 11,
                       backgroundColor: p.primarySoft,
-                      child: Text('${i + 1}', style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                      child: Text('${i + 1}', style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(child: Text(step, style: AppTypography.body.copyWith(color: p.text, height: 1.4))),

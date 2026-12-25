@@ -176,8 +176,8 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
             </div>
             {(!collapsed || drawer) && (
               <div className="min-w-0">
-                <span className="font-bold text-xs tracking-tight text-[var(--text)] block truncate">REPSI Control Center</span>
-                <span className="text-[10px] text-[var(--primary-dark)] font-bold tracking-wider uppercase">
+                <span className="font-bold text-xs text-[var(--text)] block truncate">REPSI Control Center</span>
+                <span className="text-xs text-[var(--primary-dark)] font-bold">
                   {me?.is_root ? "Root admin" : "Super Admin"}
                 </span>
               </div>
@@ -199,21 +199,21 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
               {(!collapsed || drawer) && <span>Search platform...</span>}
             </div>
             {(!collapsed || drawer) && (
-              <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-[10px] font-mono border border-[var(--border-strong)]">⌘K</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-xs font-mono border border-[var(--border-strong)]">⌘K</kbd>
             )}
           </button>
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3 space-y-1 text-xs">
           {!me && !meError && <div className="space-y-2 px-1" aria-busy>{Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-9 rounded-xl bg-[var(--surface-secondary)] animate-pulse" />)}</div>}
-          {meError && <p className="px-2 text-[11px] text-[var(--error)]" role="alert">{meError}</p>}
+          {meError && <p className="px-2 text-xs text-[var(--error)]" role="alert">{meError}</p>}
           {(me || meError) &&
             visible.map((item) => (
               <NavLink key={item.href} item={item} active={isActive(item.href)} collapsed={collapsed && !drawer} />
             ))}
           {visibleMore.length > 0 && (
             <>
-              <div className="pt-3 pb-1 px-3.5 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="pt-3 pb-1 px-3.5 text-xs text-[var(--text-muted)]">
                 {collapsed && !drawer ? <MoreHorizontal className="h-3 w-3" /> : "More"}
               </div>
               {visibleMore.map((item) => (
@@ -231,7 +231,7 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
             {(!collapsed || drawer) && (
               <div className="overflow-hidden">
                 <p className="font-bold text-xs text-[var(--text)] truncate">{currentUser?.name || "Super Admin"}</p>
-                <p className="text-[10px] text-[var(--text-muted)] truncate">{currentUser?.email}</p>
+                <p className="text-xs text-[var(--text-muted)] truncate">{currentUser?.email}</p>
               </div>
             )}
           </div>
@@ -274,7 +274,7 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center pt-20 p-4 animate-in fade-in duration-150">
           <div className="w-full max-w-2xl bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
             <div className="p-4 border-b border-[var(--border)] flex items-center gap-3">
-              <Search className="h-5 w-5 text-purple-600 dark:text-purple-400 shrink-0" />
+              <Search className="h-5 w-5 text-[var(--text)] shrink-0" />
               <input
                 autoFocus
                 value={searchQuery}
@@ -310,20 +310,20 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
                     <div className="flex items-center gap-3">
                       <div className="h-8 w-8 rounded-lg bg-[var(--surface-secondary)] text-[var(--text)] flex items-center justify-center font-bold">
                         {item.category === "gym" ? (
-                          <Building2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                          <Building2 className="h-4 w-4 text-[var(--success-foreground)]" />
                         ) : item.category === "trainer" ? (
-                          <Dumbbell className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                          <Dumbbell className="h-4 w-4 text-[var(--text)]" />
                         ) : (
-                          <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                          <Users className="h-4 w-4 text-[var(--text)]" />
                         )}
                       </div>
                       <div>
                         <p className="font-bold text-[var(--text)] text-xs">{item.title}</p>
-                        <p className="text-[11px] text-[var(--text-muted)]">{item.subtitle}</p>
+                        <p className="text-xs text-[var(--text-muted)]">{item.subtitle}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--surface-secondary)] text-[var(--text)] border border-[var(--border-strong)]">
+                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-[var(--surface-secondary)] text-[var(--text)] border border-[var(--border-strong)]">
                         {item.badge}
                       </span>
                       <ChevronRight className="h-4 w-4 text-[var(--text-disabled)] group-hover:text-[var(--text)] transition-colors" />

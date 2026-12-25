@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Pieces of the nutrition tab: dish pictures, the photo source picker, the BMI speedometer,
 /// the calorie ring and the macro coach.
@@ -93,7 +94,7 @@ Future<PhotoSource?> askPhotoSource(BuildContext context, {String title = 'Scan 
             leading: Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
               child: Icon(icon, color: AppColors.primary, size: 22),
             ),
             title: Text(label, style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
@@ -175,10 +176,10 @@ class BmiBand {
 }
 
 BmiBand bmiBand(double bmi) {
-  if (bmi < 18.5) return const BmiBand('Underweight', Color(0xFF4FA3E8), 'Eat a little above your maintenance calories and lift to gain healthy weight.');
-  if (bmi < 25) return const BmiBand('Healthy weight', Color(0xFF16A34A), 'You are in the healthy range. Keep protein up and stay active.');
-  if (bmi < 30) return const BmiBand('Overweight', Color(0xFFF59E0B), 'A small calorie deficit and daily walks bring this down steadily.');
-  return const BmiBand('Obese', Color(0xFFDC2626), 'Start with a gentle deficit, daily walks and a check-in with a doctor.');
+  if (bmi < 18.5) return const BmiBand('Underweight', AppColors.water, 'Eat a little above your maintenance calories and lift to gain healthy weight.');
+  if (bmi < 25) return const BmiBand('Healthy weight', AppColors.success, 'You are in the healthy range. Keep protein up and stay active.');
+  if (bmi < 30) return const BmiBand('Overweight', AppColors.accentAmber, 'A small calorie deficit and daily walks bring this down steadily.');
+  return const BmiBand('Obese', AppColors.error, 'Start with a gentle deficit, daily walks and a check-in with a doctor.');
 }
 
 double? computeBmi(double? weightKg, double? heightCm) {
@@ -228,7 +229,7 @@ class BmiGauge extends StatelessWidget {
         AnimatedContainer(
           duration: const Duration(milliseconds: 400),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(color: band.color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(0)),
+          decoration: BoxDecoration(color: band.color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
           child: Text(band.label, style: AppTypography.labelLarge.copyWith(color: band.color, fontWeight: FontWeight.w800)),
         ),
         const SizedBox(height: 6),
@@ -249,10 +250,10 @@ class _GaugePainter extends CustomPainter {
   _GaugePainter({required this.value, required this.track, required this.needle});
 
   static const _bands = [
-    (12.0, 18.5, Color(0xFF4FA3E8)),
-    (18.5, 25.0, Color(0xFF16A34A)),
-    (25.0, 30.0, Color(0xFFF59E0B)),
-    (30.0, 40.0, Color(0xFFDC2626)),
+    (12.0, 18.5, AppColors.water),
+    (18.5, 25.0, AppColors.success),
+    (25.0, 30.0, AppColors.accentAmber),
+    (30.0, 40.0, AppColors.error),
   ];
 
   double _angle(double v) => math.pi + (v - BmiGauge.min) / (BmiGauge.max - BmiGauge.min) * math.pi;
@@ -402,20 +403,20 @@ class MacroMeter extends StatelessWidget {
     if (ratio >= 1.15 && overIsBad) {
       color = AppColors.error;
     } else if (ratio >= 0.95) {
-      color = const Color(0xFF16A34A);
+      color = AppColors.success;
     } else {
       color = AppColors.primary;
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(child: Text(label, style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600))),
-        if (ratio >= 0.95 && !(ratio >= 1.15 && overIsBad)) const Icon(LucideIcons.circleCheck, size: 12, color: Color(0xFF16A34A)),
+        if (ratio >= 0.95 && !(ratio >= 1.15 && overIsBad)) const Icon(LucideIcons.circleCheck, size: 12, color: AppColors.success),
       ]),
       const SizedBox(height: 2),
       Text('${value.round()} / ${target.round()} g', style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w700)),
       const SizedBox(height: 4),
       ClipRRect(
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: ratio.clamp(0.0, 1.0)),
           duration: const Duration(milliseconds: 1100),
@@ -472,20 +473,20 @@ NutritionTip? nutritionTipFor({
         'Go lighter at the next meal, or take a 30-minute walk to burn about 150 kcal.', AppColors.error);
   }
   if (proteinTarget > 0 && protein >= proteinTarget) {
-    return const NutritionTip('💪', 'Protein goal hit!', 'Great work. Your muscles have what they need to recover today.', Color(0xFF16A34A));
+    return const NutritionTip('💪', 'Protein goal hit!', 'Great work. Your muscles have what they need to recover today.', AppColors.success);
   }
   if (proteinTarget > 0 && protein < proteinTarget * dayShare * 0.7) {
     return NutritionTip('🥚', 'Protein is low: $proteinLeft g to go',
-        'You\'re behind on protein. Add eggs, paneer, dal, chicken or curd to your next meal.', const Color(0xFFF59E0B),
+        'You\'re behind on protein. Add eggs, paneer, dal, chicken or curd to your next meal.', AppColors.accentAmber,
         suggestProtein: true);
   }
   if (fatTarget > 0 && fat > fatTarget * 1.2) {
-    return const NutritionTip('🧈', 'Fat is running high', 'Fried food and extra ghee add up fast. Try steamed or grilled next.', Color(0xFFF59E0B));
+    return const NutritionTip('🧈', 'Fat is running high', 'Fried food and extra ghee add up fast. Try steamed or grilled next.', AppColors.accentAmber);
   }
   if (isToday && waterGoal > 0 && waterMl < waterGoal * dayShare * 0.6) {
     return const NutritionTip('💧', 'Drink some water', 'You\'re behind on water today. A glass now helps.', AppColors.water);
   }
-  return NutritionTip('✅', 'On track', 'Calories and protein are where they should be. $proteinLeft g protein left today.', const Color(0xFF16A34A));
+  return NutritionTip('✅', 'On track', 'Calories and protein are where they should be. $proteinLeft g protein left today.', AppColors.success);
 }
 
 /// Card for a [NutritionTip]: slides in, and its emoji bounces to catch the eye.
@@ -526,7 +527,7 @@ class _NutritionTipCardState extends State<NutritionTipCard> with SingleTickerPr
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: tip.color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(color: tip.color.withValues(alpha: 0.35)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -108,6 +108,7 @@ class RepsiAvatarPicker extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
+          shape: BoxShape.circle,
           color: isDark ? AppColors.darkSurface : context.palette.background,
           border: Border.all(color: ring),
         ),
@@ -120,7 +121,7 @@ class RepsiAvatarPicker extends StatelessWidget {
       label: _hasPhoto ? context.l10n.avatarChange : context.l10n.avatarAdd,
       child: InkWell(
         onTap: busy ? null : () => _choose(context),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -133,7 +134,7 @@ class RepsiAvatarPicker extends StatelessWidget {
                   if (busy)
                     Positioned.fill(
                       child: DecoratedBox(
-                        decoration: const BoxDecoration(color: Color(0x66000000)),
+                        decoration: const BoxDecoration(color: Color(0x66000000), shape: BoxShape.circle),
                         child: const Center(
                           child: SizedBox.square(
                             dimension: 24,
@@ -153,7 +154,7 @@ class RepsiAvatarPicker extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: isDark ? AppColors.darkBackground : context.palette.surface, width: 2.5),
                       ),
-                      child: Icon(Icons.photo_camera_rounded, size: size * 0.17, color: Colors.white),
+                      child: Icon(Icons.photo_camera_rounded, size: size * 0.17, color: AppColors.onPrimary),
                     ),
                   ),
                 ],

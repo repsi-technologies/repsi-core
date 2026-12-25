@@ -8,12 +8,12 @@ class HealthRepository {
   HealthRepository(this._api);
 
   /// Idempotent: re-sending a day replaces it on the server, so retries are safe.
-  Future<void> upload(List<DailyActivity> days) async {
+  Future<void> upload(List<DailyActivity> days, {String source = 'health_connect'}) async {
     if (days.isEmpty) return;
     await _api.put(
       ApiEndpoints.healthDaily,
       data: {
-        'source': 'health_connect',
+        'source': source,
         'days': [for (final d in days) d.toJson()],
       },
     );

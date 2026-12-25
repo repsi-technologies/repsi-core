@@ -19,6 +19,7 @@ import 'data/crm_api.dart';
 import 'instagram_leads_view.dart';
 import 'widgets/crm_sheets.dart';
 import 'widgets/crm_widgets.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Gym CRM for owners and staff: pipeline, leads, follow-ups and members at risk.
 /// Mirrors app/web/app/(workspace)/[workspace]/crm. Conversion always goes through
@@ -240,7 +241,7 @@ class _DashboardGrid extends ConsumerWidget {
             children: tiles,
           );
       return dash.when(
-        loading: () => grid([for (var i = 0; i < 4; i++) RepsiSkeleton(height: 92, borderRadius: BorderRadius.circular(0))]),
+        loading: () => grid([for (var i = 0; i < 4; i++) RepsiSkeleton(height: 92, borderRadius: BorderRadius.circular(AppSpacing.radiusLg))]),
         // The pipeline below shows its own error with retry; keep the header quiet.
         error: (_, __) => const SizedBox.shrink(),
         data: (d) => grid([
@@ -307,7 +308,7 @@ class _Funnel extends StatelessWidget {
                 ),
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                     child: LinearProgressIndicator(
                       value: s.count / max,
                       minHeight: 8,
@@ -623,7 +624,7 @@ class _FollowUpCard extends StatelessWidget {
         Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(0)),
+          decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
           child: Icon(_icon, size: 18, color: accent),
         ),
         const SizedBox(width: 12),

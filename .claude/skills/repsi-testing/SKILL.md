@@ -33,7 +33,7 @@ skill was installed. This skill uses the frameworks already in the repo: pytest 
 ## Web end-to-end tests (Playwright, `app/web/e2e`)
 
 - Config: `app/web/playwright.config.ts`. It starts a **scratch** API (SQLite file under `app/web/e2e/.tmp`,
-  `ENVIRONMENT=development`, `OTP_PROVIDER=test`, empty provider keys) and `next dev`, and seeds isolated accounts
+  `ENVIRONMENT=development`, `OTP_PROVIDER=test`, empty provider keys) and the built site (`npm run build`, then `next start`), and seeds isolated accounts
   with `app/api/scripts/e2e_seed.py`. The seed refuses to run against anything but a SQLite file.
 - Credentials for seeded accounts are random per run and written to `app/web/e2e/.tmp/accounts.json` (gitignored).
   Never put real or production credentials in tests, fixtures or logs.

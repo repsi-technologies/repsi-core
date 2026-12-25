@@ -112,9 +112,9 @@
   "authDeleteFailed": "Could not delete your account. Please try again.",
   "authVerificationIncomplete": "Verification did not complete. Please request a new code.",
   "errorLoadDashboard": "Couldn't load dashboard figures",
-  "healthPermissionDenied": "Permission was not granted. You can allow access in Health Connect settings.",
-  "healthConnectFailed": "Could not connect to Health Connect. Please try again.",
-  "healthReadFailed": "Could not read your activity from Health Connect.",
+  "healthPermissionDenied": "Permission was not given. You can allow it in your phone's health settings.",
+  "healthConnectFailed": "Could not connect to your phone's health data. Try again.",
+  "healthReadFailed": "Could not read your activity from your phone.",
   "errorLoadMembers": "Couldn't load members",
   "errorLoadNotifications": "Couldn't load notifications. Pull to try again.",
   "notificationFallbackTitle": "Notification",
@@ -2284,5 +2284,636 @@
   "authOwnerTitle": "Your gym, run from one screen.",
   "authOwnerText": "Members, fees, check-ins and staff. Sign in and open the doors.",
   "authMeTitle": "Your training, your progress.",
-  "authMeText": "Workouts, runs, meals and steps. Free, with or without a gym."
+  "authMeText": "Workouts, runs, meals and steps. Free, with or without a gym.",
+  "stepsOfGoal": "of {goal} steps",
+  "@stepsOfGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsNoneYet": "No steps yet today",
+  "stepsNoneHint": "Tap to connect your phone's steps",
+  "stepsNoneShort": "No data yet",
+  "stepsGoalOf": "Goal {goal}",
+  "@stepsGoalOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsTitle": "Steps",
+  "stepsToday": "Steps today",
+  "stepsNoData": "Your phone hasn't sent any steps for today",
+  "stepsNoDataHelp": "REPSI only shows steps your phone or watch counted. It never guesses them.",
+  "stepsEditGoal": "Change goal",
+  "stepsDailyGoal": "Daily step goal",
+  "stepsPerDay": "{steps} steps a day",
+  "@stepsPerDay": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsYesterday": "Yesterday",
+  "stepsAverage": "7-day average",
+  "stepsWeekDistance": "7-day distance",
+  "stepsLastWeek": "Last 7 days",
+  "stepsNoHistory": "Your daily steps will show here once your phone sends them.",
+  "healthAppleName": "Apple Health",
+  "healthGoogleName": "Health Connect",
+  "healthConnected": "Connected",
+  "healthSyncedFrom": "Steps, distance and active calories come from {source}.",
+  "@healthSyncedFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "healthAppleEmpty": "Connected, but no steps have arrived. Open the Health app, then Sharing, Apps, Repsi, and turn on Steps.",
+  "healthAndroidEmpty": "Connected, but no steps have arrived. Health Connect only stores steps that another app writes to it. Turn on sharing in Google Fit, Samsung Health or your watch's app.",
+  "healthSetupTitle": "Get your steps in 3 taps",
+  "healthSetup1": "Tap the button below",
+  "healthSetup2": "Allow steps, distance and active calories",
+  "healthSetup3": "In Google Fit, Samsung Health or your watch's app, turn on sharing with Health Connect",
+  "healthSetup3Apple": "Come back here. Your steps appear on their own",
+  "healthConnectApple": "Connect Apple Health",
+  "healthWebOnly": "Steps are counted by your phone. Install the REPSI app on it to see them here too, or type them in.",
+  "healthSyncNow": "Sync now",
+  "healthSyncing": "Syncing…",
+  "healthDisconnect": "Disconnect",
+  "stepsTypeIn": "Type in steps",
+  "stepsTypeInHelp": "For a day your phone missed. If your phone also has a count, REPSI uses the higher one, never both added up.",
+  "stepsSave": "Save steps",
+  "remindersTitle": "Reminders",
+  "remindWalk": "Time to walk",
+  "remindSteps": "Daily step goal",
+  "remindWorkout": "Workout",
+  "remindWater": "Drink water",
+  "foodRecent": "Recent",
+  "foodRecentHint": "Tap to log it again",
+  "foodAddedTo": "Added {food} to {meal}",
+  "@foodAddedTo": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "actionUndo": "Undo",
+  "foodToday": "Food today",
+  "foodTodayOf": "{eaten} of {goal} kcal",
+  "@foodTodayOf": {
+    "placeholders": {
+      "eaten": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "foodTodayNone": "Nothing logged yet",
+  "feesOwed": "Fees owed to you",
+  "feesPaid": "Paid",
+  "membersYours": "Your members",
+  "gymManage": "Manage your gym",
+  "joinQrShort": "Join QR",
+  "newThisMonth": "New this month",
+  "payDueNow": "Due now",
+  "payNothingDue": "You're all paid up",
+  "payNothingDueBody": "No fees are due right now.",
+  "payUnderReview": "Being checked",
+  "payUnderReviewBody": "{gym} has your payment proof. You'll get a notification when it's confirmed.",
+  "@payUnderReviewBody": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "payDueBody": "Pay any way below, then send a screenshot so {gym} can confirm it.",
+  "@payDueBody": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "payOpenUpi": "Pay with a UPI app",
+  "payNoUpiApp": "No UPI app opened. Scan the code or copy the UPI ID instead.",
+  "paySendProof": "Send payment proof",
+  "payProofSent": "Payment proof sent. You'll get a notification when it's confirmed.",
+  "payWaysTitle": "Ways to pay",
+  "payNoMethods": "{gym} hasn't added online payment details yet. Pay them in person for now.",
+  "@payNoMethods": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "payLoadFailed": "Couldn't load the payment details. Check your connection and try again.",
+  "payScanTitle": "Scan to pay {name}",
+  "@payScanTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payScanBody": "Works with Google Pay, PhonePe, Paytm and BHIM.",
+  "payUpiId": "UPI ID",
+  "payUpiNumber": "UPI number",
+  "payBankAccount": "Bank account",
+  "payIfsc": "IFSC code",
+  "payCopy": "Copy {what}",
+  "@payCopy": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "payCopied": "{what} copied",
+  "@payCopied": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "payProofsTitle": "Proofs you sent",
+  "payProofApproved": "Confirmed",
+  "payProofRejected": "Not accepted",
+  "payRefNumber": "Ref {ref}",
+  "@payRefNumber": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "payScreenshotSent": "Screenshot sent",
+  "payHistoryEmpty": "Payments you make will show here with their receipts.",
+  "payDownloadReceipt": "Download receipt",
+  "payReceiptFailed": "Could not download the receipt.",
+  "payRefunded": "Refunded",
+  "payPaidLabel": "Paid",
+  "payAmountPaid": "Amount you paid (₹)",
+  "payHowPaid": "How you paid",
+  "payModeUpi": "UPI",
+  "payModeBank": "Bank transfer",
+  "payModeQr": "QR code",
+  "payModeCash": "Cash",
+  "payUtr": "Reference number (UTR), if you have it",
+  "payUtrHint": "12-digit number from your UPI app",
+  "payAttach": "Add the payment screenshot",
+  "payAttachBody": "Needed. JPG or PNG, up to 10 MB.",
+  "payAttached": "Screenshot added",
+  "payReading": "Reading the screenshot…",
+  "payReadResult": "We read: {details}",
+  "@payReadResult": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "payWarnFailed": "This screenshot shows a payment that hasn't gone through. Send one of a successful payment.",
+  "payWarnAmount": "The screenshot shows ₹{shown}, but ₹{due} is due. It will be checked before it's confirmed.",
+  "@payWarnAmount": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "payErrAmount": "Enter the amount you paid.",
+  "payErrReceipt": "Add a screenshot or photo of your payment.",
+  "payErrSend": "Could not send your proof. Check your connection and try again.",
+  "payChoose": "Choose",
+  "payChange": "Change",
+  "coachNavPlans": "Plans",
+  "coachNavCalendar": "Calendar",
+  "coachNavMoney": "Money",
+  "coachHello": "Hello, {name}",
+  "@coachHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coachDayLine": "Clients: {clients}. Sessions today: {sessions}.",
+  "@coachDayLine": {
+    "placeholders": {
+      "clients": {
+        "type": "String"
+      },
+      "sessions": {
+        "type": "String"
+      }
+    }
+  },
+  "coachAddClient": "Add client",
+  "coachBook": "Book session",
+  "coachMove": "Change time",
+  "coachBooked": "Session booked. Your client has been told.",
+  "coachMoved": "Time changed. Your client has been told.",
+  "coachFirstClient": "Add your first client",
+  "coachFirstClientHint": "Invite them with their REP ID or phone number. They join once they accept.",
+  "coachNoMoreToday": "No more sessions today",
+  "coachNeedsYou": "Needs you today",
+  "coachAllDone": "Nothing waiting for you",
+  "coachAllDoneHint": "Fees due, plans ending and form checks show up here.",
+  "coachJoinRequests": "People asking to join: {count}",
+  "@coachJoinRequests": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "coachJoinRequestsHint": "They used your code or link",
+  "coachFormChecksWaiting": "Form checks waiting: {count}",
+  "@coachFormChecksWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "coachFormChecksHint": "Watch and send feedback",
+  "coachReview": "Review",
+  "coachRemind": "Remind",
+  "coachFeeDue": "{amount} still to pay",
+  "@coachFeeDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "coachPlanEnds": "{plan} ends {date}",
+  "@coachPlanEnds": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coachFeeMessage": "Hi {name}, a reminder that {amount} is due for your training. You can pay in the Repsi app. Thank you!",
+  "@coachFeeMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "coachPlanMessage": "Hi {name}, your {plan} ends on {date}. Shall we continue?",
+  "@coachPlanMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coachHi": "Hi {name}, ",
+  "@coachHi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coachLaterToday": "Later today",
+  "coachEarned": "Earned in {month}",
+  "@coachEarned": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToCollect": "Still to collect",
+  "coachOnNow": "On now",
+  "coachStartsIn": "Starts in {minutes} min",
+  "@coachStartsIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "coachStartsAt": "Next at {time}",
+  "@coachStartsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "coachOnline": "Online",
+  "coachInPerson": "In person",
+  "coachJoinCall": "Join video call",
+  "coachJoinOpens": "The video call opens 15 minutes before the start.",
+  "coachSessionOptions": "Session options",
+  "coachNoPhone": "No phone number saved for this client.",
+  "coachCantOpenLink": "This link could not be opened.",
+  "coachWaitingAccept": "Invited. Waiting for them to accept.",
+  "coachWithdraw": "Withdraw",
+  "coachPlanActive": "Plan active",
+  "coachPlanExpired": "Plan ended",
+  "coachNoPlanYet": "No paid plan yet",
+  "coachLastWorkout": "last workout: {title}",
+  "@coachLastWorkout": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "coachInviteSent": "Invitation sent. They will see it in their Repsi app.",
+  "coachInviteNeedsId": "Type their REP ID or phone number.",
+  "coachInviteHint": "Your client finds the REP ID on their Profile page. They become your client only when they accept.",
+  "coachRepIdOrPhone": "REP ID or phone number",
+  "coachSendInvite": "Send invitation",
+  "coachShareLink": "Share a link or QR code instead",
+  "coachPickClient": "Choose a client.",
+  "coachPickFuture": "Choose a time in the future.",
+  "coachDefaultTitle": "Personal training",
+  "coachClient": "Client",
+  "coachMeetingLink": "Meeting link",
+  "coachPlace": "Place",
+  "coachLinkHint": "From Google Meet, Zoom or any other. We save it for next time.",
+  "coachLinkSaved": "Leave this empty to use your saved link.",
+  "coachSessionTitle": "What is it?",
+  "coachNotes": "Notes",
+  "coachWhatsApp": "Open WhatsApp",
+  "coachNoGoal": "No goal set yet",
+  "coachInjuries": "Injuries and health notes",
+  "coachNoInjuries": "Nothing noted",
+  "coachInjuriesHint": "Only the trainer and this client can see this.",
+  "coachNextSession": "Next session",
+  "coachAssignHint": "Give a workout program or diet plan",
+  "coachProgress": "Progress",
+  "coachMeasurements": "Weight and measurements",
+  "coachFormChecks": "Form check videos",
+  "coachPrivateNotes": "Private notes",
+  "coachPrivateNotesHint": "Only you see these",
+  "coachFees": "Fees",
+  "coachFeesAndPayments": "Plan, payments and history",
+  "coachFeesHint": "Give a package or record a payment",
+  "coachPlansHint": "Write once, give to any client.",
+  "coachWorkouts": "Workout programs",
+  "coachWorkoutsHint": "Exercises, sets and weeks",
+  "coachDiets": "Diet plans",
+  "coachDietsHint": "Meals for the day, with calories",
+  "coachPackages": "Packages and prices",
+  "coachPackagesHint": "What your clients can buy",
+  "coachMarkDone": "Mark done",
+  "coachMarkNoShow": "Client did not come",
+  "coachCancelSession": "Cancel session",
+  "coachCancelAsk": "Your client will be told that this session is cancelled.",
+  "coachCancelReason": "Cancelled by your trainer.",
+  "coachWeekBefore": "Week before",
+  "coachWeekAfter": "Week after",
+  "coachNothingBooked": "Nothing booked",
+  "coachNothingBookedHint": "This day is free.",
+  "coachNothingDue": "Everyone has paid",
+  "coachNothingDueHint": "Clients who owe a fee show up here.",
+  "coachDueOn": "due {date}",
+  "@coachDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coachApprovals": "Payments to confirm",
+  "coachApprovalsHint": "Clients who sent a payment proof",
+  "coachHowPaid": "How clients pay you",
+  "coachHowPaidHint": "Your UPI ID, QR code or bank account",
+  "coachReceipts": "Receipts and refunds",
+  "coachOffers": "Discount codes",
+  "coachSendVideo": "Send a video",
+  "coachSendVideoHint": "Upload your video to Google Drive, Google Photos or YouTube, then paste the share link here. Only your trainer sees it in Repsi.",
+  "coachExercise": "Exercise",
+  "coachVideoLink": "Video link",
+  "coachVideoNote": "What should your trainer look at?",
+  "coachVideoSent": "Sent to your trainer.",
+  "coachNoVideos": "No videos yet",
+  "coachNoVideosTrainer": "When a client sends a video of an exercise, it waits for you here.",
+  "coachNoVideosClient": "Send a video of an exercise and your trainer will tell you how to do it better.",
+  "coachWatch": "Watch",
+  "coachGiveFeedback": "Give feedback",
+  "coachEditFeedback": "Edit feedback",
+  "coachSendFeedback": "Send feedback",
+  "coachFeedback": "Trainer's feedback",
+  "coachWaitingFeedback": "Waiting for your trainer",
+  "coachMySessions": "My sessions",
+  "coachMySessionsHint": "Sessions your trainer books with you show up here.",
+  "coachMyDetails": "My details and meeting link",
+  "coachMyDetailsHint": "What clients read about you",
+  "coachSpecialization": "What you teach",
+  "coachExperience": "Experience",
+  "coachBio": "About you",
+  "coachWebsite": "My website",
+  "coachEnquiries": "Enquiries",
+  "coachBroadcast": "Message all clients",
+  "coachReports": "Reports",
+  "coachSubscription": "My Repsi plan",
+  "toolTurnedOff": "Turned off by Repsi",
+  "toolNotReleased": "Not available for you yet",
+  "toolContact": "Questions? Write to {email}.",
+  "@toolContact": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "startTitle": "How will you use Repsi?",
+  "startWelcome": "Welcome, {name}",
+  "@startWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startHint": "Pick one to start. You can add the others later.",
+  "startGym": "I run a gym",
+  "startGymText": "Members, payments, staff and check-in",
+  "startTrainer": "I am a trainer",
+  "startTrainerText": "My own clients, plans, video calls and fees",
+  "startMember": "I go to a gym",
+  "startMemberText": "Check in, follow my plan, pay my fees",
+  "startSolo": "I train on my own",
+  "startSoloText": "Runs, workouts, steps and food",
+  "startHaveAccount": "Already have an account?",
+  "startLogIn": "Log in",
+  "startNotYou": "Not you? Sign out",
+  "coachSignupTitle": "Create your trainer account",
+  "coachSignupText": "Free for 14 days. Next you add a few details about your coaching.",
+  "memberSignupTitle": "Create your account",
+  "memberSignupText": "Use the mobile number your gym has. Next you find your gym.",
+  "coachSetupTitle": "Set up your coaching",
+  "coachSetupText": "Your clients see this. You can change it any time.",
+  "coachName": "Name of your coaching",
+  "coachPhoneHint": "Clients use this number to reach you.",
+  "coachCity": "City",
+  "coachSpecializationHint": "Strength, yoga, weight loss",
+  "coachMeetingOptional": "Meeting link for online sessions (optional)",
+  "coachFinish": "Open my space",
+  "coachPriceNote": "Free for 14 days, then ₹299 a month for up to 50 clients.",
+  "coachStartOwn": "Coach clients of your own",
+  "coachStartOwnHint": "For trainers who work for themselves",
+  "spacePersonal": "Personal",
+  "spaceSwitchFailed": "Could not switch. Try again.",
+  "trainerClasses": "Classes",
+  "dutyOn": "On duty",
+  "dutyOff": "Off duty",
+  "dutySince": "Since {time}",
+  "@dutySince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dutyHint": "Start when you reach the gym",
+  "dutyStart": "Start duty",
+  "dutyEnd": "End duty",
+  "dutyStarted": "Duty started.",
+  "dutyEnded": "Duty ended.",
+  "uiFees": "Fees",
+  "uiTrainerPlan": "Trainer plan",
+  "uiEvents": "Events",
+  "uiStartWalk": "Start walk",
+  "uiStartRun": "Start run",
+  "uiGymWorkout": "Gym workout",
+  "uiLogFood": "Log food",
+  "uiHealthData": "Health data",
+  "uiProgress": "Progress",
+  "uiShop": "Shop",
+  "uiJoinGym": "Join a gym",
+  "uiSwitchGym": "Switch or join a gym",
+  "uiAssignedPlan": "From your trainer",
+  "uiStartWorkout": "Start workout",
+  "uiStartNamed": "Start {name}",
+  "@uiStartNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "uiPayNow": "Pay now",
+  "uiSyncNow": "Sync now",
+  "uiSteps": "Steps",
+  "uiWater": "Water",
+  "uiActiveTime": "Active time",
+  "uiCalories": "Calories",
+  "uiStreak": "{days} day streak",
+  "@uiStreak": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "uiNoStreak": "No streak yet",
+  "uiStartStreak": "Start a streak",
+  "uiWorkoutsWeek": "Workouts this week",
+  "uiMilestones": "Milestones reached",
+  "uiDistanceWeek": "Distance this week",
+  "uiTodayProgress": "Today's progress",
+  "uiTapToEdit": "Tap to edit",
+  "uiRecentActivity": "Recent activity",
+  "uiSeeHistory": "See history",
+  "uiNoActivities": "No activities yet",
+  "uiNoActivitiesHint": "Record a run or walk and it shows up here.",
+  "uiYesterday": "Yesterday",
+  "uiAskAi": "Ask AI coach",
+  "uiAiCoach": "AI coach",
+  "uiProfile": "Profile",
+  "uiFitnessProfile": "Fitness profile and goals",
+  "uiProgressBody": "Progress and body measurements",
+  "uiStepsHealth": "Steps and health data",
+  "uiAchievements": "Goals and achievements",
+  "uiDocuments": "Documents",
+  "uiOwnAi": "Connect your own AI",
+  "uiSettingsMore": "Theme, language and settings",
+  "uiMyFitness": "My fitness",
+  "uiAppSettings": "App settings",
+  "uiEditProfile": "Edit profile",
+  "uiRepId": "REP ID: {id}",
+  "@uiRepId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "uiMyRepId": "My REP ID",
+  "uiRepIdCopied": "REP ID copied",
+  "uiClose": "Close",
+  "uiReviewJoin": "Review and approve join requests",
+  "uiNoFeesDue": "No fees outstanding",
+  "uiFeesDueFrom": "Fees outstanding {amount} from {count} members",
+  "@uiFeesDueFrom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "uiEveryonePaid": "Everyone is paid up",
+  "uiNothingLastMonth": "Nothing recorded last month",
+  "uiCheckins7": "Check-ins, 7 days",
+  "uiBirthdays": "Birthdays today",
+  "uiMen": "Men",
+  "uiWomen": "Women",
+  "uiOther": "Other",
+  "uiAged60": "Aged 60+",
+  "uiWithTrainer": "With a trainer",
+  "uiGenderNotSet": "Gender not set",
+  "uiFrontDeskHint": "Put your gym QR at the entrance, or check someone in at the front desk.",
+  "uiOpenFrontDesk": "Open front desk",
+  "uiJoinRequests": "Join requests",
+  "uiMemberSections": "Member sections",
+  "uiPaymentApprovals": "Payment approvals",
+  "uiGymCode": "Gym code and join requests",
+  "uiAddMembers": "Add members",
+  "uiNoPaymentsWaiting": "Nothing waiting. New member payments will appear here.",
+  "uiNoPaymentsHere": "No payments here.",
+  "siteBlocked": "Turned off by Repsi",
+  "siteBlockedHint": "Visitors can't open your website right now. Everything else in your gym keeps working."
 }

@@ -1,3 +1,4 @@
+import '../../tools_off/tools_off.dart';
 import '../../gym_admin/views/member_sections_view.dart';
 import '../../updates/update_gate.dart';
 import 'package:flutter/material.dart';
@@ -52,13 +53,16 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
         RepsiSideLink(icon: icon, label: label, group: group, onTap: () => open(page));
     // Owner tools by the job they belong to, so the list reads like the gym's day.
     List<RepsiSideLink> tools(String group) =>
-        [for (final t in ownerTools) if (t.group == group) page(group, t.icon, t.label, t.page)];
+        [
+          for (final t in ownerTools)
+            if (t.group == group) RepsiSideLink(icon: t.icon, label: t.label, group: group, onTap: () => openTool(context, t.tool, t.page)),
+        ];
     final l = context.l10n;
     return [
       route('Members', LucideIcons.userPlus, l.addMember, RouteNames.addMember),
-      route('Members', LucideIcons.qrCode, 'Join requests', RouteNames.gymJoin),
-      page('Members', LucideIcons.tags, 'Member sections', const MemberSectionsView()),
-      route('Money', LucideIcons.badgeCheck, 'Payment approvals', RouteNames.paymentApprovals),
+      route('Members', LucideIcons.qrCode, l.uiJoinRequests, RouteNames.gymJoin),
+      page('Members', LucideIcons.tags, l.uiMemberSections, const MemberSectionsView()),
+      route('Money', LucideIcons.badgeCheck, l.uiPaymentApprovals, RouteNames.paymentApprovals),
       route('Money', LucideIcons.creditCard, l.membershipPlans, RouteNames.membershipPlans),
       ...tools('Money'),
       ...tools('Training'),
@@ -71,7 +75,7 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
       page('Team', LucideIcons.clock3, l.staffAttendance, const StaffAttendanceView()),
       ...tools('Gym'),
       route('Gym', LucideIcons.bell, l.commonNotifications, RouteNames.notifications),
-      route('Gym', LucideIcons.settings, 'Settings', RouteNames.settings),
+      route('Gym', LucideIcons.settings, l.commonSettings, RouteNames.settings),
     ];
   }
 

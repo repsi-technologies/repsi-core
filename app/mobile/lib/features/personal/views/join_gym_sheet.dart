@@ -232,7 +232,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
+                    decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                     child: const Icon(LucideIcons.flame, color: AppColors.primary, size: 20),
                   ),
                   const SizedBox(width: 12),
@@ -264,7 +264,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
                       Container(
                         width: 40,
                         height: 40,
-                        decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+                        decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                         child: Icon(LucideIcons.building2, color: p.textPrimary, size: 20),
                       ),
                       const SizedBox(width: 12),
@@ -379,7 +379,7 @@ class _MyGymInvitesState extends ConsumerState<MyGymInvites> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: p.surface,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
             ),
             child: Row(children: [

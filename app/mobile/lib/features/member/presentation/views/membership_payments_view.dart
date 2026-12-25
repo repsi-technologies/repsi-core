@@ -1,23 +1,30 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-
-import '../../../../core/api/api_error.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/repsi_palette.dart';
+import '../../../../core/api/api_error.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/animations/repsi_press.dart';
+import '../../../../shared/models/fitness_models.dart' show MemberPayment;
 import '../../../../shared/widgets/repsi_button.dart';
 import '../../../../shared/widgets/repsi_card.dart';
-import '../../data/member_repository.dart';
+import '../../../../shared/widgets/repsi_skeleton.dart';
 import '../../../notifications/views/whatsapp_opt_in_tile.dart';
 import '../../../owner_tools/finance_tools/owner_tools_common.dart' show saveAndAnnounce, showSnack, errorText;
+import '../../data/member_repository.dart';
 
+String _rupees(double v) => '₹${v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 2)}';
+
+/// What a member owes, how to pay it, the proofs they sent and their receipts.
 class MembershipPaymentsView extends ConsumerStatefulWidget {
   const MembershipPaymentsView({super.key});
 
@@ -35,13 +42,13 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
       if (!mounted) return;
       await saveAndAnnounce(context, bytes, fileName: 'repsi-receipt-${paymentId.substring(0, 8)}.pdf', mimeType: 'application/pdf');
     } catch (e) {
-      if (mounted) showSnack(context, errorText(e, 'Could not download the receipt.'), error: true);
+      if (mounted) showSnack(context, errorText(e, context.l10n.payReceiptFailed), error: true);
     } finally {
       if (mounted) setState(() => _downloading.remove(paymentId));
     }
   }
 
-  Future<void> _openSubmitProofModal(BuildContext context, GymPaymentInstructions instructions) async {
+  Future<void> _sendProof(GymPaymentInstructions instructions) async {
     // The sheet only closes with `true` once the gym has the proof; this page then refreshes
     // itself and confirms, so nothing runs on the sheet after it is gone.
     final sent = await showModalBottomSheet<bool>(
@@ -54,800 +61,317 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
     ref.invalidate(paymentSubmissionsProvider);
     ref.invalidate(gymPaymentInstructionsProvider);
     ref.invalidate(memberPaymentsProvider);
-    ScaffoldMessenger.of(this.context).showSnackBar(
-      const SnackBar(
-        content: Text('Payment proof sent. The gym will verify it and you will get a notification.'),
-        backgroundColor: Color(0xFF10B981),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    showSnack(context, context.l10n.payProofSent);
   }
 
-  void _copyToClipboard(BuildContext context, String text, String label) {
+  Future<void> _openUpi(String uri) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
+    } catch (_) {/* no UPI app on this phone */}
+    if (!opened && mounted) showSnack(context, context.l10n.payNoUpiApp, error: true);
+  }
+
+  void _copy(String text, String label) {
     Clipboard.setData(ClipboardData(text: text));
     HapticFeedback.lightImpact();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$label copied to clipboard!'),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    showSnack(context, context.l10n.payCopied(label));
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final paymentsAsync = ref.watch(memberPaymentsProvider);
-    final instructionsAsync = ref.watch(gymPaymentInstructionsProvider);
-    final submissionsAsync = ref.watch(paymentSubmissionsProvider);
+    final l = context.l10n;
+    final p = context.palette;
+    final instructions = ref.watch(gymPaymentInstructionsProvider);
+    final submissions = ref.watch(paymentSubmissionsProvider);
+    final payments = ref.watch(memberPaymentsProvider);
+    final sent = submissions.valueOrNull ?? const <PaymentSubmissionItem>[];
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : context.palette.background,
-      appBar: AppBar(
-        title: Text(
-          context.l10n.membershipAndPayments,
-          style: AppTypography.headingSmall.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+      backgroundColor: p.background,
+      appBar: AppBar(title: Text(l.membershipAndPayments)),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(gymPaymentInstructionsProvider);
           ref.invalidate(paymentSubmissionsProvider);
           ref.invalidate(memberPaymentsProvider);
+          await ref.read(gymPaymentInstructionsProvider.future).then((_) {}, onError: (_) {});
         },
-        child: SingleChildScrollView(
+        child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pageHorizontalPadding,
-            vertical: 16,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 1. Outstanding Fee Card & Quick Submit Action
-              instructionsAsync.when(
-                data: (instructions) => _buildDueBanner(context, instructions, isDark,
-                    underReview: submissionsAsync.valueOrNull?.any((s) => s.status == 'pending_review') ?? false),
-                loading: () => Container(
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface : Colors.white,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                  ),
-                  child: const Center(child: CircularProgressIndicator()),
-                ),
-                // Never fall back to sample payment details: members could pay the wrong account.
-                error: (_, __) => RepsiCard(
-                  padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 8, AppSpacing.pageHorizontalPadding, 32),
+          children: [
+            ...instructions.when(
+              data: (i) => [
+                _dueCard(i, underReview: sent.any((s) => s.status == 'pending_review')),
+                const SizedBox(height: 28),
+                _Heading(l.payWaysTitle),
+                _ways(i),
+              ],
+              loading: () => [
+                const RepsiSkeleton(height: 190, borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusCard))),
+                const SizedBox(height: 16),
+                const RepsiSkeleton(height: 260, borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusCard))),
+              ],
+              // Never fall back to sample payment details: members could pay the wrong account.
+              error: (_, __) => [
+                RepsiCard(
                   child: Row(children: [
-                    Expanded(
-                      child: Text("Couldn't load the gym's payment details. Check your connection and try again.",
-                          style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary)),
-                    ),
-                    TextButton(onPressed: () => ref.invalidate(gymPaymentInstructionsProvider), child: const Text('Retry')),
+                    Expanded(child: Text(l.payLoadFailed, style: AppTypography.bodySecondary.copyWith(color: p.textSecondary))),
+                    TextButton(onPressed: () => ref.invalidate(gymPaymentInstructionsProvider), child: Text(l.commonRetry)),
                   ]),
                 ),
-              ),
-
-              const SizedBox(height: 12),
-              const WhatsAppOptInTile(),
-              const SizedBox(height: 18),
-
-              // 2. Owner Payment Channels (QR Code, UPI, Bank Details)
-              instructionsAsync.when(
-                data: (instructions) => _buildOwnerPaymentChannels(context, instructions, isDark),
-                loading: () => const SizedBox.shrink(),
-                error: (_, __) => const SizedBox.shrink(),
-              ),
-
-              const SizedBox(height: 24),
-
-              // 3. Submitted Proofs & Review Queue
-              _buildSubmissionsSection(context, submissionsAsync, isDark),
-
-              const SizedBox(height: 24),
-
-              // 4. Completed Payment History
-              Text(
-                context.l10n.paymentHistoryHeader,
-                style: AppTypography.headingSmall.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              paymentsAsync.when(
-                data: (payments) {
-                  if (payments.isEmpty) {
-                    return RepsiCard(
-                      padding: const EdgeInsets.all(20),
-                      child: Center(
-                        child: Text(
-                          'No completed payments recorded yet.',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-
-                  return ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: payments.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final pay = payments[index];
-                      return RepsiCard(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.15),
-                              child: const Icon(LucideIcons.receipt, color: Color(0xFF10B981), size: 18),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    pay.title,
-                                    style: AppTypography.bodyMedium.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: isDark ? AppColors.darkText : context.palette.text,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    context.l10n.paymentRefLine(pay.receiptNumber, pay.paymentMethod),
-                                    style: AppTypography.caption.copyWith(
-                                      color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  '₹${pay.amount.toInt()}',
-                                  style: AppTypography.headingSmall.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    pay.status.toUpperCase(),
-                                    style: const TextStyle(
-                                      color: Color(0xFF10B981),
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            // Receipts exist for completed payments (and refunded ones, for the record).
-                            if (pay.id.isNotEmpty && (pay.status == 'success' || pay.status == 'refunded'))
-                              IconButton(
-                                tooltip: 'Download receipt',
-                                onPressed: _downloading.contains(pay.id) ? null : () => _downloadReceipt(pay.id),
-                                icon: _downloading.contains(pay.id)
-                                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                                    : const Icon(LucideIcons.download, size: 18),
-                              ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, __) => Text(context.l10n.commonErrorWithDetail(err.toString())),
-              ),
-
-              const SizedBox(height: 32),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const WhatsAppOptInTile(),
+            if (sent.isNotEmpty) ...[
+              const SizedBox(height: 28),
+              _Heading(l.payProofsTitle),
+              _RowsCard(children: [for (final s in sent) _proofRow(s)]),
             ],
-          ),
+            const SizedBox(height: 28),
+            _Heading(l.paymentHistoryHeader),
+            payments.when(
+              data: (items) => items.isEmpty
+                  ? RepsiCard(child: Text(l.payHistoryEmpty, style: AppTypography.bodySecondary.copyWith(color: p.textSecondary)))
+                  : _RowsCard(children: [for (final pay in items) _paymentRow(pay)]),
+              loading: () => const RepsiSkeleton(height: 120, borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusCard))),
+              error: (e, _) => RepsiCard(
+                child: Row(children: [
+                  Expanded(child: Text(errorText(e, l.payLoadFailed), style: AppTypography.bodySecondary.copyWith(color: p.textSecondary))),
+                  TextButton(onPressed: () => ref.invalidate(memberPaymentsProvider), child: Text(l.commonRetry)),
+                ]),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildDueBanner(BuildContext context, GymPaymentInstructions instructions, bool isDark,
-      {bool underReview = false}) {
-    final paid = instructions.amountDue <= 0;
-    final chipColor = paid ? const Color(0xFF10B981) : underReview ? const Color(0xFF3B82F6) : const Color(0xFFF59E0B);
-    final chipText = paid ? 'Nothing due' : underReview ? 'Under review' : 'Payment due';
+  /// The one strong moment on this page: what is owed, in the brand teal.
+  Widget _dueCard(GymPaymentInstructions i, {required bool underReview}) {
+    final l = context.l10n;
+    final paid = i.amountDue <= 0;
+    final soft = Colors.white.withValues(alpha: 0.82);
+    final (title, body) = paid
+        ? (l.payNothingDue, l.payNothingDueBody)
+        : underReview
+            ? (l.payUnderReview, l.payUnderReviewBody(i.gymName))
+            : (l.payDueNow, l.payDueBody(i.gymName));
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [const Color(0xFF2C221D), AppColors.darkSurface]
-              : [const Color(0xFFFFF7F2), Colors.white],
-        ),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.3),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(paid ? LucideIcons.circleCheck : underReview ? LucideIcons.clock : LucideIcons.wallet, size: 18, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(title, style: AppTypography.bodyMedium.copyWith(color: Colors.white, fontWeight: FontWeight.w600))),
+        ]),
+        if (!paid) ...[
+          const SizedBox(height: 10),
+          Text(_rupees(i.amountDue), style: AppTypography.headingLarge.copyWith(color: Colors.white, fontSize: 46, height: 1.05)),
+          const SizedBox(height: 2),
+          Text(i.planName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodySmall.copyWith(color: soft)),
+        ],
+        const SizedBox(height: 10),
+        Text(body, style: AppTypography.bodySmall.copyWith(color: soft, height: 1.45)),
+        if (!paid && !underReview && i.hasActiveMethods) ...[
+          const SizedBox(height: 18),
+          RepsiButton(
+            text: l.paySendProof,
+            leadingIcon: const Icon(LucideIcons.imageUp, size: 18),
+            onPressed: () => _sendProof(i),
           ),
         ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(0),
-                    ),
-                    child: const Icon(LucideIcons.creditCard, size: 16, color: AppColors.primary),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'MEMBERSHIP DUES',
-                    style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: chipColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(0),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(paid ? LucideIcons.circleCheck : LucideIcons.clock, size: 12, color: chipColor),
-                    const SizedBox(width: 4),
-                    Text(
-                      chipText,
-                      style: TextStyle(
-                        color: chipColor,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '₹${instructions.amountDue.toStringAsFixed(0)}',
-                style: AppTypography.headingLarge.copyWith(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 32,
-                  color: isDark ? AppColors.darkText : context.palette.text,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                '· ${instructions.planName}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySmall.copyWith(
-                  color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                ),
-              ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            paid
-                ? 'You have no fees due right now.'
-                : underReview
-                    ? 'Your payment proof is with the gym. You will get a notification when they verify it.'
-                    : 'Pay with the gym QR code, UPI or bank transfer below, then submit a screenshot of the payment.',
-            style: AppTypography.caption.copyWith(
-              color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-              height: 1.35,
-            ),
-          ),
-          if (!paid && !underReview) ...[
-            const SizedBox(height: 16),
-            RepsiButton(
-              text: 'Submit Payment Proof',
-              leadingIcon: const Icon(LucideIcons.uploadCloud, size: 18),
-              onPressed: () => _openSubmitProofModal(context, instructions),
-            ),
-          ],
-        ],
-      ),
+      ]),
     );
   }
 
-  Widget _buildOwnerPaymentChannels(BuildContext context, GymPaymentInstructions instructions, bool isDark) {
-    if (!instructions.hasActiveMethods) {
-      return RepsiCard(
-        padding: const EdgeInsets.all(16),
-        child: Text("Your gym hasn't added online payment details yet. Please pay at the front desk.",
-            style: AppTypography.bodySecondary.copyWith(color: context.palette.textSecondary)),
-      );
+  Widget _ways(GymPaymentInstructions i) {
+    final l = context.l10n;
+    final p = context.palette;
+    if (!i.hasActiveMethods) {
+      return RepsiCard(child: Text(l.payNoMethods(i.gymName), style: AppTypography.bodySecondary.copyWith(color: p.textSecondary)));
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'OWNER PAYMENT METHODS',
-              style: AppTypography.headingSmall.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
+    final name = i.upiName ?? i.gymName;
+    final hasQr = i.qrUrl != null || i.upiUri != null;
+    return _RowsCard(children: [
+      if (hasQr)
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(children: [
+            Container(
+              width: 212,
+              height: 212,
+              padding: const EdgeInsets.all(14),
+              // A code only scans when it is dark on white, so this stays white in dark mode too.
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                border: Border.all(color: AppColors.tealSoft, width: 6),
               ),
-            ),
-            Text(
-              instructions.gymName,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-
-        // QR Code Card (only when the gym uploaded one)
-        if (instructions.qrUrl != null)
-        RepsiCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(0),
-                    ),
-                    child: const Icon(LucideIcons.qrCode, color: Color(0xFF10B981), size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Scan Gym QR Code',
-                          style: AppTypography.bodyMedium.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: isDark ? AppColors.darkText : context.palette.text,
-                          ),
-                        ),
-                        Text(
-                          'Google Pay · PhonePe · Paytm · BHIM',
-                          style: AppTypography.caption.copyWith(
-                            color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // The gym's uploaded QR, fetched with the member's session.
-              Container(
-                height: 220,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E1E22) : const Color(0xFFF9FAFB),
-                  borderRadius: BorderRadius.circular(0),
-                  border: Border.all(
-                    color: isDark ? AppColors.darkBorder : context.palette.border,
-                  ),
-                ),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(0),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 6,
-                            ),
-                          ],
-                        ),
-                        child: SizedBox(
-                          width: 160,
-                          height: 160,
-                          child: Consumer(builder: (context, ref, _) {
-                            return ref.watch(merchantQrProvider).when(
-                                  data: (bytes) => bytes == null
-                                      ? const Icon(LucideIcons.qrCode, size: 64, color: Color(0xFF111827))
-                                      : Image.memory(bytes, fit: BoxFit.contain, gaplessPlayback: true),
-                                  loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                                  error: (_, __) => const Icon(LucideIcons.imageOff, size: 40, color: Color(0xFF9CA3AF)),
-                                );
-                          }),
-                        ),
+              child: i.qrUrl == null
+                  ? QrImageView(data: i.upiUri!, padding: EdgeInsets.zero)
+                  // The gym's own uploaded code, fetched with the member's session.
+                  : ref.watch(merchantQrProvider).when(
+                        data: (bytes) => bytes == null
+                            ? const Icon(LucideIcons.qrCode, size: 64, color: AppColors.text)
+                            : Image.memory(bytes, fit: BoxFit.contain, gaplessPlayback: true),
+                        loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                        error: (_, __) => const Icon(LucideIcons.imageOff, size: 40, color: AppColors.textDisabled),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Scan & Pay to ${instructions.upiName ?? instructions.gymName}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF6B7280),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            ),
+            const SizedBox(height: 14),
+            Text(l.payScanTitle(name), textAlign: TextAlign.center,
+                style: AppTypography.bodyMedium.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text(l.payScanBody, textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+            if (!kIsWeb && i.upiUri != null) ...[
+              const SizedBox(height: 16),
+              RepsiButton(
+                text: l.payOpenUpi,
+                variant: RepsiButtonVariant.outline,
+                leadingIcon: const Icon(LucideIcons.smartphone, size: 18),
+                onPressed: () => _openUpi(i.upiUri!),
               ),
             ],
-          ),
+          ]),
         ),
+      if (i.upiId != null) _copyRow(LucideIcons.atSign, l.payUpiId, i.upiId!),
+      if (i.upiPhone != null) _copyRow(LucideIcons.phone, l.payUpiNumber, i.upiPhone!),
+      if (i.bankAccountNumber != null)
+        _copyRow(LucideIcons.landmark, [l.payBankAccount, i.bankName ?? i.bankAccountName].whereType<String>().join(', '), i.bankAccountNumber!,
+            what: l.payBankAccount),
+      if (i.bankAccountNumber != null && (i.bankIfsc ?? '').isNotEmpty) _copyRow(LucideIcons.hash, l.payIfsc, i.bankIfsc!),
+    ]);
+  }
 
-        const SizedBox(height: 10),
-
-        // UPI ID Row
-        if (instructions.upiId != null)
-          RepsiCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  child: const Icon(LucideIcons.smartphone, color: AppColors.primary, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Gym UPI ID',
-                        style: AppTypography.caption.copyWith(
-                          color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        instructions.upiId!,
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.darkText : context.palette.text,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(LucideIcons.copy, size: 18),
-                  tooltip: 'Copy UPI ID',
-                  onPressed: () => _copyToClipboard(context, instructions.upiId!, 'UPI ID'),
-                ),
-              ],
-            ),
-          ),
-
-        if (instructions.upiPhone != null) const SizedBox(height: 10),
-        if (instructions.upiPhone != null)
-          RepsiCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                  child: const Icon(LucideIcons.phone, color: AppColors.primary, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'UPI number (GPay / PhonePe / Paytm)',
-                        style: AppTypography.caption.copyWith(
-                          color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        instructions.upiPhone!,
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.darkText : context.palette.text,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(LucideIcons.copy, size: 18),
-                  tooltip: 'Copy UPI number',
-                  onPressed: () => _copyToClipboard(context, instructions.upiPhone!, 'UPI ID'),
-                ),
-              ],
-            ),
-          ),
-
-        const SizedBox(height: 10),
-
-        // Bank Details Card (only when the gym added bank details)
-        if (instructions.bankAccountNumber != null)
-        RepsiCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(0),
-                    ),
-                    child: const Icon(LucideIcons.landmark, color: Color(0xFF3B82F6), size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          instructions.bankName ?? 'Direct Bank Transfer',
-                          style: AppTypography.bodyMedium.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: isDark ? AppColors.darkText : context.palette.text,
-                          ),
-                        ),
-                        Text(
-                          instructions.bankAccountName ?? instructions.gymName,
-                          style: AppTypography.caption.copyWith(
-                            color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              const Divider(height: 1),
-              const SizedBox(height: 12),
-              _buildDetailRow(
-                context,
-                'Account Number',
-                instructions.bankAccountNumber!,
-                onCopy: () => _copyToClipboard(context, instructions.bankAccountNumber!, 'Account number'),
-                isDark: isDark,
-              ),
-              const SizedBox(height: 8),
-              _buildDetailRow(
-                context,
-                'IFSC Code',
-                instructions.bankIfsc ?? '',
-                onCopy: () => _copyToClipboard(context, instructions.bankIfsc ?? '', 'IFSC Code'),
-                isDark: isDark,
-              ),
-            ],
-          ),
+  Widget _copyRow(IconData icon, String label, String value, {String? what}) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 10, 8, 10),
+      child: Row(children: [
+        Icon(icon, size: 20, color: p.textSecondary),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+            Text(value, style: AppTypography.bodyMedium.copyWith(color: p.text, fontWeight: FontWeight.w600)),
+          ]),
         ),
-      ],
+        IconButton(
+          icon: Icon(LucideIcons.copy, size: 18, color: p.primaryDark),
+          tooltip: context.l10n.payCopy(what ?? label),
+          onPressed: () => _copy(value, what ?? label),
+        ),
+      ]),
     );
   }
 
-  Widget _buildDetailRow(
-    BuildContext context,
-    String label,
-    String value, {
-    required VoidCallback onCopy,
-    required bool isDark,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-          ),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              value,
-              style: AppTypography.bodySmall.copyWith(
-                fontWeight: FontWeight.w700,
-                fontFamily: 'monospace',
-                color: isDark ? AppColors.darkText : context.palette.text,
-              ),
-            ),
-            const SizedBox(width: 4),
-            InkWell(
-              onTap: onCopy,
-              borderRadius: BorderRadius.circular(4),
-              child: const Padding(
-                padding: EdgeInsets.all(4),
-                child: Icon(LucideIcons.copy, size: 14, color: AppColors.primary),
-              ),
-            ),
-          ],
-        ),
-      ],
+  String _mode(String raw) {
+    final l = context.l10n;
+    return switch (raw.toLowerCase()) {
+      'upi' => l.payModeUpi,
+      'bank_transfer' => l.payModeBank,
+      'qr' => l.payModeQr,
+      'cash' => l.payModeCash,
+      _ => raw,
+    };
+  }
+
+  Widget _proofRow(PaymentSubmissionItem s) {
+    final l = context.l10n;
+    final p = context.palette;
+    final (color, label) = switch (s.status) {
+      'pending_review' => (p.warning, l.payUnderReview),
+      'approved' => (p.success, l.payProofApproved),
+      _ => (p.error, l.payProofRejected),
+    };
+    return _MoneyRow(
+      title: '${_rupees(s.amount)}, ${_mode(s.paymentMethod)}',
+      subtitle: s.status == 'rejected' && (s.rejectionReason ?? '').isNotEmpty
+          ? s.rejectionReason!
+          : (s.transactionRef ?? '').isNotEmpty
+              ? l.payRefNumber(s.transactionRef!)
+              : l.payScreenshotSent,
+      trailing: Text(label, style: AppTypography.bodySmall.copyWith(color: color, fontWeight: FontWeight.w700)),
     );
   }
 
-  Widget _buildSubmissionsSection(
-    BuildContext context,
-    AsyncValue<List<PaymentSubmissionItem>> submissionsAsync,
-    bool isDark,
-  ) {
-    return submissionsAsync.when(
-      data: (subs) {
-        if (subs.isEmpty) return const SizedBox.shrink();
+  Widget _paymentRow(MemberPayment pay) {
+    final l = context.l10n;
+    final p = context.palette;
+    final refunded = pay.status == 'refunded';
+    // Receipts exist for completed payments (and refunded ones, for the record).
+    final hasReceipt = pay.id.isNotEmpty && (pay.status == 'success' || refunded);
+    return _MoneyRow(
+      title: pay.title,
+      subtitle: l.paymentRefLine(pay.receiptNumber, _mode(pay.paymentMethod)),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(_rupees(pay.amount), style: AppTypography.bodyMedium.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+          Text(refunded ? l.payRefunded : pay.status == 'success' ? l.payPaidLabel : pay.status,
+              style: AppTypography.caption.copyWith(color: pay.status == 'success' ? p.success : p.textSecondary, fontWeight: FontWeight.w600)),
+        ]),
+        if (hasReceipt)
+          IconButton(
+            tooltip: l.payDownloadReceipt,
+            onPressed: _downloading.contains(pay.id) ? null : () => _downloadReceipt(pay.id),
+            icon: _downloading.contains(pay.id)
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : Icon(LucideIcons.download, size: 18, color: p.primaryDark),
+          ),
+      ]),
+    );
+  }
+}
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'PAYMENT PROOFS & VERIFICATION STATUS',
-              style: AppTypography.headingSmall.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 10),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: subs.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final sub = subs[index];
-                final isPending = sub.status == 'pending_review';
-                final isApproved = sub.status == 'approved';
+class _Heading extends StatelessWidget {
+  final String text;
+  const _Heading(this.text);
 
-                final statusColor = isPending
-                    ? const Color(0xFFF59E0B)
-                    : isApproved
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFFEF4444);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(text, style: AppTypography.headingSmall.copyWith(color: context.palette.text)),
+      );
+}
 
-                final statusLabel = isPending
-                    ? 'Pending Review'
-                    : isApproved
-                        ? 'Payment Verified'
-                        : 'Rejected';
+/// One card holding several rows, so a list reads as one thing rather than a stack of boxes.
+class _RowsCard extends StatelessWidget {
+  final List<Widget> children;
+  const _RowsCard({required this.children});
 
-                return RepsiCard(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: statusColor.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(0),
-                        ),
-                        child: Icon(
-                          isPending
-                              ? LucideIcons.clock
-                              : isApproved
-                                  ? LucideIcons.checkCircle2
-                                  : LucideIcons.xCircle,
-                          color: statusColor,
-                          size: 18,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '₹${sub.amount.toInt()} via ${sub.paymentMethod.toUpperCase()}',
-                              style: AppTypography.bodyMedium.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: isDark ? AppColors.darkText : context.palette.text,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              sub.transactionRef != null && sub.transactionRef!.isNotEmpty
-                                  ? 'UTR: ${sub.transactionRef}'
-                                  : 'Screenshot proof submitted',
-                              style: AppTypography.caption.copyWith(
-                                color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: statusColor.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(0),
-                        ),
-                        child: Text(
-                          statusLabel,
-                          style: TextStyle(
-                            color: statusColor,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ],
-        );
-      },
-      loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
+  @override
+  Widget build(BuildContext context) => RepsiCard(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      );
+}
+
+class _MoneyRow extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final Widget trailing;
+  const _MoneyRow({required this.title, required this.subtitle, required this.trailing});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 12, 14, 12),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: AppTypography.bodyMedium.copyWith(color: p.text, fontWeight: FontWeight.w600)),
+            Text(subtitle, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+          ]),
+        ),
+        const SizedBox(width: 10),
+        trailing,
+      ]),
     );
   }
 }
@@ -904,15 +428,14 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
       if (read['read'] != true) return;
       if (utr != null && _utrCtrl.text.trim().isEmpty) _utrCtrl.text = utr;
       _scanNote = [
-        if (amount != null) '₹${amount.toStringAsFixed(amount.truncateToDouble() == amount ? 0 : 2)}',
+        if (amount != null) _rupees(amount),
         if (utr != null) 'UTR $utr',
         if (read['paid_on'] != null) '${read['paid_on']}',
-      ].join(' · ');
+      ].join(', ');
       if (read['status'] == 'failed' || read['status'] == 'pending') {
-        _scanWarning = 'This screenshot shows the payment as ${read['status']}. Send a screenshot of a successful payment.';
+        _scanWarning = context.l10n.payWarnFailed;
       } else if (amount != null && due > 0 && (amount - due).abs() > 0.5) {
-        _scanWarning = 'The screenshot shows ₹${amount.toStringAsFixed(0)}, but your dues are ₹${due.toStringAsFixed(0)}. '
-            'The gym will check it before approving.';
+        _scanWarning = context.l10n.payWarnAmount(amount.toStringAsFixed(0), due.toStringAsFixed(0));
       }
     });
   }
@@ -934,13 +457,13 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
   Future<void> _handleSubmit() async {
     final amount = double.tryParse(_amountCtrl.text.trim());
     if (amount == null || amount <= 0) {
-      setState(() => _error = 'Enter the amount you paid.');
+      setState(() => _error = context.l10n.payErrAmount);
       return;
     }
 
     final receipt = _receipt;
     if (receipt == null) {
-      setState(() => _error = 'Attach a screenshot or photo of your payment receipt.');
+      setState(() => _error = context.l10n.payErrReceipt);
       return;
     }
 
@@ -969,238 +492,115 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
         _isSubmitting = false;
         _error = e is ApiError
             ? e.message
-            : 'Could not submit your proof. Check your connection and try again.';
+            : context.l10n.payErrSend;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final l = context.l10n;
+    final p = context.palette;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final hasReceipt = _receipt != null;
+
+    Widget label(String text) => Padding(
+          padding: const EdgeInsets.only(top: 18, bottom: 8),
+          child: Text(text, style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w600)),
+        );
 
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+        color: p.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(0),
-                      ),
-                      child: const Icon(LucideIcons.fileCheck2, size: 18, color: AppColors.primary),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Submit Payment Proof',
-                      style: AppTypography.headingSmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? AppColors.darkText : Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  icon: const Icon(LucideIcons.x, size: 20),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Amount Paid
-            Text(
-              'Amount Paid (₹)',
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isDark ? AppColors.darkTextSecondary : Colors.black54,
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _amountCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                prefixText: '₹ ',
-                filled: true,
-                fillColor: isDark ? AppColors.darkBackground : const Color(0xFFF9FAFB),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(0),
-                  borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : Colors.grey.shade300,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 14),
-
-            // Payment Mode Selector
-            Text(
-              'Payment Mode Used',
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isDark ? AppColors.darkTextSecondary : Colors.black54,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              children: [
-                _buildModeChip('upi', 'UPI / GPay / PhonePe'),
-                _buildModeChip('bank_transfer', 'Bank Transfer'),
-                _buildModeChip('qr', 'QR Scan'),
-                _buildModeChip('cash', 'Cash to Trainer'),
-              ],
-            ),
-
-            const SizedBox(height: 14),
-
-            // Transaction Reference / UTR
-            Text(
-              'Transaction Ref / UTR Number',
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isDark ? AppColors.darkTextSecondary : Colors.black54,
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _utrCtrl,
-              decoration: InputDecoration(
-                hintText: 'e.g. 12-digit UPI UTR number or Bank Ref',
-                hintStyle: TextStyle(
-                  fontSize: 13,
-                  color: isDark ? AppColors.darkTextSecondary : Colors.grey.shade400,
-                ),
-                filled: true,
-                fillColor: isDark ? AppColors.darkBackground : const Color(0xFFF9FAFB),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(0),
-                  borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : Colors.grey.shade300,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 14),
-
-            // Receipt: the owner checks this against their bank/UPI statement.
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(child: Text(l.paySendProof, style: AppTypography.heading.copyWith(color: p.text))),
+              IconButton(tooltip: l.commonClose, icon: const Icon(LucideIcons.x, size: 20), onPressed: () => Navigator.pop(context)),
+            ]),
+            const SizedBox(height: 12),
+            // The screenshot comes first: the server reads the amount and reference off it.
             RepsiPress(
               onTap: _isSubmitting ? null : _pickReceipt,
               child: Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: (_receipt == null ? AppColors.primary : const Color(0xFF10B981)).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(0),
-                  border: Border.all(
-                    color: (_receipt == null ? AppColors.primary : const Color(0xFF10B981)).withValues(alpha: 0.35),
-                  ),
+                  color: hasReceipt ? p.surfaceSubtle : p.primarySoft,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                 ),
-                child: Row(
-                  children: [
-                    if (_receipt != null)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(0),
-                        child: Image.memory(_receipt!, width: 40, height: 40, fit: BoxFit.cover),
-                      )
-                    else
-                      const Icon(LucideIcons.imagePlus, size: 22, color: AppColors.primary),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _receipt == null ? 'Attach payment screenshot' : 'Receipt attached',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: _receipt == null ? AppColors.primary : const Color(0xFF10B981),
-                            ),
-                          ),
-                          Text(
-                            _receipt == null
-                                ? 'Required. JPG or PNG, up to 10 MB.'
-                                : _scanning
-                                    ? 'Reading the screenshot…'
-                                    : _scanNote != null && _scanNote!.isNotEmpty
-                                        ? 'Read: $_scanNote'
-                                        : (_receiptName ?? 'receipt'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isDark ? AppColors.darkTextSecondary : const Color(0xFF6B7280),
-                            ),
-                          ),
-                        ],
+                child: Row(children: [
+                  if (hasReceipt)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
+                      child: Image.memory(_receipt!, width: 48, height: 48, fit: BoxFit.cover),
+                    )
+                  else
+                    Icon(LucideIcons.imagePlus, size: 26, color: p.primaryDark),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(hasReceipt ? l.payAttached : l.payAttach,
+                          style: AppTypography.bodyMedium.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                      Text(
+                        !hasReceipt
+                            ? l.payAttachBody
+                            : _scanning
+                                ? l.payReading
+                                : (_scanNote ?? '').isNotEmpty
+                                    ? l.payReadResult(_scanNote!)
+                                    : (_receiptName ?? ''),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption.copyWith(color: p.textSecondary),
                       ),
-                    ),
-                    Text(
-                      _receipt == null ? 'Choose' : 'Change',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
-                    ),
-                  ],
-                ),
+                    ]),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(hasReceipt ? l.payChange : l.payChoose,
+                      style: AppTypography.bodySmall.copyWith(color: p.primaryDark, fontWeight: FontWeight.w700)),
+                ]),
               ),
             ),
-            if (_scanWarning != null) ...[
-              const SizedBox(height: 10),
-              Text(_scanWarning!, style: const TextStyle(fontSize: 12.5, color: Color(0xFFB45309), fontWeight: FontWeight.w600)),
-            ],
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(fontSize: 12.5, color: Color(0xFFEF4444), fontWeight: FontWeight.w600)),
-            ],
-
-            const SizedBox(height: 20),
-
-            RepsiButton(
-              text: 'Submit Proof for Verification',
-              isLoading: _isSubmitting,
-              onPressed: _handleSubmit,
+            if (_scanWarning != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(_scanWarning!, style: AppTypography.bodySmall.copyWith(color: p.warning, fontWeight: FontWeight.w600)),
+              ),
+            label(l.payAmountPaid),
+            TextField(
+              controller: _amountCtrl,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(prefixText: '₹ '),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildModeChip(String key, String label) {
-    final isSelected = _selectedMethod == key;
-    return RepsiPress(
-      onTap: () => setState(() => _selectedMethod = key),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.grey.shade400,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: isSelected ? Colors.white : Colors.grey.shade600,
-          ),
+            label(l.payHowPaid),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final (key, name) in [
+                ('upi', l.payModeUpi),
+                ('qr', l.payModeQr),
+                ('bank_transfer', l.payModeBank),
+                ('cash', l.payModeCash),
+              ])
+                ChoiceChip(
+                  label: Text(name),
+                  selected: _selectedMethod == key,
+                  onSelected: (_) => setState(() => _selectedMethod = key),
+                ),
+            ]),
+            label(l.payUtr),
+            TextField(controller: _utrCtrl, decoration: InputDecoration(hintText: l.payUtrHint)),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Text(_error!, style: AppTypography.bodySmall.copyWith(color: p.error, fontWeight: FontWeight.w600)),
+              ),
+            const SizedBox(height: 22),
+            RepsiButton(text: l.paySendProof, isLoading: _isSubmitting, onPressed: _handleSubmit),
+          ]),
         ),
       ),
     );

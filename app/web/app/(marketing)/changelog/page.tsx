@@ -181,7 +181,7 @@ export default function Page() {
       <main className="flex-1 px-6 pt-32 pb-24">
         <FadeIn>
           <header className="mx-auto max-w-3xl text-center">
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-[var(--text)] mb-4">What&apos;s New</h1>
+            <h1 className="text-4xl sm:text-5xl font-bold text-[var(--text)] mb-4">What&apos;s New</h1>
             <p className="text-lg text-[var(--text-muted)] leading-relaxed">
               Updates, improvements and fixes in Repsi. Installed apps update themselves; the web app at{" "}
               <a href="https://my.repsi.app" className="font-semibold text-[var(--primary)] hover:underline">
@@ -208,7 +208,7 @@ export default function Page() {
                     )}
                     <time className="text-sm text-[var(--text-muted)]">{r.date}</time>
                   </div>
-                  <h2 className="mt-4 text-xl sm:text-2xl font-bold tracking-tight text-[var(--text)] text-balance">{r.title}</h2>
+                  <h2 className="mt-4 text-xl sm:text-2xl font-bold text-[var(--text)] text-balance">{r.title}</h2>
                   <ul className="mt-5 space-y-3 text-[var(--text-muted)] leading-relaxed">
                     {r.items.map((item) => (
                       <li key={item} className="flex gap-3">

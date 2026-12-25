@@ -6,6 +6,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../data/member_sections.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Sections a gym groups members into: built-ins plus the owner's own (e.g. "Day scholar 18-21",
 /// "Morning batch"). A no-fee section makes new members in it fee-exempt by default; a monthly fee
@@ -130,7 +131,7 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
     final p = context.palette;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: p.cardBorder),
       child: ListTile(
         leading: Icon(s.builtin ? LucideIcons.lock : LucideIcons.tag, size: 18, color: p.textSecondary),
         title: Text(s.label,

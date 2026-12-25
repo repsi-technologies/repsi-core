@@ -5,9 +5,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../app/theme/repsi_palette.dart';
+import '../../app/theme/app_spacing.dart';
 
-/// Building blocks for the dark, single-accent dashboard look (home and the main tabs):
-/// rounded bordered cards, orange icons, section headers with an orange action link.
+/// Building blocks for the home and main tab screens: white rounded cards on the pale ground, section
+/// headers with an accent action link.
 
 final _nf = NumberFormat.decimalPattern();
 
@@ -26,7 +27,7 @@ class DashPageHeader extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: AppTypography.heading.copyWith(fontSize: 24, fontWeight: FontWeight.w800, color: p.text)),
+            Text(title, style: AppTypography.heading.copyWith(color: p.text)),
             if (subtitle != null)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
@@ -54,7 +55,7 @@ class DashHeaderAction extends StatelessWidget {
       return TextButton.icon(
         onPressed: onTap,
         icon: Icon(icon, size: 16, color: AppColors.primary),
-        label: Text(label!, style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+        label: Text(label!, style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w700)),
       );
     }
     return IconButton(tooltip: tooltip, onPressed: onTap, icon: Icon(icon, color: AppColors.primary, size: 22));
@@ -73,10 +74,10 @@ class DashPill extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: active ? p.primarySoft : p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: active ? p.primarySoft : p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: active ? AppColors.primary : p.textMuted), const SizedBox(width: 4)],
-        Text(label, style: AppTypography.caption.copyWith(color: active ? AppColors.primary : p.textSecondary, fontWeight: FontWeight.w700, fontSize: 11)),
+        Text(label, style: AppTypography.caption.copyWith(color: active ? p.primaryDark : p.textSecondary, fontWeight: FontWeight.w700)),
       ]),
     );
   }
@@ -93,21 +94,21 @@ class DashChoiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final fg = filled ? Colors.white : p.text;
+    final fg = filled ? AppColors.onPrimary : p.text;
     return Material(
       color: filled ? AppColors.primary : p.surface,
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(0),
-            border: Border.all(color: filled ? AppColors.primary : p.border),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            border: filled ? null : p.cardBorder,
           ),
           child: Column(children: [
-            Icon(icon, size: 20, color: filled ? Colors.white : AppColors.primary),
+            Icon(icon, size: 20, color: filled ? AppColors.onPrimary : AppColors.primary),
             const SizedBox(height: 4),
             Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: fg, fontWeight: FontWeight.w700)),
           ]),
@@ -160,7 +161,7 @@ class AnimatedCount extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
         tween: Tween(end: value.toDouble()),
-        duration: const Duration(milliseconds: 900),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 900),
         curve: Curves.easeOutCubic,
         builder: (_, v, __) => Text((format ?? _nf.format)(v.round()), style: style),
       );
@@ -179,7 +180,7 @@ class DashBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(height),
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: value.clamp(0.0, 1.0)),
-        duration: const Duration(milliseconds: 1000),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1000),
         curve: Curves.easeOutCubic,
         builder: (_, v, __) => LinearProgressIndicator(
           value: v,
@@ -202,34 +203,14 @@ class DashCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final light = Theme.of(context).brightness == Brightness.light;
-    // Light mode: white cards on a warm off-white page need a soft lift, not just a hairline,
-    // or the page reads flat and washed out. Dark mode keeps the border only.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(0),
-        boxShadow: light
-            ? const [
-                BoxShadow(color: Color(0x0A17191C), blurRadius: 2, offset: Offset(0, 1)),
-                BoxShadow(color: Color(0x0F17191C), blurRadius: 18, offset: Offset(0, 6)),
-              ]
-            : null,
+    return Material(
+      color: p.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        side: light ? BorderSide.none : BorderSide(color: p.border),
       ),
-      child: Material(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(0),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(0),
-              border: Border.all(color: light ? p.border.withValues(alpha: 0.7) : p.border),
-            ),
-            child: child,
-          ),
-        ),
-      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
     );
   }
 }
@@ -245,15 +226,15 @@ class DashSectionHeader extends StatelessWidget {
     final p = context.palette;
     return Row(
       children: [
-        Expanded(child: Text(title, style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700, fontSize: 16))),
+        Expanded(child: Text(title, style: AppTypography.headingMedium.copyWith(color: p.text, fontSize: 20))),
         if (action != null)
           InkWell(
             onTap: onAction,
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(action!, style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                Text(action!, style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w700)),
                 const SizedBox(width: 2),
                 const Icon(LucideIcons.arrowRight, size: 14, color: AppColors.primary),
               ]),
@@ -271,7 +252,7 @@ class DashIconBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 44,
         height: 44,
-        decoration: BoxDecoration(color: context.palette.primarySoft, borderRadius: BorderRadius.circular(0)),
+        decoration: BoxDecoration(color: context.palette.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
         child: Icon(icon, color: AppColors.primary, size: 22),
       );
 }

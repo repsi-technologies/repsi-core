@@ -48,7 +48,7 @@ class WorkoutDashboardView extends StatelessWidget {
               icon: const Icon(Icons.menu_book_rounded, size: 16, color: AppColors.primary),
               label: Text(
                 context.l10n.exerciseLibrary,
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 13),
+                style: TextStyle(color: context.palette.primaryDark, fontWeight: FontWeight.w700, fontSize: 13),
               ),
             ),
           ),
@@ -82,7 +82,7 @@ class WorkoutDashboardView extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                               color: context.palette.primarySoft,
-                              borderRadius: BorderRadius.circular(0),
+                              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -146,8 +146,8 @@ class WorkoutDashboardView extends StatelessWidget {
                             icon: const Icon(Icons.menu_book_rounded, size: 16, color: AppColors.primary),
                             label: Text(
                               context.l10n.exerciseLibrary,
-                              style: const TextStyle(
-                                color: AppColors.primary,
+                              style: TextStyle(
+                                color: context.palette.primaryDark,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13,
                               ),
@@ -155,7 +155,7 @@ class WorkoutDashboardView extends StatelessWidget {
                             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), 
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                               side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                             ),
                           ),
                         ],
@@ -192,12 +192,12 @@ class WorkoutDashboardView extends StatelessWidget {
                       child: Row(
                         children: [
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                             child: ExerciseDemonstrationMedia(
                               exerciseName: ex['name'] as String,
                               width: 64,
                               height: 64,
-                              borderRadius: BorderRadius.circular(0),
+                              borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                               showControls: false,
                             ),
                           ),
@@ -221,7 +221,7 @@ class WorkoutDashboardView extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
                                         color: context.palette.primarySoft,
-                                        borderRadius: BorderRadius.circular(0),
+                                        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                       ),
                                       child: Text(
                                         '${ex['sets']}',

@@ -3111,18 +3111,6 @@ export const repsiApi = {
     }
   },
 
-  async deleteSuperAdminUser(id: string): Promise<any> {
-    const res = await fetch(`${API_BASE}/superadmin/users/${id}`, {
-      method: "DELETE",
-      headers: { ...getAuthHeader() },
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || "Failed to permanently delete user");
-    }
-    return await res.json();
-  },
-
   async getSuperAdminSystemHealth(): Promise<any> {
     try {
       const res = await fetch(`${API_BASE}/superadmin/system-health`, {
@@ -3395,9 +3383,9 @@ export const repsiApi = {
 
   async getSuperAdminGymSubscriptions(params?: { q?: string; status?: string; plan?: string; filter_type?: string }): Promise<any[]> {
     const sp = new URLSearchParams();
-    if (params?.q) sp.set("q", params.q);
-    if (params?.status && params.status !== "all") sp.set("status", params.status);
-    if (params?.plan && params.plan !== "all") sp.set("plan", params.plan);
+    if (params?.q) sp.set("query", params.q);
+    if (params?.status && params.status !== "all") sp.set("status_filter", params.status);
+    if (params?.plan && params.plan !== "all") sp.set("plan_filter", params.plan);
     if (params?.filter_type && params.filter_type !== "all") sp.set("filter_type", params.filter_type);
     const query = sp.toString() ? `?${sp.toString()}` : "";
 
@@ -3405,8 +3393,27 @@ export const repsiApi = {
       headers: { ...getAuthHeader() },
       cache: "no-store",
     });
-    if (!res.ok) return [];
-    return await res.json();
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "Could not load the gyms.");
+    // One flat row per gym for the table.
+    return ((await res.json()) as any[]).map((g) => ({
+      workspace_id: g.workspace_id,
+      workspace_name: g.gym_name,
+      workspace_slug: g.gym_slug,
+      owner_name: g.owner_name,
+      owner_email: g.owner_email,
+      subscription_id: g.subscription?.id,
+      plan_code: g.subscription?.plan_code,
+      plan_name: g.subscription?.plan_name,
+      status: g.subscription?.status,
+      billing_cycle: g.subscription?.billing_cycle,
+      is_complimentary: g.subscription?.is_complimentary,
+      expires_at: g.subscription?.is_complimentary ? g.subscription?.complimentary_until
+        : g.subscription?.status === "trialing" ? g.subscription?.trial_end : g.subscription?.current_period_end,
+      active_members_count: g.usage?.members?.current ?? 0,
+      member_limit: g.usage?.members?.unlimited ? -1 : g.usage?.members?.limit,
+      active_trainers_count: g.usage?.trainers?.current ?? 0,
+      trainer_limit: g.usage?.trainers?.unlimited ? -1 : g.usage?.trainers?.limit,
+    }));
   },
 
   async getSuperAdminGymSubscription(workspaceId: string): Promise<any> {
@@ -3453,7 +3460,7 @@ export const repsiApi = {
     return await res.json();
   },
 
-  async grantSuperAdminComplimentary(workspaceId: string, data: { days?: number; is_permanent?: boolean; reason: string }): Promise<any> {
+  async grantSuperAdminComplimentary(workspaceId: string, data: { days?: number; is_indefinite?: boolean; reason: string }): Promise<any> {
     const res = await fetch(`${API_BASE}/superadmin/subscriptions/gyms/${workspaceId}/complimentary`, {
       method: "POST",
       headers: {

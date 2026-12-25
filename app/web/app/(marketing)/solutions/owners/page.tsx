@@ -1,27 +1,20 @@
-import { MarketingNav } from "@/components/marketing/marketing-nav";
-import { MarketingFooter } from "@/components/marketing/marketing-footer";
-import { FadeIn } from "@/components/ui/fade-in";
+import type { Metadata } from "next";
+
+import { DetailPage } from "@/components/marketing/detail-page";
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({ title: "Repsi for gym owners", description: "See income, dues, visits and staff for every branch, from your phone.", path: "/solutions/owners" });
 
 export default function Page() {
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased flex flex-col">
-      <MarketingNav />
-      
-      <main className="flex-1 flex flex-col items-center justify-center py-32 px-6 text-center relative overflow-hidden">
-        {/* Soft background glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--primary-soft)]/70 rounded-full blur-[100px] pointer-events-none -z-10" />
-        
-        <FadeIn>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--text)] mb-6">
-            Repsi for Gym Owners
-          </h1>
-          <p className="text-lg sm:text-xl text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">
-            Get a bird's-eye view of your business health, revenue metrics, and member retention.
-          </p>
-        </FadeIn>
-      </main>
-
-      <MarketingFooter />
-    </div>
+    <DetailPage
+      title="Repsi for gym owners"
+      intro="Open the app and know how the gym is doing, even when you are not there."
+      photo="owner"
+      sections={[
+        { title: "Money without a notebook", text: "What came in today, how it was paid and who still owes you.", points: ["Numbered receipts", "Cash drawer count at closing"], shot: "payments" },
+        { title: "The few things that need you", text: "Plans ending this week, join requests and payments waiting for your yes.", points: ["Your team sees only what their role allows", "Changes are kept as history"], shot: "reports" },
+      ]}
+    />
   );
 }

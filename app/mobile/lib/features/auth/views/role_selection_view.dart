@@ -119,7 +119,7 @@ class RoleSelectionView extends ConsumerWidget {
                     title: context.l10n.roleAdminTitle,
                     subtitle: context.l10n.roleAdminDesc,
                     tag: context.l10n.roleAdminBadge,
-                    iconBgColor: const Color(0xFFF3E8FF),
+                    iconBgColor: context.palette.primarySoft,
                     onTap: () => _selectRole(context, ref, 'ADMIN'),
                   ),
                 ),
@@ -163,7 +163,7 @@ class _RoleCard extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: iconBgColor,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -197,7 +197,7 @@ class _RoleCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: context.palette.primarySoft,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                           ),
                           child: Text(
                             tag!,

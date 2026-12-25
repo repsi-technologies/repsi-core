@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../shared/models/user_model.dart';
 import '../animations/repsi_motion.dart';
@@ -86,7 +85,8 @@ class RepsiBottomNav extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: palette.surface,
-        border: Border(top: BorderSide(color: palette.border, width: 1.0)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [BoxShadow(color: palette.shadow, blurRadius: 24, offset: const Offset(0, -4))],
       ),
       child: SafeArea(
         top: false,
@@ -95,18 +95,20 @@ class RepsiBottomNav extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final slot = constraints.maxWidth / items.length;
-              final pillWidth = (slot - 16).clamp(40.0, 72.0);
+              final pillWidth = (slot - 16).clamp(40.0, 60.0);
               return Stack(
                 children: [
-                  // Orange bar that slides along the top edge to the selected tab.
+                  // Peach pill that slides behind the selected tab's icon.
                   AnimatedPositioned(
                     duration: RepsiMotion.nav,
                     curve: RepsiMotion.easeOut,
-                    top: 0,
+                    top: 7,
                     left: slot * currentIndex + (slot - pillWidth) / 2,
                     width: pillWidth,
-                    height: 4,
-                    child: const ColoredBox(color: AppColors.primary),
+                    height: 32,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: palette.primarySoft, borderRadius: BorderRadius.circular(16)),
+                    ),
                   ),
                   Row(
                     children: List.generate(items.length, (index) {
@@ -146,7 +148,7 @@ class _RepsiNavItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final color = isSelected ? palette.text : palette.textMuted;
+    final color = isSelected ? palette.primaryDark : palette.textMuted;
 
     return Semantics(
       selected: isSelected,
@@ -164,7 +166,7 @@ class _RepsiNavItemWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedScale(
-                scale: isSelected ? 1.1 : 1.0,
+                scale: isSelected ? 1.06 : 1.0,
                 duration: RepsiMotion.nav,
                 curve: RepsiMotion.easeBack,
                 child: AnimatedSwitcher(

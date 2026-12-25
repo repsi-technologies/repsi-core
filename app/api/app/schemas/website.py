@@ -81,6 +81,9 @@ class WebsiteResponse(BaseModel):
     template_id: str
     template: Optional[str] = None
     is_published: bool
+    # Set when Repsi turned the public site off; the owner can still edit it.
+    blocked_at: Optional[datetime] = None
+    blocked_reason: Optional[str] = None
     published_at: Optional[datetime] = None
 
     title: str

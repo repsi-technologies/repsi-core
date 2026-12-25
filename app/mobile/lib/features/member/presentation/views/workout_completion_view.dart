@@ -6,6 +6,7 @@ import '../../../../shared/widgets/repsi_button.dart';
 import '../../../../shared/widgets/repsi_card.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/repsi_palette.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 class WorkoutCompletionView extends StatefulWidget {
   final int durationSeconds;
@@ -83,9 +84,9 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFEF3C7),
-                borderRadius: BorderRadius.circular(0),
-                border: Border.all(color: const Color(0xFFFDE68A)),
+                color: context.palette.warningSoft,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                border: Border.all(color: context.palette.warningSoft),
               ),
               child: Row(
                 children: [
@@ -98,7 +99,7 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
                         Text(
                           context.l10n.streakPlusOne,
                           style: TextStyle(
-                            color: Color(0xFFB45309),
+                            color: context.palette.warning,
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
                           ),
@@ -106,7 +107,7 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
                         SizedBox(height: 2),
                         Text(
                           context.l10n.streakFive,
-                          style: TextStyle(color: Color(0xFF92400E), fontSize: 11),
+                          style: TextStyle(color: context.palette.warning, fontSize: 11),
                         ),
                       ],
                     ),
@@ -119,9 +120,9 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
             // 4 Stats Grid: 412 kcal · 47 min · 6 exercises · 4,250 kg
             Row(
               children: [
-                _buildStatBox(context.l10n.activeBurn, '🔥 412 kcal', Icons.local_fire_department_rounded, const Color(0xFFEF4444)),
+                _buildStatBox(context.l10n.activeBurn, '🔥 412 kcal', Icons.local_fire_department_rounded, context.palette.error),
                 const SizedBox(width: 12),
-                _buildStatBox(context.l10n.duration, '⏱ 47 min', Icons.timer_outlined, const Color(0xFF3B82F6)),
+                _buildStatBox(context.l10n.duration, '⏱ 47 min', Icons.timer_outlined, context.palette.info),
               ],
             ),
             const SizedBox(height: 12),
@@ -129,7 +130,7 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
               children: [
                 _buildStatBox(context.l10n.exercises, '🏋️ 6 done', Icons.fitness_center_rounded, context.palette.primaryDark),
                 const SizedBox(width: 12),
-                _buildStatBox(context.l10n.totalVolume, '4,250 kg', Icons.bar_chart_rounded, const Color(0xFF8B5CF6)),
+                _buildStatBox(context.l10n.totalVolume, '4,250 kg', Icons.bar_chart_rounded, AppColors.accentViolet),
               ],
             ),
             const SizedBox(height: 16),
@@ -142,10 +143,10 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(0),
+                      color: context.palette.warningSoft,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                     ),
-                    child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFFD97706), size: 22),
+                    child: Icon(Icons.workspace_premium_rounded, color: context.palette.warning, size: 22),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -154,7 +155,7 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
                       children: [
                         Text(
                           context.l10n.newPersonalRecord,
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFFB45309)),
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: context.palette.warning),
                         ),
                         SizedBox(height: 2),
                         Text(
@@ -189,7 +190,7 @@ class _WorkoutCompletionViewState extends State<WorkoutCompletionView> {
                   selectedColor: AppColors.primary,
                   backgroundColor: context.palette.surfaceSubtle,
                   labelStyle: TextStyle(
-                    color: isSelected ? Colors.white : context.palette.textSecondary,
+                    color: isSelected ? AppColors.onPrimary : context.palette.textSecondary,
                     fontWeight: FontWeight.bold,
                     fontSize: 11,
                   ),

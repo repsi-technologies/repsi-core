@@ -58,7 +58,7 @@ class _ProgressDashboardViewState extends State<ProgressDashboardView> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                     border: Border.all(color: context.palette.border),
                   ),
                   padding: const EdgeInsets.all(3),
@@ -75,7 +75,7 @@ class _ProgressDashboardViewState extends State<ProgressDashboardView> {
                             duration: const Duration(milliseconds: 200),
                             decoration: BoxDecoration(
                               color: isSelected ? context.palette.primarySoft : Colors.transparent,
-                              borderRadius: BorderRadius.circular(0),
+                              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                             ),
                             alignment: Alignment.center,
                             child: Text(
@@ -201,7 +201,7 @@ class _ProgressDashboardViewState extends State<ProgressDashboardView> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: context.palette.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                     border: Border.all(color: context.palette.border),
                   ),
                   child: Row(
@@ -441,7 +441,7 @@ class _ProgressDashboardViewState extends State<ProgressDashboardView> {
           padding: const EdgeInsets.all(20),
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
           ),
           child: SafeArea(
             child: Column(
@@ -502,7 +502,7 @@ class _MeasurementTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
         color: context.palette.surfaceSubtle,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: context.palette.border),
       ),
       child: Column(

@@ -9,6 +9,7 @@ import '../../../../shared/widgets/repsi_button.dart';
 import '../../../../shared/widgets/repsi_text_field.dart';
 import '../data/broadcasts_api.dart';
 import 'broadcast_widgets.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 /// Create or edit a message template. Channel and category are fixed once created (TemplateUpdate).
 Future<bool?> showTemplateSheet(BuildContext context, {MessageTemplate? template}) => RepsiBottomSheet.show<bool>(
@@ -82,9 +83,9 @@ class _TemplateFormState extends ConsumerState<_TemplateForm> {
   InputDecoration _decoration(String label) => InputDecoration(
         labelText: label,
         isDense: true,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput)),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(0), borderSide: BorderSide(color: context.palette.border)),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusInput), borderSide: BorderSide(color: context.palette.border)),
       );
 
   @override

@@ -13,7 +13,7 @@ function ComingSoonPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-bold text-[var(--text)]">{title}</h1>
         <p className="text-sm text-[var(--text-muted)] mt-1">{description}</p>
       </div>
       <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] flex flex-col items-center justify-center py-24 text-center px-4">

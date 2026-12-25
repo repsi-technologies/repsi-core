@@ -317,15 +317,14 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get healthPermissionDenied =>
-      'അനുമതി നൽകിയിട്ടില്ല. Health Connect ക്രമീകരണങ്ങളിൽ ആക്സസ് അനുവദിക്കാം.';
+      'അനുമതി നൽകിയില്ല. ഫോണിലെ ഹെൽത്ത് ക്രമീകരണങ്ങളിൽ അനുവദിക്കാം.';
 
   @override
   String get healthConnectFailed =>
-      'Health Connect-മായി ബന്ധിപ്പിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.';
+      'ഫോണിലെ ഹെൽത്ത് ഡാറ്റയുമായി ബന്ധിപ്പിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.';
 
   @override
-  String get healthReadFailed =>
-      'Health Connect-ൽ നിന്ന് നിങ്ങളുടെ പ്രവർത്തനം വായിക്കാനായില്ല.';
+  String get healthReadFailed => 'ഫോണിൽ നിന്ന് പ്രവർത്തനം വായിക്കാനായില്ല.';
 
   @override
   String get errorLoadMembers => 'അംഗങ്ങളെ ലോഡ് ചെയ്യാനായില്ല';
@@ -4228,4 +4227,1167 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get authMeText =>
       'വർക്കൗട്ട്, ഓട്ടം, ഭക്ഷണം, ചുവടുകൾ. ജിം ഉണ്ടെങ്കിലും ഇല്ലെങ്കിലും സൗജന്യം.';
+
+  @override
+  String stepsOfGoal(String goal) {
+    return '$goal ചുവടുകളിൽ';
+  }
+
+  @override
+  String get stepsNoneYet => 'ഇന്ന് ചുവടുകളില്ല';
+
+  @override
+  String get stepsNoneHint => 'ഫോണിലെ ചുവടുകൾ ബന്ധിപ്പിക്കാൻ ടാപ്പ് ചെയ്യുക';
+
+  @override
+  String get stepsNoneShort => 'വിവരമില്ല';
+
+  @override
+  String stepsGoalOf(String goal) {
+    return 'ലക്ഷ്യം $goal';
+  }
+
+  @override
+  String get stepsTitle => 'ചുവടുകൾ';
+
+  @override
+  String get stepsToday => 'ഇന്നത്തെ ചുവടുകൾ';
+
+  @override
+  String get stepsNoData => 'ഇന്നത്തെ ചുവടുകൾ ഫോൺ ഇതുവരെ അയച്ചിട്ടില്ല';
+
+  @override
+  String get stepsNoDataHelp =>
+      'ഫോണോ വാച്ചോ എണ്ണിയ ചുവടുകൾ മാത്രമേ REPSI കാണിക്കൂ. ഊഹിക്കില്ല.';
+
+  @override
+  String get stepsEditGoal => 'ലക്ഷ്യം മാറ്റുക';
+
+  @override
+  String get stepsDailyGoal => 'ദിവസേനയുള്ള ലക്ഷ്യം';
+
+  @override
+  String stepsPerDay(String steps) {
+    return 'ദിവസം $steps ചുവടുകൾ';
+  }
+
+  @override
+  String get stepsYesterday => 'ഇന്നലെ';
+
+  @override
+  String get stepsAverage => '7 ദിവസത്തെ ശരാശരി';
+
+  @override
+  String get stepsWeekDistance => '7 ദിവസത്തെ ദൂരം';
+
+  @override
+  String get stepsLastWeek => 'കഴിഞ്ഞ 7 ദിവസം';
+
+  @override
+  String get stepsNoHistory => 'ഫോൺ അയച്ചുതുടങ്ങിയാൽ ചുവടുകൾ ഇവിടെ കാണാം.';
+
+  @override
+  String get healthAppleName => 'Apple Health';
+
+  @override
+  String get healthGoogleName => 'Health Connect';
+
+  @override
+  String get healthConnected => 'ബന്ധിപ്പിച്ചു';
+
+  @override
+  String healthSyncedFrom(String source) {
+    return 'ചുവടുകൾ, ദൂരം, കലോറി എന്നിവ $source-ൽ നിന്ന് വരുന്നു.';
+  }
+
+  @override
+  String get healthAppleEmpty =>
+      'ബന്ധിപ്പിച്ചു, പക്ഷേ ചുവടുകൾ വന്നിട്ടില്ല. Health ആപ്പിൽ Sharing, Apps, Repsi തുറന്ന് Steps ഓണാക്കുക.';
+
+  @override
+  String get healthAndroidEmpty =>
+      'ബന്ധിപ്പിച്ചു, പക്ഷേ ചുവടുകൾ വന്നിട്ടില്ല. മറ്റൊരു ആപ്പ് എഴുതുന്ന ചുവടുകളേ Health Connect സൂക്ഷിക്കൂ. Google Fit, Samsung Health അല്ലെങ്കിൽ വാച്ച് ആപ്പിൽ പങ്കിടൽ ഓണാക്കുക.';
+
+  @override
+  String get healthSetupTitle => '3 ടാപ്പിൽ ചുവടുകൾ നേടൂ';
+
+  @override
+  String get healthSetup1 => 'താഴെയുള്ള ബട്ടൺ ടാപ്പ് ചെയ്യുക';
+
+  @override
+  String get healthSetup2 => 'ചുവടുകൾ, ദൂരം, കലോറി അനുവദിക്കുക';
+
+  @override
+  String get healthSetup3 =>
+      'Google Fit, Samsung Health അല്ലെങ്കിൽ വാച്ച് ആപ്പിൽ Health Connect പങ്കിടൽ ഓണാക്കുക';
+
+  @override
+  String get healthSetup3Apple => 'ഇവിടേക്ക് മടങ്ങുക. ചുവടുകൾ തനിയെ കാണാം';
+
+  @override
+  String get healthConnectApple => 'Apple Health ബന്ധിപ്പിക്കുക';
+
+  @override
+  String get healthWebOnly =>
+      'ചുവടുകൾ എണ്ണുന്നത് ഫോണാണ്. അതിൽ REPSI ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക, അല്ലെങ്കിൽ സ്വയം ചേർക്കുക.';
+
+  @override
+  String get healthSyncNow => 'ഇപ്പോൾ സിങ്ക് ചെയ്യുക';
+
+  @override
+  String get healthSyncing => 'സിങ്ക് ചെയ്യുന്നു…';
+
+  @override
+  String get healthDisconnect => 'വിച്ഛേദിക്കുക';
+
+  @override
+  String get stepsTypeIn => 'ചുവടുകൾ ചേർക്കുക';
+
+  @override
+  String get stepsTypeInHelp =>
+      'ഫോൺ വിട്ടുപോയ ദിവസത്തിന്. ഫോണിലും എണ്ണമുണ്ടെങ്കിൽ കൂടിയത് മാത്രം എടുക്കും, രണ്ടും കൂട്ടില്ല.';
+
+  @override
+  String get stepsSave => 'ചുവടുകൾ സേവ് ചെയ്യുക';
+
+  @override
+  String get remindersTitle => 'ഓർമ്മപ്പെടുത്തലുകൾ';
+
+  @override
+  String get remindWalk => 'നടക്കാൻ സമയം';
+
+  @override
+  String get remindSteps => 'ദിവസേനയുള്ള ചുവട് ലക്ഷ്യം';
+
+  @override
+  String get remindWorkout => 'വർക്കൗട്ട്';
+
+  @override
+  String get remindWater => 'വെള്ളം കുടിക്കുക';
+
+  @override
+  String get foodRecent => 'അടുത്തിടെ';
+
+  @override
+  String get foodRecentHint => 'വീണ്ടും ചേർക്കാൻ ടാപ്പ് ചെയ്യുക';
+
+  @override
+  String foodAddedTo(String food, String meal) {
+    return '$food $meal-ൽ ചേർത്തു';
+  }
+
+  @override
+  String get actionUndo => 'പഴയപടിയാക്കുക';
+
+  @override
+  String get foodToday => 'ഇന്നത്തെ ഭക്ഷണം';
+
+  @override
+  String foodTodayOf(String eaten, String goal) {
+    return '$goal kcal-ൽ $eaten';
+  }
+
+  @override
+  String get foodTodayNone => 'ഒന്നും ചേർത്തിട്ടില്ല';
+
+  @override
+  String get feesOwed => 'കിട്ടാനുള്ള ഫീസ്';
+
+  @override
+  String get feesPaid => 'അടച്ചു';
+
+  @override
+  String get membersYours => 'നിങ്ങളുടെ അംഗങ്ങൾ';
+
+  @override
+  String get gymManage => 'ജിം നിയന്ത്രിക്കുക';
+
+  @override
+  String get joinQrShort => 'ചേരാൻ QR';
+
+  @override
+  String get newThisMonth => 'ഈ മാസം പുതിയവർ';
+
+  @override
+  String get payDueNow => 'ഇപ്പോൾ അടയ്ക്കാനുള്ളത്';
+
+  @override
+  String get payNothingDue => 'എല്ലാം അടച്ചു കഴിഞ്ഞു';
+
+  @override
+  String get payNothingDueBody => 'ഇപ്പോൾ ഫീസ് ഒന്നും ബാക്കിയില്ല.';
+
+  @override
+  String get payUnderReview => 'പരിശോധിക്കുന്നു';
+
+  @override
+  String payUnderReviewBody(String gym) {
+    return 'നിങ്ങളുടെ പേയ്‌മെന്റ് തെളിവ് $gym-ന് ലഭിച്ചു. സ്ഥിരീകരിക്കുമ്പോൾ അറിയിപ്പ് വരും.';
+  }
+
+  @override
+  String payDueBody(String gym) {
+    return 'താഴെയുള്ള ഏത് രീതിയിലും അടച്ച്, $gym സ്ഥിരീകരിക്കാൻ സ്ക്രീൻഷോട്ട് അയയ്ക്കുക.';
+  }
+
+  @override
+  String get payOpenUpi => 'UPI ആപ്പിൽ അടയ്ക്കുക';
+
+  @override
+  String get payNoUpiApp =>
+      'UPI ആപ്പ് തുറന്നില്ല. കോഡ് സ്കാൻ ചെയ്യുക അല്ലെങ്കിൽ UPI ID പകർത്തുക.';
+
+  @override
+  String get paySendProof => 'പേയ്‌മെന്റ് തെളിവ് അയയ്ക്കുക';
+
+  @override
+  String get payProofSent =>
+      'പേയ്‌മെന്റ് തെളിവ് അയച്ചു. സ്ഥിരീകരിക്കുമ്പോൾ അറിയിപ്പ് വരും.';
+
+  @override
+  String get payWaysTitle => 'അടയ്ക്കാനുള്ള വഴികൾ';
+
+  @override
+  String payNoMethods(String gym) {
+    return '$gym ഇതുവരെ ഓൺലൈൻ പേയ്‌മെന്റ് വിവരങ്ങൾ ചേർത്തിട്ടില്ല. തൽക്കാലം നേരിട്ട് അടയ്ക്കുക.';
+  }
+
+  @override
+  String get payLoadFailed =>
+      'പേയ്‌മെന്റ് വിവരങ്ങൾ ലഭിച്ചില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String payScanTitle(String name) {
+    return '$name-ന് അടയ്ക്കാൻ സ്കാൻ ചെയ്യുക';
+  }
+
+  @override
+  String get payScanBody =>
+      'Google Pay, PhonePe, Paytm, BHIM എന്നിവയിൽ പ്രവർത്തിക്കും.';
+
+  @override
+  String get payUpiId => 'UPI ID';
+
+  @override
+  String get payUpiNumber => 'UPI നമ്പർ';
+
+  @override
+  String get payBankAccount => 'ബാങ്ക് അക്കൗണ്ട്';
+
+  @override
+  String get payIfsc => 'IFSC കോഡ്';
+
+  @override
+  String payCopy(String what) {
+    return '$what പകർത്തുക';
+  }
+
+  @override
+  String payCopied(String what) {
+    return '$what പകർത്തി';
+  }
+
+  @override
+  String get payProofsTitle => 'നിങ്ങൾ അയച്ച തെളിവുകൾ';
+
+  @override
+  String get payProofApproved => 'സ്ഥിരീകരിച്ചു';
+
+  @override
+  String get payProofRejected => 'സ്വീകരിച്ചില്ല';
+
+  @override
+  String payRefNumber(String ref) {
+    return 'റഫ. $ref';
+  }
+
+  @override
+  String get payScreenshotSent => 'സ്ക്രീൻഷോട്ട് അയച്ചു';
+
+  @override
+  String get payHistoryEmpty => 'നിങ്ങൾ അടയ്ക്കുന്ന തുക രസീതോടെ ഇവിടെ കാണാം.';
+
+  @override
+  String get payDownloadReceipt => 'രസീത് ഡൗൺലോഡ് ചെയ്യുക';
+
+  @override
+  String get payReceiptFailed => 'രസീത് ഡൗൺലോഡ് ചെയ്യാനായില്ല.';
+
+  @override
+  String get payRefunded => 'തിരികെ നൽകി';
+
+  @override
+  String get payPaidLabel => 'അടച്ചു';
+
+  @override
+  String get payAmountPaid => 'നിങ്ങൾ അടച്ച തുക (₹)';
+
+  @override
+  String get payHowPaid => 'എങ്ങനെ അടച്ചു';
+
+  @override
+  String get payModeUpi => 'UPI';
+
+  @override
+  String get payModeBank => 'ബാങ്ക് ട്രാൻസ്ഫർ';
+
+  @override
+  String get payModeQr => 'QR കോഡ്';
+
+  @override
+  String get payModeCash => 'പണം';
+
+  @override
+  String get payUtr => 'റഫറൻസ് നമ്പർ (UTR), ഉണ്ടെങ്കിൽ';
+
+  @override
+  String get payUtrHint => 'UPI ആപ്പിലെ 12 അക്ക നമ്പർ';
+
+  @override
+  String get payAttach => 'പേയ്‌മെന്റ് സ്ക്രീൻഷോട്ട് ചേർക്കുക';
+
+  @override
+  String get payAttachBody => 'ആവശ്യമാണ്. JPG അല്ലെങ്കിൽ PNG, 10 MB വരെ.';
+
+  @override
+  String get payAttached => 'സ്ക്രീൻഷോട്ട് ചേർത്തു';
+
+  @override
+  String get payReading => 'സ്ക്രീൻഷോട്ട് വായിക്കുന്നു…';
+
+  @override
+  String payReadResult(String details) {
+    return 'വായിച്ചത്: $details';
+  }
+
+  @override
+  String get payWarnFailed =>
+      'ഈ സ്ക്രീൻഷോട്ടിലെ പേയ്‌മെന്റ് പൂർത്തിയായിട്ടില്ല. വിജയിച്ച പേയ്‌മെന്റിന്റേത് അയയ്ക്കുക.';
+
+  @override
+  String payWarnAmount(String shown, String due) {
+    return 'സ്ക്രീൻഷോട്ടിൽ ₹$shown, പക്ഷേ അടയ്ക്കാനുള്ളത് ₹$due. സ്ഥിരീകരിക്കും മുമ്പ് പരിശോധിക്കും.';
+  }
+
+  @override
+  String get payErrAmount => 'നിങ്ങൾ അടച്ച തുക നൽകുക.';
+
+  @override
+  String get payErrReceipt =>
+      'പേയ്‌മെന്റിന്റെ സ്ക്രീൻഷോട്ടോ ഫോട്ടോയോ ചേർക്കുക.';
+
+  @override
+  String get payErrSend =>
+      'തെളിവ് അയയ്ക്കാനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get payChoose => 'തിരഞ്ഞെടുക്കുക';
+
+  @override
+  String get payChange => 'മാറ്റുക';
+
+  @override
+  String get coachNavPlans => 'പ്ലാനുകൾ';
+
+  @override
+  String get coachNavCalendar => 'കലണ്ടർ';
+
+  @override
+  String get coachNavMoney => 'പണം';
+
+  @override
+  String coachHello(String name) {
+    return 'ഹലോ, $name';
+  }
+
+  @override
+  String coachDayLine(String clients, String sessions) {
+    return 'ക്ലയന്റുകൾ: $clients. ഇന്നത്തെ സെഷനുകൾ: $sessions.';
+  }
+
+  @override
+  String get coachAddClient => 'ക്ലയന്റിനെ ചേർക്കുക';
+
+  @override
+  String get coachBook => 'സെഷൻ ബുക്ക് ചെയ്യുക';
+
+  @override
+  String get coachMove => 'സമയം മാറ്റുക';
+
+  @override
+  String get coachBooked => 'സെഷൻ ബുക്ക് ചെയ്തു. ക്ലയന്റിനെ അറിയിച്ചു.';
+
+  @override
+  String get coachMoved => 'സമയം മാറ്റി. ക്ലയന്റിനെ അറിയിച്ചു.';
+
+  @override
+  String get coachFirstClient => 'ആദ്യ ക്ലയന്റിനെ ചേർക്കുക';
+
+  @override
+  String get coachFirstClientHint =>
+      'REP ID അല്ലെങ്കിൽ ഫോൺ നമ്പർ ഉപയോഗിച്ച് ക്ഷണിക്കുക. അവർ സ്വീകരിച്ചാൽ ചേരും.';
+
+  @override
+  String get coachNoMoreToday => 'ഇന്ന് ഇനി സെഷനുകളില്ല';
+
+  @override
+  String get coachNeedsYou => 'ഇന്ന് ശ്രദ്ധിക്കേണ്ടത്';
+
+  @override
+  String get coachAllDone => 'നിങ്ങൾക്കായി ഒന്നും കാത്തിരിക്കുന്നില്ല';
+
+  @override
+  String get coachAllDoneHint =>
+      'കുടിശ്ശിക ഫീസ്, തീരുന്ന പ്ലാനുകൾ, ഫോം ചെക്കുകൾ ഇവിടെ കാണാം.';
+
+  @override
+  String coachJoinRequests(String count) {
+    return 'ചേരാൻ ആവശ്യപ്പെട്ടവർ: $count';
+  }
+
+  @override
+  String get coachJoinRequestsHint => 'നിങ്ങളുടെ കോഡോ ലിങ്കോ ഉപയോഗിച്ചു';
+
+  @override
+  String coachFormChecksWaiting(String count) {
+    return 'കാത്തിരിക്കുന്ന ഫോം ചെക്കുകൾ: $count';
+  }
+
+  @override
+  String get coachFormChecksHint => 'കണ്ട് അഭിപ്രായം അയയ്ക്കുക';
+
+  @override
+  String get coachReview => 'നോക്കുക';
+
+  @override
+  String get coachRemind => 'ഓർമ്മിപ്പിക്കുക';
+
+  @override
+  String coachFeeDue(String amount) {
+    return '$amount അടയ്ക്കാനുണ്ട്';
+  }
+
+  @override
+  String coachPlanEnds(String plan, String date) {
+    return '$plan $date-ന് തീരും';
+  }
+
+  @override
+  String coachFeeMessage(String name, String amount) {
+    return 'ഹായ് $name, നിങ്ങളുടെ പരിശീലനത്തിന് $amount അടയ്ക്കാനുണ്ട്. Repsi ആപ്പിൽ അടയ്ക്കാം. നന്ദി!';
+  }
+
+  @override
+  String coachPlanMessage(String name, String plan, String date) {
+    return 'ഹായ് $name, നിങ്ങളുടെ $plan $date-ന് തീരും. തുടരാമോ?';
+  }
+
+  @override
+  String coachHi(String name) {
+    return 'ഹായ് $name, ';
+  }
+
+  @override
+  String get coachLaterToday => 'ഇന്ന് പിന്നീട്';
+
+  @override
+  String coachEarned(String month) {
+    return '$month വരുമാനം';
+  }
+
+  @override
+  String get coachToCollect => 'ഇനി കിട്ടാനുള്ളത്';
+
+  @override
+  String get coachOnNow => 'ഇപ്പോൾ നടക്കുന്നു';
+
+  @override
+  String coachStartsIn(String minutes) {
+    return '$minutes മിനിറ്റിൽ തുടങ്ങും';
+  }
+
+  @override
+  String coachStartsAt(String time) {
+    return 'അടുത്തത് $time';
+  }
+
+  @override
+  String get coachOnline => 'ഓൺലൈൻ';
+
+  @override
+  String get coachInPerson => 'നേരിട്ട്';
+
+  @override
+  String get coachJoinCall => 'വീഡിയോ കോളിൽ ചേരുക';
+
+  @override
+  String get coachJoinOpens =>
+      'തുടങ്ങുന്നതിന് 15 മിനിറ്റ് മുമ്പ് വീഡിയോ കോൾ തുറക്കും.';
+
+  @override
+  String get coachSessionOptions => 'സെഷൻ ഓപ്ഷനുകൾ';
+
+  @override
+  String get coachNoPhone => 'ഈ ക്ലയന്റിന് ഫോൺ നമ്പർ സേവ് ചെയ്തിട്ടില്ല.';
+
+  @override
+  String get coachCantOpenLink => 'ഈ ലിങ്ക് തുറക്കാനായില്ല.';
+
+  @override
+  String get coachWaitingAccept => 'ക്ഷണിച്ചു. സ്വീകരിക്കാൻ കാത്തിരിക്കുന്നു.';
+
+  @override
+  String get coachWithdraw => 'പിൻവലിക്കുക';
+
+  @override
+  String get coachPlanActive => 'പ്ലാൻ സജീവം';
+
+  @override
+  String get coachPlanExpired => 'പ്ലാൻ തീർന്നു';
+
+  @override
+  String get coachNoPlanYet => 'പെയ്ഡ് പ്ലാൻ ഇല്ല';
+
+  @override
+  String coachLastWorkout(String title) {
+    return 'അവസാന വർക്കൗട്ട്: $title';
+  }
+
+  @override
+  String get coachInviteSent => 'ക്ഷണം അയച്ചു. അവരുടെ Repsi ആപ്പിൽ കാണാം.';
+
+  @override
+  String get coachInviteNeedsId => 'അവരുടെ REP ID അല്ലെങ്കിൽ ഫോൺ നമ്പർ നൽകുക.';
+
+  @override
+  String get coachInviteHint =>
+      'ക്ലയന്റിന് പ്രൊഫൈൽ പേജിൽ REP ID കാണാം. അവർ സ്വീകരിച്ചാൽ മാത്രമേ നിങ്ങളുടെ ക്ലയന്റാകൂ.';
+
+  @override
+  String get coachRepIdOrPhone => 'REP ID അല്ലെങ്കിൽ ഫോൺ നമ്പർ';
+
+  @override
+  String get coachSendInvite => 'ക്ഷണം അയയ്ക്കുക';
+
+  @override
+  String get coachShareLink => 'പകരം ലിങ്കോ QR കോഡോ പങ്കിടുക';
+
+  @override
+  String get coachPickClient => 'ക്ലയന്റിനെ തിരഞ്ഞെടുക്കുക.';
+
+  @override
+  String get coachPickFuture => 'ഭാവിയിലെ സമയം തിരഞ്ഞെടുക്കുക.';
+
+  @override
+  String get coachDefaultTitle => 'പേഴ്സണൽ ട്രെയിനിംഗ്';
+
+  @override
+  String get coachClient => 'ക്ലയന്റ്';
+
+  @override
+  String get coachMeetingLink => 'മീറ്റിംഗ് ലിങ്ക്';
+
+  @override
+  String get coachPlace => 'സ്ഥലം';
+
+  @override
+  String get coachLinkHint =>
+      'Google Meet, Zoom അല്ലെങ്കിൽ മറ്റേതെങ്കിലും. അടുത്ത തവണത്തേക്ക് സേവ് ചെയ്യും.';
+
+  @override
+  String get coachLinkSaved => 'സേവ് ചെയ്ത ലിങ്ക് ഉപയോഗിക്കാൻ ഒഴിച്ചിടുക.';
+
+  @override
+  String get coachSessionTitle => 'എന്താണ്?';
+
+  @override
+  String get coachNotes => 'കുറിപ്പുകൾ';
+
+  @override
+  String get coachWhatsApp => 'WhatsApp തുറക്കുക';
+
+  @override
+  String get coachNoGoal => 'ലക്ഷ്യം സജ്ജമാക്കിയിട്ടില്ല';
+
+  @override
+  String get coachInjuries => 'പരിക്കുകളും ആരോഗ്യ കുറിപ്പുകളും';
+
+  @override
+  String get coachNoInjuries => 'ഒന്നും രേഖപ്പെടുത്തിയിട്ടില്ല';
+
+  @override
+  String get coachInjuriesHint =>
+      'പരിശീലകനും ഈ ക്ലയന്റിനും മാത്രമേ ഇത് കാണാനാകൂ.';
+
+  @override
+  String get coachNextSession => 'അടുത്ത സെഷൻ';
+
+  @override
+  String get coachAssignHint => 'വർക്കൗട്ടോ ഡയറ്റ് പ്ലാനോ നൽകുക';
+
+  @override
+  String get coachProgress => 'പുരോഗതി';
+
+  @override
+  String get coachMeasurements => 'ഭാരവും അളവുകളും';
+
+  @override
+  String get coachFormChecks => 'ഫോം ചെക്ക് വീഡിയോകൾ';
+
+  @override
+  String get coachPrivateNotes => 'സ്വകാര്യ കുറിപ്പുകൾ';
+
+  @override
+  String get coachPrivateNotesHint => 'നിങ്ങൾക്ക് മാത്രം കാണാം';
+
+  @override
+  String get coachFees => 'ഫീസ്';
+
+  @override
+  String get coachFeesAndPayments => 'പ്ലാൻ, പേയ്മെന്റുകൾ, ചരിത്രം';
+
+  @override
+  String get coachFeesHint =>
+      'പാക്കേജ് നൽകുക അല്ലെങ്കിൽ പേയ്മെന്റ് രേഖപ്പെടുത്തുക';
+
+  @override
+  String get coachPlansHint => 'ഒരിക്കൽ എഴുതി ഏത് ക്ലയന്റിനും നൽകുക.';
+
+  @override
+  String get coachWorkouts => 'വർക്കൗട്ട് പ്രോഗ്രാമുകൾ';
+
+  @override
+  String get coachWorkoutsHint => 'വ്യായാമങ്ങൾ, സെറ്റുകൾ, ആഴ്ചകൾ';
+
+  @override
+  String get coachDiets => 'ഡയറ്റ് പ്ലാനുകൾ';
+
+  @override
+  String get coachDietsHint => 'ദിവസത്തെ ഭക്ഷണം, കലോറി സഹിതം';
+
+  @override
+  String get coachPackages => 'പാക്കേജുകളും വിലകളും';
+
+  @override
+  String get coachPackagesHint => 'ക്ലയന്റുകൾക്ക് വാങ്ങാവുന്നത്';
+
+  @override
+  String get coachMarkDone => 'പൂർത്തിയായി';
+
+  @override
+  String get coachMarkNoShow => 'ക്ലയന്റ് വന്നില്ല';
+
+  @override
+  String get coachCancelSession => 'സെഷൻ റദ്ദാക്കുക';
+
+  @override
+  String get coachCancelAsk => 'ഈ സെഷൻ റദ്ദാക്കിയെന്ന് ക്ലയന്റിനെ അറിയിക്കും.';
+
+  @override
+  String get coachCancelReason => 'പരിശീലകൻ റദ്ദാക്കി.';
+
+  @override
+  String get coachWeekBefore => 'മുൻ ആഴ്ച';
+
+  @override
+  String get coachWeekAfter => 'അടുത്ത ആഴ്ച';
+
+  @override
+  String get coachNothingBooked => 'ഒന്നും ബുക്ക് ചെയ്തിട്ടില്ല';
+
+  @override
+  String get coachNothingBookedHint => 'ഈ ദിവസം ഒഴിവാണ്.';
+
+  @override
+  String get coachNothingDue => 'എല്ലാവരും അടച്ചു';
+
+  @override
+  String get coachNothingDueHint => 'ഫീസ് അടയ്ക്കാനുള്ളവർ ഇവിടെ കാണാം.';
+
+  @override
+  String coachDueOn(String date) {
+    return 'അവസാന തീയതി $date';
+  }
+
+  @override
+  String get coachApprovals => 'സ്ഥിരീകരിക്കേണ്ട പേയ്മെന്റുകൾ';
+
+  @override
+  String get coachApprovalsHint => 'പേയ്മെന്റ് തെളിവ് അയച്ചവർ';
+
+  @override
+  String get coachHowPaid => 'ക്ലയന്റുകൾ എങ്ങനെ പണം നൽകും';
+
+  @override
+  String get coachHowPaidHint =>
+      'നിങ്ങളുടെ UPI ID, QR കോഡ് അല്ലെങ്കിൽ ബാങ്ക് അക്കൗണ്ട്';
+
+  @override
+  String get coachReceipts => 'രസീതുകളും റീഫണ്ടുകളും';
+
+  @override
+  String get coachOffers => 'ഡിസ്കൗണ്ട് കോഡുകൾ';
+
+  @override
+  String get coachSendVideo => 'വീഡിയോ അയയ്ക്കുക';
+
+  @override
+  String get coachSendVideoHint =>
+      'വീഡിയോ Google Drive, Google Photos അല്ലെങ്കിൽ YouTube-ൽ അപ്‌ലോഡ് ചെയ്ത് ഷെയർ ലിങ്ക് ഇവിടെ ഒട്ടിക്കുക. Repsi-യിൽ നിങ്ങളുടെ പരിശീലകൻ മാത്രമേ കാണൂ.';
+
+  @override
+  String get coachExercise => 'വ്യായാമം';
+
+  @override
+  String get coachVideoLink => 'വീഡിയോ ലിങ്ക്';
+
+  @override
+  String get coachVideoNote => 'പരിശീലകൻ എന്ത് ശ്രദ്ധിക്കണം?';
+
+  @override
+  String get coachVideoSent => 'പരിശീലകന് അയച്ചു.';
+
+  @override
+  String get coachNoVideos => 'വീഡിയോകളൊന്നുമില്ല';
+
+  @override
+  String get coachNoVideosTrainer =>
+      'ക്ലയന്റ് വ്യായാമ വീഡിയോ അയച്ചാൽ ഇവിടെ കാണാം.';
+
+  @override
+  String get coachNoVideosClient =>
+      'വ്യായാമ വീഡിയോ അയയ്ക്കൂ, എങ്ങനെ മെച്ചപ്പെടുത്താമെന്ന് പരിശീലകൻ പറയും.';
+
+  @override
+  String get coachWatch => 'കാണുക';
+
+  @override
+  String get coachGiveFeedback => 'അഭിപ്രായം നൽകുക';
+
+  @override
+  String get coachEditFeedback => 'അഭിപ്രായം തിരുത്തുക';
+
+  @override
+  String get coachSendFeedback => 'അഭിപ്രായം അയയ്ക്കുക';
+
+  @override
+  String get coachFeedback => 'പരിശീലകന്റെ അഭിപ്രായം';
+
+  @override
+  String get coachWaitingFeedback => 'പരിശീലകനായി കാത്തിരിക്കുന്നു';
+
+  @override
+  String get coachMySessions => 'എന്റെ സെഷനുകൾ';
+
+  @override
+  String get coachMySessionsHint =>
+      'പരിശീലകൻ ബുക്ക് ചെയ്യുന്ന സെഷനുകൾ ഇവിടെ കാണാം.';
+
+  @override
+  String get coachMyDetails => 'എന്റെ വിവരങ്ങളും മീറ്റിംഗ് ലിങ്കും';
+
+  @override
+  String get coachMyDetailsHint => 'ക്ലയന്റുകൾ നിങ്ങളെക്കുറിച്ച് വായിക്കുന്നത്';
+
+  @override
+  String get coachSpecialization => 'നിങ്ങൾ പഠിപ്പിക്കുന്നത്';
+
+  @override
+  String get coachExperience => 'പരിചയം';
+
+  @override
+  String get coachBio => 'നിങ്ങളെക്കുറിച്ച്';
+
+  @override
+  String get coachWebsite => 'എന്റെ വെബ്സൈറ്റ്';
+
+  @override
+  String get coachEnquiries => 'അന്വേഷണങ്ങൾ';
+
+  @override
+  String get coachBroadcast => 'എല്ലാവർക്കും സന്ദേശം';
+
+  @override
+  String get coachReports => 'റിപ്പോർട്ടുകൾ';
+
+  @override
+  String get coachSubscription => 'എന്റെ Repsi പ്ലാൻ';
+
+  @override
+  String get toolTurnedOff => 'Repsi ഓഫാക്കി';
+
+  @override
+  String get toolNotReleased => 'നിങ്ങൾക്ക് ഇതുവരെ ലഭ്യമല്ല';
+
+  @override
+  String toolContact(String email) {
+    return 'ചോദ്യങ്ങളുണ്ടോ? $email-ലേക്ക് എഴുതുക.';
+  }
+
+  @override
+  String get startTitle => 'Repsi എങ്ങനെ ഉപയോഗിക്കും?';
+
+  @override
+  String startWelcome(String name) {
+    return 'സ്വാഗതം, $name';
+  }
+
+  @override
+  String get startHint =>
+      'ഒന്ന് തിരഞ്ഞെടുത്ത് തുടങ്ങുക. മറ്റുള്ളവ പിന്നീട് ചേർക്കാം.';
+
+  @override
+  String get startGym => 'ഞാൻ ജിം നടത്തുന്നു';
+
+  @override
+  String get startGymText => 'അംഗങ്ങൾ, പേയ്മെന്റ്, ജീവനക്കാർ, ചെക്ക്-ഇൻ';
+
+  @override
+  String get startTrainer => 'ഞാൻ ഒരു പരിശീലകനാണ്';
+
+  @override
+  String get startTrainerText =>
+      'എന്റെ ക്ലയന്റുകൾ, പ്ലാനുകൾ, വീഡിയോ കോളുകൾ, ഫീസ്';
+
+  @override
+  String get startMember => 'ഞാൻ ജിമ്മിൽ പോകുന്നു';
+
+  @override
+  String get startMemberText => 'ചെക്ക്-ഇൻ, എന്റെ പ്ലാൻ, എന്റെ ഫീസ്';
+
+  @override
+  String get startSolo => 'ഞാൻ സ്വന്തമായി പരിശീലിക്കുന്നു';
+
+  @override
+  String get startSoloText => 'ഓട്ടം, വർക്കൗട്ട്, ചുവടുകൾ, ഭക്ഷണം';
+
+  @override
+  String get startHaveAccount => 'അക്കൗണ്ട് ഉണ്ടോ?';
+
+  @override
+  String get startLogIn => 'ലോഗിൻ';
+
+  @override
+  String get startNotYou => 'നിങ്ങളല്ലേ? സൈൻ ഔട്ട്';
+
+  @override
+  String get coachSignupTitle => 'പരിശീലക അക്കൗണ്ട് തുടങ്ങുക';
+
+  @override
+  String get coachSignupText =>
+      '14 ദിവസം സൗജന്യം. അടുത്തത് നിങ്ങളുടെ പരിശീലനത്തെക്കുറിച്ചുള്ള വിവരങ്ങൾ.';
+
+  @override
+  String get memberSignupTitle => 'അക്കൗണ്ട് തുടങ്ങുക';
+
+  @override
+  String get memberSignupText =>
+      'ജിമ്മിൽ നൽകിയ മൊബൈൽ നമ്പർ ഉപയോഗിക്കുക. അടുത്തത് നിങ്ങളുടെ ജിം കണ്ടെത്തുക.';
+
+  @override
+  String get coachSetupTitle => 'നിങ്ങളുടെ പരിശീലനം സജ്ജമാക്കുക';
+
+  @override
+  String get coachSetupText =>
+      'ക്ലയന്റുകൾ ഇത് കാണും. എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.';
+
+  @override
+  String get coachName => 'നിങ്ങളുടെ പരിശീലനത്തിന്റെ പേര്';
+
+  @override
+  String get coachPhoneHint => 'ക്ലയന്റുകൾ ഈ നമ്പറിൽ ബന്ധപ്പെടും.';
+
+  @override
+  String get coachCity => 'നഗരം';
+
+  @override
+  String get coachSpecializationHint => 'സ്ട്രെങ്ത്, യോഗ, ഭാരം കുറയ്ക്കൽ';
+
+  @override
+  String get coachMeetingOptional => 'ഓൺലൈൻ സെഷനുകൾക്കുള്ള ലിങ്ക് (ഓപ്ഷണൽ)';
+
+  @override
+  String get coachFinish => 'എന്റെ ഇടം തുറക്കുക';
+
+  @override
+  String get coachPriceNote =>
+      '14 ദിവസം സൗജന്യം, പിന്നെ 50 ക്ലയന്റുകൾ വരെ മാസം ₹299.';
+
+  @override
+  String get coachStartOwn => 'സ്വന്തം ക്ലയന്റുകളെ പരിശീലിപ്പിക്കുക';
+
+  @override
+  String get coachStartOwnHint => 'സ്വന്തമായി ജോലി ചെയ്യുന്ന പരിശീലകർക്ക്';
+
+  @override
+  String get spacePersonal => 'പേഴ്സണൽ';
+
+  @override
+  String get spaceSwitchFailed => 'മാറാനായില്ല. വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get trainerClasses => 'ക്ലാസുകൾ';
+
+  @override
+  String get dutyOn => 'ഡ്യൂട്ടിയിൽ';
+
+  @override
+  String get dutyOff => 'ഡ്യൂട്ടിയിലല്ല';
+
+  @override
+  String dutySince(String time) {
+    return '$time മുതൽ';
+  }
+
+  @override
+  String get dutyHint => 'ജിമ്മിൽ എത്തുമ്പോൾ തുടങ്ങുക';
+
+  @override
+  String get dutyStart => 'ഡ്യൂട്ടി തുടങ്ങുക';
+
+  @override
+  String get dutyEnd => 'ഡ്യൂട്ടി അവസാനിപ്പിക്കുക';
+
+  @override
+  String get dutyStarted => 'ഡ്യൂട്ടി തുടങ്ങി.';
+
+  @override
+  String get dutyEnded => 'ഡ്യൂട്ടി അവസാനിച്ചു.';
+
+  @override
+  String get uiFees => 'ഫീസ്';
+
+  @override
+  String get uiTrainerPlan => 'പരിശീലകന്റെ പ്ലാൻ';
+
+  @override
+  String get uiEvents => 'ഇവന്റുകൾ';
+
+  @override
+  String get uiStartWalk => 'നടത്തം തുടങ്ങുക';
+
+  @override
+  String get uiStartRun => 'ഓട്ടം തുടങ്ങുക';
+
+  @override
+  String get uiGymWorkout => 'ജിം വർക്കൗട്ട്';
+
+  @override
+  String get uiLogFood => 'ഭക്ഷണം ചേർക്കുക';
+
+  @override
+  String get uiHealthData => 'ആരോഗ്യ വിവരം';
+
+  @override
+  String get uiProgress => 'പുരോഗതി';
+
+  @override
+  String get uiShop => 'ഷോപ്പ്';
+
+  @override
+  String get uiJoinGym => 'ജിമ്മിൽ ചേരുക';
+
+  @override
+  String get uiSwitchGym => 'ജിം മാറുക അല്ലെങ്കിൽ ചേരുക';
+
+  @override
+  String get uiAssignedPlan => 'നിങ്ങളുടെ പരിശീലകനിൽ നിന്ന്';
+
+  @override
+  String get uiStartWorkout => 'വർക്കൗട്ട് തുടങ്ങുക';
+
+  @override
+  String uiStartNamed(String name) {
+    return '$name തുടങ്ങുക';
+  }
+
+  @override
+  String get uiPayNow => 'ഇപ്പോൾ അടയ്ക്കുക';
+
+  @override
+  String get uiSyncNow => 'ഇപ്പോൾ സിങ്ക് ചെയ്യുക';
+
+  @override
+  String get uiSteps => 'ചുവടുകൾ';
+
+  @override
+  String get uiWater => 'വെള്ളം';
+
+  @override
+  String get uiActiveTime => 'സജീവ സമയം';
+
+  @override
+  String get uiCalories => 'കലോറി';
+
+  @override
+  String uiStreak(String days) {
+    return '$days ദിവസം തുടർച്ചയായി';
+  }
+
+  @override
+  String get uiNoStreak => 'തുടർച്ചയില്ല';
+
+  @override
+  String get uiStartStreak => 'തുടർച്ച തുടങ്ങുക';
+
+  @override
+  String get uiWorkoutsWeek => 'ഈ ആഴ്ചയിലെ വർക്കൗട്ടുകൾ';
+
+  @override
+  String get uiMilestones => 'എത്തിയ നാഴികക്കല്ലുകൾ';
+
+  @override
+  String get uiDistanceWeek => 'ഈ ആഴ്ചയിലെ ദൂരം';
+
+  @override
+  String get uiTodayProgress => 'ഇന്നത്തെ പുരോഗതി';
+
+  @override
+  String get uiTapToEdit => 'മാറ്റാൻ തൊടുക';
+
+  @override
+  String get uiRecentActivity => 'സമീപകാല പ്രവർത്തനം';
+
+  @override
+  String get uiSeeHistory => 'ചരിത്രം കാണുക';
+
+  @override
+  String get uiNoActivities => 'പ്രവർത്തനങ്ങളൊന്നുമില്ല';
+
+  @override
+  String get uiNoActivitiesHint =>
+      'ഓട്ടമോ നടത്തമോ രേഖപ്പെടുത്തിയാൽ ഇവിടെ കാണാം.';
+
+  @override
+  String get uiYesterday => 'ഇന്നലെ';
+
+  @override
+  String get uiAskAi => 'AI കോച്ചിനോട് ചോദിക്കുക';
+
+  @override
+  String get uiAiCoach => 'AI കോച്ച്';
+
+  @override
+  String get uiProfile => 'പ്രൊഫൈൽ';
+
+  @override
+  String get uiFitnessProfile => 'ഫിറ്റ്നസ് പ്രൊഫൈലും ലക്ഷ്യങ്ങളും';
+
+  @override
+  String get uiProgressBody => 'പുരോഗതിയും ശരീര അളവുകളും';
+
+  @override
+  String get uiStepsHealth => 'ചുവടുകളും ആരോഗ്യ വിവരവും';
+
+  @override
+  String get uiAchievements => 'ലക്ഷ്യങ്ങളും നേട്ടങ്ങളും';
+
+  @override
+  String get uiDocuments => 'രേഖകൾ';
+
+  @override
+  String get uiOwnAi => 'സ്വന്തം AI ബന്ധിപ്പിക്കുക';
+
+  @override
+  String get uiSettingsMore => 'തീം, ഭാഷ, ക്രമീകരണങ്ങൾ';
+
+  @override
+  String get uiMyFitness => 'എന്റെ ഫിറ്റ്നസ്';
+
+  @override
+  String get uiAppSettings => 'ആപ്പ് ക്രമീകരണങ്ങൾ';
+
+  @override
+  String get uiEditProfile => 'പ്രൊഫൈൽ തിരുത്തുക';
+
+  @override
+  String uiRepId(String id) {
+    return 'REP ID: $id';
+  }
+
+  @override
+  String get uiMyRepId => 'എന്റെ REP ID';
+
+  @override
+  String get uiRepIdCopied => 'REP ID പകർത്തി';
+
+  @override
+  String get uiClose => 'അടയ്ക്കുക';
+
+  @override
+  String get uiReviewJoin => 'ചേരാനുള്ള അഭ്യർത്ഥനകൾ നോക്കി അംഗീകരിക്കുക';
+
+  @override
+  String get uiNoFeesDue => 'കുടിശ്ശിക ഫീസില്ല';
+
+  @override
+  String uiFeesDueFrom(String amount, String count) {
+    return '$count അംഗങ്ങളിൽ നിന്ന് $amount കുടിശ്ശിക';
+  }
+
+  @override
+  String get uiEveryonePaid => 'എല്ലാവരും അടച്ചു';
+
+  @override
+  String get uiNothingLastMonth => 'കഴിഞ്ഞ മാസം ഒന്നും രേഖപ്പെടുത്തിയില്ല';
+
+  @override
+  String get uiCheckins7 => 'ചെക്ക്-ഇൻ, 7 ദിവസം';
+
+  @override
+  String get uiBirthdays => 'ഇന്നത്തെ ജന്മദിനങ്ങൾ';
+
+  @override
+  String get uiMen => 'പുരുഷന്മാർ';
+
+  @override
+  String get uiWomen => 'സ്ത്രീകൾ';
+
+  @override
+  String get uiOther => 'മറ്റുള്ളവർ';
+
+  @override
+  String get uiAged60 => '60+ വയസ്സ്';
+
+  @override
+  String get uiWithTrainer => 'പരിശീലകനുള്ളവർ';
+
+  @override
+  String get uiGenderNotSet => 'ലിംഗം ചേർത്തിട്ടില്ല';
+
+  @override
+  String get uiFrontDeskHint =>
+      'ജിം QR പ്രവേശന കവാടത്തിൽ വയ്ക്കുക, അല്ലെങ്കിൽ ഫ്രണ്ട് ഡെസ്കിൽ ചെക്ക്-ഇൻ ചെയ്യുക.';
+
+  @override
+  String get uiOpenFrontDesk => 'ഫ്രണ്ട് ഡെസ്ക് തുറക്കുക';
+
+  @override
+  String get uiJoinRequests => 'ചേരാനുള്ള അഭ്യർത്ഥനകൾ';
+
+  @override
+  String get uiMemberSections => 'അംഗ വിഭാഗങ്ങൾ';
+
+  @override
+  String get uiPaymentApprovals => 'പേയ്മെന്റ് അംഗീകാരങ്ങൾ';
+
+  @override
+  String get uiGymCode => 'ജിം കോഡും അഭ്യർത്ഥനകളും';
+
+  @override
+  String get uiAddMembers => 'അംഗങ്ങളെ ചേർക്കുക';
+
+  @override
+  String get uiNoPaymentsWaiting =>
+      'ഒന്നും കാത്തിരിക്കുന്നില്ല. പുതിയ പേയ്മെന്റുകൾ ഇവിടെ കാണാം.';
+
+  @override
+  String get uiNoPaymentsHere => 'ഇവിടെ പേയ്മെന്റുകളില്ല.';
+
+  @override
+  String get siteBlocked => 'Repsi ഓഫ് ചെയ്തു';
+
+  @override
+  String get siteBlockedHint =>
+      'സന്ദർശകർക്ക് ഇപ്പോൾ നിങ്ങളുടെ വെബ്സൈറ്റ് തുറക്കാനാവില്ല. ജിമ്മിലെ മറ്റെല്ലാം പ്രവർത്തിക്കും.';
 }

@@ -17,6 +17,7 @@ from fastapi import HTTPException
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
+from app.middleware.request_context import user_today
 from app.models.personal import PersonalActivitySession as Act
 
 DISTANCE_SPORTS = ("running", "cycling", "walking", "hiking")
@@ -175,7 +176,7 @@ class ActivityStatsService:
     def stats(self, *, period: str, sport: Optional[str], today: Optional[date] = None) -> dict[str, Any]:
         if period not in ("week", "month", "year"):
             raise HTTPException(status_code=422, detail="period must be week, month or year.")
-        today = today or date.today()
+        today = today or user_today()
         count = {"week": 12, "month": 12, "year": 5}[period]
 
         starts = [self._bucket_start(today, period)]

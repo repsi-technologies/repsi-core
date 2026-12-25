@@ -12,6 +12,8 @@ import re
 import time
 import uuid
 from contextvars import ContextVar
+from datetime import date, datetime, timedelta, timezone
+from typing import Optional
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -19,6 +21,8 @@ from fastapi.responses import JSONResponse
 from app.core.config import settings
 
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
+# Minutes ahead of UTC on the caller's phone (`X-UTC-Offset`), so a personal day starts at their midnight.
+utc_offset_var: ContextVar[Optional[int]] = ContextVar("utc_offset", default=None)
 access_logger = logging.getLogger("repsi.access")
 # Per-worker counters for the super admin health page (reset on restart).
 METRICS = {"requests": 0, "errors_5xx": 0, "total_ms": 0.0, "slow": 0}
@@ -34,6 +38,22 @@ SECURE_HEADERS = {
 # Interactive API docs load scripts from a CDN; everything else is JSON and may not be framed or run scripts.
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
 DOCS_PATHS = ("/docs", "/redoc", "/openapi.json")
+
+
+def _utc_offset(raw: str) -> Optional[int]:
+    try:
+        minutes = int(raw)
+    except ValueError:
+        return None
+    return minutes if -720 <= minutes <= 840 else None
+
+
+def user_today() -> date:
+    """Today on the caller's phone. App versions that don't send the offset get the server's date, as before."""
+    offset = utc_offset_var.get()
+    if offset is None:
+        return date.today()
+    return (datetime.now(timezone.utc) + timedelta(minutes=offset)).date()
 
 
 class RequestIdFilter(logging.Filter):
@@ -79,6 +99,7 @@ def install(app: FastAPI) -> None:
         incoming = request.headers.get("x-request-id", "")
         rid = incoming if _SAFE_ID.match(incoming) else uuid.uuid4().hex
         token = request_id_var.set(rid)
+        utc_offset_var.set(_utc_offset(request.headers.get("x-utc-offset", "")))
         started = time.perf_counter()
         try:
             length = int(request.headers.get("content-length") or 0)

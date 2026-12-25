@@ -17,6 +17,7 @@ import '../../../shared/widgets/repsi_search_field.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/repsi_status_badge.dart';
 import '../../members/providers/member_provider.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Shared building blocks for the owner tools screens (trainers, classes).
 
@@ -88,7 +89,7 @@ class OwnerPill extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 4)],
         Text(label, style: AppTypography.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: fg)),
@@ -109,7 +110,7 @@ class OwnerCard extends StatelessWidget {
     final p = context.palette;
     return Material(
       color: p.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0), side: BorderSide(color: p.border)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg), side: BorderSide(color: p.border)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
     );
@@ -146,7 +147,7 @@ class OwnerListSkeleton extends StatelessWidget {
         for (var i = 0; i < count; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: RepsiSkeleton(height: height, borderRadius: BorderRadius.circular(0)),
+            child: RepsiSkeleton(height: height, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
           ),
       ]);
 }
@@ -207,7 +208,7 @@ class OwnerFormError extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: p.errorSoft,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: p.error.withValues(alpha: 0.3)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

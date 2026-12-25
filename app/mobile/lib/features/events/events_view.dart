@@ -73,7 +73,7 @@ class _EventsViewState extends ConsumerState<EventsView> {
               backgroundColor: p.surface,
               side: BorderSide(color: _scope == key ? AppColors.primary : p.borderStrong),
               labelStyle: AppTypography.caption
-                  .copyWith(color: _scope == key ? Colors.white : p.text, fontWeight: FontWeight.w600),
+                  .copyWith(color: _scope == key ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w600),
               onSelected: (_) => setState(() => _scope = key),
             ),
         ]),

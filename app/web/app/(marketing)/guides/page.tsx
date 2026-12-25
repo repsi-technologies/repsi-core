@@ -12,7 +12,7 @@ export default function Page() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--primary-soft)]/70 rounded-full blur-[100px] pointer-events-none -z-10" />
         
         <FadeIn>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--text)] mb-6">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[var(--text)] mb-6">
             Growth Guides
           </h1>
           <p className="text-lg sm:text-xl text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">

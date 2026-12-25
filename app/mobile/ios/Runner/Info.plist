@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSHealthShareUsageDescription</key>
+	<string>REPSI reads your steps, walking and running distance and active calories to show your day. It never writes to Apple Health.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>REPSI does not write to Apple Health.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>REPSI uses the camera to scan your gym's QR code for check-in, take your profile photo, and snap your meals to log them.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

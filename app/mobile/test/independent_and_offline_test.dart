@@ -135,7 +135,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final storage = SecureStorageService();
 
-    // Independent Profile omits gym-only items (QR Gym Check-In) and shows Join a Gym
+    // Independent Profile omits gym-only items (QR Gym Check-In) and shows Join a gym
     await tester.pumpWidget(ProviderScope(
       overrides: [
         secureStorageServiceProvider.overrideWithValue(storage),
@@ -145,8 +145,8 @@ void main() {
     ));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Join a Gym'), findsOneWidget);
-    expect(find.text('Fitness Profile & Goals'), findsOneWidget);
+    expect(find.text('Join a gym'), findsOneWidget);
+    expect(find.text('Fitness profile and goals'), findsOneWidget);
 
     // One 5-tab bar for everyone, gym or not: Home, Activity, Workouts, Nutrition, Profile
     await tester.pumpWidget(_harness(Builder(

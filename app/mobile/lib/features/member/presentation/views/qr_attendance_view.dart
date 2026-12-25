@@ -159,7 +159,7 @@ class _CameraScannerState extends State<_CameraScanner> {
                 width: 230,
                 height: 230,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   border: Border.all(
                       color: Colors.white.withValues(alpha: 0.9), width: 3),
                 ),

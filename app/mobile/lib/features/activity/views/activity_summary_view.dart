@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../health/providers/health_provider.dart';
 import '../../personal/providers/personal_provider.dart';
 import '../data/activity_outbox.dart';
 import '../data/activity_payload.dart';
@@ -14,6 +15,7 @@ import '../recording/activity_recorder.dart';
 import '../widgets/activity_format.dart';
 import '../widgets/activity_map.dart';
 import '../widgets/activity_stats.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Shown right after Finish: review, name, choose who sees it, then save (or discard).
 /// Saving writes to the on-device outbox first, so it never depends on the network.
@@ -32,6 +34,17 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
   String _visibility = 'followers';
   bool _hideEnds = true;
   bool _saving = false;
+  int? _steps; // from the phone's step counter; stays null without a reading
+
+  @override
+  void initState() {
+    super.initState();
+    if (r.kind.showsPace) {
+      phoneSteps(ref.read, r.startedAt, r.finishedAt).then((v) {
+        if (mounted && v != null) setState(() => _steps = v);
+      });
+    }
+  }
 
   FinishedRecording get r => widget.recording;
 
@@ -134,7 +147,7 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
           children: [
             if (r.kind.usesGps && segments.any((s) => s.length >= 2))
               ClipRRect(
-                borderRadius: BorderRadius.circular(0),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 child: SizedBox(height: 220, child: RouteMap(segments: segments, interactive: false)),
               ),
             const SizedBox(height: 8),
@@ -146,6 +159,7 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
               if (r.kind.usesGps && !pace) StatItem('Avg speed', formatKmh(t.avgSpeed), 'km/h'),
               if (r.kind.usesGps) StatItem('Max speed', formatKmh(t.maxSpeed), 'km/h'),
               if (r.kind.usesGps) StatItem('Elevation gain', t.elevationGain.round().toString(), 'm'),
+              if (_steps != null) StatItem('Steps', '$_steps'),
               if (calories > 0) StatItem(_weightKg == null ? 'Calories (est., 70 kg)' : 'Calories (est.)', calories.round().toString(), 'kcal'),
             ]),
             if (efforts.isNotEmpty) ...[

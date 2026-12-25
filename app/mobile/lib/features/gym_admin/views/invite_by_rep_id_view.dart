@@ -13,6 +13,7 @@ import '../../../core/providers/api_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Invites someone who already uses REPSI, by the ID on their profile. They join after accepting.
 /// People who are new to REPSI are added with a name and mobile number instead (Add member / Add trainer).
@@ -55,7 +56,7 @@ class _InviteByRepIdViewState extends State<InviteByRepIdView> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: p.primarySoft.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   ),
                   child: Row(children: [
                     const Icon(LucideIcons.qrCode, color: AppColors.primary, size: 20),

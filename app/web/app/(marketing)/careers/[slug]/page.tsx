@@ -56,11 +56,11 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
     const found = allJobs.find((j) => j.slug === slug);
     if (!found) {
       return (
-        <div className="min-h-screen bg-[#111111] text-[#F5F5F5] flex flex-col justify-between">
+        <div className="min-h-screen bg-[var(--background)] text-[var(--text)] flex flex-col justify-between">
           <MarketingNav />
           <div className="text-center py-40 px-4">
-            <h1 className="text-3xl font-bold text-white mb-4">Position Not Found</h1>
-            <p className="text-zinc-400 mb-6">This job posting may have been filled or unpublished.</p>
+            <h1 className="text-3xl font-bold text-[var(--text)] mb-4">Position Not Found</h1>
+            <p className="text-[var(--text-secondary)] mb-6">This job posting may have been filled or unpublished.</p>
             <Link
               href="/careers"
               className="px-5 py-2.5 bg-[var(--primary)] text-[var(--primary-foreground)] rounded-lg text-sm font-semibold hover:bg-[var(--primary-hover)]"
@@ -135,37 +135,36 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
   };
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased flex flex-col">
       <JsonLd data={jobSchema} />
       <MarketingNav />
 
       {/* Header & Meta */}
-      <section className="pt-28 pb-10 px-4 sm:px-6 lg:px-8 border-b border-white/5 relative overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[250px] bg-[var(--primary)]/10 rounded-full blur-[140px] pointer-events-none -z-10" />
+      <section className="pt-28 pb-10 px-4 sm:px-6 lg:px-8 border-b border-[var(--border)] relative overflow-hidden">
 
         <div className="max-w-4xl mx-auto space-y-4">
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
+          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
             <Link href="/" className="hover:text-[var(--primary-dark)] transition-colors">Home</Link>
-            <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
             <Link href="/careers" className="hover:text-[var(--primary-dark)] transition-colors">Careers</Link>
-            <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
-            <span className="text-zinc-300 truncate">{currentJob.title}</span>
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+            <span className="text-[var(--text-secondary)] truncate">{currentJob.title}</span>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-md bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase">
+            <span className="px-3 py-1 rounded-md bg-[var(--primary-soft)] text-[var(--primary-dark)] text-xs font-bold uppercase">
               {currentJob.department}
             </span>
-            <span className="px-2.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-xs font-semibold">
+            <span className="px-2.5 py-0.5 rounded bg-[var(--teal-soft)] text-[var(--text-secondary)] text-xs font-semibold">
               {currentJob.employmentType}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text)] leading-tight">
             {currentJob.title}
           </h1>
 
-          <div className="flex items-center flex-wrap gap-5 pt-2 text-xs sm:text-sm text-zinc-400">
+          <div className="flex items-center flex-wrap gap-5 pt-2 text-sm sm:text-sm text-[var(--text-secondary)]">
             <span className="flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-[var(--primary-dark)]" />
               {currentJob.location}
@@ -178,7 +177,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
             {currentJob.salaryRange && (
               <>
                 <span>•</span>
-                <span className="text-[var(--primary-dark)] font-bold bg-[var(--primary)]/10 px-2 py-0.5 rounded border border-[var(--primary)]/30">
+                <span className="text-[var(--primary-dark)] font-bold bg-[var(--primary-soft)] px-2 py-0.5 rounded border border-transparent">
                   {currentJob.salaryRange}
                 </span>
               </>
@@ -190,41 +189,41 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
       {/* Main Body Grid */}
       <main className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 space-y-12 flex-1">
         {/* Job Overview & Responsibilities */}
-        <section className="space-y-6 text-zinc-300 leading-relaxed text-sm sm:text-base">
+        <section className="space-y-6 text-[var(--text-secondary)] leading-relaxed text-sm sm:text-base">
           <div>
-            <h2 className="text-xl font-bold text-white mb-2">About the Role</h2>
-            <p className="text-zinc-300 leading-relaxed">{currentJob.description}</p>
+            <h2 className="text-xl font-bold text-[var(--text)] mb-2">About the Role</h2>
+            <p className="text-[var(--text-secondary)] leading-relaxed">{currentJob.description}</p>
           </div>
 
           <div className="space-y-3 pt-2">
-            <h3 className="text-lg font-bold text-white">What You'll Do</h3>
+            <h3 className="text-lg font-bold text-[var(--text)]">What You'll Do</h3>
             <ul className="space-y-2">
               {currentJob.responsibilities.map((r, i) => (
                 <li key={i} className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-[var(--primary-dark)] shrink-0 mt-1" />
-                  <span className="text-zinc-300 text-sm sm:text-base">{r}</span>
+                  <span className="text-[var(--text-secondary)] text-sm sm:text-base">{r}</span>
                 </li>
               ))}
             </ul>
           </div>
 
           <div className="space-y-3 pt-2">
-            <h3 className="text-lg font-bold text-white">What We Look For</h3>
+            <h3 className="text-lg font-bold text-[var(--text)]">What We Look For</h3>
             <ul className="space-y-2">
               {currentJob.requirements.map((req, i) => (
                 <li key={i} className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-[var(--primary-dark)] shrink-0 mt-1" />
-                  <span className="text-zinc-300 text-sm sm:text-base">{req}</span>
+                  <span className="text-[var(--text-secondary)] text-sm sm:text-base">{req}</span>
                 </li>
               ))}
             </ul>
           </div>
 
           <div className="space-y-3 pt-2">
-            <h3 className="text-lg font-bold text-white">Benefits & Perks</h3>
+            <h3 className="text-lg font-bold text-[var(--text)]">Benefits & Perks</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               {currentJob.benefits.map((b, i) => (
-                <div key={i} className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-200">
+                <div key={i} className="p-3.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex items-center gap-2.5 text-xs text-[var(--text)]">
                   <Sparkles className="w-4 h-4 text-[var(--primary-dark)] shrink-0" />
                   <span>{b}</span>
                 </div>
@@ -234,29 +233,29 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
         </section>
 
         {/* Application Form Card */}
-        <section className="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-6 sm:p-8 shadow-2xl relative" id="apply">
-          <div className="space-y-2 mb-6 border-b border-zinc-800 pb-4">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 relative" id="apply">
+          <div className="space-y-2 mb-6 border-b border-[var(--border)] pb-4">
+            <h2 className="text-2xl font-bold text-[var(--text)] flex items-center gap-2">
               <Send className="w-5 h-5 text-[var(--primary-dark)]" />
               <span>Apply for this Role</span>
             </h2>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-[var(--text-secondary)]">
               Submit your details below. Our hiring team reviews applications within 2 business days.
             </p>
           </div>
 
           {submitted ? (
-            <div className="text-center py-10 space-y-3 bg-[var(--primary)]/10 rounded-xl border border-[var(--primary)]/30 p-6">
-              <div className="w-12 h-12 rounded-full bg-[var(--primary)]/20 text-[var(--primary-dark)] flex items-center justify-center mx-auto">
+            <div className="text-center py-10 space-y-3 bg-[var(--primary-soft)] rounded-xl border border-transparent p-6">
+              <div className="w-12 h-12 rounded-full bg-[var(--primary-soft)] text-[var(--primary-dark)] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white">Application Received!</h3>
-              <p className="text-xs text-zinc-400 max-w-md mx-auto">
+              <h3 className="text-xl font-bold text-[var(--text)]">Application Received!</h3>
+              <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
                 Thanks for applying to Repsi, {applicantName}! Our recruitment team will review your experience and reach out via email.
               </p>
               <button
                 onClick={() => setSubmitted(false)}
-                className="mt-4 px-4 py-2 rounded-lg bg-zinc-800 text-xs font-semibold text-zinc-300 hover:bg-zinc-700"
+                className="mt-4 px-4 py-2 rounded-lg bg-[var(--teal-soft)] text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--teal-soft)]"
               >
                 Submit another response
               </button>
@@ -265,78 +264,78 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
             <form onSubmit={handleSubmitApplication} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300">Full Name *</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)]">Full Name *</label>
                   <input
                     type="text"
                     required
                     value={applicantName}
                     onChange={(e) => setApplicantName(e.target.value)}
                     placeholder="Jane Doe"
-                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-10 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300">Email Address *</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)]">Email Address *</label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="jane@example.com"
-                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-10 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300">Phone Number *</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)]">Phone Number *</label>
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-10 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300">Years of Experience</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)]">Years of Experience</label>
                   <input
                     type="text"
                     value={experienceYears}
                     onChange={(e) => setExperienceYears(e.target.value)}
                     placeholder="e.g. 4 years"
-                    className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-10 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Portfolio / GitHub / LinkedIn URL</label>
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">Portfolio / GitHub / LinkedIn URL</label>
                 <input
                   type="url"
                   value={portfolioUrl}
                   onChange={(e) => setPortfolioUrl(e.target.value)}
                   placeholder="https://linkedin.com/in/..."
-                  className="w-full h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                  className="w-full h-10 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Resume / CV File Name</label>
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">Resume / CV File Name</label>
                 <div className="flex items-center gap-3">
                   <input
                     type="text"
                     value={resumeFileName}
                     onChange={(e) => setResumeFileName(e.target.value)}
                     placeholder="Attach or enter resume link / file name"
-                    className="flex-1 h-10 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="flex-1 h-10 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                   <button
                     type="button"
                     onClick={() => setResumeFileName(`${applicantName || "Candidate"}_Resume.pdf`)}
-                    className="h-10 px-3 rounded-lg bg-zinc-800 text-xs font-medium text-zinc-300 border border-zinc-700 hover:bg-zinc-700 flex items-center gap-1.5"
+                    className="h-10 px-3 rounded-lg bg-[var(--teal-soft)] text-xs font-medium text-[var(--text-secondary)] border border-[var(--border)] hover:bg-[var(--teal-soft)] flex items-center gap-1.5"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     <span>Attach PDF</span>
@@ -345,13 +344,13 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">Note / Why Repsi?</label>
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">Note / Why Repsi?</label>
                 <textarea
                   rows={3}
                   value={coverLetter}
                   onChange={(e) => setCoverLetter(e.target.value)}
                   placeholder="Tell us briefly why you're interested in scaling Repsi..."
-                  className="w-full p-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                  className="w-full p-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                 />
               </div>
 
@@ -359,7 +358,7 @@ export default function CareerJobPage({ params }: { params: Promise<{ slug: stri
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-11 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-xs shadow-lg shadow-[var(--primary)]/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full h-11 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <span>Submitting Application...</span>

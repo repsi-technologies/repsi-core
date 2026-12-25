@@ -11,6 +11,7 @@ import '../widgets/activity_format.dart';
 import '../widgets/activity_stats.dart';
 import 'activity_history_view.dart';
 import 'personal_records_view.dart';
+import '../../../app/theme/app_spacing.dart';
 
 const _sports = <(String, String)>[
   ('all', 'All'),
@@ -327,7 +328,7 @@ class _Tile extends StatelessWidget {
     final palette = context.palette;
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 18, color: AppColors.primary),
         const SizedBox(height: 6),

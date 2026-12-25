@@ -19,6 +19,7 @@ import '../widgets/activity_map.dart';
 import '../providers/activity_providers.dart';
 import '../widgets/activity_stats.dart';
 import 'personal_records_view.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Full stream of one of the user's own activities (owner-only endpoint).
 final _streamProvider = FutureProvider.autoDispose.family<Map<String, dynamic>?, String>((ref, id) async {
@@ -153,7 +154,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
             ),
           if (segments.isNotEmpty)
             ClipRRect(
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               child: SizedBox(height: 240, child: RouteMap(segments: segments)),
             )
           else if (stream.isLoading)

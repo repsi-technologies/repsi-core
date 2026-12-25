@@ -374,10 +374,10 @@ class _LeadsTabState extends ConsumerState<_LeadsTab> {
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _stage = key),
                 selectedColor: AppColors.primary,
-                labelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: selected ? Colors.white : _text(isDark)),
+                labelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: selected ? AppColors.onPrimary : _text(isDark)),
                 backgroundColor: _surface(isDark),
                 side: BorderSide(color: selected ? AppColors.primary : _border(isDark)),
-                shape: const RoundedRectangleBorder(),
+                shape: const StadiumBorder(),
               );
             },
           ),

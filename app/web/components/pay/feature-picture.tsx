@@ -14,7 +14,7 @@ export function FeaturePicture({ code, className }: { code: string; className?: 
     <div
       aria-hidden
       data-picture={code}
-      className={cn("h-44 select-none overflow-hidden bg-[var(--surface-secondary)] p-4 text-[11px] leading-tight text-[var(--text)]", className)}
+      className={cn("h-44 select-none overflow-hidden bg-[var(--surface-secondary)] p-4 text-xs leading-tight text-[var(--text)]", className)}
     >
       <Picture />
     </div>
@@ -38,7 +38,7 @@ function Crm() {
           {c.leads.map(([name, note]) => (
             <div key={name} className={cn(CARD, "mb-2 border-l-2 p-2", i === 2 ? "border-l-[var(--success)]" : "border-l-[var(--accent)]")}>
               <p className="truncate font-semibold">{name}</p>
-              <p className={cn("mt-0.5 truncate text-[10px]", QUIET)}>{note}</p>
+              <p className={cn("mt-0.5 truncate text-xs", QUIET)}>{note}</p>
             </div>
           ))}
         </div>
@@ -52,7 +52,7 @@ function Website() {
     <div className={cn(CARD, "flex h-[calc(100%+1rem)] flex-col")}>
       <div className="flex items-center gap-1 border-b border-[var(--border)] px-2 py-1.5">
         <span className="size-1.5 rounded-full bg-[var(--border-strong)]" /><span className="size-1.5 rounded-full bg-[var(--border-strong)]" />
-        <span className={cn("ml-1 truncate bg-[var(--surface-secondary)] px-2 py-0.5 text-[10px]", QUIET)}>your-gym.com</span>
+        <span className={cn("ml-1 truncate bg-[var(--surface-secondary)] px-2 py-0.5 text-xs", QUIET)}>your-gym.com</span>
       </div>
       <div className="relative min-h-0 flex-1">
         <Image src="/images/gym/kettlebells.webp" alt="" fill sizes="360px" className="object-cover" />
@@ -73,7 +73,7 @@ function Diet() {
     <div className={cn(CARD, "p-3")}>
       <p className="flex justify-between font-semibold"><span>Weight loss, week 1</span><span className="tabular-nums">1,410 kcal</span></p>
       <div className="mt-2 flex h-1.5"><span className="w-[25%] bg-[var(--accent)]" /><span className="w-[50%] bg-[var(--text)]" /><span className="w-[25%] bg-[var(--border-strong)]" /></div>
-      <p className={cn("mt-1 text-[10px]", QUIET)}>Protein, carbs and fat</p>
+      <p className={cn("mt-1 text-xs", QUIET)}>Protein, carbs and fat</p>
       {meals.map(([time, food, kcal]) => (
         <p key={time} className="mt-1.5 flex gap-2 border-t border-[var(--border)] pt-1.5">
           <span className={cn("w-8 tabular-nums", QUIET)}>{time}</span><span className="flex-1 truncate">{food}</span><span className="tabular-nums">{kcal}</span>

@@ -13,6 +13,7 @@ import '../../../../shared/widgets/repsi_button.dart';
 import '../../../../shared/widgets/repsi_text_field.dart';
 import '../data/crm_api.dart';
 import 'crm_widgets.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 /// Keeps a sheet's form scrollable above the keyboard on short phones.
 class _SheetScroll extends StatelessWidget {
@@ -40,7 +41,7 @@ class _FormError extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: p.errorSoft, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: p.errorSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
       child: Row(children: [
         Icon(LucideIcons.circleAlert, size: 16, color: p.error),
         const SizedBox(width: 8),
@@ -53,9 +54,9 @@ class _FormError extends StatelessWidget {
 InputDecoration _dropdownDecoration(BuildContext context, String label) => InputDecoration(
       labelText: label,
       isDense: true,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput)),
       enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(0), borderSide: BorderSide(color: context.palette.border)),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusInput), borderSide: BorderSide(color: context.palette.border)),
     );
 
 // ---------------------------------------------------------------------------------------------
@@ -570,7 +571,7 @@ class _LeadDetailState extends ConsumerState<_LeadDetail> {
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
             child: Column(children: [
               for (final (icon, label, value) in facts)
                 Padding(
@@ -627,7 +628,7 @@ class _LeadDetailState extends ConsumerState<_LeadDetail> {
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: p.successSoft, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: p.successSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
               child: Row(children: [
                 Icon(LucideIcons.circleCheck, size: 16, color: p.successDark),
                 const SizedBox(width: 8),

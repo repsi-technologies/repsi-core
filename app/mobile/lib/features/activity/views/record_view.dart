@@ -15,6 +15,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/platform/power_settings.dart';
 import '../../../core/providers/storage_provider.dart';
+import '../../health/providers/health_provider.dart';
 import '../engine/activity_kind.dart';
 import '../providers/activity_providers.dart';
 import '../recording/activity_recorder.dart';
@@ -23,6 +24,7 @@ import '../recording/voice_coach.dart';
 import '../widgets/activity_format.dart';
 import '../widgets/activity_map.dart';
 import 'activity_summary_view.dart';
+import '../../../app/theme/app_spacing.dart';
 
 const _voicePrefKey = 'repsi_activity_voice_cues';
 const _awakePrefKey = 'repsi_activity_keep_awake';
@@ -48,6 +50,18 @@ class _RecordViewState extends ConsumerState<RecordView> {
 
   bool _batterySaver = false;
   bool _batteryDismissed = false;
+  int? _steps;
+  Timer? _stepTimer;
+
+  /// The phone's own step counter since Start. Phones write it every little while, so it may lag.
+  Future<void> _readSteps() async {
+    final s = ref.read(activityRecorderProvider);
+    final from = s.startedAt;
+    if (from == null || s.status != RecorderStatus.recording || !s.kind.showsPace) return;
+    final steps = await phoneSteps(ref.read, from, DateTime.now());
+    if (mounted && steps != null && steps != _steps) setState(() => _steps = steps);
+  }
+
   bool _restricted = false; // Android battery optimisation can stop GPS with the screen off
 
   Future<void> _checkRestricted() async {
@@ -83,6 +97,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final recorder = ref.read(activityRecorderProvider.notifier);
       _startWaiting();
+      if (!kIsWeb) _stepTimer = Timer.periodic(const Duration(seconds: 20), (_) => _readSteps());
       unawaited(_checkBatterySaver());
       unawaited(_checkRestricted());
       // A recording killed by the OS comes back first; otherwise warm up the GPS. A broken local
@@ -103,6 +118,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
   @override
   void dispose() {
     _waitTimer?.cancel();
+    _stepTimer?.cancel();
     WakelockPlus.disable();
     super.dispose();
   }
@@ -229,6 +245,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
           children: [
             Expanded(
               child: Stack(
+                clipBehavior: Clip.none,
                 children: [
                   if (s.kind.usesGps)
                     Positioned.fill(
@@ -288,6 +305,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
                 _checkRestricted();
               },
               onStartWithoutGps: _start,
+              steps: _steps,
               state: s,
               finishing: _finishing,
               voiceOn: _voiceOn,
@@ -340,7 +358,11 @@ class _Panel extends StatelessWidget {
     this.restricted = false,
     this.onAllowBackground,
     this.onStartWithoutGps,
+    this.steps,
   });
+
+  /// Steps the phone counted since Start; null when it has no reading.
+  final int? steps;
 
   final bool waitedLong;
   final bool batterySaver;
@@ -370,12 +392,12 @@ class _Panel extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: palette.surface,
-        border: Border(top: BorderSide(color: palette.border)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
           child: recording ? _live(context) : _setup(context),
         ),
       ),
@@ -434,7 +456,7 @@ class _Panel extends StatelessWidget {
                 selectedColor: palette.primarySoft,
                 showCheckmark: false,
                 visualDensity: VisualDensity.compact,
-                side: BorderSide(color: s.kind == k ? AppColors.primary : palette.border),
+                side: BorderSide.none,
               ),
           ],
         ),
@@ -442,7 +464,7 @@ class _Panel extends StatelessWidget {
         if (restricted && s.kind.usesGps) ...[
           Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
             child: Row(children: [
               Icon(LucideIcons.batteryWarning, size: 20, color: palette.warningDark),
               const SizedBox(width: 10),
@@ -460,7 +482,7 @@ class _Panel extends StatelessWidget {
         if (batterySaver && s.kind.usesGps) ...[
           Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
             child: Row(children: [
               Icon(LucideIcons.batteryWarning, size: 20, color: palette.warningDark),
               const SizedBox(width: 10),
@@ -482,7 +504,7 @@ class _Panel extends StatelessWidget {
         if (needsPermission) ...[
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
             child: Row(children: [
               Icon(LucideIcons.mapPinOff, size: 20, color: palette.warningDark),
               const SizedBox(width: 10),
@@ -501,7 +523,7 @@ class _Panel extends StatelessWidget {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: onGrant,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: const RoundedRectangleBorder()),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: const StadiumBorder()),
             child: Text(s.access == LocationAccess.denied ? 'Allow location' : 'Open settings'),
           ),
           TextButton(
@@ -510,7 +532,7 @@ class _Panel extends StatelessWidget {
           ),
         ] else ...[
           Container(
-            decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: palette.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
             child: Column(children: [
               _Toggle(icon: LucideIcons.volume2, label: 'Voice cues', value: voiceOn, onChanged: onVoice),
               Divider(height: 1, color: palette.borderLight),
@@ -524,7 +546,7 @@ class _Panel extends StatelessWidget {
             label: Text('Start $verb'),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(56),
-              shape: const RoundedRectangleBorder(),
+              shape: const StadiumBorder(),
               textStyle: AppTypography.button.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
@@ -567,11 +589,14 @@ class _Panel extends StatelessWidget {
       banner = 'Auto-paused: you seem to be stopped';
     }
 
+    final gps = s.kind.usesGps;
+    final clock = formatClock(s.elapsedSeconds);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (restricted && s.kind.usesGps && s.signalLost)
+        if (restricted && gps && s.signalLost)
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
@@ -582,55 +607,84 @@ class _Panel extends StatelessWidget {
           ),
         if (banner != null)
           Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
-            child: Text(banner, textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: palette.warningDark, fontWeight: FontWeight.w600)),
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
+            child: Text(banner, textAlign: TextAlign.center, style: AppTypography.bodySmall.copyWith(color: palette.warningDark, fontWeight: FontWeight.w600)),
           ),
+        // One number to read at arm's length: how far, or how long when there is no GPS.
         Semantics(
-          label: 'Elapsed time ${spokenDuration(s.elapsedSeconds)}',
+          label: gps ? 'Distance ${formatKm(s.distance)} km' : 'Elapsed time ${spokenDuration(s.elapsedSeconds)}',
           excludeSemantics: true,
-          child: Text(
-            formatClock(s.elapsedSeconds),
-            textAlign: TextAlign.center,
-            style: AppTypography.heading.copyWith(fontSize: 56, fontWeight: FontWeight.w700, height: 1, fontFeatures: const [FontFeature.tabularFigures()], color: palette.text),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            _Metric(label: 'Distance', value: formatKm(s.distance), unit: 'km'),
-            _Metric(
-              label: pace ? 'Pace' : 'Speed',
-              value: pace ? formatPace(s.currentPace) : formatKmh(s.currentSpeed),
-              unit: pace ? '/km' : 'km/h',
-            ),
-            _Metric(
-              label: pace ? 'Avg pace' : 'Avg speed',
-              value: pace ? formatPace(s.avgPace) : formatKmh(s.avgSpeed),
-              unit: pace ? '/km' : 'km/h',
-            ),
-            if (s.kind.usesGps) _Metric(label: 'Climb', value: s.elevationGain.round().toString(), unit: 'm'),
-          ],
-        ),
-        const SizedBox(height: 18),
-        if (!paused)
-          Center(
-            child: _BigButton(icon: LucideIcons.pause, label: 'Pause', color: palette.text, onTap: onPause),
-          )
-        else
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              _BigButton(icon: LucideIcons.play, label: 'Resume', color: AppColors.primary, onTap: onResume),
-              _BigButton(
-                icon: LucideIcons.flag,
-                label: finishing ? 'Saving…' : 'Finish',
-                color: const Color(0xFF111827),
-                onTap: finishing ? null : onFinish,
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    gps ? formatKm(s.distance) : clock,
+                    style: AppTypography.display.copyWith(fontSize: 76, height: 1, fontFeatures: const [FontFeature.tabularFigures()], color: palette.text),
+                  ),
+                ),
               ),
+              const SizedBox(width: 12),
+              Text(gps ? 'kilometres' : 'time', style: AppTypography.body.copyWith(fontSize: 18, color: palette.textSecondary)),
             ],
           ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            if (gps) ...[
+              _Metric(label: 'Time', value: clock, unit: ''),
+              _Metric(
+                label: pace ? 'Pace' : 'Speed',
+                value: pace ? formatPace(s.currentPace) : formatKmh(s.currentSpeed),
+                unit: pace ? '/km' : 'km/h',
+              ),
+              _Metric(
+                label: pace ? 'Avg pace' : 'Avg speed',
+                value: pace ? formatPace(s.avgPace) : formatKmh(s.avgSpeed),
+                unit: pace ? '/km' : 'km/h',
+              ),
+            ],
+            // Steps come from the phone's own counter. No reading, no number.
+            if (steps != null && pace)
+              _Metric(label: 'Steps', value: '$steps', unit: '')
+            else if (gps)
+              _Metric(label: 'Climb', value: s.elevationGain.round().toString(), unit: 'm'),
+          ],
+        ),
+        const SizedBox(height: 22),
+        Row(
+          children: [
+            Expanded(
+              child: _LiveButton(
+                icon: paused ? LucideIcons.play : LucideIcons.pause,
+                label: paused ? 'Resume' : 'Pause',
+                color: AppColors.primary,
+                foreground: AppColors.onPrimary,
+                onTap: finishing ? null : (paused ? onResume : onPause),
+              ),
+            ),
+            // Finish only after Pause: one stray tap in a pocket must not end a run.
+            if (paused) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: _LiveButton(
+                  icon: LucideIcons.flag,
+                  label: finishing ? 'Saving…' : 'Finish',
+                  color: AppColors.ink,
+                  foreground: Colors.white,
+                  onTap: finishing ? null : onFinish,
+                ),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }
@@ -664,7 +718,7 @@ class _Metric extends StatelessWidget {
                   style: AppTypography.heading.copyWith(fontSize: 24, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()], color: palette.text)),
             ),
             const SizedBox(height: 2),
-            Text('$label · $unit', style: AppTypography.caption.copyWith(color: palette.textMuted, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(unit.isEmpty ? label : '$label $unit', style: AppTypography.caption.copyWith(color: palette.textSecondary, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
           ],
         ),
       ),
@@ -672,34 +726,26 @@ class _Metric extends StatelessWidget {
   }
 }
 
-class _BigButton extends StatelessWidget {
-  const _BigButton({required this.icon, required this.label, required this.color, required this.onTap});
+class _LiveButton extends StatelessWidget {
+  const _LiveButton({required this.icon, required this.label, required this.color, required this.foreground, required this.onTap});
   final IconData icon;
   final String label;
   final Color color;
+  final Color foreground;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Semantics(
-            button: true,
-            label: label,
-            excludeSemantics: true,
-            child: Material(
-              color: onTap == null ? color.withValues(alpha: 0.4) : color,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onTap,
-                child: SizedBox(width: 76, height: 76, child: Icon(icon, color: Colors.white, size: 30)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(label, style: AppTypography.caption.copyWith(color: context.palette.textSecondary, fontWeight: FontWeight.w600)),
-        ],
+  Widget build(BuildContext context) => FilledButton.icon(
+        onPressed: onTap,
+        icon: Icon(icon, size: 22),
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(62),
+          backgroundColor: color,
+          foregroundColor: foreground,
+          shape: const StadiumBorder(),
+          textStyle: AppTypography.button.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
       );
 }
 
@@ -761,19 +807,19 @@ class _GpsChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final acc = state.gpsAccuracy;
     final (label, color) = state.signalLost
-        ? ('GPS signal lost', const Color(0xFFDC2626))
+        ? ('GPS signal lost', context.palette.error)
         : acc == null
-            ? ('Searching for GPS…', const Color(0xFF6B7280))
+            ? ('Searching for GPS…', AppColors.textMuted)
             : acc <= 20
-                ? ('GPS locked ±${acc.round()} m', const Color(0xFF16A34A))
+                ? ('GPS locked ±${acc.round()} m', AppColors.success)
                 : acc <= 50
-                    ? ('GPS OK ±${acc.round()} m', const Color(0xFFD97706))
-                    : ('Weak GPS ±${acc.round()} m', const Color(0xFFDC2626));
+                    ? ('GPS OK ±${acc.round()} m', context.palette.warning)
+                    : ('Weak GPS ±${acc.round()} m', context.palette.error);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: context.palette.surface,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         boxShadow: [BoxShadow(color: context.palette.shadow, blurRadius: 6)],
       ),
       child: Row(
@@ -798,7 +844,7 @@ class _KindTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final fg = selected ? AppColors.primary : palette.textSecondary;
+    final fg = selected ? palette.primaryDark : palette.textSecondary;
     return Semantics(
       selected: selected,
       button: true,
@@ -807,11 +853,11 @@ class _KindTile extends StatelessWidget {
       child: Material(
         color: selected ? palette.primarySoft : palette.surfaceSubtle,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(0),
-          side: BorderSide(color: selected ? AppColors.primary : palette.border, width: selected ? 1.5 : 1),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          side: selected ? const BorderSide(color: AppColors.primary, width: 1.5) : BorderSide.none,
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),

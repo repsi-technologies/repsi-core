@@ -2,6 +2,7 @@ from typing import List
 from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from app.services.membership_lifecycle import workspace_today
 from app.core.database import get_db
 from app.models.finance import Expense
 from app.schemas.finance import ExpenseCreate, ExpenseResponse
@@ -37,7 +38,7 @@ def record_expense(
         category=data.category,
         title=data.title,
         amount=data.amount,
-        expense_date=data.expense_date or date.today(),
+        expense_date=data.expense_date or workspace_today(db, tenant.workspace_id),
         vendor=data.vendor,
         payment_method=data.payment_method,
         notes=data.notes

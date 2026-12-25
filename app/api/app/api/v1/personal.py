@@ -366,6 +366,16 @@ def get_personal_nutrition_day(
     return PersonalFitnessService(db, tenant.user_id).nutrition_day(on=on)
 
 
+@router.get("/nutrition/recent-foods")
+def get_recent_foods(
+    limit: int = Query(8, ge=1, le=20),
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Foods the user logged lately, one of each, ready to log again."""
+    return PersonalFitnessService(db, tenant.user_id).recent_foods(limit=limit)
+
+
 @router.get("/nutrition/trends")
 def get_personal_nutrition_trends(
     days: int = Query(default=14, ge=7, le=90),

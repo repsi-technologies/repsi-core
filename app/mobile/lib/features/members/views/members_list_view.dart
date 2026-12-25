@@ -120,7 +120,7 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
                   onSelected: (_) => notifier.setStatusFilter(key),
                   labelStyle: AppTypography.caption.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: selected ? Colors.white : text,
+                    color: selected ? AppColors.onPrimary : text,
                   ),
                   selectedColor: AppColors.primary,
                   backgroundColor: isDark ? AppColors.darkSurface : context.palette.surface,
@@ -150,9 +150,9 @@ class _MembersListViewState extends ConsumerState<MembersListView> {
         for (final s in sections) PopupMenuItem(value: s.key, child: Text(s.label)),
       ],
       child: Chip(
-        avatar: Icon(Icons.label_outline_rounded, size: 16, color: selected ? Colors.white : text),
+        avatar: Icon(Icons.label_outline_rounded, size: 16, color: selected ? AppColors.onPrimary : text),
         label: Text(label, overflow: TextOverflow.ellipsis),
-        labelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: selected ? Colors.white : text),
+        labelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: selected ? AppColors.onPrimary : text),
         backgroundColor: selected ? AppColors.primary : (isDark ? AppColors.darkSurface : context.palette.surface),
         side: BorderSide(color: selected ? AppColors.primary : (isDark ? AppColors.darkBorder : context.palette.border)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),

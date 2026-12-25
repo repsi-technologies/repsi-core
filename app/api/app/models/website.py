@@ -20,6 +20,9 @@ class Website(Base, TimestampMixin, TenantMixin):
     # Publish state
     is_published = Column(Boolean, default=False, nullable=False, index=True)
     published_at = Column(DateTime, nullable=True)
+    # A super admin's block on the public site only: the gym keeps working, but can't publish again until it is lifted.
+    blocked_at = Column(DateTime, nullable=True)
+    blocked_reason = Column(String(500), nullable=True)
 
     # Branding & Content
     title = Column(String(255), nullable=False)

@@ -52,7 +52,7 @@ export default function SuperAdminHealthPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold text-[var(--text)] tracking-tight">System Health</h1>
+            <h1 className="text-2xl font-bold text-[var(--text)]">System Health</h1>
             {healthData && <Badge variant={variantFor(healthData.overall_status)}>{healthData.overall_status}</Badge>}
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-1">
@@ -85,7 +85,7 @@ export default function SuperAdminHealthPage() {
               <p className="text-xs text-[var(--text-secondary)]">{m.details}</p>
             </div>
             {m.latency_ms !== null && m.latency_ms !== undefined && (
-              <div className="pt-3 border-t border-[var(--border)] text-[11px] font-mono text-[var(--text-muted)]">
+              <div className="pt-3 border-t border-[var(--border)] text-xs font-mono text-[var(--text-muted)]">
                 Latency: <strong className="text-[var(--text)]">{m.latency_ms} ms</strong>
               </div>
             )}

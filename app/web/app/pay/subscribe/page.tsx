@@ -32,6 +32,9 @@ export default function SubscribePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  const [typed, setTyped] = useState("");
+  const [coupon, setCoupon] = useState(""); // only the code is ever sent; the server works out the discount
+  const [couponError, setCouponError] = useState("");
   const keyRef = useRef<{ choice: string; key: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -72,12 +75,18 @@ export default function SubscribePage() {
     let stale = false;
     setPricing(true);
     const timer = setTimeout(() => {
-      saasBillingApi.quote({ billing_cycle: cycle, addons: decodeExtras(choice) })
+      const ask = (code?: string) => saasBillingApi.quote({ billing_cycle: cycle, addons: decodeExtras(choice), coupon_code: code });
+      ask(coupon || undefined)
+        .catch((e) => {
+          // A refused code says why and leaves the normal price on screen.
+          if (!coupon || !(e instanceof ApiError) || (e.status !== 400 && e.status !== 429)) throw e;
+          return ask().then((q) => { if (!stale) { setCouponError(e.message); setCoupon(""); } return q; });
+        })
         .then((q) => { if (!stale) { setQuote(q); setPricing(false); setError(""); } })
         .catch((e) => { if (!stale) { setQuote(null); setPricing(false); setError(e instanceof Error ? e.message : "Could not work out the price."); } });
     }, 200);
     return () => { stale = true; clearTimeout(timer); };
-  }, [state, owner, cycle, choice]);
+  }, [state, owner, cycle, choice, coupon]);
 
   if (state === "loading") return <PayLoading label="Loading plans…" />;
   if (state === "signin") return <SignInPrompt />;
@@ -98,15 +107,15 @@ export default function SubscribePage() {
   const alreadyScheduled = !!sub.pending_addons && sub.pending_plan_code === catalog.base.code
     && sameExtras(extras, sub.pending_addons) && sub.pending_billing_cycle === cycle;
 
-  async function pay(planCode: string, payCycle: BillingCycle, addons: Extras) {
-    const id = `${planCode}|${payCycle}|${encodeExtras(addons)}`;
+  async function pay(planCode: string, payCycle: BillingCycle, addons: Extras, couponCode?: string) {
+    const id = `${planCode}|${payCycle}|${encodeExtras(addons)}|${couponCode ?? ""}`;
     // Clicking twice for the same choice returns the same order instead of making a second one.
     if (keyRef.current?.choice !== id) keyRef.current = { choice: id, key: newIdempotencyKey() };
     setBusy(true);
     setError("");
     try {
       const order = await saasBillingApi.createOrder({
-        plan_code: planCode, billing_cycle: payCycle, addons, currency: "INR", idempotency_key: keyRef.current.key,
+        plan_code: planCode, billing_cycle: payCycle, addons, currency: "INR", idempotency_key: keyRef.current.key, coupon_code: couponCode,
       });
       if (order.status !== "pending" || !order.payment_session_id || !order.environment) {
         keyRef.current = null;
@@ -168,7 +177,7 @@ export default function SubscribePage() {
           owned={paidPeriod && onBasic ? sub.addons : undefined}
           total={`${perMonth(previewTotal(catalog, cycle, extras), cycle)} a month`}
         >
-          <section id="plan-total" aria-labelledby="summary-title" className="scroll-mt-6 border border-[var(--text)] bg-[var(--surface)] p-5 sm:p-6">
+          <section id="plan-total" aria-labelledby="summary-title" className="scroll-mt-6 border border-[var(--text)] bg-[var(--surface)] p-5 sm:p-6 rounded-xl">
             <h2 id="summary-title" className="text-lg font-semibold">Your plan</h2>
             <ChoiceLimits catalog={catalog} extras={extras} />
 
@@ -209,6 +218,25 @@ export default function SubscribePage() {
               )}
             </div>
 
+            {quote?.action === "pay" && (quote.coupon ? (
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-[14px] bg-[var(--success-soft)] px-4 py-2 text-sm">
+                <span><strong>{quote.coupon.code}</strong> takes {formatMoney(quote.coupon.discount_minor, quote.currency)} off this payment.</span>
+                <Button type="button" size="sm" variant="ghost" onClick={() => { setCoupon(""); setTyped(""); }}>Remove</Button>
+              </div>
+            ) : (
+              <form className="mt-4" onSubmit={(e) => { e.preventDefault(); setCouponError(""); setCoupon(typed.trim().toUpperCase()); }}>
+                <label htmlFor="coupon" className="text-sm font-medium">Coupon code</label>
+                <div className="mt-1.5 flex gap-2">
+                  <input id="coupon" value={typed} maxLength={40} autoComplete="off" autoCapitalize="characters" spellCheck={false}
+                    aria-invalid={!!couponError} aria-describedby={couponError ? "coupon-error" : undefined}
+                    onChange={(e) => { setTyped(e.target.value); setCouponError(""); }}
+                    className="h-11 min-w-0 flex-1 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-3 uppercase" />
+                  <Button type="submit" variant="secondary" disabled={typed.trim().length < 3 || pricing}>Apply</Button>
+                </div>
+                {couponError && <p id="coupon-error" role="alert" className="mt-1.5 text-sm text-[var(--error)]">{couponError}</p>}
+              </form>
+            ))}
+
             {short.length > 0 && (
               <div role="alert" className="mt-4 border-l-2 border-[var(--error)] pl-3 text-sm">
                 {short.map((r) => (
@@ -227,8 +255,8 @@ export default function SubscribePage() {
                 {alreadyScheduled ? "Saved for your renewal" : "Save for my next renewal"}
               </Button>
             ) : (
-              <Button className="mt-5 w-full bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[#FF7A47]" size="lg" loading={busy} disabled={!quote || pricing || short.length > 0}
-                onClick={() => pay(catalog.base.code, cycle, extras)}>
+              <Button className="mt-5 w-full bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[#FF8350]" size="lg" loading={busy} disabled={!quote || pricing || short.length > 0}
+                onClick={() => pay(catalog.base.code, cycle, extras, quote?.coupon?.code)}>
                 {quote ? `Pay ${formatMoney(quote.amount_minor, quote.currency)}` : "Pay"}
               </Button>
             )}

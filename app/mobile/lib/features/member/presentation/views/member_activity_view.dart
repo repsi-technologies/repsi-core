@@ -19,6 +19,14 @@ import '../../../personal/views/activity_logger_view.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/repsi_palette.dart';
 
+/// "Running, 25 Dec" from the raw type and date, or "Running, waiting to sync" for one still on the phone.
+String _activityLine(Map act) {
+  final type = (act['activity_type']?.toString() ?? '').replaceAll('_', ' ').trim();
+  final name = type.isEmpty ? 'Workout' : type[0].toUpperCase() + type.substring(1);
+  final day = DateTime.tryParse(act['performed_on']?.toString() ?? '');
+  return day == null ? '$name, waiting to sync' : '$name, ${DateFormat('d MMM').format(day)}';
+}
+
 /// Unified Progress view combining 30/90/180-day personal analytics (consistency, volume,
 /// PRs, activity history, body measurements), Health Connect activity, and gym visits when linked.
 class MemberActivityView extends ConsumerStatefulWidget {
@@ -317,7 +325,7 @@ class _PersonalProgressSection extends StatelessWidget {
                 children: [
                   _Figure(value: '${c['completed_sessions'] ?? 0}', label: 'Workouts'),
                   _Figure(value: '${c['current_streak_days'] ?? 0}d', label: 'Streak'),
-                  _Figure(value: '${((totals['volume_kg'] as num?) ?? 0).round()}', label: 'Vol (kg)'),
+                  _Figure(value: '${((totals['volume_kg'] as num?) ?? 0).round()}', label: 'Lifted (kg)'),
                   _Figure(value: '${totals['duration_minutes'] ?? 0}m', label: 'Minutes'),
                 ],
               ),
@@ -336,7 +344,8 @@ class _PersonalProgressSection extends StatelessWidget {
             ],
           ),
         ),
-        if (weeklySeries.isNotEmpty) ...[
+        // Runs and walks lift nothing: without this the card is an empty box.
+        if (weeklySeries.any((e) => ((e['volume_kg'] as num?) ?? 0) > 0)) ...[
           const SizedBox(height: 12),
           RepsiCard(
             padding: const EdgeInsets.all(16),
@@ -388,7 +397,7 @@ class _PersonalProgressSection extends StatelessWidget {
                                 toY: ((weeklySeries[i]['volume_kg'] as num?)?.toDouble() ?? 0),
                                 width: 16,
                                 color: AppColors.primary,
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+                                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
                               ),
                             ],
                           ),
@@ -513,7 +522,7 @@ class _PersonalProgressSection extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: p.text)),
                               Text(
-                                '${act['activity_type']} • ${act['performed_on'] ?? 'Pending sync'}',
+                                _activityLine(act),
                                 style: AppTypography.caption.copyWith(color: p.textSecondary),
                               ),
                             ],
@@ -623,7 +632,7 @@ class _StepsCard extends StatelessWidget {
                             toY: days[i].steps.toDouble(),
                             width: 18,
                             color: i == days.length - 1 ? AppColors.primary : AppColors.primary.withValues(alpha: 0.45),
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
                           ),
                         ],
                       ),

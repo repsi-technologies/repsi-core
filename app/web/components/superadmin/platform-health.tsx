@@ -51,7 +51,7 @@ export function PlatformHealth() {
                 <dt className="text-[var(--text-muted)]">Disk free</dt><dd>{h.host.disk_free_gb} of {h.host.disk_total_gb} GB</dd>
                 <dt className="text-[var(--text-muted)]">Push</dt><dd>{h.push.configured ? "configured" : "not configured"}</dd>
               </dl>
-              <p className="mt-2 text-[11px] text-[var(--text-muted)]">{h.api.note}</p>
+              <p className="mt-2 text-xs text-[var(--text-muted)]">{h.api.note}</p>
             </Card>
           </div>
         </>

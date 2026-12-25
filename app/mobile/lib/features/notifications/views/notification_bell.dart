@@ -10,6 +10,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../core/notify/system_alert.dart';
 import '../../../l10n/l10n.dart';
 import '../providers/notification_provider.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Bell button with the live unread badge. Used on every home screen so the count is always visible.
 class NotificationBell extends ConsumerWidget {
@@ -90,10 +91,10 @@ class _NotificationAlertsHostState extends ConsumerState<NotificationAlertsHost>
             constraints: const BoxConstraints(maxWidth: 420),
             child: Material(
               elevation: 8,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               color: Theme.of(context).colorScheme.surfaceContainerHigh,
               child: InkWell(
-                borderRadius: BorderRadius.circular(0),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 onTap: () {
                   setState(() => _title = null);
                   widget.onOpen(RouteNames.notifications);

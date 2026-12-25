@@ -4,12 +4,428 @@
 
 
 /* ─────────────────────────────────────────────────────────────────── */
-/* REPSI Design Tokens — Light Theme (default)                        */
-/* Black, white and one orange accent; square corners                 */
+/* Repsi design tokens (light). The same values as the app: see DESIGN.md */
 /* ─────────────────────────────────────────────────────────────────── */
 :root {
-  /* IBM Plex Sans for reading; Barlow Condensed for headlines and big numbers. Indic text falls back to Noto. */
-  --font-display: var(--font-barlow), "Barlow Condensed", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Arial Narrow", sans-serif;
+  --font-display: var(--font-gabarito), "Gabarito", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-heading: var(--font-gabarito), "Gabarito", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-sans: var(--font-figtree), "Figtree", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", system-ui, sans-serif;
+
+  /* Backgrounds */
+  --background: #F2F6F5;
+  --background-secondary: #E3EDEB;
+  --surface: #FFFFFF;
+  --surface-secondary: #EDF3F2;
+  --surface-elevated: #FFFFFF;
+  --surface-soft: #EDF3F2;
+  --surface-hover: #EDF3F2;
+  --raised: #EDF3F2;
+  --sidebar: #FFFFFF;
+  --sidebar-border: #D3E3E0;
+
+  /* Accent: orange. The one main action on a screen, and marks. Its label is dark, never white. */
+  --accent: #FF6A2B;
+  --accent-hover: #FF8350;
+  --accent-foreground: #0F2B2D;
+
+  /* Primary: deep teal. Buttons, selected states and full-colour panels. */
+  --primary: #0F4A4C;
+  --primary-hover: #1A5F61;
+  --primary-dark: #B93C0B;
+  --link: #B93C0B;
+  --primary-soft: #FFE4D6;
+  --teal-soft: #D9ECE9;
+  --primary-foreground: #FFFFFF;
+
+  /* Text */
+  --text: #0F3336;
+  --text-secondary: #4A6668;
+  --text-muted: #4A6668;
+  --text-disabled: #8FA6A6;
+  --text-inverse: #FFFFFF;
+
+  /* Lines */
+  --border: #D3E3E0;
+  --border-strong: #A9C3BF;
+  --divider: #E3EDEB;
+
+  /* Status */
+  --success: #17794B;
+  --success-soft: #DDF3E6;
+  --success-foreground: #17794B;
+  --warning: #8A5A00;
+  --warning-soft: #FFF0CC;
+  --warning-foreground: #8A5A00;
+  --error: #B4232F;
+  --error-soft: #FBE3E4;
+  --error-foreground: #B4232F;
+  --info: #0F4A4C;
+  --info-soft: #D9ECE9;
+  --info-foreground: #0F4A4C;
+
+  /* Interactive */
+  --ring: #0F4A4C;
+  --ring-offset: #F2F6F5;
+  --nav-active-bg: #D9ECE9;
+  --nav-active-text: #0F3336;
+  --nav-active-indicator: #FF6A2B;
+  --nav-hover-bg: #EDF3F2;
+
+  /* Neutral Tailwind classes (zinc, gray, slate…) read these */
+  --n-50: #F2F6F5;
+  --n-100: #EDF3F2;
+  --n-200: #D3E3E0;
+  --n-300: #A9C3BF;
+  --n-400: #8FA6A6;
+  --n-500: #4A6668;
+  --n-600: #4A6668;
+  --n-700: #1F4547;
+  --n-800: #183A3C;
+  --n-900: #113031;
+  --n-950: #0F3336;
+
+  /* Depth comes from colour, not shadows. Only things that float have one. */
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: 0 8px 24px -12px rgb(15 51 54 / 0.18);
+  --shadow-lg: 0 18px 44px -20px rgb(15 51 54 / 0.28);
+
+  /* Corners: tiles 14, cards 24, sheets 32. Buttons are pills. */
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+  --radius-3xl: 36px;
+}
+
+/* Dark: deep teal, never black. */
+.dark,
+.midnight {
+  color-scheme: dark;
+  --background: #0A1F20;
+  --background-secondary: #0D2627;
+  --surface: #113031;
+  --surface-secondary: #183A3C;
+  --surface-elevated: #183A3C;
+  --surface-soft: #183A3C;
+  --surface-hover: #183A3C;
+  --raised: #183A3C;
+  --sidebar: #0D2627;
+  --sidebar-border: #1F4547;
+
+  --primary: #D9ECE9;
+  --primary-hover: #FFFFFF;
+  --primary-dark: #FF9A6E;
+  --link: #FF9A6E;
+  --primary-soft: #4A2A1C;
+  --teal-soft: #1F4547;
+  --primary-foreground: #0F2B2D;
+
+  --text: #F2F6F5;
+  --text-secondary: #B4CBC8;
+  --text-muted: #B4CBC8;
+  --text-disabled: #6F8C8B;
+  --text-inverse: #0F2B2D;
+
+  --border: #24494B;
+  --border-strong: #3B6466;
+  --divider: #1F4547;
+
+  --success: #6BD9A0;
+  --success-soft: rgb(107 217 160 / 0.15);
+  --success-foreground: #6BD9A0;
+  --warning: #F3C969;
+  --warning-soft: rgb(243 201 105 / 0.15);
+  --warning-foreground: #F3C969;
+  --error: #FF8F96;
+  --error-soft: rgb(255 143 150 / 0.15);
+  --error-foreground: #FF8F96;
+  --info: #B4CBC8;
+  --info-soft: #1F4547;
+  --info-foreground: #D9ECE9;
+
+  --ring: #FF9A6E;
+  --ring-offset: #0A1F20;
+  --nav-active-bg: #1F4547;
+  --nav-active-text: #F2F6F5;
+  --nav-active-indicator: #FF6A2B;
+  --nav-hover-bg: #183A3C;
+}
+
+/* ─────────────────────────────────────────────────────────────────── */
+/* Global Dark Mode Mapping for Marketing, Pricing & Download Elements  */
+/* ─────────────────────────────────────────────────────────────────── */
+html.dark,
+html.dark body {
+  background-color: var(--background) !important;
+  color: var(--text) !important;
+}
+
+html.dark .bg-\[\#F2F6F5\],
+html.dark .bg-\[\#F2F6F5\],
+html.dark [class*="from-[#F2F6F5]"],
+html.dark [class*="via-[#F2F6F5]"] {
+  background-color: var(--background) !important;
+  background-image: none !important;
+}
+
+html.dark .text-\[\#0F3336\] {
+  color: var(--text) !important;
+}
+
+html.dark .text-\[\#4A6668\],
+html.dark .text-\[\#4A6668\],
+html.dark .text-zinc-600 {
+  color: var(--text-muted) !important;
+}
+
+html.dark .border-\[\#D3E3E0\],
+html.dark .border-\[\#D3E3E0\]\/60,
+html.dark .border-\[\#E3EDEB\],
+html.dark .border-\[\#D1CDC7\] {
+  border-color: var(--border) !important;
+}
+
+html.dark .bg-white:not([data-keep-white]):not([role="dialog"] *),
+html.dark .bg-white\/98,
+html.dark .bg-white\/95,
+html.dark .bg-white\/80 {
+  background-color: var(--surface) !important;
+}
+
+html.dark .hover\:bg-\[\#F2F6F5\]:hover,
+html.dark .hover\:bg-\[\#EDF3F2\]:hover {
+  background-color: var(--surface-hover) !important;
+}
+
+html.dark .hover\:text-\[\#0F3336\]:hover {
+  color: var(--text) !important;
+}
+
+html.dark .bg-\[\#EDF3F2\] {
+  background-color: var(--primary-soft) !important;
+}
+
+/* Force light theme for .light scope even inside html.dark */
+.light,
+html.dark .light,
+html.dark .light *,
+html.midnight .light,
+html.midnight .light * {
+  /* Backgrounds */
+  --background: #F2F6F5;
+  --background-secondary: #E3EDEB;
+  --surface: #FFFFFF;
+  --surface-secondary: #EDF3F2;
+  --surface-elevated: #FFFFFF;
+  --surface-soft: #EDF3F2;
+  --surface-hover: #EDF3F2;
+  --raised: #EDF3F2;
+  --sidebar: #FFFFFF;
+  --sidebar-border: #D3E3E0;
+
+  /* Accent: orange. The one main action on a screen, and marks. Its label is dark, never white. */
+  --accent: #FF6A2B;
+  --accent-hover: #FF8350;
+  --accent-foreground: #0F2B2D;
+
+  /* Primary: deep teal. Buttons, selected states and full-colour panels. */
+  --primary: #0F4A4C;
+  --primary-hover: #1A5F61;
+  --primary-dark: #B93C0B;
+  --link: #B93C0B;
+  --primary-soft: #FFE4D6;
+  --teal-soft: #D9ECE9;
+  --primary-foreground: #FFFFFF;
+
+  /* Text */
+  --text: #0F3336;
+  --text-secondary: #4A6668;
+  --text-muted: #4A6668;
+  --text-disabled: #8FA6A6;
+  --text-inverse: #FFFFFF;
+
+  /* Lines */
+  --border: #D3E3E0;
+  --border-strong: #A9C3BF;
+  --divider: #E3EDEB;
+
+  /* Status */
+  --success: #17794B;
+  --success-soft: #DDF3E6;
+  --success-foreground: #17794B;
+  --warning: #8A5A00;
+  --warning-soft: #FFF0CC;
+  --warning-foreground: #8A5A00;
+  --error: #B4232F;
+  --error-soft: #FBE3E4;
+  --error-foreground: #B4232F;
+  --info: #0F4A4C;
+  --info-soft: #D9ECE9;
+  --info-foreground: #0F4A4C;
+
+  /* Interactive */
+  --ring: #0F4A4C;
+  --ring-offset: #F2F6F5;
+  --nav-active-bg: #D9ECE9;
+  --nav-active-text: #0F3336;
+  --nav-active-indicator: #FF6A2B;
+  --nav-hover-bg: #EDF3F2;
+  color-scheme: light;
+}
+
+/* ─────────────────────────────────────────────────────────────────── */
+/* Gray — neutral cool-gray light theme (less glare than Light)       */
+/* ─────────────────────────────────────────────────────────────────── */
+.gray {
+  color-scheme: light;
+  --background: #DFE9E7;
+  --background-secondary: #D0DEDB;
+  --surface: #EFF5F3;
+  --surface-secondary: #DFE9E7;
+  --surface-elevated: #F2F6F5;
+  --surface-soft: #DFE9E7;
+  --surface-hover: #D0DEDB;
+  --raised: #D0DEDB;
+  --sidebar: #E8F0EE;
+  --sidebar-border: #BFD2CE;
+  --text: #0F3336;
+  --text-secondary: #3F5B5D;
+  --text-muted: #3F5B5D;
+  --text-disabled: #7F9897;
+  --border: #BFD2CE;
+  --border-strong: #9DB7B3;
+  --divider: #BFD2CE;
+  --ring-offset: #DFE9E7;
+  --primary-soft: #D0DEDB;
+  --nav-active-bg: #D0DEDB;
+  --nav-hover-bg: #D0DEDB;
+}
+
+/* ─────────────────────────────────────────────────────────────────── */
+/* Midnight — true-black (OLED) variant of Dark                       */
+/* ─────────────────────────────────────────────────────────────────── */
+.midnight {
+  --background: #061415;
+  --background-secondary: #0A1C1D;
+  --surface: #0D2627;
+  --surface-secondary: #143233;
+  --surface-elevated: #143233;
+  --surface-soft: #143233;
+  --surface-hover: #143233;
+  --raised: #143233;
+  --sidebar: #081A1B;
+  --sidebar-border: #1F4547;
+  --border: #1F4547;
+  --border-strong: #33595B;
+  --divider: #1F4547;
+  --ring-offset: #061415;
+  --nav-hover-bg: #143233;
+}
+
+/* ─────────────────────────────────────────────────────────────────── */
+/* Indic scripts (Tamil, Malayalam, Hindi)                            */
+/* Translations run 30–80% longer than English and the glyphs are     */
+/* taller, so layouts tuned for English wrap into extra lines. These  */
+/* rules keep the same components and spacing while letting text fit: */
+/* no negative tracking (it breaks conjuncts), no forced line breaks  */
+/* in display headings, slightly smaller display sizes, and safe      */
+/* wrapping. Body text keeps the same size in every language.         */
+/* ─────────────────────────────────────────────────────────────────── */
+:is(:lang(ta), :lang(ml), :lang(hi)) :is(h1, h2, h3, h4, .font-heading, [class*="tracking-tight"], [class*="tracking-tighter"]) {
+  letter-spacing: normal;
+}
+:is(:lang(ta), :lang(ml), :lang(hi)) :is(h1, h2, h3) {
+  line-height: 1.3;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+:is(:lang(ta), :lang(ml), :lang(hi)) :is(h1, h2, .display-heading) br {
+  display: none;
+}
+/* Marketing display headings are sized for short English lines; cap them for the wider scripts. */
+:is(:lang(ta), :lang(ml)) .marketing-root .display-heading {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
+}
+:is(:lang(ta), :lang(ml)) .marketing-root h2 {
+  font-size: clamp(1.4rem, 1.05rem + 1.3vw, 2.1rem);
+}
+:lang(hi) .marketing-root .display-heading {
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
+}
+:is(:lang(ta), :lang(ml), :lang(hi)) :is(p, li, span, a, button, label, td, th) {
+  overflow-wrap: break-word;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Headings: Gabarito, sentence case. Gyms' own websites (.gym-site) keep their look. */
+.font-display,
+main h1:where(:not(.gym-site *)) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+main h1:where(:not(.gym-site *)) {
+  line-height: 1.04;
+}
+.app-main h1 {
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+}
+/* Orange text: deep enough to read on white, bright on black bands (add .on-ink to the band). */
+:root {
+  --brand-text: var(--link);
+}
+html.dark {
+  --brand-text: #FF9A6E;
+}
+.on-ink,
+html.dark .on-ink {
+  --brand-text: #FF9A6E;
+}
+/* The logo file has black letters; dark mode swaps in the white one so the slash stays orange. */
+html.dark .brand-logo {
+  content: url("/logos/repsi-logo-white.png");
+}
+.marketing-root :is(h1, .display-heading, h2) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.rounded {
+  border-radius: var(--radius-sm);
+}
+.gym-site {
+  font-family: var(--font-sans);
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --font-display: "Barlow Condensed", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Arial Narrow", sans-serif;
   --font-sans: var(--font-plex), "IBM Plex Sans", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-heading: var(--font-plex), "IBM Plex Sans", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
@@ -73,352 +489,17 @@
   --nav-active-indicator: #FF5A1F;
   --nav-hover-bg: #EDEDED;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-  --shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.04), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.04), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
-
-  /* Radius */
-  --radius-sm: 0px;
-  --radius: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-}
-
-/* ─────────────────────────────────────────────────────────────────── */
-/* REPSI Design Tokens — Dark Theme                                   */
-/* Near-black background; white buttons                                */
-/* ─────────────────────────────────────────────────────────────────── */
-.dark,
-.midnight {
-  color-scheme: dark;
-  /* Backgrounds */
-  --background: #0F0F0F;
-  --background-secondary: #191919;
-  --surface: #191919;
-  --surface-secondary: #262626;
-  --surface-elevated: #222222;
-  --surface-soft: #262626;
-  --surface-hover: #262626;
-  --raised: #262626;
-  --sidebar: #0A0A0A;
-  --sidebar-border: #2B2B2B;
-
-  /* Primary */
-  --primary: #FFFFFF;
-  --primary-hover: #D6D6D6;
-  --primary-dark: #FF8552;
-  --link: #FF8552;
-  --primary-soft: #2E2E2E;
-  --primary-foreground: #111111;
-
-  /* Text */
-  --text: #FFFFFF;
-  --text-secondary: #B0B0B0;
-  --text-muted: #A3A3A3;
-  --text-disabled: #707070;
-  --text-inverse: #111111;
-
-  /* Borders & Dividers */
-  --border: #2E2E2E;
-  --border-strong: #4D4D4D;
-  --divider: #2E2E2E;
-
-  /* Semantic */
-  --success: #34D399;
-  --success-soft: rgb(52 211 153 / 0.15);
-  --success-foreground: #34D399;
-  --warning: #FACC15;
-  --warning-soft: rgb(250 204 21 / 0.15);
-  --warning-foreground: #FACC15;
-  --error: #F43F5E;
-  --error-soft: rgb(244 63 94 / 0.15);
-  --error-foreground: #F43F5E;
-  --info: #C4C4C4;
-  --info-soft: rgb(255 255 255 / 0.1);
-  --info-foreground: #C4C4C4;
-
-  /* Interactive */
-  --ring: #FF5A1F;
-  --ring-offset: #0F0F0F;
-
-  /* Sidebar nav active state */
-  --nav-active-bg: #262626;
-  --nav-active-text: #FFFFFF;
-  --nav-active-indicator: #FF5A1F;
-  --nav-hover-bg: #1F1F1F;
-
-  /* Shadows — use borders for elevation in dark mode */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
-}
-
-/* ─────────────────────────────────────────────────────────────────── */
-/* Global Dark Mode Mapping for Marketing, Pricing & Download Elements  */
-/* ─────────────────────────────────────────────────────────────────── */
-html.dark,
-html.dark body {
-  background-color: var(--background) !important;
-  color: var(--text) !important;
-}
-
-html.dark .bg-\[\#F5F5F5\],
-html.dark .bg-\[\#F7F7F5\],
-html.dark [class*="from-[#F7F7F5]"],
-html.dark [class*="via-[#F7F7F5]"] {
-  background-color: var(--background) !important;
-  background-image: none !important;
-}
-
-html.dark .text-\[\#111111\] {
-  color: var(--text) !important;
-}
-
-html.dark .text-\[\#595959\],
-html.dark .text-\[\#666666\],
-html.dark .text-zinc-600 {
-  color: var(--text-muted) !important;
-}
-
-html.dark .border-\[\#E0E0E0\],
-html.dark .border-\[\#E0E0E0\]\/60,
-html.dark .border-\[\#EBEBEB\],
-html.dark .border-\[\#D1CDC7\] {
-  border-color: var(--border) !important;
-}
-
-html.dark .bg-white:not([data-keep-white]):not([role="dialog"] *),
-html.dark .bg-white\/98,
-html.dark .bg-white\/95,
-html.dark .bg-white\/80 {
-  background-color: var(--surface) !important;
-}
-
-html.dark .hover\:bg-\[\#F5F5F5\]:hover,
-html.dark .hover\:bg-\[\#EDEDED\]:hover {
-  background-color: var(--surface-hover) !important;
-}
-
-html.dark .hover\:text-\[\#111111\]:hover {
-  color: var(--text) !important;
-}
-
-html.dark .bg-\[\#EDEDED\] {
-  background-color: var(--primary-soft) !important;
-}
-
-/* Force light theme for .light scope even inside html.dark */
-.light,
-html.dark .light,
-html.dark .light *,
-html.midnight .light,
-html.midnight .light * {
-  --background: #F5F5F5;
-  --background-secondary: #EBEBEB;
-  --surface: #FFFFFF;
-  --surface-elevated: #FFFFFF;
-  --surface-secondary: #EDEDED;
-  --surface-soft: #EDEDED;
-  --surface-hover: #EDEDED;
-  --raised: #EDEDED;
-  --sidebar: #FFFFFF;
-  --sidebar-border: #E0E0E0;
-  --primary: #111111;
-  --primary-hover: #3D3D3D;
-  --primary-dark: #B8360A;
-  --link: #B8360A;
-  --primary-soft: #EDEDED;
-  --primary-foreground: #FFFFFF;
-  --text: #111111;
-  --text-secondary: #595959;
-  --text-muted: #666666;
-  --text-inverse: #FFFFFF;
-  --border: #E0E0E0;
-  --border-strong: #B8B8B8;
-  --divider: #E0E0E0;
-  --success: #047857;
-  --success-soft: #D1FAE5;
-  --success-foreground: #047857;
-  --warning: #A16207;
-  --warning-soft: #FEF9C3;
-  --warning-foreground: #A16207;
-  --error: #BE123C;
-  --error-soft: #FFE4E6;
-  --error-foreground: #BE123C;
-  --info: #404040;
-  --info-soft: #EDEDED;
-  --info-foreground: #404040;
-  --ring: #FF5A1F;
-  --ring-offset: #F5F5F5;
-  --nav-active-bg: #EDEDED;
-  --nav-active-text: #111111;
-  --nav-active-indicator: #FF5A1F;
-  --nav-hover-bg: #EDEDED;
-  color-scheme: light;
-}
-
-/* ─────────────────────────────────────────────────────────────────── */
-/* Gray — neutral cool-gray light theme (less glare than Light)       */
-/* ─────────────────────────────────────────────────────────────────── */
-.gray {
-  color-scheme: light;
-  --background: #DEDEDE;
-  --background-secondary: #D4D4D4;
-  --surface: #EFEFEF;
-  --surface-secondary: #DEDEDE;
-  --surface-elevated: #F5F5F5;
-  --surface-soft: #DEDEDE;
-  --surface-hover: #D4D4D4;
-  --raised: #D4D4D4;
-  --sidebar: #E8E8E8;
-  --sidebar-border: #C7C7C7;
-  --text: #111111;
-  --text-secondary: #4D4D4D;
-  --text-muted: #525252;
-  --text-disabled: #8C8C8C;
-  --border: #C7C7C7;
-  --border-strong: #A6A6A6;
-  --divider: #C7C7C7;
-  --ring-offset: #DEDEDE;
-  --primary-soft: #D4D4D4;
-  --nav-active-bg: #D4D4D4;
-  --nav-hover-bg: #D4D4D4;
-}
-
-/* ─────────────────────────────────────────────────────────────────── */
-/* Midnight — true-black (OLED) variant of Dark                       */
-/* ─────────────────────────────────────────────────────────────────── */
-.midnight {
-  --background: #000000;
-  --background-secondary: #0B0B0C;
-  --surface: #111214;
-  --surface-secondary: #191A1D;
-  --surface-elevated: #191A1D;
-  --surface-soft: #191A1D;
-  --surface-hover: #1F2023;
-  --raised: #191A1D;
-  --sidebar: #0A0A0B;
-  --sidebar-border: #26272A;
-  --border: #26272A;
-  --border-strong: #34363A;
-  --divider: #26272A;
-  --ring-offset: #000000;
-  --nav-hover-bg: #1F2023;
-}
-
-/* ─────────────────────────────────────────────────────────────────── */
-/* Indic scripts (Tamil, Malayalam, Hindi)                            */
-/* Translations run 30–80% longer than English and the glyphs are     */
-/* taller, so layouts tuned for English wrap into extra lines. These  */
-/* rules keep the same components and spacing while letting text fit: */
-/* no negative tracking (it breaks conjuncts), no forced line breaks  */
-/* in display headings, slightly smaller display sizes, and safe      */
-/* wrapping. Body text keeps the same size in every language.         */
-/* ─────────────────────────────────────────────────────────────────── */
-:is(:lang(ta), :lang(ml), :lang(hi)) :is(h1, h2, h3, h4, .font-heading, [class*="tracking-tight"], [class*="tracking-tighter"]) {
-  letter-spacing: normal;
-}
-:is(:lang(ta), :lang(ml), :lang(hi)) :is(h1, h2, h3) {
-  line-height: 1.3;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-:is(:lang(ta), :lang(ml), :lang(hi)) :is(h1, h2, .display-heading) br {
-  display: none;
-}
-/* Marketing display headings are sized for short English lines; cap them for the wider scripts. */
-:is(:lang(ta), :lang(ml)) .marketing-root .display-heading {
-  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
-}
-:is(:lang(ta), :lang(ml)) .marketing-root h2 {
-  font-size: clamp(1.4rem, 1.05rem + 1.3vw, 2.1rem);
-}
-:lang(hi) .marketing-root .display-heading {
-  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
-}
-:is(:lang(ta), :lang(ml), :lang(hi)) :is(p, li, span, a, button, label, td, th) {
-  overflow-wrap: break-word;
-}
-
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee 30s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-.font-heading {
-  font-family: var(--font-heading);
-}
-
-/* ─────────────────────────────────────────────────────────────────── */
-/* Headlines: condensed, heavy, upper case. Page titles get it without */
-/* any class; `font-display` gives it to big numbers and other titles. */
-/* Gyms' own public websites (.gym-site) keep their original look.     */
-/* ─────────────────────────────────────────────────────────────────── */
-.font-display,
-main h1:where(:not(.gym-site *)) {
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.005em;
-}
-main h1:where(:not(.gym-site *)) {
-  text-transform: uppercase;
-  line-height: 0.98;
-}
-/* App pages set their h1 at 20-24px, which is small for a condensed face. */
-.app-main h1 {
-  font-size: clamp(2.125rem, 1.7rem + 1.5vw, 3rem);
-}
-/* Orange text: deep enough to read on white, bright on black bands (add .on-ink to the band). */
-:root {
-  --brand-text: var(--link);
-}
-html.dark {
-  --brand-text: #FF8552;
-}
-.on-ink,
-html.dark .on-ink {
-  --brand-text: #FF7A47;
-}
-/* The logo file has black letters; dark mode swaps in the white one so the slash stays orange. */
-html.dark .brand-logo {
-  content: url("/logos/repsi-logo-white.png");
-}
-/* The website uses sentence case: calmer than the app's upper-case page titles. */
-.marketing-root :is(h1, .display-heading, h2) {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.02;
-  text-transform: none;
-  text-wrap: balance;
-}
-.rounded {
-  border-radius: var(--radius-sm);
-}
-.gym-site {
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.5rem;
+  --n-50: #F5F5F5;
+  --n-100: #EDEDED;
+  --n-200: #E0E0E0;
+  --n-300: #B8B8B8;
+  --n-400: #A3A3A3;
+  --n-500: #666666;
+  --n-600: #666666;
+  --n-700: #2E2E2E;
+  --n-800: #262626;
+  --n-900: #191919;
+  --n-950: #111111;
 }
 
 @keyframes cinematicZoom {
@@ -517,61 +598,61 @@ html.dark .brand-logo {
   --color-nav-active-text: var(--nav-active-text);
 
   /* Keep existing neutral Tailwind utilities aligned with REPSI surfaces. */
-  --color-zinc-50: #F5F5F5;
-  --color-zinc-100: #EDEDED;
-  --color-zinc-200: #E0E0E0;
-  --color-zinc-300: #B8B8B8;
-  --color-zinc-400: #A3A3A3;
-  --color-zinc-500: #666666;
-  --color-zinc-600: #666666;
-  --color-zinc-700: #2E2E2E;
-  --color-zinc-800: #262626;
-  --color-zinc-900: #191919;
-  --color-zinc-950: #111111;
-  --color-gray-50: #F5F5F5;
-  --color-gray-100: #EDEDED;
-  --color-gray-200: #E0E0E0;
-  --color-gray-300: #B8B8B8;
-  --color-gray-400: #A3A3A3;
-  --color-gray-500: #666666;
-  --color-gray-600: #666666;
-  --color-gray-700: #2E2E2E;
-  --color-gray-800: #262626;
-  --color-gray-900: #191919;
-  --color-gray-950: #111111;
-  --color-slate-50: #F5F5F5;
-  --color-slate-100: #EDEDED;
-  --color-slate-200: #E0E0E0;
-  --color-slate-300: #B8B8B8;
-  --color-slate-400: #A3A3A3;
-  --color-slate-500: #666666;
-  --color-slate-600: #666666;
-  --color-slate-700: #2E2E2E;
-  --color-slate-800: #262626;
-  --color-slate-900: #191919;
-  --color-slate-950: #111111;
-  --color-neutral-50: #F5F5F5;
-  --color-neutral-100: #EDEDED;
-  --color-neutral-200: #E0E0E0;
-  --color-neutral-300: #B8B8B8;
-  --color-neutral-400: #A3A3A3;
-  --color-neutral-500: #666666;
-  --color-neutral-600: #666666;
-  --color-neutral-700: #2E2E2E;
-  --color-neutral-800: #262626;
-  --color-neutral-900: #191919;
-  --color-neutral-950: #111111;
-  --color-stone-50: #F5F5F5;
-  --color-stone-100: #EDEDED;
-  --color-stone-200: #E0E0E0;
-  --color-stone-300: #B8B8B8;
-  --color-stone-400: #A3A3A3;
-  --color-stone-500: #666666;
-  --color-stone-600: #666666;
-  --color-stone-700: #2E2E2E;
-  --color-stone-800: #262626;
-  --color-stone-900: #191919;
-  --color-stone-950: #111111;
+  --color-zinc-50: var(--n-50);
+  --color-zinc-100: var(--n-100);
+  --color-zinc-200: var(--n-200);
+  --color-zinc-300: var(--n-300);
+  --color-zinc-400: var(--n-400);
+  --color-zinc-500: var(--n-500);
+  --color-zinc-600: var(--n-600);
+  --color-zinc-700: var(--n-700);
+  --color-zinc-800: var(--n-800);
+  --color-zinc-900: var(--n-900);
+  --color-zinc-950: var(--n-950);
+  --color-gray-50: var(--n-50);
+  --color-gray-100: var(--n-100);
+  --color-gray-200: var(--n-200);
+  --color-gray-300: var(--n-300);
+  --color-gray-400: var(--n-400);
+  --color-gray-500: var(--n-500);
+  --color-gray-600: var(--n-600);
+  --color-gray-700: var(--n-700);
+  --color-gray-800: var(--n-800);
+  --color-gray-900: var(--n-900);
+  --color-gray-950: var(--n-950);
+  --color-slate-50: var(--n-50);
+  --color-slate-100: var(--n-100);
+  --color-slate-200: var(--n-200);
+  --color-slate-300: var(--n-300);
+  --color-slate-400: var(--n-400);
+  --color-slate-500: var(--n-500);
+  --color-slate-600: var(--n-600);
+  --color-slate-700: var(--n-700);
+  --color-slate-800: var(--n-800);
+  --color-slate-900: var(--n-900);
+  --color-slate-950: var(--n-950);
+  --color-neutral-50: var(--n-50);
+  --color-neutral-100: var(--n-100);
+  --color-neutral-200: var(--n-200);
+  --color-neutral-300: var(--n-300);
+  --color-neutral-400: var(--n-400);
+  --color-neutral-500: var(--n-500);
+  --color-neutral-600: var(--n-600);
+  --color-neutral-700: var(--n-700);
+  --color-neutral-800: var(--n-800);
+  --color-neutral-900: var(--n-900);
+  --color-neutral-950: var(--n-950);
+  --color-stone-50: var(--n-50);
+  --color-stone-100: var(--n-100);
+  --color-stone-200: var(--n-200);
+  --color-stone-300: var(--n-300);
+  --color-stone-400: var(--n-400);
+  --color-stone-500: var(--n-500);
+  --color-stone-600: var(--n-600);
+  --color-stone-700: var(--n-700);
+  --color-stone-800: var(--n-800);
+  --color-stone-900: var(--n-900);
+  --color-stone-950: var(--n-950);
 
   /* Legacy status utilities now follow the theme's semantic status palette. */
   --color-emerald-50: var(--success-soft);
@@ -633,18 +714,20 @@ html.dark .brand-logo {
   --color-orange-900: var(--primary-dark);
   --color-orange-950: var(--primary-dark);
 
-  --font-sans: var(--font-plex), "IBM Plex Sans", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: var(--font-plex), "IBM Plex Sans", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-figtree), "Figtree", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-heading: var(--font-gabarito), "Gabarito", var(--font-noto-ta), var(--font-noto-ml), var(--font-noto-hi), "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", system-ui, sans-serif;
 
   --radius-sm: var(--radius-sm);
   --radius-DEFAULT: var(--radius);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
 }
 
 /* ─────────────────────────────────────────────────────────────────── */
-/* Base Styles — Unified IBM Plex Sans Typography                     */
+/* Base Styles — Unified Typography                     */
 /* ─────────────────────────────────────────────────────────────────── */
 *,
 *::before,
@@ -668,7 +751,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Headings: IBM Plex Sans 600–700 */
+/* Headings: 600–700 */
 h1,
 h2,
 h3,
@@ -693,13 +776,13 @@ h6 {
   letter-spacing: 0;
 }
 
-/* Buttons and Navigation: IBM Plex Sans 500–600 */
+/* Buttons and Navigation: 500–600 */
 button,
 [role="button"] {
   font-family: var(--font-sans);
 }
 
-/* Dashboard tables and numbers: IBM Plex Sans 400–500 with tabular numbers */
+/* Dashboard tables and numbers: 400–500 with tabular numbers */
 table,
 th,
 td {
@@ -880,18 +963,9 @@ td {
 /* Sign-in titles: sentence case, unlike page titles inside the app. */
 main h1.auth-title { font-size: clamp(2.5rem, 4vw, 3.25rem); line-height: 1; font-weight: 700; text-transform: none; }
 
-/* Home page motion. Nothing starts invisible, so a slow phone still shows the words at once. */
-@keyframes hero-rise { from { transform: translateY(22px); } to { transform: none; } }
-@keyframes hero-photo { from { transform: scale(1.1); } to { transform: scale(1); } }
-@keyframes hero-toast { 0% { opacity: 0; transform: translateY(-14px); } 100% { opacity: 1; transform: none; } }
-@keyframes strip { to { transform: translateX(-25%); } }
-.hero-rise > * { animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.hero-rise > :nth-child(2) { animation-duration: 0.85s; }
-.hero-rise > :nth-child(n + 3) { animation-duration: 1s; }
-.hero-photo { animation: hero-photo 5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.hero-toast { animation: hero-toast 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1.6s both; }
-.strip-track { animation: strip 28s linear infinite; }
-.strip-track:hover { animation-play-state: paused; }
+/* The orange lap on the running track draws once when the page opens. Reduced motion shows it finished. */
+@keyframes track-lap { from { stroke-dashoffset: 100; } }
+.track-lap { animation: track-lap 1.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) {
-  .hero-rise > *, .hero-photo, .hero-toast, .strip-track { animation: none; }
+  .track-lap { animation: none; }
 }

@@ -132,8 +132,8 @@ export default function SuperAdminMembersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold text-[var(--text)] tracking-tight">Global Member Database</h1>
-            <span className="px-2.5 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold border border-blue-500/20">
+            <h1 className="text-2xl font-bold text-[var(--text)]">Members</h1>
+            <span className="px-2.5 py-0.5 rounded-lg bg-[var(--teal-soft)] text-[var(--text)] text-xs font-bold border border-[var(--border)]">
               Cross-Tenant Roster
             </span>
           </div>
@@ -175,7 +175,7 @@ export default function SuperAdminMembersPage() {
               onClick={() => setStatusFilter(filter)}
               className={`px-3 py-1.5 rounded-lg font-semibold uppercase text-[10px] tracking-wider transition-all ${
                 statusFilter === filter
-                  ? "bg-purple-600 text-white shadow-sm"
+                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
                   : "text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
@@ -189,7 +189,7 @@ export default function SuperAdminMembersPage() {
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] font-semibold uppercase text-[10px] tracking-wider sticky top-0">
+            <thead className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] font-semibold text-xs sticky top-0">
               <tr>
                 <th className="py-3.5 px-4 text-left">Member Account</th>
                 <th className="py-3.5 px-4 text-left">Gym Organization</th>
@@ -213,12 +213,12 @@ export default function SuperAdminMembersPage() {
                     {/* Member */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-8 w-8 rounded-lg bg-[var(--surface-secondary)] text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold shrink-0">
+                        <div className="h-8 w-8 rounded-lg bg-[var(--surface-secondary)] text-[var(--text)] flex items-center justify-center font-bold shrink-0">
                           {m.name ? m.name[0].toUpperCase() : "M"}
                         </div>
                         <div>
                           <p className="font-bold text-[var(--text)] text-xs">{m.name}</p>
-                          <p className="text-[11px] text-[var(--text-muted)] font-mono">{m.phone || m.email || "No contact"}</p>
+                          <p className="text-xs text-[var(--text-muted)] font-mono">{m.phone || m.email || "No contact"}</p>
                         </div>
                       </div>
                     </td>
@@ -229,7 +229,7 @@ export default function SuperAdminMembersPage() {
                       <Link
                         href={`/${m.gym_slug}`}
                         target="_blank"
-                        className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline font-mono inline-flex items-center gap-1"
+                        className="text-xs text-[var(--text)] hover:underline font-mono inline-flex items-center gap-1"
                       >
                         /{m.gym_slug} <ExternalLink className="h-2.5 w-2.5" />
                       </Link>
@@ -237,7 +237,7 @@ export default function SuperAdminMembersPage() {
 
                     {/* Plan */}
                     <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded-md bg-[var(--surface-secondary)] border border-[var(--border-strong)] font-medium text-[var(--text)] text-[10px]">
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--surface-secondary)] border border-[var(--border-strong)] font-medium text-[var(--text)] text-xs">
                         {m.membership_plan || "Standard"}
                       </span>
                     </td>
@@ -248,7 +248,7 @@ export default function SuperAdminMembersPage() {
                     </td>
 
                     {/* Last Attendance */}
-                    <td className="py-3.5 px-4 text-[var(--text-muted)] font-mono text-[11px]">
+                    <td className="py-3.5 px-4 text-[var(--text-muted)] font-mono text-xs">
                       {m.last_attendance || "No check-ins"}
                     </td>
 
@@ -257,10 +257,10 @@ export default function SuperAdminMembersPage() {
                       <span
                         className={`px-2 py-0.5 rounded-lg font-bold uppercase text-[9px] tracking-wider ${
                           m.status.toUpperCase() === "ACTIVE"
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                            ? "bg-[var(--success-soft)] text-[var(--success-foreground)] border border-[var(--border)]"
                             : m.status.toUpperCase() === "SUSPENDED"
-                            ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                            : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+                            ? "bg-[var(--error-soft)] text-[var(--error-foreground)] border border-[var(--border)]"
+                            : "bg-[var(--warning-soft)] text-[var(--warning-foreground)] border border-[var(--border)]"
                         }`}
                       >
                         {m.status}
@@ -276,8 +276,8 @@ export default function SuperAdminMembersPage() {
                           title={m.status.toUpperCase() === "ACTIVE" ? "Suspend Member" : "Restore Member"}
                           className={`p-1.5 rounded-lg transition-colors ${
                             m.status.toUpperCase() === "ACTIVE"
-                              ? "text-[var(--text-muted)] hover:text-amber-400 hover:bg-amber-500/10"
-                              : "text-emerald-600 dark:text-emerald-400 hover:bg-[var(--primary-hover)]/10"
+                              ? "text-[var(--text-muted)] hover:text-[var(--warning-foreground)] hover:bg-[var(--warning-soft)]"
+                              : "text-[var(--success-foreground)] hover:bg-[var(--primary-hover)]/10"
                           }`}
                         >
                           {m.status.toUpperCase() === "ACTIVE" ? <Ban className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
@@ -292,7 +292,7 @@ export default function SuperAdminMembersPage() {
                             setShowDeleteModal(true);
                           }}
                           title="Danger Zone: Delete Member Permanently"
-                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--error-foreground)] hover:bg-[var(--error-soft)] transition-colors"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -315,26 +315,26 @@ export default function SuperAdminMembersPage() {
       {/* ── Danger Zone Delete Member Modal ─────────────────────────────────── */}
       {showDeleteModal && selectedMember && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[var(--surface)] border-2 border-rose-600/80 rounded-2xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150">
-            <div className="flex items-start gap-3.5 border-b border-rose-950/80 pb-4">
-              <div className="h-10 w-10 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30">
+          <div className="w-full max-w-md bg-[var(--surface)] border-2 border-[var(--border)] rounded-2xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150">
+            <div className="flex items-start gap-3.5 border-b border-[var(--border)] pb-4">
+              <div className="h-10 w-10 rounded-xl bg-[var(--error-soft)] text-[var(--error-foreground)] flex items-center justify-center shrink-0 border border-[var(--border)]">
                 <Flame className="h-6 w-6" />
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-[var(--text)] tracking-tight">Delete Member Permanently</h2>
+                  <h2 className="text-base font-bold text-[var(--text)]">Delete Member Permanently</h2>
                   <button onClick={() => setShowDeleteModal(false)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <p className="text-xs text-rose-700 dark:text-rose-300/80 mt-1 leading-relaxed">
+                <p className="text-xs text-[var(--error-foreground)] mt-1 leading-relaxed">
                   This permanently removes <strong className="text-[var(--text)]">{selectedMember.name}</strong> from <strong className="text-[var(--text)]">{selectedMember.gym_name}</strong>. Other gym data remains untouched.
                 </p>
               </div>
             </div>
 
             {deleteError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-400">
+              <div className="p-3 rounded-xl bg-[var(--error-soft)] border border-[var(--border)] text-xs text-[var(--error-foreground)]">
                 {deleteError}
               </div>
             )}
@@ -342,7 +342,7 @@ export default function SuperAdminMembersPage() {
             <form onSubmit={handlePermanentDelete} className="space-y-4 text-xs">
               <div>
                 <label className="block text-[var(--text)] font-semibold mb-1">
-                  1. Type member name <span className="font-bold text-purple-600 dark:text-purple-400 select-all">{selectedMember.name}</span>
+                  1. Type member name <span className="font-bold text-[var(--text)] select-all">{selectedMember.name}</span>
                 </label>
                 <Input
                   value={deleteForm.typedName}
@@ -384,7 +384,7 @@ export default function SuperAdminMembersPage() {
                 <Button type="button" variant="outline" size="sm" onClick={() => setShowDeleteModal(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" size="sm" disabled={actionLoading} className="bg-rose-600 hover:bg-rose-700 text-[var(--primary-foreground)] font-bold gap-2">
+                <Button type="submit" size="sm" disabled={actionLoading} className="bg-[#B4232F] hover:bg-[#97202A] text-[var(--primary-foreground)] font-bold gap-2">
                   {actionLoading ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                   Delete Member
                 </Button>

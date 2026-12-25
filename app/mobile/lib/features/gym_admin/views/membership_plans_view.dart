@@ -10,6 +10,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../../../shared/widgets/repsi_data_table.dart';
 import '../data/gym_admin_repository.dart';
+import '../../../app/theme/app_spacing.dart';
 
 final _money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
@@ -190,7 +191,7 @@ class _Active extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: active ? p.successSoft : p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: active ? p.successSoft : p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Text(active ? 'Active' : 'Inactive',
           style: AppTypography.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: active ? p.successDark : p.textMuted)),
     );

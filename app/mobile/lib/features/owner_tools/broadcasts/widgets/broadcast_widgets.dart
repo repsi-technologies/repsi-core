@@ -8,6 +8,7 @@ import '../../../../app/theme/repsi_palette.dart';
 import '../../../../core/api/api_error.dart';
 import '../../../../shared/widgets/repsi_badge.dart';
 import '../../../../shared/widgets/repsi_skeleton.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 final bcWhen = DateFormat('d MMM yyyy, h:mm a');
 
@@ -86,7 +87,7 @@ class BcListSkeleton extends StatelessWidget {
         for (var i = 0; i < rows; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: RepsiSkeleton(height: height, borderRadius: BorderRadius.circular(0)),
+            child: RepsiSkeleton(height: height, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
           ),
       ]);
 }
@@ -128,7 +129,7 @@ class BcNotice extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
       child: Row(children: [
         Icon(icon, size: 16, color: fg),
         const SizedBox(width: 8),

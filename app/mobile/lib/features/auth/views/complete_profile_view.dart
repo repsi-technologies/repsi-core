@@ -58,7 +58,7 @@ class _CompleteProfileViewState extends ConsumerState<CompleteProfileView> {
       registrationToken: widget.args.registrationToken,
       fullName: _name.text,
       email: _email.text,
-      accountType: signupIntent,
+      accountType: serverAccountType(signupIntent),
     );
     if (!created || !mounted) return;
     CompleteProfileArgs.current = null;

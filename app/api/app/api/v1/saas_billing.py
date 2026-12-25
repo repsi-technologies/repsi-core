@@ -13,6 +13,7 @@ from app.core.rate_limit import client_ip, enforce_rate_limit
 from app.middleware.tenant import TenantContext, get_current_tenant
 from app.models.saas import SaasInvoice, SaasOrder, SaasPlan, SaasPlanPrice, SaasSubscription
 from app.models.user import User, UserRole, Workspace, WorkspaceMember
+from app.services import saas_coupons
 from app.services.payment_providers import ProviderError, get_provider, to_major
 from app.services.saas_billing import (
     BillingError, audit, consume_handoff_token, entitlements_for, get_or_create_subscription, issue_handoff_token,
@@ -108,6 +109,7 @@ class QuoteRequest(BaseModel):
     plan_code: str = Field(default=cat.FLEX_PLAN_CODE, max_length=50)
     billing_cycle: str = Field(max_length=20)
     addons: Addons = Field(default_factory=dict, max_length=50)
+    coupon_code: Optional[str] = Field(default=None, max_length=40)
 
 
 @router.post("/quote")
@@ -118,7 +120,9 @@ def get_quote(req: QuoteRequest, tenant: TenantContext = Depends(_viewer), db: S
         plan = db.query(SaasPlan).filter_by(code=req.plan_code, is_active=True).first()
         if plan is None:
             raise BillingError(400, "UNKNOWN_PLAN", "Unknown plan.")
-        return quote(db, sub, plan, req.billing_cycle, "INR", req.addons)
+        if req.coupon_code:
+            enforce_rate_limit(f"saas-coupon:{tenant.workspace_id}", 30, 600)  # codes can't be guessed by trying
+        return saas_coupons.apply(db, quote(db, sub, plan, req.billing_cycle, "INR", req.addons), req.coupon_code, tenant.workspace_id)
     except BillingError as e:
         raise _billing_error(e)
 
@@ -212,6 +216,7 @@ class OrderRequest(BaseModel):
     billing_cycle: str = Field(max_length=20)
     currency: str = Field(default="INR", max_length=3)
     addons: Addons = Field(default_factory=dict, max_length=50)
+    coupon_code: Optional[str] = Field(default=None, max_length=40)
     idempotency_key: str = Field(min_length=8, max_length=100)
 
 
@@ -222,7 +227,7 @@ def post_order(req: OrderRequest, request: Request, tenant: TenantContext = Depe
     try:
         order = create_order(db, workspace_id=tenant.workspace_id, user=user, plan_code=req.plan_code,
                              billing_cycle=req.billing_cycle, currency=req.currency, idempotency_key=req.idempotency_key,
-                             addons=req.addons)
+                             addons=req.addons, coupon_code=req.coupon_code)
     except BillingError as e:
         raise _billing_error(e)
     return checkout_view(db, order, _provider_env())

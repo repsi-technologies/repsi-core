@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// REPSI Typography System: Barlow Condensed for headlines, IBM Plex Sans for everything else.
-/// Strictly follows REPSI DESIGN.md specifications:
-/// - Headlines (display, heading, headingMedium): Barlow Condensed, bold (heavier weights close up the counters
-///   of 0 and 8 at phone sizes). They sit larger than
-///   the Plex sizes they replaced because the face is narrow.
-/// - Tabular numbers for financial and metric data.
+/// Gabarito for headings and large numbers, Figtree for everything else. Both are bundled (pubspec.yaml).
 class AppTypography {
-  static const String fontFamily = 'IBM Plex Sans';
+  static const String fontFamily = 'Figtree';
+  static const String headingFamily = 'Gabarito';
 
-  /// IBM Plex Sans has no Tamil, Malayalam or Devanagari glyphs. For those languages the matching
+  /// Supplies the rupee sign, which neither family has.
+  static const List<String> symbols = ['RepsiSymbols'];
+
+  /// Figtree has no Tamil, Malayalam or Devanagari glyphs. For those languages the matching
   /// Noto Sans family is loaded (only for the active language) and used as the fallback; the
   /// platform's own Indic fonts still cover anything else.
   static List<String> scriptFallback(String languageCode) {
@@ -22,7 +21,7 @@ class AppTypography {
       _ => null,
     };
     final family = style?.fontFamily;
-    return family == null ? const [] : [family];
+    return family == null ? const [] : [...symbols, family];
   }
 
   static ThemeData withScriptFallback(ThemeData theme, List<String> fallback) {
@@ -36,9 +35,12 @@ class AppTypography {
   /// True while Tamil, Malayalam or Hindi is active (see [applyScript]).
   static bool isIndic = false;
 
+  /// Named here as google_fonts registers them; [scriptFallback] is what loads the files.
+  static List<String> _fallback = symbols;
+
   static List<TextStyle>? _latin;
 
-  /// Tamil, Malayalam and Devanagari need taller lines than IBM Plex Sans' Latin metrics, and
+  /// Tamil, Malayalam and Devanagari need taller lines than Figtree's Latin metrics, and
   /// negative letter-spacing breaks their conjuncts. Called by `LocaleNotifier` on every language
   /// change; the app rebuilds right after, so every screen picks up the adjusted styles.
   static void applyScript(String languageCode) {
@@ -47,7 +49,16 @@ class AppTypography {
       headingMedium, bodySmall, labelLarge, labelMedium, buttonSmall, buttonLarge,
     ];
     isIndic = languageCode != 'en';
-    final s = latin.map(forScript).toList();
+    _fallback = [
+      ...symbols,
+      ...switch (languageCode) {
+        'ta' => const ['NotoSansTamil_regular'],
+        'ml' => const ['NotoSansMalayalam_regular'],
+        'hi' => const ['NotoSansDevanagari_regular'],
+        _ => const <String>[],
+      },
+    ];
+    final s = latin.map((t) => forScript(t).copyWith(fontFamilyFallback: _fallback)).toList();
     display = s[0];
     heading = s[1];
     sectionHeading = s[2];
@@ -89,48 +100,62 @@ class AppTypography {
         )
       : t;
 
-  static TextStyle display = GoogleFonts.barlowCondensed(
-    fontSize: 38,
+  static TextStyle display = TextStyle(
+    fontFamily: headingFamily,
+    fontFamilyFallback: symbols,
+    fontSize: 32,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
-    height: 1.0,
+    height: 1.15,
   );
 
-  static TextStyle heading = GoogleFonts.barlowCondensed(
-    fontSize: 30,
+  static TextStyle heading = TextStyle(
+    fontFamily: headingFamily,
+    fontFamilyFallback: symbols,
+    fontSize: 26,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
-    height: 1.02,
+    height: 1.15,
   );
 
-  static TextStyle sectionHeading = GoogleFonts.ibmPlexSans(
+  static TextStyle sectionHeading = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 18,
     fontWeight: FontWeight.w600,
     letterSpacing: -0.2,
     height: 1.25,
   );
 
-  static TextStyle body = GoogleFonts.ibmPlexSans(
+  static TextStyle body = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 15,
     fontWeight: FontWeight.w400,
     height: 1.5,
   );
 
-  static TextStyle bodySecondary = GoogleFonts.ibmPlexSans(
+  static TextStyle bodySecondary = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
     height: 1.5,
   );
 
-  static TextStyle caption = GoogleFonts.ibmPlexSans(
+  static TextStyle caption = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 13,
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
     height: 1.4,
   );
 
-  static TextStyle button = GoogleFonts.ibmPlexSans(
+  static TextStyle button = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 14,
     fontWeight: FontWeight.w600,
     height: 1.3,
@@ -138,35 +163,47 @@ class AppTypography {
 
   // Backward-compatible named styles
   static TextStyle get headingLarge => heading;
-  static TextStyle headingMedium = GoogleFonts.barlowCondensed(
-    fontSize: 25,
+  static TextStyle headingMedium = TextStyle(
+    fontFamily: headingFamily,
+    fontFamilyFallback: symbols,
+    fontSize: 22,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
-    height: 1.05,
+    height: 1.15,
   );
   static TextStyle get headingSmall => sectionHeading;
-  static TextStyle bodySmall = GoogleFonts.ibmPlexSans(
+  static TextStyle bodySmall = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 13,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
     height: 1.4,
   );
   static TextStyle get bodyMedium => body;
-  static TextStyle labelLarge = GoogleFonts.ibmPlexSans(
+  static TextStyle labelLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 15,
     fontWeight: FontWeight.w600,
   );
-  static TextStyle labelMedium = GoogleFonts.ibmPlexSans(
+  static TextStyle labelMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 13,
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
   );
-  static TextStyle buttonSmall = GoogleFonts.ibmPlexSans(
+  static TextStyle buttonSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 13,
     fontWeight: FontWeight.w600,
   );
   static TextStyle get buttonMedium => button;
-  static TextStyle buttonLarge = GoogleFonts.ibmPlexSans(
+  static TextStyle buttonLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontFamilyFallback: symbols,
     fontSize: 16,
     fontWeight: FontWeight.w600,
   );
@@ -177,7 +214,9 @@ class AppTypography {
     FontWeight fontWeight = FontWeight.w600,
     Color? color,
   }) {
-    return GoogleFonts.ibmPlexSans(
+    return TextStyle(
+      fontFamily: headingFamily,
+      fontFamilyFallback: _fallback,
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
@@ -187,99 +226,129 @@ class AppTypography {
 
   static TextTheme textTheme(
       Color textColor, Color secondaryColor, Color mutedColor) {
-    return GoogleFonts.ibmPlexSansTextTheme().copyWith(
-      displayLarge: GoogleFonts.barlowCondensed(
-        fontSize: 38,
+    return const TextTheme().copyWith(
+      displayLarge: TextStyle(
+        fontFamily: headingFamily,
+        fontFamilyFallback: symbols,
+        fontSize: 32,
         fontWeight: FontWeight.w700,
         color: textColor,
         letterSpacing: 0,
-        height: 1.0,
+        height: 1.15,
       ),
-      displayMedium: GoogleFonts.barlowCondensed(
-        fontSize: 33,
-        fontWeight: FontWeight.w700,
-        color: textColor,
-        letterSpacing: 0,
-        height: 1.02,
-      ),
-      headlineLarge: GoogleFonts.barlowCondensed(
-        fontSize: 30,
-        fontWeight: FontWeight.w700,
-        color: textColor,
-        letterSpacing: 0,
-        height: 1.02,
-      ),
-      headlineMedium: GoogleFonts.barlowCondensed(
-        fontSize: 25,
-        fontWeight: FontWeight.w700,
-        color: textColor,
-        letterSpacing: 0,
-        height: 1.05,
-      ),
-      // Dialog titles default to headlineSmall; left unset it falls back to the light theme's black
-      // text and AlertDialog titles disappear in dark mode.
-      headlineSmall: GoogleFonts.barlowCondensed(
-        fontSize: 23,
-        fontWeight: FontWeight.w700,
-        color: textColor,
-        letterSpacing: 0,
-        height: 1.1,
-      ),
-      displaySmall: GoogleFonts.barlowCondensed(
+      displayMedium: TextStyle(
+        fontFamily: headingFamily,
+        fontFamilyFallback: symbols,
         fontSize: 28,
         fontWeight: FontWeight.w700,
         color: textColor,
         letterSpacing: 0,
-        height: 1.05,
+        height: 1.15,
       ),
-      titleLarge: GoogleFonts.ibmPlexSans(
+      headlineLarge: TextStyle(
+        fontFamily: headingFamily,
+        fontFamilyFallback: symbols,
+        fontSize: 26,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+        letterSpacing: 0,
+        height: 1.15,
+      ),
+      headlineMedium: TextStyle(
+        fontFamily: headingFamily,
+        fontFamilyFallback: symbols,
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+        letterSpacing: 0,
+        height: 1.15,
+      ),
+      // Dialog titles default to headlineSmall; left unset it falls back to the light theme's black
+      // text and AlertDialog titles disappear in dark mode.
+      headlineSmall: TextStyle(
+        fontFamily: headingFamily,
+        fontFamilyFallback: symbols,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+        letterSpacing: 0,
+        height: 1.15,
+      ),
+      displaySmall: TextStyle(
+        fontFamily: headingFamily,
+        fontFamilyFallback: symbols,
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+        letterSpacing: 0,
+        height: 1.15,
+      ),
+      titleLarge: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: symbols,
         fontSize: 18,
         fontWeight: FontWeight.w600,
         color: textColor,
         letterSpacing: -0.2,
         height: 1.25,
       ),
-      titleMedium: GoogleFonts.ibmPlexSans(
+      titleMedium: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: symbols,
         fontSize: 16,
         fontWeight: FontWeight.w600,
         color: textColor,
         height: 1.25,
       ),
-      titleSmall: GoogleFonts.ibmPlexSans(
+      titleSmall: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: symbols,
         fontSize: 14,
         fontWeight: FontWeight.w600,
         color: textColor,
         height: 1.3,
       ),
-      bodyLarge: GoogleFonts.ibmPlexSans(
+      bodyLarge: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: symbols,
         fontSize: 16,
         fontWeight: FontWeight.w400,
         color: textColor,
         height: 1.5,
       ),
-      bodyMedium: GoogleFonts.ibmPlexSans(
+      bodyMedium: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: symbols,
         fontSize: 14,
         fontWeight: FontWeight.w400,
         color: secondaryColor,
         height: 1.5,
       ),
-      bodySmall: GoogleFonts.ibmPlexSans(
+      bodySmall: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: symbols,
         fontSize: 13,
         fontWeight: FontWeight.w400,
         color: mutedColor,
         height: 1.4,
       ),
-      labelLarge: GoogleFonts.ibmPlexSans(
+      labelLarge: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: symbols,
         fontSize: 15,
         fontWeight: FontWeight.w600,
         color: textColor,
       ),
-      labelMedium: GoogleFonts.ibmPlexSans(
+      labelMedium: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: symbols,
         fontSize: 13,
         fontWeight: FontWeight.w500,
         color: secondaryColor,
       ),
-      labelSmall: GoogleFonts.ibmPlexSans(
+      labelSmall: TextStyle(
+        fontFamily: fontFamily,
+        fontFamilyFallback: symbols,
         fontSize: 11,
         fontWeight: FontWeight.w600,
         color: mutedColor,

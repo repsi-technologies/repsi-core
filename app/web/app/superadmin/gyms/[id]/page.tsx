@@ -6,8 +6,9 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sa } from "@/lib/superadmin-api";
+import { GymPayments, GymPeople, GymTools, GymWebsitePanel } from "@/components/superadmin/gym-controls";
 import {
-  Badge, BarsChart, Card, ConfirmDialog, DataTable, ErrorBlock, Field, Modal, Pager, SkeletonRows, StatCard, StatusBadge, Tabs, TextInput,
+  Badge, BarsChart, Card, ConfirmDialog, DataTable, ErrorBlock, Field, Modal, SkeletonRows, StatCard, StatusBadge, Tabs, TextInput,
   fmtDate, fmtMoney, fmtNum, useAdmin, useAsync, useToast,
 } from "@/components/superadmin/kit";
 
@@ -18,13 +19,12 @@ type Gym = {
   analytics: { members_total: number; members_active: number; trainers: number; team_size: number; revenue_total: number; revenue_30d: number; checkins_30d: number; member_growth: { month: string; new_members: number }[] };
   team: { user_id: string; name: string; email: string; role: string; active: boolean }[];
 };
-type Person = { id: string; name: string; email?: string; phone?: string; status: string; plan?: string; specialization?: string; joined?: string };
 
 export default function GymDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { can } = useAdmin();
   const toast = useToast();
-  const [tab, setTab] = useState<"overview" | "team" | "members" | "trainers">("overview");
+  const [tab, setTab] = useState<"overview" | "tools" | "website" | "payments" | "team" | "members" | "trainers">("overview");
   const [dlg, setDlg] = useState<null | "approve" | "reject" | "pending" | "edit" | "free_on" | "free_off">(null);
   const q = useAsync(() => sa.get<Gym>(`/superadmin/gym-ops/${id}`), [id]);
   const g = q.data;
@@ -76,7 +76,7 @@ export default function GymDetailPage() {
             <StatCard label="Check-ins (30 days)" value={fmtNum(g.analytics.checkins_30d)} hint={`Joined ${fmtDate(g.created_at)}`} />
           </div>
 
-          <Tabs value={tab} onChange={setTab} tabs={[{ id: "overview", label: "Overview" }, { id: "team", label: "Owners & staff", badge: g.team.length }, { id: "members", label: "Members" }, { id: "trainers", label: "Trainers" }]} />
+          <Tabs value={tab} onChange={setTab} tabs={[{ id: "overview", label: "Overview" }, { id: "tools", label: "Tools" }, { id: "website", label: "Website" }, ...(can("billing.read") ? [{ id: "payments" as const, label: "Payments" }] : []), { id: "team", label: "Owners & staff", badge: g.team.length }, { id: "members", label: "Members" }, { id: "trainers", label: "Trainers" }]} />
 
           {tab === "overview" && (
             <div className="grid gap-4 lg:grid-cols-2">
@@ -115,7 +115,10 @@ export default function GymDetailPage() {
               { key: "active", header: "Access", render: (t) => <StatusBadge status={t.active ? "active" : "suspended"} /> },
             ]} empty={{ title: "No team members" }} />
           )}
-          {(tab === "members" || tab === "trainers") && <People gymId={id} kind={tab} />}
+          {(tab === "members" || tab === "trainers") && <GymPeople key={tab} gymId={id} kind={tab} />}
+          {tab === "tools" && <GymTools gymId={id} gymName={g.name} />}
+          {tab === "website" && <GymWebsitePanel gymId={id} />}
+          {tab === "payments" && <GymPayments gymId={id} />}
 
           <ConfirmDialog open={dlg === "reject" || dlg === "pending"} onClose={() => setDlg(null)} destructive={dlg === "reject"} askReason reasonRequired
             title={dlg === "reject" ? "Reject and suspend this gym?" : "Put this gym on hold?"}
@@ -132,23 +135,6 @@ export default function GymDetailPage() {
         </>
       )}
     </div>
-  );
-}
-
-function People({ gymId, kind }: { gymId: string; kind: "members" | "trainers" }) {
-  const [offset, setOffset] = useState(0);
-  const [qs, setQs] = useState("");
-  const list = useAsync(() => sa.page<Person>(`/superadmin/gym-ops/${gymId}/people`, { kind, q: qs, limit: 25, offset }), [gymId, kind, qs, offset]);
-  return (
-    <>
-      {kind === "members" && <div className="mb-3 max-w-xs"><TextInput placeholder="Search members" value={qs} onChange={(e) => { setQs(e.target.value); setOffset(0); }} /></div>}
-      <DataTable rows={list.data?.data ?? null} loading={list.loading} error={list.error} onRetry={list.reload} empty={{ title: `No ${kind}` }} columns={[
-        { key: "name", header: "Name" }, { key: "email", header: "Email", hideBelow: "sm" },
-        { key: "plan", header: kind === "members" ? "Plan" : "Specialisation", hideBelow: "md", render: (p) => p.plan ?? p.specialization ?? "–" },
-        { key: "status", header: "Status", render: (p) => <StatusBadge status={p.status} /> },
-      ]} />
-      <Pager total={list.data?.total ?? null} limit={25} offset={offset} onChange={setOffset} />
-    </>
   );
 }
 

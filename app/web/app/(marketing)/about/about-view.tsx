@@ -39,7 +39,7 @@ export function AboutView() {
       <main className="flex-1 pt-12 pb-20 px-4 sm:px-6">
         {/* Story Hero */}
         <div className="mx-auto max-w-4xl text-center mb-20">
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6">
+          <h1 className="text-4xl sm:text-5xl font-bold mb-6">
             {t("marketing_about.hero_title", "Building the operating system for the future of fitness")}
           </h1>
           <p className="text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
@@ -50,7 +50,7 @@ export function AboutView() {
         {/* Our Values */}
         <div className="mx-auto max-w-5xl mb-24">
           <div className="text-center mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Our Core Principles</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold">Our Core Principles</h2>
             <p className="text-sm text-[var(--text-secondary)] mt-2">How we build products and treat our customers.</p>
           </div>
 

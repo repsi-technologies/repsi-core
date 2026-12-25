@@ -21,6 +21,7 @@ import '../../auth/views/sign_out_dialog.dart';
 import '../../gym_admin/data/member_sections.dart';
 import '../../gym_admin/views/invite_by_rep_id_view.dart';
 import 'owner_onboarding_api.dart';
+import '../../../app/theme/app_spacing.dart';
 
 enum _Step { welcome, verify, gym, hours, plans, team, sections, payments, brand, launch }
 
@@ -796,7 +797,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
+                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                   child: Icon(icon, size: 20, color: context.isDarkMode ? AppColors.primaryBright : AppColors.primaryDark),
                 ),
                 const SizedBox(width: 14),
@@ -932,12 +933,12 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             minimumSize: const Size(0, 48),
             foregroundColor: p.text,
             side: BorderSide(color: p.border),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
           ),
         );
     Widget row(String label, Widget trailing) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: p.cardBorder),
           child: Row(children: [
             Expanded(child: Text(label, style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text))),
             trailing,
@@ -996,8 +997,8 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: p.surface,
-                borderRadius: BorderRadius.circular(0),
-                border: Border.all(color: p.border),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                border: p.cardBorder,
               ),
               child: _logoUrl != null
                   ? Image.network(_logoUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(LucideIcons.image, color: p.textMuted))
@@ -1038,7 +1039,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: p.surface,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
         border: Border.all(color: done ? AppColors.success.withValues(alpha: 0.5) : p.border),
       ),
       child: Column(
@@ -1184,7 +1185,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
         if (_plans.isEmpty)
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
             child: Text('No plans yet. Add at least one below.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
           )
         else
@@ -1192,7 +1193,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
-              decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+              decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: p.cardBorder),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1571,7 +1572,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
                 height: 72,
                 clipBehavior: Clip.antiAlias,
                 decoration:
-                    BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+                    BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: Border.all(color: p.border)),
                 child: _qrPreview != null
                     ? Image.memory(Uint8List.fromList(_qrPreview!), fit: BoxFit.cover)
                     : Icon(LucideIcons.qrCode, color: p.textMuted),
@@ -1647,7 +1648,7 @@ class _OwnerOnboardingViewState extends ConsumerState<OwnerOnboardingView> {
             'Ready to open your gym', 'Your free trial starts now. Next on your dashboard: add your first members or share your gym code.'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: p.cardBorder),
           child: Column(children: [
             line(LucideIcons.building2, 'Gym', '${profile['name'] ?? _name.text}'),
             Divider(height: 1, color: p.border),
@@ -1678,7 +1679,7 @@ class _VerifiedChip extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: p.successSoft, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: p.successSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(LucideIcons.badgeCheck, size: 14, color: p.success),
         const SizedBox(width: 4),
@@ -1769,7 +1770,7 @@ class _RailStep extends StatelessWidget {
               border: Border.all(color: active ? AppColors.primary : AppColors.inkBorder, width: 1.5),
             ),
             child: state == 1
-                ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
+                ? const Icon(Icons.check_rounded, size: 16, color: AppColors.onPrimary)
                 : Text('${index + 1}',
                     style: AppTypography.caption
                         .copyWith(color: active ? AppColors.primaryBright : AppColors.inkTextSecondary, fontWeight: FontWeight.w700)),

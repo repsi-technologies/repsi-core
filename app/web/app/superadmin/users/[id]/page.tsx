@@ -40,7 +40,7 @@ export default function UserProfilePage() {
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("timeline");
   const q = useAsync(() => sa.get<Profile>(`/superadmin/accounts/${id}`), [id]);
-  const [dlg, setDlg] = useState<null | "suspend" | "block" | "delete" | "edit" | "support" | "reset">(null);
+  const [dlg, setDlg] = useState<null | "suspend" | "block" | "delete" | "edit" | "support" | "reset" | "erase">(null);
   const p = q.data;
 
   const act = async (fn: () => Promise<unknown>, ok: string) => {
@@ -86,7 +86,10 @@ export default function UserProfilePage() {
                 </>
               )}
               {can("users.delete") && (p.status === "deleted" ? (
-                <Button size="sm" onClick={() => act(() => sa.post(`/superadmin/accounts/${id}/restore`), "Account restored")}>Restore</Button>
+                <>
+                  <Button size="sm" onClick={() => act(() => sa.post(`/superadmin/accounts/${id}/restore`), "Account restored")}>Restore</Button>
+                  <Button size="sm" variant="destructive" onClick={() => setDlg("erase")}>Delete for good</Button>
+                </>
               ) : <Button size="sm" variant="destructive" onClick={() => setDlg("delete")}>Delete</Button>)}
             </div>
           </div>
@@ -199,6 +202,9 @@ export default function UserProfilePage() {
           <ConfirmDialog open={dlg === "delete"} onClose={() => setDlg(null)} destructive askReason reasonRequired askPassword requireText={p.email}
             title="Delete this account?" description="The account is hidden and disabled and all sessions end. Data is kept, so it can be restored later." confirmLabel="Delete account"
             onConfirm={(v) => act(() => sa.post(`/superadmin/accounts/${id}/delete`, { confirm_email: v.typed, password: v.password, reason: v.reason }), "Account deleted")} />
+          <ConfirmDialog open={dlg === "erase"} onClose={() => setDlg(null)} destructive askReason reasonRequired askPassword requireText={p.full_name || p.email}
+            title="Delete this person for good?" description="Their account and personal records are erased. This can't be undone. Someone who owns a gym can't be deleted until the gym is." confirmLabel="Delete for good"
+            onConfirm={async (v) => { await sa.del(`/superadmin/users/${id}`, { confirmation_name: v.typed, admin_password: v.password, reason: v.reason }); toast.success("Person deleted for good"); router.push("/superadmin/users"); }} />
           <ConfirmDialog open={dlg === "reset"} onClose={() => setDlg(null)} title="Send password reset?" confirmLabel="Send reset link"
             description="The user receives a single-use reset link by email and is signed out everywhere. You never see or set their password."
             onConfirm={() => act(() => sa.post(`/superadmin/accounts/${id}/reset-password`), "Reset link sent")} />

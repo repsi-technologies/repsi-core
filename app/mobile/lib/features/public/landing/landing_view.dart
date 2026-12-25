@@ -1,3 +1,4 @@
+import '../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import '../../../core/responsive/responsive.dart';
 import '../../../shared/widgets/language_selector_sheet.dart';
 import '../../../shared/widgets/repsi_white_logo.dart';
 import 'widgets/product_previews.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// The first screen for signed-out visitors. Phones see [_MobileWelcome] (one button into
 /// sign-in); tablet and web keep the full page with the gym owner / individual journeys.
@@ -113,7 +115,7 @@ class _TopBar extends StatelessWidget {
                 backgroundColor: Colors.white,
                 foregroundColor: AppColors.ink,
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                 textStyle: AppTypography.button.copyWith(fontSize: 14),
               ),
               child: const Text('Get started'),
@@ -299,25 +301,31 @@ class _RoleCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final owner = RoleChoiceCard(
       icon: LucideIcons.building2,
-      eyebrow: 'Gym management',
       title: 'I\'m a Gym Owner',
       body: 'Manage your gym, members, trainers and business.',
       onTap: () => LandingView.startAs(context, 'gym_owner'),
     );
     final individual = RoleChoiceCard(
       icon: LucideIcons.activity,
-      eyebrow: 'Personal fitness',
       title: 'I\'m an Individual',
       body: 'Track workouts, build habits and reach your fitness goals.',
       onTap: () => LandingView.startAs(context, 'independent'),
     );
+    final trainer = RoleChoiceCard(
+      icon: LucideIcons.clipboardList,
+      title: context.l10n.startTrainer,
+      body: context.l10n.startTrainerText,
+      onTap: () => LandingView.startAs(context, 'trainer'),
+    );
     if (!horizontal) {
-      return Column(children: [owner, const SizedBox(height: 12), individual]);
+      return Column(children: [owner, const SizedBox(height: 12), trainer, const SizedBox(height: 12), individual]);
     }
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [Expanded(child: owner), const SizedBox(width: 14), Expanded(child: individual)],
+        children: [
+          Expanded(child: owner), const SizedBox(width: 14), Expanded(child: trainer), const SizedBox(width: 14), Expanded(child: individual),
+        ],
       ),
     );
   }
@@ -327,20 +335,22 @@ class _RoleCards extends StatelessWidget {
 /// Lifts and lights its border on hover (desktop) and focus (keyboard).
 class RoleChoiceCard extends StatefulWidget {
   final IconData icon;
-  final String eyebrow;
   final String title;
   final String body;
   final VoidCallback onTap;
   final bool onInk;
 
+  /// A photo across the top of the card, when there is room for one.
+  final String? photo;
+
   const RoleChoiceCard({
     super.key,
     required this.icon,
-    required this.eyebrow,
     required this.title,
     required this.body,
     required this.onTap,
     this.onInk = true,
+    this.photo,
   });
 
   @override
@@ -356,9 +366,9 @@ class _RoleChoiceCardState extends State<RoleChoiceCard> {
     final lit = _hover || _focus;
     final dark = widget.onInk || Theme.of(context).brightness == Brightness.dark;
     final surface = dark ? AppColors.inkSurface : Colors.white;
-    final border = lit ? AppColors.primary : (dark ? AppColors.inkBorder : const Color(0xFFE4E2DC));
-    final text = dark ? AppColors.inkText : const Color(0xFF17191C);
-    final secondary = dark ? AppColors.inkTextSecondary : const Color(0xFF6B6F76);
+    final border = lit ? AppColors.primary : (dark ? AppColors.inkBorder : AppColors.surface);
+    final text = dark ? AppColors.inkText : AppColors.text;
+    final secondary = dark ? AppColors.inkTextSecondary : AppColors.textSecondary;
     final accent = dark ? AppColors.primaryBright : AppColors.primaryDark;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
@@ -377,16 +387,30 @@ class _RoleChoiceCardState extends State<RoleChoiceCard> {
             duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
             curve: Curves.easeOut,
             transform: Matrix4.translationValues(0, lit && !reduceMotion ? -3 : 0, 0),
-            padding: const EdgeInsets.all(20),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: surface,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
               border: Border.all(color: border, width: lit ? 1.5 : 1),
               boxShadow: lit
                   ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.22), blurRadius: 32, offset: const Offset(0, 12))]
                   : const [],
             ),
-            child: Row(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+              if (widget.photo != null)
+                SizedBox(
+                  height: 116,
+                  child: Image.asset(
+                    widget.photo!,
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0, -0.45),
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.tealSoft),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
@@ -394,7 +418,7 @@ class _RoleChoiceCardState extends State<RoleChoiceCard> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: lit ? 0.22 : 0.14),
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                   ),
                   child: Icon(widget.icon, color: accent, size: 22),
                 ),
@@ -403,16 +427,6 @@ class _RoleChoiceCardState extends State<RoleChoiceCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        widget.eyebrow.toUpperCase(),
-                        style: AppTypography.caption.copyWith(
-                          fontSize: 11,
-                          letterSpacing: 0.8,
-                          fontWeight: FontWeight.w700,
-                          color: accent,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
                       Text(
                         widget.title,
                         style: AppTypography.heading.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: text),
@@ -430,6 +444,8 @@ class _RoleChoiceCardState extends State<RoleChoiceCard> {
                 ),
               ],
             ),
+              ),
+            ]),
           ),
         ),
       ),
@@ -496,7 +512,7 @@ class _Audiences extends StatelessWidget {
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
             color: AppColors.inkSurface.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
             border: Border.all(color: AppColors.inkBorder),
           ),
           child: Column(
@@ -567,7 +583,7 @@ class _InlineLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
         child: Text(
@@ -592,7 +608,7 @@ class _Glow extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment(0.7, -0.6),
             radius: 0.9,
-            colors: [Color(0x1AFF5A1F), Color(0x00101114)],
+            colors: [Color(0x33FF6A2B), Color(0x000F4A4C)],
           ),
         ),
       ),
@@ -660,7 +676,7 @@ class _MobileWelcome extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
               child: Icon(icon, color: AppColors.primaryBright, size: 22),
             ),
             const SizedBox(width: 14),
@@ -726,7 +742,7 @@ class _MobileWelcome extends StatelessWidget {
                         backgroundColor: Colors.white,
                         foregroundColor: AppColors.ink,
                         minimumSize: const Size.fromHeight(56),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                         textStyle: AppTypography.button.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
                       ),
                       child: const Text('Get started'),

@@ -121,31 +121,30 @@ export default function PartnersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#F5F5F5] font-sans antialiased flex flex-col selection:bg-[var(--primary)]/30 selection:text-[var(--primary-dark)]">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased flex flex-col">
       <MarketingNav />
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-white/5">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[var(--primary)]/10 rounded-full blur-[140px] pointer-events-none -z-10" />
+      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[var(--border)]">
 
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <FadeIn>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[var(--text)] leading-tight">
               Partner with Repsi. <br className="hidden sm:inline" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] via-[var(--primary-hover)] to-[var(--primary-dark)]">
+              <span>
                 Earn 20% Recurring Commission
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl mx-auto">
               Help gyms, studios, and fitness facilities upgrade to a modern operating system. Earn predictable, monthly commissions for every business you introduce.
             </p>
 
             <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
               <button
                 onClick={() => setOpenModal(true)}
-                className="px-6 py-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-sm shadow-xl shadow-[var(--primary)]/20 transition-all flex items-center gap-2 cursor-pointer"
+                className="px-6 py-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-sm transition-all flex items-center gap-2 cursor-pointer"
               >
                 <span>Apply as a Partner</span>
                 <ArrowRight className="w-4 h-4" />
@@ -153,7 +152,7 @@ export default function PartnersPage() {
 
               <Link
                 href="/partners/portal"
-                className="px-6 py-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-white font-semibold text-sm transition-all flex items-center gap-2"
+                className="px-6 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--teal-soft)] text-[var(--text)] font-semibold text-sm transition-all flex items-center gap-2"
               >
                 <span>Partner Portal Demo</span>
                 <ChevronRight className="w-4 h-4 text-[var(--primary-dark)]" />
@@ -166,8 +165,8 @@ export default function PartnersPage() {
       {/* 5-Step How It Works */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full space-y-12">
         <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">How the Partner Program Works</h2>
-          <p className="text-xs sm:text-sm text-zinc-400">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">How the Partner Program Works</h2>
+          <p className="text-sm sm:text-sm text-[var(--text-secondary)]">
             A seamless, transparent attribution and payout engine built for growth leaders.
           </p>
         </div>
@@ -182,39 +181,39 @@ export default function PartnersPage() {
           ].map((item, i) => (
             <div
               key={i}
-              className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 relative overflow-hidden space-y-2 flex flex-col justify-between"
+              className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] relative overflow-hidden space-y-2 flex flex-col justify-between"
             >
               <div>
-                <span className="text-2xl font-black text-[var(--primary-dark)]/40 font-mono block mb-1">
+                <span className="text-2xl font-bold text-[var(--primary-dark)]/40 font-mono block mb-1">
                   {item.step}
                 </span>
-                <h3 className="text-sm font-bold text-white">{item.title}</h3>
-                <p className="text-xs text-zinc-400 mt-1 leading-relaxed">{item.desc}</p>
+                <h3 className="text-sm font-bold text-[var(--text)]">{item.title}</h3>
+                <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{item.desc}</p>
               </div>
-              <div className="w-full h-1 rounded-full bg-[var(--primary)]/20 mt-3" />
+              <div className="w-full h-1 rounded-full bg-[var(--primary-soft)] mt-3" />
             </div>
           ))}
         </div>
       </section>
 
       {/* Commission Structure Cards */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full space-y-10 border-t border-zinc-800/80">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full space-y-10 border-t border-[var(--border)]">
         <div className="text-center space-y-2">
-          <span className="text-xs font-bold text-[var(--primary-dark)] uppercase tracking-wider">
+          <span className="text-xs font-bold text-[var(--primary-dark)]">
             Revenue Share Structure
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">
             Generous, Uncapped Commission Tiers
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-400 max-w-xl mx-auto">
+          <p className="text-sm sm:text-sm text-[var(--text-secondary)] max-w-xl mx-auto">
             You earn on every gym you bring. There is no upper limit.
           </p>
         </div>
 
-        <div className="mx-auto max-w-2xl border border-zinc-800 p-7 text-center">
-          <p className="font-display text-6xl font-extrabold text-white">20%</p>
-          <p className="mt-3 text-zinc-300">of what the gym pays REPSI, whichever extras it picks.</p>
-          <p className="mt-4 border-t border-zinc-800 pt-4 text-sm text-zinc-400">
+        <div className="mx-auto max-w-2xl border border-[var(--border)] p-7 text-center">
+          <p className="font-display text-6xl font-bold text-[var(--text)]">20%</p>
+          <p className="mt-3 text-[var(--text-secondary)]">of what the gym pays REPSI, whichever extras it picks.</p>
+          <p className="mt-4 border-t border-[var(--border)] pt-4 text-sm text-[var(--text-secondary)]">
             For example, a gym on Basic with CRM pays ₹3,876 a year, so you earn ₹775.
           </p>
         </div>
@@ -223,8 +222,8 @@ export default function PartnersPage() {
       {/* Who Can Become a Partner */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full space-y-10">
         <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">Who is this Program For?</h2>
-          <p className="text-xs sm:text-sm text-zinc-400">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">Who is this Program For?</h2>
+          <p className="text-sm sm:text-sm text-[var(--text-secondary)]">
             If you already have relationships with gym owners, Repsi turns your network into recurring income.
           </p>
         </div>
@@ -235,13 +234,13 @@ export default function PartnersPage() {
             return (
               <div
                 key={i}
-                className="p-6 rounded-2xl border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-900/80 transition-all space-y-3"
+                className="p-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--teal-soft)] transition-all space-y-3"
               >
-                <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 border border-[var(--primary)]/20 flex items-center justify-center text-[var(--primary-dark)]">
+                <div className="w-10 h-10 rounded-xl bg-[var(--primary-soft)] border border-transparent flex items-center justify-center text-[var(--primary-dark)]">
                   <Icon className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-bold text-white">{cat.title}</h3>
-                <p className="text-xs text-zinc-400 leading-relaxed">{cat.desc}</p>
+                <h3 className="text-base font-bold text-[var(--text)]">{cat.title}</h3>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{cat.desc}</p>
               </div>
             );
           })}
@@ -250,16 +249,16 @@ export default function PartnersPage() {
 
       {/* Dual Attribution Explainer */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
-        <div className="p-8 sm:p-10 rounded-3xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-950 to-zinc-900 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="p-8 sm:p-10 rounded-3xl border border-[var(--border)] bg-[var(--surface)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <span className="px-3 py-1 rounded-lg bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold uppercase tracking-wide">
+            <span className="px-3 py-1 rounded-lg bg-[var(--primary-soft)] text-[var(--primary-dark)] text-xs font-bold">
               Zero Lost Referrals
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">
               Dual Attribution: Both a Link & a Custom Promo Code
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              We provide you with a unique referral URL (<code className="text-[var(--primary-dark)] bg-zinc-950 px-1.5 py-0.5 rounded">repsi.app/?ref=YOURCODE</code>) with 30-day cookie persistence. If a client switches devices or visits later, your custom promo code ensures you still get 100% of the commission upon checkout.
+            <p className="text-sm sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              We provide you with a unique referral URL (<code className="text-[var(--primary-dark)] bg-[var(--surface)] px-1.5 py-0.5 rounded">repsi.app/?ref=YOURCODE</code>) with 30-day cookie persistence. If a client switches devices or visits later, your custom promo code ensures you still get 100% of the commission upon checkout.
             </p>
             <div className="flex items-center gap-3 pt-2 text-xs text-[var(--primary-dark)] font-semibold">
               <ShieldCheck className="w-4 h-4" />
@@ -267,20 +266,20 @@ export default function PartnersPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-zinc-950/80 border border-zinc-800 rounded-2xl p-6 font-mono text-xs space-y-4 shadow-xl">
-            <div className="text-zinc-500 text-[11px] pb-2 border-b border-zinc-800 flex items-center justify-between">
+          <div className="lg:col-span-5 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 font-mono text-xs space-y-4 ">
+            <div className="text-[var(--text)]0 text-xs pb-2 border-b border-[var(--border)] flex items-center justify-between">
               <span>ATTRIBUTION ENGINE</span>
               <span className="text-[var(--primary-dark)]">ACTIVE</span>
             </div>
             <div className="space-y-1">
-              <span className="text-zinc-500 text-[10px]">REFERRAL LINK</span>
-              <div className="p-2.5 rounded-lg bg-zinc-900 text-[var(--primary-dark)] text-xs truncate">
+              <span className="text-[var(--text)]0 text-xs">REFERRAL LINK</span>
+              <div className="p-2.5 rounded-lg bg-[var(--surface)] text-[var(--primary-dark)] text-xs truncate">
                 https://repsi.app/?ref=FITNESS50
               </div>
             </div>
             <div className="space-y-1">
-              <span className="text-zinc-500 text-[10px]">FALLBACK PROMO CODE</span>
-              <div className="p-2.5 rounded-lg bg-zinc-900 text-zinc-200 text-xs font-bold tracking-wider">
+              <span className="text-[var(--text)]0 text-xs">FALLBACK PROMO CODE</span>
+              <div className="p-2.5 rounded-lg bg-[var(--surface)] text-[var(--text)] text-xs font-bold">
                 FITNESS50
               </div>
             </div>
@@ -291,18 +290,18 @@ export default function PartnersPage() {
       {/* FAQs */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full space-y-8">
         <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">Frequently Asked Questions</h2>
-          <p className="text-xs sm:text-sm text-zinc-400">Everything you need to know about the Repsi Partner Program.</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">Frequently Asked Questions</h2>
+          <p className="text-sm sm:text-sm text-[var(--text-secondary)]">Everything you need to know about the Repsi Partner Program.</p>
         </div>
 
         <div className="space-y-4">
           {FAQS.map((faq, i) => (
-            <div key={i} className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 space-y-2">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <div key={i} className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+              <h3 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-[var(--primary-dark)] shrink-0" />
                 <span>{faq.q}</span>
               </h3>
-              <p className="text-xs text-zinc-400 leading-relaxed pl-6">{faq.a}</p>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed pl-6">{faq.a}</p>
             </div>
           ))}
         </div>
@@ -310,17 +309,17 @@ export default function PartnersPage() {
 
       {/* CTA Final */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full text-center space-y-6">
-        <div className="p-10 rounded-3xl border border-[var(--primary)]/30 bg-gradient-to-r from-[var(--primary)]/10 via-zinc-900 to-zinc-950 space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+        <div className="p-10 rounded-3xl border border-transparent bg-[var(--surface)] space-y-4">
+          <h2 className="text-3xl sm:text-4xl font-bold text-[var(--text)]">
             Ready to become a Repsi Partner?
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-400 max-w-xl mx-auto">
+          <p className="text-sm sm:text-sm text-[var(--text-secondary)] max-w-xl mx-auto">
             Join consultants and fitness professionals across India earning reliable monthly commissions.
           </p>
           <div className="pt-2 flex justify-center gap-4">
             <button
               onClick={() => setOpenModal(true)}
-              className="px-6 py-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-sm shadow-xl shadow-[var(--primary)]/20 transition-all flex items-center gap-2 cursor-pointer"
+              className="px-6 py-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-sm transition-all flex items-center gap-2 cursor-pointer"
             >
               <span>Apply Now</span>
               <ArrowRight className="w-4 h-4" />
@@ -331,16 +330,16 @@ export default function PartnersPage() {
 
       {/* Application Modal */}
       {openModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl relative">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h3 className="text-lg font-bold text-white">Apply for Partner Program</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 ">
+          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 relative">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <h3 className="text-lg font-bold text-[var(--text)]">Apply for Partner Program</h3>
               <button
                 onClick={() => {
                   setOpenModal(false);
                   setSubmitted(false);
                 }}
-                className="text-zinc-500 hover:text-zinc-300 text-sm font-bold"
+                className="text-[var(--text)]0 hover:text-[var(--text-secondary)] text-sm font-bold"
               >
                 ✕
               </button>
@@ -348,11 +347,11 @@ export default function PartnersPage() {
 
             {submitted ? (
               <div className="text-center py-6 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[var(--primary)]/20 text-[var(--primary-dark)] flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-full bg-[var(--primary-soft)] text-[var(--primary-dark)] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h4 className="text-lg font-bold text-white">Application Received!</h4>
-                <p className="text-xs text-zinc-400">
+                <h4 className="text-lg font-bold text-[var(--text)]">Application Received!</h4>
+                <p className="text-xs text-[var(--text-secondary)]">
                   Thanks for applying, {name}! Our team will review your partner profile and email your activated referral link and partner portal access within 24 hours.
                 </p>
                 <div className="pt-3">
@@ -360,7 +359,7 @@ export default function PartnersPage() {
                     href="/partners/portal"
                     className="inline-block px-4 py-2 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold"
                   >
-                    Preview Partner Portal Dashboard →
+                    Preview Partner Portal Dashboard
                   </Link>
                 </div>
               </div>
@@ -368,59 +367,59 @@ export default function PartnersPage() {
               <form onSubmit={handleApply} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-zinc-300">Your Full Name *</label>
+                    <label className="text-xs font-semibold text-[var(--text-secondary)]">Your Full Name *</label>
                     <input
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Vikram Malhotra"
-                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                      className="w-full h-9 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-zinc-300">Company / Brand Name</label>
+                    <label className="text-xs font-semibold text-[var(--text-secondary)]">Company / Brand Name</label>
                     <input
                       type="text"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder="ABC Fitness Consulting"
-                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                      className="w-full h-9 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-zinc-300">Email Address *</label>
+                    <label className="text-xs font-semibold text-[var(--text-secondary)]">Email Address *</label>
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="vikram@example.com"
-                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                      className="w-full h-9 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-zinc-300">Phone / WhatsApp *</label>
+                    <label className="text-xs font-semibold text-[var(--text-secondary)]">Phone / WhatsApp *</label>
                     <input
                       type="tel"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98450 12345"
-                      className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                      className="w-full h-9 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-zinc-300">Primary Partner Category</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)]">Primary Partner Category</label>
                   <select
                     value={partnerType}
                     onChange={(e) => setPartnerType(e.target.value as any)}
-                    className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-9 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   >
                     <option value="Gym Consultant">Gym Consultant</option>
                     <option value="Fitness Equipment Dealer">Fitness Equipment Dealer</option>
@@ -433,22 +432,22 @@ export default function PartnersPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-zinc-300">Preferred Referral Code (Optional)</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)]">Preferred Referral Code (Optional)</label>
                   <input
                     type="text"
                     value={preferredCode}
                     onChange={(e) => setPreferredCode(e.target.value.toUpperCase())}
                     placeholder="e.g. ABC50 or FITPRO"
-                    className="w-full h-9 px-3 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-[#F5F5F5] placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
+                    className="w-full h-9 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
-                  <p className="text-[10px] text-zinc-500">Your referral link will be: repsi.app/?ref={preferredCode || "CODE"}</p>
+                  <p className="text-xs text-[var(--text)]0">Your referral link will be: repsi.app/?ref={preferredCode || "CODE"}</p>
                 </div>
 
                 <div className="pt-2">
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-10 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-xs shadow-lg shadow-[var(--primary)]/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-10 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {loading ? "Submitting Application..." : "Submit Partner Application"}
                   </button>

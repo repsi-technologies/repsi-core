@@ -47,6 +47,7 @@ from app.schemas.auth import (
     UserResponse,
     VerifyRegisterOtpRequest,
 )
+from app.services import tool_access
 from app.services.otp import PURPOSE_AUTH, PURPOSE_LINK, PhoneOtpService
 
 logger = logging.getLogger(__name__)
@@ -221,6 +222,8 @@ class AuthService:
             onboarding_required=onboarding_required,
             fitness_mode="independent" if workspace_hint == "__personal__" else getattr(user, "fitness_mode", None),
             goal_prompted=getattr(user, "goal_prompted_at", None) is not None,
+            workspace_kind=(workspace.kind or "gym") if workspace else "gym",
+            tools_off=tool_access.tools_off(self.db, workspace, role) if workspace else [],
         )
         return response, next_path, onboarding_required
 
@@ -747,6 +750,7 @@ class AuthService:
                 "workspace_slug": m.workspace.slug,
                 "name": m.workspace.name,
                 "logo_url": m.workspace.logo_url,
+                "kind": m.workspace.kind or "gym",
                 "role": m.role.value if hasattr(m.role, "value") else str(m.role),
             }
             for m in sorted(memberships, key=lambda item: (ROLE_PRIORITY.get(item.role, 9), item.created_at or datetime.min))

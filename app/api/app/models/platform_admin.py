@@ -63,6 +63,21 @@ class PlatformGymState(Base, TimestampMixin):
     decided_at = Column(DateTime, nullable=True)
 
 
+class GymFeatureBlock(Base, TimestampMixin):
+    """A tool a super admin turned off for one gym. Lifting a block closes the row, so the history stays."""
+    __tablename__ = "gym_feature_blocks"
+    __table_args__ = (Index("ix_gym_feature_blocks_ws_lifted", "workspace_id", "lifted_at"),)
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    workspace_id = Column(String(64), ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False, index=True)
+    tool = Column(String(40), nullable=False)  # a key of app/services/tool_access.py TOOLS
+    reason = Column(String(500), nullable=False)
+    blocked_by = Column(String(64), nullable=True)
+    lifted_at = Column(DateTime, nullable=True)
+    lifted_by = Column(String(64), nullable=True)
+    lifted_note = Column(String(500), nullable=True)
+
+
 class PlatformCampaign(Base, TimestampMixin):
     __tablename__ = "platform_campaigns"
     __table_args__ = (Index("ix_platform_campaigns_status_sched", "status", "scheduled_at"),)
@@ -183,6 +198,19 @@ class PlatformCoupon(Base, TimestampMixin):
     valid_until = Column(DateTime, nullable=True)
     is_active = Column(Boolean, nullable=False, default=True)
     created_by = Column(String(64), nullable=True)
+
+
+class PlatformCouponRedemption(Base, TimestampMixin):
+    """One confirmed use of a coupon. A gym can use each coupon once."""
+    __tablename__ = "platform_coupon_redemptions"
+    __table_args__ = (UniqueConstraint("coupon_id", "workspace_id", name="uq_platform_coupon_once_per_gym"),)
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    coupon_id = Column(String(64), ForeignKey("platform_coupons.id", ondelete="CASCADE"), nullable=False, index=True)
+    workspace_id = Column(String(64), ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False, index=True)
+    order_id = Column(String(36), nullable=False, unique=True)
+    discount_minor = Column(Integer, nullable=False)
+    redeemed_at = Column(DateTime(timezone=True), nullable=False)
 
 
 class AffiliatePartner(Base, TimestampMixin):

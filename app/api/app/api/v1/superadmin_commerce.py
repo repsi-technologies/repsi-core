@@ -18,13 +18,13 @@ from app.core.database import get_db
 from app.models.billing import (
     GymSubscription, PaymentStatus, SubscriptionAuditLog, SubscriptionPayment, SubscriptionPlan, SubscriptionStatus,
 )
-from app.models.platform_admin import AffiliatePartner, PlatformCoupon, PlatformSetting
+from app.models.platform_admin import AffiliatePartner, PlatformCoupon, PlatformCouponRedemption, PlatformSetting
 from app.models.saas import SaasRefund
 from app.models.shop import SponsoredOffer, SponsoredOfferClick
 from app.models.user import User, Workspace
 from app.api.v1.shop import CATEGORIES as BUILTIN_CATEGORIES
 from app.services import platform_analytics as pa
-from app.services import platform_metrics
+from app.services import platform_metrics, saas_coupons
 from app.services import superadmin_rbac as rbac
 from app.services.billing import BillingService, invalidate_entitlements
 from app.services.superadmin_rbac import AdminContext, audit, require
@@ -222,6 +222,8 @@ def update_coupon(coupon_id: str, data: dict, ctx: AdminContext = Depends(requir
             raise HTTPException(status_code=422, detail=f"'{k}' cannot be changed. Create a new coupon instead.")
         if k == "valid_until" and v:
             v = _naive(datetime.fromisoformat(str(v).replace("Z", "+00:00")))
+        if k == "max_redemptions" and v is not None and (isinstance(v, bool) or not isinstance(v, int) or v < 1):
+            raise HTTPException(status_code=422, detail="Total uses must be a whole number of 1 or more.")
         setattr(c, k, v)
     audit(db, ctx, "COUPON_UPDATED", resource_type="coupon", resource_id=c.id, before=before, after=_coupon(c))
     db.commit()
@@ -235,26 +237,27 @@ class ValidateBody(BaseModel):
 
 @router.post("/coupons/validate")
 def validate_coupon(body: ValidateBody, ctx: AdminContext = Depends(require("billing.read")), db: Session = Depends(get_db)):
-    """What a coupon would take off a plan's monthly price (preview only; checkout does not apply coupons yet)."""
-    c = db.query(PlatformCoupon).filter(func.upper(PlatformCoupon.code) == body.code.upper()).first()
-    plan = db.query(SubscriptionPlan).filter_by(code=body.plan_code).first()
-    if c is None or plan is None:
+    """What a coupon takes off a plan's monthly price, by the same rules as checkout."""
+    from app.models.saas import SaasPlan, SaasPlanPrice
+
+    c = saas_coupons.find(db, body.code)
+    plan = db.query(SaasPlan).filter_by(code=body.plan_code).first()
+    row = db.query(SaasPlanPrice).filter_by(plan_id=plan.id, billing_cycle="monthly", currency="INR").first() if plan else None
+    if c is None or row is None:
         raise HTTPException(status_code=404, detail="Coupon or plan not found.")
-    now = _now()
-    reasons = []
-    if not c.is_active:
-        reasons.append("inactive")
-    if c.valid_from and c.valid_from > now:
-        reasons.append("not started")
-    if c.valid_until and c.valid_until < now:
-        reasons.append("expired")
-    if c.max_redemptions is not None and c.redeemed_count >= c.max_redemptions:
-        reasons.append("fully redeemed")
-    if c.plan_codes and plan.code not in c.plan_codes:
-        reasons.append("not valid for this plan")
-    price = float(plan.monthly_price_inr or 0)
-    off = price * c.percent_off / 100 if c.percent_off else min(c.amount_off_inr or 0, price)
-    return {"valid": not reasons, "reasons": reasons, "price": price, "discount": round(off, 2), "final": round(max(price - off, 0), 2)}
+    why = saas_coupons.problem(db, c, plan.code)
+    off = saas_coupons.discount_minor(c, row.amount_minor)
+    return {"valid": why is None, "reasons": [why] if why else [], "price": row.amount_minor / 100, "discount": off / 100,
+            "final": (row.amount_minor - off) / 100}
+
+
+@router.get("/coupons/{coupon_id}/uses")
+def coupon_uses(coupon_id: str, ctx: AdminContext = Depends(require("billing.read")), db: Session = Depends(get_db)):
+    """Which gyms used a coupon, and what it took off."""
+    rows = db.execute(select(PlatformCouponRedemption, Workspace).outerjoin(Workspace, Workspace.id == PlatformCouponRedemption.workspace_id)
+                      .where(PlatformCouponRedemption.coupon_id == coupon_id).order_by(PlatformCouponRedemption.redeemed_at.desc()).limit(500)).all()
+    return [{"gym_name": w.name if w else "Deleted gym", "workspace_id": r.workspace_id, "discount_minor": r.discount_minor,
+             "redeemed_at": r.redeemed_at} for r, w in rows]
 
 
 # ─── Shop: approval workflow, categories, partners, performance ───────────

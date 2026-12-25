@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../engine/polyline_codec.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// The route's shape drawn from the summary polyline: no map tiles, so a list of 50 activities
 /// costs no network and scrolls smoothly.
@@ -29,7 +30,7 @@ class RouteThumbnail extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: palette.surfaceSubtle,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: palette.borderLight),
       ),
       child: pts.length >= 2

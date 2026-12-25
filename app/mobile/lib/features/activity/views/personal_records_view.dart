@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../providers/activity_providers.dart';
@@ -89,7 +88,7 @@ class _RecordRow extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(recordValue(r),
-                  style: AppTypography.body.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.primary, fontFeatures: const [FontFeature.tabularFigures()])),
+                  style: AppTypography.body.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: context.palette.primaryDark, fontFeatures: const [FontFeature.tabularFigures()])),
               Text(
                 [
                   if (when != null) MaterialLocalizations.of(context).formatMediumDate(when),

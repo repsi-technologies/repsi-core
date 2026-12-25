@@ -27,13 +27,13 @@ class AppTheme {
         primaryContainer: AppColors.primarySoft,
         onPrimaryContainer: AppColors.primaryDark,
         // Without these Material falls back to its teal secondary, which showed on selected
-        // chips and segmented buttons. One accent: Flame Orange.
+        // chips and segmented buttons. One accent: Repsi orange.
         secondary: AppColors.primary,
-        onSecondary: AppColors.ink,
+        onSecondary: AppColors.onPrimary,
         secondaryContainer: AppColors.primarySoft,
         onSecondaryContainer: AppColors.primaryDark,
         tertiary: AppColors.primary,
-        onTertiary: AppColors.ink,
+        onTertiary: AppColors.onPrimary,
         surface: AppColors.surface,
         onSurface: AppColors.text,
         error: AppColors.error,
@@ -43,13 +43,13 @@ class AppTheme {
       ),
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.background,
         foregroundColor: AppColors.text,
         elevation: 0,
         scrolledUnderElevation: 0.5,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        titleTextStyle: AppTypography.headingSmall.copyWith(
+        titleTextStyle: AppTypography.headingMedium.copyWith(
           color: AppColors.text,
           fontWeight: FontWeight.w700,
         ),
@@ -65,7 +65,6 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-          side: const BorderSide(color: AppColors.border, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
@@ -97,8 +96,8 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.ink,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
           minimumSize: const Size(double.infinity, AppSpacing.buttonHeight),
           padding: AppSpacing.buttonPadding,
           elevation: 0,
@@ -110,33 +109,34 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.ink,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
           textStyle: AppTypography.button,
-          shape: const RoundedRectangleBorder(),
+          shape: const StadiumBorder(),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.text, textStyle: AppTypography.button, shape: const RoundedRectangleBorder()),
+        style: TextButton.styleFrom(foregroundColor: AppColors.text, textStyle: AppTypography.button, shape: const StadiumBorder()),
       ),
-      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const RoundedRectangleBorder())),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const CircleBorder())),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: AppColors.ink,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
-        shape: RoundedRectangleBorder(),
+        shape: StadiumBorder(),
       ),
-      chipTheme: const ChipThemeData(shape: RoundedRectangleBorder()),
-      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: const RoundedRectangleBorder())),
-      popupMenuTheme: const PopupMenuThemeData(shape: RoundedRectangleBorder()),
+      chipTheme: const ChipThemeData(
+          shape: StadiumBorder(), side: BorderSide.none, backgroundColor: AppColors.surface, selectedColor: AppColors.primarySoft),
+      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: const StadiumBorder())),
+      popupMenuTheme: const PopupMenuThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg)))),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
-      bottomSheetTheme: const BottomSheetThemeData(shape: RoundedRectangleBorder()),
+      bottomSheetTheme: const BottomSheetThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)))),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.text,
           minimumSize: const Size(double.infinity, AppSpacing.buttonHeight),
           padding: AppSpacing.buttonPadding,
-          side: const BorderSide(color: AppColors.borderStrong, width: 1),
+          side: const BorderSide(color: AppColors.borderStrong, width: 1.5),
           textStyle: AppTypography.button,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
@@ -166,7 +166,6 @@ class AppTheme {
         elevation: 2,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-          side: const BorderSide(color: AppColors.border, width: 1),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -200,33 +199,33 @@ class AppTheme {
       primaryColor: AppColors.darkPrimary,
       scaffoldBackgroundColor: AppColors.darkBackground,
       colorScheme: const ColorScheme.dark(
-        primary: Colors.white,
-        onPrimary: AppColors.ink,
+        primary: AppColors.darkPrimary,
+        onPrimary: AppColors.onPrimary,
         primaryContainer: AppColors.darkSurfaceElevated,
         onPrimaryContainer: AppColors.darkPrimaryLight,
         // Without these Material falls back to its teal secondary (#03DAC6).
         secondary: AppColors.darkPrimary,
-        onSecondary: AppColors.ink,
+        onSecondary: AppColors.onPrimary,
         secondaryContainer: AppColors.darkPrimarySoft,
         onSecondaryContainer: AppColors.darkPrimaryLight,
         tertiary: AppColors.darkPrimary,
-        onTertiary: AppColors.ink,
+        onTertiary: AppColors.onPrimary,
         surface: AppColors.darkSurface,
         onSurface: AppColors.darkText,
         error: AppColors.darkError,
-        onError: Colors.white,
+        onError: AppColors.onPrimary,
         outline: AppColors.darkBorder,
         outlineVariant: AppColors.darkBorderStrong,
       ),
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.darkSurface,
+        backgroundColor: AppColors.darkBackground,
         foregroundColor: AppColors.darkText,
         elevation: 0,
         scrolledUnderElevation: 0.5,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        titleTextStyle: AppTypography.headingSmall.copyWith(
+        titleTextStyle: AppTypography.headingMedium.copyWith(
           color: AppColors.darkText,
           fontWeight: FontWeight.w700,
         ),
@@ -274,8 +273,8 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: AppColors.ink,
+          backgroundColor: AppColors.darkPrimary,
+          foregroundColor: AppColors.onPrimary,
           minimumSize: const Size(double.infinity, AppSpacing.buttonHeight),
           padding: AppSpacing.buttonPadding,
           elevation: 0,
@@ -287,27 +286,28 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: AppColors.ink,
+          backgroundColor: AppColors.darkPrimary,
+          foregroundColor: AppColors.onPrimary,
           textStyle: AppTypography.button,
-          shape: const RoundedRectangleBorder(),
+          shape: const StadiumBorder(),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.darkText, textStyle: AppTypography.button, shape: const RoundedRectangleBorder()),
+        style: TextButton.styleFrom(foregroundColor: AppColors.darkText, textStyle: AppTypography.button, shape: const StadiumBorder()),
       ),
-      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const RoundedRectangleBorder())),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const CircleBorder())),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.ink,
+        backgroundColor: AppColors.darkPrimary,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
-        shape: RoundedRectangleBorder(),
+        shape: StadiumBorder(),
       ),
-      chipTheme: const ChipThemeData(shape: RoundedRectangleBorder()),
-      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: const RoundedRectangleBorder())),
-      popupMenuTheme: const PopupMenuThemeData(shape: RoundedRectangleBorder()),
+      chipTheme: const ChipThemeData(
+          shape: StadiumBorder(), side: BorderSide.none, backgroundColor: AppColors.darkSurface, selectedColor: AppColors.darkPrimarySoft),
+      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: const StadiumBorder())),
+      popupMenuTheme: const PopupMenuThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg)))),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.darkPrimary),
-      bottomSheetTheme: const BottomSheetThemeData(shape: RoundedRectangleBorder()),
+      bottomSheetTheme: const BottomSheetThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)))),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.darkText,

@@ -130,6 +130,7 @@ def run_database_migrations():
         _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name)
         _apply_operations_module_migrations(conn, inspector, dialect_name)
         _apply_platform_admin_migrations(conn, inspector)
+        _apply_coaching_and_blocks_migrations(conn, inspector)
 
         # Check invoices columns (amount_paid, membership_id)
         if inspector.has_table("invoices"):
@@ -251,6 +252,18 @@ def _apply_platform_admin_migrations(conn, inspector) -> None:
                 conn.execute(text(stmt))
         except Exception as e:
             logger.warning(f"Skipped index ({stmt}): {e}")
+
+
+def _apply_coaching_and_blocks_migrations(conn, inspector) -> None:
+    """Repsi 1.0: solo trainers, per-gym tool and website blocks, coupons at checkout (2026-12)."""
+    _add_missing_columns(conn, inspector, "workspaces", [
+        ("kind", "VARCHAR(20) NOT NULL DEFAULT 'gym'"),
+        ("default_meeting_link", "VARCHAR(500)"),
+    ])
+    _add_missing_columns(conn, inspector, "training_sessions", [("meeting_link", "VARCHAR(500)")])
+    _add_missing_columns(conn, inspector, "members", [("injuries", "TEXT")])
+    _add_missing_columns(conn, inspector, "websites", [("blocked_at", "TIMESTAMP"), ("blocked_reason", "VARCHAR(500)")])
+    _add_missing_columns(conn, inspector, "saas_order", [("coupon_code", "VARCHAR(40)"), ("discount_minor", "BIGINT")])
 
 
 def _apply_operations_module_migrations(conn, inspector, dialect_name: str) -> None:

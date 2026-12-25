@@ -16,6 +16,7 @@ import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
 import '../settings/owner_tool_ui.dart';
 import 'owner_workouts_api.dart';
+import '../../../app/theme/app_spacing.dart';
 
 String workoutLabel(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1).replaceAll('_', ' ');
 
@@ -198,7 +199,7 @@ class _OwnerExerciseLibraryViewState extends ConsumerState<OwnerExerciseLibraryV
                   for (var i = 0; i < (_items.isEmpty ? 6 : 1); i++)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: RepsiSkeleton(height: 60, borderRadius: BorderRadius.circular(0)),
+                      child: RepsiSkeleton(height: 60, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                     )
                 else if (_items.isEmpty)
                   RepsiEmptyState(
@@ -455,8 +456,8 @@ class WorkoutDropdown extends StatelessWidget {
       iconEnabledColor: AppColors.primary,
       decoration: InputDecoration(
         labelText: label,
-        border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: p.border)),
+        border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusInput))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusInput)), borderSide: BorderSide(color: p.border)),
       ),
       items: [
         for (final o in {...options, value}) DropdownMenuItem(value: o, child: Text(labelOf(o))),

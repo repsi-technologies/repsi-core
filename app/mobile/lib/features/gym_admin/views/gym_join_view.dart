@@ -1,3 +1,4 @@
+import '../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,7 @@ import '../../../core/api/api_error.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../data/gym_admin_repository.dart';
 import 'join_approval_sheet.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Public link a REPSI user opens (or scans) to ask to join this gym.
 /// The API reads the last path segment as the gym code, so the in-app scanner,
@@ -41,7 +43,7 @@ class GymJoinView extends ConsumerWidget {
       backgroundColor: palette.background,
       appBar: AppBar(
         backgroundColor: palette.background,
-        title: Text('Add members with your gym code', style: AppTypography.heading.copyWith(color: palette.text)),
+        title: Text(context.l10n.uiAddMembers, style: AppTypography.heading.copyWith(color: palette.text)),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(joinRequestsProvider.future),
@@ -79,8 +81,8 @@ class _ShareCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(0),
-        border: Border.all(color: palette.border),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: palette.cardBorder,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Members scan this to join', style: AppTypography.sectionHeading.copyWith(color: palette.text)),
@@ -96,7 +98,7 @@ class _ShareCard extends StatelessWidget {
           Center(
             child: Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
               child: Semantics(
                 label: 'QR code to join your gym',
                 image: true,
@@ -140,7 +142,7 @@ class _ShareCard extends StatelessWidget {
             onPressed: () => _copy(context, link, 'Join link copied. Paste it in WhatsApp or your gym group.'),
             icon: const Icon(LucideIcons.link, size: 18),
             label: const Text('Copy join link'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const RoundedRectangleBorder()),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const StadiumBorder()),
           ),
           const SizedBox(height: 10),
           Text(
@@ -169,8 +171,8 @@ class _RequestsCard extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(0),
-        border: Border.all(color: palette.border),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: palette.cardBorder,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -178,7 +180,7 @@ class _RequestsCard extends ConsumerWidget {
           if (requests.valueOrNull?.isNotEmpty == true)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
               child: Text('${requests.value!.length}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
             ),
         ]),
@@ -258,7 +260,7 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
         CircleAvatar(
           radius: 20,
           backgroundColor: palette.primarySoft,
-          child: Text(initials, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+          child: Text(initials, style: TextStyle(color: context.palette.primaryDark, fontWeight: FontWeight.w700)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -288,7 +290,7 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
           ),
           FilledButton(
             onPressed: () => _act(true),
-            style: FilledButton.styleFrom(shape: const RoundedRectangleBorder(), visualDensity: VisualDensity.compact),
+            style: FilledButton.styleFrom(shape: const StadiumBorder(), visualDensity: VisualDensity.compact),
             child: const Text('Approve'),
           ),
         ],

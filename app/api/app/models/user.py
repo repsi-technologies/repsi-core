@@ -41,6 +41,9 @@ class Workspace(Base, TimestampMixin):
     default_language = Column(String(10), default="en", nullable=False)
     opening_hours = Column(Text, nullable=True)  # JSON: {"mon": {"closed": false, "open": "06:00", "close": "22:00"}, ...}
     closed_dates = Column(Text, nullable=True)  # JSON: [{"date": "2026-12-25", "label": "Christmas"}]
+    # "gym", or "coaching" for a solo trainer's own space (app/services/tool_access.py, coaching_space.py).
+    kind = Column(String(20), default="gym", nullable=False)
+    default_meeting_link = Column(String(500), nullable=True)  # the trainer's own Meet/Zoom room, https only
     gym_type = Column(String(100), default="Commercial Fitness")
     business_types = Column(Text, nullable=True)  # JSON or comma-separated: Gym, Yoga Studio, Pool, PT Studio
     business_size = Column(String(100), nullable=True)  # Just starting, Under 100, 100-500, etc.

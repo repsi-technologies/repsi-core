@@ -157,7 +157,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 color: palette.surfaceSecondary,
-                borderRadius: BorderRadius.circular(0),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                 border: Border.all(color: palette.border),
               ),
               child: Row(
@@ -309,11 +309,11 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                           ),
                           child: const Text(
                             'READY TO TRAIN',
-                            style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: AppColors.onPrimary, fontSize: 11, fontWeight: FontWeight.w800),
                           ),
                         ),
                       ],
@@ -344,7 +344,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                               fullscreenDialog: true, builder: (_) => const GoalSetupView(openPlanWhenDone: false))),
                           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), 
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                             side: BorderSide(color: palette.border),
                           ),
                           child: Text(l.setMyGoal, style: TextStyle(color: palette.text, fontWeight: FontWeight.w700, fontSize: 13)),
@@ -418,8 +418,8 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                   margin: const EdgeInsets.only(bottom: 8),
                   decoration: BoxDecoration(
                     color: palette.surface,
-                    borderRadius: BorderRadius.circular(0),
-                    border: Border.all(color: palette.border),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                    border: palette.cardBorder,
                   ),
                   child: ListTile(
                     leading: const DashIconBox(icon: LucideIcons.dumbbell),
@@ -536,7 +536,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: isSel ? AppColors.primary : palette.surface,
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                         border: Border.all(color: isSel ? AppColors.primary : palette.border),
                         boxShadow: isSel
                             ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 8, offset: const Offset(0, 2))]
@@ -548,7 +548,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isSel ? Colors.white : palette.text,
+                          color: isSel ? AppColors.onPrimary : palette.text,
                         ),
                       ),
                     ),
@@ -564,7 +564,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
               decoration: BoxDecoration(
                 color: palette.surface,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                border: Border.all(color: palette.border),
+                border: palette.cardBorder,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -576,14 +576,14 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(0),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                         ),
                         child: Text(
                           selected.badge ?? selected.difficulty.toUpperCase(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
+                            color: context.palette.primaryDark,
                           ),
                         ),
                       ),
@@ -669,7 +669,7 @@ class _TabButton extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
         alignment: Alignment.center,
         child: Row(
@@ -678,7 +678,7 @@ class _TabButton extends StatelessWidget {
             Icon(
               icon,
               size: 15,
-              color: selected ? Colors.white : palette.textMuted,
+              color: selected ? AppColors.onPrimary : palette.textMuted,
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -689,7 +689,7 @@ class _TabButton extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? Colors.white : palette.textSecondary,
+                  color: selected ? AppColors.onPrimary : palette.textSecondary,
                 ),
               ),
             ),
@@ -725,11 +725,11 @@ class _AssignedProgramCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
                 child: Text(
                   program.badge ?? 'ASSIGNED PLAN',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: context.palette.primaryDark),
                 ),
               ),
               Text(
@@ -774,7 +774,7 @@ class _TemplateMiniCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: palette.surface,
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
           border: Border.all(
             color: isChest ? roseColor.withValues(alpha: 0.3) : palette.border,
           ),
@@ -786,7 +786,7 @@ class _TemplateMiniCard extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 color: isChest ? roseColor.withValues(alpha: 0.12) : AppColors.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(0),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
               ),
               child: Icon(
                 isChest ? LucideIcons.flame : LucideIcons.dumbbell,
@@ -861,7 +861,7 @@ class GoalHeroCard extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(color: goal.color, borderRadius: BorderRadius.circular(0)),
+                    decoration: BoxDecoration(color: goal.color, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(goal.icon, size: 14, color: Colors.white),
                       const SizedBox(width: 6),
@@ -899,7 +899,7 @@ class GoalHeroCard extends StatelessWidget {
                         backgroundColor: Colors.white.withValues(alpha: 0.16),
                         minimumSize: const Size(0, 40),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                       ),
                       icon: const Icon(LucideIcons.pencil, size: 15),
                       label: Text(l.editGoal, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -929,7 +929,7 @@ class _HeroPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
           border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -967,7 +967,7 @@ class _DayChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: selected ? color : palette.surface,
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             border: Border.all(color: selected ? color : palette.border),
             boxShadow: selected ? [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))] : const [],
           ),
@@ -1022,7 +1022,7 @@ class _DayDetail extends StatelessWidget {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-            border: Border.all(color: palette.border),
+            border: palette.cardBorder,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1032,7 +1032,7 @@ class _DayDetail extends StatelessWidget {
                   Container(
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(0)),
+                    decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                     child: Icon(dayFocusIcon(day.focus), color: color),
                   ),
                   const SizedBox(width: 12),
@@ -1062,7 +1062,7 @@ class _DayDetail extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                     border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
                   ),
                   child: Row(
@@ -1074,12 +1074,12 @@ class _DayDetail extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Coach Direction',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: context.palette.primaryDark,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -1166,7 +1166,7 @@ class ExerciseRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: isSuperset ? Colors.amber.withValues(alpha: 0.05) : palette.surface,
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(
             color: isSuperset ? Colors.amber.withValues(alpha: 0.35) : palette.border,
             width: isSuperset ? 1.5 : 1.0,
@@ -1178,13 +1178,13 @@ class ExerciseRow extends StatelessWidget {
             Row(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   child: ExerciseDemonstrationMedia(
                     mediaUrl: exercise.mediaUrl,
                     exerciseName: exercise.name,
                     width: 52,
                     height: 52,
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                     showControls: false,
                   ),
                 ),
@@ -1200,7 +1200,7 @@ class ExerciseRow extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
                                 color: Colors.amber.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(0),
+                                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                               ),
                               child: Text(
                                 '⚡ SUPERSET ${exercise.groupLabel}',
@@ -1217,7 +1217,7 @@ class ExerciseRow extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: palette.surfaceSecondary,
-                              borderRadius: BorderRadius.circular(0),
+                              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                             ),
                             child: Text(
                               exercise.section.toUpperCase(),
@@ -1247,7 +1247,7 @@ class ExerciseRow extends StatelessWidget {
                           Text(
                             prescription(l, exercise),
                             style: AppTypography.caption.copyWith(
-                              color: AppColors.primary,
+                              color: context.palette.primaryDark,
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                             ),
@@ -1284,7 +1284,7 @@ class ExerciseRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: palette.surfaceSecondary,
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
                 child: Text(
                   exercise.notes!,
@@ -1325,7 +1325,7 @@ void showExerciseSheet(BuildContext context, PlannedExercise e) {
             ),
             const SizedBox(height: 14),
             ClipRRect(
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               child: SizedBox(
                 height: 200,
                 width: double.infinity,
@@ -1334,7 +1334,7 @@ void showExerciseSheet(BuildContext context, PlannedExercise e) {
                   exerciseName: e.name,
                   height: 200,
                   width: double.infinity,
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   showControls: true,
                   showBadge: true,
                   badgeText: 'Form Demonstration',
@@ -1350,7 +1350,7 @@ void showExerciseSheet(BuildContext context, PlannedExercise e) {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.amber.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                   ),
                   child: Text('SUPERSET ${e.groupLabel}',
                       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.amber)),
@@ -1360,20 +1360,20 @@ void showExerciseSheet(BuildContext context, PlannedExercise e) {
             ]),
             const SizedBox(height: 12),
             Text('${prescription(l, e)} · ${l.restSeconds(e.restSeconds)}${e.targetWeightKg != null ? " · ${e.targetWeightKg} kg" : ""}',
-                style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: context.palette.primaryDark)),
             if (e.notes != null && e.notes!.isNotEmpty) ...[
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Direction & Cue', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11, color: AppColors.primary)),
+                    Text('Direction & Cue', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11, color: context.palette.primaryDark)),
                     const SizedBox(height: 2),
                     Text(e.notes!, style: TextStyle(fontSize: 13, color: palette.text, height: 1.35)),
                   ],
@@ -1397,7 +1397,7 @@ void showExerciseSheet(BuildContext context, PlannedExercise e) {
                       height: 24,
                       alignment: Alignment.center,
                       decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                      child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                      child: Text('${i + 1}', style: const TextStyle(color: AppColors.onPrimary, fontSize: 12, fontWeight: FontWeight.w700)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(child: Text(step, style: AppTypography.bodySmall.copyWith(color: palette.text, height: 1.45))),
@@ -1423,7 +1423,7 @@ class _Tag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: muted ? palette.surfaceSecondary : palette.primarySoft,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       ),
       child: Text(text,
           style: AppTypography.caption.copyWith(

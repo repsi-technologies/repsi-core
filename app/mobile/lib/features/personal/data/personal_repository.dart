@@ -270,6 +270,16 @@ class PersonalRepository {
     }
   }
 
+  /// Foods logged lately, one of each. A shortcut only, so a failure gives an empty list.
+  Future<List<Map<String, dynamic>>> fetchRecentFoods() async {
+    try {
+      final res = await _api.get(ApiEndpoints.personalRecentFoods);
+      return (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
   Future<List<Map<String, dynamic>>> fetchMeals() async {
     try {
       final res = await _api.get(ApiEndpoints.personalMeals);

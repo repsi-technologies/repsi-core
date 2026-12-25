@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.services.membership_lifecycle import workspace_today
 from app.core.audit import record_audit
 from app.core.database import get_db
 from app.core.permissions import require_permission
@@ -159,4 +160,4 @@ def quote_coupon(data: QuoteRequest, tenant: TenantContext = Depends(get_current
         if member is None:
             raise HTTPException(status_code=404, detail="Member not found.")
     coupon = svc.find_coupon(db, tenant.workspace_id, data.code)
-    return svc.quote(db, coupon, plan, member, date.today()).as_dict()
+    return svc.quote(db, coupon, plan, member, workspace_today(db, tenant.workspace_id)).as_dict()

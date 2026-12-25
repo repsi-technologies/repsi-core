@@ -651,19 +651,19 @@ abstract class AppLocalizations {
   /// No description provided for @healthPermissionDenied.
   ///
   /// In en, this message translates to:
-  /// **'Permission was not granted. You can allow access in Health Connect settings.'**
+  /// **'Permission was not given. You can allow it in your phone\'s health settings.'**
   String get healthPermissionDenied;
 
   /// No description provided for @healthConnectFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not connect to Health Connect. Please try again.'**
+  /// **'Could not connect to your phone\'s health data. Try again.'**
   String get healthConnectFailed;
 
   /// No description provided for @healthReadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not read your activity from Health Connect.'**
+  /// **'Could not read your activity from your phone.'**
   String get healthReadFailed;
 
   /// No description provided for @errorLoadMembers.
@@ -7488,6 +7488,2118 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Workouts, runs, meals and steps. Free, with or without a gym.'**
   String get authMeText;
+
+  /// No description provided for @stepsOfGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'of {goal} steps'**
+  String stepsOfGoal(String goal);
+
+  /// No description provided for @stepsNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps yet today'**
+  String get stepsNoneYet;
+
+  /// No description provided for @stepsNoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to connect your phone\'s steps'**
+  String get stepsNoneHint;
+
+  /// No description provided for @stepsNoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get stepsNoneShort;
+
+  /// No description provided for @stepsGoalOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {goal}'**
+  String stepsGoalOf(String goal);
+
+  /// No description provided for @stepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get stepsTitle;
+
+  /// No description provided for @stepsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps today'**
+  String get stepsToday;
+
+  /// No description provided for @stepsNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone hasn\'t sent any steps for today'**
+  String get stepsNoData;
+
+  /// No description provided for @stepsNoDataHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'REPSI only shows steps your phone or watch counted. It never guesses them.'**
+  String get stepsNoDataHelp;
+
+  /// No description provided for @stepsEditGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Change goal'**
+  String get stepsEditGoal;
+
+  /// No description provided for @stepsDailyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily step goal'**
+  String get stepsDailyGoal;
+
+  /// No description provided for @stepsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{steps} steps a day'**
+  String stepsPerDay(String steps);
+
+  /// No description provided for @stepsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get stepsYesterday;
+
+  /// No description provided for @stepsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day average'**
+  String get stepsAverage;
+
+  /// No description provided for @stepsWeekDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day distance'**
+  String get stepsWeekDistance;
+
+  /// No description provided for @stepsLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get stepsLastWeek;
+
+  /// No description provided for @stepsNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily steps will show here once your phone sends them.'**
+  String get stepsNoHistory;
+
+  /// No description provided for @healthAppleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Health'**
+  String get healthAppleName;
+
+  /// No description provided for @healthGoogleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect'**
+  String get healthGoogleName;
+
+  /// No description provided for @healthConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get healthConnected;
+
+  /// No description provided for @healthSyncedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps, distance and active calories come from {source}.'**
+  String healthSyncedFrom(String source);
+
+  /// No description provided for @healthAppleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, but no steps have arrived. Open the Health app, then Sharing, Apps, Repsi, and turn on Steps.'**
+  String get healthAppleEmpty;
+
+  /// No description provided for @healthAndroidEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, but no steps have arrived. Health Connect only stores steps that another app writes to it. Turn on sharing in Google Fit, Samsung Health or your watch\'s app.'**
+  String get healthAndroidEmpty;
+
+  /// No description provided for @healthSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get your steps in 3 taps'**
+  String get healthSetupTitle;
+
+  /// No description provided for @healthSetup1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button below'**
+  String get healthSetup1;
+
+  /// No description provided for @healthSetup2.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow steps, distance and active calories'**
+  String get healthSetup2;
+
+  /// No description provided for @healthSetup3.
+  ///
+  /// In en, this message translates to:
+  /// **'In Google Fit, Samsung Health or your watch\'s app, turn on sharing with Health Connect'**
+  String get healthSetup3;
+
+  /// No description provided for @healthSetup3Apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back here. Your steps appear on their own'**
+  String get healthSetup3Apple;
+
+  /// No description provided for @healthConnectApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Apple Health'**
+  String get healthConnectApple;
+
+  /// No description provided for @healthWebOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps are counted by your phone. Install the REPSI app on it to see them here too, or type them in.'**
+  String get healthWebOnly;
+
+  /// No description provided for @healthSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get healthSyncNow;
+
+  /// No description provided for @healthSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get healthSyncing;
+
+  /// No description provided for @healthDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get healthDisconnect;
+
+  /// No description provided for @stepsTypeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Type in steps'**
+  String get stepsTypeIn;
+
+  /// No description provided for @stepsTypeInHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For a day your phone missed. If your phone also has a count, REPSI uses the higher one, never both added up.'**
+  String get stepsTypeInHelp;
+
+  /// No description provided for @stepsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save steps'**
+  String get stepsSave;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersTitle;
+
+  /// No description provided for @remindWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to walk'**
+  String get remindWalk;
+
+  /// No description provided for @remindSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily step goal'**
+  String get remindSteps;
+
+  /// No description provided for @remindWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get remindWorkout;
+
+  /// No description provided for @remindWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink water'**
+  String get remindWater;
+
+  /// No description provided for @foodRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get foodRecent;
+
+  /// No description provided for @foodRecentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to log it again'**
+  String get foodRecentHint;
+
+  /// No description provided for @foodAddedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {food} to {meal}'**
+  String foodAddedTo(String food, String meal);
+
+  /// No description provided for @actionUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get actionUndo;
+
+  /// No description provided for @foodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Food today'**
+  String get foodToday;
+
+  /// No description provided for @foodTodayOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{eaten} of {goal} kcal'**
+  String foodTodayOf(String eaten, String goal);
+
+  /// No description provided for @foodTodayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged yet'**
+  String get foodTodayNone;
+
+  /// No description provided for @feesOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees owed to you'**
+  String get feesOwed;
+
+  /// No description provided for @feesPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get feesPaid;
+
+  /// No description provided for @membersYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your members'**
+  String get membersYours;
+
+  /// No description provided for @gymManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your gym'**
+  String get gymManage;
+
+  /// No description provided for @joinQrShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Join QR'**
+  String get joinQrShort;
+
+  /// No description provided for @newThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'New this month'**
+  String get newThisMonth;
+
+  /// No description provided for @payDueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now'**
+  String get payDueNow;
+
+  /// No description provided for @payNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all paid up'**
+  String get payNothingDue;
+
+  /// No description provided for @payNothingDueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No fees are due right now.'**
+  String get payNothingDueBody;
+
+  /// No description provided for @payUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get payUnderReview;
+
+  /// No description provided for @payUnderReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{gym} has your payment proof. You\'ll get a notification when it\'s confirmed.'**
+  String payUnderReviewBody(String gym);
+
+  /// No description provided for @payDueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay any way below, then send a screenshot so {gym} can confirm it.'**
+  String payDueBody(String gym);
+
+  /// No description provided for @payOpenUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with a UPI app'**
+  String get payOpenUpi;
+
+  /// No description provided for @payNoUpiApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No UPI app opened. Scan the code or copy the UPI ID instead.'**
+  String get payNoUpiApp;
+
+  /// No description provided for @paySendProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Send payment proof'**
+  String get paySendProof;
+
+  /// No description provided for @payProofSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment proof sent. You\'ll get a notification when it\'s confirmed.'**
+  String get payProofSent;
+
+  /// No description provided for @payWaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ways to pay'**
+  String get payWaysTitle;
+
+  /// No description provided for @payNoMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'{gym} hasn\'t added online payment details yet. Pay them in person for now.'**
+  String payNoMethods(String gym);
+
+  /// No description provided for @payLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the payment details. Check your connection and try again.'**
+  String get payLoadFailed;
+
+  /// No description provided for @payScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to pay {name}'**
+  String payScanTitle(String name);
+
+  /// No description provided for @payScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Works with Google Pay, PhonePe, Paytm and BHIM.'**
+  String get payScanBody;
+
+  /// No description provided for @payUpiId.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID'**
+  String get payUpiId;
+
+  /// No description provided for @payUpiNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI number'**
+  String get payUpiNumber;
+
+  /// No description provided for @payBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account'**
+  String get payBankAccount;
+
+  /// No description provided for @payIfsc.
+  ///
+  /// In en, this message translates to:
+  /// **'IFSC code'**
+  String get payIfsc;
+
+  /// No description provided for @payCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {what}'**
+  String payCopy(String what);
+
+  /// No description provided for @payCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} copied'**
+  String payCopied(String what);
+
+  /// No description provided for @payProofsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proofs you sent'**
+  String get payProofsTitle;
+
+  /// No description provided for @payProofApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get payProofApproved;
+
+  /// No description provided for @payProofRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get payProofRejected;
+
+  /// No description provided for @payRefNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ref {ref}'**
+  String payRefNumber(String ref);
+
+  /// No description provided for @payScreenshotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot sent'**
+  String get payScreenshotSent;
+
+  /// No description provided for @payHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments you make will show here with their receipts.'**
+  String get payHistoryEmpty;
+
+  /// No description provided for @payDownloadReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Download receipt'**
+  String get payDownloadReceipt;
+
+  /// No description provided for @payReceiptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the receipt.'**
+  String get payReceiptFailed;
+
+  /// No description provided for @payRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get payRefunded;
+
+  /// No description provided for @payPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get payPaidLabel;
+
+  /// No description provided for @payAmountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount you paid (₹)'**
+  String get payAmountPaid;
+
+  /// No description provided for @payHowPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'How you paid'**
+  String get payHowPaid;
+
+  /// No description provided for @payModeUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get payModeUpi;
+
+  /// No description provided for @payModeBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get payModeBank;
+
+  /// No description provided for @payModeQr.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get payModeQr;
+
+  /// No description provided for @payModeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get payModeCash;
+
+  /// No description provided for @payUtr.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference number (UTR), if you have it'**
+  String get payUtr;
+
+  /// No description provided for @payUtrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'12-digit number from your UPI app'**
+  String get payUtrHint;
+
+  /// No description provided for @payAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the payment screenshot'**
+  String get payAttach;
+
+  /// No description provided for @payAttachBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed. JPG or PNG, up to 10 MB.'**
+  String get payAttachBody;
+
+  /// No description provided for @payAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot added'**
+  String get payAttached;
+
+  /// No description provided for @payReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the screenshot…'**
+  String get payReading;
+
+  /// No description provided for @payReadResult.
+  ///
+  /// In en, this message translates to:
+  /// **'We read: {details}'**
+  String payReadResult(String details);
+
+  /// No description provided for @payWarnFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This screenshot shows a payment that hasn\'t gone through. Send one of a successful payment.'**
+  String get payWarnFailed;
+
+  /// No description provided for @payWarnAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The screenshot shows ₹{shown}, but ₹{due} is due. It will be checked before it\'s confirmed.'**
+  String payWarnAmount(String shown, String due);
+
+  /// No description provided for @payErrAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount you paid.'**
+  String get payErrAmount;
+
+  /// No description provided for @payErrReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a screenshot or photo of your payment.'**
+  String get payErrReceipt;
+
+  /// No description provided for @payErrSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your proof. Check your connection and try again.'**
+  String get payErrSend;
+
+  /// No description provided for @payChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get payChoose;
+
+  /// No description provided for @payChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get payChange;
+
+  /// No description provided for @coachNavPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get coachNavPlans;
+
+  /// No description provided for @coachNavCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get coachNavCalendar;
+
+  /// No description provided for @coachNavMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get coachNavMoney;
+
+  /// No description provided for @coachHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String coachHello(String name);
+
+  /// No description provided for @coachDayLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients: {clients}. Sessions today: {sessions}.'**
+  String coachDayLine(String clients, String sessions);
+
+  /// No description provided for @coachAddClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add client'**
+  String get coachAddClient;
+
+  /// No description provided for @coachBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book session'**
+  String get coachBook;
+
+  /// No description provided for @coachMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get coachMove;
+
+  /// No description provided for @coachBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Session booked. Your client has been told.'**
+  String get coachBooked;
+
+  /// No description provided for @coachMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Time changed. Your client has been told.'**
+  String get coachMoved;
+
+  /// No description provided for @coachFirstClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first client'**
+  String get coachFirstClient;
+
+  /// No description provided for @coachFirstClientHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite them with their REP ID or phone number. They join once they accept.'**
+  String get coachFirstClientHint;
+
+  /// No description provided for @coachNoMoreToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No more sessions today'**
+  String get coachNoMoreToday;
+
+  /// No description provided for @coachNeedsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you today'**
+  String get coachNeedsYou;
+
+  /// No description provided for @coachAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting for you'**
+  String get coachAllDone;
+
+  /// No description provided for @coachAllDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees due, plans ending and form checks show up here.'**
+  String get coachAllDoneHint;
+
+  /// No description provided for @coachJoinRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'People asking to join: {count}'**
+  String coachJoinRequests(String count);
+
+  /// No description provided for @coachJoinRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They used your code or link'**
+  String get coachJoinRequestsHint;
+
+  /// No description provided for @coachFormChecksWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Form checks waiting: {count}'**
+  String coachFormChecksWaiting(String count);
+
+  /// No description provided for @coachFormChecksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch and send feedback'**
+  String get coachFormChecksHint;
+
+  /// No description provided for @coachReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get coachReview;
+
+  /// No description provided for @coachRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get coachRemind;
+
+  /// No description provided for @coachFeeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still to pay'**
+  String coachFeeDue(String amount);
+
+  /// No description provided for @coachPlanEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} ends {date}'**
+  String coachPlanEnds(String plan, String date);
+
+  /// No description provided for @coachFeeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}, a reminder that {amount} is due for your training. You can pay in the Repsi app. Thank you!'**
+  String coachFeeMessage(String name, String amount);
+
+  /// No description provided for @coachPlanMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}, your {plan} ends on {date}. Shall we continue?'**
+  String coachPlanMessage(String name, String plan, String date);
+
+  /// No description provided for @coachHi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}, '**
+  String coachHi(String name);
+
+  /// No description provided for @coachLaterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Later today'**
+  String get coachLaterToday;
+
+  /// No description provided for @coachEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned in {month}'**
+  String coachEarned(String month);
+
+  /// No description provided for @coachToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to collect'**
+  String get coachToCollect;
+
+  /// No description provided for @coachOnNow.
+  ///
+  /// In en, this message translates to:
+  /// **'On now'**
+  String get coachOnNow;
+
+  /// No description provided for @coachStartsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {minutes} min'**
+  String coachStartsIn(String minutes);
+
+  /// No description provided for @coachStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next at {time}'**
+  String coachStartsAt(String time);
+
+  /// No description provided for @coachOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get coachOnline;
+
+  /// No description provided for @coachInPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'In person'**
+  String get coachInPerson;
+
+  /// No description provided for @coachJoinCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Join video call'**
+  String get coachJoinCall;
+
+  /// No description provided for @coachJoinOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'The video call opens 15 minutes before the start.'**
+  String get coachJoinOpens;
+
+  /// No description provided for @coachSessionOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Session options'**
+  String get coachSessionOptions;
+
+  /// No description provided for @coachNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone number saved for this client.'**
+  String get coachNoPhone;
+
+  /// No description provided for @coachCantOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This link could not be opened.'**
+  String get coachCantOpenLink;
+
+  /// No description provided for @coachWaitingAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited. Waiting for them to accept.'**
+  String get coachWaitingAccept;
+
+  /// No description provided for @coachWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get coachWithdraw;
+
+  /// No description provided for @coachPlanActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan active'**
+  String get coachPlanActive;
+
+  /// No description provided for @coachPlanExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan ended'**
+  String get coachPlanExpired;
+
+  /// No description provided for @coachNoPlanYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No paid plan yet'**
+  String get coachNoPlanYet;
+
+  /// No description provided for @coachLastWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'last workout: {title}'**
+  String coachLastWorkout(String title);
+
+  /// No description provided for @coachInviteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent. They will see it in their Repsi app.'**
+  String get coachInviteSent;
+
+  /// No description provided for @coachInviteNeedsId.
+  ///
+  /// In en, this message translates to:
+  /// **'Type their REP ID or phone number.'**
+  String get coachInviteNeedsId;
+
+  /// No description provided for @coachInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your client finds the REP ID on their Profile page. They become your client only when they accept.'**
+  String get coachInviteHint;
+
+  /// No description provided for @coachRepIdOrPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'REP ID or phone number'**
+  String get coachRepIdOrPhone;
+
+  /// No description provided for @coachSendInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get coachSendInvite;
+
+  /// No description provided for @coachShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a link or QR code instead'**
+  String get coachShareLink;
+
+  /// No description provided for @coachPickClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a client.'**
+  String get coachPickClient;
+
+  /// No description provided for @coachPickFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time in the future.'**
+  String get coachPickFuture;
+
+  /// No description provided for @coachDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal training'**
+  String get coachDefaultTitle;
+
+  /// No description provided for @coachClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get coachClient;
+
+  /// No description provided for @coachMeetingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting link'**
+  String get coachMeetingLink;
+
+  /// No description provided for @coachPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get coachPlace;
+
+  /// No description provided for @coachLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From Google Meet, Zoom or any other. We save it for next time.'**
+  String get coachLinkHint;
+
+  /// No description provided for @coachLinkSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this empty to use your saved link.'**
+  String get coachLinkSaved;
+
+  /// No description provided for @coachSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get coachSessionTitle;
+
+  /// No description provided for @coachNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get coachNotes;
+
+  /// No description provided for @coachWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open WhatsApp'**
+  String get coachWhatsApp;
+
+  /// No description provided for @coachNoGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal set yet'**
+  String get coachNoGoal;
+
+  /// No description provided for @coachInjuries.
+  ///
+  /// In en, this message translates to:
+  /// **'Injuries and health notes'**
+  String get coachInjuries;
+
+  /// No description provided for @coachNoInjuries.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing noted'**
+  String get coachNoInjuries;
+
+  /// No description provided for @coachInjuriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the trainer and this client can see this.'**
+  String get coachInjuriesHint;
+
+  /// No description provided for @coachNextSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Next session'**
+  String get coachNextSession;
+
+  /// No description provided for @coachAssignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a workout program or diet plan'**
+  String get coachAssignHint;
+
+  /// No description provided for @coachProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get coachProgress;
+
+  /// No description provided for @coachMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight and measurements'**
+  String get coachMeasurements;
+
+  /// No description provided for @coachFormChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Form check videos'**
+  String get coachFormChecks;
+
+  /// No description provided for @coachPrivateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Private notes'**
+  String get coachPrivateNotes;
+
+  /// No description provided for @coachPrivateNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see these'**
+  String get coachPrivateNotesHint;
+
+  /// No description provided for @coachFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get coachFees;
+
+  /// No description provided for @coachFeesAndPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan, payments and history'**
+  String get coachFeesAndPayments;
+
+  /// No description provided for @coachFeesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a package or record a payment'**
+  String get coachFeesHint;
+
+  /// No description provided for @coachPlansHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write once, give to any client.'**
+  String get coachPlansHint;
+
+  /// No description provided for @coachWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout programs'**
+  String get coachWorkouts;
+
+  /// No description provided for @coachWorkoutsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercises, sets and weeks'**
+  String get coachWorkoutsHint;
+
+  /// No description provided for @coachDiets.
+  ///
+  /// In en, this message translates to:
+  /// **'Diet plans'**
+  String get coachDiets;
+
+  /// No description provided for @coachDietsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals for the day, with calories'**
+  String get coachDietsHint;
+
+  /// No description provided for @coachPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages and prices'**
+  String get coachPackages;
+
+  /// No description provided for @coachPackagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What your clients can buy'**
+  String get coachPackagesHint;
+
+  /// No description provided for @coachMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get coachMarkDone;
+
+  /// No description provided for @coachMarkNoShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Client did not come'**
+  String get coachMarkNoShow;
+
+  /// No description provided for @coachCancelSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel session'**
+  String get coachCancelSession;
+
+  /// No description provided for @coachCancelAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Your client will be told that this session is cancelled.'**
+  String get coachCancelAsk;
+
+  /// No description provided for @coachCancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by your trainer.'**
+  String get coachCancelReason;
+
+  /// No description provided for @coachWeekBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Week before'**
+  String get coachWeekBefore;
+
+  /// No description provided for @coachWeekAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Week after'**
+  String get coachWeekAfter;
+
+  /// No description provided for @coachNothingBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing booked'**
+  String get coachNothingBooked;
+
+  /// No description provided for @coachNothingBookedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is free.'**
+  String get coachNothingBookedHint;
+
+  /// No description provided for @coachNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has paid'**
+  String get coachNothingDue;
+
+  /// No description provided for @coachNothingDueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients who owe a fee show up here.'**
+  String get coachNothingDueHint;
+
+  /// No description provided for @coachDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String coachDueOn(String date);
+
+  /// No description provided for @coachApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments to confirm'**
+  String get coachApprovals;
+
+  /// No description provided for @coachApprovalsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients who sent a payment proof'**
+  String get coachApprovalsHint;
+
+  /// No description provided for @coachHowPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'How clients pay you'**
+  String get coachHowPaid;
+
+  /// No description provided for @coachHowPaidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your UPI ID, QR code or bank account'**
+  String get coachHowPaidHint;
+
+  /// No description provided for @coachReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts and refunds'**
+  String get coachReceipts;
+
+  /// No description provided for @coachOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount codes'**
+  String get coachOffers;
+
+  /// No description provided for @coachSendVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a video'**
+  String get coachSendVideo;
+
+  /// No description provided for @coachSendVideoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your video to Google Drive, Google Photos or YouTube, then paste the share link here. Only your trainer sees it in Repsi.'**
+  String get coachSendVideoHint;
+
+  /// No description provided for @coachExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get coachExercise;
+
+  /// No description provided for @coachVideoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Video link'**
+  String get coachVideoLink;
+
+  /// No description provided for @coachVideoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What should your trainer look at?'**
+  String get coachVideoNote;
+
+  /// No description provided for @coachVideoSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your trainer.'**
+  String get coachVideoSent;
+
+  /// No description provided for @coachNoVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos yet'**
+  String get coachNoVideos;
+
+  /// No description provided for @coachNoVideosTrainer.
+  ///
+  /// In en, this message translates to:
+  /// **'When a client sends a video of an exercise, it waits for you here.'**
+  String get coachNoVideosTrainer;
+
+  /// No description provided for @coachNoVideosClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a video of an exercise and your trainer will tell you how to do it better.'**
+  String get coachNoVideosClient;
+
+  /// No description provided for @coachWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get coachWatch;
+
+  /// No description provided for @coachGiveFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Give feedback'**
+  String get coachGiveFeedback;
+
+  /// No description provided for @coachEditFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit feedback'**
+  String get coachEditFeedback;
+
+  /// No description provided for @coachSendFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get coachSendFeedback;
+
+  /// No description provided for @coachFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainer\'s feedback'**
+  String get coachFeedback;
+
+  /// No description provided for @coachWaitingFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your trainer'**
+  String get coachWaitingFeedback;
+
+  /// No description provided for @coachMySessions.
+  ///
+  /// In en, this message translates to:
+  /// **'My sessions'**
+  String get coachMySessions;
+
+  /// No description provided for @coachMySessionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions your trainer books with you show up here.'**
+  String get coachMySessionsHint;
+
+  /// No description provided for @coachMyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'My details and meeting link'**
+  String get coachMyDetails;
+
+  /// No description provided for @coachMyDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What clients read about you'**
+  String get coachMyDetailsHint;
+
+  /// No description provided for @coachSpecialization.
+  ///
+  /// In en, this message translates to:
+  /// **'What you teach'**
+  String get coachSpecialization;
+
+  /// No description provided for @coachExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience'**
+  String get coachExperience;
+
+  /// No description provided for @coachBio.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get coachBio;
+
+  /// No description provided for @coachWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'My website'**
+  String get coachWebsite;
+
+  /// No description provided for @coachEnquiries.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries'**
+  String get coachEnquiries;
+
+  /// No description provided for @coachBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Message all clients'**
+  String get coachBroadcast;
+
+  /// No description provided for @coachReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get coachReports;
+
+  /// No description provided for @coachSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'My Repsi plan'**
+  String get coachSubscription;
+
+  /// No description provided for @toolTurnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off by Repsi'**
+  String get toolTurnedOff;
+
+  /// No description provided for @toolNotReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available for you yet'**
+  String get toolNotReleased;
+
+  /// No description provided for @toolContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions? Write to {email}.'**
+  String toolContact(String email);
+
+  /// No description provided for @startTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How will you use Repsi?'**
+  String get startTitle;
+
+  /// No description provided for @startWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String startWelcome(String name);
+
+  /// No description provided for @startHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one to start. You can add the others later.'**
+  String get startHint;
+
+  /// No description provided for @startGym.
+  ///
+  /// In en, this message translates to:
+  /// **'I run a gym'**
+  String get startGym;
+
+  /// No description provided for @startGymText.
+  ///
+  /// In en, this message translates to:
+  /// **'Members, payments, staff and check-in'**
+  String get startGymText;
+
+  /// No description provided for @startTrainer.
+  ///
+  /// In en, this message translates to:
+  /// **'I am a trainer'**
+  String get startTrainer;
+
+  /// No description provided for @startTrainerText.
+  ///
+  /// In en, this message translates to:
+  /// **'My own clients, plans, video calls and fees'**
+  String get startTrainerText;
+
+  /// No description provided for @startMember.
+  ///
+  /// In en, this message translates to:
+  /// **'I go to a gym'**
+  String get startMember;
+
+  /// No description provided for @startMemberText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in, follow my plan, pay my fees'**
+  String get startMemberText;
+
+  /// No description provided for @startSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'I train on my own'**
+  String get startSolo;
+
+  /// No description provided for @startSoloText.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs, workouts, steps and food'**
+  String get startSoloText;
+
+  /// No description provided for @startHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get startHaveAccount;
+
+  /// No description provided for @startLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get startLogIn;
+
+  /// No description provided for @startNotYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Not you? Sign out'**
+  String get startNotYou;
+
+  /// No description provided for @coachSignupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your trainer account'**
+  String get coachSignupTitle;
+
+  /// No description provided for @coachSignupText.
+  ///
+  /// In en, this message translates to:
+  /// **'Free for 14 days. Next you add a few details about your coaching.'**
+  String get coachSignupText;
+
+  /// No description provided for @memberSignupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get memberSignupTitle;
+
+  /// No description provided for @memberSignupText.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the mobile number your gym has. Next you find your gym.'**
+  String get memberSignupText;
+
+  /// No description provided for @coachSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your coaching'**
+  String get coachSetupTitle;
+
+  /// No description provided for @coachSetupText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your clients see this. You can change it any time.'**
+  String get coachSetupText;
+
+  /// No description provided for @coachName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of your coaching'**
+  String get coachName;
+
+  /// No description provided for @coachPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients use this number to reach you.'**
+  String get coachPhoneHint;
+
+  /// No description provided for @coachCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get coachCity;
+
+  /// No description provided for @coachSpecializationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength, yoga, weight loss'**
+  String get coachSpecializationHint;
+
+  /// No description provided for @coachMeetingOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting link for online sessions (optional)'**
+  String get coachMeetingOptional;
+
+  /// No description provided for @coachFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my space'**
+  String get coachFinish;
+
+  /// No description provided for @coachPriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Free for 14 days, then ₹299 a month for up to 50 clients.'**
+  String get coachPriceNote;
+
+  /// No description provided for @coachStartOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach clients of your own'**
+  String get coachStartOwn;
+
+  /// No description provided for @coachStartOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For trainers who work for themselves'**
+  String get coachStartOwnHint;
+
+  /// No description provided for @spacePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get spacePersonal;
+
+  /// No description provided for @spaceSwitchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not switch. Try again.'**
+  String get spaceSwitchFailed;
+
+  /// No description provided for @trainerClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get trainerClasses;
+
+  /// No description provided for @dutyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On duty'**
+  String get dutyOn;
+
+  /// No description provided for @dutyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off duty'**
+  String get dutyOff;
+
+  /// No description provided for @dutySince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}'**
+  String dutySince(String time);
+
+  /// No description provided for @dutyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start when you reach the gym'**
+  String get dutyHint;
+
+  /// No description provided for @dutyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start duty'**
+  String get dutyStart;
+
+  /// No description provided for @dutyEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End duty'**
+  String get dutyEnd;
+
+  /// No description provided for @dutyStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Duty started.'**
+  String get dutyStarted;
+
+  /// No description provided for @dutyEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Duty ended.'**
+  String get dutyEnded;
+
+  /// No description provided for @uiFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get uiFees;
+
+  /// No description provided for @uiTrainerPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainer plan'**
+  String get uiTrainerPlan;
+
+  /// No description provided for @uiEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get uiEvents;
+
+  /// No description provided for @uiStartWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Start walk'**
+  String get uiStartWalk;
+
+  /// No description provided for @uiStartRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Start run'**
+  String get uiStartRun;
+
+  /// No description provided for @uiGymWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym workout'**
+  String get uiGymWorkout;
+
+  /// No description provided for @uiLogFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Log food'**
+  String get uiLogFood;
+
+  /// No description provided for @uiHealthData.
+  ///
+  /// In en, this message translates to:
+  /// **'Health data'**
+  String get uiHealthData;
+
+  /// No description provided for @uiProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get uiProgress;
+
+  /// No description provided for @uiShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get uiShop;
+
+  /// No description provided for @uiJoinGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a gym'**
+  String get uiJoinGym;
+
+  /// No description provided for @uiSwitchGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch or join a gym'**
+  String get uiSwitchGym;
+
+  /// No description provided for @uiAssignedPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'From your trainer'**
+  String get uiAssignedPlan;
+
+  /// No description provided for @uiStartWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Start workout'**
+  String get uiStartWorkout;
+
+  /// No description provided for @uiStartNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {name}'**
+  String uiStartNamed(String name);
+
+  /// No description provided for @uiPayNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get uiPayNow;
+
+  /// No description provided for @uiSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get uiSyncNow;
+
+  /// No description provided for @uiSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get uiSteps;
+
+  /// No description provided for @uiWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get uiWater;
+
+  /// No description provided for @uiActiveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Active time'**
+  String get uiActiveTime;
+
+  /// No description provided for @uiCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get uiCalories;
+
+  /// No description provided for @uiStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} day streak'**
+  String uiStreak(String days);
+
+  /// No description provided for @uiNoStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'No streak yet'**
+  String get uiNoStreak;
+
+  /// No description provided for @uiStartStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a streak'**
+  String get uiStartStreak;
+
+  /// No description provided for @uiWorkoutsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts this week'**
+  String get uiWorkoutsWeek;
+
+  /// No description provided for @uiMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones reached'**
+  String get uiMilestones;
+
+  /// No description provided for @uiDistanceWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance this week'**
+  String get uiDistanceWeek;
+
+  /// No description provided for @uiTodayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s progress'**
+  String get uiTodayProgress;
+
+  /// No description provided for @uiTapToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to edit'**
+  String get uiTapToEdit;
+
+  /// No description provided for @uiRecentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get uiRecentActivity;
+
+  /// No description provided for @uiSeeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'See history'**
+  String get uiSeeHistory;
+
+  /// No description provided for @uiNoActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'No activities yet'**
+  String get uiNoActivities;
+
+  /// No description provided for @uiNoActivitiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a run or walk and it shows up here.'**
+  String get uiNoActivitiesHint;
+
+  /// No description provided for @uiYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get uiYesterday;
+
+  /// No description provided for @uiAskAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI coach'**
+  String get uiAskAi;
+
+  /// No description provided for @uiAiCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'AI coach'**
+  String get uiAiCoach;
+
+  /// No description provided for @uiProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get uiProfile;
+
+  /// No description provided for @uiFitnessProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness profile and goals'**
+  String get uiFitnessProfile;
+
+  /// No description provided for @uiProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress and body measurements'**
+  String get uiProgressBody;
+
+  /// No description provided for @uiStepsHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps and health data'**
+  String get uiStepsHealth;
+
+  /// No description provided for @uiAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals and achievements'**
+  String get uiAchievements;
+
+  /// No description provided for @uiDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get uiDocuments;
+
+  /// No description provided for @uiOwnAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your own AI'**
+  String get uiOwnAi;
+
+  /// No description provided for @uiSettingsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, language and settings'**
+  String get uiSettingsMore;
+
+  /// No description provided for @uiMyFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'My fitness'**
+  String get uiMyFitness;
+
+  /// No description provided for @uiAppSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'App settings'**
+  String get uiAppSettings;
+
+  /// No description provided for @uiEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get uiEditProfile;
+
+  /// No description provided for @uiRepId.
+  ///
+  /// In en, this message translates to:
+  /// **'REP ID: {id}'**
+  String uiRepId(String id);
+
+  /// No description provided for @uiMyRepId.
+  ///
+  /// In en, this message translates to:
+  /// **'My REP ID'**
+  String get uiMyRepId;
+
+  /// No description provided for @uiRepIdCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'REP ID copied'**
+  String get uiRepIdCopied;
+
+  /// No description provided for @uiClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get uiClose;
+
+  /// No description provided for @uiReviewJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and approve join requests'**
+  String get uiReviewJoin;
+
+  /// No description provided for @uiNoFeesDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No fees outstanding'**
+  String get uiNoFeesDue;
+
+  /// No description provided for @uiFeesDueFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees outstanding {amount} from {count} members'**
+  String uiFeesDueFrom(String amount, String count);
+
+  /// No description provided for @uiEveryonePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is paid up'**
+  String get uiEveryonePaid;
+
+  /// No description provided for @uiNothingLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded last month'**
+  String get uiNothingLastMonth;
+
+  /// No description provided for @uiCheckins7.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins, 7 days'**
+  String get uiCheckins7;
+
+  /// No description provided for @uiBirthdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthdays today'**
+  String get uiBirthdays;
+
+  /// No description provided for @uiMen.
+  ///
+  /// In en, this message translates to:
+  /// **'Men'**
+  String get uiMen;
+
+  /// No description provided for @uiWomen.
+  ///
+  /// In en, this message translates to:
+  /// **'Women'**
+  String get uiWomen;
+
+  /// No description provided for @uiOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get uiOther;
+
+  /// No description provided for @uiAged60.
+  ///
+  /// In en, this message translates to:
+  /// **'Aged 60+'**
+  String get uiAged60;
+
+  /// No description provided for @uiWithTrainer.
+  ///
+  /// In en, this message translates to:
+  /// **'With a trainer'**
+  String get uiWithTrainer;
+
+  /// No description provided for @uiGenderNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender not set'**
+  String get uiGenderNotSet;
+
+  /// No description provided for @uiFrontDeskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your gym QR at the entrance, or check someone in at the front desk.'**
+  String get uiFrontDeskHint;
+
+  /// No description provided for @uiOpenFrontDesk.
+  ///
+  /// In en, this message translates to:
+  /// **'Open front desk'**
+  String get uiOpenFrontDesk;
+
+  /// No description provided for @uiJoinRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Join requests'**
+  String get uiJoinRequests;
+
+  /// No description provided for @uiMemberSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Member sections'**
+  String get uiMemberSections;
+
+  /// No description provided for @uiPaymentApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment approvals'**
+  String get uiPaymentApprovals;
+
+  /// No description provided for @uiGymCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym code and join requests'**
+  String get uiGymCode;
+
+  /// No description provided for @uiAddMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add members'**
+  String get uiAddMembers;
+
+  /// No description provided for @uiNoPaymentsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting. New member payments will appear here.'**
+  String get uiNoPaymentsWaiting;
+
+  /// No description provided for @uiNoPaymentsHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments here.'**
+  String get uiNoPaymentsHere;
+
+  /// No description provided for @siteBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off by Repsi'**
+  String get siteBlocked;
+
+  /// No description provided for @siteBlockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitors can\'t open your website right now. Everything else in your gym keeps working.'**
+  String get siteBlockedHint;
 }
 
 class _AppLocalizationsDelegate

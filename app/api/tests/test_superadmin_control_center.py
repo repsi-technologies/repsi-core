@@ -9,8 +9,9 @@ from fastapi.testclient import TestClient
 from app.core.security import get_password_hash
 from app.main import app
 from app.models.platform_admin import PlatformAdminProfile
+from app.models.saas import SaasPlan, SaasPlanPrice
 from app.models.user import User
-from app.services import platform_comms, superadmin_rbac as rbac
+from app.services import platform_comms, saas_billing, superadmin_rbac as rbac
 from tests.conftest import TestingSessionLocal
 from tests.factories import auth, make_gym
 
@@ -32,6 +33,9 @@ def make_admin(preset=None, permissions=None, root=False, name="Test Admin") -> 
         db.add(u)
         db.flush()
         perms = permissions if permissions is not None else (rbac.PRESETS[preset] if preset else [])
+        if root:
+            # There is one root administrator; an earlier test file may have left its own behind.
+            db.query(PlatformAdminProfile).filter(PlatformAdminProfile.is_root.is_(True)).update({"is_root": False})
         if root or preset or permissions is not None:
             db.add(PlatformAdminProfile(user_id=u.id, is_root=root, role_label="root" if root else (preset or "custom"), permissions=perms))
         db.commit()
@@ -91,7 +95,8 @@ def test_limited_admin_is_blocked_on_new_and_legacy_routes(root, rh):
     assert client.put(f"{API}/superadmin/system/settings", headers=h, json={"values": {"app_name": "X"}}).status_code == 403
     # Pre-RBAC routes are guarded too (this used to be open to any super admin).
     victim = make_user(rh)
-    assert client.delete(f"{API}/superadmin/users/{victim['id']}", headers=h).status_code == 403
+    assert client.request("DELETE", f"{API}/superadmin/users/{victim['id']}", headers=h, json={
+        "confirmation_name": "x", "admin_password": PW, "reason": "x"}).status_code == 403
     assert client.get(f"{API}/superadmin/payments", headers=h).status_code == 403
     assert client.get(f"{API}/superadmin/support/tickets", headers=h).status_code == 200  # support.read
     assert client.get(f"{API}/shop/admin/offers", headers=h).status_code == 403  # shop.read not granted
@@ -589,12 +594,16 @@ def test_subscriptions_payments_extension_and_coupons(root, rh):
     assert c.status_code == 201 and c.json()["code"] == code
     assert client.post(f"{API}/superadmin/commerce/coupons", headers=rh, json={"code": code, "percent_off": 10}).status_code == 409
     assert client.post(f"{API}/superadmin/commerce/coupons", headers=rh, json={"code": "BOTH10", "percent_off": 10, "amount_off_inr": 5}).status_code == 422
-    plans = client.get(f"{API}/superadmin/subscriptions/plans", headers=rh).json()
-    paid = next(p for p in plans if p["monthly_price_inr"] > 0)
-    v = client.post(f"{API}/superadmin/commerce/coupons/validate", headers=rh, json={"code": code, "plan_code": paid["code"]}).json()
-    assert v["valid"] and round(v["discount"], 2) == round(paid["monthly_price_inr"] * 0.2, 2)
+    # Checked against the price list checkout uses, so the two can never disagree.
+    with TestingSessionLocal() as db:
+        saas_billing.sync_catalog(db)
+        db.commit()
+        price = db.query(SaasPlanPrice).filter_by(billing_cycle="monthly", currency="INR").join(SaasPlan).filter(SaasPlan.is_active.is_(True), SaasPlanPrice.amount_minor > 0).first()
+        plan_code, monthly = db.get(SaasPlan, price.plan_id).code, price.amount_minor / 100
+    v = client.post(f"{API}/superadmin/commerce/coupons/validate", headers=rh, json={"code": code, "plan_code": plan_code}).json()
+    assert v["valid"] and v["price"] == monthly and round(v["discount"], 2) == round(monthly * 0.2, 2)
     client.patch(f"{API}/superadmin/commerce/coupons/{c.json()['id']}", headers=rh, json={"is_active": False})
-    assert client.post(f"{API}/superadmin/commerce/coupons/validate", headers=rh, json={"code": code, "plan_code": paid["code"]}).json()["reasons"] == ["inactive"]
+    assert client.post(f"{API}/superadmin/commerce/coupons/validate", headers=rh, json={"code": code, "plan_code": plan_code}).json()["reasons"] == ["This coupon code isn't valid."]
     assert client.patch(f"{API}/superadmin/commerce/coupons/{c.json()['id']}", headers=rh, json={"percent_off": 99}).status_code == 422
     fin = hdr(make_admin(preset="finance"))
     assert client.get(f"{API}/superadmin/commerce/coupons", headers=fin).status_code == 200

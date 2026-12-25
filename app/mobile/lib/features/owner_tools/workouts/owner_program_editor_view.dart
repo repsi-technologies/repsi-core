@@ -367,7 +367,7 @@ class _OwnerProgramEditorViewState extends ConsumerState<OwnerProgramEditorView>
       key: ObjectKey(day),
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.fromLTRB(16, 8, 4, 12),
-      decoration: BoxDecoration(color: p.surface, border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, border: p.cardBorder),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(

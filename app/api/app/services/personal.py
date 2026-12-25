@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
 
+from app.middleware.request_context import user_today
 from app.core import polyline as route_codec
 from app.core.food_seed import CURATED_FOODS, SEARCH_ALIASES, seed_food_catalog
 from app.core.food_visuals import food_emoji
@@ -236,7 +237,7 @@ def _streak_stats(dates_set: set[date], today: date) -> tuple[int, int]:
 
 def _no_future_day(day: Optional[date]) -> None:
     # One day of slack for time zones ahead of the server; anything later is a future log.
-    if day is not None and day > date.today() + timedelta(days=1):
+    if day is not None and day > user_today() + timedelta(days=1):
         raise HTTPException(status_code=422, detail="You can't log food or water for a future date.")
 
 
@@ -478,7 +479,7 @@ class PersonalFitnessService:
     # ── Activities & Offline Sync & Privacy ──────────────────────────────
 
     def list_activities(self, days: int = 90, activity_type: Optional[str] = None) -> list[dict[str, Any]]:
-        since = date.today() - timedelta(days=max(1, min(days, 365)))
+        since = user_today() - timedelta(days=max(1, min(days, 365)))
         q = self.db.query(PersonalActivitySession).filter(
             PersonalActivitySession.user_id == self.user_id,
             PersonalActivitySession.performed_on >= since,
@@ -759,7 +760,7 @@ class PersonalFitnessService:
     # ── Measurements ─────────────────────────────────────────────────────
 
     def list_measurements(self, metric: Optional[str] = None, days: int = 180) -> list[dict[str, Any]]:
-        since = date.today() - timedelta(days=max(1, min(days, 730)))
+        since = user_today() - timedelta(days=max(1, min(days, 730)))
         q = self.db.query(PersonalMeasurement).filter(
             PersonalMeasurement.user_id == self.user_id,
             PersonalMeasurement.voided_at.is_(None),
@@ -773,7 +774,7 @@ class PersonalFitnessService:
     def add_measurement(self, data: PersonalMeasurementCreate) -> dict[str, Any]:
         row = PersonalMeasurement(
             user_id=self.user_id,
-            measured_on=data.measured_on or date.today(),
+            measured_on=data.measured_on or user_today(),
             metric=data.metric.strip().lower(),
             value=round(float(data.value), 2),
             unit=data.unit.strip(),
@@ -1114,7 +1115,7 @@ class PersonalFitnessService:
                 return self._food_log_out(existing)
         row = PersonalFoodLog(
             user_id=self.user_id,
-            logged_on=data.logged_on or date.today(),
+            logged_on=data.logged_on or user_today(),
             meal_slot=data.meal_slot,
             food_item_id=data.food_item_id,
             food_name=data.food_name.strip(),
@@ -1205,7 +1206,7 @@ class PersonalFitnessService:
                 return self._water_log_out(existing)
         row = PersonalWaterLog(
             user_id=self.user_id,
-            logged_on=data.logged_on or date.today(),
+            logged_on=data.logged_on or user_today(),
             amount_ml=data.amount_ml,
             client_ref=data.client_ref,
         )
@@ -1260,7 +1261,7 @@ class PersonalFitnessService:
         return calc
 
     def nutrition_day(self, on: Optional[date] = None) -> dict[str, Any]:
-        day = on or date.today()
+        day = on or user_today()
         profile = self.get_or_default_profile()
         food_rows = (
             self.db.query(PersonalFoodLog)
@@ -1359,9 +1360,22 @@ class PersonalFitnessService:
             "source": best.source if best else ("repsi" if sessions else None),
         }
 
+    def recent_foods(self, limit: int = 8) -> list[dict[str, Any]]:
+        rows = (
+            self.db.query(PersonalFoodLog)
+            .filter(PersonalFoodLog.user_id == self.user_id)
+            .order_by(PersonalFoodLog.created_at.desc(), PersonalFoodLog.id.desc())
+            .limit(200)
+            .all()
+        )
+        newest: dict[str, PersonalFoodLog] = {}
+        for row in rows:
+            newest.setdefault((row.food_name or "").strip().lower(), row)
+        return [self._food_log_out(row) for row in list(newest.values())[:limit]]
+
     def nutrition_trends(self, days: int = 14) -> dict[str, Any]:
         window = max(7, min(days, 90))
-        today = date.today()
+        today = user_today()
         since = today - timedelta(days=window - 1)
         rows = (
             self.db.query(PersonalFoodLog)
@@ -1429,7 +1443,7 @@ class PersonalFitnessService:
             .all()
         }
 
-        today = date.today()
+        today = user_today()
         activity_dates = {s.performed_on for s in sessions}
         current_streak, longest_streak = _streak_stats(activity_dates, today)
         max_distance_m = max((float(s.distance_meters or 0.0) for s in sessions), default=0.0)
@@ -1512,7 +1526,7 @@ class PersonalFitnessService:
         last 14 days, the `days` window by week, last 12 months, last 5 years."""
         window = 180 if days >= 150 else (90 if days >= 60 else 30)
         window = {"day": 14, "month": 365, "year": 1826}.get(period or "", window)
-        today = date.today()
+        today = user_today()
         since = today - timedelta(days=window - 1)
         profile = self.get_or_default_profile()
 
@@ -1636,7 +1650,7 @@ class PersonalFitnessService:
         }
 
     def home_summary(self) -> dict[str, Any]:
-        today = date.today()
+        today = user_today()
         week_start = today - timedelta(days=today.weekday())
         profile = self.get_or_default_profile()
         plans = self.list_plans(include_archived=False)

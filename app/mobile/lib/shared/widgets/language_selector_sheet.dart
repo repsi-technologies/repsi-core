@@ -6,6 +6,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../l10n/l10n.dart';
 import '../../app/theme/repsi_palette.dart';
+import '../../app/theme/app_spacing.dart';
 
 /// Language picker. Each language is listed in its own script (English and Tamil first), and
 /// the choice applies immediately: no restart, kept across sign-out and gym switches.
@@ -19,7 +20,7 @@ class LanguageSelectorSheet extends ConsumerWidget {
       isScrollControlled: true,
       backgroundColor: isDark ? AppColors.darkSurface : context.palette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
       ),
       builder: (ctx) => const LanguageSelectorSheet(),
     );
@@ -65,7 +66,7 @@ class LanguageSelectorSheet extends ConsumerWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: context.palette.warningSoft,
-                borderRadius: BorderRadius.circular(0),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,11 +119,11 @@ class _LanguageTile extends StatelessWidget {
         child: Material(
           color: selected ? context.palette.primarySoft : Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
             side: BorderSide(color: selected ? AppColors.primary : border, width: selected ? 1.5 : 1),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
             onTap: onTap,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),
@@ -135,7 +136,7 @@ class _LanguageTile extends StatelessWidget {
                       height: 36,
                       decoration: BoxDecoration(
                         color: selected ? AppColors.primary : Colors.transparent,
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                         border: Border.all(color: border),
                       ),
                       alignment: Alignment.center,
@@ -143,7 +144,7 @@ class _LanguageTile extends StatelessWidget {
                         language.badge,
                         locale: language.locale,
                         style: TextStyle(
-                          color: selected ? Colors.white : context.palette.primaryDark,
+                          color: selected ? AppColors.onPrimary : context.palette.primaryDark,
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                         ),
@@ -210,7 +211,7 @@ class BetaBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
           color: context.palette.warningSoft,
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
           border: Border.all(color: context.palette.warning.withValues(alpha: 0.4)),
         ),
         child: Text(

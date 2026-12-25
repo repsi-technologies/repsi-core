@@ -16,6 +16,7 @@ import '../trainers/owner_trainers_api.dart';
 import '../trainers/owner_widgets.dart';
 import 'owner_classes_api.dart';
 import 'session_roster_view.dart';
+import '../../../app/theme/app_spacing.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; // API: 0 = Monday
 final _time = DateFormat('h:mm a');
@@ -174,7 +175,7 @@ class _ClassIcon extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(color: context.palette.primarySoft, borderRadius: BorderRadius.circular(0)),
+        decoration: BoxDecoration(color: context.palette.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
         child: const Icon(LucideIcons.dumbbell, size: 18, color: AppColors.primary),
       );
 }
@@ -287,7 +288,7 @@ class _SessionTile extends StatelessWidget {
         Container(
           width: 72,
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
           child: Column(children: [
             Text(_time.format(s.startsAt),
                 style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: p.text)),
@@ -439,7 +440,7 @@ class _ClassCard extends StatelessWidget {
                   style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: p.text)),
               if (c.category.isNotEmpty)
                 Text(c.category,
-                    style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                    style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w600)),
             ]),
           ),
           if (c.waitlistEnabled) const OwnerPill(label: 'Waitlist', tone: OwnerTone.info),

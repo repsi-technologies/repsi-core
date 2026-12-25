@@ -119,6 +119,8 @@ DEFAULT_COPY: dict[str, tuple[str, str]] = {
         "{{class_name}} on {{when}} has been cancelled by the gym. {{reason}}",
     ),
     "appointment_booked": ("Session booked with {{trainer_name}}", "Your session with {{trainer_name}} is on {{when}}."),
+    "appointment_moved": ("Session moved", "Your session with {{trainer_name}} is now on {{when}}."),
+    "session_reminder": ("Session with {{trainer_name}}", "Hi {{first_name}}, your session with {{trainer_name}} is on {{when}}."),
     "appointment_cancelled": (
         "Session cancelled",
         "Your session with {{trainer_name}} on {{when}} has been cancelled. {{reason}}",

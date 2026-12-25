@@ -31,7 +31,7 @@ export const CITY_DATA: Record<string, CityDetail> = {
       "gym billing software coimbatore",
       "gym attendance app coimbatore",
     ],
-    localContext: "Coimbatore is home to a rapidly growing network of fitness hubs, bodybuilding centers, and boutique yoga studios in RS Puram, Peelamedu, Saibaba Colony, and Gandhipuram. Gym owners in Coimbatore require high-speed front desk check-in, GST compliant billing, and native WhatsApp notifications.",
+    localContext: "Coimbatore is home to a rapidly growing network of fitness hubs, bodybuilding centers, and boutique yoga studios in RS Puram, Peelamedu, Saibaba Colony, and Gandhipuram. Gym owners in Coimbatore require high-speed front desk check-in, numbered receipts, and native WhatsApp notifications.",
     popularFeatures: [
       "Instant WhatsApp Fee Receipts",
       "QR Code Attendance via Mobile",
@@ -61,9 +61,9 @@ export const CITY_DATA: Record<string, CityDetail> = {
     keywords: ["gym management software chennai", "gym billing software chennai", "gym software chennai"],
     localContext: "From Anna Nagar and Velachery to OMR and Adyar, Chennai's vibrant fitness culture demands seamless member management, automatic renewals, and digital workout tracking.",
     popularFeatures: [
-      "Contactless QR Turnstile Check-in",
+      "Contactless QR Check-in",
       "WhatsApp Renewal Reminders",
-      "GST Invoicing & Tax Ledgers",
+      "Numbered Receipts with Your GSTIN",
     ],
     pricingContext: "Affordable INR pricing per location with no long-term contracts.",
     faq: [
@@ -101,7 +101,7 @@ export const CITY_DATA: Record<string, CityDetail> = {
     city: "Mumbai",
     state: "Maharashtra",
     title: "Gym Management Software in Mumbai | Repsi",
-    metaDescription: "Streamline gym operations in Mumbai. Track memberships, QR attendance, GST billing, and personal training in Bandra, Andheri, and South Mumbai.",
+    metaDescription: "Streamline gym operations in Mumbai. Track memberships, QR attendance, billing, and personal training in Bandra, Andheri, and South Mumbai.",
     h1: "Gym Management Software in Mumbai",
     subtitle: "High-performance gym software for premium clubs and local fitness centers across Mumbai.",
     keywords: ["gym management software mumbai", "gym software mumbai", "gym billing app mumbai"],

@@ -17,8 +17,8 @@ export function ExtraIcon({ code, on }: { code: string; on?: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "grid size-12 shrink-0 place-items-center transition-colors",
-        on ? "bg-[var(--accent)] text-[var(--accent-foreground)]" : "bg-[var(--surface-secondary)] text-[var(--text)]",
+        "grid size-12 shrink-0 place-items-center rounded-full transition-colors",
+        on ? "bg-[var(--accent)] text-[var(--accent-foreground)]" : "bg-[var(--teal-soft)] text-[var(--text)]",
       )}
     >
       <Icon className="size-6" strokeWidth={1.75} />

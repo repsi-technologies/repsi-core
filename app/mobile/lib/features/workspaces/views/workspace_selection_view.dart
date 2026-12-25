@@ -1,3 +1,4 @@
+import '../../auth/post_sign_in.dart' show homeFor;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,13 +35,19 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
     });
   }
 
-  void _onSelectWorkspaceModel(WorkspaceModel workspace) {
+  Future<void> _onSelectWorkspaceModel(WorkspaceModel workspace) async {
     ref.read(workspaceProvider.notifier).selectWorkspace(workspace);
-    ref.read(authProvider.notifier).updateActiveWorkspace(workspace.id, workspace.slug);
-
-    if (mounted) {
-      context.go(RouteNames.ownerDashboard);
+    final auth = ref.read(authProvider.notifier);
+    // The sign-in itself names the gym, so another gym needs a new one from the server.
+    if (ref.read(authProvider).user?.workspaceId != workspace.id) {
+      if (!await auth.switchWorkspace(workspace.id)) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.spaceSwitchFailed)));
+        return;
+      }
+    } else {
+      await auth.updateActiveWorkspace(workspace.id, workspace.slug);
     }
+    if (mounted) context.go(homeFor(ref.read(authProvider)));
   }
 
   @override
@@ -74,12 +81,12 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                       'assets/logos/primary_logo.png',
                       height: 32,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Text(
+                      errorBuilder: (_, __, ___) => Text(
                         'Repsi',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w900,
-                          color: AppColors.primary,
+                          color: context.palette.primaryDark,
                         ),
                       ),
                     ),
@@ -143,8 +150,8 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(0),
+                    color: AppColors.onPrimary,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                     border: Border.all(color: context.palette.border),
                   ),
                   child: Column(
@@ -176,7 +183,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(0),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                           border: Border.all(color: context.palette.border, width: 1),
                           boxShadow: [
                             BoxShadow(
@@ -197,7 +204,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
                                     color: context.palette.primarySoft,
-                                    borderRadius: BorderRadius.circular(0),
+                                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -257,7 +264,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                                   decoration: BoxDecoration(
                                     color: AppColors.primary,
-                                    borderRadius: BorderRadius.circular(0),
+                                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -265,12 +272,12 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                                       Text(
                                         context.l10n.openWorkspace,
                                         style: AppTypography.bodySmall.copyWith(
-                                          color: Colors.white,
+                                          color: AppColors.onPrimary,
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                       const SizedBox(width: 6),
-                                      const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
+                                      const Icon(Icons.arrow_forward_rounded, color: AppColors.onPrimary, size: 16),
                                     ],
                                   ),
                                 ),
@@ -295,7 +302,7 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: context.palette.primarySoft,
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                     border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
                   ),
                   child: Row(
@@ -332,8 +339,8 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: context.palette.surface,
-                    borderRadius: BorderRadius.circular(0),
-                    border: Border.all(color: context.palette.border),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                    border: context.palette.cardBorder,
                   ),
                   child: Column(
                     children: [

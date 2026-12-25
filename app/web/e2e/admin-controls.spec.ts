@@ -1,0 +1,114 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { API, apiToken, bearer, openPay, seed } from "./helpers";
+
+const SHOTS = process.env.E2E_SHOTS;
+const shot = async (page: Page, name: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
+
+/** Opens the control center the way a super admin does: with a one-time code from the app. */
+async function openAdmin(page: Page, request: Parameters<typeof apiToken>[0]) {
+  const token = await apiToken(request, seed().accounts.superadmin);
+  const res = await request.post(`${API}/auth/handoff`, { headers: bearer(token) });
+  expect(res.status(), await res.text()).toBe(200);
+  await page.goto(`/login?redirect=%2Fsuperadmin%2Fusers#handoff=${(await res.json()).code}`);
+  await expect(page).toHaveURL(/\/superadmin\/users$/);
+}
+
+/** The seed names gyms by slug; the control center opens them by id. */
+async function gymId(request: Parameters<typeof apiToken>[0], who: "owner" | "other_owner") {
+  const res = await request.get(`${API}/auth/me`, { headers: bearer(await apiToken(request, seed().accounts[who])) });
+  return (await res.json()).workspace_id as string;
+}
+
+test("a super admin turns one tool off for one gym, with a reason, and on again", async ({ page, request }) => {
+  await openAdmin(page, request);
+  await page.goto(`/superadmin/gyms/${await gymId(request, "other_owner")}`);
+  await page.getByRole("tab", { name: "Tools" }).or(page.getByRole("button", { name: "Tools", exact: true })).click();
+  const crm = page.getByRole("switch", { name: /^CRM/ });
+  await expect(crm).toBeChecked();
+  await crm.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Turn off" })).toBeDisabled(); // needs a reason
+  await dialog.getByLabel(/Reason/).fill("Asked to pause it");
+  await dialog.getByRole("button", { name: "Turn off" }).click();
+  await expect(crm).not.toBeChecked();
+  await expect(page.getByText(/Turned off on .*Asked to pause it/)).toBeVisible();
+  await shot(page, "admin-tools");
+
+  const owner = bearer(await apiToken(request, seed().accounts.other_owner));
+  expect((await request.get(`${API}/crm/leads`, { headers: owner })).status()).toBe(403);
+
+  await crm.click();
+  await dialog.getByLabel(/Reason/).fill("They want it back");
+  await dialog.getByRole("button", { name: "Turn on" }).click();
+  await expect(crm).toBeChecked();
+});
+
+test("the website tab blocks and restores one gym's site", async ({ page, request }) => {
+  await openAdmin(page, request);
+  await page.goto(`/superadmin/gyms/${await gymId(request, "owner")}`);
+  await page.getByRole("tab", { name: "Website" }).or(page.getByRole("button", { name: "Website", exact: true })).click();
+  await page.getByRole("button", { name: "Block website" }).click();
+  await page.getByRole("dialog").getByLabel(/Reason/).fill("Copied photos");
+  await page.getByRole("dialog").getByRole("button", { name: "Block website" }).click();
+  await expect(page.getByText("Copied photos")).toBeVisible();
+  await shot(page, "admin-website");
+  await page.getByRole("button", { name: "Restore website" }).click();
+  await page.getByRole("dialog").getByLabel(/Reason/).fill("Photos replaced");
+  await page.getByRole("dialog").getByRole("button", { name: "Restore website" }).click();
+  await expect(page.getByRole("button", { name: "Block website" })).toBeVisible();
+});
+
+test("a coupon made by the super admin takes money off at checkout", async ({ page, request, browser }) => {
+  await openAdmin(page, request);
+  await page.goto("/superadmin/payments");
+  await page.getByRole("tab", { name: /Coupons/ }).or(page.getByRole("button", { name: "Coupons", exact: true })).click();
+  await page.getByRole("button", { name: "New coupon" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Code").fill("welcome50");
+  await dialog.getByLabel("Value").fill("50");
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText("WELCOME50")).toBeVisible();
+  await shot(page, "admin-coupons");
+
+  const context = await browser.newContext({ baseURL: "http://localhost:3000" });
+  const pay = await context.newPage();
+  await openPay(pay, request, seed().accounts.owner);
+  await pay.goto("/pay/subscribe");
+  const plan = pay.getByRole("region", { name: "Your plan" });
+  await expect(plan.getByRole("button", { name: "Pay ₹299" })).toBeVisible();
+  await plan.getByLabel("Coupon code").fill("nope123");
+  await plan.getByRole("button", { name: "Apply" }).click();
+  await expect(plan.getByText("This coupon code isn't valid.")).toBeVisible();
+  await expect(plan.getByRole("button", { name: "Pay ₹299" })).toBeVisible();
+  await plan.getByLabel("Coupon code").fill("welcome50");
+  await plan.getByRole("button", { name: "Apply" }).click();
+  await expect(plan.getByText("Coupon WELCOME50")).toBeVisible();
+  await expect(plan.getByRole("button", { name: /Pay ₹(149\.50|150)/ })).toBeVisible();
+  await shot(pay, "pay-coupon");
+  await plan.getByRole("button", { name: "Remove" }).click();
+  await expect(plan.getByRole("button", { name: "Pay ₹299" })).toBeVisible();
+  await context.close();
+});
+
+test("the subscriptions page names every gym, finds one, gives free access for good and keeps the history", async ({ page, request }) => {
+  await openAdmin(page, request);
+  await page.goto("/superadmin/subscriptions");
+  const row = (slug: string) => page.getByRole("row").filter({ hasText: `/${slug}` });
+  await expect(row(seed().alpha)).toContainText(/Members: \d+ \/ (\d+|Unlimited)/);
+  await expect(row(seed().beta)).toBeVisible();
+
+  await page.getByPlaceholder(/Search by gym name/).fill(seed().beta);
+  await page.keyboard.press("Enter");
+  await expect(row(seed().alpha)).toHaveCount(0);
+  await expect(row(seed().beta)).toBeVisible();
+
+  const admin = bearer(await apiToken(request, seed().accounts.superadmin));
+  const id = await gymId(request, "other_owner");
+  const free = await request.post(`${API}/superadmin/subscriptions/gyms/${id}/complimentary`, { headers: admin, data: { is_indefinite: true, reason: "Partner gym" } });
+  expect(free.status(), await free.text()).toBe(200);
+  await page.reload();
+  await row(seed().beta).getByRole("button").last().click();
+  await expect(page.getByText("Partner gym")).toBeVisible();
+  await shot(page, "admin-subscriptions");
+});

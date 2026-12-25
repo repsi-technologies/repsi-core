@@ -60,11 +60,11 @@ class AdminMoreView extends ConsumerWidget {
                         height: 48,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFFF3E8FF),
-                          border: Border.all(color: const Color(0xFFD8B4FE), width: 1.5),
+                          color: context.palette.primarySoft,
+                          border: Border.all(color: context.palette.primarySoft, width: 1.5),
                         ),
-                        child: const Center(
-                          child: Icon(Icons.admin_panel_settings_rounded, color: Color(0xFF9333EA), size: 24),
+                        child: Center(
+                          child: Icon(Icons.admin_panel_settings_rounded, color: context.palette.primaryDark, size: 24),
                         ),
                       ),
                       const SizedBox(width: 14),

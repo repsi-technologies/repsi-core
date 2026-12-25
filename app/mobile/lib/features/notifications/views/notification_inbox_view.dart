@@ -1,3 +1,5 @@
+import '../../coach/views/form_checks_view.dart';
+import '../../coach/views/my_sessions_view.dart';
 import 'package:flutter/material.dart';
 import '../../events/events_view.dart';
 import 'package:flutter/services.dart';
@@ -60,13 +62,13 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
   Color _getTypeColor(NotificationType type) {
     switch (type) {
       case NotificationType.billing:
-        return const Color(0xFFD97706);
+        return context.palette.warning;
       case NotificationType.announcement:
-        return const Color(0xFF2563EB);
+        return context.palette.info;
       case NotificationType.attendance:
         return AppColors.primary;
       case NotificationType.classBooking:
-        return const Color(0xFF7C3AED);
+        return AppColors.accentViolet;
       case NotificationType.workout:
         return context.palette.success;
       case NotificationType.system:
@@ -100,7 +102,7 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
               child: Text(
                 context.l10n.markAllRead,
                 style: TextStyle(
-                  color: AppColors.primary,
+                  color: context.palette.primaryDark,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -135,12 +137,12 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                           ),
                           child: Text(
                             '${state.unreadCount}',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppColors.onPrimary,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -256,6 +258,12 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                     target = const MembershipPaymentsView(); // dues reminder, proof approved/rejected
                   } else if (url.startsWith('/member/events')) {
                     target = const EventsView(manage: false);
+                  } else if (url.startsWith('/member/sessions')) {
+                    target = const MySessionsView();
+                  } else if (url.startsWith('/member/form-checks') || url.startsWith('/coach/form-checks')) {
+                    target = const FormChecksView();
+                  } else if (url.startsWith('/coach/sessions')) {
+                    target = const MySessionsView(asTrainer: true);
                   } else if (url.startsWith('/payments')) {
                     target = const PaymentApprovalsView(); // a member sent payment proof
                   }
@@ -287,7 +295,7 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                         height: 40,
                         decoration: BoxDecoration(
                           color: typeColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(0),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                         ),
                         child: Icon(
                           _getTypeIcon(item.type),

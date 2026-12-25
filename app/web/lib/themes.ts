@@ -4,10 +4,10 @@
  * (see the @custom-variant in globals.css).
  */
 export const THEMES = [
-  { id: "light", label: "Light", dark: false, swatch: ["#F5F5F5", "#111111", "#FF5A1F"] },
-  { id: "gray", label: "Gray", dark: false, swatch: ["#DEDEDE", "#111111", "#FF5A1F"] },
-  { id: "dark", label: "Dark", dark: true, swatch: ["#191919", "#FFFFFF", "#FF5A1F"] },
-  { id: "midnight", label: "Midnight", dark: true, swatch: ["#000000", "#FFFFFF", "#FF5A1F"] },
+  { id: "light", label: "Light", dark: false, swatch: ["#F2F6F5", "#0F3336", "#FF6A2B"] },
+  { id: "gray", label: "Gray", dark: false, swatch: ["#DEDEDE", "#0F3336", "#FF6A2B"] },
+  { id: "dark", label: "Dark", dark: true, swatch: ["#0F4A4C", "#FFFFFF", "#FF6A2B"] },
+  { id: "midnight", label: "Midnight", dark: true, swatch: ["#000000", "#FFFFFF", "#FF6A2B"] },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];

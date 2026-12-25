@@ -19,10 +19,10 @@ interface FlowingMenuProps {
 export function FlowingMenu({ items, className = "", theme = "light" }: FlowingMenuProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const borderClass = theme === "light" ? "border-[var(--border)]" : "border-[#3A3F45]";
-  const textClass = theme === "light" ? "text-[var(--text)]" : "text-[#F7F7F5]";
-  const descClass = theme === "light" ? "text-[var(--text-muted)]" : "text-[#9CA3AF]";
-  const iconBg = theme === "light" ? "bg-[var(--surface-hover)] border-[var(--border)] text-[var(--primary-dark)]" : "bg-[#24272B] border-[#3A3F45] text-[var(--primary-dark)]";
+  const borderClass = theme === "light" ? "border-[var(--border)]" : "border-[#2A6365]";
+  const textClass = theme === "light" ? "text-[var(--text)]" : "text-[#F2F6F5]";
+  const descClass = theme === "light" ? "text-[var(--text-muted)]" : "text-[#CFE3E1]";
+  const iconBg = theme === "light" ? "bg-[var(--surface-hover)] border-[var(--border)] text-[var(--primary-dark)]" : "bg-[#1A5F61] border-[#2A6365] text-[var(--primary-dark)]";
 
   return (
     <div className={`space-y-0 ${className}`}>

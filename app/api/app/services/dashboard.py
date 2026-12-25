@@ -14,7 +14,7 @@ from app.models.trainer import TrainerClient, TrainerClientStatus
 from app.models.personal import GymJoinRequest
 from app.schemas.dashboard import BirthdayPerson, ChartDataPoint, DashboardMetricsResponse, MemberBreakdown
 from app.services.birthdays import members_with_birthday
-from app.services.membership_lifecycle import workspace_today
+from app.services.membership_lifecycle import gym_midnight_utc, to_gym_time, workspace_now, workspace_today
 
 logger = logging.getLogger(__name__)
 
@@ -51,12 +51,13 @@ class DashboardService:
         expiring = self.member_repo.count_expiring()
         monthly_rev = self.finance_repo.get_monthly_revenue()
 
-        today = date.today()
+        now = workspace_now(self.db, self.workspace_id)
+        today = now.date()
         this_month_start = today.replace(day=1)
         six_months_start = _shift_month(this_month_start, -5)
 
         # 2. Batch query for 6-month Revenue Chart (1 single SQL query instead of 6)
-        six_months_ago = datetime.combine(six_months_start, datetime.min.time())
+        six_months_ago = gym_midnight_utc(now, six_months_start)
         raw_payments = (
             self.db.query(Payment.paid_at, Payment.amount)
             .filter(
@@ -75,8 +76,8 @@ class DashboardService:
             month_name = start_m.strftime("%b")
             end_m = _shift_month(start_m, 1)
 
-            d_start = datetime.combine(start_m, datetime.min.time())
-            d_end = datetime.combine(end_m, datetime.min.time())
+            d_start = gym_midnight_utc(now, start_m)
+            d_end = gym_midnight_utc(now, end_m)
 
             total_m = sum(
                 p.amount for p in raw_payments if p.paid_at and d_start <= p.paid_at < d_end
@@ -92,7 +93,7 @@ class DashboardService:
             revenue_growth_pct = 0.0
 
         # 3. Batch query for 30-day Attendance (covers 7-day chart + real peak hour)
-        thirty_days_ago = datetime.combine(today - timedelta(days=29), datetime.min.time())
+        thirty_days_ago = gym_midnight_utc(now, today - timedelta(days=29))
         raw_attendance = (
             self.db.query(Attendance.check_in_time)
             .filter(
@@ -106,16 +107,16 @@ class DashboardService:
         for i in range(6, -1, -1):
             d = today - timedelta(days=i)
             d_name = d.strftime("%a")
-            d_start = datetime.combine(d, datetime.min.time())
-            d_end = datetime.combine(d + timedelta(days=1), datetime.min.time())
+            d_start = gym_midnight_utc(now, d)
+            d_end = gym_midnight_utc(now, d + timedelta(days=1))
 
             count_d = sum(
                 1 for a in raw_attendance if a.check_in_time and d_start <= a.check_in_time < d_end
             )
             days_labels.append(ChartDataPoint(label=d_name, value=count_d))
 
-        week_ago = datetime.combine(today - timedelta(days=6), datetime.min.time())
-        two_weeks_ago = datetime.combine(today - timedelta(days=13), datetime.min.time())
+        week_ago = gym_midnight_utc(now, today - timedelta(days=6))
+        two_weeks_ago = gym_midnight_utc(now, today - timedelta(days=13))
         checkins_this_week = sum(1 for a in raw_attendance if a.check_in_time and a.check_in_time >= week_ago)
         checkins_last_week = sum(
             1 for a in raw_attendance if a.check_in_time and two_weeks_ago <= a.check_in_time < week_ago
@@ -138,7 +139,7 @@ class DashboardService:
             .scalar() or 0
         )
 
-        hour_counts = Counter(a.check_in_time.hour for a in raw_attendance if a.check_in_time)
+        hour_counts = Counter(to_gym_time(a.check_in_time, now).hour for a in raw_attendance if a.check_in_time)
         peak_hour = _format_hour_window(hour_counts.most_common(1)[0][0]) if hour_counts else "N/A"
 
         t_end = time.perf_counter()

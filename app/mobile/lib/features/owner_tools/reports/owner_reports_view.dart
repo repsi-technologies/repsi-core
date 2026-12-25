@@ -278,7 +278,7 @@ class _PeriodPicker extends StatelessWidget {
         decoration: BoxDecoration(
           color: p.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-          border: Border.all(color: p.border),
+          border: p.cardBorder,
         ),
         child: Row(children: [
           Icon(LucideIcons.calendarRange, size: 16, color: p.textSecondary),

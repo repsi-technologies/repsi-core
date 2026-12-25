@@ -13,6 +13,7 @@ import '../exercise_demo.dart';
 import '../exercise_search.dart';
 import '../routine_library.dart';
 import '../routines_data.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// One workout day ("Leg Day"): the exercises with last time's numbers filled in. Change what you
 /// did differently (an extra 10 kg on leg press), then "Mark done". Edit mode adds, removes and
@@ -262,7 +263,7 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
                         margin: const EdgeInsets.only(bottom: 10),
                         alignment: Alignment.centerRight,
                         padding: const EdgeInsets.only(right: 20),
-                        decoration: BoxDecoration(color: AppColors.error, borderRadius: BorderRadius.circular(0)),
+                        decoration: BoxDecoration(color: AppColors.error, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                         child: const Row(mainAxisSize: MainAxisSize.min, children: [
                           Icon(LucideIcons.trash2, color: Colors.white, size: 18),
                           SizedBox(width: 6),
@@ -312,7 +313,7 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
                   label: Text('Mark ${r.name} done'),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(54),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                     textStyle: AppTypography.button.copyWith(fontWeight: FontWeight.w800, fontSize: 16),
                   ),
                 ),
@@ -354,7 +355,7 @@ class _ExerciseRow extends StatelessWidget {
     final isPr = w != null && (pr == null || w > pr!);
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: p.cardBorder),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Semantics(
@@ -379,7 +380,7 @@ class _ExerciseRow extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(LucideIcons.trophy, size: 13, color: AppColors.primary),
                 const SizedBox(width: 3),
-                Text('PR ${_kg(pr!)} kg', style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 11)),
+                Text('PR ${_kg(pr!)} kg', style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800, fontSize: 11)),
               ]),
             ),
           if (editing) ...[
@@ -470,7 +471,7 @@ class _Stepper extends StatelessWidget {
     final p = context.palette;
     return Container(
       height: 48,
-      decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(tooltip: 'Fewer $label', visualDensity: VisualDensity.compact, icon: const Icon(LucideIcons.minus, size: 16), onPressed: onMinus),
         Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -517,8 +518,8 @@ class _FieldState extends State<_Field> {
         labelText: widget.label,
         labelStyle: TextStyle(color: widget.highlight ? AppColors.primary : null),
         contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(0), borderSide: const BorderSide(color: AppColors.primary, width: 2)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput), borderSide: const BorderSide(color: AppColors.primary, width: 2)),
       ),
       onChanged: widget.onChanged,
     );
@@ -578,7 +579,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                       selected: g == _group,
                       showCheckmark: false,
                       selectedColor: AppColors.primary,
-                      labelStyle: AppTypography.caption.copyWith(color: g == _group ? Colors.white : p.text, fontWeight: FontWeight.w700),
+                      labelStyle: AppTypography.caption.copyWith(color: g == _group ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w700),
                       onSelected: (_) => setState(() => _group = g),
                     ),
                   ),
@@ -591,9 +592,9 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Material(
                     color: p.primarySoft,
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                     child: ListTile(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                       leading: const Icon(LucideIcons.spellCheck, color: AppColors.primary),
                       title: Text.rich(TextSpan(children: [
                         const TextSpan(text: 'Did you mean '),
@@ -615,7 +616,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                 ListTile(
                   leading: GestureDetector(
                     onTap: () => showExerciseGuide(context, e),
-                    child: ExerciseDemo(name: e, size: 44, animate: false, radius: BorderRadius.circular(0)),
+                    child: ExerciseDemo(name: e, size: 44, animate: false, radius: BorderRadius.circular(AppSpacing.radiusLg)),
                   ),
                   title: Text(e),
                   subtitle: guideFor(e) == null ? null : Text(_levelLabel(guideFor(e)!.level)),

@@ -19,6 +19,7 @@ import '../../../shared/widgets/repsi_search_field.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
 import 'owner_trainers_api.dart';
 import 'owner_widgets.dart';
+import '../../../app/theme/app_spacing.dart';
 
 final _money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
@@ -276,7 +277,7 @@ class _TrainerCard extends StatelessWidget {
               Text(t.specialization?.isNotEmpty == true ? t.specialization! : 'General Fitness',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                  style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               OwnerPill(label: _statusLabel(t.status), tone: _statusTone(t.status)),
             ]),
@@ -303,7 +304,7 @@ class _TrainerCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: p.surfaceSubtle,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [

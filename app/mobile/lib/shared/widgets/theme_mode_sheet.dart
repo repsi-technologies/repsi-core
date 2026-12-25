@@ -6,6 +6,7 @@ import '../../app/theme/app_typography.dart';
 import '../../app/theme/repsi_palette.dart';
 import '../../core/providers/theme_provider.dart';
 import '../../l10n/l10n.dart';
+import '../../app/theme/app_spacing.dart';
 
 /// Appearance picker shared by the member, trainer and owner menus.
 class ThemeModeSheet extends ConsumerWidget {
@@ -15,7 +16,7 @@ class ThemeModeSheet extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(0))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet))),
       builder: (_) => const ThemeModeSheet(),
     );
   }
@@ -54,14 +55,14 @@ class ThemeModeSheet extends ConsumerWidget {
                       button: true,
                       selected: current == mode,
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                         onTap: () => ref.read(themeNotifierProvider.notifier).setTheme(mode),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
                           decoration: BoxDecoration(
                             color: current == mode ? palette.primarySoft : palette.surfaceSecondary,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                             border: Border.all(color: current == mode ? AppColors.primary : Colors.transparent, width: 1.5),
                           ),
                           child: Column(children: [

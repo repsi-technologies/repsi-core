@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 // Geometry comes from scripts/generate-icons.js, which exports the same paths as the app icons.
 export const R_PATH = "M0 0H348.5A111.5 111.5 0 0 1 376.6 219.4L481 349H346L175 137H348.5A25.5 25.5 0 0 0 348.5 86H69.4Z";
 export const SLASH_PATH = "M0 137H135L306 349H171Z";
-export const BRAND_ORANGE = "#FF5A1F";
+export const BRAND_ORANGE = "#FF6A2B";
 
 export interface RepsiRLogoProps {
   /** Width in pixels; the height follows the mark's 481:349 shape. */

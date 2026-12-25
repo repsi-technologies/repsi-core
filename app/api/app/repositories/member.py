@@ -79,12 +79,12 @@ class MemberRepository(BaseTenantRepository[Member]):
             .count()
         )
 
-    @staticmethod
-    def _membership_state_filter(status: str):
+    def _membership_state_filter(self, status: str):
         """`expiring`, `expired` and `frozen` describe the membership, not the account (Member.status
         only holds active/inactive/suspended/archived), so they are matched on memberships. Rows that
         still carry the legacy account value keep matching too."""
-        today = date.today()
+        from app.services.membership_lifecycle import workspace_today  # avoids an import cycle
+        today = workspace_today(self.db, self.workspace_id)
         current = and_(Membership.status.in_([MemberStatus.ACTIVE, MemberStatus.FROZEN]), Membership.end_date >= today)
         if status == "expiring":
             return or_(Member.status == MemberStatus.EXPIRING, Member.memberships.any(and_(
@@ -106,7 +106,8 @@ class MemberRepository(BaseTenantRepository[Member]):
     def count_expiring(self, days: int = 7) -> int:
         """Members whose active membership ends within `days` (same window as /memberships/run-expiry).
         Member.status is the account status, so the legacy EXPIRING value is never set on members."""
-        today = date.today()
+        from app.services.membership_lifecycle import workspace_today  # avoids an import cycle
+        today = workspace_today(self.db, self.workspace_id)
         return (
             self.db.query(Membership.member_id)
             .filter(

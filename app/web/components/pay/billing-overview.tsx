@@ -99,7 +99,7 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
           and pay only for the tools you use.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-4">
-          <Link href="/pricing" className="inline-flex h-12 items-center bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
+          <Link href="/pricing" className="inline-flex h-12 items-center bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] rounded-full">
             See plans and prices
           </Link>
           <a className="text-sm underline" href="mailto:billing@repsi.app">Ask a question</a>
@@ -168,7 +168,7 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
               </Button>
             )}
             {sub.status !== "suspended" && !isDesktopApp() && (
-              <Link href="/pay/subscribe" className="inline-flex h-12 items-center justify-center bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
+              <Link href="/pay/subscribe" className="inline-flex h-12 items-center justify-center bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] rounded-full">
                 {label}
               </Link>
             )}

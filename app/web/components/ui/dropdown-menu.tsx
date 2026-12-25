@@ -132,7 +132,7 @@ const DropdownMenuLabel = ({
 }) => (
   <DropdownMenuPrimitive.Label
     className={cn(
-      "px-2 py-1.5 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider",
+      "px-2 py-1.5 text-xs font-medium text-[var(--text-muted)]",
       inset && "pl-8",
       className
     )}
@@ -155,7 +155,7 @@ const DropdownMenuShortcut = ({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) => (
   <span
-    className={cn("ml-auto text-xs tracking-widest text-[var(--text-muted)]", className)}
+    className={cn("ml-auto text-xs text-[var(--text-muted)]", className)}
     {...props}
   />
 );

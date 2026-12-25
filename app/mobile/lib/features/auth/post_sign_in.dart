@@ -28,18 +28,22 @@ String homeFor(AuthState auth) {
   if (user.needsGymSetup) return RouteNames.ownerOnboarding;
   if (user.needsModeChoice) return RouteNames.getStarted;
   if (user.isIndependent && (auth.activeWorkspaceId ?? '').isEmpty) return RouteNames.userDashboard;
+  if (user.isCoach) return RouteNames.coachDashboard;
   return RouteNames.roleDashboard(user.role);
 }
 
-/// Which sign-up journey the visitor picked: `gym_owner`, `independent`, or null when they came
+/// Which sign-up journey the visitor picked: `gym_owner`, `trainer`, `member`, `independent`, or null when they came
 /// through the plain sign-in screen. Null creates an account with no mode, and the router then
 /// asks "How will you use REPSI?" once. Kept across the WhatsApp code and complete-profile
 /// screens, which navigate on their own.
 String? _signupIntent;
 
 void rememberSignupIntent(String accountType) {
-  _signupIntent = accountType == 'gym_owner' ? 'gym_owner' : 'independent';
+  _signupIntent = const {'gym_owner', 'trainer', 'member'}.contains(accountType) ? accountType : 'independent';
 }
+
+/// What the server calls a journey: a gym member starts as an individual, then joins their gym.
+String? serverAccountType(String? journey) => journey == 'member' ? 'independent' : journey;
 
 /// The sign-in screen is role-neutral: forget any journey picked earlier.
 void clearSignupIntent() => _signupIntent = null;
@@ -54,6 +58,14 @@ void goAfterSignup(BuildContext context, AuthState auth, String? accountType) {
   if (user == null) return;
   if (accountType == 'gym_owner' && (user.needsModeChoice || user.needsGymSetup)) {
     context.go(RouteNames.ownerOnboarding);
+    return;
+  }
+  if (accountType == 'trainer' && (user.needsModeChoice || (user.workspaceId ?? '').isEmpty)) {
+    context.go(RouteNames.coachSetup);
+    return;
+  }
+  if (accountType == 'member' && (user.workspaceId ?? '').isEmpty) {
+    context.go(RouteNames.joinGym);
     return;
   }
   if (accountType == 'independent' && (user.needsModeChoice || (user.isIndependent && auth.activeWorkspaceId == null))) {
@@ -96,5 +108,5 @@ void goAfterSignIn(BuildContext context, AuthState auth) {
     context.go(RouteNames.selectWorkspace);
     return;
   }
-  context.go(takeReturnTo() ?? RouteNames.dashboard);
+  context.go(takeReturnTo() ?? homeFor(auth));
 }

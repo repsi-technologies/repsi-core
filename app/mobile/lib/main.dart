@@ -32,7 +32,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   // The bundled fonts are under the Open Font License, which asks for the notice to travel with them.
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(['Barlow Condensed', 'IBM Plex Sans'], await rootBundle.loadString('assets/google_fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['Gabarito', 'Figtree', 'IBM Plex Sans'], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   runApp(ProviderScope(
     overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],

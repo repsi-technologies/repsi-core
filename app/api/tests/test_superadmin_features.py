@@ -174,7 +174,11 @@ def test_superadmin_global_management_and_cascading_deletion():
     finally:
         db.close()
 
-    del_user_res = client.delete(f"/api/v1/superadmin/users/{temp_id}", headers=headers)
+    ask = {"confirmation_name": "Someone Else", "admin_password": "SuperAdmin2026!", "reason": "Test account"}
+    wrong = client.request("DELETE", f"/api/v1/superadmin/users/{temp_id}", headers=headers, json=ask)
+    assert wrong.status_code == 400  # the name must be typed exactly
+    del_user_res = client.request("DELETE", f"/api/v1/superadmin/users/{temp_id}", headers=headers,
+                                  json={**ask, "confirmation_name": "To Delete"})
     assert del_user_res.status_code == 200
     db = TestingSessionLocal()
     try:

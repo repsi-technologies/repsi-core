@@ -49,6 +49,8 @@ class AuthInterceptor extends Interceptor {
     }
 
     options.headers['Accept'] = 'application/json';
+    // Personal days (steps, food, water) start at midnight on this phone, not on the server.
+    options.headers['X-UTC-Offset'] = '${DateTime.now().timeZoneOffset.inMinutes}';
     // Lets the API answer in the app language (validation and error messages, where translated).
     options.headers['Accept-Language'] = L10n.localeName;
     if (options.data is! FormData) {
