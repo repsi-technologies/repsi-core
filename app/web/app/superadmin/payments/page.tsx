@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sa } from "@/lib/superadmin-api";
+import { saasBillingApi } from "@/lib/saas-billing";
 import {
   Badge, ConfirmDialog, DataTable, Field, FilterBar, Modal, PageHeader, Pager, Select, StatCard, StatusBadge, Tabs, TextInput, Toggle,
   fmtDate, fmtDateTime, fmtMoney, fmtNum, useAdmin, useAsync, useDebounced, useToast,
@@ -13,7 +14,6 @@ type Pay = { id: string; gym_name: string; amount: number; currency: string; sta
 type Summary = { days: number; collected: number; failure_rate_pct: number; by_status: Record<string, { count: number; amount: number }> };
 type Refund = { id: string; gym_name?: string; amount: number; currency: string; status: string; provider: string; created_at: string };
 type Sub = { workspace_id: string; gym_name: string; plan: string; status: string; billing_cycle: string; mrr: number; period_end?: string; trial_ends_at?: string; complimentary: boolean; cancel_at_period_end: boolean };
-type Coupon = { id: string; code: string; description?: string; percent_off?: number; amount_off_inr?: number; max_redemptions?: number; redeemed_count: number; valid_until?: string; is_active: boolean };
 type Tab = "payments" | "failed" | "refunds" | "subscriptions" | "coupons";
 const LIMIT = 25;
 
@@ -59,7 +59,7 @@ function Payments({ status }: { status: string }) {
         { key: "method", header: "Method", hideBelow: "md", render: (p: Pay) => `${p.method} · ${p.gateway}` },
         { key: "ref", header: "Reference", hideBelow: "lg", render: (p: Pay) => <span className="font-mono text-xs">{p.order_ref ?? "–"}</span> },
         { key: "date", header: "Date", hideBelow: "sm", render: (p: Pay) => fmtDateTime(p.created_at) },
-        { key: "status", header: "Status", render: (p: Pay) => <div><StatusBadge status={p.status} />{p.failure_reason && <div className="mt-0.5 max-w-[200px] truncate text-[11px] text-[var(--text-muted)]">{p.failure_reason}</div>}</div> },
+        { key: "status", header: "Status", render: (p: Pay) => <div><StatusBadge status={p.status} />{p.failure_reason && <div className="mt-0.5 max-w-[200px] truncate text-xs text-[var(--text-muted)]">{p.failure_reason}</div>}</div> },
       ]} />
       <Pager total={list.data?.total ?? null} limit={LIMIT} offset={offset} onChange={setOffset} />
     </>
@@ -120,49 +120,81 @@ function Subscriptions({ canWrite }: { canWrite: boolean }) {
   );
 }
 
+type Coupon = { id: string; code: string; description?: string; percent_off?: number; amount_off_inr?: number; plan_codes?: string[] | null; max_redemptions?: number; redeemed_count: number; valid_from?: string; valid_until?: string; is_active: boolean };
+type CouponUse = { workspace_id: string; gym_name: string; discount_minor: number; redeemed_at: string };
+const NEW_COUPON = { code: "", description: "", kind: "percent", value: "", max_redemptions: "", valid_from: "", valid_until: "", plans: [] as string[] };
+
 function Coupons({ canWrite }: { canWrite: boolean }) {
   const toast = useToast();
   const q = useAsync(() => sa.get<Coupon[]>("/superadmin/commerce/coupons"), []);
+  const catalog = useAsync(() => saasBillingApi.catalog(), []);
   const [open, setOpen] = useState(false);
-  const [v, setV] = useState({ code: "", description: "", kind: "percent", value: "", max_redemptions: "", valid_until: "" });
+  const [uses, setUses] = useState<Coupon | null>(null);
+  const [v, setV] = useState(NEW_COUPON);
   const [err, setErr] = useState("");
+  const base = catalog.data?.base;
   const create = async () => {
     setErr("");
     try {
       await sa.post("/superadmin/commerce/coupons", {
-        code: v.code, description: v.description || null, max_redemptions: v.max_redemptions ? Number(v.max_redemptions) : null,
-        valid_until: v.valid_until ? new Date(v.valid_until).toISOString() : null,
+        code: v.code.trim(), description: v.description || null, max_redemptions: v.max_redemptions ? Number(v.max_redemptions) : null,
+        plan_codes: v.plans.length ? v.plans : null,
+        // Whole days on the admin's clock: from the start of the first to the end of the last.
+        valid_from: v.valid_from ? new Date(`${v.valid_from}T00:00:00`).toISOString() : null,
+        valid_until: v.valid_until ? new Date(`${v.valid_until}T23:59:59`).toISOString() : null,
         ...(v.kind === "percent" ? { percent_off: Number(v.value) } : { amount_off_inr: Number(v.value) }),
       });
-      toast.success("Coupon created"); setOpen(false); setV({ code: "", description: "", kind: "percent", value: "", max_redemptions: "", valid_until: "" }); q.reload();
+      toast.success("Coupon created"); setOpen(false); setV(NEW_COUPON); q.reload();
     } catch (e) { setErr(e instanceof Error ? e.message : "Could not create coupon"); }
   };
   return (
     <>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-xs text-[var(--text-muted)]">Coupons are managed and validated here. They are not applied at checkout yet.</p>
+        <p className="max-w-prose text-sm text-[var(--text-secondary)]">
+          Owners type the code when they pay for Repsi. It takes money off that one payment, once per gym. Prices themselves don&apos;t change.
+        </p>
         {canWrite && <Button size="sm" onClick={() => setOpen(true)}><Plus /> New coupon</Button>}
       </div>
       <DataTable rows={q.data} loading={q.loading} error={q.error} onRetry={q.reload} empty={{ title: "No coupons yet" }} columns={[
-        { key: "code", header: "Code", render: (c: Coupon) => <span className="font-mono font-medium">{c.code}</span> },
+        { key: "code", header: "Code", render: (c: Coupon) => <span className="font-medium">{c.code}</span> },
         { key: "off", header: "Discount", render: (c: Coupon) => (c.percent_off ? `${c.percent_off}%` : fmtMoney(c.amount_off_inr)) },
-        { key: "used", header: "Used", hideBelow: "sm", render: (c: Coupon) => `${c.redeemed_count}${c.max_redemptions ? ` / ${c.max_redemptions}` : ""}` },
-        { key: "until", header: "Expires", hideBelow: "md", render: (c: Coupon) => fmtDate(c.valid_until) },
+        { key: "plans", header: "For", hideBelow: "lg", render: (c: Coupon) => (c.plan_codes?.length ? c.plan_codes.map((p) => (p === base?.code ? base.name : p)).join(", ") : "Every plan") },
+        { key: "used", header: "Used", hideBelow: "sm", render: (c: Coupon) => <button type="button" className="underline underline-offset-4" onClick={() => setUses(c)}>{c.redeemed_count}{c.max_redemptions ? ` of ${c.max_redemptions}` : ""}</button> },
+        { key: "until", header: "Dates", hideBelow: "md", render: (c: Coupon) => (c.valid_from || c.valid_until ? `${c.valid_from ? fmtDate(c.valid_from) : "Now"} to ${c.valid_until ? fmtDate(c.valid_until) : "no end"}` : "Any time") },
         { key: "active", header: "Active", render: (c: Coupon) => canWrite ? <Toggle label={`Toggle ${c.code}`} checked={c.is_active} onChange={(x) => sa.patch(`/superadmin/commerce/coupons/${c.id}`, { is_active: x }).then(() => { toast.success(x ? "Coupon on" : "Coupon off"); q.reload(); }).catch((e) => toast.error(e.message))} /> : <Badge tone={c.is_active ? "success" : "neutral"}>{c.is_active ? "yes" : "no"}</Badge> },
       ]} />
-      <Modal open={open} onClose={() => setOpen(false)} title="New coupon" size="sm" footer={<><Button size="sm" variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button size="sm" disabled={v.code.length < 3 || !v.value} onClick={create}>Create</Button></>}>
+      <Modal open={open} onClose={() => setOpen(false)} title="New coupon" size="sm" footer={<><Button size="sm" variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button size="sm" disabled={v.code.trim().length < 3 || !v.value} onClick={create}>Create</Button></>}>
         <div className="space-y-3">
           <Field label="Code"><TextInput value={v.code} onChange={(e) => setV({ ...v, code: e.target.value.toUpperCase() })} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Type"><Select value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value })}><option value="percent">Percent off</option><option value="amount">Fixed amount (INR)</option></Select></Field>
-            <Field label="Value"><TextInput type="number" value={v.value} onChange={(e) => setV({ ...v, value: e.target.value })} /></Field>
-            <Field label="Max uses"><TextInput type="number" value={v.max_redemptions} onChange={(e) => setV({ ...v, max_redemptions: e.target.value })} /></Field>
-            <Field label="Expires"><TextInput type="date" value={v.valid_until} onChange={(e) => setV({ ...v, valid_until: e.target.value })} /></Field>
+            <Field label="Type"><Select value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value })}><option value="percent">Percent off</option><option value="amount">Rupees off</option></Select></Field>
+            <Field label="Value"><TextInput type="number" min={1} value={v.value} onChange={(e) => setV({ ...v, value: e.target.value })} /></Field>
+            <Field label="Starts"><TextInput type="date" value={v.valid_from} onChange={(e) => setV({ ...v, valid_from: e.target.value })} /></Field>
+            <Field label="Ends"><TextInput type="date" value={v.valid_until} onChange={(e) => setV({ ...v, valid_until: e.target.value })} /></Field>
+            <Field label="Total uses"><TextInput type="number" min={1} placeholder="No limit" value={v.max_redemptions} onChange={(e) => setV({ ...v, max_redemptions: e.target.value })} /></Field>
+            <Field label="Works on"><Select value={v.plans[0] ?? ""} onChange={(e) => setV({ ...v, plans: e.target.value ? [e.target.value] : [] })}>
+              <option value="">Every plan</option>
+              {base && <option value={base.code}>{base.name} and extras</option>}
+            </Select></Field>
           </div>
-          <Field label="Description"><TextInput value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} /></Field>
+          <Field label="Note for your team"><TextInput value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} /></Field>
           {err && <p role="alert" className="text-xs text-[var(--error)]">{err}</p>}
         </div>
       </Modal>
+      {uses && <CouponUses coupon={uses} onClose={() => setUses(null)} />}
     </>
+  );
+}
+
+function CouponUses({ coupon, onClose }: { coupon: Coupon; onClose: () => void }) {
+  const q = useAsync(() => sa.get<CouponUse[]>(`/superadmin/commerce/coupons/${coupon.id}/uses`), [coupon.id]);
+  return (
+    <Modal open onClose={onClose} title={`Who used ${coupon.code}`}>
+      <DataTable rows={q.data?.map((u) => ({ ...u, id: u.workspace_id })) ?? null} loading={q.loading} error={q.error} onRetry={q.reload} empty={{ title: "Nobody has used it yet" }} columns={[
+        { key: "gym", header: "Gym", render: (u) => u.gym_name },
+        { key: "off", header: "Taken off", render: (u) => fmtMoney(u.discount_minor / 100) },
+        { key: "at", header: "When", render: (u) => fmtDateTime(u.redeemed_at) },
+      ]} />
+    </Modal>
   );
 }

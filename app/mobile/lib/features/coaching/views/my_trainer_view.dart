@@ -131,7 +131,7 @@ class _TrainerProfileCardState extends ConsumerState<TrainerProfileCard> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: palette.border),
+        border: palette.cardBorder,
         boxShadow: [BoxShadow(color: palette.shadow, blurRadius: 16, offset: const Offset(0, 6))],
       ),
       clipBehavior: Clip.antiAlias,
@@ -147,7 +147,7 @@ class _TrainerProfileCardState extends ConsumerState<TrainerProfileCard> {
             padding: const EdgeInsets.all(10),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
               child: Text(l.yourTrainer,
                   style: AppTypography.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
             ),
@@ -407,8 +407,8 @@ class _HistoryRow extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(0),
-        border: Border.all(color: palette.border),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: palette.cardBorder,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,7 +420,7 @@ class _HistoryRow extends StatelessWidget {
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
               child: Text(label, style: AppTypography.caption.copyWith(color: fg, fontWeight: FontWeight.w700)),
             ),
           ]),
@@ -586,11 +586,11 @@ class _TrainerOption extends StatelessWidget {
       child: Material(
         color: selected ? palette.primarySoft : Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           side: BorderSide(color: selected ? AppColors.primary : palette.border, width: selected ? 1.5 : 1),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

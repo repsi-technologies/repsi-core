@@ -9,6 +9,7 @@ import '../../../core/api/api_endpoints.dart';
 import '../../../core/providers/api_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../app/theme/app_spacing.dart';
 
 class OwnerSearchModal extends ConsumerStatefulWidget {
   const OwnerSearchModal({super.key});
@@ -170,7 +171,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
       height: MediaQuery.of(context).size.height * 0.88,
       decoration: BoxDecoration(
         color: context.palette.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
       ),
       child: Column(
         children: [
@@ -194,7 +195,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
               height: 52,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(0),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 border: Border.all(color: context.palette.border, width: 1.2),
                 boxShadow: const [
                   BoxShadow(
@@ -314,7 +315,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               border: Border.all(color: context.palette.border),
             ),
             child: Column(
@@ -370,7 +371,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   border: Border.all(color: context.palette.border),
                 ),
                 child: Row(
@@ -380,7 +381,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
                       height: 36,
                       decoration: BoxDecoration(
                         color: context.palette.primarySoft,
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                       ),
                       child: Icon(f['icon'] as IconData, size: 18, color: context.palette.primaryDark),
                     ),
@@ -526,7 +527,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: context.palette.border),
         boxShadow: const [
           BoxShadow(
@@ -547,7 +548,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: context.palette.primarySoft,
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                   border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
                 ),
                 alignment: Alignment.center,
@@ -597,10 +598,10 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isActive ? const Color(0xFFECFDF5) : const Color(0xFFFEF3C7),
-                  borderRadius: BorderRadius.circular(0),
+                  color: isActive ? context.palette.successSoft : context.palette.warningSoft,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                   border: Border.all(
-                    color: isActive ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
+                    color: isActive ? context.palette.successSoft : context.palette.warningSoft,
                   ),
                 ),
                 child: Text(
@@ -608,7 +609,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: isActive ? const Color(0xFF059669) : const Color(0xFFD97706),
+                    color: isActive ? context.palette.success : context.palette.warning,
                   ),
                 ),
               ),
@@ -638,7 +639,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: isActive ? context.palette.primaryDark : const Color(0xFFD97706),
+                      color: isActive ? context.palette.primaryDark : context.palette.warning,
                     ),
                   ),
                 ],
@@ -654,7 +655,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       side: BorderSide(color: context.palette.border),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                     ),
                     child: Text(
                       context.l10n.commonAttendance,
@@ -673,7 +674,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                     ),
                     child: Text(
                       context.l10n.commonProfile,
@@ -702,7 +703,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: context.palette.border),
       ),
       child: Row(
@@ -711,11 +712,11 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFEFF6FF),
-              borderRadius: BorderRadius.circular(0),
-              border: Border.all(color: const Color(0xFFBFDBFE)),
+              color: context.palette.infoSoft,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
+              border: Border.all(color: context.palette.infoSoft),
             ),
-            child: const Icon(Icons.sports_gymnastics_rounded, color: Color(0xFF2563EB), size: 20),
+            child: Icon(Icons.sports_gymnastics_rounded, color: context.palette.info, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -745,13 +746,13 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
               context.push(RouteNames.operations);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEFF6FF),
-              foregroundColor: const Color(0xFF2563EB),
+              backgroundColor: context.palette.infoSoft,
+              foregroundColor: context.palette.info,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
             ),
             child: Text(context.l10n.commonView, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5)),
           ),
@@ -771,7 +772,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: context.palette.border),
       ),
       child: ListTile(
@@ -781,7 +782,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
           height: 36,
           decoration: BoxDecoration(
             color: context.palette.primarySoft,
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
           ),
           child: Icon(icon, color: context.palette.primaryDark, size: 18),
         ),
@@ -801,7 +802,7 @@ class _OwnerSearchModalState extends ConsumerState<OwnerSearchModal> {
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
             color: context.palette.background,
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
             border: Border.all(color: context.palette.border),
           ),
           child: Text(

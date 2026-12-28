@@ -142,7 +142,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">{title}</h1>
+        <h1 className="text-2xl font-semibold text-[var(--text)]">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-[var(--text-secondary)]">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -185,7 +185,7 @@ const TONES = {
 } as const;
 export type Tone = keyof typeof TONES;
 export const Badge = ({ tone = "neutral", children }: { tone?: Tone; children: React.ReactNode }) => (
-  <span className={cn("inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-medium", TONES[tone])}>{children}</span>
+  <span className={cn("inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium", TONES[tone])}>{children}</span>
 );
 export function statusTone(s?: string | null): Tone {
   const v = (s || "").toLowerCase();
@@ -326,7 +326,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
           className={cn("whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors", value === t.id ? "border-[var(--primary)] text-[var(--text)]" : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text)]")}
         >
           {t.label}
-          {t.badge !== undefined && t.badge !== 0 && <span className="ml-1.5 rounded-lg bg-[var(--surface-secondary)] px-1.5 py-0.5 text-[10px] tabular-nums">{t.badge}</span>}
+          {t.badge !== undefined && t.badge !== 0 && <span className="ml-1.5 rounded-lg bg-[var(--surface-secondary)] px-1.5 py-0.5 text-xs tabular-nums">{t.badge}</span>}
         </button>
       ))}
     </div>
@@ -346,7 +346,7 @@ export const Field = ({ label, hint, children, className }: { label: string; hin
   <label className={cn("block space-y-1", className)}>
     <span className="text-xs font-medium text-[var(--text-secondary)]">{label}</span>
     {children}
-    {hint && <span className="block text-[11px] text-[var(--text-muted)]">{hint}</span>}
+    {hint && <span className="block text-xs text-[var(--text-muted)]">{hint}</span>}
   </label>
 );
 export const Toggle = ({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) => (

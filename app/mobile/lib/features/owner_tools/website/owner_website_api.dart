@@ -72,6 +72,8 @@ class GymWebsite {
     required this.templateId,
     required this.isPublished,
     this.publishedAt,
+    this.blocked = false,
+    this.blockedReason,
     required this.title,
     this.tagline,
     required this.primaryColor,
@@ -97,6 +99,10 @@ class GymWebsite {
   final String templateId;
   final bool isPublished;
   final DateTime? publishedAt;
+
+  /// Repsi turned this website off; the owner can't publish until it is restored.
+  final bool blocked;
+  final String? blockedReason;
   final String title;
   final String? tagline;
   final String primaryColor;
@@ -137,6 +143,8 @@ class GymWebsite {
         templateId: _s(j['template_id']) ?? 'modern-fitness',
         isPublished: j['is_published'] == true,
         publishedAt: DateTime.tryParse(j['published_at']?.toString() ?? ''),
+        blocked: j['blocked_at'] != null,
+        blockedReason: _s(j['blocked_reason']),
         title: j['title']?.toString() ?? '',
         tagline: _s(j['tagline']),
         primaryColor: _s(j['primary_color']) ?? '#E25822',

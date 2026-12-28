@@ -147,7 +147,7 @@ class _RepsiTextFieldState extends State<RepsiTextField> with SingleTickerProvid
                 fontWeight: FontWeight.w600,
                 color: hasError
                     ? context.palette.error
-                    : (_isFocused ? AppColors.primary : (isDark ? AppColors.darkTextSecondary : context.palette.textSecondary)),
+                    : (_isFocused ? context.palette.primaryDark : (isDark ? AppColors.darkTextSecondary : context.palette.textSecondary)),
               ),
               child: Text(widget.label!),
             ),

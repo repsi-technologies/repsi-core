@@ -335,7 +335,8 @@ def evaluate_flag(f: PlatformFeatureFlag, overrides: dict, user_id: str, workspa
         return False
     if f.audience == "individuals" and workspace_id:
         return False
-    return _bucket(f.key, user_id) < f.rollout_percent
+    # A gym moves as one: everyone in it lands in the same bucket.
+    return _bucket(f.key, workspace_id or user_id) < f.rollout_percent
 
 
 @features_router.get("")

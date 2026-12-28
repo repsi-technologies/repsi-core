@@ -123,7 +123,9 @@ class _Header extends ConsumerWidget {
                     Text(name, style: AppTypography.heading.copyWith(fontSize: 22, color: _text(isDark), fontWeight: FontWeight.w700)),
                     const SizedBox(height: AppSpacing.xs),
                     Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
-                      RepsiStatusBadge(status: member.status),
+                      // Paid, due or expired already says it; a frozen or suspended account still says so.
+                      if (!const {MemberStatus.active, MemberStatus.expired}.contains(member.status))
+                        RepsiStatusBadge(status: member.status),
                       RepsiPaymentBadge(member.payment),
                     ]),
                   ],

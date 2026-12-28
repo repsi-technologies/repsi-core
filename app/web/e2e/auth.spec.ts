@@ -78,3 +78,14 @@ test.describe("authentication and sessions", () => {
     expect((await request.post(`${API}/auth/refresh`, { data: { refresh_token: login.refresh_token } })).status()).toBe(401);
   });
 });
+
+test("a visitor with no account can open a gym's own page", async ({ page, request }) => {
+  const owner = bearer(await apiToken(request, seed().accounts.owner));
+  const site = await (await request.get(`${API}/websites/my-website`, { headers: owner })).json();
+  const published = await request.post(`${API}/websites/my-website/publish`, { headers: owner });
+  expect(published.status(), await published.text()).toBe(200);
+  await page.goto(`/${site.subdomain ?? site.slug}`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("Open the control center from the app")).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe(`/${site.subdomain ?? site.slug}`);
+});

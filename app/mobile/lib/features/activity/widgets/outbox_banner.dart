@@ -7,6 +7,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../personal/providers/personal_provider.dart';
 import '../data/activity_outbox.dart';
 import '../providers/activity_providers.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// "2 activities waiting to upload" / "1 activity not uploaded". Retries on open and on tap.
 /// Renders nothing when the outbox is empty.
@@ -108,9 +109,9 @@ class _OutboxBannerState extends ConsumerState<OutboxBanner> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: palette.warningSoft,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         child: InkWell(
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           onTap: _failed.isNotEmpty ? _showFailed : _retry,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

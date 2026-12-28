@@ -62,8 +62,8 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
         answer: "Students can scan the entrance QR code using their member portal or present their personal digital QR pass for rapid verification."
       },
       {
-        question: "Can we collect UPI payments with automated GST invoices?",
-        answer: "Absolutely. Repsi integrates with UPI and Indian payment gateways, automatically generating GST-compliant invoices and receipts on WhatsApp."
+        question: "Can we collect UPI payments with receipts that show our GSTIN?",
+        answer: "Absolutely. Repsi integrates with UPI and Indian payment gateways, automatically generating receipts with your GSTIN on WhatsApp."
       }
     ]
   },
@@ -126,7 +126,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
         description: "Prevent overcrowding by scheduling defined time slots with automatic capacity caps per session."
       },
       {
-        title: "Turnstile & Gate QR Check-ins",
+        title: "QR Check-ins at the Entrance",
         description: "Check members in by QR code or mobile number and see right away if their plan has ended."
       },
       {
@@ -140,7 +140,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
     ],
     features: [
       "Batch & Timed Slot Booking",
-      "Turnstile & QR Access Control",
+      "QR Check-in at the Entrance",
       "Coach & Batch Scheduling",
       "Daily Guest & Monthly Member Passes",
       "UPI Payment Collection with Instant Invoicing",
@@ -171,7 +171,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
         description: "Prevent overcrowding by scheduling defined time slots with automatic capacity caps per session."
       },
       {
-        title: "Turnstile & Gate QR Check-ins",
+        title: "QR Check-ins at the Entrance",
         description: "Check members in by QR code or mobile number and see right away if their plan has ended."
       },
       {
@@ -185,7 +185,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
     ],
     features: [
       "Batch & Timed Slot Booking",
-      "Turnstile & QR Access Control",
+      "QR Check-in at the Entrance",
       "Coach & Batch Scheduling",
       "Daily Guest & Monthly Member Passes",
       "UPI Payment Collection with Instant Invoicing",
@@ -203,7 +203,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
     title: "Gym Management Software for Commercial Gyms | Repsi",
     metaDescription: "The all-in-one platform built specifically to handle the scale, billing, trainer management, and member experience of modern gyms.",
     h1: "Built for Modern Commercial Gyms",
-    subtitle: "Scale your fitness business with automated billing, WhatsApp retention workflows, trainer scheduling, and sub-second attendance.",
+    subtitle: "Scale your fitness business with automated billing, WhatsApp retention workflows, trainer scheduling, and QR attendance.",
     badge: "For Commercial Gyms",
     keywords: ["commercial gym management software", "gym operating system", "gym software india"],
     keyBenefits: [
@@ -212,7 +212,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
         description: "Collect dues on time with 1-click UPI links and automated reminders sent straight to WhatsApp."
       },
       {
-        title: "High-Speed Turnstile & QR Attendance",
+        title: "QR Attendance",
         description: "Check members in by QR code, tablet or mobile number."
       },
       {
@@ -221,16 +221,16 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
       },
       {
         title: "Integrated Website & Lead Pipeline",
-        description: "Convert online visitors into paying members with a free SEO-optimized gym website."
+        description: "Convert online visitors into paying members with an SEO-optimized gym website."
       }
     ],
     features: [
-      "Unlimited Member Roster & Subscriptions",
+      "Member Roster & Subscriptions",
       "Automated WhatsApp Payment & Renewal Alerts",
       "Trainer & Personal Training Management",
-      "Turnstile & QR Attendance Engine",
+      "QR Attendance",
       "Integrated Website Builder & Lead Capture",
-      "Financial Analytics, GST Reports & Cashflow Metrics"
+      "Income, Dues and Expense Reports"
     ],
     faq: [
       {
@@ -416,7 +416,7 @@ export const SOLUTIONS_DATA: Record<string, SolutionDetail> = {
       },
       {
         title: "Consolidated Financial Reports",
-        description: "Export unified GST reports, branch-wise revenue comparisons, and staff commission statements in one click."
+        description: "Export income reports, branch-wise revenue comparisons, and staff commission statements in one click."
       }
     ],
     features: [

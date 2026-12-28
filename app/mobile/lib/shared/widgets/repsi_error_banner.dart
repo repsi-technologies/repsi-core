@@ -79,7 +79,7 @@ class RepsiErrorBanner extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             InkWell(
               onTap: onRetry,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -87,7 +87,7 @@ class RepsiErrorBanner extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: context.palette.error.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
                 child: Text(
                   context.l10n.commonRetry,

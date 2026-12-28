@@ -5,6 +5,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/models/fitness_models.dart';
 import '../../data/member_repository.dart';
 import '../../../../app/theme/repsi_palette.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 class GymMachinesView extends ConsumerWidget {
   const GymMachinesView({super.key});
@@ -26,7 +27,7 @@ class GymMachinesView extends ConsumerWidget {
             final item = machines[index];
             return Card(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(0),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -119,7 +120,7 @@ class GymMachinesView extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       ),
       child: Text(
         label,

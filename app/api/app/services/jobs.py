@@ -123,6 +123,12 @@ def membership_reminders(db: Session) -> dict:
     return sent
 
 
+def session_reminders(db: Session) -> dict:
+    from app.services.coaching_space import send_session_reminders
+
+    return send_session_reminders(db)
+
+
 BIRTHDAY_WISH_HOUR = 8  # gym's local time
 
 
@@ -238,6 +244,7 @@ def platform_campaigns(db: Session) -> dict:
 JOBS: dict[str, Job] = {j.name: j for j in (    Job("dispatch_notifications", 1, dispatch_notifications, "Send queued email, WhatsApp, SMS and push messages."),
     Job("membership_transitions", 15, membership_transitions, "Start/resume scheduled freezes and expire ended memberships."),
     Job("membership_reminders", 60, membership_reminders, "Fee reminders: 7/3/1 days before, on the due date, the day after, and 3/7 days overdue."),
+    Job("session_reminders", 5, session_reminders, "Solo trainers: remind clients a day and an hour before a session, and the trainer an hour before."),
     Job("birthday_wishes", 60, birthday_wishes, "Wish members a happy birthday once, from 8 AM in the gym's time zone."),
     Job("attendance_auto_checkout", 15, attendance_auto_checkout, "Close visits past the max duration or closing time."),
     Job("class_no_shows", 30, class_no_shows, "Mark unattended class bookings as no-shows after the session ends."),

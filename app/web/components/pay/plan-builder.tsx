@@ -31,7 +31,7 @@ export function CyclePicker({ catalog, value, onChange, disabled }: {
   catalog: FlexCatalog; value: BillingCycle; onChange: (c: BillingCycle) => void; disabled?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label="How often you pay" className="grid grid-cols-2 gap-px border border-[var(--border-strong)] bg-[var(--border-strong)] sm:grid-cols-4">
+    <div role="radiogroup" aria-label="How often you pay" className="grid grid-cols-2 gap-1.5 rounded-[28px] bg-[var(--surface)] p-1.5 sm:grid-cols-4">
       {catalog.cycles.map((c) => {
         const on = c.code === value;
         return (
@@ -43,8 +43,8 @@ export function CyclePicker({ catalog, value, onChange, disabled }: {
             disabled={disabled && !on}
             onClick={() => onChange(c.code)}
             className={cn(
-              "flex min-h-12 flex-col items-center justify-center px-3 py-2 text-sm font-semibold transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-45",
-              on ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-hover)]",
+              "flex min-h-14 flex-col items-center justify-center px-3 py-2 rounded-[22px] text-[15px] font-semibold transition-colors focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-45",
+              on ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--text)] hover:bg-[var(--teal-soft)]",
             )}
           >
             {CYCLE_NAMES[c.code]}
@@ -69,9 +69,9 @@ function Price({ extra, cycle, qty }: { extra: FlexExtra; cycle: BillingCycle; q
 
 function Stepper({ extra, qty, onQty, disabled }: { extra: FlexExtra; qty: number; onQty: (n: number) => void; disabled?: boolean }) {
   const btn =
-    "grid size-10 place-items-center text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] disabled:opacity-35 disabled:hover:bg-transparent";
+    "grid size-11 place-items-center rounded-full text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] disabled:opacity-35 disabled:hover:bg-transparent";
   return (
-    <div className="flex items-center border border-[var(--border-strong)]">
+    <div className="flex items-center rounded-full bg-[var(--surface-soft)]">
       <button type="button" className={btn} disabled={disabled || qty === 0} onClick={() => onQty(qty - 1)} aria-label={`Remove one: ${extra.name}`}>
         <Minus className="size-4" aria-hidden />
       </button>
@@ -95,7 +95,7 @@ function ExtraRow({ extra, cycle, qty, onQty, disabled, note }: {
       {note && <span className="mt-1 block text-sm font-medium text-[var(--link)]">{note}</span>}
     </span>
   );
-  const row = cn("flex flex-wrap items-center gap-x-4 gap-y-3 p-4 transition-colors sm:flex-nowrap sm:p-5", on && "bg-[var(--surface-hover)]");
+  const row = cn("flex flex-wrap items-center gap-x-4 gap-y-3 p-4 transition-colors sm:flex-nowrap sm:p-5", on && "bg-[var(--primary-soft)]");
   // Price and button share a line under the words on phones, and sit at the right edge from tablets up.
   const end = "flex w-full items-center justify-between gap-4 pl-16 sm:w-auto sm:shrink-0 sm:pl-0";
   if (extra.max_qty > 1)
@@ -111,7 +111,7 @@ function ExtraRow({ extra, cycle, qty, onQty, disabled, note }: {
     );
   return (
     <li>
-      <label htmlFor={id} className={cn(row, "cursor-pointer hover:bg-[var(--surface-hover)]")}>
+      <label htmlFor={id} className={cn(row, "cursor-pointer", !on && "hover:bg-[var(--teal-soft)]")}>
         <ExtraIcon code={extra.code} on={on} />
         {text}
         <span className={end}>
@@ -127,8 +127,8 @@ function ExtraRow({ extra, cycle, qty, onQty, disabled, note }: {
           <span
             aria-hidden
             className={cn(
-              "flex h-11 w-[122px] items-center justify-center gap-2 border text-sm font-semibold transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--ring)] peer-focus-visible:ring-offset-2",
-              on ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border-strong)] bg-[var(--surface)]",
+              "flex h-11 w-[122px] items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--ring)] peer-focus-visible:ring-offset-2",
+              on ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--teal-soft)]",
             )}
           >
             {on ? <Check className="size-4" strokeWidth={3} /> : <Plus className="size-4" />}
@@ -167,9 +167,9 @@ export function PlanBuilder({ catalog, cycle, onCycle, cycleLocked, extras, onEx
           )}
         </section>
 
-        <section aria-labelledby="basic-title" className="border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+        <section aria-labelledby="basic-title" className="rounded-[28px] bg-[var(--surface)] p-6 sm:p-7">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h3 id="basic-title" className="text-lg font-semibold text-[var(--text)]">{catalog.base.name}, always included</h3>
+            <h3 id="basic-title" className="text-2xl text-[var(--text)]">{catalog.base.name}, always included</h3>
             <span className="text-lg font-semibold tabular-nums">
               {perMonth(catalog.base.prices[cycle], cycle)}
               <span className="text-sm font-normal text-[var(--text-secondary)]">/month</span>
@@ -187,8 +187,8 @@ export function PlanBuilder({ catalog, cycle, onCycle, cycleLocked, extras, onEx
 
         {GROUPS.map((g) => (
           <section key={g.title} aria-label={g.title}>
-            <h3 className="mb-3 text-xl font-semibold text-[var(--text)]">{g.title}</h3>
-            <ul className="divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
+            <h3 className="mb-3 text-2xl text-[var(--text)]">{g.title}</h3>
+            <ul className="divide-y divide-[var(--divider)] overflow-hidden rounded-[28px] bg-[var(--surface)]">
               {g.codes.map((code) => {
                 const extra = byCode.get(code);
                 if (!extra) return null;
@@ -214,7 +214,7 @@ export function PlanBuilder({ catalog, cycle, onCycle, cycleLocked, extras, onEx
             </ul>
           </section>
         ))}
-        <a href="#plan-total" data-plan-bar className="sticky bottom-0 z-30 -mx-4 flex min-h-14 items-center justify-between gap-4 border-t border-[var(--border)] bg-[var(--primary)] px-4 text-[var(--primary-foreground)] sm:mx-0 lg:hidden">
+        <a href="#plan-total" data-plan-bar className="sticky bottom-3 z-30 flex min-h-14 items-center justify-between gap-4 rounded-full bg-[var(--primary)] px-6 text-[var(--primary-foreground)] lg:hidden">
           <span className="text-lg font-semibold tabular-nums" aria-live="polite">{total}</span>
           <span className="text-sm font-semibold underline underline-offset-4">Review plan</span>
         </a>

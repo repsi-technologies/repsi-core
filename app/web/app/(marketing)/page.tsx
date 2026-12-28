@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { HomeHero } from "@/components/marketing/home-hero";
-import { FeatureStrip } from "@/components/marketing/feature-strip";
+import { DaySection } from "@/components/marketing/day-section";
 import { AudienceSection } from "@/components/marketing/audience-section";
-import { ProductTour } from "@/components/marketing/product-tour";
 import { StartSteps } from "@/components/marketing/start-steps";
 import { HomePricing } from "@/components/marketing/home-pricing";
-import { IndependentSection } from "@/components/marketing/independent-section";
 import { ReviewsSection } from "@/components/marketing/reviews-section";
 import { DownloadSection } from "@/components/marketing/download-section";
 import { HomeFaqSection } from "@/components/marketing/home-faq-section";
@@ -32,21 +30,19 @@ export const metadata: Metadata = constructMetadata({
 
 export default function MarketingLandingPage() {
   return (
-    <div className="min-h-screen bg-white text-[var(--text)] font-sans antialiased selection:bg-[#FF5A1F] selection:text-white">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text)]">
       <JsonLd data={getWebsiteSchema()} />
       <JsonLd data={getFaqSchema(HOME_FAQS)} />
 
       <MarketingNav />
       <main>
         <HomeHero />
-        <FeatureStrip />
+        <DaySection />
         <AudienceSection />
-        <ProductTour />
         <StartSteps />
         <ReviewsSection />
         <HomePricing />
         <DownloadSection />
-        <IndependentSection />
         <HomeFaqSection />
         <FinalCtaSection />
       </main>

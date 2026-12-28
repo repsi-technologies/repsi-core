@@ -149,6 +149,10 @@ class SessionCreateRequest(BaseModel):
     scheduled_at: datetime
     duration_minutes: int = 60
     notes: Optional[str] = None
+    location: Optional[str] = None
+    # Online sessions: a link of its own, or none to use the trainer's saved one.
+    online: bool = False
+    meeting_link: Optional[str] = None
 
 
 class SessionUpdateRequest(BaseModel):
@@ -157,6 +161,9 @@ class SessionUpdateRequest(BaseModel):
     duration_minutes: Optional[int] = None
     status: Optional[SessionStatus] = None
     notes: Optional[str] = None
+    location: Optional[str] = None
+    online: Optional[bool] = None
+    meeting_link: Optional[str] = None
 
 
 class SessionResponse(BaseModel):
@@ -172,6 +179,8 @@ class SessionResponse(BaseModel):
     notes: Optional[str] = None
     client_name: Optional[str] = None
     trainer_name: Optional[str] = None
+    location: Optional[str] = None
+    meeting_link: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
 

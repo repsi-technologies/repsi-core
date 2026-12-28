@@ -16,6 +16,7 @@ import '../auth/views/sign_out_dialog.dart';
 import '../../l10n/l10n.dart';
 import '../owner_tools/settings/owner_gym_settings_view.dart';
 import '../updates/update_gate.dart';
+import '../../app/theme/app_spacing.dart';
 
 /// One place for appearance, language, gym settings (owners), updates and sign out.
 class SettingsView extends ConsumerWidget {
@@ -61,7 +62,7 @@ class SettingsView extends ConsumerWidget {
                     leading: CircleAvatar(
                       radius: 16,
                       backgroundColor: lang == l ? AppColors.primary : p.surfaceSubtle,
-                      child: Text(l.badge, style: TextStyle(fontSize: 12, color: lang == l ? Colors.white : p.text, fontWeight: FontWeight.w700)),
+                      child: Text(l.badge, style: TextStyle(fontSize: 12, color: lang == l ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w700)),
                     ),
                     title: Text(l.nativeName, style: TextStyle(color: p.text, fontWeight: FontWeight.w600)),
                     subtitle: Text(l.isBeta ? '${l.englishName} · Beta' : l.englishName, style: TextStyle(color: p.textSecondary)),
@@ -144,8 +145,8 @@ class _Card extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: context.palette.surface,
-          borderRadius: BorderRadius.circular(0),
-          border: Border.all(color: context.palette.border),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: context.palette.cardBorder,
         ),
         child: Material(type: MaterialType.transparency, child: child),
       );

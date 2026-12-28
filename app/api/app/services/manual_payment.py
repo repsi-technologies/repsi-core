@@ -887,7 +887,7 @@ class ManualPaymentService:
                 ManualPaymentSubmission.id == submission_id,
                 ManualPaymentSubmission.workspace_id == self.workspace_id,
             )
-            .with_for_update()
+            .with_for_update(of=ManualPaymentSubmission)  # its member and invoice are outer-joined; PostgreSQL won't lock those
             .first()
         )
         if not sub:
@@ -1063,7 +1063,7 @@ class ManualPaymentService:
                 ManualPaymentSubmission.id == submission_id,
                 ManualPaymentSubmission.workspace_id == self.workspace_id,
             )
-            .with_for_update()
+            .with_for_update(of=ManualPaymentSubmission)  # its member and invoice are outer-joined; PostgreSQL won't lock those
             .first()
         )
         if not sub:

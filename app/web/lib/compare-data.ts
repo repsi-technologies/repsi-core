@@ -32,7 +32,7 @@ export const COMPARISON_DATA: Record<string, ComparisonDetail> = {
     h1: "Repsi vs Gymforce Comparison",
     subtitle: "Compare features, pricing transparency, WhatsApp automated billing, and local support.",
     keywords: ["repsi vs gymforce", "gymforce alternative", "best gym software india"],
-    summary: "While Gymforce offers traditional desktop and basic web software, Repsi is built from the ground up as a modern cloud platform with native WhatsApp billing, sub-second QR code attendance, and integrated website builder.",
+    summary: "While Gymforce offers traditional desktop and basic web software, Repsi is built from the ground up as a modern cloud platform with native WhatsApp billing, QR code attendance, and integrated website builder.",
     featuresMatrix: [
       { feature: "Member & Roster Management", repsiHas: true, competitorHas: true },
       { feature: "Contactless QR Code Attendance", repsiHas: true, competitorHas: false, notes: "Gymforce relies primarily on legacy hardware" },
@@ -50,7 +50,7 @@ export const COMPARISON_DATA: Record<string, ComparisonDetail> = {
       },
       {
         title: "Automated WhatsApp Communication",
-        description: "Repsi sends automated payment reminders, GST invoices, and renewal alerts directly on WhatsApp.",
+        description: "Repsi sends payment reminders, receipts, and renewal alerts directly on WhatsApp.",
       },
     ],
     faq: [
@@ -73,7 +73,7 @@ export const COMPARISON_DATA: Record<string, ComparisonDetail> = {
       { feature: "Member & Lead CRM", repsiHas: true, competitorHas: true },
       { feature: "QR Code Attendance", repsiHas: true, competitorHas: true },
       { feature: "Instant WhatsApp Billing Reminders", repsiHas: true, competitorHas: false },
-      { feature: "Free Built-in Gym Website Builder", repsiHas: true, competitorHas: false },
+      { feature: "Built-in Gym Website Builder", repsiHas: true, competitorHas: false },
       { feature: "Multi-Branch Support", repsiHas: true, competitorHas: true },
       { feature: "Setup Time", repsiHas: "< 10 Minutes", competitorHas: "Days / Weeks" },
     ],
@@ -104,12 +104,12 @@ export const COMPARISON_DATA: Record<string, ComparisonDetail> = {
       { feature: "Indian UPI Payments & QR Code", repsiHas: true, competitorHas: false },
       { feature: "WhatsApp Notification & Invoice Delivery", repsiHas: true, competitorHas: false },
       { feature: "Affordable Flat Monthly Fee", repsiHas: true, competitorHas: false, notes: "Mindbody starts at expensive USD tiers" },
-      { feature: "GST Invoice Generation", repsiHas: true, competitorHas: false },
+      { feature: "Receipts with GSTIN", repsiHas: true, competitorHas: false },
     ],
     keyDifferences: [
       {
         title: "India Payment & GST Native",
-        description: "Repsi supports direct UPI, GPay, Paytm, and GST tax invoicing out of the box.",
+        description: "Repsi supports direct UPI, GPay, Paytm, and receipts with your GSTIN.",
       },
     ],
     faq: [
@@ -127,7 +127,7 @@ export const COMPARISON_DATA: Record<string, ComparisonDetail> = {
     h1: "Repsi vs GymMaster Comparison",
     subtitle: "Compare access control hardware flexibility, messaging tools, and member apps.",
     keywords: ["repsi vs gymmaster", "gymmaster alternative", "gym access control software"],
-    summary: "GymMaster specializes in door hardware control. Repsi combines access control (via QR and hardware APIs) with powerful local Indian marketing CRM, WhatsApp billing, and website creation.",
+    summary: "GymMaster specializes in door hardware control. Repsi combines access control (via QR codes and tablets) with powerful local Indian marketing CRM, WhatsApp billing, and website creation.",
     featuresMatrix: [
       { feature: "Access Control / Door Gate Integration", repsiHas: true, competitorHas: true },
       { feature: "QR Code Smartphone Access", repsiHas: true, competitorHas: true },

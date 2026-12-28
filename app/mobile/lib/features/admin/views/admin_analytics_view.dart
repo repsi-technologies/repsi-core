@@ -10,6 +10,7 @@ import '../../../shared/widgets/repsi_data_table.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../data/admin_api.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Platform (SaaS) revenue from `/superadmin/revenue`: collected per month and MRR by plan.
 class AdminAnalyticsView extends ConsumerWidget {
@@ -36,7 +37,7 @@ class AdminAnalyticsView extends ConsumerWidget {
                   style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
               const SizedBox(height: 20),
               revenue.when(
-                loading: () => const RepsiSkeleton(width: double.infinity, height: 240, borderRadius: BorderRadius.all(Radius.circular(0))),
+                loading: () => const RepsiSkeleton(width: double.infinity, height: 240, borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg))),
                 error: (e, _) => RepsiErrorState(
                   title: 'Couldn\'t load revenue',
                   message: e is ApiError ? e.message : 'Check your connection and try again.',
@@ -95,7 +96,7 @@ class _Kpi extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 180),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusCard), border: p.cardBorder),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label, style: AppTypography.caption.copyWith(color: p.textSecondary)),
         const SizedBox(height: 8),
@@ -115,7 +116,7 @@ class _Card extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusCard), border: p.cardBorder),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: p.text)),
         const SizedBox(height: 14),
@@ -149,7 +150,7 @@ class _MonthBars extends StatelessWidget {
                   child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                     Container(
                       height: 150 * (((m['collected'] as num?)?.toDouble() ?? 0) / max) + 2,
-                      decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(0)),
+                      decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                     ),
                     const SizedBox(height: 6),
                     Text('${m['label']}'.split(' ').first,

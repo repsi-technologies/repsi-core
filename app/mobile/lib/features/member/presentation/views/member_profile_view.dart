@@ -1,3 +1,4 @@
+import '../../../personal/views/mode_toggle.dart' show mySpacesProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,39 +44,39 @@ class MemberProfileView extends ConsumerWidget {
     final menuItems = [
       {
         'icon': LucideIcons.slidersHorizontal,
-        'title': 'Fitness Profile & Goals',
+        'title': context.l10n.uiFitnessProfile,
         'route': 'personalProfile',
         'badge': null,
       },
       if (!hasGym) ...[
         {
           'icon': LucideIcons.trendingUp,
-          'title': 'Progress & Body Measurements',
+          'title': context.l10n.uiProgressBody,
           'route': 'progress',
           'badge': null,
         },
         {
           'icon': LucideIcons.heartPulse,
-          'title': 'Steps & Health Connect',
+          'title': context.l10n.uiStepsHealth,
           'route': 'healthSteps',
           'badge': null,
         },
         {
           'icon': LucideIcons.award,
-          'title': 'Goals & Achievements',
+          'title': context.l10n.uiAchievements,
           'route': 'achievements',
           'badge': null,
         },
       ],
       {
         'icon': LucideIcons.building2,
-        'title': hasGym ? 'Switch or Join Gym' : 'Join a Gym',
+        'title': hasGym ? context.l10n.uiSwitchGym : context.l10n.uiJoinGym,
         'route': 'joinGym',
-        'badge': hasGym ? 'GYM' : 'SOLO',
+        'badge': null,
       },
       if (hasGym) ...[
-        {'icon': LucideIcons.calendarDays, 'title': 'Classes', 'route': 'classes', 'badge': null},
-        {'icon': LucideIcons.fileText, 'title': 'Documents', 'route': 'documents', 'badge': null},
+        {'icon': LucideIcons.calendarDays, 'title': context.l10n.trainerClasses, 'route': 'classes', 'badge': null},
+        {'icon': LucideIcons.fileText, 'title': context.l10n.uiDocuments, 'route': 'documents', 'badge': null},
         {
           'icon': LucideIcons.userRound,
           'title': context.l10n.myTrainer,
@@ -111,14 +112,21 @@ class MemberProfileView extends ConsumerWidget {
         'icon': LucideIcons.brainCircuit,
         'title': context.l10n.aiWorkoutCoach,
         'route': 'aiCoach',
-        'badge': 'AI'
+        'badge': null
       },
       {
         'icon': LucideIcons.plugZap,
-        'title': 'Connect your own AI',
+        'title': context.l10n.uiOwnAi,
         'route': 'aiConnection',
         'badge': null
       },
+      if (!(ref.watch(mySpacesProvider).valueOrNull ?? const []).any((g) => g['kind'] == 'coaching'))
+        {
+          'icon': LucideIcons.clipboardList,
+          'title': context.l10n.coachStartOwn,
+          'route': 'coachSetup',
+          'badge': null
+        },
       {
         'icon': LucideIcons.bell,
         'title': context.l10n.notificationsAndAlerts,
@@ -128,7 +136,7 @@ class MemberProfileView extends ConsumerWidget {
       {
         // One settings page (theme light/dark/system, language, updates): no duplicate rows here.
         'icon': LucideIcons.settings,
-        'title': 'Settings · theme & language',
+        'title': context.l10n.uiSettingsMore,
         'route': 'settings',
         'badge': null
       },
@@ -171,6 +179,8 @@ class MemberProfileView extends ConsumerWidget {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const TrainerChatView()));
     } else if (route == 'goal') {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const WorkoutPlanView()));
+    } else if (route == 'coachSetup') {
+      context.push(RouteNames.coachSetup);
     } else if (route == 'theme') {
       ThemeModeSheet.show(context);
     } else if (route == 'aiCoach') {
@@ -248,8 +258,8 @@ class MemberProfileView extends ConsumerWidget {
                 ),
                 const SizedBox(width: 4),
                 Expanded(
-                  child: DashPageHeader('Profile', actions: [
-                    DashHeaderAction(icon: LucideIcons.settings, tooltip: 'Settings', onTap: () => context.push(RouteNames.settings)),
+                  child: DashPageHeader(context.l10n.uiProfile, actions: [
+                    DashHeaderAction(icon: LucideIcons.settings, tooltip: context.l10n.commonSettings, onTap: () => context.push(RouteNames.settings)),
                   ]),
                 ),
               ]),
@@ -261,7 +271,7 @@ class MemberProfileView extends ConsumerWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.all(2),
-                        decoration: const BoxDecoration(color: AppColors.primary),
+                        decoration: const BoxDecoration(color: AppColors.tealSoft, shape: BoxShape.circle),
                         child: const MyProfilePhoto(size: 60),
                       ),
                       const SizedBox(width: 14),
@@ -284,11 +294,11 @@ class MemberProfileView extends ConsumerWidget {
                                 onTap: () {
                                   Clipboard.setData(ClipboardData(text: user.repId!));
                                   ScaffoldMessenger.of(context)
-                                      .showSnackBar(const SnackBar(content: Text('REPSI ID copied')));
+                                      .showSnackBar(SnackBar(content: Text(context.l10n.uiRepIdCopied)));
                                 },
                                 // Long-press (or tap the QR icon) to show it as a QR a gym can scan.
                                 onLongPress: () => _showRepQr(context, user.repId!),
-                                child: Text('REPSI ID: ${user!.repId}  ⧉  ▦',
+                                child: Text(context.l10n.uiRepId(user!.repId!),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.caption.copyWith(color: palette.textMuted, fontSize: 11)),
@@ -296,10 +306,10 @@ class MemberProfileView extends ConsumerWidget {
                             const SizedBox(height: 4),
                             Row(children: [
                               Flexible(
-                                child: Text('Edit Profile',
+                                child: Text(context.l10n.uiEditProfile,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                                    style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w700)),
                               ),
                               const Icon(LucideIcons.chevronRight, size: 14, color: AppColors.primary),
                             ]),
@@ -310,9 +320,9 @@ class MemberProfileView extends ConsumerWidget {
                   ),
                 ),
               ),
-              label('My Fitness'),
+              label(context.l10n.uiMyFitness),
               RepsiStaggerItem(index: 1, child: group(fitness)),
-              label('App Settings'),
+              label(context.l10n.uiAppSettings),
               RepsiStaggerItem(index: 2, child: group(settings)),
               const SizedBox(height: 16),
               RepsiStaggerItem(
@@ -328,7 +338,7 @@ class MemberProfileView extends ConsumerWidget {
                     foregroundColor: palette.error,
                     side: BorderSide(color: palette.border),
                     minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                   ),
                 ),
               ),
@@ -387,7 +397,7 @@ void _showRepQr(BuildContext context, String repId) {
   showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('My REPSI ID'),
+      title: Text(context.l10n.uiMyRepId),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
           color: Colors.white,
@@ -399,7 +409,7 @@ void _showRepQr(BuildContext context, String repId) {
         const SizedBox(height: 4),
         const Text('A gym scans this to invite you as a member or trainer.', textAlign: TextAlign.center),
       ]),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.uiClose))],
     ),
   );
 }

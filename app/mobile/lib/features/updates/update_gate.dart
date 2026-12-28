@@ -12,6 +12,7 @@ import '../../core/providers/storage_provider.dart';
 import '../../core/web/page_reload.dart';
 import 'play_update.dart';
 import 'update_service.dart';
+import '../../app/theme/app_spacing.dart';
 
 const _seenKey = 'repsi_whats_new_seen';
 
@@ -136,7 +137,7 @@ Future<void> _sheet(
       useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(0))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet))),
       builder: (ctx) {
         final p = ctx.palette;
         return ConstrainedBox(
@@ -147,7 +148,7 @@ Future<void> _sheet(
               Row(children: [
                 Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
+                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                   child: Icon(icon, color: AppColors.primary),
                 ),
                 const SizedBox(width: 12),
@@ -167,7 +168,7 @@ Future<void> _sheet(
                       height: 22,
                       alignment: Alignment.center,
                       decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                      child: Text('${i + 1}', style: AppTypography.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                      child: Text('${i + 1}', style: AppTypography.caption.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.w800)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(child: Text(n, style: AppTypography.body.copyWith(color: p.text))),

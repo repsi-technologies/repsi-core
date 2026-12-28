@@ -79,8 +79,8 @@ export default function SuperAdminTrainersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold text-[var(--text)] tracking-tight">Global Trainer Roster</h1>
-            <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold border border-amber-500/20">
+            <h1 className="text-2xl font-bold text-[var(--text)]">Trainers</h1>
+            <span className="px-2.5 py-0.5 rounded-lg bg-[var(--warning-soft)] text-[var(--warning-foreground)] text-xs font-bold border border-[var(--border)]">
               {trainers.length} Coaches
             </span>
           </div>
@@ -122,7 +122,7 @@ export default function SuperAdminTrainersPage() {
               onClick={() => setStatusFilter(filter)}
               className={`px-3 py-1.5 rounded-lg font-semibold uppercase text-[10px] tracking-wider transition-all ${
                 statusFilter === filter
-                  ? "bg-purple-600 text-white shadow-sm"
+                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
                   : "text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
@@ -136,7 +136,7 @@ export default function SuperAdminTrainersPage() {
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] font-semibold uppercase text-[10px] tracking-wider sticky top-0">
+            <thead className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] font-semibold text-xs sticky top-0">
               <tr>
                 <th className="py-3.5 px-4 text-left">Trainer Profile</th>
                 <th className="py-3.5 px-4 text-left">Gym Organization</th>
@@ -159,12 +159,12 @@ export default function SuperAdminTrainersPage() {
                     {/* Trainer Profile */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-8 w-8 rounded-lg bg-[var(--surface-secondary)] text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold shrink-0">
+                        <div className="h-8 w-8 rounded-lg bg-[var(--surface-secondary)] text-[var(--warning-foreground)] flex items-center justify-center font-bold shrink-0">
                           <Dumbbell className="h-4 w-4" />
                         </div>
                         <div>
                           <p className="font-bold text-[var(--text)] text-xs">{t.name}</p>
-                          <p className="text-[11px] text-[var(--text-muted)] font-mono">{t.phone || t.email || "No contact"}</p>
+                          <p className="text-xs text-[var(--text-muted)] font-mono">{t.phone || t.email || "No contact"}</p>
                         </div>
                       </div>
                     </td>
@@ -175,7 +175,7 @@ export default function SuperAdminTrainersPage() {
                       <Link
                         href={`/${t.gym_slug}`}
                         target="_blank"
-                        className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline font-mono inline-flex items-center gap-1"
+                        className="text-xs text-[var(--text)] hover:underline font-mono inline-flex items-center gap-1"
                       >
                         /{t.gym_slug} <ExternalLink className="h-2.5 w-2.5" />
                       </Link>
@@ -196,8 +196,8 @@ export default function SuperAdminTrainersPage() {
                       <span
                         className={`px-2 py-0.5 rounded-lg font-bold uppercase text-[9px] tracking-wider ${
                           t.status.toUpperCase() === "ACTIVE"
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                            : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
+                            ? "bg-[var(--success-soft)] text-[var(--success-foreground)] border border-[var(--border)]"
+                            : "bg-[var(--error-soft)] text-[var(--error-foreground)] border border-[var(--border)]"
                         }`}
                       >
                         {t.status}
@@ -211,8 +211,8 @@ export default function SuperAdminTrainersPage() {
                         title={t.status.toUpperCase() === "ACTIVE" ? "Suspend Trainer" : "Activate Trainer"}
                         className={`p-1.5 rounded-lg transition-colors ${
                           t.status.toUpperCase() === "ACTIVE"
-                            ? "text-[var(--text-muted)] hover:text-amber-400 hover:bg-amber-500/10"
-                            : "text-emerald-600 dark:text-emerald-400 hover:bg-[var(--primary-hover)]/10"
+                            ? "text-[var(--text-muted)] hover:text-[var(--warning-foreground)] hover:bg-[var(--warning-soft)]"
+                            : "text-[var(--success-foreground)] hover:bg-[var(--primary-hover)]/10"
                         }`}
                       >
                         {t.status.toUpperCase() === "ACTIVE" ? <Ban className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}

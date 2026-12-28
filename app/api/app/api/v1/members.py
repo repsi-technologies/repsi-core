@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, 
 from sqlalchemy.orm import Session
 from sqlalchemy import func, or_
 from pydantic import BaseModel
+from app.services.membership_lifecycle import workspace_today
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.images import ImageUploadFailed, delete_image, read_local_image, upload_image, validate_image
@@ -185,7 +186,7 @@ def export_members_csv(
     ))
     db.commit()
 
-    today_str = date.today().isoformat()
+    today_str = workspace_today(db, tenant.workspace_id).isoformat()
     return Response(
         content=output.getvalue(),
         media_type="text/csv",
@@ -386,7 +387,7 @@ def create_member(
         date_of_birth=data.date_of_birth,
         emergency_contact=data.emergency_contact,
         status=MemberStatus.ACTIVE,
-        joined_date=data.start_date or date.today(),
+        joined_date=data.start_date or workspace_today(db, tenant.workspace_id),
         trainer_id=data.trainer_id,
         notes=data.notes,
         **_institution_fields(data.model_dump(exclude_unset=True), db, tenant.workspace_id),
@@ -418,7 +419,7 @@ def create_member(
         # Same path as every other assignment: calendar-month end date, history event, confirmation.
         # Fee-exempt members (hostellers) get the plan at no charge, so no dues are ever raised.
         membership_lifecycle.assign_membership(
-            db, member, plan, data.start_date or date.today(), 0.0 if member.fee_exempt else plan.price, tenant.user_id
+            db, member, plan, data.start_date or workspace_today(db, tenant.workspace_id), 0.0 if member.fee_exempt else plan.price, tenant.user_id
         )
 
     db.commit()
@@ -926,7 +927,7 @@ def _process_imported_rows(rows: List[Dict[str, Any]], tenant: TenantContext, db
             gender=gender,
             emergency_contact=emergency,
             status=MemberStatus.ACTIVE,
-            joined_date=date.today(),
+            joined_date=workspace_today(db, tenant.workspace_id),
             notes="Imported via CSV/Bulk Onboarding",
             **institution,
         )
@@ -969,8 +970,8 @@ def _process_imported_rows(rows: List[Dict[str, Any]], tenant: TenantContext, db
                 workspace_id=tenant.workspace_id,
                 member_id=new_member.id,
                 plan_id=plan.id,
-                start_date=date.today(),
-                end_date=date.today() + timedelta(days=plan.duration_months * 30),
+                start_date=workspace_today(db, tenant.workspace_id),
+                end_date=workspace_today(db, tenant.workspace_id) + timedelta(days=plan.duration_months * 30),
                 status=MemberStatus.ACTIVE,
                 price_paid=0.0 if new_member.fee_exempt else plan.price,
                 auto_renew=False

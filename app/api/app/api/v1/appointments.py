@@ -19,7 +19,7 @@ from app.middleware.tenant import TenantContext, get_current_tenant
 from app.models.booking import TrainerTimeOff
 from app.models.member import Member
 from app.models.trainer import SessionStatus, Trainer, TrainingSession
-from app.services import booking as svc
+from app.services import booking as svc, coaching_space
 
 router = APIRouter(prefix="/appointments", tags=["Appointments"])
 
@@ -50,6 +50,14 @@ class AppointmentCreate(BaseModel):
     title: Optional[str] = Field(default=None, max_length=150)
     notes: Optional[str] = Field(default=None, max_length=2000)
     location: Optional[str] = Field(default=None, max_length=150)
+    # Online sessions: a link of its own, or none to use the trainer's saved one.
+    online: bool = False
+    meeting_link: Optional[str] = Field(default=None, max_length=500)
+
+
+class AppointmentMove(BaseModel):
+    starts_at: datetime
+    duration_minutes: Optional[int] = None
 
 
 class AppointmentCancel(BaseModel):
@@ -74,13 +82,17 @@ def _my_member(db: Session, tenant: TenantContext) -> Optional[Member]:
     return get_or_create_member_for_user(db, tenant.workspace_id, tenant.user_id)
 
 
-def _view(a: TrainingSession) -> dict:
+def _view(a: TrainingSession, people: Optional[dict] = None) -> dict:
     start = svc.aware(a.scheduled_at)
+    people = people or {}
     return {
         "id": a.id, "trainer_id": a.trainer_id, "member_id": a.client_id, "title": a.title,
         "starts_at": start, "ends_at": (start + timedelta(minutes=a.duration_minutes or 60)) if start else None,
         "duration_minutes": a.duration_minutes, "status": a.status.value if hasattr(a.status, "value") else a.status,
         "notes": a.notes, "location": a.location, "source": a.source,
+        "online": bool(a.meeting_link), "meeting_link": a.meeting_link,
+        "join_opens_at": start - coaching_space.JOIN_EARLY if start and a.meeting_link else None,
+        "trainer_name": people.get(a.trainer_id), "member_name": people.get(a.client_id),
         "cancelled_at": svc.aware(a.cancelled_at), "cancel_reason": a.cancel_reason,
     }
 
@@ -186,8 +198,12 @@ def create_appointment(data: AppointmentCreate, tenant: TenantContext = Depends(
             if member is None:
                 raise HTTPException(status_code=404, detail="Member not found.")
         source = "trainer" if is_own_trainer else "staff"
+    # Members pick a time; how an online session is held is the trainer's choice.
+    link = None if source == "member" else coaching_space.session_link(
+        db, tenant.workspace_id, data.online, data.meeting_link)
     appt = svc.book_appointment(db, tenant.workspace_id, trainer.id, member, data.starts_at, data.duration_minutes,
                                 tenant.user_id, source, data.title, data.notes, data.location)
+    appt.meeting_link = link
     db.commit()
     return _view(appt)
 
@@ -214,7 +230,9 @@ def list_appointments(
         q = q.where(TrainingSession.trainer_id == trainer_id)
     if member_id and tenant.role != "USER":
         q = q.where(TrainingSession.client_id == member_id)
-    return [_view(a) for a in db.scalars(q.order_by(TrainingSession.scheduled_at).limit(500)).all()]
+    rows = db.scalars(q.order_by(TrainingSession.scheduled_at).limit(500)).all()
+    people = coaching_space.names(db, tenant.workspace_id, {a.trainer_id for a in rows}, {a.client_id for a in rows})
+    return [_view(a, people) for a in rows]
 
 
 def _appointment_for_caller(db: Session, tenant: TenantContext, appointment_id: str) -> TrainingSession:
@@ -240,6 +258,17 @@ def cancel_appointment(appointment_id: str, data: AppointmentCancel,
                        tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
     appt = _appointment_for_caller(db, tenant, appointment_id)
     svc.cancel_appointment(db, appt, tenant.user_id, data.reason)
+    db.commit()
+    return _view(appt)
+
+
+@router.post("/{appointment_id}/reschedule")
+def move_appointment(appointment_id: str, data: AppointmentMove,
+                     tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    if tenant.role == "USER":
+        raise HTTPException(status_code=403, detail="Ask your trainer to move the session.")
+    appt = _appointment_for_caller(db, tenant, appointment_id)
+    svc.move_appointment(db, appt, data.starts_at, data.duration_minutes)
     db.commit()
     return _view(appt)
 

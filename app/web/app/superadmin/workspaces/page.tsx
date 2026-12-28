@@ -45,10 +45,10 @@ export default function SuperAdminWorkspaces() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight">Gym Workspaces</h1>
+          <h1 className="text-2xl font-bold text-[var(--text)]">Gym Workspaces</h1>
           <p className="text-[var(--text-muted)] mt-1">Manage all registered gyms on the platform.</p>
         </div>
-        <button className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-purple-600 text-white text-sm font-medium hover:bg-purple-700 transition-colors shadow-sm">
+        <button className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors shadow-sm">
           <Plus className="h-4 w-4" />
           Add Gym
         </button>
@@ -61,7 +61,7 @@ export default function SuperAdminWorkspaces() {
             <input
               type="text"
               placeholder="Search gyms by name or city..."
-              className="w-full pl-9 pr-4 h-9 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
+              className="w-full pl-9 pr-4 h-9 rounded-md border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)] focus:border-[var(--border)] transition-all"
             />
           </div>
         </div>
@@ -95,7 +95,7 @@ export default function SuperAdminWorkspaces() {
                   <tr key={ws.id} className="hover:bg-[var(--surface-hover)] transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-md bg-purple-100 dark:bg-purple-900/30 text-purple-600 flex items-center justify-center font-bold">
+                        <div className="h-8 w-8 rounded-md bg-[var(--teal-soft)] text-[var(--text)] flex items-center justify-center font-bold">
                           {ws.name.charAt(0)}
                         </div>
                         <div className="font-medium text-[var(--text)]">{ws.name}</div>
@@ -106,8 +106,8 @@ export default function SuperAdminWorkspaces() {
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
                         ws.is_active 
-                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400" 
-                          : "bg-rose-100 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400"
+                          ? "bg-[var(--success-soft)] text-[var(--success-foreground)]" 
+                          : "bg-[var(--error-soft)] text-[var(--error-foreground)]"
                       }`}>
                         {ws.is_active ? "Active" : "Inactive"}
                       </span>

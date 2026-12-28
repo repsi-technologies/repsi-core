@@ -4,75 +4,27 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { RepsiBrandLoader } from "@/components/ui/repsi-brand-loader";
 
-const PUBLIC_PREFIXES = [
-  "/",
-  "/features",
-  "/pricing",
-  "/pay", // central checkout: shows its own sign-in prompt and must receive app handoff links unauthenticated
-  "/about",
-  "/contact",
-  "/kiosk", // check-in tablet: opened with its own key, no account signed in
-  "/unsubscribe", // signed one-click link from announcement emails; no sign-in
-  "/superadmin/enter", // one-time sign-in from the app
-  "/how-it-works",
-  "/integrations",
-  "/tour",
-  "/changelog",
-  "/solutions",
-  "/use-cases",
-  "/blog",
-  "/guides",
-  "/help",
-  "/docs",
-  "/owner", // public how-to guides (lib/guides-data.ts)
-  "/trainer",
-  "/user",
-  "/download",
-  "/downloads",
-  "/careers",
-  "/partners",
-  "/privacy",
-  "/delete-account",
-  "/terms",
-  "/compare",
-  "/cities",
-  "/gym-management-software-india",
-];
+/**
+ * Only the control center needs a signed-in session on this site. Everything else is public, gym owners'
+ * own pages (/{gym}) included, so new public pages need no entry here. The API checks the role itself.
+ */
+function needsSession(pathname: string | null): boolean {
+  const path = (pathname ?? "").replace(/\/+$/, "");
+  return (path === "/superadmin" || path.startsWith("/superadmin/")) && path !== "/superadmin/enter";
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const guarded = needsSession(usePathname());
+  const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    if (!pathname) return;
+    if (!guarded) return;
+    if (document.cookie.split("; ").some((row) => row.startsWith("repsi_session="))) setAuthorized(true);
+    else router.replace("/superadmin/enter");
+  }, [guarded, router]);
 
-    const normalizedPath = pathname.replace(/\/+$/, "") || "/";
-
-    const isPublic = PUBLIC_PREFIXES.some((prefix) => {
-      if (prefix === "/") return normalizedPath === "/";
-      return normalizedPath === prefix || normalizedPath.startsWith(`${prefix}/`);
-    });
-
-    const hasToken = document.cookie.split("; ").some((row) => row.startsWith("repsi_session="));
-
-    if (!isPublic && !hasToken) {
-      router.replace("/superadmin/enter");
-    } else {
-      setAuthorized(true);
-    }
-  }, [pathname, router]);
-
-  const normalizedPath = pathname ? (pathname.replace(/\/+$/, "") || "/") : "/";
-  const isPublic = PUBLIC_PREFIXES.some((prefix) => {
-    if (prefix === "/") return normalizedPath === "/";
-    return normalizedPath === prefix || normalizedPath.startsWith(`${prefix}/`);
-  });
-
-  // Show signature R loading screen while verifying auth on protected routes
-  if (!isPublic && authorized === null) {
-    return <RepsiBrandLoader showText={false} fullScreen={true} />;
-  }
-
+  // The brand loader stands in while the session is checked.
+  if (guarded && !authorized) return <RepsiBrandLoader showText={false} fullScreen={true} />;
   return <>{children}</>;
 }

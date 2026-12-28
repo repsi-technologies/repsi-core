@@ -126,6 +126,7 @@ def setup_tenants(db: Session):
         is_active=True,
     )
     db.add(plan1)
+    db.flush()  # the user has to exist before their member record
 
     mem1 = Member(
         id="m_john_1",
@@ -144,6 +145,8 @@ def setup_tenants(db: Session):
         start_date=date.today() - timedelta(days=2), end_date=date.today() + timedelta(days=28),
         status=MemberStatus.ACTIVE, price_paid=1500.0,
     ))
+
+    db.flush()  # the member has to exist before its invoice
 
     # Invoice for Member 1 in Alpha Gym (Unpaid / Pending)
     inv1 = Invoice(

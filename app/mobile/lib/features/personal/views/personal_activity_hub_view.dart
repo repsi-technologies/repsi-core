@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../l10n/l10n.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -117,17 +118,19 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                 onTap: () => open(const HealthStepsView()),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(children: [
-                    Expanded(child: Text('Daily Steps & Health Connect', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700))),
-                    DashPill(health.connected ? 'Synced' : 'Not connected', icon: health.connected ? LucideIcons.check : LucideIcons.link, active: health.connected),
+                    Expanded(child: Text(context.l10n.stepsToday, style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700))),
+                    if (health.connected) DashPill(context.l10n.healthConnected, icon: LucideIcons.check, active: true),
                   ]),
                   const SizedBox(height: 10),
                   Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                    AnimatedCount(value: todaySteps, style: AppTypography.heading.copyWith(fontSize: 28, fontWeight: FontWeight.w800, color: p.text)),
-                    const SizedBox(width: 6),
-                    Text('/ $goal steps', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                    if (todaySteps > 0) ...[
+                      AnimatedCount(value: todaySteps, style: AppTypography.heading.copyWith(fontSize: 28, fontWeight: FontWeight.w800, color: p.text)),
+                      const SizedBox(width: 6),
+                      Text(context.l10n.stepsOfGoal('$goal'), style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+                    ] else
+                      Expanded(child: Text(context.l10n.stepsNoneHint, style: AppTypography.body.copyWith(color: p.textSecondary))),
                   ]),
-                  const SizedBox(height: 10),
-                  DashBar(value: todaySteps / goal, height: 6),
+                  if (todaySteps > 0) ...[const SizedBox(height: 10), DashBar(value: todaySteps / goal, height: 6)],
                 ]),
               ),
               const SizedBox(height: 20),
@@ -146,10 +149,10 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                         onSelected: (_) => setState(() => _filter = v),
                         selectedColor: AppColors.primary,
                         labelStyle: AppTypography.caption.copyWith(
-                            color: _filter == v ? Colors.white : p.text, fontWeight: FontWeight.w700),
+                            color: _filter == v ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w700),
                         backgroundColor: p.surface,
                         side: BorderSide(color: _filter == v ? AppColors.primary : p.border),
-                        shape: const RoundedRectangleBorder(),
+                        shape: const StadiumBorder(),
                       ),
                     ),
                 ]),
@@ -195,12 +198,12 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                           if ((act['distance_meters'] as num?) != null && (act['distance_meters'] as num) > 0)
                             Text(
                               '${((act['distance_meters'] as num).toDouble() / 1000).toStringAsFixed(2)} km',
-                              style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+                              style: AppTypography.labelLarge.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800),
                             )
                           else if ((act['total_volume_kg'] as num?) != null && (act['total_volume_kg'] as num) > 0)
                             Text(
                               '${(act['total_volume_kg'] as num).round()} kg',
-                              style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+                              style: AppTypography.labelLarge.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800),
                             ),
                         ],
                       ),
@@ -263,7 +266,7 @@ class _ActivityStreakCard extends StatelessWidget {
                   color: days.contains(d) ? AppColors.primary : p.surfaceSecondary,
                   border: d == today ? Border.all(color: AppColors.primary, width: 2) : null,
                 ),
-                child: days.contains(d) ? const Icon(LucideIcons.check, size: 16, color: Colors.white) : null,
+                child: days.contains(d) ? const Icon(LucideIcons.check, size: 16, color: AppColors.onPrimary) : null,
               ),
               const SizedBox(height: 4),
               Text(letters[d.weekday - 1], style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 11)),

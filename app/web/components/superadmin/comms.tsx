@@ -129,7 +129,7 @@ function Composer({ kind, meta, onSent }: { kind: Kind; meta: Meta; onSent: () =
             <p className="text-[var(--text-secondary)]">users match this audience.</p>
             {prev.will_be_skipped_for_consent > 0 && <p className="rounded-md bg-[var(--warning-soft)] p-2 text-xs text-[var(--warning)]">{fmtNum(prev.will_be_skipped_for_consent)} will be skipped because they have not opted in or have unsubscribed.</p>}
             <ul className="text-xs text-[var(--text-muted)]">{prev.sample.map((s) => <li key={s.email}>{s.name} · {s.email}</li>)}</ul>
-            <p className="text-[11px] text-[var(--text-muted)]">Limits: {fmtNum(meta.limits.recipients_per_hour)} recipients and {meta.limits.campaigns_per_hour} campaigns per hour.</p>
+            <p className="text-xs text-[var(--text-muted)]">Limits: {fmtNum(meta.limits.recipients_per_hour)} recipients and {meta.limits.campaigns_per_hour} campaigns per hour.</p>
           </div>
         )}
       </Card>
@@ -239,7 +239,7 @@ function History({ kind }: { kind: Kind }) {
         { key: "subject", header: "Message", hideBelow: "sm", render: (h: Hist) => <span className="block max-w-[260px] truncate">{h.subject}</span> },
         { key: "sender", header: "Sent by", hideBelow: "lg", render: (h: Hist) => h.sender ?? "–" },
         { key: "at", header: "When", hideBelow: "md", render: (h: Hist) => fmtDateTime(h.sent_at ?? h.queued_at) },
-        { key: "status", header: "Status", render: (h: Hist) => <div><StatusBadge status={h.status} />{h.error && <div className="max-w-[200px] truncate text-[11px] text-[var(--text-muted)]">{h.error}</div>}</div> },
+        { key: "status", header: "Status", render: (h: Hist) => <div><StatusBadge status={h.status} />{h.error && <div className="max-w-[200px] truncate text-xs text-[var(--text-muted)]">{h.error}</div>}</div> },
       ]} />
       <Pager total={list.data?.total ?? null} limit={50} offset={offset} onChange={setOffset} />
     </>

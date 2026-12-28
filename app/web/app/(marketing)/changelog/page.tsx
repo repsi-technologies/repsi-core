@@ -7,6 +7,20 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "1.0.0",
+    date: "25 Dec 2026",
+    title: "A new look, and Repsi for personal trainers",
+    items: [
+      "A new look on every screen, in light and dark, with photos and calmer colours.",
+      "Personal trainers can use Repsi without a gym: clients, workout and diet plans, a calendar, video calls, payments and reminders.",
+      "Running, walking, steps, food and progress are clearer and easier to use.",
+      "Gym owners can use a coupon code when they pay for Repsi.",
+      "Anyone can open a gym's public page again without signing in.",
+      "The repsi.app website is redesigned.",
+      "Fixed: approving or rejecting a member's payment proof could fail, and a broadcast with one failed message could lose its results.",
+    ],
+  },
+  {
     version: "0.5.0",
     date: "20 Dec 2026",
     title: "Faster screens, a clearer menu and simpler checkout",
@@ -181,7 +195,7 @@ export default function Page() {
       <main className="flex-1 px-6 pt-32 pb-24">
         <FadeIn>
           <header className="mx-auto max-w-3xl text-center">
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-[var(--text)] mb-4">What&apos;s New</h1>
+            <h1 className="text-4xl sm:text-5xl font-bold text-[var(--text)] mb-4">What&apos;s New</h1>
             <p className="text-lg text-[var(--text-muted)] leading-relaxed">
               Updates, improvements and fixes in Repsi. Installed apps update themselves; the web app at{" "}
               <a href="https://my.repsi.app" className="font-semibold text-[var(--primary)] hover:underline">
@@ -208,7 +222,7 @@ export default function Page() {
                     )}
                     <time className="text-sm text-[var(--text-muted)]">{r.date}</time>
                   </div>
-                  <h2 className="mt-4 text-xl sm:text-2xl font-bold tracking-tight text-[var(--text)] text-balance">{r.title}</h2>
+                  <h2 className="mt-4 text-xl sm:text-2xl font-bold text-[var(--text)] text-balance">{r.title}</h2>
                   <ul className="mt-5 space-y-3 text-[var(--text-muted)] leading-relaxed">
                     {r.items.map((item) => (
                       <li key={item} className="flex gap-3">

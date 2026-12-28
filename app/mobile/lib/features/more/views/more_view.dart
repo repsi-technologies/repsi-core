@@ -1,3 +1,4 @@
+import '../../tools_off/tools_off.dart';
 import '../../../core/providers/smooth_cache.dart';
 import '../../gym_admin/views/member_sections_view.dart';
 import '../../coaching/data/coaching_api.dart';
@@ -82,10 +83,10 @@ class MoreView extends ConsumerWidget {
             _Item(Icons.insights_rounded, context.l10n.businessInsights, onTap: () => context.push(RouteNames.aiInsights)),
             _Item(Icons.notifications_none_rounded, context.l10n.commonNotifications, onTap: () => context.push(RouteNames.notifications)),
             _Item(Icons.store_mall_directory_outlined, context.l10n.branches, onTap: () => _showBranches(context)),
-            _Item(Icons.qr_code_2_rounded, 'Gym code & join requests', onTap: () => context.push(RouteNames.gymJoin)),
-            _Item(Icons.verified_outlined, 'Payment approvals', onTap: () => context.push(RouteNames.paymentApprovals)),
+            _Item(Icons.qr_code_2_rounded, context.l10n.uiGymCode, onTap: () => context.push(RouteNames.gymJoin)),
+            _Item(Icons.verified_outlined, context.l10n.uiPaymentApprovals, onTap: () => context.push(RouteNames.paymentApprovals)),
             _Item(Icons.card_membership_outlined, context.l10n.membershipPlans, onTap: () => context.push(RouteNames.membershipPlans)),
-            _Item(Icons.label_outline_rounded, 'Member sections',
+            _Item(Icons.label_outline_rounded, context.l10n.uiMemberSections,
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MemberSectionsView()))),
             _Item(
               Icons.how_to_reg_outlined,
@@ -113,12 +114,12 @@ class MoreView extends ConsumerWidget {
               subtitle: ThemeModeSheet.label(context.l10n, theme),
               onTap: () => ThemeModeSheet.show(context),
             ),
-            _Item(LucideIcons.settings, 'Settings', subtitle: "Updates, what's new, account", onTap: () => context.push(RouteNames.settings)),
+            _Item(LucideIcons.settings, context.l10n.commonSettings, onTap: () => context.push(RouteNames.settings)),
           ]),
           _Group(title: 'Manage', items: [
             for (final t in ownerTools)
               _Item(t.icon, t.label,
-                  subtitle: t.subtitle, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => t.page))),
+                  subtitle: t.subtitle, onTap: () => openTool(context, t.tool, t.page)),
           ]),
           const SizedBox(height: AppSpacing.sm),
           OutlinedButton.icon(
@@ -184,7 +185,7 @@ class _PendingRequestsBadge extends ConsumerWidget {
     // No `alignment`: inside a ListTile trailing slot it would stretch to the full tile width.
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Text('$count', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
     );
   }

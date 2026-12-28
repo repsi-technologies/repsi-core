@@ -1,3 +1,4 @@
+import '../../../l10n/l10n.dart';
 import '../../../core/providers/smooth_cache.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -22,6 +23,7 @@ import '../../coaching/data/coaching_models.dart';
 import '../../gym_admin/data/gym_admin_repository.dart';
 import '../settings/owner_tool_ui.dart';
 import 'owner_website_api.dart';
+import '../../../app/theme/app_spacing.dart';
 
 final _money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
@@ -424,11 +426,11 @@ class _EditorState extends ConsumerState<_Editor> {
 
   // ── Status / publish ──
   Widget _statusCard(RepsiPalette p) {
-    final live = _site.isPublished;
+    final live = _site.isPublished && !_site.blocked;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
         border: Border.all(color: live ? p.success.withValues(alpha: 0.4) : p.border),
         gradient: LinearGradient(
           colors: [(live ? p.success : _hex(_color)).withValues(alpha: 0.14), p.surface],
@@ -440,7 +442,7 @@ class _EditorState extends ConsumerState<_Editor> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              OwnerPill(live ? 'Live' : 'Draft',
+              OwnerPill(_site.blocked ? context.l10n.siteBlocked : live ? 'Live' : 'Draft',
                   tone: live ? OwnerPillTone.success : OwnerPillTone.neutral,
                   icon: live ? LucideIcons.globe : LucideIcons.eyeOff),
               const SizedBox(height: 8),
@@ -460,7 +462,7 @@ class _EditorState extends ConsumerState<_Editor> {
                   Switch(
                     value: live,
                     activeTrackColor: p.success,
-                    onChanged: _togglePublish,
+                    onChanged: _site.blocked ? null : _togglePublish,
                   ),
                   Text(live ? 'Published' : 'Publish', style: AppTypography.caption.copyWith(color: p.textMuted)),
                 ]),
@@ -490,7 +492,14 @@ class _EditorState extends ConsumerState<_Editor> {
             },
           ),
         ]),
-        if (!live) ...[
+        if (_site.blocked) ...[
+          const SizedBox(height: 12),
+          OwnerNotice([
+            context.l10n.siteBlockedHint,
+            if (_site.blockedReason != null) _site.blockedReason!,
+            context.l10n.toolContact('contact@repsi.app'),
+          ].join('\n')),
+        ] else if (!live) ...[
           const SizedBox(height: 12),
           const OwnerNotice('Your site is not public yet. Turn on Publish when it looks right.'),
         ],
@@ -623,7 +632,7 @@ class _EditorState extends ConsumerState<_Editor> {
                 selected: hex.toUpperCase() == _color.toUpperCase(),
                 label: 'Colour $hex',
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   onTap: () => setState(() {
                     _color = hex;
                     _dirty = true;
@@ -923,7 +932,7 @@ class _SectionEditorState extends State<_SectionEditor> {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: s.enabled ? p.surface : p.surfaceSubtle,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: p.borderLight),
       ),
       child: Theme(
@@ -931,7 +940,7 @@ class _SectionEditorState extends State<_SectionEditor> {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.only(left: 12, right: 4),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-          shape: const RoundedRectangleBorder(),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg))),
           leading: Icon(_sectionIcon(s.type), size: 18, color: s.enabled ? AppColors.primary : p.textMuted),
           title: Text(s.title,
               maxLines: 1,
@@ -998,7 +1007,7 @@ class _SyncedContentCard extends ConsumerWidget {
 
     Widget loadingRow() => Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: RepsiSkeleton(height: 44, borderRadius: BorderRadius.circular(0)),
+          child: RepsiSkeleton(height: 44, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
         );
 
     return _Collapsible(
@@ -1062,7 +1071,7 @@ class _SyncedRow extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+          decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
           child: Icon(icon, size: 16, color: p.textSecondary),
         ),
         const SizedBox(width: 10),
@@ -1093,7 +1102,7 @@ class _Stat extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.borderLight)),
+        decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: Border.all(color: p.borderLight)),
         child: Row(children: [
           Icon(icon, size: 16, color: p.textMuted),
           const SizedBox(width: 8),
@@ -1119,22 +1128,22 @@ class _TemplateTile extends StatelessWidget {
       button: true,
       selected: selected,
       child: InkWell(
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             border: Border.all(color: selected ? accent : p.borderLight, width: selected ? 2 : 1),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Container(
               height: 54,
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
                 gradient: LinearGradient(colors: template.dark
-                    ? [const Color(0xFF111214), accent.withValues(alpha: 0.6)]
-                    : [const Color(0xFFF8FAFC), accent.withValues(alpha: 0.35)]),
+                    ? [AppColors.ink, accent.withValues(alpha: 0.6)]
+                    : [AppColors.surfaceSubtle, accent.withValues(alpha: 0.35)]),
               ),
               alignment: Alignment.topRight,
               padding: const EdgeInsets.all(6),
@@ -1189,8 +1198,8 @@ class _Collapsible extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: p.surface,
-        borderRadius: BorderRadius.circular(0),
-        border: Border.all(color: p.border),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: p.cardBorder,
       ),
       clipBehavior: Clip.antiAlias,
       child: Theme(
@@ -1198,13 +1207,13 @@ class _Collapsible extends StatelessWidget {
         child: ExpansionTile(
           initiallyExpanded: initiallyExpanded,
           maintainState: true,
-          shape: const RoundedRectangleBorder(),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusTile))),
           tilePadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
           leading: Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
             child: Icon(icon, size: 18, color: AppColors.primary),
           ),
           title: Text(title, style: AppTypography.sectionHeading.copyWith(color: p.text)),

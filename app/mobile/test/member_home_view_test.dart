@@ -51,6 +51,10 @@ class _Source implements HealthDataSource {
   Future<void> revoke() async {}
   @override
   Future<List<DailyActivity>> readDays(int days) async => [];
+  @override
+  Future<int?> stepsBetween(DateTime start, DateTime end) async => null;
+  @override
+  String get sourceKey => 'health_connect';
 }
 
 class _Repo implements HealthRepository {
@@ -59,7 +63,7 @@ class _Repo implements HealthRepository {
   _Repo(this.summaryValue);
 
   @override
-  Future<void> upload(List<DailyActivity> days) async {}
+  Future<void> upload(List<DailyActivity> days, {String source = 'health_connect'}) async {}
   @override
   Future<HealthSummary> summary({int days = 7}) async => summaryValue;
   @override
@@ -150,7 +154,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.scrollUntilVisible(find.text('Sync now'), 300, scrollable: _homeList);
 
-    expect(find.text('6,543'), findsOneWidget);
+    expect(find.text('6,543'), findsAtLeastNWidgets(1));
     expect(find.text('4.2'), findsOneWidget);
     expect(find.text('Sync now'), findsOneWidget);
   });

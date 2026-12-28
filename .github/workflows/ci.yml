@@ -7,7 +7,7 @@ on:
       - 'docs/**'
 
   push:
-    branches: [main, master]
+    branches: [main, master, 'feat/**']  # only main/master deploy (deploy.yml, pwa.yml)
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
@@ -21,6 +21,7 @@ jobs:
       api: ${{ steps.filter.outputs.api }}
       mobile: ${{ steps.filter.outputs.mobile }}
       desktop: ${{ steps.filter.outputs.desktop }}
+      company: ${{ steps.filter.outputs.company }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -37,6 +38,9 @@ jobs:
               - '.github/workflows/ci.yml'
             mobile:
               - 'app/mobile/**'
+              - '.github/workflows/ci.yml'
+            company:
+              - 'app/company/**'
               - '.github/workflows/ci.yml'
             desktop:
               - 'app/desktop/**'
@@ -71,6 +75,26 @@ jobs:
       - name: Dependency audit (report only)
         run: npm audit --omit=dev --audit-level=high || true
 
+  company:
+    name: Company site
+    needs: changes
+    if: ${{ needs.changes.outputs.company == 'true' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/company
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/company/package-lock.json
+      - run: npm ci
+      - run: npx eslint .
+      - run: npm run build  # also writes next-env.d.ts, which the type check needs
+      - run: npx tsc --noEmit
+
   e2e:
     name: Web end-to-end (Playwright)
     needs: changes
@@ -94,7 +118,7 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-      - name: Run Playwright (scratch SQLite API + next dev; no secrets)
+      - name: Run Playwright (scratch SQLite API + the built site; no secrets)
         working-directory: app/web
         env:
           E2E_PYTHON: ${{ github.workspace }}/app/api/.venv/bin/python
@@ -129,6 +153,63 @@ jobs:
       - run: uv run pytest -q
       - name: Dependency audit (report only)
         run: uvx pip-audit --progress-spinner off || true
+
+  database:
+    name: Database upgrade (PostgreSQL)
+    needs: changes
+    if: ${{ needs.changes.outputs.api == 'true' }}
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: repsi_upgrade_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      ENVIRONMENT: development
+      SCHEDULER_ENABLED: "false"
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/repsi_upgrade_test
+      SECRET_KEY: ci-only-secret-key-long-enough-for-hs256-signing
+      DEMO_ACCOUNT_PASSWORD: ci-only-password-1234
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: latest
+      - name: Install this release and the last one
+        run: |
+          LAST=$(git describe --tags --abbrev=0 --match 'v*' HEAD)
+          echo "Upgrading from $LAST"
+          git worktree add --detach "$RUNNER_TEMP/last" "$LAST"
+          (cd app/api && uv sync --locked)
+          (cd "$RUNNER_TEMP/last/app/api" && uv sync --locked)
+      - name: The last release creates the database and a gym with data
+        run: |
+          cd "$RUNNER_TEMP/last/app/api" && uv run --no-sync python -m scripts.seed_demo --yes
+          cd "$GITHUB_WORKSPACE/app/api" && uv run --no-sync python -m scripts.check_upgrade count --file "$RUNNER_TEMP/before.json"
+      - name: This release upgrades it
+        working-directory: app/api
+        run: uv run --no-sync python -m scripts.check_upgrade verify --file "$RUNNER_TEMP/before.json"
+      - name: The last release still works afterwards (rollback)
+        env:
+          DEMO_ACCOUNT_EMAIL: rollback@repsi.test
+          DEMO_WORKSPACE_SLUG: rollback-demo
+        run: cd "$RUNNER_TEMP/last/app/api" && uv run --no-sync python -m scripts.seed_demo --yes
+      - name: API tests on PostgreSQL (production's database; SQLite ignores text lengths and foreign keys)
+        working-directory: app/api
+        env:
+          REPSI_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/repsi_feature_test
+        run: |
+          PGPASSWORD=postgres createdb -h localhost -U postgres repsi_feature_test
+          set -o pipefail
+          uv run --no-sync pytest -q --tb=short 2>&1 | tee pg.txt || {
+            grep -E '^(FAILED|ERROR) tests' pg.txt | cut -c1-300 | paste -sd'|' | sed 's/|/%0A/g' | fold -w 3500 | while IFS= read -r line; do echo "::error title=PostgreSQL test::$line"; done
+            exit 1
+          }
 
   mobile:
     name: Mobile

@@ -1,27 +1,15 @@
-import { MarketingNav } from "@/components/marketing/marketing-nav";
-import { MarketingFooter } from "@/components/marketing/marketing-footer";
-import { FadeIn } from "@/components/ui/fade-in";
+import type { Metadata } from "next";
+
+import { AudienceSection } from "@/components/marketing/audience-section";
+import { DetailPage } from "@/components/marketing/detail-page";
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({ title: "Who uses Repsi", description: "Gyms, studios, pools, trainers and people training on their own: how each one can use Repsi.", path: "/use-cases" });
 
 export default function Page() {
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased flex flex-col">
-      <MarketingNav />
-      
-      <main className="flex-1 flex flex-col items-center justify-center py-32 px-6 text-center relative overflow-hidden">
-        {/* Soft background glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--primary-soft)]/70 rounded-full blur-[100px] pointer-events-none -z-10" />
-        
-        <FadeIn>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--text)] mb-6">
-            Use Cases
-          </h1>
-          <p className="text-lg sm:text-xl text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">
-            See how different fitness businesses are growing and saving time with Repsi.
-          </p>
-        </FadeIn>
-      </main>
-
-      <MarketingFooter />
-    </div>
+    <DetailPage title="Who Repsi is for" intro="A front desk, a trainer with twelve clients and someone going for a run all need different things. They get different screens in the same app." photo="studio">
+      <AudienceSection />
+    </DetailPage>
   );
 }

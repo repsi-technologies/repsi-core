@@ -5,6 +5,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../app/theme/repsi_palette.dart';
 import '../navigation/repsi_adaptive_scaffold.dart';
+import '../../app/theme/app_spacing.dart';
 
 /// One column of a [RepsiDataTable].
 class RepsiColumn<T> {
@@ -119,11 +120,11 @@ class RepsiDataTable<T> extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: palette.surface,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(0),
+        border: palette.cardBorder,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -205,7 +206,7 @@ class RepsiDataTable<T> extends StatelessWidget {
     if (column.sortKey == null || onSort == null) return label;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       onTap: () => onSort!(column.sortKey!, active ? !sortAscending : true),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),

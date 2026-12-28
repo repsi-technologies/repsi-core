@@ -1,3 +1,4 @@
+import '../../../l10n/l10n.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../../../shared/widgets/repsi_data_table.dart';
 import '../data/gym_admin_repository.dart';
+import '../../../app/theme/app_spacing.dart';
 
 final _money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 final _date = DateFormat('d MMM yyyy');
@@ -125,9 +127,13 @@ class _PaymentApprovalsViewState extends ConsumerState<PaymentApprovalsView> {
                 rows: rows,
                 rowId: _id,
                 onRowTap: _open,
-                empty: Text(
-                  _status == 'pending_review' ? 'Nothing waiting. New member payments will appear here.' : 'No payments here.',
-                  style: AppTypography.body.copyWith(color: palette.textMuted),
+                empty: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    _status == 'pending_review' ? context.l10n.uiNoPaymentsWaiting : context.l10n.uiNoPaymentsHere,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.body.copyWith(color: palette.textMuted),
+                  ),
                 ),
                 columns: [
                   RepsiColumn(label: 'Member', flex: 3, cell: (c, s) => _MemberCell(s: s)),
@@ -277,7 +283,7 @@ class _StatusPill extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Text(label, style: AppTypography.caption.copyWith(color: fg, fontWeight: FontWeight.w700, fontSize: 11)),
     );
   }
@@ -433,7 +439,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
               Container(
                 margin: const EdgeInsets.only(top: 8),
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
+                decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Check this proof before approving',
                       style: AppTypography.caption.copyWith(color: palette.warningDark, fontWeight: FontWeight.w700)),
@@ -445,7 +451,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
               Container(
                 margin: const EdgeInsets.only(top: 8),
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(0)),
+                decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                 child: Text(
                   'Amount differs from the invoice total (${_money.format(s.invoiceTotal)}). Check your bank statement before approving.',
                   style: AppTypography.caption.copyWith(color: palette.warningDark, fontWeight: FontWeight.w600),
@@ -465,7 +471,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
                   if (snap.hasError || snap.data == null || snap.data!.isEmpty || isPdf) {
                     return Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(0)),
+                      decoration: BoxDecoration(border: Border.all(color: palette.border), borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                       child: Text(
                         isPdf ? 'PDF receipt: ${s.receiptFilename}' : 'Could not load the receipt image.',
                         style: AppTypography.body.copyWith(color: palette.textSecondary),
@@ -473,7 +479,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
                     );
                   }
                   return ClipRRect(
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                     child: InteractiveViewer(
                       maxScale: 5,
                       child: Image.memory(

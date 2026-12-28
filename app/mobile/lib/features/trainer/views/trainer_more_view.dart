@@ -5,7 +5,7 @@ import '../../../app/routes/route_names.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/animations/repsi_stagger.dart';
-import '../../../shared/widgets/repsi_card.dart';
+import '../../../shared/widgets/dash_widgets.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/widgets/my_profile_photo.dart';
 import '../../../l10n/l10n.dart';
@@ -39,9 +39,9 @@ class TrainerMoreView extends ConsumerWidget {
       (LucideIcons.messageSquare, l.messages, () => onSelectTab?.call(3)),
       (LucideIcons.users, l.myClients, () => onSelectTab?.call(1)),
       (LucideIcons.calendarDays, l.mySchedule, () => onSelectTab?.call(2)),
-      if (perms.contains('bookings.manage')) (LucideIcons.calendarCheck, 'Classes', () => push(const OwnerClassesView())),
-      (LucideIcons.listChecks, 'Workout programs', () => push(const OwnerWorkoutsView())),
-      (LucideIcons.utensils, 'Diet plans', () => push(const DietPlansView())),
+      if (perms.contains('bookings.manage')) (LucideIcons.calendarCheck, l.trainerClasses, () => push(const OwnerClassesView())),
+      (LucideIcons.listChecks, l.coachWorkouts, () => push(const OwnerWorkoutsView())),
+      (LucideIcons.utensils, l.coachDiets, () => push(const DietPlansView())),
       (LucideIcons.bell, l.commonNotifications, () => context.push(RouteNames.notifications)),
       (LucideIcons.languages, l.commonLanguage, () => LanguageSelectorSheet.show(context)),
       (LucideIcons.sunMoon, l.appearance, () => ThemeModeSheet.show(context)),
@@ -49,127 +49,50 @@ class TrainerMoreView extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          context.l10n.commonMore,
-          style: AppTypography.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
-        ),
-      ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pageHorizontalPadding,
-            vertical: 12,
-          ),
-          child: Column(
-            children: [
-              // Trainer Profile Badge
-              RepsiStaggerItem(
-                index: 0,
-                child: RepsiCard(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      const MyProfilePhoto(size: 52),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              user?.fullName ?? context.l10n.commonTrainer,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.headingSmall.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: context.palette.text,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              [user?.gymName, context.l10n.commonTrainer].whereType<String>().join(' · '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.caption.copyWith(
-                                color: context.palette.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 16, AppSpacing.pageHorizontalPadding, 24),
+          children: [
+            DashPageHeader(l.commonMore),
+            RepsiStaggerItem(
+              index: 0,
+              child: DashCard(
+                child: Row(children: [
+                  const MyProfilePhoto(size: 52),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(user?.fullName ?? l.commonTrainer,
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.headingSmall.copyWith(color: context.palette.text)),
+                      if ((user?.gymName ?? '').isNotEmpty)
+                        Text(user!.gymName!,
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodySmall.copyWith(color: context.palette.textSecondary)),
+                    ]),
                   ),
-                ),
+                ]),
               ),
-              const SizedBox(height: 20),
-
-              // Menu List (Trainer Mockup Screen 8)
-              ...List.generate(menuItems.length, (index) {
-                final (icon, title, onTap) = menuItems[index];
-                return RepsiStaggerItem(
-                  index: index + 1,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: RepsiCard(
-                      onTap: onTap,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                      child: Row(
-                        children: [
-                          Icon(icon, size: 20, color: context.palette.textSecondary),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: AppTypography.headingSmall.copyWith(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                color: context.palette.text,
-                              ),
-                            ),
-                          ),
-                          Icon(Icons.chevron_right_rounded, size: 20, color: context.palette.textMuted),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }),
-              const SizedBox(height: 12),
-
-              // Sign Out button
-              RepsiStaggerItem(
-                index: menuItems.length + 1,
-                child: RepsiCard(
-                  onTap: () async {
-                    await ref.read(authProvider.notifier).logout();
-                    if (context.mounted) {
-                      context.go(RouteNames.login);
-                    }
-                  },
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                  child: Row(
-                    children: [
-                      Icon(Icons.logout_rounded, size: 20, color: context.palette.error),
-                      const SizedBox(width: 14),
-                      Text(
-                        context.l10n.commonSignOut,
-                        style: AppTypography.headingSmall.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: context.palette.error,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            ),
+            const SizedBox(height: 14),
+            RepsiStaggerItem(
+              index: 1,
+              child: DashCard(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(children: [
+                  for (final (icon, title, onTap) in menuItems) DashListRow(icon: icon, title: title, onTap: onTap),
+                ]),
               ),
-              const SizedBox(height: 24),
-            ],
-          ),
+            ),
+            const SizedBox(height: 14),
+            TextButton.icon(
+              onPressed: () async {
+                await ref.read(authProvider.notifier).logout();
+                if (context.mounted) context.go(RouteNames.login);
+              },
+              icon: const Icon(LucideIcons.logOut, size: 18),
+              label: Text(l.commonSignOut),
+              style: TextButton.styleFrom(foregroundColor: context.palette.error, minimumSize: const Size.fromHeight(48)),
+            ),
+          ],
         ),
       ),
     );

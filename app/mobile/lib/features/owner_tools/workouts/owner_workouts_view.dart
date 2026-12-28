@@ -23,6 +23,7 @@ import '../settings/owner_tool_ui.dart';
 import 'owner_exercise_library_view.dart';
 import 'owner_program_editor_view.dart';
 import 'owner_workouts_api.dart';
+import '../../../app/theme/app_spacing.dart';
 
 final _day = DateFormat('d MMM');
 final _fullDate = DateFormat('EEE, d MMM yyyy');
@@ -184,7 +185,7 @@ class _MetricTile extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: p.cardBorder),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 18, color: AppColors.primary),
         const SizedBox(height: 10),
@@ -223,7 +224,7 @@ class _MemberRow extends StatelessWidget {
     ].join('  ·  ');
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.borderLight))),
@@ -231,7 +232,7 @@ class _MemberRow extends StatelessWidget {
           CircleAvatar(
             radius: 18,
             backgroundColor: AppColors.primary.withValues(alpha: 0.14),
-            child: Text(initial, style: AppTypography.body.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+            child: Text(initial, style: AppTypography.body.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -430,7 +431,7 @@ class _ProgramCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 12),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: p.cardBorder),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
@@ -644,7 +645,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
                 for (var i = 0; i < 5; i++)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: RepsiSkeleton(height: 44, borderRadius: BorderRadius.circular(0)),
+                    child: RepsiSkeleton(height: 44, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                   ),
               ])
             : _error != null
@@ -686,7 +687,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
       const Divider(height: 16),
       InkWell(
         onTap: _pickDate,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(children: [
@@ -805,12 +806,12 @@ class _TemplateCard extends StatelessWidget {
     final t = template;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(0), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: p.cardBorder),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          shape: const RoundedRectangleBorder(),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg))),
           tilePadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           title: Text(t.name, style: AppTypography.sectionHeading.copyWith(color: p.text, fontWeight: FontWeight.w700)),
@@ -882,13 +883,13 @@ class _ListSkeleton extends StatelessWidget {
                 Row(children: [
                   for (var i = 0; i < 2; i++) ...[
                     if (i > 0) const SizedBox(width: 10),
-                    Expanded(child: RepsiSkeleton(height: 96, borderRadius: BorderRadius.circular(0))),
+                    Expanded(child: RepsiSkeleton(height: 96, borderRadius: BorderRadius.circular(AppSpacing.radiusLg))),
                   ],
                 ]),
                 const SizedBox(height: 16),
               ],
               for (var i = 0; i < 4; i++) ...[
-                RepsiSkeleton(height: 112, borderRadius: BorderRadius.circular(0)),
+                RepsiSkeleton(height: 112, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                 const SizedBox(height: 12),
               ],
             ]),

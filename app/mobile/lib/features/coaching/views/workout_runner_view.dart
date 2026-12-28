@@ -380,7 +380,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: Colors.amber.withValues(alpha: 0.2),
-                                      borderRadius: BorderRadius.circular(0),
+                                      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                     ),
                                     child: Text(
                                       '⚡ SUPERSET ${e.groupLabel}',
@@ -394,13 +394,13 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                                 if (e.targetWeightKg != null) ...[
                                   const SizedBox(width: 8),
                                   Text('· ${e.targetWeightKg} kg',
-                                      style: AppTypography.bodySecondary.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                                      style: AppTypography.bodySecondary.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w700)),
                                 ],
                               ],
                             ),
                           const SizedBox(height: 14),
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                             child: SizedBox(
                               height: demoHeight,
                               width: double.infinity,
@@ -409,7 +409,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                                 exerciseName: e.name,
                                 height: demoHeight,
                                 width: double.infinity,
-                                borderRadius: BorderRadius.circular(0),
+                                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                 showControls: true,
                                 showBadge: true,
                                 badgeText: isRest ? 'Next Up Movement' : 'Form Guidance',
@@ -422,7 +422,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               decoration: BoxDecoration(
                                 color: AppColors.primary.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(0),
+                                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                 border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
                               ),
                               child: Row(
@@ -449,7 +449,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: Text(
                                   'Previous: ${prev['best_weight_kg']} kg × ${prev['best_reps']} reps (${prev['performed_on']})',
-                                  style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                                  style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w700),
                                 ),
                               );
                             }),
@@ -542,8 +542,8 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
                                 color: palette.surface,
-                                borderRadius: BorderRadius.circular(0),
-                                border: Border.all(color: palette.border),
+                                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                                border: palette.cardBorder,
                               ),
                               child: Row(children: [
                                 Icon(Icons.skip_next_rounded, color: palette.textMuted),
@@ -786,7 +786,7 @@ class _DoneStat extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           decoration: BoxDecoration(
             color: AppColors.inkSurface,
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             border: Border.all(color: AppColors.inkBorder),
           ),
           child: Column(children: [

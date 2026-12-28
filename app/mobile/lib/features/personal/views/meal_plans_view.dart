@@ -85,7 +85,7 @@ Future<Map<String, dynamic>?> pickFoodFromCatalog(BuildContext context, WidgetRe
                           subtitle: Text('${f['serving_label']} · ${_fmt(f['protein_g'] as num? ?? 0)}g protein',
                               style: AppTypography.caption.copyWith(color: p.textSecondary)),
                           trailing: Text('${(f['calories'] as num? ?? 0).round()} kcal',
-                              style: AppTypography.labelLarge.copyWith(color: AppColors.primary)),
+                              style: AppTypography.labelLarge.copyWith(color: context.palette.primaryDark)),
                           onTap: () => Navigator.pop(ctx, f),
                         );
                       },
@@ -363,7 +363,7 @@ class _MealCard extends StatelessWidget {
               Text(subtitle, style: AppTypography.caption.copyWith(color: p.textSecondary)),
               const SizedBox(height: 4),
               Text('${(kcal as num? ?? 0).round()} kcal · ${_fmt(protein as num? ?? 0)}g protein',
-                  style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                  style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800)),
             ]),
           ),
           IconButton(tooltip: 'Remove', onPressed: onDelete, icon: Icon(LucideIcons.trash2, size: 16, color: p.textMuted)),
@@ -373,7 +373,7 @@ class _MealCard extends StatelessWidget {
           for (final it in items.take(8))
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
               child: Text(
                 '${it['emoji'] ?? '🍽️'} ${_fmt(it['quantity'] as num? ?? 1)}× ${it['food_name']}'
                 '${kind == 'day_plan' && it['meal_slot'] != null ? ' · ${slotLabel(it['meal_slot'].toString())}' : ''}',
@@ -390,7 +390,7 @@ class _MealCard extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
             onPressed: onLog,
-            style: FilledButton.styleFrom(shape: const RoundedRectangleBorder()),
+            style: FilledButton.styleFrom(shape: const StadiumBorder()),
             icon: const Icon(LucideIcons.zap, size: 16),
             label: Text(kind == 'day_plan' ? 'Log whole day' : 'Log it'),
           ),
@@ -544,7 +544,7 @@ class _MealBuilderViewState extends ConsumerState<MealBuilderView> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(
               '${_kind == 'recipe' ? 'Per serving: ' : 'Total: '}${kcal.round()} kcal · ${pro.toStringAsFixed(0)}g P · ${carb.toStringAsFixed(0)}g C · ${fat.toStringAsFixed(0)}g F',
-              style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+              style: AppTypography.labelLarge.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             RepsiButton(text: 'Save', isFullWidth: true, isLoading: _saving, onPressed: _saving ? null : _save),
@@ -567,7 +567,7 @@ class _MealBuilderViewState extends ConsumerState<MealBuilderView> {
           Row(children: [
             InkWell(
               onTap: _pickPhoto,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               child: _photo != null
                   ? FoodThumb(imageData: _photo!.dataUrl, size: 72)
                   : Container(
@@ -575,13 +575,13 @@ class _MealBuilderViewState extends ConsumerState<MealBuilderView> {
                       height: 72,
                       decoration: BoxDecoration(
                         color: p.primarySoft,
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                         border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
                       ),
-                      child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Icon(LucideIcons.imagePlus, color: AppColors.primary),
                         SizedBox(height: 2),
-                        Text('Photo', style: TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.w700)),
+                        Text('Photo', style: TextStyle(fontSize: 11, color: context.palette.primaryDark, fontWeight: FontWeight.w700)),
                       ]),
                     ),
             ),

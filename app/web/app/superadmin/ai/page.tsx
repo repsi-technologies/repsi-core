@@ -100,7 +100,7 @@ function LimitsForm({ usage, onSaved }: { usage: Usage; onSaved: () => void }) {
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-      <p className="text-[11px] uppercase tracking-wide text-[var(--text-muted)]">{label}</p>
+      <p className="text-xs text-[var(--text-muted)]">{label}</p>
       <p className="text-2xl font-bold text-[var(--text)]">{value}</p>
       {hint && <p className="text-xs text-[var(--text-muted)] mt-1">{hint}</p>}
     </div>
@@ -142,7 +142,7 @@ export default function SuperAdminAiPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold text-[var(--text)] tracking-tight">AI Usage & Limits</h1>
+            <h1 className="text-2xl font-bold text-[var(--text)]">AI Usage & Limits</h1>
             {usage && <Badge variant={usage.config.configured ? "active" : "expiring"}>{usage.config.configured ? "Gemini connected" : "Not configured"}</Badge>}
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-1">

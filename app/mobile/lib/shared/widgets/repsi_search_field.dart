@@ -61,15 +61,17 @@ class _RepsiSearchFieldState extends State<RepsiSearchField> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      height: 42,
+      height: 48,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface : context.palette.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : context.palette.border,
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: TextField(
+        textAlignVertical: TextAlignVertical.center,
         controller: _controller,
         onChanged: widget.onChanged,
         style: AppTypography.bodyMedium.copyWith(
@@ -96,6 +98,7 @@ class _RepsiSearchFieldState extends State<RepsiSearchField> {
                   },
                 )
               : null,
+          filled: false,
           border: InputBorder.none,
           focusedBorder: InputBorder.none,
           enabledBorder: InputBorder.none,

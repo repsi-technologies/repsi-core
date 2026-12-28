@@ -27,6 +27,10 @@ class _FakeSource implements HealthDataSource {
   @override
   Future<void> revoke() async => revoked = true;
   @override
+  Future<int?> stepsBetween(DateTime start, DateTime end) async => null;
+  @override
+  String sourceKey = 'health_connect';
+  @override
   Future<List<DailyActivity>> readDays(int days) async {
     reads++;
     return [DailyActivity(day: DateTime(2026, 10, 23), steps: 4321, distanceMeters: 3000, activeCalories: 210.55)];
@@ -35,11 +39,13 @@ class _FakeSource implements HealthDataSource {
 
 class _FakeRepo implements HealthRepository {
   final List<List<DailyActivity>> uploads = [];
+  final List<String> sources = [];
   bool deleted = false;
   Object? failWith;
 
   @override
-  Future<void> upload(List<DailyActivity> days) async {
+  Future<void> upload(List<DailyActivity> days, {String source = 'health_connect'}) async {
+    sources.add(source);
     if (failWith != null) throw failWith!;
     uploads.add(days);
   }

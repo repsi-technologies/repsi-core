@@ -38,7 +38,7 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
       {
         h2: "Collect payments & manage subscriptions",
         description: "Automate billing with instant UPI, credit/debit card gateway integration, cash receipts, and direct WhatsApp invoice delivery.",
-        bullets: ["UPI & Cashfree payment integration", "Automated WhatsApp payment reminders", "GST invoice generation"],
+        bullets: ["UPI & Cashfree payment integration", "Automated WhatsApp payment reminders", "Receipts with your GSTIN"],
       },
       {
         h2: "Manage trainers & class schedules",
@@ -122,7 +122,7 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
   "gym-billing": {
     slug: "gym-billing",
     title: "Gym Billing & Invoicing Software with WhatsApp & UPI | Repsi",
-    metaDescription: "Simplify gym payments with Repsi Gym Billing Software. Collect payments via UPI, generate GST invoices, and send instant WhatsApp receipts.",
+    metaDescription: "Simplify gym payments with Repsi Gym Billing Software. Collect payments via UPI, give numbered receipts, and send instant WhatsApp receipts.",
     h1: "Gym Billing Software",
     subtitle: "Record UPI, cash and card payments and give numbered receipts.",
     keywords: ["gym billing software", "gym billing software with WhatsApp", "gym billing software with UPI payments", "gym gst invoice software"],
@@ -133,9 +133,9 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
         bullets: ["Your UPI QR code at the desk", "Payment proof from members", "Day-end cash count"],
       },
       {
-        h2: "GST Compliant Invoicing & Receipts",
-        description: "Automatically generate branded GST invoices with detailed tax breakdown and send them directly to member WhatsApp.",
-        bullets: ["Automated tax calculations (CGST/SGST)", "Digital PDF receipt generation", "Expense & income ledger tracking"],
+        h2: "Numbered Receipts with Your GSTIN",
+        description: "Give every payment a numbered receipt with your gym name and GSTIN, and send it on WhatsApp.",
+        bullets: ["Your GSTIN on every receipt", "Digital PDF receipt generation", "Expense & income ledger tracking"],
       },
     ],
     faq: [
@@ -282,7 +282,7 @@ export const FEATURES_DATA: Record<string, FeatureDetail> = {
     faq: [
       {
         question: "Can I export financial reports for tax filing?",
-        answer: "Yes, export clean Excel/CSV reports for income, expenses, GST liability, and trainer payouts anytime.",
+        answer: "Yes, export clean Excel/CSV reports for income, expenses and trainer payouts anytime.",
       },
     ],
   },

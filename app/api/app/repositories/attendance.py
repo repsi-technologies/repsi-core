@@ -9,8 +9,13 @@ class AttendanceRepository(BaseTenantRepository[Attendance]):
     def __init__(self, db: Session, workspace_id: str):
         super().__init__(Attendance, db, workspace_id)
 
+    def _today_start(self) -> datetime:
+        from app.services.membership_lifecycle import gym_midnight_utc, workspace_now  # avoids an import cycle
+        now = workspace_now(self.db, self.workspace_id)
+        return gym_midnight_utc(now, now.date()).replace(tzinfo=timezone.utc)
+
     def count_today(self) -> int:
-        today_start = datetime.combine(date.today(), datetime.min.time()).replace(tzinfo=timezone.utc)
+        today_start = self._today_start()
         return (
             self.db.query(Attendance)
             .filter(
@@ -21,7 +26,7 @@ class AttendanceRepository(BaseTenantRepository[Attendance]):
         )
 
     def count_currently_inside(self) -> int:
-        today_start = datetime.combine(date.today(), datetime.min.time()).replace(tzinfo=timezone.utc)
+        today_start = self._today_start()
         return (
             self.db.query(Attendance)
             .filter(
@@ -33,7 +38,7 @@ class AttendanceRepository(BaseTenantRepository[Attendance]):
         )
 
     def get_today_attendance(self) -> list[Attendance]:
-        today_start = datetime.combine(date.today(), datetime.min.time()).replace(tzinfo=timezone.utc)
+        today_start = self._today_start()
         items = (
             self.db.query(Attendance)
             .filter(

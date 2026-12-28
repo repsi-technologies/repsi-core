@@ -14,6 +14,7 @@ import 'widgets/broadcast_detail_page.dart';
 import 'widgets/broadcast_widgets.dart';
 import 'widgets/compose_broadcast_page.dart';
 import 'widgets/template_sheet.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Member broadcasts for owners/managers: send history with real delivery status, and message
 /// templates. Mirrors app/web/features/communications/broadcast-center.tsx.
@@ -317,7 +318,7 @@ class _TemplateCard extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
             child: Icon(channelIcon(t.channel), size: 18, color: AppColors.primary),
           ),
           const SizedBox(width: 12),

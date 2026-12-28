@@ -42,7 +42,7 @@ export function SpecularButton({
     primary:
       "bg-gradient-to-r from-[var(--primary)] to-[var(--primary-hover)] text-white shadow-lg shadow-[var(--primary)]/25 hover:shadow-xl hover:shadow-[var(--primary)]/35",
     secondary:
-      "bg-[#24272B] text-[#F7F7F5] border border-[#3A3F45] hover:border-[var(--primary)]/40",
+      "bg-[#1A5F61] text-[#F2F6F5] border border-[#2A6365] hover:border-[var(--primary)]/40",
   };
 
   const content = (

@@ -8,6 +8,7 @@ import '../../../../l10n/l10n.dart';
 import '../exercise_text.dart';
 import '../../../../app/theme/repsi_palette.dart';
 import '../exercise_media_widget.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 class ExerciseItem {
   final String id;
@@ -65,7 +66,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 4,
     defaultReps: 8,
     defaultRestSec: 90,
-    gradientColors: [Color(0xFF064E3B), Color(0xFF101918)],
+    gradientColors: [Color(0xFF064E3B), AppColors.text],
     trainerNote: 'Focus on driving your feet firm into the ground and keeping your back neutral.',
   ),
   const ExerciseItem(
@@ -86,7 +87,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 10,
     defaultRestSec: 75,
-    gradientColors: [Color(0xFF0F766E), Color(0xFF101918)],
+    gradientColors: [Color(0xFF0F766E), AppColors.text],
     trainerNote: 'Keep your elbows tucked at a 45-degree angle to protect your rotator cuffs.',
   ),
   const ExerciseItem(
@@ -108,7 +109,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 4,
     defaultReps: 6,
     defaultRestSec: 120,
-    gradientColors: [Color(0xFF1E3A8A), Color(0xFF101918)],
+    gradientColors: [Color(0xFF1E3A8A), AppColors.text],
     trainerNote: 'Add 5kg to your top set this week if depth feels comfortable.',
   ),
   const ExerciseItem(
@@ -129,7 +130,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 12,
     defaultRestSec: 60,
-    gradientColors: [Color(0xFF312E81), Color(0xFF101918)],
+    gradientColors: [Color(0xFF312E81), AppColors.text],
   ),
   const ExerciseItem(
     id: 'ex-005',
@@ -149,7 +150,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 10,
     defaultRestSec: 75,
-    gradientColors: [Color(0xFF581C87), Color(0xFF101918)],
+    gradientColors: [Color(0xFF581C87), AppColors.text],
     trainerNote: 'Avoid arching your lower back away from the bench pad.',
   ),
   const ExerciseItem(
@@ -170,7 +171,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 12,
     defaultRestSec: 60,
-    gradientColors: [Color(0xFF78350F), Color(0xFF101918)],
+    gradientColors: [Color(0xFF78350F), AppColors.text],
   ),
   const ExerciseItem(
     id: 'ex-007',
@@ -190,7 +191,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 15,
     defaultRestSec: 45,
-    gradientColors: [Color(0xFF881337), Color(0xFF101918)],
+    gradientColors: [Color(0xFF881337), AppColors.text],
   ),
   const ExerciseItem(
     id: 'ex-008',
@@ -336,7 +337,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
               height: MediaQuery.of(context).size.height * 0.88,
               decoration: BoxDecoration(
                 color: context.palette.surface,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
               ),
               child: Column(
                 children: [
@@ -351,7 +352,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                           exerciseName: item.name,
                           height: 220,
                           width: double.infinity,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
                           showControls: true,
                         ),
                         // Dark scrim for legibility of text
@@ -359,7 +360,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                           child: IgnorePointer(
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+                                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
@@ -388,7 +389,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
                                         color: Colors.black.withValues(alpha: 0.65),
-                                        borderRadius: BorderRadius.circular(0),
+                                        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                         border: Border.all(color: Colors.white30),
                                       ),
                                       child: Text(
@@ -453,7 +454,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: context.palette.surfaceSecondary,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                             border: Border.all(color: context.palette.border),
                           ),
                           child: Column(
@@ -477,7 +478,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: context.palette.primarySoft,
-                                      borderRadius: BorderRadius.circular(0),
+                                      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                       border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
                                     ),
                                     child: Text(
@@ -494,7 +495,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius: BorderRadius.circular(0),
+                                        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                         border: Border.all(color: context.palette.border),
                                       ),
                                       child: Text(
@@ -522,7 +523,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                                 decoration: BoxDecoration(
                                   color: context.palette.surfaceSecondary,
-                                  borderRadius: BorderRadius.circular(0),
+                                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                   border: Border.all(color: context.palette.border),
                                 ),
                                 child: Column(
@@ -547,7 +548,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                                 decoration: BoxDecoration(
                                   color: context.palette.surfaceSecondary,
-                                  borderRadius: BorderRadius.circular(0),
+                                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                   border: Border.all(color: context.palette.border),
                                 ),
                                 child: Column(
@@ -572,7 +573,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                                 decoration: BoxDecoration(
                                   color: context.palette.surfaceSecondary,
-                                  borderRadius: BorderRadius.circular(0),
+                                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                   border: Border.all(color: context.palette.border),
                                 ),
                                 child: Column(
@@ -601,7 +602,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
                               color: context.palette.primarySoft,
-                              borderRadius: BorderRadius.circular(0),
+                              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                               border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
                             ),
                             child: Column(
@@ -722,7 +723,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                 side: BorderSide(
                                   color: isFav ? context.palette.error.withValues(alpha: 0.3) : context.palette.border,
                                 ),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                               ),
                             ),
                           ),
@@ -751,7 +752,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                 backgroundColor: inBasket ? context.palette.primaryDark : AppColors.primary,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                               ),
                             ),
                           ),
@@ -783,7 +784,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -825,11 +826,11 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                       fillColor: context.palette.surfaceSecondary,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusInput),
                         borderSide: BorderSide(color: context.palette.border),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusInput),
                         borderSide: BorderSide(color: context.palette.border),
                       ),
                     ),
@@ -858,7 +859,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: context.palette.surfaceSecondary,
-                                  borderRadius: BorderRadius.circular(0),
+                                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                   border: Border.all(color: context.palette.border),
                                 ),
                                 child: Row(
@@ -949,7 +950,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                             },
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                       ),
                       child: Text(
                         context.l10n.saveWorkout,
@@ -989,17 +990,17 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
 
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.fitness_center_rounded, size: 14, color: Colors.white),
+                      const Icon(Icons.fitness_center_rounded, size: 14, color: AppColors.onPrimary),
                       const SizedBox(width: 6),
                       Text(
                         '${_workoutBasket.length}',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                        style: const TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w900, fontSize: 13),
                       ),
                     ],
                   ),
@@ -1017,7 +1018,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   border: Border.all(color: context.palette.border),
                   boxShadow: const [
                     BoxShadow(color: Color(0x05000000), blurRadius: 4, offset: Offset(0, 2)),
@@ -1064,7 +1065,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: isSelected ? AppColors.primary : Colors.white,
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                         border: Border.all(
                           color: isSelected ? AppColors.primary : context.palette.border,
                         ),
@@ -1073,7 +1074,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                         child: Text(
                           exerciseText(context.l10n, cat),
                           style: TextStyle(
-                            color: isSelected ? Colors.white : context.palette.textSecondary,
+                            color: isSelected ? AppColors.onPrimary : context.palette.textSecondary,
                             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -1098,7 +1099,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                         border: Border.all(color: context.palette.border),
                       ),
                       child: DropdownButtonHideUnderline(
@@ -1124,7 +1125,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                         border: Border.all(color: context.palette.border),
                       ),
                       child: DropdownButtonHideUnderline(
@@ -1153,7 +1154,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   color: context.palette.surfaceSecondary,
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                   border: Border.all(color: context.palette.border),
                 ),
                 child: Row(
@@ -1165,7 +1166,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
                             color: _selectedTab == 'all' ? Colors.white : Colors.transparent,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                             boxShadow: _selectedTab == 'all'
                                 ? const [BoxShadow(color: Color(0x0A000000), blurRadius: 2, offset: Offset(0, 1))]
                                 : null,
@@ -1189,7 +1190,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
                             color: _selectedTab == 'favorites' ? Colors.white : Colors.transparent,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                             boxShadow: _selectedTab == 'favorites'
                                 ? const [BoxShadow(color: Color(0x0A000000), blurRadius: 2, offset: Offset(0, 1))]
                                 : null,
@@ -1219,7 +1220,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
                             color: _selectedTab == 'recommended' ? Colors.white : Colors.transparent,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                             boxShadow: _selectedTab == 'recommended'
                                 ? const [BoxShadow(color: Color(0x0A000000), blurRadius: 2, offset: Offset(0, 1))]
                                 : null,
@@ -1294,7 +1295,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(0),
+                                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                 border: Border.all(color: context.palette.border),
                                 boxShadow: const [
                                   BoxShadow(color: Color(0x06000000), blurRadius: 6, offset: Offset(0, 2)),
@@ -1314,14 +1315,14 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                           exerciseName: ex.name,
                                           height: 180,
                                           width: double.infinity,
-                                          borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+                                          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
                                           showControls: true,
                                         ),
                                         Positioned.fill(
                                           child: IgnorePointer(
                                             child: DecoratedBox(
                                               decoration: BoxDecoration(
-                                                borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+                                                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
                                                 gradient: LinearGradient(
                                                   begin: Alignment.topCenter,
                                                   end: Alignment.bottomCenter,
@@ -1346,7 +1347,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                                 decoration: BoxDecoration(
                                                   color: Colors.black.withValues(alpha: 0.65),
-                                                  borderRadius: BorderRadius.circular(0),
+                                                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                                   border: Border.all(color: Colors.white24),
                                                 ),
                                                 child: Text(
@@ -1408,7 +1409,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                               decoration: BoxDecoration(
                                                 color: context.palette.surfaceSecondary,
-                                                borderRadius: BorderRadius.circular(0),
+                                                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                               ),
                                               child: Text(
                                                 exerciseText(context.l10n, ex.equipment),
@@ -1424,7 +1425,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                               decoration: BoxDecoration(
                                                 color: context.palette.surfaceSecondary,
-                                                borderRadius: BorderRadius.circular(0),
+                                                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                               ),
                                               child: Text(
                                                 exerciseText(context.l10n, ex.difficulty),
@@ -1478,8 +1479,8 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                               child: Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                                 decoration: BoxDecoration(
-                                                  color: inBasket ? context.palette.primaryDark : context.palette.primarySoft,
-                                                  borderRadius: BorderRadius.circular(0),
+                                                  color: inBasket ? AppColors.primary : context.palette.primarySoft,
+                                                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                                 ),
                                                 child: Row(
                                                   mainAxisSize: MainAxisSize.min,
@@ -1487,7 +1488,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                                     Icon(
                                                       inBasket ? Icons.check_rounded : Icons.add_rounded,
                                                       size: 14,
-                                                      color: inBasket ? Colors.white : context.palette.primaryDark,
+                                                      color: inBasket ? AppColors.onPrimary : context.palette.primaryDark,
                                                     ),
                                                     const SizedBox(width: 4),
                                                     Text(
@@ -1495,7 +1496,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                                                       style: TextStyle(
                                                         fontSize: 11,
                                                         fontWeight: FontWeight.w700,
-                                                        color: inBasket ? Colors.white : context.palette.primaryDark,
+                                                        color: inBasket ? AppColors.onPrimary : context.palette.primaryDark,
                                                       ),
                                                     ),
                                                   ],
@@ -1565,7 +1566,7 @@ class _ExerciseLibraryViewState extends ConsumerState<ExerciseLibraryView> {
                       style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44), 
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                       ),
                     ),
                   ],

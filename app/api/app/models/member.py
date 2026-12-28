@@ -57,6 +57,7 @@ class Member(Base, TimestampMixin, TenantMixin):
     gender = Column(String(20), nullable=True)
     date_of_birth = Column(Date, nullable=True)
     emergency_contact = Column(String(100), nullable=True)
+    injuries = Column(Text, nullable=True)  # what a solo trainer must work around; the client sees it too
     status = Column(Enum(MemberStatus), default=MemberStatus.ACTIVE, nullable=False, index=True)
     joined_date = Column(Date, nullable=False)
     notes = Column(Text, nullable=True)

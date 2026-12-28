@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:drawablePadding="2dp"
             android:text="0"
-            android:textColor="#FFFFB020"
+            android:textColor="#FFFFA27A"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -66,7 +66,7 @@
         android:layout_marginTop="8dp"
         android:max="100"
         android:progress="0"
-        android:progressTint="#FF22C55E" />
+        android:progressTint="#FFFF6A2B" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -87,7 +87,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="0 ml"
-            android:textColor="#FF7DD3FC"
+            android:textColor="#FF8FD6E8"
             android:textSize="12sp"
             android:textStyle="bold" />
 

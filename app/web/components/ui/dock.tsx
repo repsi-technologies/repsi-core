@@ -142,33 +142,33 @@ export function ProductDemoDock() {
   const current = tabs.find((t) => t.id === activeTab) || tabs[0];
 
   return (
-    <section className="relative bg-[#17191C] py-24 px-4 sm:px-6 lg:px-8 text-white overflow-hidden border-t border-b border-[#3A3F45]">
+    <section className="relative bg-[#0F4A4C] py-24 px-4 sm:px-6 lg:px-8 text-white overflow-hidden border-t border-b border-[#2A6365]">
       {/* Glow */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-[var(--primary)]/10 rounded-full blur-[150px] pointer-events-none" />
 
       <div className="mx-auto max-w-7xl relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[var(--primary-dark)] bg-[var(--primary)]/15 px-3.5 py-1.5 rounded-lg border border-[var(--primary)]/30 mb-4">
+          <span className="inline-block text-xs font-semibold text-[var(--primary-dark)] bg-[var(--primary)]/15 px-3.5 py-1.5 rounded-lg border border-[var(--primary)]/30 mb-4">
             Interactive Product Demo
           </span>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F7F7F5]">
+          <h2 className="text-3xl sm:text-5xl font-bold text-[#F2F6F5]">
             Your business, <span className="text-[var(--primary-dark)]">at a glance.</span>
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#9CA3AF]">
+          <p className="mt-4 text-base sm:text-lg text-[#CFE3E1]">
             Use the interactive dock below to navigate through Repsi's core modules.
           </p>
         </div>
 
         {/* Dashboard Preview Window */}
-        <div className="bg-[#24272B] border border-[#3A3F45] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#3A3F45] pb-4">
+        <div className="bg-[#1A5F61] border border-[#2A6365] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#2A6365] pb-4">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
                 <div className="w-3 h-3 rounded-full bg-red-500/80" />
                 <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
                 <div className="w-3 h-3 rounded-full bg-green-500/80" />
               </div>
-              <span className="text-xs font-mono text-[#9CA3AF] hidden sm:inline">
+              <span className="text-xs font-mono text-[#CFE3E1] hidden sm:inline">
                 repsi.io/app/{current.id}
               </span>
             </div>
@@ -196,28 +196,28 @@ export function ProductDemoDock() {
                 {current.content.metrics.map((m, idx) => (
                   <div
                     key={idx}
-                    className="bg-[#17191C] border border-[#3A3F45] p-4 rounded-xl"
+                    className="bg-[#0F4A4C] border border-[#2A6365] p-4 rounded-xl"
                   >
-                    <div className="text-xs text-[#9CA3AF] font-medium">{m.label}</div>
-                    <div className="text-2xl font-black text-white mt-1">{m.val}</div>
+                    <div className="text-xs text-[#CFE3E1] font-medium">{m.label}</div>
+                    <div className="text-2xl font-bold text-white mt-1">{m.val}</div>
                     <div className="text-xs font-semibold text-[var(--primary-dark)] mt-1">{m.sub}</div>
                   </div>
                 ))}
               </div>
 
               {/* Recent list */}
-              <div className="bg-[#17191C] border border-[#3A3F45] rounded-2xl p-4 space-y-2.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#9CA3AF] mb-3">
+              <div className="bg-[#0F4A4C] border border-[#2A6365] rounded-2xl p-4 space-y-2.5">
+                <div className="text-xs font-bold text-[#CFE3E1] mb-3">
                   Live Activity Feed
                 </div>
                 {current.content.recentItems.map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between bg-[#24272B] border border-[#3A3F45] p-3 rounded-xl"
+                    className="flex items-center justify-between bg-[#1A5F61] border border-[#2A6365] p-3 rounded-xl"
                   >
                     <div>
-                      <div className="text-sm font-bold text-[#F7F7F5]">{item.name}</div>
-                      <div className="text-xs text-[#9CA3AF]">{item.info}</div>
+                      <div className="text-sm font-bold text-[#F2F6F5]">{item.name}</div>
+                      <div className="text-xs text-[#CFE3E1]">{item.info}</div>
                     </div>
                     <span className="text-xs font-mono font-bold text-[var(--primary-dark)] bg-[var(--primary)]/15 px-2.5 py-1 rounded-md border border-[var(--primary)]/20">
                       {item.tag}
@@ -231,7 +231,7 @@ export function ProductDemoDock() {
 
         {/* Floating MacOS Style Dock */}
         <div className="mt-8 flex justify-center">
-          <div className="bg-[#24272B]/90 backdrop-blur-2xl border border-[#3A3F45] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 sm:gap-3">
+          <div className="bg-[#1A5F61]/90 backdrop-blur-2xl border border-[#2A6365] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 sm:gap-3">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -242,11 +242,11 @@ export function ProductDemoDock() {
                   className={`relative flex flex-col items-center gap-1 p-2.5 sm:px-4 sm:py-2.5 rounded-xl transition-all duration-200 cursor-pointer ${
                     isActive
                       ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-lg shadow-[var(--primary)]/30 scale-105"
-                      : "text-[#9CA3AF] hover:text-white hover:bg-[#3A3F45]/60"
+                      : "text-[#CFE3E1] hover:text-white hover:bg-[#2A6365]/60"
                   }`}
                 >
                   <Icon className="w-5 h-5" />
-                  <span className="text-[11px] font-bold tracking-tight hidden sm:block">
+                  <span className="text-xs font-bold hidden sm:block">
                     {tab.label}
                   </span>
                   {isActive && (

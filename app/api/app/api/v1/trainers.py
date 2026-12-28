@@ -40,6 +40,7 @@ from app.schemas.trainer import (
     ClientNoteCreateRequest,
     ClientNoteResponse,
 )
+from app.services import coaching_space
 from app.services.trainer import TrainerService
 
 router = APIRouter(tags=["Trainers & Training Operations"])
@@ -209,6 +210,8 @@ def get_current_trainer_schedule(
             "client_name": client_name,
             "class_id": s.class_id,
             "notes": s.notes,
+            "location": s.location,
+            "meeting_link": s.meeting_link,
             "type": "SESSION"
         })
 
@@ -717,6 +720,8 @@ def create_training_session(
         duration_minutes=data.duration_minutes,
         status=SessionStatus.SCHEDULED,
         notes=data.notes,
+        location=data.location,
+        meeting_link=coaching_space.session_link(db, tenant.workspace_id, data.online, data.meeting_link),
     )
     db.add(session_obj)
 
@@ -769,6 +774,10 @@ def update_training_session(
     if ("scheduled_at" in update_dict or "duration_minutes" in update_dict) and new_status == SessionStatus.SCHEDULED:
         _ensure_no_session_conflict(db, tenant.workspace_id, session_obj.trainer_id, new_start, new_duration,
                                     exclude_id=session_obj.id)
+    online, link = update_dict.pop("online", None), update_dict.pop("meeting_link", None)
+    if online is not None or link:
+        session_obj.meeting_link = coaching_space.session_link(
+            db, tenant.workspace_id, online is not False, link or session_obj.meeting_link)
     for k, v in update_dict.items():
         setattr(session_obj, k, v)
 

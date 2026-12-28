@@ -8,6 +8,7 @@ import '../widgets/repsi_white_logo.dart';
 import '../../core/responsive/responsive.dart';
 import 'repsi_bottom_nav.dart';
 import 'sidebar_account_card.dart';
+import '../../app/theme/app_spacing.dart';
 
 /// Layout breakpoints shared by every shell and wide-screen screen.
 class RepsiBreakpoints {
@@ -337,7 +338,7 @@ class RepsiSideNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final active = palette.text;
+    final active = palette.primaryDark;
 
     return Container(
       width: extended ? 248 : 76,
@@ -439,9 +440,9 @@ class RepsiSideNav extends StatelessWidget {
     final color = selected ? activeColor : palette.textSecondary;
     final tile = Material(
       color: selected ? palette.primarySoft : Colors.transparent,
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: extended ? 12 : 0, vertical: extended ? 9 : 11),

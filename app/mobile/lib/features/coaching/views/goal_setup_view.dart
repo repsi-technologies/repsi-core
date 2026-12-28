@@ -361,7 +361,7 @@ class _GoalCard extends StatelessWidget {
                     child: Container(
                       width: 30,
                       height: 30,
-                      decoration: BoxDecoration(color: goal.color, borderRadius: BorderRadius.circular(0)),
+                      decoration: BoxDecoration(color: goal.color, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                       child: Icon(goal.icon, size: 17, color: Colors.white),
                     ),
                   ),
@@ -557,7 +557,7 @@ class _PillChoice extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             color: selected ? AppColors.primary : palette.surface,
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             border: Border.all(color: selected ? AppColors.primary : palette.border),
           ),
           child: Row(
@@ -569,13 +569,13 @@ class _PillChoice extends StatelessWidget {
                   child: selected
                       ? const Padding(
                           padding: EdgeInsets.only(right: 6),
-                          child: Icon(Icons.check_rounded, size: 16, color: Colors.white),
+                          child: Icon(Icons.check_rounded, size: 16, color: AppColors.onPrimary),
                         )
                       : const SizedBox.shrink(),
                 ),
               Text(label,
                   style: AppTypography.bodySmall.copyWith(
-                      fontWeight: FontWeight.w600, color: selected ? Colors.white : palette.text)),
+                      fontWeight: FontWeight.w600, color: selected ? AppColors.onPrimary : palette.text)),
             ],
           ),
         ),

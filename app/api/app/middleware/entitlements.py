@@ -7,6 +7,8 @@ from app.core.saas_catalog import ADDONS
 from app.middleware.tenant import get_current_tenant, TenantContext
 from app.services.billing import BillingService
 from app.models.billing import SubscriptionStatus
+from app.models.user import Workspace
+from app.services import tool_access
 from app.services.saas_billing import entitlements_for, saas_capacity_error, saas_subscription_if_enabled
 
 def require_feature(feature_key: str):
@@ -31,6 +33,12 @@ def require_feature(feature_key: str):
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Workspace context required for entitlement verification."
             )
+
+        tool = tool_access.FEATURE_TOOLS.get(feature_key)
+        ws = db.get(Workspace, tenant.workspace_id) if tool else None
+        off = tool_access.refusal(db, ws, tool, tenant.role) if ws is not None else None
+        if off:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=off)
 
         saas = saas_subscription_if_enabled(db, tenant.workspace_id)
         if saas is not None:
@@ -98,6 +106,9 @@ def require_feature(feature_key: str):
 
 def has_addon(db: Session, workspace_id: Optional[str], feature_key: str) -> bool:
     """Whether a gym may use a tool sold as an extra. Always true while online billing is off."""
+    tool = tool_access.FEATURE_TOOLS.get(feature_key)
+    if tool and tool_access.is_off(db, workspace_id, tool):
+        return False  # a super admin's block wins over the plan
     sub = saas_subscription_if_enabled(db, workspace_id)
     return sub is None or entitlements_for(db, sub)["features"].get(feature_key, False)
 

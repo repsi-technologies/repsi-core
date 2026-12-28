@@ -145,7 +145,7 @@ class RepsiPalette extends ThemeExtension<RepsiPalette> {
     badgeFrozenFg: AppColors.badgeFrozenFg,
     badgeCancelledBg: AppColors.badgeCancelledBg,
     badgeCancelledFg: AppColors.badgeCancelledFg,
-    shadow: Color(0x14101114),
+    shadow: Color(0x140F3336),
   );
 
   static const dark = RepsiPalette(
@@ -192,7 +192,7 @@ class RepsiPalette extends ThemeExtension<RepsiPalette> {
     badgeFrozenFg: AppColors.darkInfo,
     badgeCancelledBg: AppColors.darkInfoSoft,
     badgeCancelledFg: AppColors.darkInfo,
-    shadow: Color(0x66000000),
+    shadow: Color(0x59041314),
   );
 
   @override
@@ -256,4 +256,9 @@ extension RepsiPaletteContext on BuildContext {
   RepsiPalette get palette => Theme.of(this).extension<RepsiPalette>() ?? RepsiPalette.light;
 
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
+}
+
+extension RepsiCardBorder on RepsiPalette {
+  /// White cards on the pale ground need no outline; dark cards do.
+  Border? get cardBorder => background.computeLuminance() > 0.5 ? null : Border.all(color: border);
 }

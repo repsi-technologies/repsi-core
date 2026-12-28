@@ -43,7 +43,7 @@ class AuthOptions extends StatelessWidget {
           leadingIcon: Container(
             width: 26,
             height: 26,
-            color: Colors.white,
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: const GoogleLogoIcon(size: 16),
           ),
@@ -114,7 +114,7 @@ class _SmallOption extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           visualDensity: VisualDensity.standard,
           side: BorderSide(color: p.borderStrong),
-          shape: const RoundedRectangleBorder(),
+          shape: const StadiumBorder(),
         ),
         // One line on every phone and in every language: it shrinks a little before it would wrap.
         child: FittedBox(

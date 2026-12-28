@@ -78,10 +78,10 @@ class TrainerHomeView extends ConsumerWidget {
                       Text(firstName.isEmpty ? l.commonTrainer : firstName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.heading.copyWith(fontSize: 26, fontWeight: FontWeight.w800, color: palette.text)),
+                          style: AppTypography.heading.copyWith(color: palette.text)),
                     ]),
                   ),
-const NotificationBell(),
+                  const NotificationBell(),
                 ]),
               ),
               const SizedBox(height: 16),
@@ -89,13 +89,14 @@ const NotificationBell(),
               RepsiStaggerItem(
                 index: i++,
                 child: PhotoBanner(
-                  photo: 'assets/images/goals/strength.jpg',
+                  photo: 'assets/images/goals/trainer.jpg',
+                  minHeight: 168,
                   padding: const EdgeInsets.all(18),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(DateFormat.MMMMEEEEd(L10n.localeName).format(now),
                         style: AppTypography.caption.copyWith(color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w600)),
                     const SizedBox(height: 14),
-                    Row(children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       _HeroStat(value: schedule.hasValue ? '${today.where((s) => s.isScheduled).length}' : '–', label: l.sessionsToday,
                           onTap: () => onSelectTab?.call(2)),
                       _HeroStat(value: clients.hasValue ? '${clients.value!.length}' : '–', label: l.activeClients,
@@ -184,7 +185,7 @@ const NotificationBell(),
                             final c = rows[n];
                             final clientName = c['name'] as String? ?? '';
                             return InkWell(
-                              borderRadius: BorderRadius.circular(0),
+                              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                                   builder: (_) => TrainerClientDetailView(client: clientArgs(c)))),
                               child: SizedBox(
@@ -233,7 +234,7 @@ class UnreadBadge extends StatelessWidget {
           height: 22,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
+          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
           child: Text(count > 99 ? '99+' : '$count',
               style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
         ),
@@ -261,7 +262,7 @@ class SessionTile extends StatelessWidget {
         Container(
           width: 64,
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(0)),
+          decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
           child: Column(children: [
             Text(DateFormat.jm(L10n.localeName).format(s.scheduledAt),
                 textAlign: TextAlign.center,
@@ -283,7 +284,7 @@ class SessionTile extends StatelessWidget {
             // Under the title, not trailing: Indic status words are too wide for a 320px row.
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
               child: Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -306,7 +307,7 @@ class _HeroStat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -316,7 +317,7 @@ class _HeroStat extends StatelessWidget {
                 curve: Curves.easeOutBack,
                 builder: (_, v, child) => Transform.scale(scale: v, alignment: Alignment.centerLeft, child: child),
                 child: Text(value,
-                    style: AppTypography.heading.copyWith(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
+                    style: AppTypography.heading.copyWith(color: Colors.white, fontSize: 34)),
               ),
               Text(label,
                   maxLines: 2,
@@ -336,7 +337,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         Expanded(
-          child: Text(title, style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: context.palette.text)),
+          child: Text(title, style: AppTypography.headingMedium.copyWith(fontSize: 20, color: context.palette.text)),
         ),
         TextButton(onPressed: onAction, child: Text(action)),
       ]);
@@ -354,8 +355,8 @@ class _InlineNote extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(0),
-        border: Border.all(color: palette.border),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: Theme.of(context).brightness == Brightness.dark ? Border.all(color: palette.border) : null,
       ),
       child: Row(children: [
         Expanded(child: Text(text, style: AppTypography.bodySmall.copyWith(color: palette.textSecondary))),
@@ -381,12 +382,12 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
       if (isClockedIn) {
         await ref.read(staffApiProvider).checkOut();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Clocked out of coaching shift.')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.dutyEnded)));
         }
       } else {
         await ref.read(staffApiProvider).checkIn();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Clocked in for coaching shift!')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.dutyStarted)));
         }
       }
       ref.invalidate(myShiftProvider);
@@ -424,13 +425,13 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: isClockedIn ? const Color(0xFF10B981).withValues(alpha: 0.15) : palette.surfaceSecondary,
-                      borderRadius: BorderRadius.circular(0),
+                      color: isClockedIn ? context.palette.success.withValues(alpha: 0.15) : palette.surfaceSecondary,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                     ),
                     child: Icon(
                       LucideIcons.clock3,
                       size: 20,
-                      color: isClockedIn ? const Color(0xFF10B981) : palette.textSecondary,
+                      color: isClockedIn ? context.palette.success : palette.textSecondary,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -442,7 +443,7 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
                           children: [
                             Flexible(
                               child: Text(
-                                isClockedIn ? 'On Floor Duty' : 'Off Duty',
+                                isClockedIn ? context.l10n.dutyOn : context.l10n.dutyOff,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.headingSmall.copyWith(
@@ -458,7 +459,7 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
                               height: 8,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: isClockedIn ? const Color(0xFF10B981) : palette.textMuted,
+                                color: isClockedIn ? context.palette.success : palette.textMuted,
                               ),
                             ),
                           ],
@@ -466,8 +467,8 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
                         const SizedBox(height: 2),
                         Text(
                           isClockedIn
-                              ? 'Active since ${DateFormat.jm().format(active.checkIn.toLocal())}'
-                              : 'Mark your attendance for coaching shift',
+                              ? context.l10n.dutySince(DateFormat.jm().format(active.checkIn.toLocal()))
+                              : context.l10n.dutyHint,
                           style: AppTypography.caption.copyWith(color: palette.textSecondary, fontSize: 12),
                         ),
                       ],
@@ -484,7 +485,7 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
                 children: [
                   Expanded(
                     child: RepsiButton(
-                      text: isClockedIn ? 'Clock Out' : 'Clock In for Duty',
+                      text: isClockedIn ? context.l10n.dutyEnd : context.l10n.dutyStart,
                       variant: isClockedIn ? RepsiButtonVariant.outline : RepsiButtonVariant.primary,
                       isLoading: _busy,
                       leadingIcon: Icon(isClockedIn ? LucideIcons.logOut : LucideIcons.logIn, size: 16),
@@ -494,11 +495,11 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
                   if (canMarkMemberAttendance) ...[
                     const SizedBox(width: 10),
                     IconButton.filledTonal(
-                      tooltip: 'Mark Member Attendance',
+                      tooltip: context.l10n.markMemberAttendance,
                       style: IconButton.styleFrom(
                         backgroundColor: AppColors.primary.withValues(alpha: 0.12),
                         minimumSize: const Size(48, 48),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
                       ),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const QrAttendanceView(staffScanner: true)),

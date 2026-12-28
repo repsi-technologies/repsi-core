@@ -1,10 +1,11 @@
 import json
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Literal, Optional
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -31,6 +32,7 @@ from app.schemas.organization import (
     TeamMemberOut,
     TeamMemberUpdate,
 )
+from app.services import coaching_space
 from app.services.auth import AuthService
 from app.services.organization import ONBOARDING_STEPS, OrganizationService
 
@@ -107,6 +109,32 @@ def save_setup(data: SetupChoicesIn, user: User = Depends(get_current_user), db:
     ws = _require_onboarding_ws(db, user)
     OrganizationService(db).save_setup_choices(ws, data.managed_features, data.trainers_needed)
     return _state(db, user)
+
+
+class CoachingIn(BaseModel):
+    """Everything a solo trainer needs to start; the rest can be filled in later."""
+    name: Optional[str] = Field(default=None, max_length=120)  # defaults to "<their name> Coaching"
+    phone: str = Field(min_length=4, max_length=32)
+    phone_country: str = Field(default="IN", min_length=2, max_length=2)
+    city: Optional[str] = Field(default=None, max_length=100)
+    specialization: Optional[str] = Field(default=None, max_length=150)
+    experience: Optional[str] = Field(default=None, max_length=100)
+    bio: Optional[str] = Field(default=None, max_length=2000)
+    default_meeting_link: Optional[str] = Field(default=None, max_length=500)
+    timezone: str = Field(default="Asia/Kolkata", max_length=64)
+
+
+@onboarding_router.post("/coaching")
+def create_coaching_space(data: CoachingIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """"I am a trainer": their own space in one step, with a 14-day trial."""
+    try:
+        ZoneInfo(data.timezone)
+    except Exception:
+        raise HTTPException(status_code=422, detail="Unknown time zone.")
+    ws, created = coaching_space.create(
+        db, user, data.name, data.phone, data.phone_country.upper(), data.city, data.specialization, data.experience,
+        data.bio, data.default_meeting_link, data.timezone)
+    return {"created": created, "workspace_id": ws.id, "session": AuthService(db).issue_session(user, ws.id)}
 
 
 class AdvanceRequest(BaseModel):

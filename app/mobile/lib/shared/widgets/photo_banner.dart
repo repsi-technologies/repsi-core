@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// A gym photo behind the top of a dashboard. The photo drifts in slowly once, then rests; it stays
-/// still when the phone asks for less motion. Text on it is white.
+import '../../app/theme/app_colors.dart';
+
+/// A gym photo behind the top of a dashboard, with round corners and a deep teal tint. The photo
+/// drifts in slowly once, then rests; it stays still when the phone asks for less motion. Text on
+/// it is white.
 class PhotoBanner extends StatefulWidget {
   final String photo;
   final Alignment alignment;
@@ -38,9 +41,10 @@ class _PhotoBannerState extends State<PhotoBanner> with SingleTickerProviderStat
   }
 
   @override
-  Widget build(BuildContext context) => ClipRect(
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(28),
         child: ColoredBox(
-          color: const Color(0xFF111111),
+          color: AppColors.ink,
           child: Stack(children: [
             Positioned.fill(
               child: ScaleTransition(
@@ -59,7 +63,7 @@ class _PhotoBannerState extends State<PhotoBanner> with SingleTickerProviderStat
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xF2111111), Color(0xB3111111), Color(0x66111111)],
+                    colors: [Color(0xF20F3336), Color(0xCC0F3F42), Color(0x730F4A4C)],
                     stops: [0, 0.55, 1],
                   ),
                 ),

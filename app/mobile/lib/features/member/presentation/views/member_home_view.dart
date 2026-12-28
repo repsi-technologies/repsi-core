@@ -1,3 +1,8 @@
+import '../../../coach/coach_api.dart' show injuriesProvider;
+import '../../../coach/views/coach_client_view.dart' show editInjuries;
+import '../../../personal/views/mode_toggle.dart';
+import '../../../coach/views/form_checks_view.dart';
+import '../../../coach/views/my_sessions_view.dart';
 import 'dart:async';
 
 import '../../../../core/widget/home_widget_sync.dart';
@@ -90,6 +95,7 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
     if (user == null || user.hasGym) return;
     try {
       final gyms = await ref.read(authServiceProvider).getMyWorkspaces();
+      if (worksSomewhere(gyms)) return; // they chose Personal with the switch above
       final gym = gyms.where((g) {
         final role = '${g['role'] ?? ''}'.toUpperCase();
         return role == 'USER' || role == 'MEMBER';
@@ -181,23 +187,29 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
     void openTrainerPlan() => _push(const WorkoutPlanView());
     final actions = [
       if (hasGym) ...[
-        (LucideIcons.qrCode, l.myPass, () => _push(const QrAttendanceView())),
-        (LucideIcons.receipt, 'Fees', () => _push(const MembershipPaymentsView())),
+        if (!user!.inCoachingSpace) (LucideIcons.qrCode, l.myPass, () => _push(const QrAttendanceView())),
+        (LucideIcons.receipt, context.l10n.uiFees, () => _push(const MembershipPaymentsView())),
         (LucideIcons.userRound, l.myTrainer, () => _push(const MyTrainerView())),
-        (LucideIcons.clipboardList, 'Trainer plan', openTrainerPlan),
+        (LucideIcons.video, l.coachMySessions, () => _push(const MySessionsView())),
+        if (user.inCoachingSpace) (LucideIcons.scanEye, l.coachFormChecks, () => _push(const FormChecksView())),
+        if (user.inCoachingSpace) (LucideIcons.heartPulse, l.coachInjuries, () async {
+          final mine = await ref.read(injuriesProvider('me').future).then<String?>((v) => v, onError: (_) => null);
+          if (context.mounted) await editInjuries(context, ref, 'me', mine);
+        }),
+        (LucideIcons.clipboardList, context.l10n.uiTrainerPlan, openTrainerPlan),
         (LucideIcons.salad, l.dietPlan, () => _push(const TrainerDietPlanView())),
-        (LucideIcons.calendarDays, 'Classes', () => _push(const MemberClassesView())),
-        (LucideIcons.calendarHeart, 'Events', () => _push(const EventsView(manage: false))),
+        if (!user.inCoachingSpace) (LucideIcons.calendarDays, context.l10n.trainerClasses, () => _push(const MemberClassesView())),
+        (LucideIcons.calendarHeart, context.l10n.uiEvents, () => _push(const EventsView(manage: false))),
       ],
-      (LucideIcons.footprints, 'Start Walk', () => _push(const RecordView(initialKind: ActivityKind.walk))),
-      (LucideIcons.zap, 'Start Run', () => _push(const RecordView(initialKind: ActivityKind.run))),
-      (LucideIcons.dumbbell, 'Gym Workout', () => _push(const ActivityLoggerView())),
-      (LucideIcons.utensils, 'Log Food', widget.onOpenNutrition ?? () => _push(const PersonalNutritionView())),
-      (LucideIcons.heartPulse, 'Health Data', () => _push(const HealthStepsView())),
-      (LucideIcons.trendingUp, 'Progress', widget.onOpenProgress ?? () => _push(const MemberActivityView())),
+      (LucideIcons.footprints, context.l10n.uiStartWalk, () => _push(const RecordView(initialKind: ActivityKind.walk))),
+      (LucideIcons.zap, context.l10n.uiStartRun, () => _push(const RecordView(initialKind: ActivityKind.run))),
+      (LucideIcons.dumbbell, context.l10n.uiGymWorkout, () => _push(const ActivityLoggerView())),
+      (LucideIcons.utensils, context.l10n.uiLogFood, widget.onOpenNutrition ?? () => _push(const PersonalNutritionView())),
+      (LucideIcons.heartPulse, context.l10n.uiHealthData, () => _push(const HealthStepsView())),
+      (LucideIcons.trendingUp, context.l10n.uiProgress, widget.onOpenProgress ?? () => _push(const MemberActivityView())),
       (LucideIcons.brainCircuit, l.aiCoach, widget.onOpenAiCoach ?? () => _push(const AiWorkoutCoachView())),
-      (LucideIcons.shoppingBag, 'Shop', () => _push(const PartnerShopView())),
-      if (!hasGym) (LucideIcons.building2, 'Join a Gym', () => _push(const JoinGymView())),
+      (LucideIcons.shoppingBag, context.l10n.uiShop, () => _push(const PartnerShopView())),
+      if (!hasGym) (LucideIcons.building2, context.l10n.uiJoinGym, () => _push(const JoinGymView())),
     ];
     Widget hero(bool wide) => _PersonalHomeHeroSection(
           onStartWorkout: () => _push(const ActivityLoggerView()),
@@ -245,7 +257,7 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.heading
-                                  .copyWith(fontSize: 26, fontWeight: FontWeight.w800, color: palette.text),
+                                  .copyWith(color: palette.text),
                             ),
                           ],
                         ),
@@ -255,6 +267,7 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                const ModeToggle(),
                 // Gym modules first when the member belongs to one: goal/plan, fees, attendance.
                 if (hasGym && wide) ...[
                   RepsiStaggerItem(
@@ -262,12 +275,11 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Expanded(flex: 6, child: _CoachingSection(onOpenWorkouts: openTrainerPlan)),
                       const SizedBox(width: 20),
-                      const Expanded(
+                      Expanded(
                         flex: 5,
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          _MembershipCard(),
-                          SizedBox(height: 16),
-                          _AttendanceCard(),
+                          const _MembershipCard(),
+                          if (!(user?.inCoachingSpace ?? false)) ...[const SizedBox(height: 16), const _AttendanceCard()],
                         ]),
                       ),
                     ]),
@@ -277,8 +289,11 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
                   RepsiStaggerItem(index: i++, child: _CoachingSection(onOpenWorkouts: openTrainerPlan)),
                   const SizedBox(height: 12),
                   RepsiStaggerItem(index: i++, child: const _MembershipCard()),
-                  const SizedBox(height: 12),
-                  RepsiStaggerItem(index: i++, child: const _AttendanceCard()),
+                  // A trainer's client has no gym door to check in at.
+                  if (!(user?.inCoachingSpace ?? false)) ...[
+                    const SizedBox(height: 12),
+                    RepsiStaggerItem(index: i++, child: const _AttendanceCard()),
+                  ],
                   const SizedBox(height: 20),
                 ],
                 RepsiStaggerItem(index: i++, child: hero(wide)),
@@ -338,7 +353,7 @@ class _QuickAction extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: palette.primarySoft, borderRadius: BorderRadius.circular(0)),
+              decoration: BoxDecoration(color: palette.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
               child: Icon(icon, color: AppColors.primary, size: 20),
             ),
             const SizedBox(height: 8),
@@ -452,15 +467,7 @@ class _AssignedHomeCard extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          gradient: LinearGradient(
-            colors: [
-              AppColors.primary,
-              AppColors.primary.withValues(alpha: 0.85),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-
+          color: AppColors.ink,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,7 +479,7 @@ class _AssignedHomeCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(0),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -480,7 +487,7 @@ class _AssignedHomeCard extends StatelessWidget {
                       const Icon(LucideIcons.brainCircuit, size: 12, color: Colors.white),
                       const SizedBox(width: 4),
                       Text(
-                        program.badge?.toUpperCase() ?? 'ASSIGNED PLAN',
+                        program.badge ?? context.l10n.uiAssignedPlan,
                         style: const TextStyle(
                             color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.5),
                       ),
@@ -514,16 +521,16 @@ class _AssignedHomeCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(0),
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.play_arrow_rounded, color: AppColors.primary, size: 18),
+                  const Icon(Icons.play_arrow_rounded, color: AppColors.onPrimary, size: 18),
                   const SizedBox(width: 6),
-                  const Text('Start Workout',
-                      style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w800)),
+                  Text(context.l10n.uiStartWorkout,
+                      style: TextStyle(color: AppColors.onPrimary, fontSize: 13, fontWeight: FontWeight.w800)),
                 ],
               ),
             ),
@@ -548,8 +555,7 @@ class _SetGoalCard extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          gradient:
-              const LinearGradient(colors: AppColors.inkGradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
+          color: AppColors.ink,
         ),
         child: Row(
           children: [
@@ -567,14 +573,14 @@ class _SetGoalCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: AppColors.energyGradient),
-                      borderRadius: BorderRadius.circular(0),
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text(l.setMyGoal,
-                          style: AppTypography.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+                          style: AppTypography.bodySmall.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.w700)),
                       const SizedBox(width: 6),
-                      const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
+                      const Icon(Icons.arrow_forward_rounded, color: AppColors.onPrimary, size: 16),
                     ]),
                   ),
                 ],
@@ -647,7 +653,7 @@ class _MembershipCard extends ConsumerWidget {
                   color: expired
                       ? context.palette.errorSoft
                       : (soon ? context.palette.warningSoft : context.palette.successSoft),
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 ),
                 child: Text(
                   expired
@@ -673,18 +679,18 @@ class _MembershipCard extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: context.palette.warningSoft,
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 ),
                 child: Row(children: [
                   Icon(LucideIcons.receipt, size: 16, color: context.palette.warningDark),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('â‚¹${due.toStringAsFixed(0)} fee due',
+                    child: Text('₹${NumberFormat.decimalPattern('en_IN').format(due.round())} fee due',
                         style: AppTypography.bodySmall
                             .copyWith(fontWeight: FontWeight.w700, color: context.palette.warningDark)),
                   ),
-                  Text('Pay now',
-                      style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  Text(context.l10n.uiPayNow,
+                      style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: context.palette.primaryDark)),
                   const Icon(LucideIcons.chevronRight, size: 16, color: AppColors.primary),
                 ]),
               ),
@@ -1021,7 +1027,7 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
                 ),
                 TextButton(
                   onPressed: () => ref.read(personalFitnessProvider.notifier).syncOfflineQueue(),
-                  child: const Text('Sync Now'),
+                  child: Text(context.l10n.uiSyncNow),
                 ),
               ],
             ),
@@ -1040,7 +1046,8 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
                   activeMinutes: activeMin,
                   calories: calories,
                   waterMl: waterMl,
-                  startLabel: todayWorkout != null ? 'Start ${todayWorkout['day_name']}' : 'Start Workout',
+                  waterGoal: waterGoal,
+                  startLabel: todayWorkout != null ? context.l10n.uiStartNamed('${todayWorkout['day_name']}') : context.l10n.uiStartWorkout,
                   onStart: onStartWorkout,
                   onSteps: onOpenHealth,
                 ),
@@ -1065,6 +1072,9 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
                   onAddWater: onAddWater,
                   onSteps: onOpenHealth,
                   onViewAll: onOpenProgress,
+                  caloriesEaten: (summary['calories_consumed'] as num?)?.round() ?? 0,
+                  calorieGoal: (summary['calorie_goal'] as num?)?.round() ?? 2000,
+                  onFood: onOpenNutrition,
                 ),
                 const SizedBox(height: 16),
                 RecentActivityCard(onSeeAll: onOpenHistory, onRecord: onOpenActivity),
@@ -1079,7 +1089,8 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
             activeMinutes: activeMin,
             calories: calories,
             waterMl: waterMl,
-            startLabel: todayWorkout != null ? 'Start ${todayWorkout['day_name']}' : 'Start Workout',
+            waterGoal: waterGoal,
+            startLabel: todayWorkout != null ? context.l10n.uiStartNamed('${todayWorkout['day_name']}') : context.l10n.uiStartWorkout,
             onStart: onStartWorkout,
             onSteps: onOpenHealth,
           ),
@@ -1099,6 +1110,9 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
             onAddWater: onAddWater,
             onSteps: onOpenHealth,
             onViewAll: onOpenProgress,
+            caloriesEaten: (summary['calories_consumed'] as num?)?.round() ?? 0,
+            calorieGoal: (summary['calorie_goal'] as num?)?.round() ?? 2000,
+            onFood: onOpenNutrition,
           ),
           const SizedBox(height: 18),
           RecentActivityCard(onSeeAll: onOpenHistory, onRecord: onOpenActivity),

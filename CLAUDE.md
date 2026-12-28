@@ -4,6 +4,7 @@ Multi-tenant gym management SaaS. Monorepo:
 
 - `app/api` — FastAPI + SQLAlchemy 2 + Pydantic 2. SQLite in tests/dev, PostgreSQL in production.
 - `app/web` — Next.js 16 (App Router) + React 19 + Tailwind 4 + Radix UI. Public site, gym pages (`/site/[slug]`), tablet check-in (`/kiosk`), plan checkout (`/pay`) and the super admin control center only. No sign-in and no gym/member dashboard: those live in Flutter, and `middleware.ts` redirects old addresses to my.repsi.app. See `app/web/AGENTS.md`: this Next.js differs from training data; read `app/web/node_modules/next/dist/docs/` before writing Next code.
+- `app/company` — repsitechnologies.in, the Repsi Technologies company site. Small static Next.js app, no API; released on its own. See its README.
 - `app/mobile` (Flutter: Android, iOS, web at my.repsi.app) — the whole product for owners, staff, trainers, members and personal users. `app/desktop` (Tauri) is a window onto my.repsi.app.
 
 ## Independent mode (personal fitness without a gym)
@@ -21,7 +22,8 @@ Users can use REPSI with no gym workspace. Details: `docs/INDEPENDENT_FITNESS_IM
 
 - API tests: `cd app/api && .venv/Scripts/python.exe -m pytest -q` (`uv run pytest` where `uv` is on PATH)
 - Web lint / types / build: `cd app/web && npx eslint . && npx tsc --noEmit && npm run build`
-- Web end-to-end: `cd app/web && npx playwright test` (starts a scratch SQLite API and `next dev`; never uses `app/api/.env`'s database). Report: `npx playwright show-report`.
+- Company site: `cd app/company && npx eslint . && npx tsc --noEmit && npm run build` (dev on port 3100)
+- Web end-to-end: `cd app/web && npx playwright test` (builds the site, then starts it with a scratch SQLite API; never uses `app/api/.env`'s database). Report: `npx playwright show-report`.
 - Background jobs: `cd app/api && python -m scripts.run_jobs --list`; backups: `python -m scripts.backup`. See `docs/RUNBOOK_OPERATIONS.md`.
 - Schema changes go through `app/api/app/core/migrations.py` (additive only; there is no Alembic history).
 

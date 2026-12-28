@@ -58,12 +58,6 @@ class RepsiAppBar extends ConsumerWidget implements PreferredSizeWidget {
       ),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkBackground : context.palette.background,
-        border: Border(
-          bottom: BorderSide(
-            color: isDark ? AppColors.darkBorder : context.palette.border,
-            width: 1,
-          ),
-        ),
       ),
       child: Row(
         children: [
@@ -95,7 +89,7 @@ class RepsiAppBar extends ConsumerWidget implements PreferredSizeWidget {
                           height: 28,
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                           ),
                           alignment: Alignment.center,
                           child: Text(
@@ -103,7 +97,7 @@ class RepsiAppBar extends ConsumerWidget implements PreferredSizeWidget {
                                 ? currentWorkspace!.name[0].toUpperCase()
                                 : 'R',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppColors.onPrimary,
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
                             ),
@@ -208,7 +202,7 @@ class RepsiAppBar extends ConsumerWidget implements PreferredSizeWidget {
                         child: Text(
                           unreadCount > 9 ? '9+' : '$unreadCount',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.onPrimary,
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
                           ),
@@ -331,14 +325,14 @@ class RepsiAppBar extends ConsumerWidget implements PreferredSizeWidget {
                               : (isDark
                                   ? AppColors.darkSurfaceElevated
                                   : context.palette.surfaceSubtle),
-                          borderRadius: BorderRadius.circular(0),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           ws.name.isNotEmpty ? ws.name[0].toUpperCase() : 'R',
                           style: TextStyle(
                             color: isSelected
-                                ? Colors.white
+                                ? AppColors.onPrimary
                                 : (isDark
                                     ? AppColors.darkTextPrimary
                                     : context.palette.textPrimary),

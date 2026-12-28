@@ -98,8 +98,8 @@ class _RepsiButtonState extends State<RepsiButton> with SingleTickerProviderStat
     _controller.reverse();
   }
 
-  /// Solid buttons are black in light mode and white in dark mode, so their icon always takes the
-  /// label's colour; other variants keep an accent colour the caller chose.
+  /// On a solid button the icon always takes the label's colour; other variants keep an accent colour
+  /// the caller chose.
   Widget _icon(Widget icon, Color color) {
     final solid = widget.variant == RepsiButtonVariant.primary || widget.variant == RepsiButtonVariant.destructive;
     if (solid && icon is Icon) return Icon(icon.icon, size: icon.size, color: color);
@@ -142,20 +142,20 @@ class _RepsiButtonState extends State<RepsiButton> with SingleTickerProviderStat
 
     switch (widget.variant) {
       case RepsiButtonVariant.primary:
-        bgColor = isDark ? Colors.white : AppColors.ink;
-        fgColor = isDark ? AppColors.ink : Colors.white;
+        bgColor = isDark ? AppColors.darkPrimary : AppColors.primary;
+        fgColor = AppColors.onPrimary;
         break;
       case RepsiButtonVariant.secondary:
-        bgColor = isDark ? AppColors.darkSurfaceElevated : context.palette.surfaceSubtle;
+        bgColor = isDark ? AppColors.darkSurfaceElevated : AppColors.tealSoft;
         fgColor = isDark ? AppColors.darkText : context.palette.text;
         break;
       case RepsiButtonVariant.outline:
         bgColor = Colors.transparent;
         fgColor = isDark ? AppColors.darkText : context.palette.text;
-        borderSide = BorderSide(color: isDark ? AppColors.darkBorderStrong : context.palette.text, width: 1);
+        borderSide = BorderSide(color: context.palette.borderStrong, width: 1.5);
         break;
       case RepsiButtonVariant.destructive:
-        bgColor = context.palette.error;
+        bgColor = AppColors.error;
         fgColor = Colors.white;
         break;
       case RepsiButtonVariant.ghost:
@@ -194,7 +194,7 @@ class _RepsiButtonState extends State<RepsiButton> with SingleTickerProviderStat
               color: isDisabled && !widget.isLoading
                   ? (isDark ? AppColors.darkTextMuted : context.palette.textMuted)
                   : fgColor,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),

@@ -31,14 +31,23 @@ class RouteNames {
   static const String selectRole = '/auth/select-role';
   static const String selectWorkspace = '/auth/select-workspace';
 
-  /// Sign-up for one journey: `gym_owner` or `independent`.
-  static String signupAs(String accountType) =>
-      Uri(path: signup, queryParameters: {'as': accountType == 'gym_owner' ? 'owner' : 'individual'}).toString();
+  /// Sign-up for one journey: `gym_owner`, `trainer`, `member` (joins a gym next) or `independent`.
+  static String signupAs(String accountType) => Uri(path: signup, queryParameters: {
+        'as': switch (accountType) { 'gym_owner' => 'owner', 'trainer' || 'member' => accountType, _ => 'individual' },
+      }).toString();
+
+  /// The journey named by `?as=` on the sign-up page.
+  static String signupJourney(String? as) =>
+      switch (as) { 'owner' => 'gym_owner', 'trainer' || 'member' => as!, _ => 'independent' };
 
   // Role dashboards
   static const String userDashboard = '/member/dashboard';
   static const String trainerDashboard = '/trainer/dashboard';
   static const String ownerDashboard = '/dashboard';
+
+  /// A solo trainer's own space, and the page that creates it.
+  static const String coachDashboard = '/coach/dashboard';
+  static const String coachSetup = '/coach/setup';
   static const String adminDashboard = '/admin/dashboard';
 
   /// `base?from=<target>` for a page the user asked for before they were signed in.

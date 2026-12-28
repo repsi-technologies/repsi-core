@@ -890,9 +890,16 @@ def get_all_global_users(
     return results
 
 
+class DeleteUserConfirmRequest(BaseModel):
+    confirmation_name: str
+    admin_password: str
+    reason: str
+
+
 @router.delete("/users/{user_id}")
 def delete_user_permanently(
     user_id: str,
+    req: DeleteUserConfirmRequest,
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db)
 ):
@@ -902,13 +909,20 @@ def delete_user_permanently(
         raise HTTPException(status_code=404, detail="User not found.")
     if target_user.is_superadmin and target_user.id == admin_user.id:
         raise HTTPException(status_code=400, detail="Cannot delete your own super admin account.")
+    # Permanent: the admin's password and the person's name, typed out, like deleting a gym or a member.
+    if not verify_password(req.admin_password, admin_user.hashed_password):
+        raise HTTPException(status_code=401, detail="Super Admin password verification failed.")
+    if req.confirmation_name.strip().lower() != (target_user.full_name or target_user.email).strip().lower():
+        raise HTTPException(status_code=400, detail="The name you typed does not match this account.")
+    if db.query(WorkspaceMember.id).filter(WorkspaceMember.user_id == user_id, WorkspaceMember.role == UserRole.OWNER).first():
+        raise HTTPException(status_code=409, detail="This user owns a gym. Delete or hand over the gym first.")
 
     user_email = target_user.email
 
     # Log audit event
     log_audit_event(
         db, admin_user.id, "PERMANENT_DELETE_USER",
-        f"Permanently deleted user '{user_email}' (ID: {user_id})"
+        f"Permanently deleted user '{user_email}' (ID: {user_id}). Reason: {req.reason}"
     )
 
     # Remove workspace memberships

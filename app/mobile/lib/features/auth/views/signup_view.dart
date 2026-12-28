@@ -135,7 +135,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
   Future<void> _google() async {
     setState(() => _error = null);
     FocusScope.of(context).unfocus();
-    final ok = await ref.read(authProvider.notifier).loginWithGoogle(accountType: widget.accountType);
+    final ok = await ref.read(authProvider.notifier).loginWithGoogle(accountType: serverAccountType(widget.accountType));
     if (ok && mounted) goAfterSignup(context, ref.read(authProvider), widget.accountType);
   }
 
@@ -179,7 +179,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
           emailCode: code,
-          accountType: widget.accountType,
+          accountType: serverAccountType(widget.accountType)!,
         );
     if (ok && mounted) goAfterSignup(context, ref.read(authProvider), widget.accountType);
   }
@@ -197,6 +197,8 @@ class _SignupViewState extends ConsumerState<SignupView> {
     final link = isDark ? AppColors.darkPrimaryLight : p.primaryDark;
 
     final (title, subtitle) = switch (_step) {
+      _Step.choose when widget.accountType == 'trainer' => (context.l10n.coachSignupTitle, context.l10n.coachSignupText),
+      _Step.choose when widget.accountType == 'member' => (context.l10n.memberSignupTitle, context.l10n.memberSignupText),
       _Step.choose => _owner
           ? (
               'Create your gym account',
@@ -215,7 +217,12 @@ class _SignupViewState extends ConsumerState<SignupView> {
       },
       child: AuthLayout(
         photoHeader: _step == _Step.choose,
-        audience: _owner ? AuthAudience.owner : AuthAudience.personal,
+        audience: switch (widget.accountType) {
+          'gym_owner' => AuthAudience.owner,
+          'trainer' => AuthAudience.trainer,
+          'member' => AuthAudience.everyone,
+          _ => AuthAudience.personal,
+        },
         leading: _step == _Step.choose
             ? null
             : _StepBack(onPressed: () => _go(_step == _Step.emailCode ? _Step.emailDetails : _Step.choose)),
@@ -243,7 +250,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_step == _Step.choose) ...[
+            if (_step == _Step.choose && const {'gym_owner', 'independent'}.contains(widget.accountType)) ...[
               AuthAudienceSwitch(
                 value: _owner ? AuthAudience.owner : AuthAudience.personal,
                 onChanged: loading || _sending

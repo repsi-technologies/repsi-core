@@ -8,6 +8,7 @@ from urllib.parse import quote
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
+from app.services.membership_lifecycle import workspace_today
 from app.core.audit import record_audit
 from app.core.rate_limit import enforce_rate_limit
 from app.core.database import get_db
@@ -127,7 +128,7 @@ def record_payment(
         tax_amount=0.0,
         total_amount=data.amount,
         status="paid",
-        due_date=date.today(),
+        due_date=workspace_today(db, tenant.workspace_id),
         notes=f"Auto-generated receipt for {data.method.value.upper()} payment"
     )
     db.add(invoice)
@@ -840,7 +841,7 @@ def test_dues_reminder(
 
     user = db.get(User, tenant.user_id)
     first = ((user.full_name or "").split() or ["there"])[0] if user else "there"
-    sample = {"first_name": first, "amount": finance_ops.money(1500), "due_date": date.today().strftime("%d %b %Y")}
+    sample = {"first_name": first, "amount": finance_ops.money(1500), "due_date": workspace_today(db, tenant.workspace_id).strftime("%d %b %Y")}
     preview = preview_copy(db, tenant.workspace_id, "payment_due", sample, getattr(user, "preferred_language", None))
     db.add(Notification(workspace_id=tenant.workspace_id, user_id=tenant.user_id,
                         title=f"[Test] {preview['subject']}"[:255], message=preview["body"], is_read=False))

@@ -10,6 +10,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_time.dart';
 import '../data/personal_repository.dart';
 import '../providers/personal_provider.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// Today's water: every glass logged (remove a wrong one), quick and custom amounts, and the goal.
 Future<void> showWaterEditSheet(BuildContext context) => showModalBottomSheet<void>(
@@ -17,7 +18,7 @@ Future<void> showWaterEditSheet(BuildContext context) => showModalBottomSheet<vo
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: context.palette.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(0))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet))),
       builder: (_) => const _WaterEditSheet(),
     );
 
@@ -148,7 +149,7 @@ class _WaterEditSheetState extends ConsumerState<_WaterEditSheet> {
         ]),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
           child: LinearProgressIndicator(
             value: _goal > 0 ? (_total / _goal).clamp(0.0, 1.0) : 0,
             minHeight: 10,

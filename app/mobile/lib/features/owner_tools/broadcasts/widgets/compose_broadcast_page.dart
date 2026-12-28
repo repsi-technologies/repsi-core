@@ -13,6 +13,7 @@ import '../../../../shared/widgets/repsi_card.dart';
 import '../../../../shared/widgets/repsi_text_field.dart';
 import '../data/broadcasts_api.dart';
 import 'broadcast_widgets.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 /// Full-screen composer. Shows the live audience size from POST /broadcasts/preview and asks for
 /// confirmation with that count before POST /broadcasts. Pops with the created [Broadcast].
@@ -338,9 +339,9 @@ class _ComposeBroadcastPageState extends ConsumerState<ComposeBroadcastPage> {
 InputDecoration _decoration(BuildContext context, String label) => InputDecoration(
       labelText: label,
       isDense: true,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput)),
       enabledBorder:
-          OutlineInputBorder(borderRadius: BorderRadius.circular(0), borderSide: BorderSide(color: context.palette.border)),
+          OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput), borderSide: BorderSide(color: context.palette.border)),
     );
 
 class _AudienceSummary extends StatelessWidget {
@@ -374,7 +375,7 @@ class _AudienceSummary extends StatelessWidget {
       duration: const Duration(milliseconds: 150),
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(0)),
+        decoration: BoxDecoration(color: p.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${pr.recipientCount}', style: AppTypography.display.copyWith(color: p.text, fontSize: 28, height: 1)),

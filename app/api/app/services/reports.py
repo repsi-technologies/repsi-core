@@ -179,7 +179,7 @@ def memberships(db: Session, ws: str, f: ReportFilters) -> dict:
                      "lapsed": expired, "cancelled": cancelled})
     by_plan: dict[str, int] = defaultdict(int)
     plans = {p.id: p.name for p in db.scalars(select(MembershipPlan).where(MembershipPlan.workspace_id == ws)).all()}
-    today = date.today()
+    today = datetime.now(_tz(db, ws)).date()
     for m in periods:
         if m.status == MemberStatus.ACTIVE and m.start_date <= today <= m.end_date:
             by_plan[plans.get(m.plan_id, "Unknown")] += 1

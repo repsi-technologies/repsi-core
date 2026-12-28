@@ -45,11 +45,11 @@ const EXTRAS = ["crm", "website", "diet", "classes", "broadcasts", "ai_insights"
 export function FeaturesView() {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-[var(--surface)] text-[var(--text)]">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text)]">
       <MarketingNav />
       <main>
-        <section className="mx-auto max-w-[1240px] px-5 pb-12 pt-16 sm:px-8 sm:pt-20">
-          <h1 className="max-w-4xl text-[clamp(2.75rem,5.4vw,4.5rem)]">{t("marketing_features.hero_title", "Everything the front desk does, in one place")}</h1>
+        <section className="mx-auto max-w-[1200px] px-5 pb-12 pt-10 sm:px-6 sm:pt-16">
+          <h1 className="max-w-4xl text-[clamp(2.75rem,6.5vw,5rem)]">{t("marketing_features.hero_title", "Everything the front desk does, in one place")}</h1>
           <p className="mt-5 max-w-2xl text-lg text-[var(--text-secondary)]">
             {t("marketing_features.hero_subtitle", "Check-in, members, payments and reports come with Basic. Add a CRM, a website or classes only if your gym needs them.")}
           </p>
@@ -60,8 +60,8 @@ export function FeaturesView() {
         </section>
 
         {BASIC.map((f, i) => (
-          <section key={f.id} aria-labelledby={`feature-${f.id}`} className="border-t border-[var(--border)]">
-            <div className={cn("mx-auto grid max-w-[1240px] items-center gap-8 px-5 py-14 sm:px-8 sm:py-20 lg:gap-16", i % 2 ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
+          <section key={f.id} aria-labelledby={`feature-${f.id}`} >
+            <div className={cn("mx-auto grid max-w-[1200px] items-center gap-8 px-5 py-14 sm:px-6 sm:py-20 lg:gap-16", i % 2 ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
               <div className={cn(i % 2 === 1 && "lg:order-2")}>
                 <h2 id={`feature-${f.id}`} className="text-4xl sm:text-5xl">{f.title}</h2>
                 <p className="mt-4 text-lg text-[var(--text-secondary)]">{f.text}</p>
@@ -71,24 +71,24 @@ export function FeaturesView() {
                   ))}
                 </ul>
               </div>
-              <div className="border border-[var(--border)]">
-                <Image src={`/images/product/${f.id}.webp`} alt={`${f.title} in REPSI, with a demo gym's data`} width={1800} height={1125} sizes="(min-width: 1024px) 700px, 100vw" className="h-auto w-full" />
+              <div className="overflow-hidden rounded-[28px] bg-[var(--primary)] pl-5 pt-5 sm:rounded-[40px] sm:pl-8 sm:pt-8">
+                <Image src={`/images/product/${f.id}.webp`} alt={`${f.title} in REPSI, with a demo gym's data`} width={1800} height={1125} sizes="(min-width: 1024px) 700px, 100vw" className="h-auto w-full rounded-tl-[18px]" />
               </div>
             </div>
           </section>
         ))}
 
-        <section aria-labelledby="extras-title" className="border-t border-[var(--border)] bg-[var(--background)]">
-          <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-24">
+        <section aria-labelledby="extras-title" className="bg-[var(--background)]">
+          <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-6 sm:py-24">
             <h2 id="extras-title" className="text-4xl sm:text-5xl">Extras, when you need them</h2>
             <p className="mt-4 max-w-2xl text-lg text-[var(--text-secondary)]">Each one is priced on its own. Try them all during the 14-day trial.</p>
             <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {EXTRAS.map((code) => {
                 const extra = FLEX_CATALOG.addons.find((a) => a.code === code);
                 return extra && (
-                  <li key={code} className="border border-[var(--border)] bg-[var(--surface)]">
+                  <li key={code} className="overflow-hidden rounded-[28px] bg-[var(--surface)]">
                     <FeaturePicture code={code} />
-                    <div className="border-t border-[var(--border)] p-5">
+                    <div className="p-5">
                       <h3 className="text-lg font-semibold">{extra.name}</h3>
                       <p className="mt-1 text-[var(--text-secondary)]">{extra.about}</p>
                     </div>

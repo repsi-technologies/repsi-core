@@ -201,7 +201,7 @@ class _AiConnectionViewState extends ConsumerState<AiConnectionView> {
                       selected: i == _preset,
                       showCheckmark: false,
                       selectedColor: AppColors.primary,
-                      labelStyle: AppTypography.caption.copyWith(color: i == _preset ? Colors.white : p.text, fontWeight: FontWeight.w700),
+                      labelStyle: AppTypography.caption.copyWith(color: i == _preset ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w700),
                       onSelected: (_) => _choose(i),
                     ),
                 ]),

@@ -16,6 +16,7 @@ import '../../../app/theme/repsi_palette.dart';
 enum AuthAudience {
   everyone('assets/images/sign_in_gym.webp', Alignment(0, -0.4)),
   owner('assets/images/auth_owner.webp', Alignment(-0.1, -0.3)),
+  trainer('assets/images/goals/trainer.jpg', Alignment(0, -0.4)),
   personal('assets/images/auth_personal.webp', Alignment(0, -0.5));
 
   const AuthAudience(this.photo, this.at);
@@ -25,11 +26,13 @@ enum AuthAudience {
   String title(BuildContext c) => switch (this) {
         everyone => c.l10n.authPhotoTitle,
         owner => c.l10n.authOwnerTitle,
+        trainer => c.l10n.startTrainer,
         personal => c.l10n.authMeTitle,
       };
   String text(BuildContext c) => switch (this) {
         everyone => c.l10n.authPhotoText,
         owner => c.l10n.authOwnerText,
+        trainer => c.l10n.startTrainerText,
         personal => c.l10n.authMeText,
       };
 }
@@ -51,11 +54,15 @@ class AuthAudienceSwitch extends StatelessWidget {
           selected: on,
           child: InkWell(
             onTap: onChanged == null || on ? null : () => onChanged!(a),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3, color: on ? AppColors.primary : p.border))),
+              decoration: BoxDecoration(
+                color: on ? p.surface : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(icon, size: 18, color: on ? p.text : p.textSecondary),
                 const SizedBox(width: 8),
@@ -70,10 +77,14 @@ class AuthAudienceSwitch extends StatelessWidget {
       );
     }
 
-    return Row(children: [
-      option(AuthAudience.owner, Icons.storefront_rounded, context.l10n.authForOwner),
-      option(AuthAudience.personal, Icons.directions_run_rounded, context.l10n.authForMe),
-    ]);
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: p.surfaceHover, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
+      child: Row(children: [
+        option(AuthAudience.owner, Icons.storefront_rounded, context.l10n.authForOwner),
+        option(AuthAudience.personal, Icons.directions_run_rounded, context.l10n.authForMe),
+      ]),
+    );
   }
 }
 
@@ -101,7 +112,7 @@ class AuthLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final canvas = isDark ? AppColors.darkBackground : context.palette.surface;
+    final canvas = isDark ? AppColors.darkBackground : context.palette.background;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -206,8 +217,12 @@ class AuthPhotoPanel extends StatelessWidget {
     final pad = compact ? AppSpacing.xxl : 48.0;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: compact ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-      child: ColoredBox(
-        color: Colors.black,
+      child: Material(
+        color: AppColors.ink,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: compact
+            ? const BorderRadius.vertical(bottom: Radius.circular(AppSpacing.radiusSheet))
+            : const BorderRadius.horizontal(right: Radius.circular(AppSpacing.radiusSheet)),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -231,7 +246,7 @@ class AuthPhotoPanel extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   stops: [0, 0.28, 0.45, 1],
-                  colors: [Color(0xB3000000), Color(0x00000000), Color(0x1A000000), Color(0xE6000000)],
+                  colors: [Color(0xB30F3336), Color(0x000F3336), Color(0x1A0F3336), Color(0xE60F3336)],
                 ),
               ),
             ),
@@ -343,8 +358,8 @@ class AuthHeading extends StatelessWidget {
           child: Text(
             title,
             style: AppTypography.display.copyWith(
-              fontSize: 34,
-              height: 1.1,
+              fontSize: 30,
+              height: 1.15,
               fontWeight: FontWeight.w700,
               color: isDark ? AppColors.darkText : context.palette.text,
             ),

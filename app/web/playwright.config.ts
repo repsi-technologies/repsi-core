@@ -7,7 +7,8 @@ import path from "node:path";
  * End-to-end tests against a scratch stack:
  * - API on 127.0.0.1:8000 with a throwaway SQLite file under e2e/.tmp (never the developer's .env
  *   database), test OTPs, no provider keys, seeded with random-password accounts (scripts/e2e_seed.py).
- * - Next dev server on :3000, which proxies /api/v1 to that API.
+ * - The built site on :3000, which proxies /api/v1 to that API. Built, not `next dev`: live reload can refresh a
+ *   page in the middle of a one-time sign-in and use its code twice.
  * Set E2E_REUSE_SERVERS=1 to reuse servers you already started.
  */
 const API_DIR = path.resolve(__dirname, "../api");
@@ -61,6 +62,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: "http://localhost:3000",
+    channel: process.env.E2E_CHANNEL, // "msedge" on a PC without Playwright's own Chromium
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "off",
@@ -81,11 +83,11 @@ export default defineConfig({
       stderr: "pipe",
     },
     {
-      command: "npm run dev",
+      command: "npm run build && npm run start",
       url: "http://localhost:3000/login",
       env: { REMOTE_API_URL: "http://127.0.0.1:8000/api/v1", NEXT_TELEMETRY_DISABLED: "1" },
       reuseExistingServer: reuse,
-      timeout: 240_000,
+      timeout: 420_000,
       stdout: "ignore",
       stderr: "pipe",
     },

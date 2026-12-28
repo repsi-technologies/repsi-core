@@ -345,11 +345,11 @@ export default function ContentAndGrowthAdminPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border)] pb-6">
         <div>
-          <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-xs text-[var(--success-foreground)] font-bold mb-1">
             <Sparkles className="w-4 h-4" />
             <span>Growth & Content System</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">
             Content & Growth Engine
           </h1>
           <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
@@ -378,10 +378,10 @@ export default function ContentAndGrowthAdminPage() {
           <Link
             href="/partners"
             target="_blank"
-            className="px-3 py-1.5 rounded-lg bg-[var(--primary)]/20 border border-emerald-500/30 hover:bg-[var(--primary-hover)]/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 transition-colors"
+            className="px-3 py-1.5 rounded-lg bg-[var(--primary)]/20 border border-[var(--border)] hover:bg-[var(--primary-hover)]/30 text-xs font-semibold text-[var(--success-foreground)] flex items-center gap-1.5 transition-colors"
           >
             <span>Live Partners</span>
-            <ExternalLink className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+            <ExternalLink className="w-3 h-3 text-[var(--success-foreground)]" />
           </Link>
         </div>
       </div>
@@ -450,7 +450,7 @@ export default function ContentAndGrowthAdminPage() {
                 value={blogSearch}
                 onChange={(e) => setBlogSearch(e.target.value)}
                 placeholder="Filter blogs by title or category..."
-                className="w-full h-9 pl-9 pr-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full h-9 pl-9 pr-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
               />
             </div>
 
@@ -465,7 +465,7 @@ export default function ContentAndGrowthAdminPage() {
 
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-xl">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[var(--background)] text-[var(--text-muted)] border-b border-[var(--border)] uppercase tracking-wider font-semibold text-[10px]">
+              <thead className="bg-[var(--background)] text-[var(--text-muted)] border-b border-[var(--border)] font-semibold text-xs">
                 <tr>
                   <th className="p-3.5 pl-5">Article</th>
                   <th className="p-3.5">Category</th>
@@ -479,15 +479,15 @@ export default function ContentAndGrowthAdminPage() {
                 {filteredBlogs.map((b) => (
                   <tr key={b.id} className="hover:bg-[var(--surface-secondary)] transition-colors">
                     <td className="p-3.5 pl-5 max-w-md">
-                      <div className="font-bold text-[var(--text)] text-sm hover:text-emerald-400 transition-colors">
+                      <div className="font-bold text-[var(--text)] text-sm hover:text-[var(--success-foreground)] transition-colors">
                         {b.title}
                       </div>
-                      <div className="text-[11px] text-[var(--text-muted)] font-mono">
+                      <div className="text-xs text-[var(--text-muted)] font-mono">
                         repsi.app/blog/{b.slug}
                       </div>
                     </td>
                     <td className="p-3.5">
-                      <span className="px-2 py-0.5 rounded bg-[var(--surface-secondary)] text-[var(--text)] font-medium text-[11px]">
+                      <span className="px-2 py-0.5 rounded bg-[var(--surface-secondary)] text-[var(--text)] font-medium text-xs">
                         {b.category}
                       </span>
                     </td>
@@ -495,14 +495,14 @@ export default function ContentAndGrowthAdminPage() {
                       <span
                         className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase ${
                           b.status === "published"
-                            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                            : "bg-amber-500/20 text-amber-700 dark:text-amber-300"
+                            ? "bg-[var(--success-soft)] text-[var(--success-foreground)]"
+                            : "bg-[var(--warning-soft)] text-[var(--warning-foreground)]"
                         }`}
                       >
                         {b.status}
                       </span>
                     </td>
-                    <td className="p-3.5 text-[var(--text-muted)] font-mono text-[11px]">
+                    <td className="p-3.5 text-[var(--text-muted)] font-mono text-xs">
                       {b.publishDate}
                     </td>
                     <td className="p-3.5 text-[var(--text)] font-mono">
@@ -526,7 +526,7 @@ export default function ContentAndGrowthAdminPage() {
                       </button>
                       <button
                         onClick={() => handleDeleteBlog(b.id)}
-                        className="p-1.5 rounded bg-rose-950/40 hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 transition-colors cursor-pointer"
+                        className="p-1.5 rounded bg-[var(--error-soft)] hover:bg-[var(--error-soft)] text-[var(--error-foreground)] transition-colors cursor-pointer"
                         title="Delete Article"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -550,7 +550,7 @@ export default function ContentAndGrowthAdminPage() {
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <div>
                 <h2 className="text-lg font-bold text-[var(--text)] flex items-center gap-2">
-                  <Briefcase className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <Briefcase className="w-4 h-4 text-[var(--success-foreground)]" />
                   <span>Active Job Postings ({jobs.length})</span>
                 </h2>
                 <p className="text-xs text-[var(--text-muted)]">Manage indexable positions on repsi.app/careers</p>
@@ -572,13 +572,13 @@ export default function ContentAndGrowthAdminPage() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold uppercase">
+                      <span className="px-2 py-0.5 rounded bg-[var(--success-soft)] text-[var(--success-foreground)] text-xs font-bold uppercase">
                         {job.department}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase ${
                           job.status === "published"
-                            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-[var(--success-soft)] text-[var(--success-foreground)]"
                             : "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
                         }`}
                       >
@@ -587,8 +587,8 @@ export default function ContentAndGrowthAdminPage() {
                     </div>
 
                     <h3 className="text-sm font-bold text-[var(--text)]">{job.title}</h3>
-                    <p className="text-[11px] text-[var(--text-muted)] line-clamp-2">{job.description}</p>
-                    <div className="text-[11px] text-[var(--text-muted)] font-mono pt-1">
+                    <p className="text-xs text-[var(--text-muted)] line-clamp-2">{job.description}</p>
+                    <div className="text-xs text-[var(--text-muted)] font-mono pt-1">
                       {job.location} • {job.experience}
                     </div>
                   </div>
@@ -596,7 +596,7 @@ export default function ContentAndGrowthAdminPage() {
                   <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
                     <button
                       onClick={() => handleToggleJobStatus(job.id, job.status)}
-                      className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] underline cursor-pointer"
+                      className="text-xs text-[var(--text-muted)] hover:text-[var(--text)] underline cursor-pointer"
                     >
                       {job.status === "published" ? "Close Position" : "Republish"}
                     </button>
@@ -626,7 +626,7 @@ export default function ContentAndGrowthAdminPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold text-[var(--text)] flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <UserCheck className="w-4 h-4 text-[var(--success-foreground)]" />
                   <span>Applicant Recruitment Pipeline ({applications.length})</span>
                 </h2>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -654,7 +654,7 @@ export default function ContentAndGrowthAdminPage() {
 
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-xl">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--background)] text-[var(--text-muted)] border-b border-[var(--border)] uppercase tracking-wider font-semibold text-[10px]">
+                <thead className="bg-[var(--background)] text-[var(--text-muted)] border-b border-[var(--border)] font-semibold text-xs">
                   <tr>
                     <th className="p-3.5 pl-5">Candidate</th>
                     <th className="p-3.5">Applied Role</th>
@@ -676,8 +676,8 @@ export default function ContentAndGrowthAdminPage() {
                       <tr key={app.id} className="hover:bg-[var(--surface-secondary)] transition-colors">
                         <td className="p-3.5 pl-5 font-semibold text-[var(--text)]">
                           <div>{app.applicantName}</div>
-                          <div className="text-[11px] text-[var(--text-muted)]">{app.email}</div>
-                          <div className="text-[10px] text-[var(--text-muted)] font-mono">{app.phone}</div>
+                          <div className="text-xs text-[var(--text-muted)]">{app.email}</div>
+                          <div className="text-xs text-[var(--text-muted)] font-mono">{app.phone}</div>
                         </td>
                         <td className="p-3.5 text-[var(--text)] font-medium">
                           {app.jobTitle}
@@ -686,7 +686,7 @@ export default function ContentAndGrowthAdminPage() {
                           {app.experienceYears}
                         </td>
                         <td className="p-3.5 space-y-1">
-                          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 bg-[var(--background)] px-2 py-0.5 rounded border border-[var(--border)]">
+                          <span className="inline-flex items-center gap-1 text-xs text-[var(--success-foreground)] bg-[var(--background)] px-2 py-0.5 rounded border border-[var(--border)]">
                             📄 {app.resumeFileName}
                           </span>
                           {app.portfolioUrl && (
@@ -695,21 +695,21 @@ export default function ContentAndGrowthAdminPage() {
                                 href={app.portfolioUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-[10px] text-[var(--text-muted)] hover:text-emerald-400 underline"
+                                className="text-xs text-[var(--text-muted)] hover:text-[var(--success-foreground)] underline"
                               >
                                 Portfolio Link ↗
                               </a>
                             </div>
                           )}
                         </td>
-                        <td className="p-3.5 text-[var(--text-muted)] font-mono text-[11px]">
+                        <td className="p-3.5 text-[var(--text-muted)] font-mono text-xs">
                           {app.appliedAt}
                         </td>
                         <td className="p-3.5 pr-5">
                           <select
                             value={app.status}
                             onChange={(e) => handleUpdateApplicationStatus(app.id, e.target.value as any)}
-                            className="bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-semibold"
+                            className="bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--ring)] font-semibold"
                           >
                             <option value="new">New</option>
                             <option value="screening">Screening</option>
@@ -738,7 +738,7 @@ export default function ContentAndGrowthAdminPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold text-[var(--text)] flex items-center gap-2">
-                  <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <Users className="w-4 h-4 text-[var(--success-foreground)]" />
                   <span>Partner Accounts & Applications ({partners.length})</span>
                 </h2>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -766,7 +766,7 @@ export default function ContentAndGrowthAdminPage() {
 
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-xl">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--background)] text-[var(--text-muted)] border-b border-[var(--border)] uppercase tracking-wider font-semibold text-[10px]">
+                <thead className="bg-[var(--background)] text-[var(--text-muted)] border-b border-[var(--border)] font-semibold text-xs">
                   <tr>
                     <th className="p-3.5 pl-5">Partner Profile</th>
                     <th className="p-3.5">Category</th>
@@ -782,27 +782,27 @@ export default function ContentAndGrowthAdminPage() {
                     <tr key={p.id} className="hover:bg-[var(--surface-secondary)] transition-colors">
                       <td className="p-3.5 pl-5">
                         <div className="font-bold text-[var(--text)]">{p.company}</div>
-                        <div className="text-[11px] text-[var(--text-muted)]">{p.name} ({p.email})</div>
-                        <div className="text-[10px] text-[var(--text-muted)] font-mono">{p.phone}</div>
+                        <div className="text-xs text-[var(--text-muted)]">{p.name} ({p.email})</div>
+                        <div className="text-xs text-[var(--text-muted)] font-mono">{p.phone}</div>
                       </td>
                       <td className="p-3.5">
-                        <span className="px-2 py-0.5 rounded bg-[var(--surface-secondary)] text-[var(--text)] font-medium text-[11px]">
+                        <span className="px-2 py-0.5 rounded bg-[var(--surface-secondary)] text-[var(--text)] font-medium text-xs">
                           {p.partnerType}
                         </span>
                       </td>
                       <td className="p-3.5 space-y-0.5">
-                        <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{p.referralCode}</div>
-                        <div className="text-[10px] text-[var(--text-muted)] font-mono truncate max-w-[180px]">
+                        <div className="font-mono font-bold text-[var(--success-foreground)]">{p.referralCode}</div>
+                        <div className="text-xs text-[var(--text-muted)] font-mono truncate max-w-[180px]">
                           {p.referralUrl}
                         </div>
                       </td>
                       <td className="p-3.5 font-mono">
                         <div>{p.signups} signups ({p.clicks} clicks)</div>
-                        <div className="text-emerald-600 dark:text-emerald-400 font-bold">{p.paidCustomers} paid gyms</div>
+                        <div className="text-[var(--success-foreground)] font-bold">{p.paidCustomers} paid gyms</div>
                       </td>
                       <td className="p-3.5 font-mono">
                         <div>₹{p.revenueGenerated.toLocaleString()} rev</div>
-                        <div className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                        <div className="text-[var(--success-foreground)] font-semibold">
                           ₹{p.commissionEarned.toLocaleString()} comm ({p.commissionRate}%)
                         </div>
                       </td>
@@ -810,10 +810,10 @@ export default function ContentAndGrowthAdminPage() {
                         <span
                           className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase ${
                             p.status === "active"
-                              ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                              ? "bg-[var(--success-soft)] text-[var(--success-foreground)]"
                               : p.status === "pending"
-                              ? "bg-amber-500/20 text-amber-700 dark:text-amber-300"
-                              : "bg-rose-500/20 text-rose-700 dark:text-rose-300"
+                              ? "bg-[var(--warning-soft)] text-[var(--warning-foreground)]"
+                              : "bg-[var(--error-soft)] text-[var(--error-foreground)]"
                           }`}
                         >
                           {p.status}
@@ -823,7 +823,7 @@ export default function ContentAndGrowthAdminPage() {
                         {p.status === "pending" && (
                           <button
                             onClick={() => handleApprovePartner(p.id)}
-                            className="px-2.5 py-1 rounded bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-[11px] font-bold cursor-pointer"
+                            className="px-2.5 py-1 rounded bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer"
                           >
                             Approve & Activate
                           </button>
@@ -833,8 +833,8 @@ export default function ContentAndGrowthAdminPage() {
                             onClick={() => handleTogglePartnerSuspension(p.id, p.status)}
                             className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
                               p.status === "suspended"
-                                ? "bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40"
-                                : "bg-[var(--surface-secondary)] text-[var(--text-muted)] hover:text-rose-400"
+                                ? "bg-[var(--success-soft)] text-[var(--success-foreground)] border border-[var(--border)]"
+                                : "bg-[var(--surface-secondary)] text-[var(--text-muted)] hover:text-[var(--error-foreground)]"
                             }`}
                           >
                             {p.status === "suspended" ? "Unsuspend" : "Suspend Code"}
@@ -853,7 +853,7 @@ export default function ContentAndGrowthAdminPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold text-[var(--text)] flex items-center gap-2">
-                  <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <DollarSign className="w-4 h-4 text-[var(--success-foreground)]" />
                   <span>Referral Attribution Orders & Commission States</span>
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -864,7 +864,7 @@ export default function ContentAndGrowthAdminPage() {
 
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-xl">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--background)] text-[var(--text-muted)] border-b border-[var(--border)] uppercase tracking-wider font-semibold text-[10px]">
+                <thead className="bg-[var(--background)] text-[var(--text-muted)] border-b border-[var(--border)] font-semibold text-xs">
                   <tr>
                     <th className="p-3.5 pl-5">Customer Gym</th>
                     <th className="p-3.5">Partner Attributed</th>
@@ -879,27 +879,27 @@ export default function ContentAndGrowthAdminPage() {
                     <tr key={ref.id} className="hover:bg-[var(--surface-secondary)] transition-colors">
                       <td className="p-3.5 pl-5">
                         <div className="font-bold text-[var(--text)]">{ref.gymName}</div>
-                        <div className="text-[10px] text-[var(--text-muted)] font-mono">{ref.customerEmail}</div>
+                        <div className="text-xs text-[var(--text-muted)] font-mono">{ref.customerEmail}</div>
                       </td>
                       <td className="p-3.5">
                         <div className="font-semibold text-[var(--text)]">{ref.partnerName}</div>
-                        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">Code: {ref.partnerCode}</div>
+                        <div className="text-xs text-[var(--success-foreground)] font-mono">Code: {ref.partnerCode}</div>
                       </td>
                       <td className="p-3.5 font-mono">
                         <div>{ref.planName} (₹{ref.planAmount.toLocaleString()})</div>
-                        <div className="text-[10px] text-[var(--text-muted)]">{ref.orderId}</div>
+                        <div className="text-xs text-[var(--text-muted)]">{ref.orderId}</div>
                       </td>
-                      <td className="p-3.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <td className="p-3.5 font-mono font-bold text-[var(--success-foreground)]">
                         ₹{ref.commissionAmount.toFixed(2)}
                       </td>
-                      <td className="p-3.5 text-[var(--text-muted)] font-mono text-[11px]">
+                      <td className="p-3.5 text-[var(--text-muted)] font-mono text-xs">
                         {ref.purchaseDate}
                       </td>
                       <td className="p-3.5 pr-5">
                         <select
                           value={ref.status}
                           onChange={(e) => handleUpdateReferralStatus(ref.id, e.target.value as any)}
-                          className="bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] px-2 py-1 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-semibold"
+                          className="bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--ring)] font-semibold"
                         >
                           <option value="pending">Pending (14d hold)</option>
                           <option value="confirmed">Confirmed</option>
@@ -920,7 +920,7 @@ export default function ContentAndGrowthAdminPage() {
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <div>
                 <h3 className="text-base font-bold text-[var(--text)] flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <Sliders className="w-4 h-4 text-[var(--success-foreground)]" />
                   <span>Partner Commission Rules & Fraud Protection Settings</span>
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -929,7 +929,7 @@ export default function ContentAndGrowthAdminPage() {
               </div>
 
               {settingsSaved && (
-                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                <span className="text-xs text-[var(--success-foreground)] font-bold flex items-center gap-1">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Settings Saved!</span>
                 </span>
@@ -944,7 +944,7 @@ export default function ContentAndGrowthAdminPage() {
                     type="number"
                     value={settings.starterRate}
                     onChange={(e) => setSettings({ ...settings, starterRate: Number(e.target.value) })}
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -953,7 +953,7 @@ export default function ContentAndGrowthAdminPage() {
                     type="number"
                     value={settings.proRate}
                     onChange={(e) => setSettings({ ...settings, proRate: Number(e.target.value) })}
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -962,7 +962,7 @@ export default function ContentAndGrowthAdminPage() {
                     type="number"
                     value={settings.businessRate}
                     onChange={(e) => setSettings({ ...settings, businessRate: Number(e.target.value) })}
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
               </div>
@@ -973,7 +973,7 @@ export default function ContentAndGrowthAdminPage() {
                   <select
                     value={settings.commissionDuration}
                     onChange={(e) => setSettings({ ...settings, commissionDuration: e.target.value as any })}
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   >
                     <option value="first_payment">First Payment Only</option>
                     <option value="12_months">12 Months (Recurring)</option>
@@ -987,7 +987,7 @@ export default function ContentAndGrowthAdminPage() {
                     type="number"
                     value={settings.minPayoutThreshold}
                     onChange={(e) => setSettings({ ...settings, minPayoutThreshold: Number(e.target.value) })}
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
 
@@ -997,14 +997,14 @@ export default function ContentAndGrowthAdminPage() {
                     type="number"
                     value={settings.refundHoldDays}
                     onChange={(e) => setSettings({ ...settings, refundHoldDays: Number(e.target.value) })}
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
               </div>
 
               {/* Fraud rules info box */}
               <div className="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-start gap-2.5 text-xs text-[var(--text-muted)]">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <ShieldCheck className="w-4 h-4 text-[var(--success-foreground)] shrink-0 mt-0.5" />
                 <span>
                   Anti-Abuse Engine Active: Prevents partner self-referral, locks first attribution immutably upon first paid checkout, and disables commission triggers on refunded invoices.
                 </span>
@@ -1030,7 +1030,7 @@ export default function ContentAndGrowthAdminPage() {
         <div className="space-y-6">
           <div className="p-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-4">
             <h3 className="text-base font-bold text-[var(--text)] flex items-center gap-2">
-              <Globe className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <Globe className="w-4 h-4 text-[var(--success-foreground)]" />
               <span>SEO Infrastructure & Topic Cluster Indexing</span>
             </h3>
             <p className="text-xs text-[var(--text-muted)] leading-relaxed">
@@ -1039,21 +1039,21 @@ export default function ContentAndGrowthAdminPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
               <div className="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
-                <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Blog Topic Clusters</span>
-                <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{blogs.length} Articles</div>
-                <div className="text-[11px] text-[var(--text-muted)]">JSON-LD FAQ Schema Enabled</div>
+                <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Blog Topic Clusters</span>
+                <div className="text-xl font-bold text-[var(--success-foreground)] font-mono">{blogs.length} Articles</div>
+                <div className="text-xs text-[var(--text-muted)]">JSON-LD FAQ Schema Enabled</div>
               </div>
 
               <div className="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
-                <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Open Job Listings</span>
-                <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{jobs.length} Positions</div>
-                <div className="text-[11px] text-[var(--text-muted)]">JobPosting Schema Enabled</div>
+                <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Open Job Listings</span>
+                <div className="text-xl font-bold text-[var(--success-foreground)] font-mono">{jobs.length} Positions</div>
+                <div className="text-xs text-[var(--text-muted)]">JobPosting Schema Enabled</div>
               </div>
 
               <div className="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
-                <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Partner Attribution Links</span>
-                <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{partners.length} Active</div>
-                <div className="text-[11px] text-[var(--text-muted)]">Dual Query (?ref=) + Promo Codes</div>
+                <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Partner Attribution Links</span>
+                <div className="text-xl font-bold text-[var(--success-foreground)] font-mono">{partners.length} Active</div>
+                <div className="text-xs text-[var(--text-muted)]">Dual Query (?ref=) + Promo Codes</div>
               </div>
             </div>
           </div>
@@ -1091,7 +1091,7 @@ export default function ContentAndGrowthAdminPage() {
                     setBlogForm({ ...blogForm, title, slug: blogForm.slug || slug });
                   }}
                   placeholder="e.g. 10 Ways to Increase Gym Membership"
-                  className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                 />
               </div>
 
@@ -1104,7 +1104,7 @@ export default function ContentAndGrowthAdminPage() {
                     value={blogForm.slug}
                     onChange={(e) => setBlogForm({ ...blogForm, slug: e.target.value })}
                     placeholder="how-to-increase-gym-membership"
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] font-mono focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
 
@@ -1113,7 +1113,7 @@ export default function ContentAndGrowthAdminPage() {
                   <select
                     value={blogForm.category}
                     onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   >
                     <option value="Gym Growth">Gym Growth</option>
                     <option value="Gym Management Software">Gym Management Software</option>
@@ -1132,7 +1132,7 @@ export default function ContentAndGrowthAdminPage() {
                     value={blogForm.featuredImage}
                     onChange={(e) => setBlogForm({ ...blogForm, featuredImage: e.target.value })}
                     placeholder="https://images.unsplash.com/..."
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
 
@@ -1141,7 +1141,7 @@ export default function ContentAndGrowthAdminPage() {
                   <select
                     value={blogForm.status}
                     onChange={(e) => setBlogForm({ ...blogForm, status: e.target.value as any })}
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   >
                     <option value="published">Published</option>
                     <option value="draft">Draft</option>
@@ -1156,7 +1156,7 @@ export default function ContentAndGrowthAdminPage() {
                   value={blogForm.summary}
                   onChange={(e) => setBlogForm({ ...blogForm, summary: e.target.value })}
                   placeholder="Concise overview for Google search snippets..."
-                  className="w-full p-2.5 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full p-2.5 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                 />
               </div>
 
@@ -1167,7 +1167,7 @@ export default function ContentAndGrowthAdminPage() {
                   value={blogForm.content}
                   onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })}
                   placeholder="## Section Title&#10;&#10;Write article content here..."
-                  className="w-full p-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full p-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] font-mono focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                 />
               </div>
 
@@ -1218,7 +1218,7 @@ export default function ContentAndGrowthAdminPage() {
                   value={jobForm.title}
                   onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })}
                   placeholder="e.g. Senior Full Stack Engineer"
-                  className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                 />
               </div>
 
@@ -1228,7 +1228,7 @@ export default function ContentAndGrowthAdminPage() {
                   <select
                     value={jobForm.department}
                     onChange={(e) => setJobForm({ ...jobForm, department: e.target.value as any })}
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   >
                     <option value="Engineering">Engineering</option>
                     <option value="Product">Product</option>
@@ -1245,7 +1245,7 @@ export default function ContentAndGrowthAdminPage() {
                     value={jobForm.location}
                     onChange={(e) => setJobForm({ ...jobForm, location: e.target.value })}
                     placeholder="Bangalore / Remote"
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
               </div>
@@ -1258,7 +1258,7 @@ export default function ContentAndGrowthAdminPage() {
                     value={jobForm.experience}
                     onChange={(e) => setJobForm({ ...jobForm, experience: e.target.value })}
                     placeholder="3-5 years"
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
 
@@ -1269,7 +1269,7 @@ export default function ContentAndGrowthAdminPage() {
                     value={jobForm.salaryRange}
                     onChange={(e) => setJobForm({ ...jobForm, salaryRange: e.target.value })}
                     placeholder="₹18L - ₹28L + ESOPs"
-                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full h-9 px-3 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
                 </div>
               </div>
@@ -1281,7 +1281,7 @@ export default function ContentAndGrowthAdminPage() {
                   value={jobForm.description}
                   onChange={(e) => setJobForm({ ...jobForm, description: e.target.value })}
                   placeholder="Describe the mission and key objectives..."
-                  className="w-full p-2.5 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full p-2.5 bg-[var(--background)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                 />
               </div>
 

@@ -1,27 +1,24 @@
-import { MarketingNav } from "@/components/marketing/marketing-nav";
-import { MarketingFooter } from "@/components/marketing/marketing-footer";
-import { FadeIn } from "@/components/ui/fade-in";
+import type { Metadata } from "next";
+
+import { DetailPage } from "@/components/marketing/detail-page";
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({ title: "Integrations", description: "What Repsi works with today: UPI, WhatsApp, email, Google sign-in, Google Meet and Zoom links, and health apps on your phone.", path: "/integrations" });
 
 export default function Page() {
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased flex flex-col">
-      <MarketingNav />
-      
-      <main className="flex-1 flex flex-col items-center justify-center py-32 px-6 text-center relative overflow-hidden">
-        {/* Soft background glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--primary-soft)]/70 rounded-full blur-[100px] pointer-events-none -z-10" />
-        
-        <FadeIn>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--text)] mb-6">
-            Integrations
-          </h1>
-          <p className="text-lg sm:text-xl text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">
-            Connect Repsi with your favorite tools, payment gateways, and access control hardware.
-          </p>
-        </FadeIn>
-      </main>
-
-      <MarketingFooter />
-    </div>
+    <DetailPage
+      title="Works with what you already use"
+      intro="Repsi uses the tools people already have on their phones."
+      photo="member"
+      sections={[
+        { title: "UPI", text: "Show your UPI QR to a member, then record the payment and send a receipt." },
+        { title: "WhatsApp", text: "Open a chat with a member with the message already written." },
+        { title: "Google Meet and Zoom", text: "Trainers add their own meeting link to an online session. Clients tap to join." },
+        { title: "Health apps", text: "Members can let the app read steps from Health Connect or Apple Health." },
+        { title: "Excel and CSV", text: "Bring your member list in, and take reports out." },
+        { title: "Google sign-in", text: "Sign up and sign in with a Google account or a mobile number." },
+      ]}
+    />
   );
 }

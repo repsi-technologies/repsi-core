@@ -19,6 +19,7 @@ from app.core.email import real_email
 from app.core.config import settings
 from app.models.saas import SaasOrder, SaasPaymentAttempt, SaasPlan, SaasPlanPrice, SaasRefund, SaasSubscription, SaasWebhookEvent
 from app.models.user import User, Workspace
+from app.services import saas_coupons
 from app.services.payment_providers import PaymentProvider, ProviderError, ProviderPayment, get_provider, to_minor
 from app.services.saas_billing import (
     BillingError, add_months, alert, as_utc, audit, create_invoice_for_order, entitlements_for,
@@ -235,6 +236,8 @@ def checkout_view(db: Session, order: SaasOrder, provider_env: Optional[str] = N
         "billing_cycle": order.billing_cycle,
         "addons": order.addons,
         "line_items": order.line_items or [],
+        "coupon": ({"code": order.coupon_code, "discount_minor": order.discount_minor,
+                    "before_minor": order.amount_minor + (order.discount_minor or 0)} if order.coupon_code else None),
         "amount_minor": order.amount_minor,
         "currency": order.currency,
         "needs_review": order.needs_review,
@@ -246,7 +249,8 @@ def checkout_view(db: Session, order: SaasOrder, provider_env: Optional[str] = N
 
 
 def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, billing_cycle: str, currency: str,
-                 idempotency_key: str, addons: Optional[dict] = None, provider: Optional[PaymentProvider] = None,
+                 idempotency_key: str, addons: Optional[dict] = None, coupon_code: Optional[str] = None,
+                 provider: Optional[PaymentProvider] = None,
                  now: Optional[datetime] = None) -> SaasOrder:
     """Create (or return the existing) order for this idempotency key and its provider checkout session."""
     now = as_utc(now) or _now()
@@ -254,7 +258,7 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
         raise BillingError(400, "BAD_IDEMPOTENCY_KEY", "A valid idempotency key is required.")
     existing = db.query(SaasOrder).filter_by(workspace_id=workspace_id, idempotency_key=idempotency_key).first()
     if existing:
-        return _same_request(db, existing, plan_code, billing_cycle, currency, addons)
+        return _same_request(db, existing, plan_code, billing_cycle, currency, addons, coupon_code)
 
     ws = db.get(Workspace, workspace_id)
     if ws is None or ws.is_active is False:
@@ -278,6 +282,7 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
     if q["over_limits"]:
         raise BillingError(409, "USAGE_EXCEEDS_PLAN",
                            f"Your gym already has more {', '.join(q['over_limits'])} than this choice covers.")
+    q = saas_coupons.apply(db, q, coupon_code, workspace_id, now)
     kind, amount, months = q["kind"], q["amount_minor"], q["period_months"]
     billing_cycle, currency = q["billing_cycle"], q["currency"]
 
@@ -287,6 +292,7 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
         plan_id=plan.id, billing_cycle=billing_cycle, period_months=max(1, months) if kind != "upgrade" else 1,
         currency=currency, amount_minor=amount, tax_minor=None, status="created", idempotency_key=idempotency_key,
         addons=q["addons"], next_addons=q["next_addons"], line_items=q["line_items"],
+        coupon_code=(q["coupon"] or {}).get("code"), discount_minor=(q["coupon"] or {}).get("discount_minor"),
         provider="cashfree", expires_at=now + timedelta(minutes=settings.SAAS_ORDER_TTL_MINUTES),
         created_by_user_id=user.id,
     )
@@ -296,9 +302,10 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
     except IntegrityError:  # double click raced us
         db.rollback()
         existing = db.query(SaasOrder).filter_by(workspace_id=workspace_id, idempotency_key=idempotency_key).one()
-        return _same_request(db, existing, plan_code, billing_cycle, currency, addons)
+        return _same_request(db, existing, plan_code, billing_cycle, currency, addons, coupon_code)
     audit(db, "order", order, "created", actor=user.id, to="created",
-          meta={"plan": plan.code, "cycle": billing_cycle, "amount_minor": amount, "kind": kind, "addons": order.addons})
+          meta={"plan": plan.code, "cycle": billing_cycle, "amount_minor": amount, "kind": kind, "addons": order.addons,
+                "coupon": order.coupon_code, "discount_minor": order.discount_minor})
     db.commit()  # durable before calling the provider
 
     try:
@@ -326,9 +333,11 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
 
 
 def _same_request(db: Session, order: SaasOrder, plan_code: str, cycle: str, currency: str,
-                  addons: Optional[dict] = None) -> SaasOrder:
+                  addons: Optional[dict] = None, coupon_code: Optional[str] = None) -> SaasOrder:
     plan = db.get(SaasPlan, order.plan_id)
     asked = order.next_addons if order.next_addons is not None else order.addons
+    if (coupon_code or "").strip().upper() != (order.coupon_code or ""):
+        raise BillingError(409, "IDEMPOTENCY_CONFLICT", "This idempotency key was used for a different purchase.")
     same_extras = plan.code == plan_code and (normalize_addons(plan, addons) or {}) == (asked or {})
     if not same_extras or (order.kind != "upgrade" and (order.billing_cycle != cycle or order.currency != (currency or "INR").upper())):
         raise BillingError(409, "IDEMPOTENCY_CONFLICT", "This idempotency key was used for a different purchase.")
@@ -443,6 +452,7 @@ def apply_verified_payment(db: Session, order: SaasOrder, payment: ProviderPayme
         audit(db, "subscription", sub, "payment_while_suspended", actor="payment", meta={"order": order.order_ref})
     else:
         _activate(db, sub, order, now)
+    saas_coupons.redeem(db, order, now)
     create_invoice_for_order(db, order, now)
     db.commit()
     if late:

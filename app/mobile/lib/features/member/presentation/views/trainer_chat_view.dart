@@ -79,9 +79,9 @@ class TrainerChatView extends ConsumerWidget {
                       child: Material(
                         color: palette.surface,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(0), side: BorderSide(color: palette.border)),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusLg), side: BorderSide(color: palette.border)),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(0),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                           onTap: () async {
                             await Navigator.of(context).push(MaterialPageRoute(
                                 builder: (_) => ChatThreadView(conversation: c, asTrainer: asTrainer)));
@@ -119,7 +119,7 @@ class TrainerChatView extends ConsumerWidget {
                                     padding: const EdgeInsets.symmetric(horizontal: 6),
                                     alignment: Alignment.center,
                                     decoration:
-                                        BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
+                                        BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                                     child: Text(c.unread > 99 ? '99+' : '${c.unread}',
                                         style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
                                   ),
@@ -340,7 +340,7 @@ class _ChatThreadViewState extends ConsumerState<ChatThreadView> with WidgetsBin
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                          color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(0)),
+                                          color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
                                       child: Text(DateFormat.MMMEd(L10n.localeName).format(local),
                                           style: AppTypography.caption.copyWith(color: palette.textSecondary, fontSize: 11)),
                                     ),
@@ -378,11 +378,11 @@ class _ChatThreadViewState extends ConsumerState<ChatThreadView> with WidgetsBin
                                 hintText: l.writeMessage,
                                 counterText: '',
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
+                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput)),
                                 enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(0), borderSide: BorderSide(color: palette.border)),
+                                    borderRadius: BorderRadius.circular(AppSpacing.radiusInput), borderSide: BorderSide(color: palette.border)),
                                 focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(0),
+                                    borderRadius: BorderRadius.circular(AppSpacing.radiusInput),
                                     borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
                               ),
                             ),
@@ -440,13 +440,13 @@ class _Bubble extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
           decoration: BoxDecoration(
             gradient: mine
-                ? const LinearGradient(colors: [Color(0xFFF06A2E), AppColors.primary], begin: Alignment.topLeft, end: Alignment.bottomRight)
+                ? const LinearGradient(colors: AppColors.inkGradient, begin: Alignment.topLeft, end: Alignment.bottomRight)
                 : null,
             color: mine ? null : palette.surface,
             border: mine ? null : Border.all(color: palette.border),
             borderRadius: BorderRadiusDirectional.only(
-              topStart: const Radius.circular(0),
-              topEnd: const Radius.circular(0),
+              topStart: const Radius.circular(AppSpacing.radiusSheet),
+              topEnd: const Radius.circular(AppSpacing.radiusSheet),
               bottomStart: Radius.circular(mine ? 18 : 4),
               bottomEnd: Radius.circular(mine ? 4 : 18),
             ),
@@ -548,7 +548,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: palette.surfaceSecondary,
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
                   border: const BorderDirectional(start: BorderSide(color: AppColors.primary, width: 2)),
                 ),
                 child: Text(widget.message!.body!, maxLines: 3, overflow: TextOverflow.ellipsis,

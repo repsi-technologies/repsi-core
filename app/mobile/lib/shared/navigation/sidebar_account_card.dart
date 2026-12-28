@@ -7,6 +7,7 @@ import '../../core/responsive/responsive.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../widgets/repsi_avatar.dart';
 import '../widgets/repsi_profile_bottom_sheet.dart';
+import '../../app/theme/app_spacing.dart';
 
 /// Who is signed in, at the foot of the desktop sidebar: name, role and gym, opening the profile
 /// sheet (theme, language, switch gym, sign out). Phones reach the same sheet from their tabs.
@@ -52,9 +53,9 @@ class SidebarAccountCard extends ConsumerWidget {
         excludeSemantics: true,
         child: Material(
           color: p.surfaceSecondary.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           child: InkWell(
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             onTap: () => RepsiProfileBottomSheet.show(sheetContext != null && sheetContext!.mounted ? sheetContext! : context),
             child: Padding(
               padding: EdgeInsets.all(extended ? 10 : 8),

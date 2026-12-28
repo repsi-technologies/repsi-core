@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/routes/route_names.dart';
+import '../../../app/theme/repsi_palette.dart';
+import '../../../l10n/l10n.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/personal_provider.dart';
 
-final _myGymsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+final mySpacesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
   ref.smooth();
   ref.watch(authProvider.select((s) => s.user?.id));
   try {
@@ -18,10 +20,16 @@ final _myGymsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((
   }
 });
 
-/// "Personal | Gym" switch, shown only to people who belong to a gym (as member or trainer).
+/// Whether any of these is a place the person runs or works at, rather than one they train at.
+bool worksSomewhere(List<Map<String, dynamic>> spaces) =>
+    spaces.any((g) => !const {'USER', 'MEMBER'}.contains('${g['role'] ?? ''}'.toUpperCase()));
+
+/// Personal, and every gym or trainer this person belongs to. Shown only when there is a choice.
 /// Personal data stays with the user either way; this only changes which workspace the session uses.
 class ModeToggle extends ConsumerStatefulWidget {
-  const ModeToggle({super.key});
+  /// Only with this many gyms or trainers to choose from (a gym owner with one gym sees nothing).
+  final int minSpaces;
+  const ModeToggle({super.key, this.minSpaces = 1});
   @override
   ConsumerState<ModeToggle> createState() => _ModeToggleState();
 }
@@ -35,7 +43,7 @@ class _ModeToggleState extends ConsumerState<ModeToggle> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not switch. Try again.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.spaceSwitchFailed)));
       return;
     }
     if (workspaceId == null) ref.read(personalFitnessProvider.notifier).refreshAll();
@@ -44,26 +52,38 @@ class _ModeToggleState extends ConsumerState<ModeToggle> {
 
   @override
   Widget build(BuildContext context) {
-    final gyms = ref.watch(_myGymsProvider).valueOrNull ?? const [];
-    if (gyms.isEmpty) return const SizedBox.shrink();
+    final gyms = ref.watch(mySpacesProvider).valueOrNull ?? const [];
+    // A member's home already shows their personal things next to the gym's, so "Personal" is only a
+    // choice for people who also run or work somewhere.
+    final personal = worksSomewhere(gyms);
+    if (gyms.length < widget.minSpaces || gyms.length + (personal ? 1 : 0) < 2) return const SizedBox.shrink();
     final active = ref.watch(authProvider.select((s) => s.activeWorkspaceId));
     final inGym = active != null && gyms.any((g) => g['workspace_id']?.toString() == active);
-    final gym = gyms.firstWhere((g) => g['workspace_id']?.toString() == active, orElse: () => gyms.first);
-    final role = (gym['role'] ?? '').toString().toUpperCase();
-    final gymLabel = role == 'TRAINER' ? 'Trainer' : 'Gym';
+    final p = context.palette;
+    Widget space(String? id, IconData icon, String label) {
+      final on = id == null ? !inGym : id == active;
+      return Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: ChoiceChip(
+          selected: on,
+          showCheckmark: false,
+          avatar: Icon(icon, size: 16, color: on ? p.primaryDark : p.textSecondary),
+          label: Text(label),
+          onSelected: _busy ? null : (_) { if (!on) _switch(id); },
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: SegmentedButton<bool>(
-        showSelectedIcon: false,
-        segments: [
-          const ButtonSegment(value: false, icon: Icon(LucideIcons.user, size: 16), label: Text('Personal')),
-          ButtonSegment(
-              value: true,
-              icon: const Icon(LucideIcons.building2, size: 16),
-              label: Text('$gymLabel · ${(gym['name'] ?? gym['gym_name'] ?? 'Gym')}', overflow: TextOverflow.ellipsis)),
-        ],
-        selected: {inGym},
-        onSelectionChanged: _busy ? null : (s) => _switch(s.first ? gym['workspace_id']?.toString() : null),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          if (personal) space(null, LucideIcons.user, context.l10n.spacePersonal),
+          for (final g in gyms)
+            space(g['workspace_id']?.toString(), g['kind'] == 'coaching' ? LucideIcons.clipboardList : LucideIcons.building2,
+                '${g['name'] ?? g['gym_name'] ?? ''}'),
+        ]),
       ),
     );
   }

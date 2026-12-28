@@ -199,7 +199,7 @@ export default function SuperAdminSubscriptionsPage() {
     try {
       await repsiApi.grantSuperAdminComplimentary(selectedGym.workspace_id, {
         days: compPermanent ? undefined : compDays,
-        is_permanent: compPermanent,
+        is_indefinite: compPermanent,
         reason: actionReason,
       });
       alert(`Complimentary access granted for ${selectedGym.workspace_name}.`);
@@ -270,6 +270,7 @@ export default function SuperAdminSubscriptionsPage() {
 
   const openHistory = async (gym: any) => {
     setSelectedGym(gym);
+    setDetailedGymSub(null);
     setModalType("history");
     try {
       const details = await repsiApi.getSuperAdminGymSubscription(gym.workspace_id);
@@ -291,8 +292,6 @@ export default function SuperAdminSubscriptionsPage() {
     try {
       await repsiApi.updateSuperAdminSubscriptionPlan(editingPlan.id, {
         name: editingPlan.name,
-        monthly_price: Number(editingPlan.monthly_price),
-        annual_price: Number(editingPlan.annual_price),
         member_limit: Number(editingPlan.member_limit),
         trainer_limit: Number(editingPlan.trainer_limit),
         staff_limit: Number(editingPlan.staff_limit),
@@ -313,12 +312,12 @@ export default function SuperAdminSubscriptionsPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight flex items-center gap-2.5">
-            <CreditCard className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-            SaaS Subscription & Entitlement Control
+          <h1 className="text-2xl font-bold text-[var(--text)] flex items-center gap-2.5">
+            <CreditCard className="w-6 h-6 text-[var(--success-foreground)]" />
+            Gym subscriptions
           </h1>
           <p className="text-xs text-[var(--text-muted)] mt-1">
-            Super Admin control center: manage gym plan allocations, 14-day trials, feature gates, and audit trails.
+            See which plan every gym is on, extend trials and give free access. Every change is written to the history.
           </p>
         </div>
 
@@ -341,15 +340,15 @@ export default function SuperAdminSubscriptionsPage() {
         <button
           onClick={() => setActiveTab("gyms")}
           className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 relative ${
-            activeTab === "gyms" ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--text-muted)] hover:text-[var(--text)]"
+            activeTab === "gyms" ? "text-[var(--success-foreground)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
           }`}
         >
           <Building2 className="w-4 h-4" />
-          Gym Tenant Subscriptions ({gyms.length})
+          Gyms ({gyms.length})
           {activeTab === "gyms" && (
             <motion.div
               layoutId="superAdminSubTabIndicator"
-              className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 shadow-sm shadow-emerald-500/50"
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--success)] shadow-sm shadow-emerald-500/50"
               transition={{ type: "spring", stiffness: 400, damping: 30 }}
             />
           )}
@@ -358,15 +357,15 @@ export default function SuperAdminSubscriptionsPage() {
         <button
           onClick={() => setActiveTab("plans")}
           className={`pb-3 text-sm font-semibold transition-colors flex items-center gap-2 relative ${
-            activeTab === "plans" ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--text-muted)] hover:text-[var(--text)]"
+            activeTab === "plans" ? "text-[var(--success-foreground)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
           }`}
         >
           <Sliders className="w-4 h-4" />
-          Catalog Plans & Entitlements ({plans.length})
+          Plans ({plans.length})
           {activeTab === "plans" && (
             <motion.div
               layoutId="superAdminSubTabIndicator"
-              className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 shadow-sm shadow-emerald-500/50"
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--success)] shadow-sm shadow-emerald-500/50"
               transition={{ type: "spring", stiffness: 400, damping: 30 }}
             />
           )}
@@ -379,63 +378,63 @@ export default function SuperAdminSubscriptionsPage() {
           {/* Super Admin 14-Day Trial & Subscription Overview Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex flex-col justify-between">
-              <span className="text-[11px] font-medium text-[var(--text-muted)]">Total Gyms</span>
-              <div className="text-xl font-black text-[var(--text)] mt-1">
+              <span className="text-xs font-medium text-[var(--text-muted)]">Total Gyms</span>
+              <div className="text-xl font-bold text-[var(--text)] mt-1">
                 {trialAnalytics?.total_businesses ?? gyms.length}
               </div>
-              <span className="text-[10px] text-[var(--text-muted)] mt-1">Registered businesses</span>
+              <span className="text-xs text-[var(--text-muted)] mt-1">Registered businesses</span>
             </div>
 
-            <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 flex flex-col justify-between">
-              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+            <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--success-soft)] flex flex-col justify-between">
+              <span className="text-xs font-medium text-[var(--success-foreground)] flex items-center gap-1">
                 <Clock className="w-3 h-3" /> Active Trials
               </span>
-              <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+              <div className="text-xl font-bold text-[var(--success-foreground)] mt-1">
                 {trialAnalytics?.active_trials ?? 0}
               </div>
-              <span className="text-[10px] text-emerald-500/70 mt-1">Growth plan (35 cap)</span>
+              <span className="text-xs text-[var(--success-foreground)] mt-1">On the free trial</span>
             </div>
 
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/5 flex flex-col justify-between">
-              <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> Expiring &le; 3d
+            <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--warning-soft)] flex flex-col justify-between">
+              <span className="text-xs font-medium text-[var(--warning-foreground)] flex items-center gap-1">
+                <AlertTriangle className="w-3 h-3" /> Ending in 3 days
               </span>
-              <div className="text-xl font-black text-amber-600 dark:text-amber-400 mt-1">
+              <div className="text-xl font-bold text-[var(--warning-foreground)] mt-1">
                 {trialAnalytics?.trials_expiring_3_days ?? 0}
               </div>
-              <span className="text-[10px] text-amber-500/70 mt-1">
+              <span className="text-xs text-[var(--warning-foreground)] mt-1">
                 {trialAnalytics?.trials_expiring_today ?? 0} expiring today
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/5 flex flex-col justify-between">
-              <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1">
+            <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--error-soft)] flex flex-col justify-between">
+              <span className="text-xs font-medium text-[var(--error-foreground)] flex items-center gap-1">
                 <Lock className="w-3 h-3" /> Expired Trials
               </span>
-              <div className="text-xl font-black text-rose-600 dark:text-rose-400 mt-1">
+              <div className="text-xl font-bold text-[var(--error-foreground)] mt-1">
                 {trialAnalytics?.expired_trials ?? 0}
               </div>
-              <span className="text-[10px] text-rose-500/70 mt-1">Requires upgrade</span>
+              <span className="text-xs text-[var(--error-foreground)] mt-1">Requires upgrade</span>
             </div>
 
-            <div className="p-3.5 rounded-xl border border-sky-500/30 bg-sky-500/5 flex flex-col justify-between">
-              <span className="text-[11px] font-medium text-sky-600 dark:text-sky-400 flex items-center gap-1">
+            <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--teal-soft)] flex flex-col justify-between">
+              <span className="text-xs font-medium text-[var(--text)] flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" /> Active Paid
               </span>
-              <div className="text-xl font-black text-sky-600 dark:text-sky-400 mt-1">
+              <div className="text-xl font-bold text-[var(--text)] mt-1">
                 {trialAnalytics?.active_paid ?? 0}
               </div>
-              <span className="text-[10px] text-sky-500/70 mt-1">Active subscriptions</span>
+              <span className="text-xs text-[var(--text)] mt-1">Active subscriptions</span>
             </div>
 
-            <div className="p-3.5 rounded-xl border border-purple-500/30 bg-purple-500/5 flex flex-col justify-between">
-              <span className="text-[11px] font-medium text-purple-600 dark:text-purple-400 flex items-center gap-1">
+            <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--teal-soft)] flex flex-col justify-between">
+              <span className="text-xs font-medium text-[var(--text)] flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" /> Conversion Rate
               </span>
-              <div className="text-xl font-black text-purple-600 dark:text-purple-400 mt-1">
+              <div className="text-xl font-bold text-[var(--text)] mt-1">
                 {trialAnalytics?.conversion_rate_pct ?? 0}%
               </div>
-              <span className="text-[10px] text-purple-500/70 mt-1">Trial to paid conversions</span>
+              <span className="text-xs text-[var(--text)] mt-1">Trial to paid conversions</span>
             </div>
           </div>
 
@@ -445,7 +444,7 @@ export default function SuperAdminSubscriptionsPage() {
               {[
                 { id: "all", label: "All Businesses" },
                 { id: "active_trial", label: "Active Trials" },
-                { id: "expiring_soon", label: "Expiring Soon (&le; 3d)" },
+                { id: "expiring_soon", label: "Ending soon" },
                 { id: "expired", label: "Expired Trials" },
                 { id: "paid", label: "Active Paid" },
               ].map((tab) => (
@@ -454,7 +453,7 @@ export default function SuperAdminSubscriptionsPage() {
                   onClick={() => setFilterType(tab.id)}
                   className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
                     filterType === tab.id
-                      ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/30"
+                      ? "bg-[var(--success-soft)] text-[var(--success-foreground)] font-bold border border-[var(--border)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
@@ -471,7 +470,7 @@ export default function SuperAdminSubscriptionsPage() {
               className="border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:text-[var(--text)] text-xs gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${reconciling ? "animate-spin" : ""}`} />
-              {reconciling ? "Syncing..." : "Sync Trial Lifecycle"}
+              {reconciling ? "Syncing..." : "Check trials now"}
             </Button>
           </div>
 
@@ -522,14 +521,14 @@ export default function SuperAdminSubscriptionsPage() {
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-[var(--text)]">
-                <thead className="bg-[var(--surface)] text-[11px] font-semibold uppercase text-[var(--text-muted)] border-b border-[var(--border)]">
+                <thead className="bg-[var(--surface)] text-xs font-semibold text-[var(--text-muted)] border-b border-[var(--border)]">
                   <tr>
-                    <th className="py-3 px-4">Gym Tenant</th>
+                    <th className="py-3 px-4">Gym</th>
                     <th className="py-3 px-4">Owner</th>
-                    <th className="py-3 px-4">Effective Plan</th>
+                    <th className="py-3 px-4">Plan</th>
                     <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">Active Capacity</th>
-                    <th className="py-3 px-4">Expiry Date</th>
+                    <th className="py-3 px-4">Used</th>
+                    <th className="py-3 px-4">Ends</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -537,7 +536,7 @@ export default function SuperAdminSubscriptionsPage() {
                   {loading ? (
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-[var(--text-muted)]">
-                        <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-emerald-600 dark:text-emerald-400" />
+                        <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-[var(--success-foreground)]" />
                         Loading gym subscriptions...
                       </td>
                     </tr>
@@ -556,21 +555,21 @@ export default function SuperAdminSubscriptionsPage() {
                         <tr key={`${gym.subscription_id ?? "none"}-${gym.workspace_slug}`} className="hover:bg-[var(--surface-secondary)] transition-colors">
                           <td className="py-3 px-4">
                             <div className="font-bold text-[var(--text)] text-sm">{gym.workspace_name}</div>
-                            <div className="text-[11px] text-[var(--text-muted)] font-mono">/{gym.workspace_slug}</div>
+                            <div className="text-xs text-[var(--text-muted)] font-mono">/{gym.workspace_slug}</div>
                           </td>
 
                           <td className="py-3 px-4">
                             <div className="text-[var(--text)]">{gym.owner_name || "—"}</div>
-                            <div className="text-[11px] text-[var(--text-muted)]">{gym.owner_email || "—"}</div>
+                            <div className="text-xs text-[var(--text-muted)]">{gym.owner_email || "—"}</div>
                           </td>
 
                           <td className="py-3 px-4">
-                            <div className="flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+                            <div className="flex items-center gap-1.5 font-bold text-[var(--success-foreground)] uppercase">
                               <Sparkles className="w-3.5 h-3.5" />
                               {gym.plan_name}
                             </div>
-                            <div className="text-[10px] text-[var(--text-muted)]">
-                              {gym.billing_cycle || "monthly"} • ₹{gym.plan_price || 0}
+                            <div className="text-xs text-[var(--text-muted)]">
+                              {gym.billing_cycle === "annual" ? "Paid yearly" : "Paid monthly"}
                             </div>
                           </td>
 
@@ -578,19 +577,19 @@ export default function SuperAdminSubscriptionsPage() {
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                                 gym.status === "active"
-                                  ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                                  ? "bg-[var(--success-soft)] text-[var(--success-foreground)] border border-[var(--border)]"
                                   : gym.status === "trialing"
-                                  ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30"
+                                  ? "bg-[var(--warning-soft)] text-[var(--warning-foreground)] border border-[var(--border)]"
                                   : gym.status === "suspended"
-                                  ? "bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30"
+                                  ? "bg-[var(--error-soft)] text-[var(--error-foreground)] border border-[var(--border)]"
                                   : "bg-[var(--surface-secondary)] text-[var(--text-muted)] border border-[var(--border-strong)]"
                               }`}
                             >
                               {gym.status}
                             </span>
                             {gym.is_complimentary && (
-                              <span className="block mt-1 text-[9px] text-purple-600 dark:text-purple-400 font-bold">
-                                ★ COMPLIMENTARY
+                              <span className="block mt-1 text-xs text-[var(--text)] font-bold">
+                                Free access
                               </span>
                             )}
                           </td>
@@ -600,15 +599,15 @@ export default function SuperAdminSubscriptionsPage() {
                               Members: <strong className="text-[var(--text)]">{gym.active_members_count}</strong> /{" "}
                               {isUnlimited ? "Unlimited" : gym.member_limit}
                             </div>
-                            <div className="text-[10px] text-[var(--text-muted)]">
+                            <div className="text-xs text-[var(--text-muted)]">
                               Trainers: {gym.active_trainers_count} / {gym.trainer_limit === -1 ? "Unlimited" : gym.trainer_limit}
                             </div>
                           </td>
 
-                          <td className="py-3 px-4 font-mono text-[11px]">
-                            {gym.expires_at ? apiDate(gym.expires_at).toLocaleDateString() : "Permanent / None"}
+                          <td className="py-3 px-4 font-mono text-xs">
+                            {gym.expires_at ? apiDate(gym.expires_at).toLocaleDateString() : "No end date"}
                             {isTrial && gym.expires_at && (
-                              <span className="block text-[10px] text-amber-600 dark:text-amber-400">
+                              <span className="block text-xs text-[var(--warning-foreground)]">
                                 {currentTime ? `${Math.max(0, Math.ceil((apiDate(gym.expires_at).getTime() - currentTime) / (1000 * 3600 * 24)))} days left` : ""}
                               </span>
                             )}
@@ -621,7 +620,7 @@ export default function SuperAdminSubscriptionsPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => openExtendTrial(gym)}
-                                className="h-7 text-[10px] bg-[var(--surface)] border-[var(--border-strong)] text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
+                                className="h-7 text-xs bg-[var(--surface)] border-[var(--border-strong)] text-[var(--warning-foreground)] hover:bg-[var(--warning-soft)]"
                                 title="Extend Trial"
                               >
                                 <Clock className="w-3 h-3 mr-1" />
@@ -633,7 +632,7 @@ export default function SuperAdminSubscriptionsPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => openChangePlan(gym)}
-                                className="h-7 text-[10px] bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)] hover:text-[var(--text)]"
+                                className="h-7 text-xs bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)] hover:text-[var(--text)]"
                                 title="Change Plan"
                               >
                                 <Edit2 className="w-3 h-3 mr-1" />
@@ -645,8 +644,8 @@ export default function SuperAdminSubscriptionsPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => openOverrides(gym)}
-                                className="h-7 text-[10px] bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)] hover:text-[var(--text)]"
-                                title="Set Resource Overrides"
+                                className="h-7 text-xs bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)] hover:text-[var(--text)]"
+                                title="Change limits for this gym"
                               >
                                 <Sliders className="w-3 h-3" />
                               </Button>
@@ -656,7 +655,7 @@ export default function SuperAdminSubscriptionsPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => openComplimentary(gym)}
-                                className="h-7 text-[10px] bg-[var(--surface)] border-[var(--border-strong)] text-purple-600 dark:text-purple-400 hover:bg-purple-500/10"
+                                className="h-7 text-xs bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)] hover:bg-[var(--teal-soft)]"
                                 title="Grant Complimentary Access"
                               >
                                 <Gift className="w-3 h-3" />
@@ -667,7 +666,7 @@ export default function SuperAdminSubscriptionsPage() {
                                 <Button
                                   size="sm"
                                   onClick={() => openStatusToggle(gym, "active")}
-                                  className="h-7 text-[10px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]"
+                                  className="h-7 text-xs bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]"
                                   title="Reactivate subscription"
                                 >
                                   <Unlock className="w-3 h-3" />
@@ -677,7 +676,7 @@ export default function SuperAdminSubscriptionsPage() {
                                   size="sm"
                                   variant="destructive"
                                   onClick={() => openStatusToggle(gym, "suspended")}
-                                  className="h-7 text-[10px] bg-rose-600 hover:bg-rose-700 text-[var(--primary-foreground)]"
+                                  className="h-7 text-xs bg-[#B4232F] hover:bg-[#97202A] text-[var(--primary-foreground)]"
                                   title="Suspend subscription"
                                 >
                                   <Lock className="w-3 h-3" />
@@ -689,7 +688,7 @@ export default function SuperAdminSubscriptionsPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => openHistory(gym)}
-                                className="h-7 text-[10px] bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                                className="h-7 text-xs bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--text)]"
                                 title="Audit history"
                               >
                                 <History className="w-3 h-3" />
@@ -719,12 +718,12 @@ export default function SuperAdminSubscriptionsPage() {
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                    <span className="text-xs font-bold text-[var(--success-foreground)]">
                       {p.code}
                     </span>
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded font-semibold ${
-                        p.is_active ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400" : "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
+                        p.is_active ? "bg-[var(--success-soft)] text-[var(--success-foreground)]" : "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
                       }`}
                     >
                       {p.is_active ? "ACTIVE CATALOG" : "INACTIVE"}
@@ -734,12 +733,12 @@ export default function SuperAdminSubscriptionsPage() {
                   <h3 className="text-xl font-bold text-[var(--text)] mt-1">{p.name}</h3>
 
                   <div className="flex items-baseline gap-2 mt-2">
-                    <span className="text-2xl font-black text-[var(--text)]">
-                      {p.monthly_price === 0 ? "Custom" : `₹${p.monthly_price}`}
+                    <span className="text-2xl font-bold text-[var(--text)]">
+                      {p.monthly_price_inr ? `₹${p.monthly_price_inr}` : "Custom"}
                     </span>
                     <span className="text-xs text-[var(--text-muted)]">/ mo</span>
                     <span className="text-xs text-[var(--text-muted)] font-mono">
-                      (Annual: ₹{p.annual_price || 0})
+                      (1 year: ₹{p.annual_price_inr || 0})
                     </span>
                   </div>
 
@@ -765,10 +764,10 @@ export default function SuperAdminSubscriptionsPage() {
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-[var(--border)] text-xs text-[var(--text-muted)] space-y-1">
-                    <div className="text-[11px] font-semibold text-[var(--text)]">Features Unlocked:</div>
+                    <div className="text-xs font-semibold text-[var(--text)]">Features Unlocked:</div>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {Object.keys(p.features || {}).map((f) => (
-                        <span key={f} className="px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] font-mono text-[9px] text-[var(--text)]">
+                        <span key={f} className="px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] font-mono text-xs text-[var(--text)]">
                           {f}
                         </span>
                       ))}
@@ -800,7 +799,7 @@ export default function SuperAdminSubscriptionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-amber-600 dark:text-amber-400">
+              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--warning-foreground)]">
                 <Clock className="w-5 h-5" />
                 Extend 14-Day Free Trial
               </h3>
@@ -824,7 +823,7 @@ export default function SuperAdminSubscriptionsPage() {
                       onClick={() => setTrialDays(d)}
                       className={`py-2 rounded-lg font-bold border transition ${
                         trialDays === d
-                          ? "bg-amber-500/20 border-amber-500 text-amber-700 dark:text-amber-300"
+                          ? "bg-[var(--warning-soft)] border-[var(--border)] text-[var(--warning-foreground)]"
                           : "bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]"
                       }`}
                     >
@@ -849,7 +848,7 @@ export default function SuperAdminSubscriptionsPage() {
                 <Button type="button" variant="outline" onClick={() => setModalType(null)} className="text-xs">
                   Cancel
                 </Button>
-                <Button type="submit" disabled={actionLoading} className="bg-amber-600 hover:bg-amber-700 text-white text-xs">
+                <Button type="submit" disabled={actionLoading} className="bg-[var(--warning)] hover:bg-[var(--warning)] text-white text-xs">
                   {actionLoading ? "Applying..." : "Confirm Extension"}
                 </Button>
               </div>
@@ -863,7 +862,7 @@ export default function SuperAdminSubscriptionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--success-foreground)]">
                 <Edit2 className="w-5 h-5" />
                 Change Gym Plan
               </h3>
@@ -934,7 +933,7 @@ export default function SuperAdminSubscriptionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-purple-600 dark:text-purple-400">
+              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--text)]">
                 <Gift className="w-5 h-5" />
                 Grant Complimentary Access
               </h3>
@@ -989,7 +988,7 @@ export default function SuperAdminSubscriptionsPage() {
                 <Button type="button" variant="outline" onClick={() => setModalType(null)} className="text-xs">
                   Cancel
                 </Button>
-                <Button type="submit" disabled={actionLoading} className="bg-purple-600 hover:bg-purple-700 text-white text-xs">
+                <Button type="submit" disabled={actionLoading} className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs">
                   {actionLoading ? "Granting..." : "Grant Access"}
                 </Button>
               </div>
@@ -1003,7 +1002,7 @@ export default function SuperAdminSubscriptionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-blue-600 dark:text-blue-400">
+              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--text)]">
                 <Sliders className="w-5 h-5" />
                 Configure Tenant Resource Overrides
               </h3>
@@ -1065,7 +1064,7 @@ export default function SuperAdminSubscriptionsPage() {
                 <Button type="button" variant="outline" onClick={() => setModalType(null)} className="text-xs">
                   Cancel
                 </Button>
-                <Button type="submit" disabled={actionLoading} className="bg-blue-600 hover:bg-blue-700 text-white text-xs">
+                <Button type="submit" disabled={actionLoading} className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs">
                   {actionLoading ? "Saving..." : "Save Overrides"}
                 </Button>
               </div>
@@ -1079,7 +1078,7 @@ export default function SuperAdminSubscriptionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-rose-600 dark:text-rose-400">
+              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--error-foreground)]">
                 <AlertTriangle className="w-5 h-5" />
                 {statusAction === "suspended" ? "Suspend Subscription" : "Reactivate Subscription"}
               </h3>
@@ -1114,7 +1113,7 @@ export default function SuperAdminSubscriptionsPage() {
                   type="submit"
                   disabled={actionLoading}
                   className={`${
-                    statusAction === "suspended" ? "bg-rose-600 hover:bg-rose-700" : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
+                    statusAction === "suspended" ? "bg-[#B4232F] hover:bg-[#97202A]" : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
                   } text-[var(--text)] text-xs`}
                 >
                   {actionLoading ? "Updating..." : `Confirm ${statusAction.toUpperCase()}`}
@@ -1131,7 +1130,7 @@ export default function SuperAdminSubscriptionsPage() {
           <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-2xl w-full shadow-2xl space-y-4 text-[var(--text)] max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <h3 className="font-bold text-base flex items-center gap-2 text-[var(--text)]">
-                <History className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <History className="w-5 h-5 text-[var(--success-foreground)]" />
                 Subscription History & Audit Log — {selectedGym.workspace_name}
               </h3>
               <button onClick={() => setModalType(null)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
@@ -1140,18 +1139,18 @@ export default function SuperAdminSubscriptionsPage() {
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-3 pr-2 text-xs">
-              {detailedGymSub?.audit_logs?.length === 0 ? (
+              {detailedGymSub?.history?.length === 0 ? (
                 <div className="py-8 text-center text-[var(--text-muted)]">No administrative changes recorded for this workspace.</div>
               ) : (
-                detailedGymSub?.audit_logs?.map((log: any) => (
+                detailedGymSub?.history?.map((log: any) => (
                   <div key={log.id} className="p-3 bg-[var(--surface)] rounded-xl border border-[var(--border)] space-y-1">
-                    <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400 uppercase">{log.action}</span>
+                    <div className="flex items-center justify-between font-mono text-xs text-[var(--text-muted)]">
+                      <span className="font-bold text-[var(--success-foreground)] uppercase">{log.action}</span>
                       <span>{apiDate(log.created_at).toLocaleString()}</span>
                     </div>
                     <div className="text-[var(--text)] text-xs">{log.reason || "No reason specified"}</div>
-                    <div className="text-[10px] text-[var(--text-muted)] font-mono">
-                      {log.old_value && <span>Old: {log.old_value} → </span>}
+                    <div className="text-xs text-[var(--text-muted)] font-mono">
+                      {log.old_value && <span>Old: {log.old_value} </span>}
                       {log.new_value && <span className="text-[var(--text)]">New: {log.new_value}</span>}
                     </div>
                   </div>
@@ -1173,7 +1172,7 @@ export default function SuperAdminSubscriptionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--success-foreground)]">
                 <Edit2 className="w-5 h-5" />
                 Edit Plan: {editingPlan.name}
               </h3>
@@ -1193,26 +1192,9 @@ export default function SuperAdminSubscriptionsPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[var(--text-muted)] mb-1">Monthly Price (₹)</label>
-                  <Input
-                    type="number"
-                    value={editingPlan.monthly_price}
-                    onChange={(e) => setEditingPlan({ ...editingPlan, monthly_price: e.target.value })}
-                    className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[var(--text-muted)] mb-1">Annual Price (₹)</label>
-                  <Input
-                    type="number"
-                    value={editingPlan.annual_price}
-                    onChange={(e) => setEditingPlan({ ...editingPlan, annual_price: e.target.value })}
-                    className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  />
-                </div>
-              </div>
+              <p className="text-[var(--text-secondary)]">
+                Prices are fixed here: ₹{editingPlan.monthly_price_inr} a month, ₹{editingPlan.annual_price_inr} a year. To give a gym a lower price, make a coupon.
+              </p>
 
               <div className="grid grid-cols-3 gap-2">
                 <div>

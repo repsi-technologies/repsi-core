@@ -3,6 +3,7 @@ from fastapi import Header, HTTPException, Request, status, Depends
 from jose import JWTError, jwt
 from app.core.config import settings
 from app.core.demo import refuse_if_demo_restricted
+from app.services import tool_access
 from app.core.security import decode_access_token
 
 
@@ -168,6 +169,7 @@ def get_current_tenant(
             refuse_if_demo_restricted(ws, request)
             role = member.role.value if hasattr(member.role, "value") else str(member.role)
             _refuse_if_read_only(db, actual_ws_id, request, role)
+            tool_access.enforce(db, ws, request, role)
             return TenantContext(workspace_id=actual_ws_id, user_id=user_id, role=role, session_id=session_id)
 
         # Respect explicit personal fitness context switch when no workspace header is set
@@ -185,6 +187,7 @@ def get_current_tenant(
             refuse_if_demo_restricted(first_ws, request)
             resolved_role = first_member.role.value if hasattr(first_member.role, "value") else str(first_member.role)
             _refuse_if_read_only(db, first_member.workspace_id, request, resolved_role)
+            tool_access.enforce(db, first_ws, request, resolved_role)
             return TenantContext(
                 workspace_id=first_member.workspace_id, user_id=user_id, role=resolved_role, session_id=session_id
             )

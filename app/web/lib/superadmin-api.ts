@@ -88,7 +88,7 @@ export const sa = {
   post: async <T = any>(path: string, body: unknown = {}) => (await request<T>("POST", path, body)).data,
   put: async <T = any>(path: string, body: unknown = {}) => (await request<T>("PUT", path, body)).data,
   patch: async <T = any>(path: string, body: unknown = {}) => (await request<T>("PATCH", path, body)).data,
-  del: async <T = any>(path: string) => (await request<T>("DELETE", path)).data,
+  del: async <T = any>(path: string, body?: unknown) => (await request<T>("DELETE", path, body)).data,
   /** Downloads a CSV/Excel export through the authenticated API and saves it. */
   async download(path: string, params: Record<string, string | number | boolean | null | undefined>, filename: string) {
     const t = token();

@@ -371,7 +371,12 @@ def entitlements_for(db: Session, sub: SaasSubscription) -> dict:
         "features": {e.key: bool(e.bool_value) for e in rows if e.kind == "feature"},
         "limits": {e.key: int(e.int_value) for e in rows if e.kind == "limit"},
     }
-    return apply_addons(ents, sub.addons) if plan.code == cat.FLEX_PLAN_CODE else ents
+    if plan.code == cat.FLEX_PLAN_CODE:
+        ents = apply_addons(ents, sub.addons)
+    kind = db.query(Workspace.kind).filter(Workspace.id == sub.workspace_id).scalar()
+    if kind == "coaching":
+        ents["features"]["diet_plans"] = True  # part of the price for solo trainers
+    return ents
 
 
 def apply_addons(ents: dict, addons: Optional[dict]) -> dict:

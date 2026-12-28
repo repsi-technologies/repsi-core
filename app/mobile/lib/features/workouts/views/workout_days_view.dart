@@ -258,7 +258,7 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
                 icon: LucideIcons.trophy,
                 title: _titleCase(e.key),
                 trailing: Text('${_kg(e.value)} kg',
-                    style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                    style: AppTypography.labelLarge.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800)),
               ),
         ]),
       ),
@@ -374,7 +374,7 @@ class _MonthCalendar extends StatelessWidget {
                     selected: isSel,
                     label: '${DateFormat.MMMEd().format(d)}${done ? ', workout done' : ''}',
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(0),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                       onTap: future ? null : () => onSelect(d),
                       child: SizedBox(
                         height: 40,
@@ -393,7 +393,7 @@ class _MonthCalendar extends StatelessWidget {
                             ),
                             child: Center(
                               child: done
-                                  ? const Icon(LucideIcons.check, size: 16, color: Colors.white)
+                                  ? const Icon(LucideIcons.check, size: 16, color: AppColors.onPrimary)
                                   : Text('$n',
                                       style: AppTypography.caption.copyWith(
                                         color: future ? p.textDisabled : p.text,
@@ -436,11 +436,11 @@ class _RoutineCard extends StatelessWidget {
     return Material(
       color: done ? AppColors.primary.withValues(alpha: 0.12) : p.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
         side: BorderSide(color: done ? AppColors.primary : p.border, width: done ? 1.5 : 1),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
         onTap: onOpen,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 10, 12),
@@ -449,7 +449,7 @@ class _RoutineCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
+                decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                 child: Icon(routineIcon(routine.key, routine.name), size: 20, color: AppColors.primary),
               ),
               const Spacer(),
@@ -470,7 +470,7 @@ class _RoutineCard extends StatelessWidget {
                     ),
                     child: busy
                         ? const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator(strokeWidth: 2))
-                        : Icon(LucideIcons.check, size: 18, color: done ? Colors.white : p.textMuted),
+                        : Icon(LucideIcons.check, size: 18, color: done ? AppColors.onPrimary : p.textMuted),
                   ),
                 ),
               ),
@@ -509,11 +509,11 @@ class _AddDayCard extends StatelessWidget {
     final p = context.palette;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: Container(
         height: 124,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(color: p.borderStrong, style: BorderStyle.solid),
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -636,13 +636,13 @@ class _PickDaysSheetState extends State<_PickDaysSheet> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final s in available)
               FilterChip(
-                avatar: Icon(s.icon, size: 16, color: _picked.contains(s.key) ? Colors.white : AppColors.primary),
+                avatar: Icon(s.icon, size: 16, color: _picked.contains(s.key) ? AppColors.onPrimary : AppColors.primary),
                 label: Text(s.name),
                 selected: _picked.contains(s.key),
                 showCheckmark: false,
                 selectedColor: AppColors.primary,
                 labelStyle: AppTypography.caption
-                    .copyWith(color: _picked.contains(s.key) ? Colors.white : p.text, fontWeight: FontWeight.w700),
+                    .copyWith(color: _picked.contains(s.key) ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w700),
                 onSelected: (v) => setState(() => v ? _picked.add(s.key) : _picked.remove(s.key)),
               ),
           ]),
@@ -687,8 +687,8 @@ class _LevelPreview extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: p.surface,
-        borderRadius: BorderRadius.circular(0),
-        border: Border.all(color: p.border),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: p.cardBorder,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -707,9 +707,9 @@ class _LevelPreview extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 6),
             child: InkWell(
               onTap: () => showExerciseGuide(context, e.name),
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               child: Row(children: [
-                ExerciseDemo(name: e.name, size: 36, animate: false, radius: BorderRadius.circular(0)),
+                ExerciseDemo(name: e.name, size: 36, animate: false, radius: BorderRadius.circular(AppSpacing.radiusLg)),
                 const SizedBox(width: 10),
                 Expanded(
                     child: Text(e.name,

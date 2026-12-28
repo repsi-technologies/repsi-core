@@ -183,7 +183,7 @@ class _TabSwitcher extends StatelessWidget {
       decoration: BoxDecoration(
         color: p.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusDefault + 2),
-        border: Border.all(color: p.border),
+        border: p.cardBorder,
       ),
       child: Row(children: [
         tab(_Tab.payments, 'Payments', LucideIcons.receipt),
@@ -335,7 +335,7 @@ class _PaymentTile extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
+            decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
             child: Icon(_methodIcon(pay.method), size: 18, color: p.primaryDark),
           ),
           const SizedBox(width: AppSpacing.md),

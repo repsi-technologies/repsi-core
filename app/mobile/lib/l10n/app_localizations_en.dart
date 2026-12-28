@@ -313,15 +313,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthPermissionDenied =>
-      'Permission was not granted. You can allow access in Health Connect settings.';
+      'Permission was not given. You can allow it in your phone\'s health settings.';
 
   @override
   String get healthConnectFailed =>
-      'Could not connect to Health Connect. Please try again.';
+      'Could not connect to your phone\'s health data. Try again.';
 
   @override
   String get healthReadFailed =>
-      'Could not read your activity from Health Connect.';
+      'Could not read your activity from your phone.';
 
   @override
   String get errorLoadMembers => 'Couldn\'t load members';
@@ -4236,4 +4236,1166 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authMeText =>
       'Workouts, runs, meals and steps. Free, with or without a gym.';
+
+  @override
+  String stepsOfGoal(String goal) {
+    return 'of $goal steps';
+  }
+
+  @override
+  String get stepsNoneYet => 'No steps yet today';
+
+  @override
+  String get stepsNoneHint => 'Tap to connect your phone\'s steps';
+
+  @override
+  String get stepsNoneShort => 'No data yet';
+
+  @override
+  String stepsGoalOf(String goal) {
+    return 'Goal $goal';
+  }
+
+  @override
+  String get stepsTitle => 'Steps';
+
+  @override
+  String get stepsToday => 'Steps today';
+
+  @override
+  String get stepsNoData => 'Your phone hasn\'t sent any steps for today';
+
+  @override
+  String get stepsNoDataHelp =>
+      'REPSI only shows steps your phone or watch counted. It never guesses them.';
+
+  @override
+  String get stepsEditGoal => 'Change goal';
+
+  @override
+  String get stepsDailyGoal => 'Daily step goal';
+
+  @override
+  String stepsPerDay(String steps) {
+    return '$steps steps a day';
+  }
+
+  @override
+  String get stepsYesterday => 'Yesterday';
+
+  @override
+  String get stepsAverage => '7-day average';
+
+  @override
+  String get stepsWeekDistance => '7-day distance';
+
+  @override
+  String get stepsLastWeek => 'Last 7 days';
+
+  @override
+  String get stepsNoHistory =>
+      'Your daily steps will show here once your phone sends them.';
+
+  @override
+  String get healthAppleName => 'Apple Health';
+
+  @override
+  String get healthGoogleName => 'Health Connect';
+
+  @override
+  String get healthConnected => 'Connected';
+
+  @override
+  String healthSyncedFrom(String source) {
+    return 'Steps, distance and active calories come from $source.';
+  }
+
+  @override
+  String get healthAppleEmpty =>
+      'Connected, but no steps have arrived. Open the Health app, then Sharing, Apps, Repsi, and turn on Steps.';
+
+  @override
+  String get healthAndroidEmpty =>
+      'Connected, but no steps have arrived. Health Connect only stores steps that another app writes to it. Turn on sharing in Google Fit, Samsung Health or your watch\'s app.';
+
+  @override
+  String get healthSetupTitle => 'Get your steps in 3 taps';
+
+  @override
+  String get healthSetup1 => 'Tap the button below';
+
+  @override
+  String get healthSetup2 => 'Allow steps, distance and active calories';
+
+  @override
+  String get healthSetup3 =>
+      'In Google Fit, Samsung Health or your watch\'s app, turn on sharing with Health Connect';
+
+  @override
+  String get healthSetup3Apple =>
+      'Come back here. Your steps appear on their own';
+
+  @override
+  String get healthConnectApple => 'Connect Apple Health';
+
+  @override
+  String get healthWebOnly =>
+      'Steps are counted by your phone. Install the REPSI app on it to see them here too, or type them in.';
+
+  @override
+  String get healthSyncNow => 'Sync now';
+
+  @override
+  String get healthSyncing => 'Syncing…';
+
+  @override
+  String get healthDisconnect => 'Disconnect';
+
+  @override
+  String get stepsTypeIn => 'Type in steps';
+
+  @override
+  String get stepsTypeInHelp =>
+      'For a day your phone missed. If your phone also has a count, REPSI uses the higher one, never both added up.';
+
+  @override
+  String get stepsSave => 'Save steps';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get remindWalk => 'Time to walk';
+
+  @override
+  String get remindSteps => 'Daily step goal';
+
+  @override
+  String get remindWorkout => 'Workout';
+
+  @override
+  String get remindWater => 'Drink water';
+
+  @override
+  String get foodRecent => 'Recent';
+
+  @override
+  String get foodRecentHint => 'Tap to log it again';
+
+  @override
+  String foodAddedTo(String food, String meal) {
+    return 'Added $food to $meal';
+  }
+
+  @override
+  String get actionUndo => 'Undo';
+
+  @override
+  String get foodToday => 'Food today';
+
+  @override
+  String foodTodayOf(String eaten, String goal) {
+    return '$eaten of $goal kcal';
+  }
+
+  @override
+  String get foodTodayNone => 'Nothing logged yet';
+
+  @override
+  String get feesOwed => 'Fees owed to you';
+
+  @override
+  String get feesPaid => 'Paid';
+
+  @override
+  String get membersYours => 'Your members';
+
+  @override
+  String get gymManage => 'Manage your gym';
+
+  @override
+  String get joinQrShort => 'Join QR';
+
+  @override
+  String get newThisMonth => 'New this month';
+
+  @override
+  String get payDueNow => 'Due now';
+
+  @override
+  String get payNothingDue => 'You\'re all paid up';
+
+  @override
+  String get payNothingDueBody => 'No fees are due right now.';
+
+  @override
+  String get payUnderReview => 'Being checked';
+
+  @override
+  String payUnderReviewBody(String gym) {
+    return '$gym has your payment proof. You\'ll get a notification when it\'s confirmed.';
+  }
+
+  @override
+  String payDueBody(String gym) {
+    return 'Pay any way below, then send a screenshot so $gym can confirm it.';
+  }
+
+  @override
+  String get payOpenUpi => 'Pay with a UPI app';
+
+  @override
+  String get payNoUpiApp =>
+      'No UPI app opened. Scan the code or copy the UPI ID instead.';
+
+  @override
+  String get paySendProof => 'Send payment proof';
+
+  @override
+  String get payProofSent =>
+      'Payment proof sent. You\'ll get a notification when it\'s confirmed.';
+
+  @override
+  String get payWaysTitle => 'Ways to pay';
+
+  @override
+  String payNoMethods(String gym) {
+    return '$gym hasn\'t added online payment details yet. Pay them in person for now.';
+  }
+
+  @override
+  String get payLoadFailed =>
+      'Couldn\'t load the payment details. Check your connection and try again.';
+
+  @override
+  String payScanTitle(String name) {
+    return 'Scan to pay $name';
+  }
+
+  @override
+  String get payScanBody => 'Works with Google Pay, PhonePe, Paytm and BHIM.';
+
+  @override
+  String get payUpiId => 'UPI ID';
+
+  @override
+  String get payUpiNumber => 'UPI number';
+
+  @override
+  String get payBankAccount => 'Bank account';
+
+  @override
+  String get payIfsc => 'IFSC code';
+
+  @override
+  String payCopy(String what) {
+    return 'Copy $what';
+  }
+
+  @override
+  String payCopied(String what) {
+    return '$what copied';
+  }
+
+  @override
+  String get payProofsTitle => 'Proofs you sent';
+
+  @override
+  String get payProofApproved => 'Confirmed';
+
+  @override
+  String get payProofRejected => 'Not accepted';
+
+  @override
+  String payRefNumber(String ref) {
+    return 'Ref $ref';
+  }
+
+  @override
+  String get payScreenshotSent => 'Screenshot sent';
+
+  @override
+  String get payHistoryEmpty =>
+      'Payments you make will show here with their receipts.';
+
+  @override
+  String get payDownloadReceipt => 'Download receipt';
+
+  @override
+  String get payReceiptFailed => 'Could not download the receipt.';
+
+  @override
+  String get payRefunded => 'Refunded';
+
+  @override
+  String get payPaidLabel => 'Paid';
+
+  @override
+  String get payAmountPaid => 'Amount you paid (₹)';
+
+  @override
+  String get payHowPaid => 'How you paid';
+
+  @override
+  String get payModeUpi => 'UPI';
+
+  @override
+  String get payModeBank => 'Bank transfer';
+
+  @override
+  String get payModeQr => 'QR code';
+
+  @override
+  String get payModeCash => 'Cash';
+
+  @override
+  String get payUtr => 'Reference number (UTR), if you have it';
+
+  @override
+  String get payUtrHint => '12-digit number from your UPI app';
+
+  @override
+  String get payAttach => 'Add the payment screenshot';
+
+  @override
+  String get payAttachBody => 'Needed. JPG or PNG, up to 10 MB.';
+
+  @override
+  String get payAttached => 'Screenshot added';
+
+  @override
+  String get payReading => 'Reading the screenshot…';
+
+  @override
+  String payReadResult(String details) {
+    return 'We read: $details';
+  }
+
+  @override
+  String get payWarnFailed =>
+      'This screenshot shows a payment that hasn\'t gone through. Send one of a successful payment.';
+
+  @override
+  String payWarnAmount(String shown, String due) {
+    return 'The screenshot shows ₹$shown, but ₹$due is due. It will be checked before it\'s confirmed.';
+  }
+
+  @override
+  String get payErrAmount => 'Enter the amount you paid.';
+
+  @override
+  String get payErrReceipt => 'Add a screenshot or photo of your payment.';
+
+  @override
+  String get payErrSend =>
+      'Could not send your proof. Check your connection and try again.';
+
+  @override
+  String get payChoose => 'Choose';
+
+  @override
+  String get payChange => 'Change';
+
+  @override
+  String get coachNavPlans => 'Plans';
+
+  @override
+  String get coachNavCalendar => 'Calendar';
+
+  @override
+  String get coachNavMoney => 'Money';
+
+  @override
+  String coachHello(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String coachDayLine(String clients, String sessions) {
+    return 'Clients: $clients. Sessions today: $sessions.';
+  }
+
+  @override
+  String get coachAddClient => 'Add client';
+
+  @override
+  String get coachBook => 'Book session';
+
+  @override
+  String get coachMove => 'Change time';
+
+  @override
+  String get coachBooked => 'Session booked. Your client has been told.';
+
+  @override
+  String get coachMoved => 'Time changed. Your client has been told.';
+
+  @override
+  String get coachFirstClient => 'Add your first client';
+
+  @override
+  String get coachFirstClientHint =>
+      'Invite them with their REP ID or phone number. They join once they accept.';
+
+  @override
+  String get coachNoMoreToday => 'No more sessions today';
+
+  @override
+  String get coachNeedsYou => 'Needs you today';
+
+  @override
+  String get coachAllDone => 'Nothing waiting for you';
+
+  @override
+  String get coachAllDoneHint =>
+      'Fees due, plans ending and form checks show up here.';
+
+  @override
+  String coachJoinRequests(String count) {
+    return 'People asking to join: $count';
+  }
+
+  @override
+  String get coachJoinRequestsHint => 'They used your code or link';
+
+  @override
+  String coachFormChecksWaiting(String count) {
+    return 'Form checks waiting: $count';
+  }
+
+  @override
+  String get coachFormChecksHint => 'Watch and send feedback';
+
+  @override
+  String get coachReview => 'Review';
+
+  @override
+  String get coachRemind => 'Remind';
+
+  @override
+  String coachFeeDue(String amount) {
+    return '$amount still to pay';
+  }
+
+  @override
+  String coachPlanEnds(String plan, String date) {
+    return '$plan ends $date';
+  }
+
+  @override
+  String coachFeeMessage(String name, String amount) {
+    return 'Hi $name, a reminder that $amount is due for your training. You can pay in the Repsi app. Thank you!';
+  }
+
+  @override
+  String coachPlanMessage(String name, String plan, String date) {
+    return 'Hi $name, your $plan ends on $date. Shall we continue?';
+  }
+
+  @override
+  String coachHi(String name) {
+    return 'Hi $name, ';
+  }
+
+  @override
+  String get coachLaterToday => 'Later today';
+
+  @override
+  String coachEarned(String month) {
+    return 'Earned in $month';
+  }
+
+  @override
+  String get coachToCollect => 'Still to collect';
+
+  @override
+  String get coachOnNow => 'On now';
+
+  @override
+  String coachStartsIn(String minutes) {
+    return 'Starts in $minutes min';
+  }
+
+  @override
+  String coachStartsAt(String time) {
+    return 'Next at $time';
+  }
+
+  @override
+  String get coachOnline => 'Online';
+
+  @override
+  String get coachInPerson => 'In person';
+
+  @override
+  String get coachJoinCall => 'Join video call';
+
+  @override
+  String get coachJoinOpens =>
+      'The video call opens 15 minutes before the start.';
+
+  @override
+  String get coachSessionOptions => 'Session options';
+
+  @override
+  String get coachNoPhone => 'No phone number saved for this client.';
+
+  @override
+  String get coachCantOpenLink => 'This link could not be opened.';
+
+  @override
+  String get coachWaitingAccept => 'Invited. Waiting for them to accept.';
+
+  @override
+  String get coachWithdraw => 'Withdraw';
+
+  @override
+  String get coachPlanActive => 'Plan active';
+
+  @override
+  String get coachPlanExpired => 'Plan ended';
+
+  @override
+  String get coachNoPlanYet => 'No paid plan yet';
+
+  @override
+  String coachLastWorkout(String title) {
+    return 'last workout: $title';
+  }
+
+  @override
+  String get coachInviteSent =>
+      'Invitation sent. They will see it in their Repsi app.';
+
+  @override
+  String get coachInviteNeedsId => 'Type their REP ID or phone number.';
+
+  @override
+  String get coachInviteHint =>
+      'Your client finds the REP ID on their Profile page. They become your client only when they accept.';
+
+  @override
+  String get coachRepIdOrPhone => 'REP ID or phone number';
+
+  @override
+  String get coachSendInvite => 'Send invitation';
+
+  @override
+  String get coachShareLink => 'Share a link or QR code instead';
+
+  @override
+  String get coachPickClient => 'Choose a client.';
+
+  @override
+  String get coachPickFuture => 'Choose a time in the future.';
+
+  @override
+  String get coachDefaultTitle => 'Personal training';
+
+  @override
+  String get coachClient => 'Client';
+
+  @override
+  String get coachMeetingLink => 'Meeting link';
+
+  @override
+  String get coachPlace => 'Place';
+
+  @override
+  String get coachLinkHint =>
+      'From Google Meet, Zoom or any other. We save it for next time.';
+
+  @override
+  String get coachLinkSaved => 'Leave this empty to use your saved link.';
+
+  @override
+  String get coachSessionTitle => 'What is it?';
+
+  @override
+  String get coachNotes => 'Notes';
+
+  @override
+  String get coachWhatsApp => 'Open WhatsApp';
+
+  @override
+  String get coachNoGoal => 'No goal set yet';
+
+  @override
+  String get coachInjuries => 'Injuries and health notes';
+
+  @override
+  String get coachNoInjuries => 'Nothing noted';
+
+  @override
+  String get coachInjuriesHint =>
+      'Only the trainer and this client can see this.';
+
+  @override
+  String get coachNextSession => 'Next session';
+
+  @override
+  String get coachAssignHint => 'Give a workout program or diet plan';
+
+  @override
+  String get coachProgress => 'Progress';
+
+  @override
+  String get coachMeasurements => 'Weight and measurements';
+
+  @override
+  String get coachFormChecks => 'Form check videos';
+
+  @override
+  String get coachPrivateNotes => 'Private notes';
+
+  @override
+  String get coachPrivateNotesHint => 'Only you see these';
+
+  @override
+  String get coachFees => 'Fees';
+
+  @override
+  String get coachFeesAndPayments => 'Plan, payments and history';
+
+  @override
+  String get coachFeesHint => 'Give a package or record a payment';
+
+  @override
+  String get coachPlansHint => 'Write once, give to any client.';
+
+  @override
+  String get coachWorkouts => 'Workout programs';
+
+  @override
+  String get coachWorkoutsHint => 'Exercises, sets and weeks';
+
+  @override
+  String get coachDiets => 'Diet plans';
+
+  @override
+  String get coachDietsHint => 'Meals for the day, with calories';
+
+  @override
+  String get coachPackages => 'Packages and prices';
+
+  @override
+  String get coachPackagesHint => 'What your clients can buy';
+
+  @override
+  String get coachMarkDone => 'Mark done';
+
+  @override
+  String get coachMarkNoShow => 'Client did not come';
+
+  @override
+  String get coachCancelSession => 'Cancel session';
+
+  @override
+  String get coachCancelAsk =>
+      'Your client will be told that this session is cancelled.';
+
+  @override
+  String get coachCancelReason => 'Cancelled by your trainer.';
+
+  @override
+  String get coachWeekBefore => 'Week before';
+
+  @override
+  String get coachWeekAfter => 'Week after';
+
+  @override
+  String get coachNothingBooked => 'Nothing booked';
+
+  @override
+  String get coachNothingBookedHint => 'This day is free.';
+
+  @override
+  String get coachNothingDue => 'Everyone has paid';
+
+  @override
+  String get coachNothingDueHint => 'Clients who owe a fee show up here.';
+
+  @override
+  String coachDueOn(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String get coachApprovals => 'Payments to confirm';
+
+  @override
+  String get coachApprovalsHint => 'Clients who sent a payment proof';
+
+  @override
+  String get coachHowPaid => 'How clients pay you';
+
+  @override
+  String get coachHowPaidHint => 'Your UPI ID, QR code or bank account';
+
+  @override
+  String get coachReceipts => 'Receipts and refunds';
+
+  @override
+  String get coachOffers => 'Discount codes';
+
+  @override
+  String get coachSendVideo => 'Send a video';
+
+  @override
+  String get coachSendVideoHint =>
+      'Upload your video to Google Drive, Google Photos or YouTube, then paste the share link here. Only your trainer sees it in Repsi.';
+
+  @override
+  String get coachExercise => 'Exercise';
+
+  @override
+  String get coachVideoLink => 'Video link';
+
+  @override
+  String get coachVideoNote => 'What should your trainer look at?';
+
+  @override
+  String get coachVideoSent => 'Sent to your trainer.';
+
+  @override
+  String get coachNoVideos => 'No videos yet';
+
+  @override
+  String get coachNoVideosTrainer =>
+      'When a client sends a video of an exercise, it waits for you here.';
+
+  @override
+  String get coachNoVideosClient =>
+      'Send a video of an exercise and your trainer will tell you how to do it better.';
+
+  @override
+  String get coachWatch => 'Watch';
+
+  @override
+  String get coachGiveFeedback => 'Give feedback';
+
+  @override
+  String get coachEditFeedback => 'Edit feedback';
+
+  @override
+  String get coachSendFeedback => 'Send feedback';
+
+  @override
+  String get coachFeedback => 'Trainer\'s feedback';
+
+  @override
+  String get coachWaitingFeedback => 'Waiting for your trainer';
+
+  @override
+  String get coachMySessions => 'My sessions';
+
+  @override
+  String get coachMySessionsHint =>
+      'Sessions your trainer books with you show up here.';
+
+  @override
+  String get coachMyDetails => 'My details and meeting link';
+
+  @override
+  String get coachMyDetailsHint => 'What clients read about you';
+
+  @override
+  String get coachSpecialization => 'What you teach';
+
+  @override
+  String get coachExperience => 'Experience';
+
+  @override
+  String get coachBio => 'About you';
+
+  @override
+  String get coachWebsite => 'My website';
+
+  @override
+  String get coachEnquiries => 'Enquiries';
+
+  @override
+  String get coachBroadcast => 'Message all clients';
+
+  @override
+  String get coachReports => 'Reports';
+
+  @override
+  String get coachSubscription => 'My Repsi plan';
+
+  @override
+  String get toolTurnedOff => 'Turned off by Repsi';
+
+  @override
+  String get toolNotReleased => 'Not available for you yet';
+
+  @override
+  String toolContact(String email) {
+    return 'Questions? Write to $email.';
+  }
+
+  @override
+  String get startTitle => 'How will you use Repsi?';
+
+  @override
+  String startWelcome(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get startHint => 'Pick one to start. You can add the others later.';
+
+  @override
+  String get startGym => 'I run a gym';
+
+  @override
+  String get startGymText => 'Members, payments, staff and check-in';
+
+  @override
+  String get startTrainer => 'I am a trainer';
+
+  @override
+  String get startTrainerText => 'My own clients, plans, video calls and fees';
+
+  @override
+  String get startMember => 'I go to a gym';
+
+  @override
+  String get startMemberText => 'Check in, follow my plan, pay my fees';
+
+  @override
+  String get startSolo => 'I train on my own';
+
+  @override
+  String get startSoloText => 'Runs, workouts, steps and food';
+
+  @override
+  String get startHaveAccount => 'Already have an account?';
+
+  @override
+  String get startLogIn => 'Log in';
+
+  @override
+  String get startNotYou => 'Not you? Sign out';
+
+  @override
+  String get coachSignupTitle => 'Create your trainer account';
+
+  @override
+  String get coachSignupText =>
+      'Free for 14 days. Next you add a few details about your coaching.';
+
+  @override
+  String get memberSignupTitle => 'Create your account';
+
+  @override
+  String get memberSignupText =>
+      'Use the mobile number your gym has. Next you find your gym.';
+
+  @override
+  String get coachSetupTitle => 'Set up your coaching';
+
+  @override
+  String get coachSetupText =>
+      'Your clients see this. You can change it any time.';
+
+  @override
+  String get coachName => 'Name of your coaching';
+
+  @override
+  String get coachPhoneHint => 'Clients use this number to reach you.';
+
+  @override
+  String get coachCity => 'City';
+
+  @override
+  String get coachSpecializationHint => 'Strength, yoga, weight loss';
+
+  @override
+  String get coachMeetingOptional =>
+      'Meeting link for online sessions (optional)';
+
+  @override
+  String get coachFinish => 'Open my space';
+
+  @override
+  String get coachPriceNote =>
+      'Free for 14 days, then ₹299 a month for up to 50 clients.';
+
+  @override
+  String get coachStartOwn => 'Coach clients of your own';
+
+  @override
+  String get coachStartOwnHint => 'For trainers who work for themselves';
+
+  @override
+  String get spacePersonal => 'Personal';
+
+  @override
+  String get spaceSwitchFailed => 'Could not switch. Try again.';
+
+  @override
+  String get trainerClasses => 'Classes';
+
+  @override
+  String get dutyOn => 'On duty';
+
+  @override
+  String get dutyOff => 'Off duty';
+
+  @override
+  String dutySince(String time) {
+    return 'Since $time';
+  }
+
+  @override
+  String get dutyHint => 'Start when you reach the gym';
+
+  @override
+  String get dutyStart => 'Start duty';
+
+  @override
+  String get dutyEnd => 'End duty';
+
+  @override
+  String get dutyStarted => 'Duty started.';
+
+  @override
+  String get dutyEnded => 'Duty ended.';
+
+  @override
+  String get uiFees => 'Fees';
+
+  @override
+  String get uiTrainerPlan => 'Trainer plan';
+
+  @override
+  String get uiEvents => 'Events';
+
+  @override
+  String get uiStartWalk => 'Start walk';
+
+  @override
+  String get uiStartRun => 'Start run';
+
+  @override
+  String get uiGymWorkout => 'Gym workout';
+
+  @override
+  String get uiLogFood => 'Log food';
+
+  @override
+  String get uiHealthData => 'Health data';
+
+  @override
+  String get uiProgress => 'Progress';
+
+  @override
+  String get uiShop => 'Shop';
+
+  @override
+  String get uiJoinGym => 'Join a gym';
+
+  @override
+  String get uiSwitchGym => 'Switch or join a gym';
+
+  @override
+  String get uiAssignedPlan => 'From your trainer';
+
+  @override
+  String get uiStartWorkout => 'Start workout';
+
+  @override
+  String uiStartNamed(String name) {
+    return 'Start $name';
+  }
+
+  @override
+  String get uiPayNow => 'Pay now';
+
+  @override
+  String get uiSyncNow => 'Sync now';
+
+  @override
+  String get uiSteps => 'Steps';
+
+  @override
+  String get uiWater => 'Water';
+
+  @override
+  String get uiActiveTime => 'Active time';
+
+  @override
+  String get uiCalories => 'Calories';
+
+  @override
+  String uiStreak(String days) {
+    return '$days day streak';
+  }
+
+  @override
+  String get uiNoStreak => 'No streak yet';
+
+  @override
+  String get uiStartStreak => 'Start a streak';
+
+  @override
+  String get uiWorkoutsWeek => 'Workouts this week';
+
+  @override
+  String get uiMilestones => 'Milestones reached';
+
+  @override
+  String get uiDistanceWeek => 'Distance this week';
+
+  @override
+  String get uiTodayProgress => 'Today\'s progress';
+
+  @override
+  String get uiTapToEdit => 'Tap to edit';
+
+  @override
+  String get uiRecentActivity => 'Recent activity';
+
+  @override
+  String get uiSeeHistory => 'See history';
+
+  @override
+  String get uiNoActivities => 'No activities yet';
+
+  @override
+  String get uiNoActivitiesHint => 'Record a run or walk and it shows up here.';
+
+  @override
+  String get uiYesterday => 'Yesterday';
+
+  @override
+  String get uiAskAi => 'Ask AI coach';
+
+  @override
+  String get uiAiCoach => 'AI coach';
+
+  @override
+  String get uiProfile => 'Profile';
+
+  @override
+  String get uiFitnessProfile => 'Fitness profile and goals';
+
+  @override
+  String get uiProgressBody => 'Progress and body measurements';
+
+  @override
+  String get uiStepsHealth => 'Steps and health data';
+
+  @override
+  String get uiAchievements => 'Goals and achievements';
+
+  @override
+  String get uiDocuments => 'Documents';
+
+  @override
+  String get uiOwnAi => 'Connect your own AI';
+
+  @override
+  String get uiSettingsMore => 'Theme, language and settings';
+
+  @override
+  String get uiMyFitness => 'My fitness';
+
+  @override
+  String get uiAppSettings => 'App settings';
+
+  @override
+  String get uiEditProfile => 'Edit profile';
+
+  @override
+  String uiRepId(String id) {
+    return 'REP ID: $id';
+  }
+
+  @override
+  String get uiMyRepId => 'My REP ID';
+
+  @override
+  String get uiRepIdCopied => 'REP ID copied';
+
+  @override
+  String get uiClose => 'Close';
+
+  @override
+  String get uiReviewJoin => 'Review and approve join requests';
+
+  @override
+  String get uiNoFeesDue => 'No fees outstanding';
+
+  @override
+  String uiFeesDueFrom(String amount, String count) {
+    return 'Fees outstanding $amount from $count members';
+  }
+
+  @override
+  String get uiEveryonePaid => 'Everyone is paid up';
+
+  @override
+  String get uiNothingLastMonth => 'Nothing recorded last month';
+
+  @override
+  String get uiCheckins7 => 'Check-ins, 7 days';
+
+  @override
+  String get uiBirthdays => 'Birthdays today';
+
+  @override
+  String get uiMen => 'Men';
+
+  @override
+  String get uiWomen => 'Women';
+
+  @override
+  String get uiOther => 'Other';
+
+  @override
+  String get uiAged60 => 'Aged 60+';
+
+  @override
+  String get uiWithTrainer => 'With a trainer';
+
+  @override
+  String get uiGenderNotSet => 'Gender not set';
+
+  @override
+  String get uiFrontDeskHint =>
+      'Put your gym QR at the entrance, or check someone in at the front desk.';
+
+  @override
+  String get uiOpenFrontDesk => 'Open front desk';
+
+  @override
+  String get uiJoinRequests => 'Join requests';
+
+  @override
+  String get uiMemberSections => 'Member sections';
+
+  @override
+  String get uiPaymentApprovals => 'Payment approvals';
+
+  @override
+  String get uiGymCode => 'Gym code and join requests';
+
+  @override
+  String get uiAddMembers => 'Add members';
+
+  @override
+  String get uiNoPaymentsWaiting =>
+      'Nothing waiting. New member payments will appear here.';
+
+  @override
+  String get uiNoPaymentsHere => 'No payments here.';
+
+  @override
+  String get siteBlocked => 'Turned off by Repsi';
+
+  @override
+  String get siteBlockedHint =>
+      'Visitors can\'t open your website right now. Everything else in your gym keeps working.';
 }

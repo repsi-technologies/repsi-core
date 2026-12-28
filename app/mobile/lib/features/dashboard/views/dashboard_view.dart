@@ -1,3 +1,4 @@
+import '../../personal/views/mode_toggle.dart';
 import '../../owner_tools/owner_tools.dart';
 import '../../owner_tools/finance_tools/owner_finance_tools_api.dart';
 import '../../owner_tools/finance_tools/owner_finance_tools_view.dart';
@@ -12,6 +13,8 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/models/dashboard_metrics_model.dart';
 import '../../../shared/widgets/photo_banner.dart';
+import '../../../shared/widgets/dash_widgets.dart';
+import '../../../shared/widgets/live_dot.dart';
 import '../../../shared/widgets/repsi_avatar.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_payment_badge.dart';
@@ -82,6 +85,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     avatarUrl: auth.user?.avatarUrl,
                     unread: ref.watch(notificationProvider).unreadCount,
                     onSearch: _openSearch,
+                    metrics: metrics,
                     palette: c,
                   ),
                 ),
@@ -120,26 +124,25 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
 
   /// Phones: one column, most important first.
   List<Widget> _phoneColumn(DashboardMetricsModel metrics, _Palette c, bool isDark) => [
+        const ModeToggle(minSpaces: 2),
         _RevenueCard(metrics: metrics, palette: c),
         const SizedBox(height: AppSpacing.md),
         _DuesCard(palette: c),
-        const SizedBox(height: AppSpacing.md),
-        _TodayStrip(metrics: metrics, palette: c),
-        const SizedBox(height: AppSpacing.md),
-        _PulseStrip(metrics: metrics, palette: c),
         ..._attention(metrics, c, isDark),
-        const SizedBox(height: AppSpacing.xxl),
+        const SizedBox(height: AppSpacing.xl),
         _QuickActions(palette: c),
-        _BirthdaysSection(people: metrics.birthdaysToday, palette: c),
-        _MembersSection(breakdown: metrics.breakdown, palette: c),
-        const SizedBox(height: AppSpacing.xxl),
-        _SectionTitle('Manage your gym', palette: c),
-        _ManageGrid(palette: c),
+        const SizedBox(height: AppSpacing.xl),
+        _InsideNowSection(palette: c),
+        const SizedBox(height: AppSpacing.xl),
+        _StatGrid(metrics: metrics, palette: c),
         const SizedBox(height: AppSpacing.xxl),
         _SectionTitle(context.l10n.checkIns, trailing: metrics.checkinsThisWeek > 0 ? context.l10n.dashPeakHour(metrics.attendancePeakHour) : null, palette: c),
         _AttendanceChart(points: metrics.attendanceChart, palette: c),
+        _BirthdaysSection(people: metrics.birthdaysToday, palette: c),
+        _MembersSection(breakdown: metrics.breakdown, palette: c),
         const SizedBox(height: AppSpacing.xxl),
-        _InsideNowSection(palette: c),
+        _SectionTitle(context.l10n.gymManage, palette: c),
+        _ManageGrid(palette: c),
       ];
 
   /// Desktop: money and trends on the left, today and actions on the right, so the whole day
@@ -152,6 +155,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const ModeToggle(minSpaces: 2),
                 _RevenueCard(metrics: metrics, palette: c),
                 const SizedBox(height: AppSpacing.xxl),
                 _SectionTitle(context.l10n.checkIns,
@@ -171,15 +175,13 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               children: [
                 _DuesCard(palette: c),
                 const SizedBox(height: AppSpacing.md),
-                _TodayStrip(metrics: metrics, palette: c),
-                const SizedBox(height: AppSpacing.md),
-                _PulseStrip(metrics: metrics, palette: c),
+                _StatGrid(metrics: metrics, palette: c),
                 ..._attention(metrics, c, isDark),
                 const SizedBox(height: AppSpacing.xxl),
                 _QuickActions(palette: c),
                 _BirthdaysSection(people: metrics.birthdaysToday, palette: c),
                 const SizedBox(height: AppSpacing.xxl),
-                _SectionTitle('Manage your gym', palette: c),
+                _SectionTitle(context.l10n.gymManage, palette: c),
                 _ManageGrid(palette: c),
               ],
             ),
@@ -199,7 +201,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             title: metrics.pendingJoinRequests == 1
                 ? '1 person wants to join'
                 : '${metrics.pendingJoinRequests} people want to join',
-            subtitle: 'Review and approve join requests',
+            subtitle: context.l10n.uiReviewJoin,
             onTap: () => context.push(RouteNames.gymJoin),
             palette: c,
           ),
@@ -255,7 +257,7 @@ class _Surface extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: palette.border),
+        border: palette.dark ? Border.all(color: palette.border) : null,
       ),
       child: child,
     );
@@ -268,9 +270,11 @@ class _Header extends StatelessWidget {
   final String? avatarUrl;
   final int unread;
   final VoidCallback onSearch;
+  final DashboardMetricsModel? metrics;
   final _Palette palette;
 
   const _Header({
+    this.metrics,
     required this.gymName,
     required this.userName,
     required this.avatarUrl,
@@ -290,8 +294,8 @@ class _Header extends StatelessWidget {
       alignment: const Alignment(0, -0.1),
       minHeight: MediaQuery.sizeOf(context).width >= 1024 ? 132 : 104,
       padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
-      child: Row(
-      children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -303,17 +307,7 @@ class _Header extends StatelessWidget {
                     : context.l10n.dashGreetingNameLine(greeting, first, DateFormat('EEE d MMM', L10n.localeName).format(now)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(color: const Color(0xDEFFFFFF)),
-              ),
-              const SizedBox(height: 2),
-              Semantics(
-                header: true,
-                child: Text(
-                  gymName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.heading.copyWith(color: onPhoto, fontSize: 30, fontWeight: FontWeight.w700),
-                ),
+                style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary),
               ),
             ],
           ),
@@ -344,9 +338,68 @@ class _Header extends StatelessWidget {
             ),
           ),
         ),
-      ],
-    ));
+        ]),
+        const SizedBox(height: 2),
+        Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: Semantics(
+            header: true,
+            child: Text(
+              gymName,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.heading.copyWith(color: onPhoto, fontSize: 24, height: 1.15, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        if (metrics != null) ...[
+          const SizedBox(height: 22),
+          _LiveCount(metrics!),
+        ],
+      ]),
+    );
   }
+}
+
+/// "34 in the gym now", on the photo at the top. The dot breathes while people are inside.
+class _LiveCount extends StatelessWidget {
+  final DashboardMetricsModel metrics;
+  const _LiveCount(this.metrics);
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: '${context.l10n.commonInTheGymNow}: ${metrics.insideNow}. ${context.l10n.checkInsToday}: ${metrics.todayAttendance}',
+        excludeSemantics: true,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          AnimatedCount(
+            value: metrics.insideNow,
+            style: AppTypography.display.copyWith(
+                fontSize: 52, height: 1, color: Colors.white, fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 5),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  LiveDot(on: metrics.insideNow > 0),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(context.l10n.commonInTheGymNow,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+                  ),
+                ]),
+                Text('${context.l10n.checkInsToday}: ${metrics.todayAttendance}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary)),
+              ]),
+            ),
+          ),
+        ]),
+      );
 }
 
 class _TrialBanner extends ConsumerWidget {
@@ -400,14 +453,14 @@ class _DuesCard extends ConsumerWidget {
     final members = summary.items.map((d) => d.memberId).toSet().length;
     final overdue = summary.byAge.entries.where((e) => e.key != 'current').fold<double>(0, (s, e) => s + e.value);
     final clear = summary.total <= 0;
-    final accent = clear ? palette.success : AppColors.warning;
+    final accent = clear ? palette.success : (palette.dark ? AppColors.darkWarning : AppColors.warning);
     return Semantics(
       button: true,
-      label: clear ? 'No fees outstanding' : 'Fees outstanding ${_inr.format(summary.total)} from $members members',
+      label: clear ? context.l10n.uiNoFeesDue : context.l10n.uiFeesDueFrom(_inr.format(summary.total), '$members'),
       child: _Surface(
         palette: palette,
         child: InkWell(
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const OwnerFinanceToolsView(openDues: true)),
           ),
@@ -416,14 +469,14 @@ class _DuesCard extends ConsumerWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(0)),
+                decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                 child: Icon(clear ? Icons.check_circle_outline_rounded : Icons.account_balance_wallet_outlined,
                     color: accent, size: 20),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Fees owed to you', style: AppTypography.caption.copyWith(color: palette.secondary)),
+                  Text(context.l10n.feesOwed, style: AppTypography.caption.copyWith(color: palette.secondary)),
                   const SizedBox(height: 2),
                   FittedBox(
                     fit: BoxFit.scaleDown,
@@ -436,7 +489,7 @@ class _DuesCard extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Text(
                     clear
-                        ? 'Everyone is paid up'
+                        ? context.l10n.uiEveryonePaid
                         : '$members ${members == 1 ? 'member' : 'members'}'
                             '${overdue > 0 ? ' · ${_inr.format(overdue)} overdue' : ''}',
                     maxLines: 1,
@@ -500,7 +553,7 @@ class _RevenueCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     if (!compare)
-                      Text('Nothing recorded last month', style: AppTypography.caption.copyWith(color: palette.secondary))
+                      Text(context.l10n.uiNothingLastMonth, style: AppTypography.caption.copyWith(color: palette.secondary))
                     else Row(
                       children: [
                         Icon(up ? Icons.trending_up_rounded : Icons.trending_down_rounded,
@@ -550,126 +603,82 @@ class _RevenueCard extends StatelessWidget {
   }
 }
 
-class _TodayStrip extends StatelessWidget {
+/// Four numbers an owner checks daily, two per row.
+class _StatGrid extends StatelessWidget {
   final DashboardMetricsModel metrics;
   final _Palette palette;
 
-  const _TodayStrip({required this.metrics, required this.palette});
+  const _StatGrid({required this.metrics, required this.palette});
 
   @override
   Widget build(BuildContext context) {
-    Widget cell(String label, int value, String route) => Expanded(
+    final trend = metrics.checkinsTrendPct;
+    final up = (trend ?? 0) >= 0;
+    Widget cell(IconData icon, int value, String label, String route, {Widget? badge}) => Expanded(
           child: Semantics(
             button: true,
             label: '$label: $value',
-            child: InkWell(
-              onTap: () => context.go(route),
-              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-              child: ExcludeSemantics(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.sm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        NumberFormat.decimalPattern('en_IN').format(value),
-                        style: AppTypography.tabularNumber(fontSize: 22, fontWeight: FontWeight.w700, color: palette.text),
-                      ),
-                      const SizedBox(height: 2),
+            child: Material(
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => context.go(route),
+                child: ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(icon, size: 18, color: palette.accentText),
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              NumberFormat.decimalPattern('en_IN').format(value),
+                              maxLines: 1,
+                              style: AppTypography.tabularNumber(fontSize: 24, fontWeight: FontWeight.w700, color: palette.text),
+                            ),
+                          ),
+                        ),
+                        if (badge != null) ...[const SizedBox(width: 6), badge],
+                      ]),
                       Text(label, maxLines: 2, style: AppTypography.caption.copyWith(color: palette.secondary)),
-                    ],
+                    ]),
                   ),
                 ),
               ),
             ),
           ),
         );
-    Widget divider() => Container(width: 1, height: 40, color: palette.border);
-
-    return _Surface(
-      palette: palette,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            cell(context.l10n.checkInsToday, metrics.todayAttendance, RouteNames.operations),
-            divider(),
-            cell(context.l10n.activeMembers, metrics.activeMembers, RouteNames.members),
-            divider(),
-            cell(context.l10n.renewalsDue, metrics.expiringMemberships, RouteNames.members),
-          ],
-        ),
+    const gap = SizedBox(width: AppSpacing.md);
+    return Column(children: [
+      IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          cell(Icons.groups_rounded, metrics.activeMembers, context.l10n.activeMembers, RouteNames.members),
+          gap,
+          cell(Icons.event_repeat_rounded, metrics.expiringMemberships, context.l10n.renewalsDue, RouteNames.members),
+        ]),
       ),
-    );
-  }
-}
-
-/// Live pulse: who's inside right now, new members this month, and check-ins this week with the
-/// change from last week.
-class _PulseStrip extends StatelessWidget {
-  final DashboardMetricsModel metrics;
-  final _Palette palette;
-
-  const _PulseStrip({required this.metrics, required this.palette});
-
-  @override
-  Widget build(BuildContext context) {
-    final trend = metrics.checkinsTrendPct;
-    Widget cell(IconData icon, String value, String label, {Widget? badge}) => Expanded(
-          child: Semantics(
-            label: '$label: $value',
-            child: ExcludeSemantics(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.sm),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Icon(icon, size: 16, color: palette.accentText),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      // Shrinks beside the badge on narrow phones instead of breaking the number over two lines.
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(value,
-                            maxLines: 1,
-                            style:
-                                AppTypography.tabularNumber(fontSize: 20, fontWeight: FontWeight.w700, color: palette.text)),
-                      ),
-                    ),
-                    if (badge != null) ...[const SizedBox(width: 4), badge],
-                  ]),
-                  const SizedBox(height: 2),
-                  Text(label, maxLines: 2, style: AppTypography.caption.copyWith(color: palette.secondary)),
-                ]),
-              ),
-            ),
-          ),
-        );
-    Widget divider() => Container(width: 1, height: 40, color: palette.border);
-    final up = (trend ?? 0) >= 0;
-    return _Surface(
-      palette: palette,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      child: IntrinsicHeight(
-        child: Row(children: [
-          cell(Icons.sensor_door_outlined, '${metrics.insideNow}', 'Inside now'),
-          divider(),
-          cell(Icons.person_add_alt_rounded, '${metrics.newMembersThisMonth}', 'New this month'),
-          divider(),
+      const SizedBox(height: AppSpacing.md),
+      IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          cell(Icons.person_add_alt_rounded, metrics.newMembersThisMonth, context.l10n.newThisMonth, RouteNames.members),
+          gap,
           cell(
             Icons.calendar_view_week_rounded,
-            '${metrics.checkinsThisWeek}',
-            'Check-ins, 7 days',
+            metrics.checkinsThisWeek,
+            context.l10n.uiCheckins7,
+            RouteNames.operations,
             badge: trend == null
                 ? null
-                : Text(
-                    '${up ? '↑' : '↓'}${trend.abs().round()}%',
-                    style: AppTypography.caption.copyWith(
-                        color: up ? AppColors.success : AppColors.error, fontWeight: FontWeight.w700),
-                  ),
+                : Text('${up ? '↑' : '↓'}${trend.abs().round()}%',
+                    style: AppTypography.caption
+                        .copyWith(color: up ? palette.success : palette.error, fontWeight: FontWeight.w700)),
           ),
         ]),
       ),
-    );
+    ]);
   }
 }
 
@@ -678,6 +687,11 @@ class _QuickActions extends StatelessWidget {
 
   const _QuickActions({required this.palette});
 
+  static List<String> _labelLines(String label) {
+    final cut = label.indexOf(' ');
+    return cut < 0 ? [label] : [label.substring(0, cut), label.substring(cut + 1)];
+  }
+
   @override
   Widget build(BuildContext context) {
     final actions = [
@@ -685,7 +699,7 @@ class _QuickActions extends StatelessWidget {
       (Icons.how_to_reg_rounded, context.l10n.commonAttendance, () => context.go(RouteNames.operations)),
       (Icons.payments_rounded, context.l10n.commonPayments, () => context.go(RouteNames.finance)),
       (Icons.groups_rounded, context.l10n.commonMembers, () => context.go(RouteNames.members)),
-      (Icons.qr_code_2_rounded, 'Join QR', () => context.push(RouteNames.gymJoin)),
+      (Icons.qr_code_2_rounded, context.l10n.joinQrShort, () => context.push(RouteNames.gymJoin)),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -707,23 +721,24 @@ class _QuickActions extends StatelessWidget {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: palette.surface,
-                            borderRadius: BorderRadius.circular(AppSpacing.radiusDefault),
-                            border: Border.all(color: palette.border),
+                            color: palette.dark ? AppColors.darkSurfaceElevated : AppColors.tealSoft,
+                            shape: BoxShape.circle,
                           ),
-                          child: Icon(icon, size: 22, color: palette.accentText),
+                          child: Icon(icon, size: 22, color: palette.text),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        // Shrinks a long word a little instead of cutting it off.
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(label,
-                                maxLines: 1,
-                                style: AppTypography.caption.copyWith(color: palette.text, fontWeight: FontWeight.w500)),
+                        // One line per word (two at most). A long word shrinks a little instead of breaking.
+                        for (final line in _labelLines(label))
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(line,
+                                  maxLines: 1,
+                                  style: AppTypography.caption.copyWith(
+                                      color: palette.text, fontSize: 11.5, height: 1.25, letterSpacing: 0, fontWeight: FontWeight.w500)),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -759,7 +774,7 @@ class _ManageGrid extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppSpacing.radiusDefault),
-                      border: Border.all(color: palette.border),
+                      border: palette.dark ? Border.all(color: palette.border) : null,
                     ),
                     child: Row(children: [
                       Icon(t.icon, size: 20, color: palette.accentText),
@@ -798,7 +813,7 @@ class _BirthdaysSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xxl),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _SectionTitle('Birthdays today', palette: palette),
+        _SectionTitle(context.l10n.uiBirthdays, palette: palette),
         _Surface(
           palette: palette,
           padding: EdgeInsets.zero,
@@ -847,17 +862,17 @@ class _MembersSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xxl),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _SectionTitle('Your members', trailing: '${b.total} active', palette: palette),
+        _SectionTitle(context.l10n.membersYours, trailing: '${b.total} active', palette: palette),
         _Surface(
           palette: palette,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Wrap(spacing: AppSpacing.lg, runSpacing: AppSpacing.lg, children: [
-              if (b.male > 0) figure('Men', b.male),
-              if (b.female > 0) figure('Women', b.female),
-              if (b.other > 0) figure('Other', b.other),
-              if (b.senior > 0) figure('Aged 60+', b.senior),
-              if (b.personalTraining > 0) figure('With a trainer', b.personalTraining),
-              if (b.notSet > 0) figure('Gender not set', b.notSet),
+              if (b.male > 0) figure(context.l10n.uiMen, b.male),
+              if (b.female > 0) figure(context.l10n.uiWomen, b.female),
+              if (b.other > 0) figure(context.l10n.uiOther, b.other),
+              if (b.senior > 0) figure(context.l10n.uiAged60, b.senior),
+              if (b.personalTraining > 0) figure(context.l10n.uiWithTrainer, b.personalTraining),
+              if (b.notSet > 0) figure(context.l10n.uiGenderNotSet, b.notSet),
             ]),
             if (b.byPlan.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
@@ -911,7 +926,7 @@ class _SectionTitle extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title, style: AppTypography.sectionHeading.copyWith(color: palette.text, fontSize: 17)),
+              child: Text(title, style: AppTypography.headingMedium.copyWith(color: palette.text, fontSize: 20)),
             ),
           ),
           if (trailing != null) Text(trailing!, style: AppTypography.caption.copyWith(color: palette.secondary)),
@@ -944,7 +959,7 @@ class _AttentionRow extends StatelessWidget {
       color: palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        side: BorderSide(color: palette.border),
+        side: palette.dark ? BorderSide(color: palette.border) : BorderSide.none,
       ),
       child: ListTile(
         onTap: onTap,
@@ -984,12 +999,12 @@ class _AttendanceChart extends StatelessWidget {
               Text(context.l10n.noCheckinsThisWeek,
                   style: AppTypography.bodySmall.copyWith(color: palette.text, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text('Put your gym QR at the entrance, or check someone in at the front desk.',
+              Text(context.l10n.uiFrontDeskHint,
                   style: AppTypography.caption.copyWith(color: palette.secondary)),
               TextButton(
                 onPressed: () => context.go(RouteNames.operations),
                 style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: palette.accentText),
-                child: const Text('Open front desk'),
+                child: Text(context.l10n.uiOpenFrontDesk),
               ),
             ]),
           ),

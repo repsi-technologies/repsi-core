@@ -14,13 +14,15 @@ import '../../../activity/providers/activity_providers.dart';
 import '../../../activity/widgets/activity_format.dart';
 import '../../../personal/views/water_edit_sheet.dart';
 import '../../../../shared/widgets/dash_widgets.dart';
+import '../../../../shared/widgets/track_progress.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../l10n/l10n.dart';
 
-/// Home dashboard pieces. One accent (Flame Orange) on neutral surfaces: icons are orange,
-/// everything else is text colour, so the screen stays calm.
+/// Home dashboard pieces: one deep teal card with the running track, then quiet white cards.
 
 final _nf = NumberFormat.decimalPattern();
 
-/// Hero: today's steps against the goal, three small stats, and the main call to action.
+/// Hero: today's steps and water as lanes of a running track, three small stats, and the main action.
 class TodayActivityCard extends StatelessWidget {
   final int steps;
   final int stepGoal;
@@ -28,6 +30,7 @@ class TodayActivityCard extends StatelessWidget {
   final int activeMinutes;
   final int calories;
   final int waterMl;
+  final int waterGoal;
   final String startLabel;
   final VoidCallback onStart;
   final VoidCallback onSteps;
@@ -40,6 +43,7 @@ class TodayActivityCard extends StatelessWidget {
     required this.activeMinutes,
     required this.calories,
     required this.waterMl,
+    required this.waterGoal,
     required this.startLabel,
     required this.onStart,
     required this.onSteps,
@@ -48,176 +52,82 @@ class TodayActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final goal = stepGoal <= 0 ? 10000 : stepGoal;
-    const white = Colors.white;
-    const muted = Color(0xFFA1A1AA);
-    // Always a dark "spotlight" card, in light and dark theme alike: the shoe artwork
-    // and its orange glow are made for a dark stage.
     return Material(
-      color: Colors.transparent,
+      color: AppColors.ink,
+      borderRadius: BorderRadius.circular(28),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onSteps,
-        borderRadius: BorderRadius.circular(0),
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(0),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF1E1F24), Color(0xFF121317)],
-            ),
-            border: Border.all(color: const Color(0xFF2A2D33)),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8))],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(0),
-            child: LayoutBuilder(builder: (context, c) {
-              // Sized so the shoe ends above the stats row on any width.
-              final shoeW = math.min(c.maxWidth * 0.54, 230.0);
-              return Stack(
-                children: [
-                  // Orange glow behind the shoe.
-                  Positioned(
-                    right: -shoeW * 0.25,
-                    top: -shoeW * 0.2,
-                    child: Container(
-                      width: shoeW * 1.3,
-                      height: shoeW * 1.0,
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(colors: [
-                          AppColors.primary.withValues(alpha: 0.35),
-                          AppColors.primary.withValues(alpha: 0.0),
-                        ]),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: -shoeW * 0.06,
-                    top: 34,
-                    width: shoeW,
-                    child: const _FloatingShoe(),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(children: [
-                          const _FlickerFlame(size: 18),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text("Today's Activity",
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.labelLarge.copyWith(color: white, fontWeight: FontWeight.w700)),
-                          ),
-                          StreakPill(streak: streak),
-                        ]),
-                        const SizedBox(height: 16),
-                        // Left column only, so the numbers never run into the shoe.
-                        Padding(
-                          padding: EdgeInsets.only(right: shoeW * 0.7),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: AnimatedCount(
-                                value: steps,
-                                style: AppTypography.heading.copyWith(
-                                    fontSize: 42,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1,
-                                    color: white,
-                                    fontFeatures: const [FontFeature.tabularFigures()]),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text('of ${_nf.format(goal)} steps',
-                                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodySmall.copyWith(color: muted)),
-                            const SizedBox(height: 12),
-                            DashBar(value: steps / goal),
-                            const SizedBox(height: 8),
-                            Text('${((steps / goal) * 100).clamp(0, 999).round()}% of daily goal',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption.copyWith(color: AppColors.primaryBright, fontWeight: FontWeight.w700)),
-                          ]),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(
+                child: Text("Today's Activity",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.headingMedium.copyWith(color: Colors.white, fontSize: 18)),
+              ),
+              StreakPill(streak: streak),
+            ]),
+            const SizedBox(height: 16),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: TrackProgress(
+                  lanes: [
+                    TrackLane.of(done: steps, goal: goal, color: AppColors.primary, label: context.l10n.uiSteps),
+                    TrackLane.of(done: waterMl, goal: waterGoal, color: AppColors.waterLight, label: context.l10n.uiWater),
+                  ],
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      if (steps > 0) ...[
+                        AnimatedCount(
+                          value: steps,
+                          style: AppTypography.display.copyWith(
+                              fontSize: 40, height: 1.05, color: Colors.white, fontFeatures: const [FontFeature.tabularFigures()]),
                         ),
-                        const SizedBox(height: 18),
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(0),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-                          ),
-                          child: IntrinsicHeight(
-                            child: Row(children: [
-                              _MiniStat(icon: LucideIcons.timer, value: '${activeMinutes}m', label: 'Active Time'),
-                              VerticalDivider(width: 1, color: Colors.white.withValues(alpha: 0.08)),
-                              _MiniStat(icon: LucideIcons.flame, value: _nf.format(calories), label: 'Calories'),
-                              VerticalDivider(width: 1, color: Colors.white.withValues(alpha: 0.08)),
-                              _MiniStat(
-                                  icon: LucideIcons.droplet,
-                                  iconColor: AppColors.water,
-                                  value: '${(waterMl / 1000).toStringAsFixed(1)} L',
-                                  label: 'Water'),
-                            ]),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        FilledButton.icon(
-                          onPressed: () {
-                            HapticFeedback.mediumImpact();
-                            onStart();
-                          },
-                          icon: const Icon(LucideIcons.play, size: 18),
-                          label: Text(startLabel),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(52),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
-                            textStyle: AppTypography.button.copyWith(fontWeight: FontWeight.w700, fontSize: 16),
-                          ),
-                        ),
+                        Text(context.l10n.stepsOfGoal(_nf.format(goal)),
+                            style: AppTypography.bodySmall.copyWith(color: AppColors.inkTextSecondary)),
+                      ] else ...[
+                        // No reading is not the same as no steps: never show a made-up 0.
+                        Text(context.l10n.stepsNoneYet,
+                            style: AppTypography.headingMedium.copyWith(color: Colors.white, fontSize: 20)),
+                        Text(context.l10n.stepsNoneHint,
+                            style: AppTypography.bodySmall.copyWith(color: AppColors.inkTextSecondary)),
                       ],
-                    ),
+                    ]),
                   ),
-                ],
-              );
-            }),
-          ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _MiniStat(icon: LucideIcons.timer, value: '${activeMinutes}m', label: context.l10n.uiActiveTime),
+              _MiniStat(icon: LucideIcons.flame, value: _nf.format(calories), label: context.l10n.uiCalories),
+              _MiniStat(
+                  icon: LucideIcons.droplet,
+                  iconColor: AppColors.waterLight,
+                  value: '${(waterMl / 1000).toStringAsFixed(1)} L',
+                  label: context.l10n.uiWater),
+            ]),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: () {
+                HapticFeedback.mediumImpact();
+                onStart();
+              },
+              icon: const Icon(LucideIcons.play, size: 18),
+              label: Text(startLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                textStyle: AppTypography.button.copyWith(fontWeight: FontWeight.w700, fontSize: 16),
+              ),
+            ),
+          ]),
         ),
       ),
-    );
-  }
-}
-
-/// The hero shoe, bobbing gently as if mid-stride.
-class _FloatingShoe extends StatefulWidget {
-  const _FloatingShoe();
-  @override
-  State<_FloatingShoe> createState() => _FloatingShoeState();
-}
-
-class _FloatingShoeState extends State<_FloatingShoe> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..repeat(reverse: true);
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final img =
-        Image.asset('assets/images/home_shoe.webp', fit: BoxFit.contain, filterQuality: FilterQuality.medium, excludeFromSemantics: true);
-    if (MediaQuery.of(context).disableAnimations) return img;
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, child) {
-        final t = Curves.easeInOut.transform(_c.value);
-        return Transform.translate(offset: Offset(0, -5 * t), child: Transform.rotate(angle: -0.03 * t, child: child));
-      },
-      child: img,
     );
   }
 }
@@ -231,18 +141,18 @@ class StreakPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = streak > 0;
     return Semantics(
-      label: on ? '$streak day streak' : 'No streak yet',
+      label: on ? context.l10n.uiStreak('$streak') : context.l10n.uiNoStreak,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: on ? AppColors.primary.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(0),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
           border: Border.all(color: on ? AppColors.primary.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.12)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.flame, size: 14, color: on ? AppColors.primaryBright : const Color(0xFFA1A1AA)),
+          Icon(LucideIcons.flame, size: 14, color: on ? AppColors.primaryBright : AppColors.inkTextSecondary),
           const SizedBox(width: 4),
-          Text(on ? '$streak day streak' : 'Start a streak',
+          Text(on ? context.l10n.uiStreak('$streak') : context.l10n.uiStartStreak,
               style: AppTypography.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
         ]),
       ),
@@ -257,7 +167,7 @@ class _MiniStat extends StatelessWidget {
   final Color iconColor;
   const _MiniStat({required this.icon, required this.value, required this.label, this.iconColor = AppColors.primaryBright});
 
-  // Sits on the dark hero card, so text is light in both themes.
+  // Sits on the deep teal hero card, so text is light in both themes.
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -271,34 +181,8 @@ class _MiniStat extends StatelessWidget {
         Text(label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(color: const Color(0xFFA1A1AA), fontSize: 11)),
+            style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary, fontSize: 11)),
       ]),
-    );
-  }
-}
-
-/// Flame that gently breathes, so the hero feels alive without being loud.
-class _FlickerFlame extends StatefulWidget {
-  final double size;
-  const _FlickerFlame({required this.size});
-  @override
-  State<_FlickerFlame> createState() => _FlickerFlameState();
-}
-
-class _FlickerFlameState extends State<_FlickerFlame> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.of(context).disableAnimations) return Icon(LucideIcons.flame, size: widget.size, color: AppColors.primary);
-    return ScaleTransition(
-      scale: Tween(begin: 0.9, end: 1.1).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
-      child: Icon(LucideIcons.flame, size: widget.size, color: AppColors.primary),
     );
   }
 }
@@ -335,13 +219,14 @@ class HomeStatTiles extends StatelessWidget {
             }),
           ),
         );
-    return Row(children: [
-      tile(LucideIcons.dumbbell, weekly, 'Workouts this week'),
+    return IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      tile(LucideIcons.dumbbell, weekly, context.l10n.uiWorkoutsWeek),
       const SizedBox(width: 10),
-      tile(LucideIcons.hourglass, milestones, 'Milestones'),
+      tile(LucideIcons.hourglass, milestones, context.l10n.uiMilestones),
       const SizedBox(width: 10),
-      tile(LucideIcons.mapPin, distance, 'This Week'),
-    ]);
+      tile(LucideIcons.mapPin, distance, context.l10n.uiDistanceWeek),
+    ]));
   }
 }
 
@@ -354,6 +239,9 @@ class TodayProgressCard extends StatelessWidget {
   final Future<void> Function() onAddWater;
   final VoidCallback onSteps;
   final VoidCallback? onViewAll;
+  final int caloriesEaten;
+  final int calorieGoal;
+  final VoidCallback? onFood;
 
   const TodayProgressCard({
     super.key,
@@ -364,6 +252,9 @@ class TodayProgressCard extends StatelessWidget {
     required this.onAddWater,
     required this.onSteps,
     this.onViewAll,
+    this.caloriesEaten = 0,
+    this.calorieGoal = 0,
+    this.onFood,
   });
 
   @override
@@ -373,9 +264,10 @@ class TodayProgressCard extends StatelessWidget {
     final sGoal = stepGoal <= 0 ? 10000 : stepGoal;
     return DashCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        DashSectionHeader("Today's Progress", action: onViewAll == null ? null : 'View All', onAction: onViewAll),
+        DashSectionHeader(context.l10n.uiTodayProgress, action: onViewAll == null ? null : context.l10n.viewAll, onAction: onViewAll),
         const SizedBox(height: 12),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
             child: _WaterTile(waterMl: waterMl, goal: wGoal, onAdd: onAddWater),
           ),
@@ -383,33 +275,58 @@ class TodayProgressCard extends StatelessWidget {
           Expanded(
             child: InkWell(
               onTap: onSteps,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               child: Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: p.surfaceSubtle.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(0)),
+                decoration: BoxDecoration(color: p.surfaceSubtle.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     const Icon(LucideIcons.footprints, size: 22, color: AppColors.primary),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Steps', style: AppTypography.caption.copyWith(color: p.textSecondary)),
-                        AnimatedCount(
-                            value: steps,
-                            style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800, fontSize: 18)),
+                        Text(context.l10n.uiSteps, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                        if (steps > 0)
+                          AnimatedCount(
+                              value: steps,
+                              style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800, fontSize: 18))
+                        else
+                          Text(context.l10n.stepsNoneShort,
+                              style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700, fontSize: 15)),
                       ]),
                     ),
                   ]),
                   const SizedBox(height: 10),
                   DashBar(value: steps / sGoal, height: 6),
                   const SizedBox(height: 6),
-                  Text('${((steps / sGoal) * 100).clamp(0, 999).round()}% of ${_nf.format(sGoal)}',
+                  Text(steps > 0 ? '${((steps / sGoal) * 100).clamp(0, 999).round()}% of ${_nf.format(sGoal)}' : context.l10n.stepsGoalOf(_nf.format(sGoal)),
                       style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
                 ]),
               ),
             ),
           ),
-        ]),
+        ])),
+        const SizedBox(height: 10),
+        InkWell(
+          onTap: onFood,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: p.surfaceSubtle.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
+            child: Row(children: [
+              const Icon(LucideIcons.utensils, size: 22, color: AppColors.primary),
+              const SizedBox(width: 10),
+              Expanded(child: Text(context.l10n.foodToday, style: AppTypography.bodySmall.copyWith(color: p.textSecondary))),
+              Flexible(
+                child: Text(
+                  caloriesEaten > 0 ? context.l10n.foodTodayOf(_nf.format(caloriesEaten), _nf.format(calorieGoal)) : context.l10n.foodTodayNone,
+                  textAlign: TextAlign.end,
+                  style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ]),
+          ),
+        ),
       ]),
     );
   }
@@ -458,9 +375,9 @@ class _WaterTileState extends State<_WaterTile> {
     final ml = widget.waterMl + _optimistic;
     return Material(
       color: p.surfaceSubtle.withValues(alpha: 0.6),
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       onTap: () => showWaterEditSheet(context),
       child: Padding(
       padding: const EdgeInsets.all(12),
@@ -484,7 +401,7 @@ class _WaterTileState extends State<_WaterTile> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Water', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+            Text(context.l10n.uiWater, style: AppTypography.caption.copyWith(color: p.textSecondary)),
             AnimatedCount(
               value: ml,
               format: (v) => '${_nf.format(v)} ml',
@@ -506,11 +423,11 @@ class _WaterTileState extends State<_WaterTile> {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   visualDensity: VisualDensity.compact,
                   textStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
-                  shape: const RoundedRectangleBorder(),
+                  shape: const StadiumBorder(),
                 ),
               ),
             ),
-            Text('Tap to edit', style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 10)),
+            Text(context.l10n.uiTapToEdit, style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 10)),
           ]),
         ),
       ]),
@@ -635,7 +552,7 @@ class RecentActivityCard extends ConsumerWidget {
     final history = ref.watch(activityHistoryProvider(null));
     final items = history.items.take(3).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      DashSectionHeader('Recent Activity', action: 'See History', onAction: onSeeAll),
+      DashSectionHeader(context.l10n.uiRecentActivity, action: context.l10n.uiSeeHistory, onAction: onSeeAll),
       const SizedBox(height: 8),
       if (!history.loadedOnce && history.loading)
         const SizedBox(height: 64, child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
@@ -647,8 +564,8 @@ class RecentActivityCard extends ConsumerWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('No activities yet', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
-                Text('Record a run or walk and it shows up here.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                Text(context.l10n.uiNoActivities, style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                Text(context.l10n.uiNoActivitiesHint, style: AppTypography.caption.copyWith(color: p.textSecondary)),
               ]),
             ),
             const Icon(LucideIcons.chevronRight, size: 18, color: AppColors.primary),
@@ -686,7 +603,9 @@ class _ActivityRow extends StatelessWidget {
       if (moving > 0) '${(moving / 60).round()} min',
       if (pace != null && kind.showsPace) '${formatPace(pace.toInt())} /km',
     ];
-    final icon = switch (kind) {
+    // Gym sessions have no kind of their own here, so they would look like a run.
+    final gym = !const {'running', 'jogging', 'walking', 'hiking', 'cycling'}.contains(a['activity_type']?.toString()) && (dist ?? 0) <= 0;
+    final icon = gym ? LucideIcons.dumbbell : switch (kind) {
       ActivityKind.run || ActivityKind.indoorRun => LucideIcons.footprints,
       ActivityKind.walk => LucideIcons.personStanding,
       ActivityKind.hike => LucideIcons.mountain,
@@ -743,7 +662,7 @@ class _AiCoachFabState extends State<AiCoachFab> with SingleTickerProviderStateM
     final still = MediaQuery.of(context).disableAnimations;
     return Semantics(
       button: true,
-      label: 'Ask AI Coach',
+      label: context.l10n.uiAskAi,
       child: SizedBox(
         width: 64,
         height: 64,
@@ -758,7 +677,7 @@ class _AiCoachFabState extends State<AiCoachFab> with SingleTickerProviderStateM
               ),
             ),
           Tooltip(
-            message: 'AI Coach',
+            message: context.l10n.uiAiCoach,
             child: Material(
               shape: const CircleBorder(),
               elevation: 6,
@@ -792,7 +711,7 @@ class _AiCoachFabState extends State<AiCoachFab> with SingleTickerProviderStateM
                           width: 8,
                           height: 8,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF34D399),
+                            color: AppColors.darkSuccess,
                             shape: BoxShape.circle,
                             border: Border.all(color: AppColors.primaryHover, width: 1.5),
                           ),

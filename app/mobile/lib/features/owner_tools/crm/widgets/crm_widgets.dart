@@ -12,6 +12,7 @@ import '../../../../shared/widgets/repsi_badge.dart';
 import '../../../../shared/widgets/repsi_card.dart';
 import '../../../../shared/widgets/repsi_skeleton.dart';
 import '../data/crm_api.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 final crmMoney = NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 final crmWhen = DateFormat('d MMM, h:mm a');
@@ -204,7 +205,7 @@ class CrmListSkeleton extends StatelessWidget {
         for (var i = 0; i < rows; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: RepsiSkeleton(height: 76, borderRadius: BorderRadius.circular(0)),
+            child: RepsiSkeleton(height: 76, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
           ),
       ]);
 }

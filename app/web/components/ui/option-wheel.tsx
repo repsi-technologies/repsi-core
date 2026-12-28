@@ -123,10 +123,10 @@ export function OptionWheel() {
     <section className="relative bg-[#FFFFFF] py-24 px-4 sm:px-6 lg:px-8 border-b border-[var(--border)] text-[var(--text)]">
       <div className="mx-auto max-w-7xl">
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[var(--primary-dark)] bg-[var(--surface-hover)] px-3.5 py-1.5 rounded-lg border border-[var(--border)] mb-4">
+          <span className="inline-block text-xs font-semibold text-[var(--primary-dark)] bg-[var(--surface-hover)] px-3.5 py-1.5 rounded-lg border border-[var(--border)] mb-4">
             Adaptive Platform
           </span>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text)]">
+          <h2 className="text-3xl sm:text-5xl font-bold text-[var(--text)]">
             Repsi adapts to the <span className="text-[var(--primary-dark)]">way you work.</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[var(--text-muted)]">
@@ -157,7 +157,7 @@ export function OptionWheel() {
         </div>
 
         {/* Dynamic Display Panel */}
-        <div className="bg-[#F7F7F5] border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+        <div className="bg-[#F2F6F5] border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeOption.id}
@@ -169,12 +169,12 @@ export function OptionWheel() {
             >
               {/* Left Details */}
               <div className="lg:col-span-6 space-y-6">
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--primary-dark)] bg-[var(--primary)]/10 px-3 py-1 rounded-lg border border-[var(--primary)]/20">
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-[var(--primary-dark)] bg-[var(--primary)]/10 px-3 py-1 rounded-lg border border-[var(--primary)]/20">
                   <activeOption.icon className="w-3.5 h-3.5" />
                   <span>{activeOption.name} Mode</span>
                 </div>
 
-                <h3 className="text-2xl sm:text-4xl font-extrabold text-[var(--text)] leading-tight">
+                <h3 className="text-2xl sm:text-4xl font-bold text-[var(--text)] leading-tight">
                   {activeOption.headline}
                 </h3>
 
@@ -196,9 +196,9 @@ export function OptionWheel() {
                 <div className="pt-4 flex items-center gap-6 border-t border-[var(--border)]">
                   <div>
                     <div className="text-xs text-[var(--text-muted)] font-medium">{activeOption.metricLabel}</div>
-                    <div className="text-2xl font-black text-[var(--primary-dark)]">{activeOption.metricValue}</div>
+                    <div className="text-2xl font-bold text-[var(--primary-dark)]">{activeOption.metricValue}</div>
                   </div>
-                  <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#17191C] text-[var(--primary-foreground)] text-xs font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors ml-auto">
+                  <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4A4C] text-[var(--primary-foreground)] text-xs font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors ml-auto">
                     <span>Explore {activeOption.name} Features</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
@@ -226,12 +226,12 @@ export function OptionWheel() {
 
                 {/* Mock Data Grid */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-[#F7F7F5] p-4 rounded-xl border border-[var(--border)]">
-                    <span className="text-[11px] font-semibold text-[var(--text-muted)]">System Status</span>
+                  <div className="bg-[#F2F6F5] p-4 rounded-xl border border-[var(--border)]">
+                    <span className="text-xs font-semibold text-[var(--text-muted)]">System Status</span>
                     <div className="text-sm font-bold text-[var(--text)] mt-1">100% Operational</div>
                   </div>
-                  <div className="bg-[#F7F7F5] p-4 rounded-xl border border-[var(--border)]">
-                    <span className="text-[11px] font-semibold text-[var(--text-muted)]">Auto Payment Sync</span>
+                  <div className="bg-[#F2F6F5] p-4 rounded-xl border border-[var(--border)]">
+                    <span className="text-xs font-semibold text-[var(--text-muted)]">Auto Payment Sync</span>
                     <div className="text-sm font-bold text-[var(--primary-dark)] mt-1">Cashfree Gateway</div>
                   </div>
                 </div>

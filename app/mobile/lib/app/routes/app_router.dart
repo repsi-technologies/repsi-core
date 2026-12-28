@@ -37,6 +37,8 @@ import '../../features/personal/views/personal_onboarding_view.dart';
 import '../../features/operations/views/operations_view.dart';
 import '../../features/shell/views/app_shell_view.dart';
 import '../../features/splash/views/splash_view.dart';
+import '../../features/coach/views/coach_setup_view.dart';
+import '../../features/coach/views/coach_shell_view.dart';
 import '../../features/trainer/views/trainer_shell_view.dart';
 import '../../features/workspaces/views/workspace_selection_view.dart';
 import '../../shared/animations/repsi_page_transition.dart';
@@ -112,6 +114,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Setup screens only for accounts that still need them.
       if (location == RouteNames.getStarted && user?.needsModeChoice != true) return home;
       if (location == RouteNames.ownerOnboarding && !needsSetup) return home;
+
+      // A solo trainer has their own five pages instead of the gym's; nobody else can open them.
+      if (user?.isCoach == true && (_ownerShellRoutes.contains(location) || location == RouteNames.coachSetup)) {
+        return RouteNames.coachDashboard;
+      }
+      if (user?.isCoach != true && location == RouteNames.coachDashboard) return home;
 
       // An owner whose gym hasn't launched finishes setup before the gym dashboard.
       if (user?.needsGymSetup == true && _ownerShellRoutes.contains(location)) {
@@ -224,7 +232,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           state: state,
           child: SignupView(
             key: ValueKey(state.uri.queryParameters['as']),
-            accountType: state.uri.queryParameters['as'] == 'owner' ? 'gym_owner' : 'independent',
+            accountType: RouteNames.signupJourney(state.uri.queryParameters['as']),
           ),
         ),
       ),
@@ -310,6 +318,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           state: state,
           child: const MemberShellView(),
         ),
+      ),
+      GoRoute(
+        path: RouteNames.coachDashboard,
+        pageBuilder: (context, state) =>
+            buildRepsiPageTransition(context: context, state: state, child: const CoachShellView()),
+      ),
+      GoRoute(
+        path: RouteNames.coachSetup,
+        pageBuilder: (context, state) =>
+            buildRepsiPageTransition(context: context, state: state, child: const CoachSetupView()),
       ),
       GoRoute(
         path: RouteNames.trainerDashboard,

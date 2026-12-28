@@ -24,6 +24,7 @@ from app.middleware.tenant import TenantContext
 from app.models.attendance import Attendance, AttendanceMethod, GymLocation, KioskDevice
 from app.models.member import Member, MemberStatus
 from app.models.user import Workspace
+from app.services import tool_access
 from app.services.access_eligibility import workspace_tz
 from app.services.attendance import AttendanceService
 
@@ -123,6 +124,8 @@ def current_kiosk(
     ws = db.get(Workspace, kiosk.workspace_id)
     if ws is None or ws.is_active is False:
         raise HTTPException(status_code=403, detail="Check-in is not available right now.")
+    if tool_access.is_off(db, ws.id, "kiosk") or tool_access.is_off(db, ws.id, "attendance"):
+        raise HTTPException(status_code=403, detail="Check-in on this tablet is turned off right now. Please ask at the desk.")
     return kiosk
 
 

@@ -1,15 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CITY_DATA } from "@/lib/city-data";
 import { constructMetadata, getFaqSchema } from "@/lib/seo";
+import { DetailPage } from "@/components/marketing/detail-page";
 import { JsonLd } from "@/components/seo/json-ld";
-import { MarketingNav } from "@/components/marketing/marketing-nav";
-import { MarketingFooter } from "@/components/marketing/marketing-footer";
-import { ArrowRight, QrCode, CreditCard, MessageSquare } from "lucide-react";
 
 export const metadata: Metadata = constructMetadata({
   title: "Gym Management Software India | UPI Payments & WhatsApp Billing | Repsi",
   description:
-    "The #1 Gym Management Software in India. Built for gyms, fitness studios, swimming pools, and CrossFit centers with direct UPI billing, WhatsApp reminders, and QR code attendance.",
+    "Gym management software for India. Built for gyms, fitness studios, swimming pools, and CrossFit centers with direct UPI billing, WhatsApp reminders, and QR code attendance.",
   keywords: [
     "gym management software India",
     "gym billing software India",
@@ -22,14 +21,14 @@ export const metadata: Metadata = constructMetadata({
 
 const faqs = [
   {
-    question: "Why is Repsi the best gym management software in India?",
+    question: "Why choose Repsi as gym management software in India?",
     answer:
-      "Repsi is built specifically for Indian gym owners with direct UPI/Cashfree payment links, auto WhatsApp reminders, GST-compliant invoicing, fast QR code attendance, and INR pricing with zero hidden fees.",
+      "Repsi is built specifically for Indian gym owners with direct UPI/Cashfree payment links, WhatsApp reminders, numbered receipts, QR code attendance, and prices in rupees.",
   },
   {
     question: "Does Repsi issue GST invoices for gym memberships?",
     answer:
-      "Yes! Repsi allows you to configure your business GSTIN, automatic CGST/SGST tax split, and send instant PDF receipts to members via WhatsApp.",
+      "You can add your GSTIN so it is printed on receipts, and send receipts to members on WhatsApp. Please check your GST filing with your accountant.",
   },
 ];
 
@@ -37,98 +36,27 @@ export default function IndiaGymSoftwarePage() {
   const faqSchema = getFaqSchema(faqs);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+    <>
       <JsonLd data={faqSchema} />
-      <MarketingNav />
-
-      <main className="flex-1 pt-24 pb-16">
-        {/* Hero */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 text-center">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-foreground tracking-tight max-w-4xl mx-auto leading-[1.1]">
-            Gym Management Software for India
-          </h1>
-          <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-            Automate your gym with instant UPI payments, automated WhatsApp billing reminders, QR attendance, and GST compliant invoicing.
-          </p>
-          <div className="mt-8 flex justify-center gap-4">
-            <Link
-              href="/register"
-              className="inline-flex items-center justify-center px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold shadow-lg hover:opacity-90 transition-all gap-2 text-base"
-            >
-              Start Free Trial
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+      <DetailPage
+        title="Gym Management Software for India"
+        intro="Take UPI and cash, remind people on WhatsApp and check members in with a QR code. Prices in rupees, screens in English, Tamil, Malayalam and Hindi."
+        photo="owner"
+        sections={[
+          { title: "Check-in without extra machines", text: "Members scan a QR code with their phone or type their number on a tablet you already have.", points: ["See who is inside", "Expired plans show at the door"], shot: "checkin" },
+          { title: "UPI, cash and card in one place", text: "Record what people pay, give a numbered receipt and see what is still owed.", points: ["Part payments and balances", "Your GSTIN printed on receipts"], shot: "payments" },
+        ]}
+        faq={faqs}
+      >
+        <section className="mx-auto max-w-[1200px] px-5 pt-24 sm:px-6 sm:pt-32">
+          <h2 className="text-[clamp(2rem,3.6vw,2.875rem)]">Repsi in your city</h2>
+          <ul className="mt-7 flex flex-wrap gap-3">
+            {Object.values(CITY_DATA).map((c) => (
+              <li key={c.slug}><Link href={`/cities/${c.slug}`} className="inline-flex min-h-12 items-center rounded-full bg-[var(--teal-soft)] px-6 font-semibold transition-colors hover:bg-[var(--border)]">{c.city}</Link></li>
+            ))}
+          </ul>
         </section>
-
-        {/* Feature Grid */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="p-6 rounded-2xl bg-card border border-border shadow-xs space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 text-[var(--primary-dark)] flex items-center justify-center">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <h2 className="text-xl font-bold text-foreground">UPI & Cashfree Integration</h2>
-            <p className="text-sm text-muted-foreground">
-              Collect gym membership fees instantly via Google Pay, PhonePe, Paytm, BHIM UPI, and credit cards with zero manual reconciliation.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-card border border-border shadow-xs space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 text-[var(--primary-dark)] flex items-center justify-center">
-              <MessageSquare className="w-5 h-5" />
-            </div>
-            <h2 className="text-xl font-bold text-foreground">Automated WhatsApp Billing</h2>
-            <p className="text-sm text-muted-foreground">
-              Send payment receipts, membership renewal links, and birthday wishes directly to member WhatsApp inbox with 99% open rates.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-card border border-border shadow-xs space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 text-[var(--primary-dark)] flex items-center justify-center">
-              <QrCode className="w-5 h-5" />
-            </div>
-            <h2 className="text-xl font-bold text-foreground">Contactless QR Attendance</h2>
-            <p className="text-sm text-muted-foreground">
-              High-speed member check-in using smartphone QR codes. No biometric hardware failure, zero front desk queues.
-            </p>
-          </div>
-        </section>
-
-        {/* Major Cities Directory */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h2 className="text-2xl font-bold text-foreground text-center mb-8">
-            Repsi for Gyms Across Major Indian Cities
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <Link
-              href="/cities/gym-management-software-coimbatore"
-              className="p-4 rounded-xl bg-card border border-border text-center hover:border-primary transition-all font-semibold text-foreground text-sm"
-            >
-              Coimbatore
-            </Link>
-            <Link
-              href="/cities/gym-management-software-chennai"
-              className="p-4 rounded-xl bg-card border border-border text-center hover:border-primary transition-all font-semibold text-foreground text-sm"
-            >
-              Chennai
-            </Link>
-            <Link
-              href="/cities/gym-management-software-bangalore"
-              className="p-4 rounded-xl bg-card border border-border text-center hover:border-primary transition-all font-semibold text-foreground text-sm"
-            >
-              Bangalore
-            </Link>
-            <Link
-              href="/cities/gym-management-software-mumbai"
-              className="p-4 rounded-xl bg-card border border-border text-center hover:border-primary transition-all font-semibold text-foreground text-sm"
-            >
-              Mumbai
-            </Link>
-          </div>
-        </section>
-      </main>
-
-      <MarketingFooter />
-    </div>
+      </DetailPage>
+    </>
   );
 }

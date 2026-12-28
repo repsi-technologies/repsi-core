@@ -22,6 +22,7 @@ from app.middleware.entitlements import has_addon, require_addon
 from app.middleware.tenant import get_current_tenant, TenantContext
 from app.core.permissions import require_permission
 from app.core.rate_limit import client_ip, enforce_rate_limit
+from app.services import tool_access
 
 router = APIRouter(prefix="/websites", tags=["Website Builder"])
 
@@ -69,6 +70,12 @@ def _get_or_create_website(db: Session, workspace_id: str) -> Website:
         db.commit()
         db.refresh(site)
     return site
+
+
+def _is_live(db: Session, site: Website) -> bool:
+    """Published by the gym, not blocked by Repsi, and still part of what the gym may use."""
+    return bool(site.is_published and not site.blocked_at and has_addon(db, site.workspace_id, "gym_website")
+                and not tool_access.is_off(db, site.workspace_id, "website"))
 
 
 @router.get("/check-slug/{slug}")
@@ -187,6 +194,11 @@ def publish_my_website(
     db: Session = Depends(get_db),
 ):
     site = _get_or_create_website(db, tenant.workspace_id)
+    if site.blocked_at:
+        raise HTTPException(status_code=403, detail={
+            "error_code": "WEBSITE_BLOCKED",
+            "message": f"Your website was turned off by Repsi. {(site.blocked_reason or '').rstrip('.')}. "
+                       f"Write to {tool_access.SUPPORT_EMAIL} if you have a question."})
     site.is_published = True
     site.published_at = datetime.now(timezone.utc)
     db.commit()
@@ -328,7 +340,7 @@ def get_public_website(
     )
 
     # A public read never creates or publishes a site: only the owner's publish action does.
-    if not site or not site.is_published or not has_addon(db, site.workspace_id, "gym_website"):
+    if not site or not _is_live(db, site):
         raise HTTPException(status_code=404, detail="Gym website not found")
 
     # Increment view counter
@@ -405,7 +417,7 @@ def submit_public_website_lead(
         .first()
     )
 
-    if not site or not site.is_published or not has_addon(db, site.workspace_id, "gym_website"):
+    if not site or not _is_live(db, site):
         raise HTTPException(status_code=404, detail="Gym not found")
 
     parts = data.name.strip().split(None, 1)

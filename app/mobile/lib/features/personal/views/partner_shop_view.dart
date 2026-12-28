@@ -130,7 +130,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
                 hintText: 'Search protein, creatine, watches…',
                 prefixIcon: const Icon(LucideIcons.search, size: 18),
                 isDense: true,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput)),
               ),
               onSubmitted: (v) => setState(() => _search = v.trim()),
             ),
@@ -222,7 +222,7 @@ class _OfferCard extends StatelessWidget {
         children: [
           if (image != null && image.startsWith('https://'))
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Image.network(
@@ -266,7 +266,7 @@ class _OfferCard extends StatelessWidget {
                     const Spacer(),
                     if (coupon != null && coupon.isNotEmpty)
                       InkWell(
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                         onTap: () {
                           Clipboard.setData(ClipboardData(text: coupon));
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copied code $coupon')));
@@ -275,7 +275,7 @@ class _OfferCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             color: p.primarySoft,
-                            borderRadius: BorderRadius.circular(0),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -316,7 +316,7 @@ class _Stars extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       for (var i = 1; i <= 5; i++)
         Icon(rating >= i - 0.25 ? Icons.star_rounded : (rating >= i - 0.75 ? Icons.star_half_rounded : Icons.star_outline_rounded),
-            size: 16, color: const Color(0xFFF5A524)),
+            size: 16, color: AppColors.accentAmber),
       const SizedBox(width: 4),
       Text('${rating.toStringAsFixed(1)}${count != null && count! > 0 ? ' ($count)' : ''}',
           style: AppTypography.caption.copyWith(color: p.textSecondary)),
@@ -353,7 +353,7 @@ class _Recommended extends ConsumerWidget {
                 onTap: () => onOpen(o),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   ClipRRect(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(0)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
                     child: SizedBox(
                       height: 100,
                       width: double.infinity,
@@ -369,7 +369,7 @@ class _Recommended extends ConsumerWidget {
                           style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       if ((o['price_label']?.toString() ?? '').isNotEmpty)
-                        Text(o['price_label'].toString(), style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                        Text(o['price_label'].toString(), style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w700)),
                       if (o['rating'] is num) _Stars(rating: (o['rating'] as num).toDouble()),
                     ]),
                   ),

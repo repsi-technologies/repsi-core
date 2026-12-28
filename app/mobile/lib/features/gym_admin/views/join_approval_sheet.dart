@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
@@ -269,7 +268,7 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
                         value: _newSection,
                         child: Text('+ New section…',
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.body.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                            style: AppTypography.body.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w600)),
                       ),
                     ],
                     onChanged: (v) async {

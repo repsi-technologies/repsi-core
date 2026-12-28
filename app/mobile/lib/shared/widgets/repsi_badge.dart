@@ -58,8 +58,8 @@ class RepsiBadge extends StatelessWidget {
         fg = context.palette.badgeCancelledFg;
         break;
       case RepsiBadgeVariant.info:
-        bg = const Color(0xFFEFF6FF);
-        fg = const Color(0xFF2563EB);
+        bg = context.palette.infoSoft;
+        fg = context.palette.info;
         break;
       case RepsiBadgeVariant.neutral:
         bg = context.palette.surfaceSubtle;

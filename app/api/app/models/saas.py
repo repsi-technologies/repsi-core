@@ -146,6 +146,8 @@ class SaasOrder(Base, TimestampMixin):
     addons = Column(JSON(none_as_null=True), nullable=True)  # extras active once paid
     next_addons = Column(JSON(none_as_null=True), nullable=True)  # extras from the next period, when some are dropped
     line_items = Column(JSON(none_as_null=True), nullable=True)  # what was bought, at the price paid then
+    coupon_code = Column(String(40), nullable=True)
+    discount_minor = Column(BigInteger, nullable=True)  # already taken off amount_minor
     status = Column(String(20), nullable=False, default="created")
     needs_review = Column(Boolean, nullable=False, default=False)  # e.g. verified payment after expiry
     idempotency_key = Column(String(100), nullable=False)

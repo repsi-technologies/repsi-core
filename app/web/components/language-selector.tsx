@@ -35,7 +35,7 @@ export function LanguageSelector({
           title={t("lang.title")}
           aria-label={t("lang.title")}
         >
-          <span className="flex items-center justify-center w-4 h-4 rounded bg-[var(--primary)]/20 text-[var(--primary-dark)] text-[10px] font-bold">
+          <span className="flex items-center justify-center w-4 h-4 rounded bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold">
             {currentLanguageMeta.badge}
           </span>
           <Globe className="h-3.5 w-3.5 text-[var(--text-muted)]" />
@@ -46,7 +46,7 @@ export function LanguageSelector({
         align="end"
         className="w-48 p-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl z-50 animate-in fade-in-50 zoom-in-95"
       >
-        <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border)] mb-1">
+        <div className="px-2 py-1.5 text-xs font-bold text-[var(--text-muted)] border-b border-[var(--border)] mb-1">
           {t("lang.title")}
         </div>
         {languages.map((lang) => {
@@ -65,12 +65,12 @@ export function LanguageSelector({
               }`}
             >
               <div className="flex items-center gap-2">
-                <span className="flex items-center justify-center w-5 h-5 rounded bg-[var(--surface-hover)] text-[11px] font-extrabold text-[var(--text)]">
+                <span className="flex items-center justify-center w-5 h-5 rounded bg-[var(--surface-hover)] text-xs font-bold text-[var(--text)]">
                   {lang.badge}
                 </span>
                 <div className="flex flex-col">
                   <span className="font-medium" lang={lang.code}>{lang.nativeName}</span>
-                  <span className="text-[10px] text-[var(--text-muted)] font-normal">
+                  <span className="text-xs text-[var(--text-muted)] font-normal">
                     {lang.label}
                     {lang.status === "beta" && <span className="ms-1 rounded px-1 bg-[var(--surface-hover)]">{t("lang.beta")}</span>}
                   </span>

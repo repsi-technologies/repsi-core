@@ -20,7 +20,7 @@ export function Stepper({ steps, className = "", theme = "light" }: StepperProps
     offset: ["start 80%", "end 30%"],
   });
 
-  const lineColor = theme === "light" ? "bg-[#E5EAE6]" : "bg-[#3A3F45]";
+  const lineColor = theme === "light" ? "bg-[#E5EAE6]" : "bg-[#2A6365]";
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
@@ -74,9 +74,9 @@ function StepItem({
   const y = useTransform(scrollYProgress, [0, 1], [25, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], [0.95, 1]);
 
-  const dotBg = theme === "light" ? "bg-white" : "bg-[#17191C]";
-  const titleColor = theme === "light" ? "text-[var(--text)]" : "text-[#F7F7F5]";
-  const descColor = theme === "light" ? "text-[var(--text-muted)]" : "text-[#9CA3AF]";
+  const dotBg = theme === "light" ? "bg-white" : "bg-[#0F4A4C]";
+  const titleColor = theme === "light" ? "text-[var(--text)]" : "text-[#F2F6F5]";
+  const descColor = theme === "light" ? "text-[var(--text-muted)]" : "text-[#CFE3E1]";
 
   return (
     <div ref={itemRef} className="relative">
@@ -102,7 +102,7 @@ function StepItem({
             isLeft ? "md:pr-8 md:text-right" : "md:pl-8 md:text-left md:ml-auto"
           }`}
         >
-          <span className="text-xs font-mono font-bold text-[var(--primary-dark)] tracking-wider px-2 py-0.5 rounded bg-[var(--primary)]/10 border border-[var(--primary)]/20">
+          <span className="text-xs font-bold text-[var(--primary-dark)] px-2 py-0.5 rounded bg-[var(--primary)]/10 border border-[var(--primary)]/20">
             STEP {step.number}
           </span>
           <h3 className={`text-xl font-extrabold ${titleColor} mt-2`}>

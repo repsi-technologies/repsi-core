@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 /// Small, crisp product illustrations drawn in Flutter (sample data, not stock imagery):
 /// a member's gym pass, the owner's members list and the owner's insights. Used on the landing
@@ -38,7 +39,7 @@ class _PreviewCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppColors.inkSurface,
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.inkBorder),
         boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 40, offset: Offset(0, 24))],
       ),
@@ -58,7 +59,7 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -112,14 +113,14 @@ class PassPreview extends StatelessWidget {
                     children: [
                       Text(context.l10n.gymPass, style: _t(13, FontWeight.w600, AppColors.inkTextSecondary)),
                       const Spacer(),
-                      _Chip(context.l10n.commonActive, Color(0xFF34D399), icon: Icons.check_circle_rounded),
+                      _Chip(context.l10n.commonActive, AppColors.darkSuccess, icon: Icons.check_circle_rounded),
                     ],
                   ),
                   const SizedBox(height: 18),
                   Center(
                     child: Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(0)),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                       child: const SizedBox.square(dimension: 132, child: CustomPaint(painter: _QrPainter())),
                     ),
                   ),
@@ -138,8 +139,8 @@ class PassPreview extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF22252B),
-                borderRadius: BorderRadius.circular(0),
+                color: AppColors.inkSurface,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 border: Border.all(color: AppColors.inkBorder),
                 boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 24, offset: Offset(0, 12))],
               ),
@@ -149,7 +150,7 @@ class PassPreview extends StatelessWidget {
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
+                    decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                     child: const Icon(Icons.login_rounded, size: 18, color: Colors.white),
                   ),
                   const SizedBox(width: 10),
@@ -207,10 +208,10 @@ class MembersPreview extends StatelessWidget {
   const MembersPreview({super.key});
 
   static const _rows = [
-    ('AK', 'Arjun Kumar', 'Monthly · 21 days left', 'Active', Color(0xFF34D399), Color(0xFF60A5FA)),
+    ('AK', 'Arjun Kumar', 'Monthly · 21 days left', 'Active', AppColors.darkSuccess, Color(0xFF60A5FA)),
     ('NS', 'Neha Singh', 'Quarterly · ends Friday', 'Expiring', Color(0xFFFACC15), Color(0xFFF472B6)),
     ('RV', 'Rahul Verma', 'Annual · ₹1,500 due', 'Payment due', Color(0xFFFF8A4C), Color(0xFFA78BFA)),
-    ('SM', 'Sana Mirza', 'Monthly · 9 days left', 'Active', Color(0xFF34D399), Color(0xFF2DD4BF)),
+    ('SM', 'Sana Mirza', 'Monthly · 9 days left', 'Active', AppColors.darkSuccess, Color(0xFF2DD4BF)),
   ];
 
   @override
@@ -230,7 +231,7 @@ class MembersPreview extends StatelessWidget {
               Container(
                 width: 30,
                 height: 30,
-                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(0)),
+                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                 child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
               ),
             ],
@@ -241,7 +242,7 @@ class MembersPreview extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: AppColors.ink,
-              borderRadius: BorderRadius.circular(0),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               border: Border.all(color: AppColors.inkBorder),
             ),
             child: Row(
@@ -308,14 +309,14 @@ class InsightsPreview extends StatelessWidget {
         Row(
           children: [
             Icon(up ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                size: 12, color: up ? const Color(0xFF34D399) : const Color(0xFFFACC15)),
+                size: 12, color: up ? AppColors.darkSuccess : const Color(0xFFFACC15)),
             const SizedBox(width: 2),
             Flexible(
               child: Text(
                 delta,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _t(11, FontWeight.w500, up ? const Color(0xFF34D399) : const Color(0xFFFACC15)),
+                style: _t(11, FontWeight.w500, up ? AppColors.darkSuccess : const Color(0xFFFACC15)),
               ),
             ),
           ],
@@ -339,7 +340,7 @@ class InsightsPreview extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.inkBorder), borderRadius: BorderRadius.circular(0)),
+                    border: Border.all(color: AppColors.inkBorder), borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
                 child: Text(context.l10n.commonThisWeek, style: _t(11, FontWeight.w500, AppColors.inkTextSecondary)),
               ),
             ],

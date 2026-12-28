@@ -113,7 +113,7 @@ const CommandShortcut = ({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) => (
   <span
-    className={cn("ml-auto text-xs tracking-widest text-[var(--text-muted)]", className)}
+    className={cn("ml-auto text-xs text-[var(--text-muted)]", className)}
     {...props}
   />
 );

@@ -188,13 +188,13 @@ export default function SuperAdminGymsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold text-[var(--text)] tracking-tight">Gyms & Tenant Management</h1>
-            <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-500/20">
-              {gyms.length} Tenants
+            <h1 className="text-2xl font-bold text-[var(--text)]">Gyms</h1>
+            <span className="px-2.5 py-0.5 rounded-lg bg-[var(--success-soft)] text-[var(--success-foreground)] text-xs font-bold border border-[var(--border)]">
+              {gyms.length} in total
             </span>
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-1">
-            Global multi-tenant administration, database governance, and tenant lifecycle actions.
+            Every gym and trainer workspace on Repsi. Open one to see its tools, website, payments and people.
           </p>
         </div>
 
@@ -220,10 +220,10 @@ export default function SuperAdminGymsPage() {
           <Button
             size="sm"
             onClick={() => setShowCreateModal(true)}
-            className="gap-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold"
+            className="gap-2 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-semibold"
           >
             <Plus className="h-4 w-4" />
-            Provision New Gym
+            Add a gym
           </Button>
         </div>
       </div>
@@ -247,7 +247,7 @@ export default function SuperAdminGymsPage() {
               onClick={() => setStatusFilter(filter)}
               className={`px-3 py-1.5 rounded-lg font-semibold uppercase text-[10px] tracking-wider transition-all ${
                 statusFilter === filter
-                  ? "bg-purple-600 text-white shadow-sm"
+                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
                   : "text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
@@ -261,7 +261,7 @@ export default function SuperAdminGymsPage() {
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] font-semibold uppercase text-[10px] tracking-wider sticky top-0">
+            <thead className="border-b border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] font-semibold text-xs sticky top-0">
               <tr>
                 <th className="py-3.5 px-4 text-left">Gym Organization</th>
                 <th className="py-3.5 px-4 text-left">Owner / Contact</th>
@@ -286,12 +286,12 @@ export default function SuperAdminGymsPage() {
                     {/* Gym Org */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-8 w-8 rounded-lg bg-[var(--surface-secondary)] text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold shrink-0">
+                        <div className="h-8 w-8 rounded-lg bg-[var(--surface-secondary)] text-[var(--text)] flex items-center justify-center font-bold shrink-0">
                           <Building2 className="h-4 w-4" />
                         </div>
                         <div>
                           <p className="font-bold text-[var(--text)] text-xs">{g.name}</p>
-                          <p className="font-mono text-[11px] text-[var(--text-muted)]">/{g.slug}</p>
+                          <p className="font-mono text-xs text-[var(--text-muted)]">/{g.slug}</p>
                         </div>
                       </div>
                     </td>
@@ -299,7 +299,7 @@ export default function SuperAdminGymsPage() {
                     {/* Owner / Contact */}
                     <td className="py-3.5 px-4">
                       <p className="font-medium text-[var(--text)]">{g.owner_name || "Unassigned"}</p>
-                      <p className="text-[11px] text-[var(--text-muted)]">{g.email || g.owner_email || "No email"}</p>
+                      <p className="text-xs text-[var(--text-muted)]">{g.email || g.owner_email || "No email"}</p>
                     </td>
 
                     {/* Location */}
@@ -307,7 +307,7 @@ export default function SuperAdminGymsPage() {
 
                     {/* Plan */}
                     <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded-md bg-[var(--surface-secondary)] border border-[var(--border-strong)] font-semibold text-[var(--text)] text-[10px]">
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--surface-secondary)] border border-[var(--border-strong)] font-semibold text-[var(--text)] text-xs">
                         {g.plan}
                       </span>
                     </td>
@@ -327,8 +327,8 @@ export default function SuperAdminGymsPage() {
                       <span
                         className={`px-2 py-0.5 rounded-lg font-bold uppercase text-[9px] tracking-wider ${
                           g.is_active
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                            : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
+                            ? "bg-[var(--success-soft)] text-[var(--success-foreground)] border border-[var(--border)]"
+                            : "bg-[var(--error-soft)] text-[var(--error-foreground)] border border-[var(--border)]"
                         }`}
                       >
                         {g.is_active ? "Active" : "Suspended"}
@@ -351,7 +351,7 @@ export default function SuperAdminGymsPage() {
                           href={`/${g.slug}`}
                           target="_blank"
                           title="Open the gym's public page"
-                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-emerald-400 hover:bg-[var(--surface-secondary)] transition-colors"
+                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--success-foreground)] hover:bg-[var(--surface-secondary)] transition-colors"
                         >
                           <ExternalLink className="h-4 w-4" />
                         </Link>
@@ -360,7 +360,7 @@ export default function SuperAdminGymsPage() {
                         <button
                           onClick={() => handleExport(g)}
                           title="Export Gym Tenant JSON"
-                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-blue-400 hover:bg-[var(--surface-secondary)] transition-colors"
+                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-secondary)] transition-colors"
                         >
                           <Download className="h-4 w-4" />
                         </button>
@@ -371,8 +371,8 @@ export default function SuperAdminGymsPage() {
                           title={g.is_active ? "Suspend Gym Tenant" : "Reactivate Gym Tenant"}
                           className={`p-1.5 rounded-lg transition-colors ${
                             g.is_active
-                              ? "text-[var(--text-muted)] hover:text-amber-400 hover:bg-amber-500/10"
-                              : "text-emerald-600 dark:text-emerald-400 hover:bg-[var(--primary-hover)]/10"
+                              ? "text-[var(--text-muted)] hover:text-[var(--warning-foreground)] hover:bg-[var(--warning-soft)]"
+                              : "text-[var(--success-foreground)] hover:bg-[var(--primary-hover)]/10"
                           }`}
                         >
                           {g.is_active ? <Ban className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
@@ -387,7 +387,7 @@ export default function SuperAdminGymsPage() {
                             setShowDangerDeleteModal(true);
                           }}
                           title="Danger Zone: Delete Gym Permanently"
-                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--error-foreground)] hover:bg-[var(--error-soft)] transition-colors"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -410,15 +410,15 @@ export default function SuperAdminGymsPage() {
       {/* ── Danger Zone Delete Gym Modal ───────────────────────────────────── */}
       {showDangerDeleteModal && selectedGym && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-[var(--surface)] border-2 border-rose-600/80 rounded-2xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-lg bg-[var(--surface)] border-2 border-[var(--border)] rounded-2xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150">
             {/* Header */}
-            <div className="flex items-start gap-3.5 border-b border-rose-950/80 pb-4">
-              <div className="h-10 w-10 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30">
+            <div className="flex items-start gap-3.5 border-b border-[var(--border)] pb-4">
+              <div className="h-10 w-10 rounded-xl bg-[var(--error-soft)] text-[var(--error-foreground)] flex items-center justify-center shrink-0 border border-[var(--border)]">
                 <Flame className="h-6 w-6" />
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-[var(--text)] tracking-tight">Danger Zone: Delete Gym Permanently</h2>
+                  <h2 className="text-base font-bold text-[var(--text)]">Danger Zone: Delete Gym Permanently</h2>
                   <button
                     onClick={() => setShowDangerDeleteModal(false)}
                     className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)]"
@@ -426,14 +426,14 @@ export default function SuperAdminGymsPage() {
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <p className="text-xs text-rose-700 dark:text-rose-300/80 mt-1 leading-relaxed">
+                <p className="text-xs text-[var(--error-foreground)] mt-1 leading-relaxed">
                   This will perform a controlled cascading deletion of <strong className="text-[var(--text)]">{selectedGym.name}</strong>, all member rosters, workouts, attendance, subscriptions, and CRM records.
                 </p>
               </div>
             </div>
 
             {deleteError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-400">
+              <div className="p-3 rounded-xl bg-[var(--error-soft)] border border-[var(--border)] text-xs text-[var(--error-foreground)]">
                 {deleteError}
               </div>
             )}
@@ -442,7 +442,7 @@ export default function SuperAdminGymsPage() {
               {/* Step 1: Slug Confirmation */}
               <div>
                 <label className="block text-[var(--text)] font-semibold mb-1">
-                  1. Type gym slug <span className="font-mono text-purple-600 dark:text-purple-400 select-all">{selectedGym.slug}</span>
+                  1. Type gym slug <span className="font-mono text-[var(--text)] select-all">{selectedGym.slug}</span>
                 </label>
                 <Input
                   value={deleteForm.typedSlug}
@@ -456,7 +456,7 @@ export default function SuperAdminGymsPage() {
               {/* Step 2: Confirm Phrase */}
               <div>
                 <label className="block text-[var(--text)] font-semibold mb-1">
-                  2. Type <span className="font-mono text-rose-600 dark:text-rose-400 font-bold">DELETE GYM</span>
+                  2. Type <span className="font-mono text-[var(--error-foreground)] font-bold">DELETE GYM</span>
                 </label>
                 <Input
                   value={deleteForm.typedConfirm}
@@ -511,7 +511,7 @@ export default function SuperAdminGymsPage() {
                   type="submit"
                   size="sm"
                   disabled={actionLoading}
-                  className="bg-rose-600 hover:bg-rose-700 text-[var(--primary-foreground)] font-bold gap-2"
+                  className="bg-[#B4232F] hover:bg-[#97202A] text-[var(--primary-foreground)] font-bold gap-2"
                 >
                   {actionLoading ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                   Execute Permanent Deletion
@@ -527,7 +527,7 @@ export default function SuperAdminGymsPage() {
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h2 className="text-base font-bold text-[var(--text)]">Provision New Gym Tenant</h2>
+              <h2 className="text-base font-bold text-[var(--text)]">Add a gym Tenant</h2>
               <button onClick={() => setShowCreateModal(false)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
                 <X className="h-4 w-4" />
               </button>
@@ -605,7 +605,7 @@ export default function SuperAdminGymsPage() {
                 <Button type="button" variant="outline" size="sm" onClick={() => setShowCreateModal(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" size="sm" disabled={actionLoading} className="bg-purple-600 hover:bg-purple-700 text-white font-bold">
+                <Button type="submit" size="sm" disabled={actionLoading} className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold">
                   Provision Tenant
                 </Button>
               </div>

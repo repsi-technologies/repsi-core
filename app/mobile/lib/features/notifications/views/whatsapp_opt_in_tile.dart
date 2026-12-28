@@ -8,6 +8,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
+import '../../../app/theme/app_spacing.dart';
 
 /// This gym's channel preferences for the signed-in user (GET/PUT /notifications/preferences).
 final notificationPreferencesProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
@@ -59,8 +60,8 @@ class _WhatsAppOptInTileState extends ConsumerState<WhatsAppOptInTile> {
         return Container(
           decoration: BoxDecoration(
             color: p.surface,
-            borderRadius: BorderRadius.circular(0),
-            border: Border.all(color: p.border),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            border: p.cardBorder,
           ),
           child: SwitchListTile(
             value: on,

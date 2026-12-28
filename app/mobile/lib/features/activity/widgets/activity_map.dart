@@ -49,7 +49,7 @@ class ActivityAttribution extends StatelessWidget {
             AppConfig.mapTilerKey.isNotEmpty ? '© MapTiler © OpenStreetMap' : '© OpenStreetMap contributors',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10, color: Color(0xFF374151)),
+            style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
           ),
         ),
       );
@@ -106,11 +106,11 @@ class RouteMap extends StatelessWidget {
         ]),
         MarkerLayer(markers: [
           if (showEnds && all.isNotEmpty)
-            Marker(point: all.first, width: 18, height: 18, child: const _Dot(color: Color(0xFF16A34A))),
+            Marker(point: all.first, width: 18, height: 18, child: const _Dot(color: AppColors.success)),
           if (showEnds && all.length >= 2 && current == null)
-            Marker(point: all.last, width: 18, height: 18, child: const _Dot(color: Color(0xFF111827))),
+            Marker(point: all.last, width: 18, height: 18, child: const _Dot(color: AppColors.text)),
           if (current != null)
-            Marker(point: current!, width: 22, height: 22, child: const _Dot(color: Color(0xFF2563EB), pulse: true)),
+            Marker(point: current!, width: 22, height: 22, child: const _Dot(color: AppColors.info, pulse: true)),
         ]),
         const ActivityAttribution(),
       ],

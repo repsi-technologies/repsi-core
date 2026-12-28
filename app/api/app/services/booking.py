@@ -480,10 +480,9 @@ def free_slots(db: Session, workspace_id: str, trainer_id: str, day: date, durat
     return out
 
 
-def book_appointment(db: Session, workspace_id: str, trainer_id: str, member: Optional[Member], starts_at: datetime,
-                     duration_minutes: int, actor_user_id: str, source: str, title: Optional[str] = None,
-                     notes: Optional[str] = None, location: Optional[str] = None) -> TrainingSession:
-    _check_trainer(db, workspace_id, trainer_id)
+def _open_time(db: Session, workspace_id: str, trainer_id: str, starts_at: datetime, duration_minutes: int,
+               moving: Optional[str] = None) -> tuple[datetime, date]:
+    """The start in UTC and the gym's day, once the trainer is known to be free then."""
     if duration_minutes < 15 or duration_minutes > 240:
         raise _http(422, "Sessions must be 15 to 240 minutes long.")
     start = to_utc(db, workspace_id, starts_at)
@@ -495,9 +494,33 @@ def book_appointment(db: Session, workspace_id: str, trainer_id: str, member: Op
         raise _http(409, "The trainer is on leave that day.")
     if not within_availability(db, workspace_id, trainer_id, start, end):
         raise _http(409, "That time is outside the trainer's working hours.")
-    clash = trainer_busy(db, workspace_id, trainer_id, start, end)
+    clash = trainer_busy(db, workspace_id, trainer_id, start, end, ignore_appointment_id=moving)
     if clash:
         raise _http(409, clash)
+    return start, local_day
+
+
+def move_appointment(db: Session, appt: TrainingSession, starts_at: datetime, duration_minutes: Optional[int]) -> TrainingSession:
+    """Another time for the same session; the client is told the new one."""
+    if appt.status != SessionStatus.SCHEDULED:
+        raise _http(409, "Only scheduled sessions can be moved.")
+    minutes = duration_minutes or appt.duration_minutes or 60
+    start, _ = _open_time(db, appt.workspace_id, appt.trainer_id, starts_at, minutes, moving=appt.id)
+    appt.scheduled_at, appt.duration_minutes = start, minutes
+    db.flush()
+    member = db.get(Member, appt.client_id) if appt.client_id else None
+    if member is not None:
+        trainer = db.get(Trainer, appt.trainer_id)
+        safe_notify(db, member, "appointment_moved", f"{appt.id}:{start.isoformat()}", variables={
+            "trainer_name": trainer.name if trainer else "your trainer", "when": describe_when(db, appt.workspace_id, start)})
+    return appt
+
+
+def book_appointment(db: Session, workspace_id: str, trainer_id: str, member: Optional[Member], starts_at: datetime,
+                     duration_minutes: int, actor_user_id: str, source: str, title: Optional[str] = None,
+                     notes: Optional[str] = None, location: Optional[str] = None) -> TrainingSession:
+    _check_trainer(db, workspace_id, trainer_id)
+    start, local_day = _open_time(db, workspace_id, trainer_id, starts_at, duration_minutes)
     if member is not None and source == "member" and _covering_membership(db, member, local_day) is None:
         raise _http(403, "An active membership is required to book a session.")
     trainer = db.get(Trainer, trainer_id)

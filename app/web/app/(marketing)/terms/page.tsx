@@ -19,19 +19,19 @@ export default function TermsOfServicePage() {
           <span>Back to Home</span>
         </Link>
 
-        <div className="bg-[var(--surface)] rounded-3xl border border-[var(--border)] p-8 sm:p-12 shadow-xs space-y-8">
+        <div className="bg-[var(--surface)] rounded-3xl border border-[var(--border)] p-8 sm:p-12 space-y-8">
           <div className="border-b border-[var(--border)] pb-6">
-            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[var(--text)]">
+            <h1 className="font-heading font-bold text-3xl sm:text-4xl text-[var(--text)]">
               Terms of Service & Cancellation Policy
             </h1>
-            <p className="text-xs text-[#595959] mt-2">
+            <p className="text-xs text-[#4A6668] mt-2">
               Effective Date: October 2026 • REPSI Technologies Pvt. Ltd.
             </p>
           </div>
 
           <div className="space-y-6 text-sm text-[#4A4E54] leading-relaxed">
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#111111]">
+              <h2 className="font-heading font-bold text-lg text-[#0F3336]">
                 1. Acceptance of Terms
               </h2>
               <p>
@@ -40,7 +40,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#111111]">
+              <h2 className="font-heading font-bold text-lg text-[#0F3336]">
                 2. Subscription & Free Trial
               </h2>
               <p>
@@ -49,7 +49,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#111111]">
+              <h2 className="font-heading font-bold text-lg text-[#0F3336]">
                 3. Cancellation & Refund Policy
               </h2>
               <p>
@@ -58,7 +58,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#111111]">
+              <h2 className="font-heading font-bold text-lg text-[#0F3336]">
                 4. Availability & Support
               </h2>
               <p>

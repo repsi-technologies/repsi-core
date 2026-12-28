@@ -107,7 +107,7 @@ class _AddMemberViewState extends ConsumerState<AddMemberView> {
       selectedColor: AppColors.primary,
       backgroundColor: p.surface,
       side: BorderSide(color: selected ? AppColors.primary : p.borderStrong),
-      labelStyle: AppTypography.caption.copyWith(color: selected ? Colors.white : p.text, fontWeight: FontWeight.w600),
+      labelStyle: AppTypography.caption.copyWith(color: selected ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w600),
       onSelected: (_) => onTap(),
     );
   }

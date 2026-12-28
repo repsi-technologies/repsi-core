@@ -11,6 +11,7 @@ import '../../personal/data/personal_repository.dart';
 import '../../personal/providers/personal_provider.dart';
 import '../routine_library.dart';
 import '../routines_data.dart';
+import '../../../app/theme/app_spacing.dart';
 
 const weekdayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const _short = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -79,14 +80,14 @@ class WeekPlanCard extends ConsumerWidget {
           ),
         for (var d = 1; d <= 7; d++)
           InkWell(
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
             onTap: () => _editDay(context, ref, d, routines, schedule),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
               margin: const EdgeInsets.only(right: 6),
               decoration: BoxDecoration(
                 color: d == selectedWeekday ? p.primarySoft : null,
-                borderRadius: BorderRadius.circular(0),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
               ),
               child: Row(children: [
                 SizedBox(
@@ -107,7 +108,7 @@ class WeekPlanCard extends ConsumerWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
                                   color: p.surfaceSubtle,
-                                  borderRadius: BorderRadius.circular(0),
+                                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                                   border: Border.all(color: p.border),
                                 ),
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -164,7 +165,7 @@ class WeekPlanCard extends ConsumerWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
                     backgroundColor: p.primarySoft,
-                    child: Text('$n', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                    child: Text('$n', style: TextStyle(color: context.palette.primaryDark, fontWeight: FontWeight.w800)),
                   ),
                   title: Text('$n days', style: TextStyle(color: p.text, fontWeight: FontWeight.w700)),
                   subtitle: Text(label, style: TextStyle(color: p.textSecondary)),

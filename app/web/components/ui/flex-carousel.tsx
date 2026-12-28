@@ -1560,7 +1560,7 @@ export const FlexCarousel = forwardRef<FlexCarouselRef, FlexCarouselProps>(funct
         >
           <span
             key={active}
-            className="flex max-w-full flex-col items-center text-[15px] sm:text-[17px] font-semibold text-[#191919] leading-[1.35] animate-[flex-carousel-title_520ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
+            className="flex max-w-full flex-col items-center text-[15px] sm:text-[17px] font-semibold text-[#0F4A4C] leading-[1.35] animate-[flex-carousel-title_520ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
           >
             {current.title || current.alt}
             {current.subtitle && (

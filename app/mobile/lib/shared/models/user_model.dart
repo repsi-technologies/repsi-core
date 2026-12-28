@@ -77,6 +77,12 @@ class UserModel {
   /// Short public ID (e.g. REP7K2M9Q) a gym uses to invite this person.
   final String? repId;
 
+  /// `gym`, or `coaching` for a solo trainer's own space.
+  final String workspaceKind;
+
+  /// Tools the server refuses for this workspace right now: key, label, why and (for owners) reason.
+  final List<Map<String, dynamic>> toolsOff;
+
   UserModel({
     required this.id,
     this.repId,
@@ -95,6 +101,8 @@ class UserModel {
     this.phoneVerified = false,
     this.onboardingRequired = false,
     this.goalPrompted = false,
+    this.workspaceKind = 'gym',
+    this.toolsOff = const [],
   });
 
   bool get isIndependent =>
@@ -106,6 +114,11 @@ class UserModel {
           (role.toUpperCase() == 'USER' || role.toUpperCase() == 'MEMBER'));
 
   bool get isOwner => role.toUpperCase() == 'OWNER';
+
+  bool get inCoachingSpace => workspaceKind == 'coaching' && (workspaceId ?? '').isNotEmpty;
+
+  /// A solo trainer in their own space.
+  bool get isCoach => isOwner && inCoachingSpace;
 
   /// An owner whose gym exists but hasn't finished setup (business, hours, branch, launch).
   bool get needsGymSetup => isOwner && onboardingRequired;
@@ -138,6 +151,8 @@ class UserModel {
       phoneVerified: json['phone_verified'] == true,
       onboardingRequired: json['onboarding_required'] == true,
       goalPrompted: json['goal_prompted'] == true,
+      workspaceKind: json['workspace_kind']?.toString() ?? 'gym',
+      toolsOff: [for (final t in (json['tools_off'] as List?) ?? const []) if (t is Map) Map<String, dynamic>.from(t)],
     );
   }
 
@@ -160,6 +175,8 @@ class UserModel {
       'phone_verified': phoneVerified,
       'onboarding_required': onboardingRequired,
       'goal_prompted': goalPrompted,
+      'workspace_kind': workspaceKind,
+      'tools_off': toolsOff,
     };
   }
 
@@ -197,6 +214,8 @@ class UserModel {
       phoneVerified: phoneVerified ?? this.phoneVerified,
       onboardingRequired: onboardingRequired,
       goalPrompted: goalPrompted ?? this.goalPrompted,
+      workspaceKind: workspaceKind,
+      toolsOff: toolsOff,
     );
   }
 }

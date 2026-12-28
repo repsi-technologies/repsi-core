@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../l10n/l10n.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -55,6 +56,8 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
     ('snacks', 'Snacks', LucideIcons.apple),
   ];
 
+  List<Map<String, dynamic>> _recent = const [];
+
   @override
   void initState() {
     super.initState();
@@ -99,12 +102,14 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
         repo.fetchNutritionDay(onDate: _dateIso),
         repo.fetchNutritionTrends(days: 14),
         repo.fetchMeals(),
+        repo.fetchRecentFoods(),
       ]);
       if (!mounted) return;
       setState(() {
         _dayData = results[0] as Map<String, dynamic>;
         _trendsData = results[1] as Map<String, dynamic>;
         _meals = results[2] as List<Map<String, dynamic>>;
+        _recent = results[3] as List<Map<String, dynamic>>;
         _loading = false;
       });
       if (_proteinFoods.isEmpty) {
@@ -118,6 +123,41 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
         _error = e is ApiError ? e.message : 'Check your connection and try again.';
         _loading = false;
       });
+    }
+  }
+
+  /// One tap logs the same food and amount again; Undo takes it back out.
+  Future<void> _logAgain(Map<String, dynamic> f) async {
+    HapticFeedback.mediumImpact();
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final slot = _suggestedSlot();
+    final repo = ref.read(personalRepositoryProvider);
+    try {
+      final saved = await repo.logFood({
+        for (final k in const ['food_item_id', 'food_name', 'quantity', 'unit', 'calories', 'protein_g', 'carbs_g', 'fat_g', 'is_estimated']) k: f[k],
+        'logged_on': _dateIso,
+        'meal_slot': slot,
+        'client_ref': 'food-${DateTime.now().microsecondsSinceEpoch}',
+      });
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(l.foodAddedTo('${f['food_name']}', slotLabel(slot))),
+          action: SnackBarAction(
+            label: l.actionUndo,
+            onPressed: () async {
+              await repo.deleteFoodLog(saved['id'].toString());
+              if (mounted) await _load();
+              if (mounted) await ref.read(personalFitnessProvider.notifier).refreshAll();
+            },
+          ),
+        ));
+      if (!mounted) return;
+      await _load();
+      if (mounted) await ref.read(personalFitnessProvider.notifier).refreshAll();
+    } on ApiError catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -265,7 +305,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           ),
                           trailing: Text(
                             '${(item['calories'] as num).round()} kcal',
-                            style: AppTypography.labelLarge.copyWith(color: AppColors.primary),
+                            style: AppTypography.labelLarge.copyWith(color: context.palette.primaryDark),
                           ),
                           onTap: () async {
                             Navigator.pop(ctx);
@@ -352,7 +392,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                         showCheckmark: false,
                         selectedColor: AppColors.primary,
                         labelStyle: AppTypography.labelLarge.copyWith(
-                            color: servings == q ? Colors.white : p.text, fontWeight: FontWeight.w700),
+                            color: servings == q ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w700),
                         onSelected: (_) => setSheet(() => servings = q),
                       ),
                     IconButton.outlined(
@@ -377,9 +417,9 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(0)),
+                  decoration: BoxDecoration(color: p.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
                   child: Row(children: [
-                    Text('${cal.round()} kcal', style: AppTypography.headingSmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                    Text('${cal.round()} kcal', style: AppTypography.headingSmall.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800)),
                     const Spacer(),
                     Text('${pro.toStringAsFixed(1)}g P · ${carb.toStringAsFixed(1)}g C · ${fat.toStringAsFixed(1)}g F',
                         style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w600)),
@@ -438,7 +478,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
       builder: (dctx) => AlertDialog(
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             child: Image.memory(photo.bytes, height: 160, width: double.infinity, fit: BoxFit.cover),
           ),
           const SizedBox(height: 14),
@@ -541,7 +581,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(0),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 child: Image.memory(photo.bytes, width: 72, height: 72, fit: BoxFit.cover),
               ),
               const SizedBox(width: 12),
@@ -572,7 +612,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       Expanded(
                         child: InkWell(
                           onTap: () => swap(i),
-                          borderRadius: BorderRadius.circular(0),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                           child: Row(children: [
                             FoodThumb.of(chosen[i], size: 42),
                             const SizedBox(width: 10),
@@ -677,7 +717,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
               const SizedBox(height: 12),
               Row(children: [
                 InkWell(
-                  borderRadius: BorderRadius.circular(0),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   onTap: () async {
                     final src = await askPhotoSource(ctx, title: 'Add a photo of the dish');
                     if (src == null || !ctx.mounted) return;
@@ -689,7 +729,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       : Container(
                           width: 64,
                           height: 64,
-                          decoration: BoxDecoration(color: ctx.palette.primarySoft, borderRadius: BorderRadius.circular(0)),
+                          decoration: BoxDecoration(color: ctx.palette.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                           child: const Icon(LucideIcons.imagePlus, color: AppColors.primary),
                         ),
                 ),
@@ -859,7 +899,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       children: [
                         Text('BMR: ${result!['bmr_kcal']} kcal • TDEE: ${result!['tdee_kcal']} kcal', style: AppTypography.caption),
                         const SizedBox(height: 4),
-                        Text('Daily Target: ${result!['daily_calorie_target']} kcal', style: AppTypography.headingSmall.copyWith(color: AppColors.primary)),
+                        Text('Daily Target: ${result!['daily_calorie_target']} kcal', style: AppTypography.headingSmall.copyWith(color: context.palette.primaryDark)),
                         Text(
                           'Protein ${result!['protein_target_g']}g · Carbs ${result!['carbs_target_g']}g · Fat ${result!['fat_target_g']}g',
                           style: AppTypography.bodySmall,
@@ -974,7 +1014,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
           decoration: InputDecoration(
             hintText: 'Search 400+ dishes: idli, chicken, dosa…',
             prefixIcon: const Icon(LucideIcons.search, size: 18),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(0)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput)),
             suffixIcon: _searchCtrl.text.isEmpty
                 ? null
                 : IconButton(
@@ -1047,14 +1087,14 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                     Text(f['serving_label']?.toString() ?? '', style: AppTypography.caption.copyWith(color: p.textSecondary)),
                     const SizedBox(height: 4),
                     Wrap(spacing: 6, children: [
-                      _MacroPill('P', f['protein_g'], const Color(0xFFF15A24)),
-                      _MacroPill('C', f['carbs_g'], const Color(0xFF4FA3E8)),
-                      _MacroPill('F', f['fat_g'], const Color(0xFFF59E0B)),
+                      _MacroPill('P', f['protein_g'], AppColors.primary),
+                      _MacroPill('C', f['carbs_g'], AppColors.water),
+                      _MacroPill('F', f['fat_g'], AppColors.accentAmber),
                     ]),
                   ]),
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('${(f['calories'] as num? ?? 0).round()}', style: AppTypography.headingSmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                  Text('${(f['calories'] as num? ?? 0).round()}', style: AppTypography.headingSmall.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800)),
                   Text('kcal', style: AppTypography.caption.copyWith(color: p.textSecondary)),
                 ]),
                 const SizedBox(width: 4),
@@ -1120,7 +1160,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           onPressed: _load,
                           icon: const Icon(LucideIcons.refreshCw, size: 16),
                           label: const Text('Try again'),
-                          style: FilledButton.styleFrom(minimumSize: const Size(160, 46), shape: const RoundedRectangleBorder()),
+                          style: FilledButton.styleFrom(minimumSize: const Size(160, 46), shape: const StadiumBorder()),
                         ),
                       ],
                     ),
@@ -1139,8 +1179,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       Container(
                         decoration: BoxDecoration(
                           color: p.surface,
-                          borderRadius: BorderRadius.circular(0),
-                          border: Border.all(color: p.border),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                         ),
                         child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1281,7 +1320,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           ),
                           if (burned > 0)
                             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                              Text('$net', style: AppTypography.labelLarge.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                              Text('$net', style: AppTypography.labelLarge.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w800)),
                               Text('net kcal', style: AppTypography.caption.copyWith(color: p.textSecondary)),
                             ]),
                         ]),
@@ -1313,8 +1352,8 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                                         icon: const Icon(LucideIcons.pencil, size: 14),
                                         label: const Text('Edit'),
                                         style: TextButton.styleFrom(
-                                          foregroundColor: AppColors.primary,
-                                          minimumSize: const Size(0, 32),
+                                          foregroundColor: p.primaryDark,
+                                          minimumSize: const Size(0, 40),
                                           padding: const EdgeInsets.symmetric(horizontal: 8),
                                           visualDensity: VisualDensity.compact,
                                         ),
@@ -1338,11 +1377,12 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                                               _addWater(ml);
                                             },
                                             style: OutlinedButton.styleFrom(
-                                              foregroundColor: AppColors.primary,
-                                              side: const BorderSide(color: AppColors.primary),
-                                              minimumSize: const Size(0, 36),
+                                              foregroundColor: p.text,
+                                              backgroundColor: AppColors.tealSoft.withValues(alpha: context.isDarkMode ? 0.12 : 1),
+                                              side: BorderSide.none,
+                                              minimumSize: const Size(0, 44),
                                               padding: EdgeInsets.zero,
-                                              shape: const RoundedRectangleBorder(),
+                                              shape: const StadiumBorder(),
                                             ),
                                             child: Text('+${ml}ml', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                                           ),
@@ -1357,6 +1397,24 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           ],
                         ),
                       ),
+                      if (_recent.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        DashSectionHeader(context.l10n.foodRecent),
+                        Text(context.l10n.foodRecentHint, style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+                        const SizedBox(height: 8),
+                        Wrap(spacing: 8, runSpacing: 8, children: [
+                          for (final f in _recent)
+                            ActionChip(
+                              avatar: Text(f['emoji']?.toString() ?? '🍽️'),
+                              label: Text('${f['food_name']}  ${(f['calories'] as num? ?? 0).round()} kcal'),
+                              backgroundColor: p.surface,
+                              side: BorderSide.none,
+                              shape: const StadiumBorder(),
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                              onPressed: () => _logAgain(f),
+                            ),
+                        ]),
+                      ],
                       if (_meals.isNotEmpty) ...[
                         const SizedBox(height: 14),
                         DashSectionHeader('My meals & recipes', action: 'See all', onAction: _openMealPlans),
@@ -1505,9 +1563,9 @@ class _QuickAction extends StatelessWidget {
     final p = context.palette;
     return Material(
       color: filled ? AppColors.primary : p.surface,
-      borderRadius: BorderRadius.circular(0),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
-        borderRadius: BorderRadius.circular(0),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();
@@ -1515,13 +1573,13 @@ class _QuickAction extends StatelessWidget {
         child: Container(
           height: 64,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(0),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             border: filled ? null : Border.all(color: p.border),
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 20, color: filled ? Colors.white : AppColors.primary),
+            Icon(icon, size: 20, color: filled ? AppColors.onPrimary : AppColors.primary),
             const SizedBox(height: 4),
-            Text(label, style: AppTypography.caption.copyWith(color: filled ? Colors.white : p.text, fontWeight: FontWeight.w700)),
+            Text(label, style: AppTypography.caption.copyWith(color: filled ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w700)),
           ]),
         ),
       ),
@@ -1540,7 +1598,7 @@ class _MacroPill extends StatelessWidget {
     final g = (grams as num?)?.toDouble() ?? 0;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(0)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(AppSpacing.radiusPill)),
       child: Text('$letter ${g == g.roundToDouble() ? g.toStringAsFixed(0) : g.toStringAsFixed(1)}g',
           style: AppTypography.caption.copyWith(color: color, fontWeight: FontWeight.w800, fontSize: 11)),
     );
@@ -1586,7 +1644,7 @@ class _MealSlotCard extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Add to $label',
                 onPressed: onAdd,
-                style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary),
                 icon: const Icon(LucideIcons.plus, size: 18),
               ),
             ],

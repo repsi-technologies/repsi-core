@@ -287,7 +287,7 @@ export function ScrollExpand({
           {title ? (
             <div
               ref={titleRef}
-              className="absolute inset-0 flex items-center justify-center m-0 px-[6%] text-center font-bold leading-none tracking-[-0.03em] text-white [font-size:var(--se-title-size)] [text-shadow:0_2px_24px_rgba(0,0,0,0.45)] pointer-events-none [will-change:opacity,transform]"
+              className="absolute inset-0 flex items-center justify-center m-0 px-[6%] text-center font-bold leading-none text-white [font-size:var(--se-title-size)] [text-shadow:0_2px_24px_rgba(0,0,0,0.45)] pointer-events-none [will-change:opacity,transform]"
             >
               {title}
             </div>
@@ -295,7 +295,7 @@ export function ScrollExpand({
           {scrollHint ? (
             <div
               ref={hintRef}
-              className="absolute inset-x-0 bottom-6 text-center text-xs tracking-wider uppercase font-semibold text-white/80 pointer-events-none [will-change:opacity,transform]"
+              className="absolute inset-x-0 bottom-6 text-center text-xs font-semibold text-white/80 pointer-events-none [will-change:opacity,transform]"
             >
               {scrollHint}
             </div>

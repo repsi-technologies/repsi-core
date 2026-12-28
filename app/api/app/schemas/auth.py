@@ -33,6 +33,9 @@ class UserResponse(BaseModel):
     onboarding_required: bool = False
     fitness_mode: str | None = None
     goal_prompted: bool = False
+    workspace_kind: str = "gym"  # gym | coaching (a solo trainer's space)
+    # Tools the app should hide or mark as off: [{key, label, why, reason}] (app/services/tool_access.py)
+    tools_off: list[dict] = []
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -74,7 +77,7 @@ class LoginRequest(BaseModel):
 class GoogleLoginRequest(BaseModel):
     token: str = Field(min_length=10)
     workspace_slug: str | None = None
-    account_type: Literal["gym_owner", "independent"] | None = None
+    account_type: Literal["gym_owner", "trainer", "independent"] | None = None
 
 
 class RegisterRequest(BaseModel):
@@ -195,7 +198,7 @@ class SignupRequest(BaseModel):
     country: str | None = None
     phone_code: str | None = None
     email_code: str | None = None
-    account_type: Literal["gym_owner", "independent"] | None = None
+    account_type: Literal["gym_owner", "trainer", "independent"] | None = None
 
     @field_validator("password")
     @classmethod
@@ -206,7 +209,7 @@ class SignupRequest(BaseModel):
     def _needs_email_and_password(self):
         if not self.registration_token and not (self.email and self.password):
             raise ValueError("Enter your email address and a password.")
-        if self.account_type == "gym_owner" and not self.email:
+        if self.account_type in ("gym_owner", "trainer") and not self.email:
             raise ValueError("Enter your email address. Receipts and account recovery use it.")
         return self
 

@@ -27,6 +27,8 @@ export interface SaasQuote {
   addons: Extras | null;
   next_addons: Extras | null;
   over_limits: string[];
+  /** The code the server accepted, and what it takes off this one payment. */
+  coupon: { code: string; discount_minor: number; before_minor: number } | null;
 }
 
 export interface SaasSubscription {
@@ -106,10 +108,10 @@ export function formatDate(iso: string | null): string {
 export const saasBillingApi = {
   config: () => apiRequest<{ enabled: boolean; environment: string | null }>("/saas-billing/config", { auth: false }),
   catalog: () => apiRequest<FlexCatalog>("/saas-billing/catalog", { auth: false }),
-  quote: (body: { billing_cycle: BillingCycle; addons: Extras }) =>
+  quote: (body: { billing_cycle: BillingCycle; addons: Extras; coupon_code?: string }) =>
     apiRequest<SaasQuote>("/saas-billing/quote", { method: "POST", body }),
   subscription: () => apiRequest<SaasSubscription>("/saas-billing/subscription"),
-  createOrder: (body: { plan_code: string; billing_cycle: BillingCycle; addons: Extras; currency: string; idempotency_key: string }) =>
+  createOrder: (body: { plan_code: string; billing_cycle: BillingCycle; addons: Extras; currency: string; idempotency_key: string; coupon_code?: string }) =>
     apiRequest<SaasOrder>("/saas-billing/orders", { method: "POST", body }),
   order: (ref: string) => apiRequest<SaasOrder>(`/saas-billing/orders/${encodeURIComponent(ref)}`),
   invoices: () => apiRequest<SaasInvoice[]>("/saas-billing/invoices"),

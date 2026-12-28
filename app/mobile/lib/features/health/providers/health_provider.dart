@@ -132,7 +132,7 @@ class HealthNotifier extends StateNotifier<HealthState> {
     state = state.copyWith(syncing: true, clearError: true);
     try {
       final readings = await _source.readDays(days);
-      await _repo.upload(readings);
+      await _repo.upload(readings, source: _source.sourceKey);
       final summary = await _repo.summary();
       if (mounted) {
         state = state.copyWith(summary: summary, syncing: false, loaded: true);
@@ -177,7 +177,7 @@ class HealthNotifier extends StateNotifier<HealthState> {
 }
 
 final healthDataSourceProvider =
-    Provider<HealthDataSource>((ref) => HealthConnectDataSource());
+    Provider<HealthDataSource>((ref) => PhoneHealthDataSource());
 
 final healthRepositoryProvider = Provider<HealthRepository>(
     (ref) => HealthRepository(ref.watch(apiClientProvider)));
@@ -190,3 +190,14 @@ final healthProvider =
     storage: ref.watch(secureStorageServiceProvider),
   );
 });
+
+/// Steps counted by the phone in a time window, only if the user connected their health data.
+/// Null means "no reading": callers leave steps out rather than working them out from distance.
+Future<int?> phoneSteps(T Function<T>(ProviderListenable<T>) read, DateTime from, DateTime to) async {
+  if (!read(secureStorageServiceProvider).isHealthSyncEnabled()) return null;
+  try {
+    return await read(healthDataSourceProvider).stepsBetween(from.toLocal(), to.toLocal());
+  } catch (_) {
+    return null;
+  }
+}
