@@ -15,7 +15,7 @@ import '../../../shared/widgets/repsi_empty_state.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../owner_tools/finance_tools/owner_finance_tools_view.dart';
-import '../../owner_tools/finance_tools/owner_tools_common.dart' show errorText, formatInr, parseDay;
+import '../../owner_tools/finance_tools/owner_tools_common.dart' show errorText, formatMoney, parseDay;
 import '../../owner_tools/offers/owner_offers_view.dart';
 import '../../owner_tools/records/gym_records_views.dart' show MemberPaymentSettingsView;
 import '../../tools_off/tools_off.dart';
@@ -51,17 +51,17 @@ class CoachMoneyView extends ConsumerWidget {
                 data: (t) => [
                   Container(
                     padding: const EdgeInsets.all(22),
-                    decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(28)),
+                    decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(l.coachEarned(DateFormat.MMMM(L10n.localeName).format(DateTime.now())),
                           style: AppTypography.bodySmall.copyWith(color: AppColors.tealSoft)),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: AnimatedCount(
-                            value: t.collectedThisMonth.round(), format: formatInr, style: AppTypography.display.copyWith(color: Colors.white, fontSize: 42)),
+                            value: t.collectedThisMonth.round(), format: formatMoney, style: AppTypography.display.copyWith(color: Colors.white, fontSize: 42)),
                       ),
                       const SizedBox(height: 10),
-                      Text('${l.coachToCollect}: ${formatInr(t.feesDueTotal)}',
+                      Text('${l.coachToCollect}: ${formatMoney(t.feesDueTotal)}',
                           style: AppTypography.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
                     ]),
                   ),
@@ -78,12 +78,12 @@ class CoachMoneyView extends ConsumerWidget {
                           NeedsYouRow(
                             name: '${d['name']}',
                             reason: [
-                              formatInr(d['amount'] as num? ?? 0),
+                              formatMoney(d['amount'] as num? ?? 0),
                               if (parseDay(d['due_date']) != null) l.coachDueOn(DateFormat.MMMd(L10n.localeName).format(parseDay(d['due_date'])!)),
                             ].join(', '),
                             action: l.coachRemind,
                             onAction: () => openWhatsApp(context, d['phone'] as String?,
-                                l.coachFeeMessage('${d['name']}'.split(' ').first, formatInr(d['amount'] as num? ?? 0))),
+                                l.coachFeeMessage('${d['name']}'.split(' ').first, formatMoney(d['amount'] as num? ?? 0))),
                             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                                 builder: (_) => CoachClientView(memberId: '${d['member_id']}', name: '${d['name']}'))),
                           ),

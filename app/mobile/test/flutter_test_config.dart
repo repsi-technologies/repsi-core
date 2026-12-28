@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   const families = {
-    'Gabarito': ['Gabarito-SemiBold', 'Gabarito-Bold'],
-    'Figtree': ['Figtree-Regular', 'Figtree-Medium', 'Figtree-SemiBold', 'Figtree-Bold', 'Figtree-ExtraBold'],
+    'Anek Display': ['AnekDisplay-SemiBold', 'AnekDisplay-Bold'],
+    'Anek Text': ['AnekText-Regular', 'AnekText-Medium', 'AnekText-SemiBold', 'AnekText-Bold'],
     'RepsiSymbols': ['IBMPlexSans-Regular', 'IBMPlexSans-SemiBold', 'IBMPlexSans-Bold'],
   };
   for (final MapEntry(key: family, value: files) in families.entries) {

@@ -26,7 +26,7 @@ class TrackProgress extends StatefulWidget {
   /// Width divided by height.
   final double aspectRatio;
 
-  /// The unfilled part of each lane. Defaults to a faint white, for deep teal cards.
+  /// The unfilled part of each lane. Defaults to a faint white, for black cards.
   final Color laneColor;
 
   const TrackProgress({

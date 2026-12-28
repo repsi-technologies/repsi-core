@@ -18,6 +18,7 @@ import '../../../shared/widgets/repsi_error_banner.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
 import '../../../shared/widgets/whatsapp_mark.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/country_dial_code_picker.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/auth_options.dart';
 import '../post_sign_in.dart';
@@ -68,7 +69,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
   String? _error;
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-  static final _indianMobile = RegExp(r'^[6-9]\d{9}$');
+  CountryInfo _country = kSupportedCountries.first;
 
   @override
   void dispose() {
@@ -106,8 +107,9 @@ class _SignupViewState extends ConsumerState<SignupView> {
 
   Future<void> _sendWhatsAppCode() async {
     final number = _phoneController.text.trim();
-    if (!_indianMobile.hasMatch(number)) {
-      setState(() => _error = context.l10n.enterValid10Digit);
+    final problem = phoneProblem(_country, number);
+    if (problem != null) {
+      setState(() => _error = _country.code == 'IN' ? context.l10n.enterValid10Digit : problem);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -119,10 +121,10 @@ class _SignupViewState extends ConsumerState<SignupView> {
     try {
       // 'auth' (not 'login') so a number without an account can sign up.
       final challenge =
-          await ref.read(authServiceProvider).requestPhoneOtp(phone: number, country: 'IN', purpose: 'auth');
+          await ref.read(authServiceProvider).requestPhoneOtp(phone: number, country: _country.code, purpose: 'auth');
       if (!mounted) return;
       context.push(RouteNames.verifyOtp,
-          extra: VerifyOtpArgs(challenge: challenge, nationalNumber: number, purpose: 'auth'));
+          extra: VerifyOtpArgs(challenge: challenge, nationalNumber: number, country: _country.code, dialCode: _country.dialCode, purpose: 'auth'));
     } catch (e) {
       if (mounted) setState(() => _error = _messageFor(e, context.l10n.codeSendFailed));
     } finally {
@@ -201,11 +203,11 @@ class _SignupViewState extends ConsumerState<SignupView> {
       _Step.choose when widget.accountType == 'member' => (context.l10n.memberSignupTitle, context.l10n.memberSignupText),
       _Step.choose => _owner
           ? (
-              'Create your gym account',
-              "Start with your account. Next you'll add your gym's details; it takes about 3 minutes."
+              context.l10n.signupOwnerTitle,
+              context.l10n.signupOwnerText
             )
-          : ('Create your free account', 'Track workouts, runs, steps and meals. No gym needed.'),
-      _Step.mobile => ('What\'s your mobile number?', 'We send a 6-digit code to it on WhatsApp.'),
+          : (context.l10n.signupPersonTitle, context.l10n.signupPersonText),
+      _Step.mobile => ('What\'s your mobile number?', context.l10n.loginMobileSub),
       _Step.emailDetails => ('Sign up with email', 'We\'ll email you a 6-digit code to confirm it\'s you.'),
       _Step.emailCode => ('Check your email', 'Enter the code we sent to ${_emailController.text.trim()}.'),
     };
@@ -297,13 +299,20 @@ class _SignupViewState extends ConsumerState<SignupView> {
       children: [
         RepsiTextField(
           label: context.l10n.commonMobileNumber,
-          hintText: '98765 43210',
+          hintText: _country.sample,
           controller: _phoneController,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.send,
           autofillHints: const [AutofillHints.telephoneNumberNational],
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-          prefixIcon: const IndiaDialCode(),
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(_country.maxLength)],
+          prefixIcon: CountryDialCodePicker(
+            selected: _country,
+            enabled: !_sending,
+            onSelect: (c) => setState(() {
+              _country = c;
+              _error = null;
+            }),
+          ),
           onSubmitted: (_) => _sendWhatsAppCode(),
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);

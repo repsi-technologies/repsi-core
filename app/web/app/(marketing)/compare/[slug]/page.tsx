@@ -85,7 +85,7 @@ export default async function ComparisonDetailPage({ params }: Props) {
       >
         <section className="mx-auto max-w-[1200px] px-5 pt-24 sm:px-6 sm:pt-32">
           <h2 className="mb-8 text-[clamp(2rem,3.6vw,2.875rem)]">Side by side</h2>
-          <div className="overflow-x-auto rounded-[28px] bg-[var(--surface)] px-5 sm:px-8">
+          <div className="overflow-x-auto rounded-xl bg-[var(--surface)] px-5 sm:px-8">
             <table className="w-full text-left text-[17px]">
               <thead>
                 <tr className="font-display text-xl">

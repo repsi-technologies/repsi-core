@@ -161,7 +161,7 @@ class _HealthStepsViewState extends ConsumerState<HealthStepsView> {
           children: [
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(28)),
+              decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
               child: Column(children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),

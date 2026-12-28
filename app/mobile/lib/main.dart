@@ -32,7 +32,8 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   // The bundled fonts are under the Open Font License, which asks for the notice to travel with them.
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(['Gabarito', 'Figtree', 'IBM Plex Sans'], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['Anek'], await rootBundle.loadString('assets/fonts/OFL-Anek.txt'));
+    yield LicenseEntryWithLineBreaks(['IBM Plex Sans'], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   runApp(ProviderScope(
     overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
@@ -60,7 +61,7 @@ class RepsiApp extends ConsumerWidget {
     final fallback = AppTypography.scriptFallback(language.code);
     final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
-      title: 'REPSI',
+      title: 'Repsi',
       debugShowCheckedModeBanner: false,
       locale: language.locale,
       supportedLocales: AppLocalizations.supportedLocales,

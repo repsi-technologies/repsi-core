@@ -132,7 +132,7 @@ function Coupons({ canWrite }: { canWrite: boolean }) {
   const [uses, setUses] = useState<Coupon | null>(null);
   const [v, setV] = useState(NEW_COUPON);
   const [err, setErr] = useState("");
-  const base = catalog.data?.base;
+  const plans = catalog.data?.plans ?? [];
   const create = async () => {
     setErr("");
     try {
@@ -158,7 +158,7 @@ function Coupons({ canWrite }: { canWrite: boolean }) {
       <DataTable rows={q.data} loading={q.loading} error={q.error} onRetry={q.reload} empty={{ title: "No coupons yet" }} columns={[
         { key: "code", header: "Code", render: (c: Coupon) => <span className="font-medium">{c.code}</span> },
         { key: "off", header: "Discount", render: (c: Coupon) => (c.percent_off ? `${c.percent_off}%` : fmtMoney(c.amount_off_inr)) },
-        { key: "plans", header: "For", hideBelow: "lg", render: (c: Coupon) => (c.plan_codes?.length ? c.plan_codes.map((p) => (p === base?.code ? base.name : p)).join(", ") : "Every plan") },
+        { key: "plans", header: "For", hideBelow: "lg", render: (c: Coupon) => (c.plan_codes?.length ? c.plan_codes.map((p) => plans.find((x) => x.code === p)?.name ?? p).join(", ") : "Every plan") },
         { key: "used", header: "Used", hideBelow: "sm", render: (c: Coupon) => <button type="button" className="underline underline-offset-4" onClick={() => setUses(c)}>{c.redeemed_count}{c.max_redemptions ? ` of ${c.max_redemptions}` : ""}</button> },
         { key: "until", header: "Dates", hideBelow: "md", render: (c: Coupon) => (c.valid_from || c.valid_until ? `${c.valid_from ? fmtDate(c.valid_from) : "Now"} to ${c.valid_until ? fmtDate(c.valid_until) : "no end"}` : "Any time") },
         { key: "active", header: "Active", render: (c: Coupon) => canWrite ? <Toggle label={`Toggle ${c.code}`} checked={c.is_active} onChange={(x) => sa.patch(`/superadmin/commerce/coupons/${c.id}`, { is_active: x }).then(() => { toast.success(x ? "Coupon on" : "Coupon off"); q.reload(); }).catch((e) => toast.error(e.message))} /> : <Badge tone={c.is_active ? "success" : "neutral"}>{c.is_active ? "yes" : "no"}</Badge> },
@@ -174,7 +174,7 @@ function Coupons({ canWrite }: { canWrite: boolean }) {
             <Field label="Total uses"><TextInput type="number" min={1} placeholder="No limit" value={v.max_redemptions} onChange={(e) => setV({ ...v, max_redemptions: e.target.value })} /></Field>
             <Field label="Works on"><Select value={v.plans[0] ?? ""} onChange={(e) => setV({ ...v, plans: e.target.value ? [e.target.value] : [] })}>
               <option value="">Every plan</option>
-              {base && <option value={base.code}>{base.name} and extras</option>}
+              {plans.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
             </Select></Field>
           </div>
           <Field label="Note for your team"><TextInput value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} /></Field>

@@ -7,6 +7,21 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "1.1.0",
+    date: "29 Dec 2026",
+    title: "Flame orange, three plans and your own currency",
+    items: [
+      "A new look in flame orange and black, in light and dark, on a phone, a tablet and a computer.",
+      "The owner's home shows who is in now, what you collected this month, who still owes and whose plan is ending, with a button for each.",
+      "Front desk staff have their own home with members, check-ins and their shift. Before, the app sent them to a trainer screen that did not load.",
+      "Each business sees its own currency on every screen, receipt and report.",
+      "Three plans, Basic, Growth and Pro, with prices in rupees, dollars, euros and pounds. Every feature is in every plan.",
+      "Clearer words for gyms, fitness studios and every other fitness business, in English, Tamil, Malayalam and Hindi.",
+      "A new home page on repsi.app.",
+      "Fixed: members who had already renewed were still listed under plans ending.",
+    ],
+  },
+  {
     version: "1.0.0",
     date: "25 Dec 2026",
     title: "A new look, and Repsi for personal trainers",

@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import { DetailPage } from "@/components/marketing/detail-page";
 import { constructMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = constructMetadata({ title: "Repsi for gym owners", description: "See income, dues, visits and staff for every branch, from your phone.", path: "/solutions/owners" });
+export const metadata: Metadata = constructMetadata({ title: "Repsi for gym and studio owners", description: "See income, dues, visits and staff for every branch, from your phone.", path: "/solutions/owners" });
 
 export default function Page() {
   return (
     <DetailPage
-      title="Repsi for gym owners"
+      title="Repsi for gym and studio owners"
       intro="Open the app and know how the gym is doing, even when you are not there."
       photo="owner"
       sections={[

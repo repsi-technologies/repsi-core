@@ -49,9 +49,9 @@ class OwnerFinanceToolsApi {
 
   /// POST /payments/dues/remind — returns the summary line and per-member reasons for anything missed.
   /// [section] limits the reminder to one member section (e.g. "day_scholar").
-  Future<({String summary, List<String> notes})> remindDues({int minDaysOverdue = 0, String? section}) async {
+  Future<({String summary, List<String> notes})> remindDues({List<String> memberIds = const [], int minDaysOverdue = 0, String? section}) async {
     final res = await _api.post<Map<String, dynamic>>('/payments/dues/remind', data: {
-      'member_ids': const <String>[],
+      'member_ids': memberIds,
       'min_days_overdue': minDaysOverdue,
       if (section != null) 'member_category': section,
     });

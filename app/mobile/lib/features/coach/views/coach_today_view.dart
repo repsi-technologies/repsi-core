@@ -20,7 +20,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../auth/widgets/my_profile_photo.dart';
 import '../../notifications/views/notification_bell.dart';
 import '../../personal/views/mode_toggle.dart';
-import '../../owner_tools/finance_tools/owner_tools_common.dart' show errorText, formatInr, parseDay;
+import '../../owner_tools/finance_tools/owner_tools_common.dart' show errorText, formatMoney, parseDay;
 import '../coach_api.dart';
 import '../coach_widgets.dart';
 import 'book_session_view.dart';
@@ -154,9 +154,9 @@ class CoachTodayView extends ConsumerWidget {
             for (final d in t.feesDue.take(5))
               NeedsYouRow(
                 name: '${d['name']}',
-                reason: l.coachFeeDue(formatInr(d['amount'] as num? ?? 0)),
+                reason: l.coachFeeDue(formatMoney(d['amount'] as num? ?? 0)),
                 action: l.coachRemind,
-                onAction: () => openWhatsApp(context, d['phone'] as String?, l.coachFeeMessage('${d['name']}'.split(' ').first, formatInr(d['amount'] as num? ?? 0))),
+                onAction: () => openWhatsApp(context, d['phone'] as String?, l.coachFeeMessage('${d['name']}'.split(' ').first, formatMoney(d['amount'] as num? ?? 0))),
                 onTap: () => push(CoachClientView(memberId: '${d['member_id']}', name: '${d['name']}')),
               ),
             for (final e in t.plansEnding.take(5))
@@ -210,13 +210,13 @@ class _Money extends StatelessWidget {
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: AnimatedCount(value: value.round(), format: formatInr, style: AppTypography.heading.copyWith(color: context.palette.text)),
+            child: AnimatedCount(value: value.round(), format: formatMoney, style: AppTypography.heading.copyWith(color: context.palette.text)),
           ),
         ]),
       );
 }
 
-/// The next session, in the deep teal of the running track, counting down to its start.
+/// The next session, on black, counting down to its start.
 class _NextSession extends StatelessWidget {
   final CoachSession session;
   final VoidCallback? onOpen;
@@ -233,7 +233,7 @@ class _NextSession extends StatelessWidget {
             : l.coachStartsAt(sessionTime(s));
     return Material(
       color: AppColors.ink,
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onOpen,

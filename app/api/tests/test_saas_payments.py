@@ -490,9 +490,13 @@ def test_member_cap_grace_is_floor_ten_percent(cf):
         assert err["limit"] == 22 and err["plan_cap"] == 20
 
 
-def test_feature_gate_uses_saas_plan(cf):
+def test_feature_gate_uses_saas_plan(cf, monkeypatch):
+    from app.core import saas_catalog
+
+    monkeypatch.setitem(saas_catalog.FEATURE_PLANS, "ai_insights", ("growth",))  # every plan has every tool today
     gym = _gym()
     with TestingSessionLocal() as db:
+        sync_catalog(db)
         lite = db.query(SaasPlan).filter_by(code="lite").one()
         sub = saas_billing.get_or_create_subscription(db, gym.id)
         sub.plan_id, sub.status = lite.id, "active"

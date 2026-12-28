@@ -202,12 +202,11 @@ class DashCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final light = Theme.of(context).brightness == Brightness.light;
     return Material(
       color: p.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        side: light ? BorderSide.none : BorderSide(color: p.border),
+        side: BorderSide(color: p.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),

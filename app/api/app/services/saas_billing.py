@@ -373,22 +373,21 @@ def entitlements_for(db: Session, sub: SaasSubscription) -> dict:
     }
     if plan.code == cat.FLEX_PLAN_CODE:
         ents = apply_addons(ents, sub.addons)
-    kind = db.query(Workspace.kind).filter(Workspace.id == sub.workspace_id).scalar()
-    if kind == "coaching":
-        ents["features"]["diet_plans"] = True  # part of the price for solo trainers
+    elif plan.code in cat.TIER_CODES and sub.status != "trialing":
+        # The plan's sizes are per branch.
+        branches = 1 + int((sub.addons or {}).get("branch", 0))
+        ents["limits"] = {k: v if v < 0 else v * branches for k, v in ents["limits"].items()}
     return ents
 
 
 def apply_addons(ents: dict, addons: Optional[dict]) -> dict:
-    """Add the extras' features and limits to an entitlements dict. Unknown (retired) codes add nothing."""
+    """Add the extras' limits to an entitlements dict. Codes that are part of every plan now add nothing."""
     from app.core import saas_catalog as cat
 
     for code, qty in (addons or {}).items():
         addon = cat.ADDONS.get(code)
         if addon is None:
             continue
-        for key in addon.get("features", ()):
-            ents["features"][key] = True
         for key, extra in addon.get("limits", {}).items():
             current = ents["limits"].get(key, 0)
             ents["limits"][key] = -1 if extra < 0 or current < 0 else current + extra * qty

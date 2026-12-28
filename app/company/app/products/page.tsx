@@ -6,7 +6,7 @@ import { PRODUCTS, REPSI, mailto } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Products",
-  description: "Repsi for gyms and trainers is available now. Repsi Track, Repsi Attendance and Repsi GPS are coming soon.",
+  description: "Repsi for gyms, fitness studios and trainers is available now. Repsi Track, Repsi Attendance and Repsi GPS are coming soon.",
   alternates: { canonical: "/products" },
 };
 

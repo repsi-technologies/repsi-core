@@ -15,21 +15,15 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/files/file_export.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
+import '../../../shared/money.dart';
 
 /// Shared building blocks for the owner tools screens (finance tools, offers, reports):
 /// money formatting, page padding, panels, pills, confirmations and authorised file downloads.
 
-final _inr0 = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
-final _inr2 = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
-final _count = NumberFormat.decimalPattern('en_IN');
 
-/// ₹ with Indian grouping (₹1,25,000); paise only when there are any.
-String formatInr(num value) {
-  final v = value.toDouble();
-  return (v - v.roundToDouble()).abs() < 0.005 ? _inr0.format(v) : _inr2.format(v);
-}
+String formatMoney(num value) => Money.format(value);
 
-String formatCount(num value) => _count.format(value);
+String formatCount(num value) => Money.count(value);
 
 String isoDay(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

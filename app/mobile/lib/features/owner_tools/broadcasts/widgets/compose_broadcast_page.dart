@@ -286,7 +286,7 @@ class _ComposeBroadcastPageState extends ConsumerState<ComposeBroadcastPage> {
                   ],
                   RepsiTextField(
                     label: 'Title',
-                    hintText: 'e.g. Gym closed on Sunday',
+                    hintText: 'e.g. Closed on Sunday',
                     controller: _title,
                     textCapitalization: TextCapitalization.sentences,
                     validator: (v) {

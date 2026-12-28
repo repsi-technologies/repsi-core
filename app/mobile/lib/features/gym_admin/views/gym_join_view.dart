@@ -15,7 +15,7 @@ import '../data/gym_admin_repository.dart';
 import 'join_approval_sheet.dart';
 import '../../../app/theme/app_spacing.dart';
 
-/// Public link a REPSI user opens (or scans) to ask to join this gym.
+/// Public link a Repsi user opens (or scans) to ask to join this gym.
 /// The API reads the last path segment as the gym code, so the in-app scanner,
 /// a phone camera and a typed code all work.
 String gymJoinLink(String slug) => 'https://my.repsi.app/join/$slug';
@@ -23,7 +23,7 @@ String gymJoinLink(String slug) => 'https://my.repsi.app/join/$slug';
 /// The active gym's code (its slug).
 final activeGymCodeProvider = Provider<String>((ref) => ref.watch(authProvider).activeWorkspaceSlug ?? '');
 
-/// Everyone starts with a free personal REPSI account. A gym grows by sharing its code /
+/// Everyone starts with a free personal Repsi account. A gym grows by sharing its code /
 /// QR: people ask to join, the owner approves, and they get the gym's features on top
 /// (membership, trainer, classes) without a second account.
 class GymJoinView extends ConsumerWidget {
@@ -88,26 +88,26 @@ class _ShareCard extends StatelessWidget {
         Text('Members scan this to join', style: AppTypography.sectionHeading.copyWith(color: palette.text)),
         const SizedBox(height: 4),
         Text(
-          'They keep their own REPSI account and workouts. You approve them below, then they get your gym\'s plans, trainer and classes.',
+          'They keep their own Repsi account and workouts. You approve them below, then they get your plans, trainer and classes.',
           style: AppTypography.body.copyWith(fontSize: 14, color: palette.textSecondary),
         ),
         const SizedBox(height: 16),
         if (slug.isEmpty)
-          Text('Open your gym first to see its code.', style: AppTypography.body.copyWith(color: palette.textMuted))
+          Text('Open your business first to see its code.', style: AppTypography.body.copyWith(color: palette.textMuted))
         else ...[
           Center(
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
               child: Semantics(
-                label: 'QR code to join your gym',
+                label: 'QR code to join your business',
                 image: true,
                 child: QrImageView(data: link, size: 200, backgroundColor: Colors.white, gapless: true),
               ),
             ),
           ),
           const SizedBox(height: 16),
-          Text('Gym code', style: AppTypography.caption.copyWith(color: palette.textMuted)),
+          Text('Join code', style: AppTypography.caption.copyWith(color: palette.textMuted)),
           const SizedBox(height: 4),
           Row(children: [
             Expanded(
@@ -118,7 +118,7 @@ class _ShareCard extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'Copy code',
-              onPressed: () => _copy(context, slug, 'Gym code copied'),
+              onPressed: () => _copy(context, slug, 'Join code copied'),
               icon: const Icon(LucideIcons.copy, size: 18),
             ),
           ]),
@@ -133,20 +133,20 @@ class _ShareCard extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'Copy trainer code',
-              onPressed: () => _copy(context, 'TR-$slug', 'Trainer code copied. Trainers enter it in Join a gym.'),
+              onPressed: () => _copy(context, 'TR-$slug', 'Trainer code copied. Trainers enter it in Profile, Join a gym or studio.'),
               icon: const Icon(LucideIcons.copy, size: 18),
             ),
           ]),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: () => _copy(context, link, 'Join link copied. Paste it in WhatsApp or your gym group.'),
+            onPressed: () => _copy(context, link, 'Join link copied. Paste it in WhatsApp or your group.'),
             icon: const Icon(LucideIcons.link, size: 18),
             label: const Text('Copy join link'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const StadiumBorder()),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: AppSpacing.buttonShape),
           ),
           const SizedBox(height: 10),
           Text(
-            'Tip: print the QR at your front desk. Anyone can also type the code in REPSI → Profile → Join a gym.',
+            'Tip: print the QR at your front desk. Anyone can also type the code in Repsi, under Profile, Join a gym or studio.',
             style: AppTypography.caption.copyWith(color: palette.textMuted),
           ),
         ],
@@ -237,8 +237,8 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
         content: Text(!approve
             ? 'Request declined.'
             : setup?['plan_id'] != null
-                ? '$name joined your gym with their plan set up.'
-                : '$name joined your gym. Assign a plan from their member page.'),
+                ? '$name joined with their plan set up.'
+                : '$name joined. Assign a plan from their member page.'),
       ));
       ref.invalidate(joinRequestsProvider);
     } catch (e) {
@@ -265,7 +265,7 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${r.name ?? 'REPSI user'}${r.role == 'trainer' ? ' · wants to coach' : ''}', maxLines: 1,
+            Text('${r.name ?? 'Repsi user'}${r.role == 'trainer' ? ' · wants to coach' : ''}', maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: palette.text)),
             Text(
@@ -290,7 +290,7 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
           ),
           FilledButton(
             onPressed: () => _act(true),
-            style: FilledButton.styleFrom(shape: const StadiumBorder(), visualDensity: VisualDensity.compact),
+            style: FilledButton.styleFrom(shape: AppSpacing.buttonShape, visualDensity: VisualDensity.compact),
             child: const Text('Approve'),
           ),
         ],

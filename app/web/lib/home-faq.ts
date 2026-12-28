@@ -1,7 +1,7 @@
 /**
  * Homepage FAQ. Rendered as visible content and as FAQPage JSON-LD, so answers must stay
  * factual and match what the product actually does (search engines and AI answer engines
- * quote these directly). Keep pricing in sync with lib/flex-catalog.json.
+ * quote these directly). Keep pricing in sync with lib/plan-catalog.json.
  */
 export interface HomeFaq {
   id: string;
@@ -14,25 +14,25 @@ export const HOME_FAQS: HomeFaq[] = [
     id: "what_is_repsi",
     question: "What is Repsi?",
     answer:
-      "Repsi is gym management software for gyms, fitness studios, yoga studios, swimming pools and personal trainers. Owners manage members, memberships, attendance, payments, trainers, classes, workout plans and diet plans from one dashboard, and members use the Repsi app to check in, follow workouts and chat with their trainer.",
+      "Repsi is one app for running a gym, fitness studio, yoga or Pilates studio, sports club or personal training business. Owners manage members, memberships, attendance, payments, trainers, classes, workout plans and diet plans in one place, and members use the Repsi app to check in, follow workouts and chat with their trainer.",
   },
   {
     id: "who_for",
-    question: "Who is Repsi gym management software for?",
+    question: "Who is Repsi for?",
     answer:
-      "Repsi is built for independent gyms, multi-branch fitness chains, boutique studios, CrossFit boxes, yoga studios, swimming pools and personal trainers — especially in India, with INR pricing, UPI payments and an interface in English, Tamil, Malayalam and Hindi.",
+      "Any fitness business, with one location or many, anywhere in the world. You keep your accounts in your own currency, and the app works in English, Tamil, Malayalam and Hindi. Repsi is made in India.",
   },
   {
     id: "features",
     question: "What features does Repsi include?",
     answer:
-      "Member and membership management, QR code attendance, online and UPI payments with invoices and receipts, automated WhatsApp, SMS and email renewal reminders, trainer management, workout and diet plans, trainer–member chat, classes, CRM and leads, a gym website builder, expense tracking, reports and analytics.",
+      "Member and membership management, QR code attendance, online and UPI payments with invoices and receipts, renewal reminders by app and email, WhatsApp messages in one tap, trainer management, workout and diet plans, trainer–member chat, classes, leads and follow-ups, your own website, expense tracking, reports and analytics.",
   },
   {
     id: "pricing",
     question: "How much does Repsi cost?",
     answer:
-      "The Basic plan is ₹299 per month and covers 50 members, 3 trainers and 3 staff. You add extras such as a CRM, a gym website, diet plans or more members only if you need them, from ₹99 per month each. Paying for 3, 6 or 12 months at a time costs less, and every gym starts with a 14-day free trial.",
+      "Basic is ₹299 or $19 a month for up to 100 members. Growth is ₹499 or $39 for up to 500, and Pro is ₹999 or $79 with no limit. Every plan has every feature, paying yearly costs less, and the first 14 days are free. Prices in euros and pounds are on the pricing page.",
   },
   {
     id: "mobile",
@@ -48,8 +48,8 @@ export const HOME_FAQS: HomeFaq[] = [
   },
   {
     id: "data",
-    question: "Is my gym's data kept separate and secure?",
+    question: "Is my business's data kept separate and secure?",
     answer:
-      "Every gym's data is isolated to its own workspace, access is controlled by roles (owner, admin, manager, front desk, trainer, member), and important changes such as payments and membership updates are kept as history rather than overwritten.",
+      "Every business's data is kept in its own workspace, access is controlled by roles (owner, admin, manager, front desk, trainer, member), and important changes such as payments and membership updates are kept as history rather than overwritten.",
   },
 ];

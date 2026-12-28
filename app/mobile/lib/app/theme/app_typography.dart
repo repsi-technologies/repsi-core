@@ -2,22 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// Gabarito for headings and large numbers, Figtree for everything else. Both are bundled (pubspec.yaml).
+/// Anek for everything: slightly wide for headings and large numbers, normal width for the rest. Bundled (pubspec.yaml).
 class AppTypography {
-  static const String fontFamily = 'Figtree';
-  static const String headingFamily = 'Gabarito';
+  static const String fontFamily = 'Anek Text';
+  static const String headingFamily = 'Anek Display';
 
-  /// Supplies the rupee sign, which neither family has.
+  /// Supplies arrows and other signs the main family lacks.
   static const List<String> symbols = ['RepsiSymbols'];
 
-  /// Figtree has no Tamil, Malayalam or Devanagari glyphs. For those languages the matching
-  /// Noto Sans family is loaded (only for the active language) and used as the fallback; the
+  /// The bundled files are Latin only. For Tamil, Malayalam and Hindi the matching
+  /// Anek family is loaded (only for the active language) and used as the fallback; the
   /// platform's own Indic fonts still cover anything else.
   static List<String> scriptFallback(String languageCode) {
     final TextStyle? style = switch (languageCode) {
-      'ta' => GoogleFonts.notoSansTamil(),
-      'ml' => GoogleFonts.notoSansMalayalam(),
-      'hi' => GoogleFonts.notoSansDevanagari(),
+      'ta' => GoogleFonts.anekTamil(),
+      'ml' => GoogleFonts.anekMalayalam(),
+      'hi' => GoogleFonts.anekDevanagari(),
       _ => null,
     };
     final family = style?.fontFamily;
@@ -40,7 +40,7 @@ class AppTypography {
 
   static List<TextStyle>? _latin;
 
-  /// Tamil, Malayalam and Devanagari need taller lines than Figtree's Latin metrics, and
+  /// Tamil, Malayalam and Devanagari need taller lines than the Latin metrics, and
   /// negative letter-spacing breaks their conjuncts. Called by `LocaleNotifier` on every language
   /// change; the app rebuilds right after, so every screen picks up the adjusted styles.
   static void applyScript(String languageCode) {
@@ -52,9 +52,9 @@ class AppTypography {
     _fallback = [
       ...symbols,
       ...switch (languageCode) {
-        'ta' => const ['NotoSansTamil_regular'],
-        'ml' => const ['NotoSansMalayalam_regular'],
-        'hi' => const ['NotoSansDevanagari_regular'],
+        'ta' => const ['AnekTamil_regular'],
+        'ml' => const ['AnekMalayalam_regular'],
+        'hi' => const ['AnekDevanagari_regular'],
         _ => const <String>[],
       },
     ];

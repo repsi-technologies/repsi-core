@@ -114,7 +114,7 @@ class _SmallOption extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           visualDensity: VisualDensity.standard,
           side: BorderSide(color: p.borderStrong),
-          shape: const StadiumBorder(),
+          shape: AppSpacing.buttonShape,
         ),
         // One line on every phone and in every language: it shrinks a little before it would wrap.
         child: FittedBox(

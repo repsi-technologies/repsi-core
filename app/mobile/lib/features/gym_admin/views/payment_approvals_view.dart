@@ -13,8 +13,8 @@ import '../../../core/api/api_error.dart';
 import '../../../shared/widgets/repsi_data_table.dart';
 import '../data/gym_admin_repository.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/money.dart';
 
-final _money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 final _date = DateFormat('d MMM yyyy');
 
 const _tabs = <(String?, String)>[
@@ -143,7 +143,7 @@ class _PaymentApprovalsViewState extends ConsumerState<PaymentApprovalsView> {
                       label: 'Amount',
                       flex: 2,
                       numeric: true,
-                      cell: (c, s) => Text(_money.format(s.amount), style: const TextStyle(fontWeight: FontWeight.w600))),
+                      cell: (c, s) => Text(Money.format(s.amount), style: const TextStyle(fontWeight: FontWeight.w600))),
                   RepsiColumn(label: 'Method', flex: 2, cell: (c, s) => Text(_method(s.method))),
                   RepsiColumn(label: 'Paid on', flex: 2, cell: (c, s) => Text(s.paymentDate == null ? '–' : _date.format(s.paymentDate!))),
                   RepsiColumn(label: 'Status', flex: 2, cell: (c, s) => _StatusPill(status: s.status)),
@@ -166,7 +166,7 @@ class _PaymentApprovalsViewState extends ConsumerState<PaymentApprovalsView> {
       context: context,
       builder: (d) => AlertDialog(
         title: Text('Approve ${rows.length} payments?'),
-        content: Text('${_money.format(total)} in total is recorded as received. Check that the money reached your account first.'),
+        content: Text('${Money.format(total)} in total is recorded as received. Check that the money reached your account first.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Approve all')),
@@ -259,7 +259,7 @@ class _MobileRow extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(_money.format(s.amount), style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: palette.text)),
+          Text(Money.format(s.amount), style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: palette.text)),
           const SizedBox(height: 4),
           _StatusPill(status: s.status),
         ]),
@@ -332,7 +332,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
       builder: (ctx) => AlertDialog(
         title: const Text('Approve this payment?'),
         content: Text(
-          '${_money.format(s.amount)} from ${s.memberName ?? 'this member'} will be recorded, the invoice marked paid and the membership activated.',
+          '${Money.format(s.amount)} from ${s.memberName ?? 'this member'} will be recorded, the invoice marked paid and the membership activated.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -421,12 +421,12 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
               _StatusPill(status: s.status),
             ]),
             const SizedBox(height: 4),
-            Text(_money.format(s.amount),
+            Text(Money.format(s.amount),
                 style: AppTypography.heading.copyWith(fontSize: 28, fontWeight: FontWeight.w700, color: palette.text)),
             const SizedBox(height: 8),
             row('Plan', s.planName),
             row('Invoice',
-                [s.invoiceNumber, if (s.invoiceTotal != null) 'total ${_money.format(s.invoiceTotal)}'].whereType<String>().join(' · ')),
+                [s.invoiceNumber, if (s.invoiceTotal != null) 'total ${Money.format(s.invoiceTotal!)}'].whereType<String>().join(' · ')),
             row('Method', _method(s.method)),
             row('Transaction ref', s.transactionRef),
             row('Reference code', s.referenceCode),
@@ -453,7 +453,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: palette.warningSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
                 child: Text(
-                  'Amount differs from the invoice total (${_money.format(s.invoiceTotal)}). Check your bank statement before approving.',
+                  'Amount differs from the invoice total (${Money.format(s.invoiceTotal!)}). Check your bank statement before approving.',
                   style: AppTypography.caption.copyWith(color: palette.warningDark, fontWeight: FontWeight.w600),
                 ),
               ),

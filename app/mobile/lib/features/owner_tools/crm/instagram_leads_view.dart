@@ -166,7 +166,7 @@ class _InstagramLeadsViewState extends ConsumerState<InstagramLeadsView> with Wi
           for (final page in s.pages) _pageRow(p, s, page),
           if (s.pages.isNotEmpty) const SizedBox(height: 14),
           if (!s.canManage)
-            Text('Only the gym owner or an admin can connect Instagram.',
+            Text('Only the owner or an admin can connect Instagram.',
                 style: AppTypography.bodySmall.copyWith(color: p.textSecondary))
           else if (!s.canConnect && s.pages.isEmpty)
             const OwnerNotice('Connecting Instagram isn’t open yet. Until then, upload your leads file below.')

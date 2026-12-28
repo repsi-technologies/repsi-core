@@ -676,7 +676,7 @@ export default function SuperAdminSubscriptionsPage() {
                                   size="sm"
                                   variant="destructive"
                                   onClick={() => openStatusToggle(gym, "suspended")}
-                                  className="h-7 text-xs bg-[#B4232F] hover:bg-[#97202A] text-[var(--primary-foreground)]"
+                                  className="h-7 text-xs bg-[#B00020] hover:bg-[#8F001A] text-[var(--primary-foreground)]"
                                   title="Suspend subscription"
                                 >
                                   <Lock className="w-3 h-3" />
@@ -1113,7 +1113,7 @@ export default function SuperAdminSubscriptionsPage() {
                   type="submit"
                   disabled={actionLoading}
                   className={`${
-                    statusAction === "suspended" ? "bg-[#B4232F] hover:bg-[#97202A]" : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
+                    statusAction === "suspended" ? "bg-[#B00020] hover:bg-[#8F001A]" : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
                   } text-[var(--text)] text-xs`}
                 >
                   {actionLoading ? "Updating..." : `Confirm ${statusAction.toUpperCase()}`}

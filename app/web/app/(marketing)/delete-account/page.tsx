@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import { LegalPage, LegalSection } from "@/components/marketing/legal-page";
 
 export const metadata: Metadata = {
-  title: "Delete your REPSI account",
-  description: "How to delete your REPSI account and what happens to your data.",
+  title: "Delete your Repsi account",
+  description: "How to delete your Repsi account and what happens to your data.",
   alternates: { canonical: "/delete-account" },
 };
 
 export default function DeleteAccountPage() {
   return (
     <LegalPage
-      title="Delete your REPSI account"
-      intro="You can delete your account yourself at any time, in the REPSI app or in a browser. It takes effect straight away and can't be undone."
+      title="Delete your Repsi account"
+      intro="You can delete your account yourself at any time, in the Repsi app or in a browser. It takes effect straight away and can't be undone."
     >
       <LegalSection title="Delete it yourself">
         <ol>
-          <li>Open the REPSI app, or sign in at <a href="https://my.repsi.app">my.repsi.app</a> in any browser. You don&apos;t need the app installed.</li>
+          <li>Open the Repsi app, or sign in at <a href="https://my.repsi.app">my.repsi.app</a> in any browser. You don&apos;t need the app installed.</li>
           <li>Open <strong>Settings</strong>, then choose <strong>Delete account</strong>.</li>
           <li>Type DELETE to confirm. If you sign in with a password, enter it too.</li>
         </ol>

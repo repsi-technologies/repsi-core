@@ -66,7 +66,7 @@ export default function CareersPage() {
             </div>
             <h3 className="text-base font-bold text-[var(--text)]">High Ownership</h3>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              No endless bureaucracy. Ship meaningful product features directly to gym owners and trainers every week.
+              No endless bureaucracy. Ship meaningful product features directly to gym and studio owners and trainers every week.
             </p>
           </div>
 

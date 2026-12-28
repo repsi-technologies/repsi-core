@@ -21,8 +21,8 @@ import '../../gym_admin/data/member_sections.dart';
 import '../../owner_tools/records/member_records_views.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../shared/money.dart';
 
-final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 DateFormat get _day => DateFormat('d MMM yyyy', L10n.localeName);
 
 /// Staff view of one member: membership, visits, payments, notes and the full lifecycle history,
@@ -431,7 +431,7 @@ class _SectionPanel extends ConsumerWidget {
       ),
       child: Column(children: [
         _kv('Section', MemberSection.labelFor(member.section, sections), isDark),
-        _kv('Fees', member.feeExempt ? 'No fee (never billed or reminded)' : 'Pays fees', isDark),
+        _kv('Payments', member.feeExempt ? 'No fee (never billed or reminded)' : 'Pays', isDark),
         if (member.rollNumber?.isNotEmpty == true) _kv('Roll number', member.rollNumber!, isDark),
       ]),
     );
@@ -554,7 +554,7 @@ class _PaymentsTab extends ConsumerWidget {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.xl),
               children: [
-                Text(context.l10n.memberPaidAcross(_inr.format(total), list.length),
+                Text(context.l10n.memberPaidAcross(Money.format(total), list.length),
                     style: AppTypography.caption.copyWith(color: _secondary(isDark))),
                 const SizedBox(height: AppSpacing.md),
                 _Panel(
@@ -584,7 +584,7 @@ class _PaymentsTab extends ConsumerWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text(_inr.format(list[i].amount),
+                                Text(Money.format(list[i].amount),
                                     style: AppTypography.tabularNumber(fontSize: 15, fontWeight: FontWeight.w700, color: _text(isDark))),
                                 if (list[i].status != 'success')
                                   Text(list[i].status[0].toUpperCase() + list[i].status.substring(1),
@@ -818,14 +818,14 @@ class _RenewSheetState extends ConsumerState<_RenewSheet> {
                   title: Text(p.name, style: AppTypography.body.copyWith(color: _text(isDark), fontWeight: FontWeight.w600)),
                   subtitle: Text(context.l10n.commonMonths(p.months),
                       style: AppTypography.caption.copyWith(color: _secondary(isDark))),
-                  secondary: Text(_inr.format(p.price),
+                  secondary: Text(Money.format(p.price),
                       style: AppTypography.tabularNumber(fontSize: 15, fontWeight: FontWeight.w600, color: _text(isDark))),
                 ),
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        RepsiButton(text: context.l10n.memberRenewFor(_inr.format(_plan.price)), isFullWidth: true, isLoading: _busy, onPressed: _busy ? null : _confirm),
+        RepsiButton(text: context.l10n.memberRenewFor(Money.format(_plan.price)), isFullWidth: true, isLoading: _busy, onPressed: _busy ? null : _confirm),
       ],
     );
   }
@@ -870,7 +870,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
       await ref.read(memberActionsProvider).recordPayment(widget.member.id, amount, _method, notes: _notes.text);
       if (!mounted) return;
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L10n.current.memberPaymentRecorded(_inr.format(amount), widget.member.firstName))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L10n.current.memberPaymentRecorded(Money.format(amount), widget.member.firstName))));
     } catch (e) {
       if (mounted) _showError(context, e);
     } finally {
@@ -889,7 +889,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             RepsiTextField(
-              label: context.l10n.amountRupees,
+              label: '${context.l10n.amountRupees} (${Money.unit})',
               controller: _amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],

@@ -511,7 +511,7 @@ export default function SuperAdminGymsPage() {
                   type="submit"
                   size="sm"
                   disabled={actionLoading}
-                  className="bg-[#B4232F] hover:bg-[#97202A] text-[var(--primary-foreground)] font-bold gap-2"
+                  className="bg-[#B00020] hover:bg-[#8F001A] text-[var(--primary-foreground)] font-bold gap-2"
                 >
                   {actionLoading ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                   Execute Permanent Deletion

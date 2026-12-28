@@ -272,17 +272,16 @@ def test_diet_plans_are_part_of_the_price_for_solo_trainers(coach, monkeypatch):
     gym = make_gym()
     db = TestingSessionLocal()
     try:
-        from app.core import saas_catalog
         from app.models.saas import SaasPlan
         from app.services.saas_billing import saas_subscription_if_enabled, sync_catalog
 
         sync_catalog(db)
-        for ws_id, expected in ((coach["ws"], True), (gym.id, False)):
+        for ws_id in (coach["ws"], gym.id):
             sub = saas_subscription_if_enabled(db, ws_id)
-            flex = db.query(SaasPlan).filter_by(code=saas_catalog.FLEX_PLAN_CODE).first()
-            sub.plan_id, sub.status, sub.addons = flex.id, "active", None
+            basic = db.query(SaasPlan).filter_by(code="basic_v2").first()
+            sub.plan_id, sub.status, sub.addons = basic.id, "active", None
             db.flush()
-            assert has_addon(db, ws_id, "diet_plans") is expected
+            assert has_addon(db, ws_id, "diet_plans") is True
     finally:
         db.rollback()
         db.close()

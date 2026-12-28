@@ -30,10 +30,10 @@ function Unsubscribe() {
       {!u || !t ? (
         <p className="text-sm text-[var(--error)]" role="alert">This unsubscribe link is incomplete. Open it again from the email.</p>
       ) : state === "done" ? (
-        <p className="text-sm text-[var(--text-secondary)]">You are unsubscribed from REPSI announcements and promotions. Account and security emails still reach you.</p>
+        <p className="text-sm text-[var(--text-secondary)]">You are unsubscribed from Repsi announcements and promotions. Account and security emails still reach you.</p>
       ) : (
         <>
-          <p className="text-sm text-[var(--text-secondary)]">Stop receiving REPSI announcement and promotional emails? Account and security emails will continue.</p>
+          <p className="text-sm text-[var(--text-secondary)]">Stop receiving Repsi announcement and promotional emails? Account and security emails will continue.</p>
           <Button onClick={confirm} loading={state === "busy"}>Unsubscribe</Button>
           {state === "error" && <p className="text-sm text-[var(--error)]" role="alert">{error}</p>}
         </>

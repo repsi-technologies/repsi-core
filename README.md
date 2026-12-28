@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-1.0.0-0F4A4C?style=flat-square" alt="Version 1.0.0" />
+    <img src="https://img.shields.io/badge/Version-1.1.0-FF5A1F?style=flat-square" alt="Version 1.1.0" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -21,10 +21,22 @@
 
 ## What REPSI does
 
-- **Gym owners:** members, plans, renewals, payments and receipts, trainers, classes, offers, CRM, broadcasts, reports, gym website and settings. All of it works in the app as well as on the web.
-- **Trainers and staff:** assigned clients, workouts, QR check-in, payment verification.
+- **Owners of gyms, fitness studios and other fitness businesses:** members, plans, renewals, payments and receipts, trainers, classes, offers, CRM, broadcasts, reports, gym website and settings. All of it works in the app as well as on the web.
+- **Trainers:** assigned clients, workouts, sessions and messages. **Front desk staff:** members, check-ins and their shift.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v1.1.0
+
+- A new look in flame orange and black, in light and dark, on a phone, a tablet and a computer.
+- The owner's home shows who is in now, what you collected this month, who still owes and whose plan is ending, with a button for each.
+- Front desk staff have their own home with members, check-ins and their shift. Before, the app sent them to a trainer screen that did not load.
+- Each business sees its own currency on every screen, receipt and report.
+- Three plans, Basic, Growth and Pro, with prices in rupees, dollars, euros and pounds. Every feature is in every plan.
+- Clearer words for gyms, fitness studios and every other fitness business, in English, Tamil, Malayalam and Hindi.
+- A new home page on repsi.app.
+- Fixed: members who had already renewed were still listed under plans ending.
+- `app/api/app/core/saas_catalog.py` holds the plans and prices; see `docs/payments/pricing.md`.
 
 ## New in v1.0.0
 

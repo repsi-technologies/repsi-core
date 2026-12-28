@@ -16,6 +16,7 @@ import '../../../shared/widgets/repsi_text_field.dart';
 import '../../gym_admin/data/member_sections.dart';
 import 'owner_finance_tools_api.dart';
 import 'owner_tools_common.dart';
+import '../../../shared/money.dart';
 
 const _dayCloseMethods = ['cash', 'upi', 'card', 'netbanking', 'cheque'];
 const _refundMethods = ['original_method', 'cash', 'upi', 'bank_transfer', 'card'];
@@ -116,7 +117,7 @@ class _Overview extends ConsumerWidget {
         Expanded(
           child: OwnerStat(
             label: 'Outstanding dues',
-            value: dues.when(data: (d) => formatInr(d.total), loading: () => '…', error: (_, __) => '—'),
+            value: dues.when(data: (d) => formatMoney(d.total), loading: () => '…', error: (_, __) => '—'),
             color: (dues.valueOrNull?.total ?? 0) > 0 ? p.warningDark : null,
           ),
         ),
@@ -239,7 +240,7 @@ class _PaymentsSectionState extends ConsumerState<_PaymentsSection> {
   void _details(PaymentRow p) {
     RepsiBottomSheet.show<void>(
       context: context,
-      title: formatInr(p.amount),
+      title: formatMoney(p.amount),
       child: _PaymentDetails(
         payment: p,
         onDownload: p.isCompleted
@@ -298,7 +299,7 @@ class _PaymentStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (p.status == 'refunded') return const OwnerPill('Refunded', tone: PillTone.error);
-    if (p.refundedAmount > 0) return OwnerPill('${formatInr(p.refundedAmount)} refunded', tone: PillTone.warning);
+    if (p.refundedAmount > 0) return OwnerPill('${formatMoney(p.refundedAmount)} refunded', tone: PillTone.warning);
     return switch (p.status) {
       'success' => const OwnerPill('Paid', tone: PillTone.success),
       'pending' => const OwnerPill('Pending', tone: PillTone.warning),
@@ -342,7 +343,7 @@ class _PaymentTile extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: AppSpacing.sm, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(formatInr(pay.amount),
+                Text(formatMoney(pay.amount),
                     style: AppTypography.tabularNumber(fontSize: 16, fontWeight: FontWeight.w700, color: p.text)),
                 _PaymentStatusPill(pay),
               ]),
@@ -405,8 +406,8 @@ class _PaymentDetails extends ConsumerWidget {
           if (payment.paidAt != null) ConfirmLine('Paid on', prettyDateTime(payment.paidAt!)),
           if (payment.receiptNumber != null) ConfirmLine('Receipt', payment.receiptNumber!),
           if ((payment.transactionRef ?? '').isNotEmpty) ConfirmLine('Reference', payment.transactionRef!),
-          ConfirmLine('Refunded so far', formatInr(payment.refundedAmount)),
-          ConfirmLine('Still refundable', formatInr(payment.refundable), emphasise: true),
+          ConfirmLine('Refunded so far', formatMoney(payment.refundedAmount)),
+          ConfirmLine('Still refundable', formatMoney(payment.refundable), emphasise: true),
           const SizedBox(height: AppSpacing.lg),
           Text('Refund history', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpacing.sm),
@@ -435,7 +436,7 @@ class _PaymentDetails extends ConsumerWidget {
                               ),
                             ]),
                           ),
-                          Text('−${formatInr(r.amount)}',
+                          Text('−${formatMoney(r.amount)}',
                               style: AppTypography.tabularNumber(fontSize: 14, color: p.errorDark)),
                         ]),
                       ),
@@ -504,11 +505,11 @@ class _RefundFormState extends ConsumerState<_RefundForm> {
       context,
       title: 'Record this refund?',
       destructive: true,
-      confirmLabel: 'Refund ${formatInr(amount)}',
+      confirmLabel: 'Refund ${formatMoney(amount)}',
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ConfirmLine('Payment', formatInr(pay.amount)),
+        ConfirmLine('Payment', formatMoney(pay.amount)),
         ConfirmLine('Paid back by', _method == 'original_method' ? methodLabel(pay.method) : methodLabel(_method)),
-        ConfirmLine('Refund', formatInr(amount), emphasise: true),
+        ConfirmLine('Refund', formatMoney(amount), emphasise: true),
         const SizedBox(height: AppSpacing.md),
         Text(
           'The refund is added as a new record and the member is notified. It can\'t be undone from the app.',
@@ -544,7 +545,7 @@ class _RefundFormState extends ConsumerState<_RefundForm> {
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           if (_error != null) SheetError(_error!),
-          Text('Up to ${formatInr(refundable)} can be refunded.',
+          Text('Up to ${formatMoney(refundable)} can be refunded.',
               style: AppTypography.body.copyWith(color: p.textSecondary)),
           const SizedBox(height: AppSpacing.md),
           RepsiTextField(
@@ -552,12 +553,12 @@ class _RefundFormState extends ConsumerState<_RefundForm> {
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-            prefixIcon: const Icon(LucideIcons.indianRupee, size: 18),
+            prefixIcon: const Icon(LucideIcons.wallet, size: 18),
             textInputAction: TextInputAction.next,
             validator: (v) {
               final n = double.tryParse((v ?? '').trim());
               if (n == null || n <= 0) return 'Enter an amount above zero';
-              if (n > refundable + 0.004) return 'At most ${formatInr(refundable)}';
+              if (n > refundable + 0.004) return 'At most ${formatMoney(refundable)}';
               return null;
             },
           ),
@@ -702,7 +703,7 @@ class _DuesSectionState extends ConsumerState<_DuesSection> {
         final sectionLabel = section == null ? null : MemberSection.labelFor(section, sections);
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           OwnerSectionHeader('Outstanding dues', subtitle: '${formatCount(items.length)} unpaid invoices',
-              trailing: Text(formatInr(shownTotal),
+              trailing: Text(formatMoney(shownTotal),
                   style: AppTypography.tabularNumber(fontSize: 17, fontWeight: FontWeight.w700, color: p.text))),
           // Only sections that owe something are worth filtering by.
           if (owing.length > 1) ...[
@@ -720,7 +721,7 @@ class _DuesSectionState extends ConsumerState<_DuesSection> {
           if (d.byAge.isNotEmpty && section == null) ...[
             Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
               for (final e in d.byAge.entries)
-                OwnerPill('${e.key.replaceAll('_', ' ')} · ${formatInr(e.value)}', tone: PillTone.neutral),
+                OwnerPill('${e.key.replaceAll('_', ' ')} · ${formatMoney(e.value)}', tone: PillTone.neutral),
             ]),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -762,7 +763,7 @@ class _DuesSectionState extends ConsumerState<_DuesSection> {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(formatInr(due.balance),
+                      Text(formatMoney(due.balance),
                           style: AppTypography.tabularNumber(fontSize: 15, fontWeight: FontWeight.w700, color: p.text)),
                       const SizedBox(height: 4),
                       OwnerPill(
@@ -858,10 +859,10 @@ class _DayCloseFormState extends ConsumerState<_DayCloseForm> {
       title: 'Close ${prettyDay(_day)}?',
       confirmLabel: 'Close day',
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final k in counted.keys) ConfirmLine('${methodLabel(k)} counted', formatInr(counted[k]!)),
+        for (final k in counted.keys) ConfirmLine('${methodLabel(k)} counted', formatMoney(counted[k]!)),
         const Divider(),
-        ConfirmLine('System expected', formatInr(totalExpected)),
-        ConfirmLine('You counted', formatInr(totalCounted), emphasise: true),
+        ConfirmLine('System expected', formatMoney(totalExpected)),
+        ConfirmLine('You counted', formatMoney(totalCounted), emphasise: true),
         ConfirmLine('Variance', variance.abs() < 0.005 ? 'Balanced' : _signed(variance)),
         const SizedBox(height: AppSpacing.md),
         Text(
@@ -998,7 +999,7 @@ class _DayCloseFormState extends ConsumerState<_DayCloseForm> {
             const SizedBox(height: AppSpacing.md),
             RepsiTextField(
               label: 'Notes (optional)',
-              hintText: 'e.g. ₹200 short, given as change',
+              hintText: 'e.g. ${Money.format(200)} short, given as change',
               controller: _notes,
               maxLines: 2,
               textCapitalization: TextCapitalization.sentences,
@@ -1019,7 +1020,7 @@ class _DayCloseFormState extends ConsumerState<_DayCloseForm> {
   }
 }
 
-String _signed(double v) => '${v > 0 ? '+' : '−'}${formatInr(v.abs())}';
+String _signed(double v) => '${v > 0 ? '+' : '−'}${formatMoney(v.abs())}';
 
 class _CountField extends StatelessWidget {
   const _CountField({required this.method, required this.controller, required this.expected, required this.onChanged});
@@ -1051,7 +1052,7 @@ class _CountField extends StatelessWidget {
       ),
       const SizedBox(height: 4),
       Text(
-        'System: ${formatInr(expected)}${diff.abs() < 0.005 ? '' : ' · ${_signed(diff)}'}',
+        'System: ${formatMoney(expected)}${diff.abs() < 0.005 ? '' : ' · ${_signed(diff)}'}',
         style: AppTypography.caption.copyWith(
           color: diff.abs() < 0.005 ? p.textMuted : (diff < 0 ? p.errorDark : p.warningDark),
           fontWeight: diff.abs() < 0.005 ? FontWeight.w400 : FontWeight.w600,
@@ -1078,8 +1079,8 @@ class _VarianceSummary extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.radiusDefault),
       ),
       child: Row(children: [
-        Expanded(child: OwnerStat(label: 'Expected', value: formatInr(expected))),
-        Expanded(child: OwnerStat(label: 'Counted', value: formatInr(counted))),
+        Expanded(child: OwnerStat(label: 'Expected', value: formatMoney(expected))),
+        Expanded(child: OwnerStat(label: 'Counted', value: formatMoney(counted))),
         Expanded(
           child: OwnerStat(
             label: 'Variance',
@@ -1122,7 +1123,7 @@ class _HistorySection extends ConsumerWidget {
                           Text(h.businessDate == null ? '—' : prettyDay(h.businessDate!),
                               style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text)),
                           Text(
-                            '${formatInr(h.totalCounted)} counted of ${formatInr(h.totalExpected)}'
+                            '${formatMoney(h.totalCounted)} counted of ${formatMoney(h.totalExpected)}'
                             '${(h.notes ?? '').isNotEmpty ? ' · ${h.notes}' : ''}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,

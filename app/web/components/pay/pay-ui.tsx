@@ -39,12 +39,12 @@ export function SignInPrompt() {
   return (
     <PayCard className="max-w-md mx-auto mt-10 text-center">
       <h1 className="text-xl font-semibold">Sign in to manage billing</h1>
-      <p className="mt-2 text-sm text-[var(--text-secondary)]">Sign in to the REPSI app as the gym owner. Under Gym settings and billing, choose Manage plan to come back here signed in.</p>
+      <p className="mt-2 text-sm text-[var(--text-secondary)]">Sign in to the Repsi app as the owner. Under settings and billing, choose Manage plan to come back here signed in.</p>
       <a
         href={appLink("/settings")}
         className="mt-5 inline-flex h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-5 text-sm font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
       >
-        Open the REPSI app
+        Open the Repsi app
       </a>
     </PayCard>
   );
@@ -66,17 +66,17 @@ export function StatusBadge({ status }: { status: SaasSubscription["status"] }) 
 export function subscriptionSummary(sub: SaasSubscription): string {
   switch (sub.status) {
     case "trialing":
-      return `Your trial includes every extra and ends on ${formatDate(sub.trial_ends_at)}.`;
+      return `Your trial includes every feature and ends on ${formatDate(sub.trial_ends_at)}.`;
     case "active":
-      if (sub.is_complimentary && !sub.paid_until) return "Complimentary access from REPSI.";
+      if (sub.is_complimentary && !sub.paid_until) return "Complimentary access from Repsi.";
       return sub.cancel_at_period_end
         ? `Cancelled. Full access until ${formatDate(sub.paid_until)}, then read-only.`
         : `Paid through ${formatDate(sub.paid_until)}.`;
     case "grace":
       return `Your plan expired on ${formatDate(sub.paid_until)}. Renew before ${formatDate(sub.grace_ends_at)} to avoid read-only mode.`;
     case "read_only":
-      return "Your gym is read-only. Check-ins, member payments and exports still work. Choose a plan to use everything again.";
+      return "Your account is read-only. Check-ins, member payments and exports still work. Choose a plan to use everything again.";
     case "suspended":
-      return "This workspace is suspended. Contact REPSI support.";
+      return "This workspace is suspended. Contact Repsi support.";
   }
 }

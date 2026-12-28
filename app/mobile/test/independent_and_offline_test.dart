@@ -145,7 +145,7 @@ void main() {
     ));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Join a gym'), findsOneWidget);
+    expect(find.text('Join a gym or studio'), findsOneWidget);
     expect(find.text('Fitness profile and goals'), findsOneWidget);
 
     // One 5-tab bar for everyone, gym or not: Home, Activity, Workouts, Nutrition, Profile

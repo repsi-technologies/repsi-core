@@ -13,6 +13,7 @@ import '../google/google_web_token.dart';
 import '../services/auth_service.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../shared/money.dart';
 enum AuthStatus {
   initial,
   loading,
@@ -81,6 +82,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
         _storage = storage,
         super(const AuthState()) {
     initSession();
+  }
+
+  /// Every screen writes money in the currency of the business this session is in.
+  @override
+  set state(AuthState value) {
+    Money.use(value.user?.currency);
+    super.state = value;
   }
 
   /// Restores the saved session. The status stays `initial` until this resolves, so the router
@@ -164,7 +172,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await _establishSession(AuthResponse.fromJson(json));
   }
 
-  /// Opens an account read-only for REPSI support (super admin, 30 minutes, audited). The saved
+  /// Opens an account read-only for Repsi support (super admin, 30 minutes, audited). The saved
   /// session goes first: its refresh token must never renew a support session.
   Future<void> startSupportSession(String token) async {
     await _storage.clearAll();

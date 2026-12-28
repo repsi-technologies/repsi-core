@@ -713,7 +713,7 @@ class _ExerciseDemonstrationMediaState extends State<ExerciseDemonstrationMedia>
             ),
             const SizedBox(height: 14),
             Text(
-              'REPSI provides high-definition, animated exercise demonstrations showing humans performing correct movement patterns and proper biomechanical form. All demonstration media is delivered free, legally licensed under open-source fitness community archives without paid subscriptions.',
+              'Repsi provides high-definition, animated exercise demonstrations showing humans performing correct movement patterns and proper biomechanical form. All demonstration media is delivered free, legally licensed under open-source fitness community archives without paid subscriptions.',
               style: TextStyle(
                 fontSize: 13,
                 height: 1.45,

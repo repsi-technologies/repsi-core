@@ -20,7 +20,7 @@ export function Stepper({ steps, className = "", theme = "light" }: StepperProps
     offset: ["start 80%", "end 30%"],
   });
 
-  const lineColor = theme === "light" ? "bg-[#E5EAE6]" : "bg-[#2A6365]";
+  const lineColor = theme === "light" ? "bg-[#E5EAE6]" : "bg-[#333333]";
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
@@ -74,9 +74,9 @@ function StepItem({
   const y = useTransform(scrollYProgress, [0, 1], [25, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], [0.95, 1]);
 
-  const dotBg = theme === "light" ? "bg-white" : "bg-[#0F4A4C]";
-  const titleColor = theme === "light" ? "text-[var(--text)]" : "text-[#F2F6F5]";
-  const descColor = theme === "light" ? "text-[var(--text-muted)]" : "text-[#CFE3E1]";
+  const dotBg = theme === "light" ? "bg-white" : "bg-[#0A0A0A]";
+  const titleColor = theme === "light" ? "text-[var(--text)]" : "text-[#F5F5F5]";
+  const descColor = theme === "light" ? "text-[var(--text-muted)]" : "text-[#C4C4C4]";
 
   return (
     <div ref={itemRef} className="relative">

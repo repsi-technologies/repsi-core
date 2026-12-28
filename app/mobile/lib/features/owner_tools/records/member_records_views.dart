@@ -104,7 +104,7 @@ class MemberDocumentsView extends StatelessWidget {
     String id = memberId ?? '';
     return RecordPage(
       title: 'Documents',
-      empty: mine ? 'Your gym has not shared any documents.' : 'No documents yet.',
+      empty: mine ? 'Nothing has been shared with you yet.' : 'No documents yet.',
       addLabel: 'Add document',
       load: (api) async => jsonList((await api.get<dynamic>('/members/${id = await _id(api)}/documents')).data),
       onAdd: mine

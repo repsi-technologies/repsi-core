@@ -380,7 +380,7 @@ class _MemberCheckInState extends ConsumerState<_MemberCheckIn> {
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => JoinGymView(initialCode: _joinCode))),
                 icon: const Icon(Icons.group_add_outlined, size: 18),
-                label: const Text('Request to join this gym'),
+                label: const Text('Ask to join'),
                 style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(46)),
               ),

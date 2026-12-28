@@ -6,7 +6,7 @@ Everything below is ready to copy into Play Console. Package name: `app.repsi.mo
 
 1. **Get the file.** Download `Repsi-google-play.aab` from the [latest release](https://github.com/repsi-technologies/repsi-core/releases/latest).
    Upload this one, not the APK: it leaves out the link to pay for a plan, which Play doesn't allow.
-2. **Create the app** in Play Console: name `REPSI: Gym & Fitness`, App, Free, default language English (India).
+2. **Create the app** in Play Console: name `Repsi: Gym & Fitness Studio`, App, Free, default language English (India).
 3. **App signing: use the existing key.** When Play asks about app signing, choose to use your own key and give it
    `app/mobile/android/upload-keystore.jks` (alias `upload`). Then people who installed the APK from GitHub can update from Play. If you
    let Google create a new key instead, they must uninstall first, and step 4 needs a second fingerprint.

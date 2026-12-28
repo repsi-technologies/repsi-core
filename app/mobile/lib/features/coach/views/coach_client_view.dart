@@ -125,7 +125,7 @@ class CoachClientView extends ConsumerWidget {
         const SizedBox(height: 10),
         DashCard(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: DashListRow(icon: LucideIcons.indianRupee, title: l.coachFeesAndPayments, subtitle: l.coachFeesHint,
+          child: DashListRow(icon: LucideIcons.wallet, title: l.coachFeesAndPayments, subtitle: l.coachFeesHint,
               onTap: () => context.push('/members/$memberId')),
         ),
       ]),

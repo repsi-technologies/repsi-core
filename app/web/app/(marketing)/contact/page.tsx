@@ -8,7 +8,7 @@ import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { useTranslation } from "@/lib/i18n";
 
-const FIELD = "mt-1.5 w-full rounded-[18px] border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 text-base outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]";
+const FIELD = "mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 text-base outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]";
 const SIZES = ["Under 50 members", "50 to 150 members", "150 to 500 members", "More than 500 members", "I'm a trainer without a gym"];
 
 /**
@@ -43,7 +43,7 @@ export default function ContactPage() {
             <div><dt className="text-[var(--text-secondary)]">Where we are</dt><dd>Gandhimanagar, Peelamedu, Coimbatore</dd></div>
           </dl>
         </div>
-        <form onSubmit={send} className="rounded-[36px] bg-[var(--surface)] p-6 sm:p-9">
+        <form onSubmit={send} className="rounded-xl bg-[var(--surface)] p-6 sm:p-9">
           <h2 className="text-3xl">Write to us</h2>
           <div className="mt-6 grid gap-5">
             <label className="font-semibold">Your name<input required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={FIELD} /></label>

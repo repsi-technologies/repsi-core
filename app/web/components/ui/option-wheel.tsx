@@ -157,7 +157,7 @@ export function OptionWheel() {
         </div>
 
         {/* Dynamic Display Panel */}
-        <div className="bg-[#F2F6F5] border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+        <div className="bg-[#F5F5F5] border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeOption.id}
@@ -198,7 +198,7 @@ export function OptionWheel() {
                     <div className="text-xs text-[var(--text-muted)] font-medium">{activeOption.metricLabel}</div>
                     <div className="text-2xl font-bold text-[var(--primary-dark)]">{activeOption.metricValue}</div>
                   </div>
-                  <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4A4C] text-[var(--primary-foreground)] text-xs font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors ml-auto">
+                  <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A0A0A] text-[var(--primary-foreground)] text-xs font-bold hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors ml-auto">
                     <span>Explore {activeOption.name} Features</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
@@ -226,11 +226,11 @@ export function OptionWheel() {
 
                 {/* Mock Data Grid */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-[#F2F6F5] p-4 rounded-xl border border-[var(--border)]">
+                  <div className="bg-[#F5F5F5] p-4 rounded-xl border border-[var(--border)]">
                     <span className="text-xs font-semibold text-[var(--text-muted)]">System Status</span>
                     <div className="text-sm font-bold text-[var(--text)] mt-1">100% Operational</div>
                   </div>
-                  <div className="bg-[#F2F6F5] p-4 rounded-xl border border-[var(--border)]">
+                  <div className="bg-[#F5F5F5] p-4 rounded-xl border border-[var(--border)]">
                     <span className="text-xs font-semibold text-[var(--text-muted)]">Auto Payment Sync</span>
                     <div className="text-sm font-bold text-[var(--primary-dark)] mt-1">Cashfree Gateway</div>
                   </div>

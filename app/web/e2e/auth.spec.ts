@@ -54,7 +54,7 @@ test.describe("authentication and sessions", () => {
 
   test("privacy policy and account deletion open without signing in", async ({ page }) => {
     await page.goto("/delete-account");
-    await expect(page.getByRole("heading", { level: 1, name: "Delete your REPSI account" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Delete your Repsi account" })).toBeVisible();
     await page.goto("/privacy");
     await expect(page.getByRole("heading", { name: "Health Connect data" })).toBeVisible();
     await expect(page).toHaveURL(/\/privacy$/);

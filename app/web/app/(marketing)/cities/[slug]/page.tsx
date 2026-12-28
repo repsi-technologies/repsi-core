@@ -64,7 +64,7 @@ export default async function CityDetailPage({ params }: Props) {
         intro={cityInfo.subtitle}
         photo="owner"
         crumbs={{ label: "Repsi across India", href: "/gym-management-software-india" }}
-        sections={[{ title: `For gym owners in ${cityInfo.city}`, text: cityInfo.localContext }, { title: "What it costs", text: cityInfo.pricingContext }]}
+        sections={[{ title: `For gym and studio owners in ${cityInfo.city}`, text: cityInfo.localContext }, { title: "What it costs", text: cityInfo.pricingContext }]}
         includes={{ title: `What gyms in ${cityInfo.city} can use`, items: cityInfo.popularFeatures }}
         faq={cityInfo.faq}
       />

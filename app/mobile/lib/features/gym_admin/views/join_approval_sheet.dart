@@ -8,6 +8,7 @@ import '../../../core/api/api_error.dart';
 import '../../owner_tools/trainers/owner_trainers_api.dart';
 import '../data/gym_admin_repository.dart';
 import '../data/member_sections.dart';
+import '../../../shared/money.dart';
 
 /// What the owner sets up while approving a join request: plan, joining date, first due date,
 /// dues for the first period, trainer, section (built-in or the gym's own; no-fee sections are
@@ -212,7 +213,7 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
                   for (final plan in plans)
                     DropdownMenuItem<String?>(
                       value: plan.id,
-                      child: Text('${plan.name} · ₹${plan.price.toStringAsFixed(0)} · ${plan.durationMonths} mo',
+                      child: Text('${plan.name} · ${Money.format(plan.price)} · ${plan.durationMonths} mo',
                           overflow: TextOverflow.ellipsis),
                     ),
                 ],
@@ -236,7 +237,7 @@ class _JoinApprovalSheetState extends ConsumerState<JoinApprovalSheet> {
                 controller: _amount,
                 enabled: _plan != null && !_feeExempt,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: deco('Dues for this period (₹)', hint: _feeExempt ? 'No fee' : null),
+                decoration: deco('Dues for this period (${Money.unit})', hint: _feeExempt ? 'No fee' : null),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String?>(

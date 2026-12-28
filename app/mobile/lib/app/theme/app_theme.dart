@@ -26,7 +26,7 @@ class AppTheme {
         onPrimary: Colors.white,
         primaryContainer: AppColors.primarySoft,
         onPrimaryContainer: AppColors.primaryDark,
-        // Without these Material falls back to its teal secondary, which showed on selected
+        // Without these Material falls back to its own secondary, which showed on selected
         // chips and segmented buttons. One accent: Repsi orange.
         secondary: AppColors.primary,
         onSecondary: AppColors.onPrimary,
@@ -65,6 +65,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+          side: const BorderSide(color: AppColors.border, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
@@ -112,22 +113,22 @@ class AppTheme {
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
           textStyle: AppTypography.button,
-          shape: const StadiumBorder(),
+          shape: AppSpacing.buttonShape,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.text, textStyle: AppTypography.button, shape: const StadiumBorder()),
+        style: TextButton.styleFrom(foregroundColor: AppColors.text, textStyle: AppTypography.button, shape: AppSpacing.buttonShape),
       ),
-      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const CircleBorder())),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: AppSpacing.buttonShape)),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
         elevation: 0,
-        shape: StadiumBorder(),
+        shape: AppSpacing.buttonShape,
       ),
       chipTheme: const ChipThemeData(
-          shape: StadiumBorder(), side: BorderSide.none, backgroundColor: AppColors.surface, selectedColor: AppColors.primarySoft),
-      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: const StadiumBorder())),
+          shape: AppSpacing.buttonShape, side: BorderSide(color: AppColors.borderStrong), backgroundColor: AppColors.surface, selectedColor: AppColors.primarySoft),
+      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: AppSpacing.buttonShape)),
       popupMenuTheme: const PopupMenuThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg)))),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
       bottomSheetTheme: const BottomSheetThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)))),
@@ -136,7 +137,7 @@ class AppTheme {
           foregroundColor: AppColors.text,
           minimumSize: const Size(double.infinity, AppSpacing.buttonHeight),
           padding: AppSpacing.buttonPadding,
-          side: const BorderSide(color: AppColors.borderStrong, width: 1.5),
+          side: const BorderSide(color: AppColors.borderStrong, width: 1),
           textStyle: AppTypography.button,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
@@ -203,7 +204,7 @@ class AppTheme {
         onPrimary: AppColors.onPrimary,
         primaryContainer: AppColors.darkSurfaceElevated,
         onPrimaryContainer: AppColors.darkPrimaryLight,
-        // Without these Material falls back to its teal secondary (#03DAC6).
+        // Without these Material falls back to its own secondary.
         secondary: AppColors.darkPrimary,
         onSecondary: AppColors.onPrimary,
         secondaryContainer: AppColors.darkPrimarySoft,
@@ -289,22 +290,22 @@ class AppTheme {
           backgroundColor: AppColors.darkPrimary,
           foregroundColor: AppColors.onPrimary,
           textStyle: AppTypography.button,
-          shape: const StadiumBorder(),
+          shape: AppSpacing.buttonShape,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppColors.darkText, textStyle: AppTypography.button, shape: const StadiumBorder()),
+        style: TextButton.styleFrom(foregroundColor: AppColors.darkText, textStyle: AppTypography.button, shape: AppSpacing.buttonShape),
       ),
-      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const CircleBorder())),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: AppSpacing.buttonShape)),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.darkPrimary,
         foregroundColor: AppColors.onPrimary,
         elevation: 0,
-        shape: StadiumBorder(),
+        shape: AppSpacing.buttonShape,
       ),
       chipTheme: const ChipThemeData(
-          shape: StadiumBorder(), side: BorderSide.none, backgroundColor: AppColors.darkSurface, selectedColor: AppColors.darkPrimarySoft),
-      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: const StadiumBorder())),
+          shape: AppSpacing.buttonShape, side: BorderSide(color: AppColors.darkBorderStrong), backgroundColor: AppColors.darkSurface, selectedColor: AppColors.darkPrimarySoft),
+      segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: AppSpacing.buttonShape)),
       popupMenuTheme: const PopupMenuThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg)))),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.darkPrimary),
       bottomSheetTheme: const BottomSheetThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)))),

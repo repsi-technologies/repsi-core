@@ -446,7 +446,7 @@ export function RoleGuide({ guide }: { guide: Guide }) {
               );
             })}
           </nav>
-          <p className="mt-8 text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">REPSI guide for {guide.label.toLowerCase()}</p>
+          <p className="mt-8 text-sm font-semibold text-[var(--primary-dark)]">A guide for {guide.label.toLowerCase()}</p>
           <h1 className="mt-2 max-w-3xl text-4xl font-black tracking-tight text-[var(--text)] sm:text-5xl">{guide.title}</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--text-muted)]">{guide.intro}</p>
           <p className="mt-3 text-sm text-[var(--text-muted)]">
@@ -478,7 +478,7 @@ export function RoleGuide({ guide }: { guide: Guide }) {
               href={APP_URL}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 py-3 font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
             >
-              <Smartphone className="h-4 w-4" aria-hidden /> Open REPSI
+              <Smartphone className="h-4 w-4" aria-hidden /> Open Repsi
             </a>
             <button
               type="button"

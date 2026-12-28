@@ -71,10 +71,10 @@ class _FakeApi implements OwnerOnboardingApi {
   Future<OwnerOnboardingState> state() async => _now;
 
   @override
-  Future<void> requestPhoneOtp(String phone) async => calls.add('otp:$phone');
+  Future<void> requestPhoneOtp(String phone, String country) async => calls.add('otp:$phone');
 
   @override
-  Future<void> verifyPhone(String phone, String code) async {
+  Future<void> verifyPhone(String phone, String code, String country) async {
     calls.add('verify:$phone:$code');
     phoneVerified = true;
     linkedPhone = '+91$phone';
@@ -227,7 +227,7 @@ void main() {
     expect(find.text('Verified'), findsNWidgets(2));
 
     await _tapText(tester, 'Continue');
-    expect(find.text('Tell us about your gym'), findsOneWidget);
+    expect(find.text('Tell us about your business'), findsOneWidget);
     // The business phone is the verified number and can't be edited.
     expect(find.text('9845012345'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -252,7 +252,7 @@ void main() {
     expect(find.text('Trainers & features'), findsWidgets);
     await _tapText(tester, '2');
     // Trainers can be invited by REPSI ID right here.
-    await tester.enterText(_field('Trainer REPSI ID'), 'rep7k2m9q');
+    await tester.enterText(_field('Trainer Repsi ID'), 'rep7k2m9q');
     await _tapText(tester, 'Invite');
     expect(api.calls, contains('invite:REP7K2M9Q'));
     expect(find.text('Karthik · invited'), findsOneWidget);
@@ -273,7 +273,7 @@ void main() {
     expect(_sections.created, ['Morning batch', 'Day scholar 18-21']);
     expect(_sections.fees['Day scholar 18-21'], 500);
     expect(_sections.fees['Morning batch'], isNull);
-    expect(find.text('Day scholar 18-21 · ₹500/mo'), findsOneWidget);
+    expect(find.text('Day scholar 18-21 · ₹500 a month'), findsOneWidget);
     await _tapText(tester, 'Continue');
 
     expect(find.text('How members pay you'), findsOneWidget);

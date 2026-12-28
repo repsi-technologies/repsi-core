@@ -91,7 +91,7 @@ class _EventsViewState extends ConsumerState<EventsView> {
                 title: _scope == 'past' ? 'No past events' : 'No upcoming events',
                 message: widget.manage
                     ? 'Plan an open day, a challenge or a workshop and members can say they\'re coming.'
-                    : 'When your gym plans something, it shows up here.',
+                    : 'Events and challenges show up here.',
                 actionLabel: canAdd ? 'New event' : null,
                 onAction: canAdd ? _edit : null,
               ),

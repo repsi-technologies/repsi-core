@@ -10,10 +10,10 @@ import { useTranslation } from "@/lib/i18n";
 /** Questions as plain <details>, so every answer is in the server HTML for crawlers and answer engines. */
 export function FaqList({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="border-t border-[var(--border-strong)]">
       {items.map((f) => (
-        <details key={f.q} className="group rounded-[24px] bg-[var(--surface)] px-6 open:bg-[var(--primary-soft)]">
-          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-[24px] py-4 [&::-webkit-details-marker]:hidden">
+        <details key={f.q} className="group border-b border-[var(--border-strong)]">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 [&::-webkit-details-marker]:hidden">
             <h3 className="font-sans text-lg font-semibold leading-snug tracking-normal">{f.q}</h3>
             <ChevronDown className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-180" aria-hidden />
           </summary>
@@ -27,7 +27,7 @@ export function FaqList({ items }: { items: { q: string; a: string }[] }) {
 export function HomeFaqSection() {
   const { t } = useTranslation();
   return (
-    <section aria-labelledby="home-faq-title" className={`${WRAP} grid gap-10 py-24 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] lg:gap-16`}>
+    <section aria-labelledby="home-faq-title" className={`${WRAP} grid gap-10 py-20 sm:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] lg:gap-16`}>
       <div>
         <h2 id="home-faq-title" className={H2}>{t("home.faq_title", "Common questions")}</h2>
         <p className="mt-4 text-lg text-[var(--text-secondary)]">

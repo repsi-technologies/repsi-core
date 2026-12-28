@@ -163,7 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Something went wrong. Please try again.';
 
   @override
-  String get commonInTheGymNow => 'In the gym now';
+  String get commonInTheGymNow => 'Checked in now';
 
   @override
   String get commonNoOneCheckedIn => 'No one is checked in right now.';
@@ -223,7 +223,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonLanguage => 'Language';
 
   @override
-  String get appTagline => 'Your gym. Your progress.';
+  String get appTagline => 'Fitness, run well.';
 
   @override
   String get errorTimeout =>
@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNoConnection =>
-      'Unable to connect to REPSI. Check your internet connection or server status.';
+      'Unable to connect to Repsi. Check your internet connection or server status.';
 
   @override
   String get errorValidation => 'Validation error occurred.';
@@ -250,10 +250,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has expired. Please sign in again.';
 
   @override
-  String get errorForbidden => 'You don\'t have permission to access this gym.';
+  String get errorForbidden => 'You don\'t have access to this business.';
 
   @override
-  String get errorNotFound => 'Account or gym not found.';
+  String get errorNotFound => 'Account or business not found.';
 
   @override
   String get errorRequestTimeout => 'Request timed out. Please try again.';
@@ -269,7 +269,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many attempts. Please try again later.';
 
   @override
-  String get errorServerUnavailable => 'REPSI is temporarily unavailable.';
+  String get errorServerUnavailable => 'Repsi is temporarily unavailable.';
 
   @override
   String get errorUnknown => 'Unable to process request. Please try again.';
@@ -337,13 +337,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeJustNow => 'Just now';
 
   @override
-  String get errorLoadWorkspaces => 'Couldn\'t load your gyms.';
+  String get errorLoadWorkspaces => 'Couldn\'t load your businesses.';
 
   @override
   String get errorOnboarding => 'Couldn\'t finish setting up';
 
   @override
-  String get qrGymCheckIn => 'Gym check-in';
+  String get qrGymCheckIn => 'Check in';
 
   @override
   String get navClients => 'Clients';
@@ -355,7 +355,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navPlans => 'Plans';
 
   @override
-  String get navGyms => 'Gyms';
+  String get navGyms => 'Businesses';
 
   @override
   String get navUsers => 'Users';
@@ -377,13 +377,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSheetSubtitle =>
-      'Choose the language REPSI uses on this device.';
+      'Choose the language Repsi uses on this device.';
 
   @override
-  String get signOutConfirmGeneric => 'Sign out of REPSI on this device?';
+  String get signOutConfirmGeneric => 'Sign out of Repsi on this device?';
 
   @override
-  String get switchWorkspace => 'Switch gym';
+  String get switchWorkspace => 'Switch business';
 
   @override
   String get avatarTitle => 'Profile photo';
@@ -399,11 +399,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avatarCameraError =>
-      'Couldn\'t open the camera. Check REPSI\'s camera permission in Settings.';
+      'Couldn\'t open the camera. Check Repsi\'s camera permission in Settings.';
 
   @override
   String get avatarGalleryError =>
-      'Couldn\'t open your photos. Check REPSI\'s photo permission in Settings.';
+      'Couldn\'t open your photos. Check Repsi\'s photo permission in Settings.';
 
   @override
   String get avatarChange => 'Change profile photo';
@@ -423,10 +423,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ownerProfileTitle => 'Owner Profile';
 
   @override
-  String get gymOwner => 'Gym Owner';
+  String get gymOwner => 'Owner';
 
   @override
-  String get gymSettings => 'Gym Settings';
+  String get gymSettings => 'Business settings';
 
   @override
   String get accountSettings => 'Account Settings';
@@ -442,15 +442,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'This permanently removes your login, profile details and synced activity data. Your gym keeps its own member records (attendance and payments) as required for its accounts. This cannot be undone.';
+      'This permanently removes your login, profile details and synced activity data. The gym or studio you belong to keeps its own member records (attendance and payments) as required for its accounts. This cannot be undone.';
 
   @override
   String get ownerSignupExplainer =>
-      'Gym businesses are created on the REPSI website, where you choose a plan and set up your branches. Once it is ready, sign in here with the same mobile number.';
+      'Your business is set up on the Repsi website, where you choose a plan and add your branches. Once it is ready, sign in here with the same mobile number.';
 
   @override
   String resetLinkSent(String email) {
-    return 'If $email has a REPSI account, a reset link is on its way. Open it on this phone or a computer to choose a new password.';
+    return 'If $email has a Repsi account, a reset link is on its way. Open it on this phone or a computer to choose a new password.';
   }
 
   @override
@@ -572,11 +572,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountNotFoundPassword =>
-      'We couldn\'t find a REPSI account with those details. Check your email or mobile number, or sign in with a WhatsApp code.';
+      'We couldn\'t find a Repsi account with those details. Check your email or mobile number, or sign in with a WhatsApp code.';
 
   @override
   String get accountNotFoundGoogle =>
-      'We couldn\'t find a REPSI account linked to this Google account. Sign in with your mobile number instead.';
+      'We couldn\'t find a Repsi account linked to this Google account. Sign in with your mobile number instead.';
 
   @override
   String get accountNotFound => 'Account not found';
@@ -585,13 +585,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useMobileNumber => 'Use mobile number';
 
   @override
-  String get setUpNewGym => 'Set up a new gym';
+  String get setUpNewGym => 'Set up your gym or studio';
 
   @override
   String get copyRepsiLink => 'Copy repsi.app link';
 
   @override
-  String get setUpNewGymQuestion => 'Setting up a new gym?';
+  String get setUpNewGymQuestion => 'Setting up a gym or studio?';
 
   @override
   String get startOnRepsi => 'Start on repsi.app';
@@ -682,7 +682,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleAdminDesc =>
-      'Internal administration: gym tenants, accounts & system metrics';
+      'Internal administration: businesses, accounts and system figures';
 
   @override
   String get roleAdminBadge => 'Superadmin';
@@ -695,7 +695,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutConfirmOwner =>
-      'Are you sure you want to sign out of your REPSI owner account?';
+      'Are you sure you want to sign out of your Repsi owner account?';
 
   @override
   String get signingOut => 'Signing out…';
@@ -704,13 +704,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccountTitle => 'Create your account';
 
   @override
-  String get joinGymTitle => 'Join your gym';
+  String get joinGymTitle => 'Join your gym or studio';
 
   @override
   String get signupStep1 => 'Step 1 of 2: Member profile';
 
   @override
-  String get signupStep2 => 'Step 2 of 2: Join your gym';
+  String get signupStep2 => 'Step 2 of 2: Join your gym or studio';
 
   @override
   String get nameHintExample => 'Priya Sharma';
@@ -722,13 +722,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailRequired => 'Email is required';
 
   @override
-  String get continueToGym => 'Continue to Gym';
+  String get continueToGym => 'Continue';
 
   @override
-  String get gymCode => 'Gym link name';
+  String get gymCode => 'Business link name';
 
   @override
-  String get gymCodeRequired => 'Gym link name is required';
+  String get gymCodeRequired => 'Business link name is required';
 
   @override
   String get phoneOptional => 'Phone number (optional)';
@@ -1058,7 +1058,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get yourGym => 'Your gym';
+  String get yourGym => 'Your business';
 
   @override
   String get errorLoadDashboardTitle => 'Couldn\'t load your dashboard';
@@ -1125,7 +1125,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leads => 'Leads';
 
   @override
-  String get searchLeadsDesc => 'Enquiries, trials and follow-ups';
+  String get searchLeadsDesc => 'Leads, trials and follow-ups';
 
   @override
   String get searchFinanceDesc => 'Collections, dues and expenses';
@@ -1359,7 +1359,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordPayment => 'Record payment';
 
   @override
-  String get amountRupees => 'Amount (₹)';
+  String get amountRupees => 'Amount';
 
   @override
   String get enterAmountReceived => 'Enter the amount received';
@@ -1411,7 +1411,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTrainer => 'Add trainer';
 
   @override
-  String get addTrainerDesc => 'Onboard gym coach or PT';
+  String get addTrainerDesc => 'Add a coach or personal trainer';
 
   @override
   String get app => 'App';
@@ -1466,7 +1466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noNotificationsDesc =>
-      'You are all caught up! Updates about your gym membership, classes, and payments will appear here.';
+      'You are all caught up. Updates about your membership, classes and payments will appear here.';
 
   @override
   String get leadNew => 'New';
@@ -1522,7 +1522,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leadsEmptyDesc =>
-      'Capture walk-ins and enquiries so nobody slips through.';
+      'Add walk-ins and people who ask about joining, so nobody slips through.';
 
   @override
   String get addLead => 'Add lead';
@@ -1568,10 +1568,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrDesc =>
-      'Members scan this with the REPSI app to check themselves in. Show it at the front desk or print it.';
+      'Members scan this with the Repsi app to check themselves in. Show it at the front desk or print it.';
 
   @override
-  String get qrSemantics => 'Gym check-in QR code';
+  String get qrSemantics => 'Check-in QR code';
 
   @override
   String get refresh => 'Refresh';
@@ -1584,31 +1584,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add trainers and manage staff roles directly from your phone.';
 
   @override
-  String get chooseGym => 'Choose your gym';
+  String get chooseGym => 'Choose where to go';
 
   @override
   String get chooseGymSubtitle =>
-      'Select which gym location you would like to view and manage today.';
+      'Pick the gym or studio you want to open now.';
 
   @override
-  String get noGymsFound => 'No gyms found';
+  String get noGymsFound => 'No businesses found';
 
   @override
   String get registerGymOnWeb =>
-      'Register your gym on repsi.app to activate your workspace.';
+      'Register your business on repsi.app to get started.';
 
   @override
-  String get gymWorkspace => 'Gym';
+  String get gymWorkspace => 'Business';
 
   @override
   String get openWorkspace => 'Open';
 
   @override
-  String get registerAnotherGym => 'Want to register another gym location?';
+  String get registerAnotherGym => 'Want to add another location?';
 
   @override
   String get createGymOnDesktop =>
-      'Gyms are created on repsi.app from a computer.';
+      'New businesses are created on repsi.app from a computer.';
 
   @override
   String memberExpiredOn(String date) {
@@ -1792,7 +1792,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMembershipYet =>
-      'No membership yet. Ask your gym to set one up for you.';
+      'No membership yet. Ask your gym or studio to set one up for you.';
 
   @override
   String get errorLoadYourAttendance => 'Couldn\'t load your attendance.';
@@ -1844,7 +1844,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthDisconnectBody =>
-      'REPSI will stop syncing and delete the activity totals it has stored for you.';
+      'Repsi will stop syncing and delete the activity totals it has stored for you.';
 
   @override
   String get aiWorkoutCoach => 'AI Workout Coach';
@@ -1863,7 +1863,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get membershipDetailsUnavailable =>
-      'Your current plan and renewal options are not available here yet. Contact your gym to confirm your membership.';
+      'Your current plan and renewal options are not available here yet. Ask your gym or studio to confirm your membership.';
 
   @override
   String get paymentHistoryHeader => 'Payment history & receipts';
@@ -1875,7 +1875,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanMemberPass => 'Scan member pass';
 
   @override
-  String get scanGymQr => 'Scan gym QR';
+  String get scanGymQr => 'Scan check-in QR';
 
   @override
   String get toggleFlashlight => 'Toggle flashlight';
@@ -1888,7 +1888,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraAccessOffDesc =>
-      'Allow camera access for REPSI in your phone settings to scan the gym QR, or ask the front desk to check you in.';
+      'Allow camera access for Repsi in your phone settings to scan the check-in QR, or ask the front desk to check you in.';
 
   @override
   String get cameraStartFailed =>
@@ -1896,7 +1896,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notRepsiQr =>
-      'That is not a REPSI gym QR code. Scan the code shown at your gym entrance.';
+      'That is not a Repsi check-in code. Scan the code shown at the entrance.';
 
   @override
   String get checkedInGreat => 'Checked in. Have a great workout!';
@@ -1905,14 +1905,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkOutTitle => 'Check out?';
 
   @override
-  String get checkOutBody => 'This ends your current gym visit.';
+  String get checkOutBody => 'This ends your current visit.';
 
   @override
   String get checkedOutBye => 'Checked out. See you next time!';
 
   @override
-  String get pointCamera =>
-      'Point your camera at the QR code at your gym entrance.';
+  String get pointCamera => 'Point your camera at the QR code at the entrance.';
 
   @override
   String get youAreCheckedIn => 'You are checked in';
@@ -1928,14 +1927,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentVisits => 'Recent visits';
 
   @override
-  String get memberPassSemantics => 'Your REPSI member pass QR code';
+  String get memberPassSemantics => 'Your Repsi member pass QR code';
 
   @override
   String get showFrontDesk => 'Show this to the front desk';
 
   @override
   String get passRefreshNote =>
-      'It refreshes automatically and only works at your gym. Do not share a screenshot.';
+      'It refreshes by itself and only works where you are a member. Do not share a screenshot.';
 
   @override
   String get scanMemberPassDesc =>
@@ -1945,17 +1944,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activity => 'Activity';
 
   @override
-  String get errorLoadGymVisits => 'Couldn\'t load your gym visits.';
+  String get errorLoadGymVisits => 'Couldn\'t load your visits.';
 
   @override
-  String get gymVisits => 'Gym visits';
+  String get gymVisits => 'Visits';
 
   @override
   String get avgVisit => 'Avg. visit';
 
   @override
   String get noVisitsStartStreak =>
-      'No visits yet. Check in at your gym to start your streak.';
+      'No visits yet. Check in to start your streak.';
 
   @override
   String get inProgress => 'In progress';
@@ -2267,7 +2266,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboarding1Body =>
-      'One app for your gym: check-ins, memberships, payments and training, for owners, trainers and members.';
+      'One app for gyms, fitness studios and every fitness business: check-ins, memberships, payments and training, for owners, trainers and members.';
 
   @override
   String get onboarding2Lead => 'Manage';
@@ -2321,7 +2320,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get specialization => 'Specialisation';
 
   @override
-  String get hourlyRateOptional => 'Hourly rate (₹) (optional)';
+  String get hourlyRateOptional => 'Hourly rate (optional)';
 
   @override
   String get bioOptional => 'Bio / experience (optional)';
@@ -2432,7 +2431,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addExercise => 'Add exercise';
 
   @override
-  String get saveAsTemplate => 'Save as gym template';
+  String get saveAsTemplate => 'Save as template';
 
   @override
   String get notOnPlan => 'Not on your plan';
@@ -2441,8 +2440,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadInsights => 'Couldn\'t load insights';
 
   @override
-  String get insightsUpgrade =>
-      'Business insights aren\'t part of your gym\'s plan.';
+  String get insightsUpgrade => 'Business insights aren\'t part of your plan.';
 
   @override
   String get summaryByAi => 'Summary by AI';
@@ -2540,7 +2538,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get safetyDisclaimerBody =>
-      'REPSI AI Workout Coach gives general exercise suggestions based on sports science and automated generation. It does not replace personal medical advice or a fitness consultation. Stop exercising immediately if you feel dizzy, have sharp pain or are short of breath.';
+      'Repsi AI Workout Coach gives general exercise suggestions based on sports science and automated generation. It does not replace personal medical advice or a fitness consultation. Stop exercising immediately if you feel dizzy, have sharp pain or are short of breath.';
 
   @override
   String get understood => 'Understood';
@@ -2602,7 +2600,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Try to add weight or reps on your main lifts every 1–2 weeks.';
 
   @override
-  String get aiPersonalisedNotice => 'Personalised by REPSI AI';
+  String get aiPersonalisedNotice => 'Personalised by Repsi AI';
 
   @override
   String get aiDisclaimer =>
@@ -2631,7 +2629,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apiResponseTime => 'API response time (P95)';
 
   @override
-  String get activeGymLicences => 'Active gym licences';
+  String get activeGymLicences => 'Active subscriptions';
 
   @override
   String get totalCheckinsToday => 'Total check-ins (today)';
@@ -2643,7 +2641,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformMetrics => 'Platform-wide metrics';
 
   @override
-  String get totalGyms => 'Total gyms';
+  String get totalGyms => 'Total businesses';
 
   @override
   String get plusThreeThisMonth => '+3 this month';
@@ -2655,7 +2653,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payingMembers => 'Paying members';
 
   @override
-  String get acrossAllGyms => 'Across all gyms';
+  String get acrossAllGyms => 'Across all businesses';
 
   @override
   String get platformRevenue => 'Platform revenue';
@@ -2670,7 +2668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allServicesOk => 'All platform services are running';
 
   @override
-  String get searchGymsHint => 'Search gyms by name or owner…';
+  String get searchGymsHint => 'Search by business or owner';
 
   @override
   String get systemSettings => 'System settings';
@@ -2694,7 +2692,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get superAdministrator => 'Super Administrator';
 
   @override
-  String get searchUsersHint => 'Search users across all gyms…';
+  String get searchUsersHint => 'Search users across all businesses';
 
   @override
   String get skip => 'Skip';
@@ -2706,7 +2704,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String get gymPass => 'Gym pass';
+  String get gymPass => 'Check-in pass';
 
   @override
   String get checkedIn => 'Checked in';
@@ -2741,7 +2739,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myCustomRoutine => 'My routine';
 
   @override
-  String get yourGymLinkPlaceholder => 'your-gym';
+  String get yourGymLinkPlaceholder => 'your-studio';
 
   @override
   String memberNoteMeta(String author, String date) {
@@ -3594,14 +3592,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get getATrainer => 'Get a personal trainer';
 
   @override
-  String get getATrainerHint => 'Ask your gym to assign a trainer to you.';
+  String get getATrainerHint =>
+      'Ask your gym or studio to assign a trainer to you.';
 
   @override
   String get noTrainerTitle => 'Train with a coach';
 
   @override
   String get noTrainerMessage =>
-      'Request a trainer or personal training. Your gym owner will review it and assign someone.';
+      'Ask for a trainer or personal training. The owner will review it and assign someone.';
 
   @override
   String get trainerPerkPlan => 'A plan tuned to your goal';
@@ -3620,7 +3619,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestPersonalTrainingHint =>
-      'One-on-one sessions, arranged by your gym.';
+      'One-on-one sessions, arranged for you.';
 
   @override
   String get requestKindTrainer => 'Trainer';
@@ -3633,7 +3632,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestSheetSubtitle =>
-      'Your gym owner gets this request and assigns a trainer.';
+      'The owner gets this request and assigns a trainer.';
 
   @override
   String get preferredTrainerOptional => 'Preferred trainer (optional)';
@@ -3642,30 +3641,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get anyTrainer => 'Any trainer';
 
   @override
-  String get anyTrainerHint => 'Let the gym pick the best match';
+  String get anyTrainerHint => 'Let them pick the best match';
 
   @override
   String get trainerFull => 'Fully booked';
 
   @override
   String get requestMessageHint =>
-      'Anything the gym should know? Timings, injuries…';
+      'Anything they should know? Timings, injuries…';
 
   @override
   String get sendRequest => 'Send request';
 
   @override
-  String get requestSent => 'Request sent to your gym';
+  String get requestSent => 'Request sent';
 
   @override
   String get requestPendingTitle => 'Request pending';
 
   @override
-  String get requestPendingShort => 'Waiting for your gym to assign a trainer.';
+  String get requestPendingShort => 'Waiting for a trainer to be assigned.';
 
   @override
   String get requestPendingBody =>
-      'Your gym will review it soon. You\'ll get a notification when a trainer is assigned.';
+      'Your request will be reviewed soon. You\'ll get a notification when a trainer is assigned.';
 
   @override
   String get cancelRequest => 'Cancel request';
@@ -3775,7 +3774,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionsBookedHint =>
-      'Sessions booked by your gym or members appear here.';
+      'Sessions booked by the front desk or members appear here.';
 
   @override
   String get myClasses => 'My classes';
@@ -4025,7 +4024,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get personaliseWithAiHint =>
-      'Uses your gym\'s AI quota. Off = instant rule-based plan.';
+      'Uses your business\'s AI allowance. Off = instant rule-based plan.';
 
   @override
   String get generatePlan => 'Generate plan';
@@ -4068,7 +4067,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatReportDesc =>
-      'Your gym\'s owner will review this. The other person is not told who reported.';
+      'The owner will review this. The other person is not told who reported.';
 
   @override
   String get chatReportReason => 'What\'s wrong?';
@@ -4098,7 +4097,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatReportSend => 'Send report';
 
   @override
-  String get chatReportSent => 'Report sent to the gym owner.';
+  String get chatReportSent => 'Report sent to the owner.';
 
   @override
   String get dietBuildTitle => 'Build my diet';
@@ -4154,7 +4153,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dietNoTrainer =>
-      'Saved. You don\'t have a trainer yet — the gym can assign one.';
+      'Saved. You don\'t have a trainer yet. Your gym or studio can assign one.';
 
   @override
   String get dietEnterWeight => 'Enter your weight to get a suggestion.';
@@ -4164,7 +4163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authGymAddedHint =>
-      'Added by your gym? Use the mobile number you gave them.';
+      'Added by your gym or studio? Use the mobile number you gave them.';
 
   @override
   String get mobileAndPassword => 'Mobile number and password';
@@ -4176,7 +4175,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otherWaysToSignIn => 'Other ways to sign in';
 
   @override
-  String get repsiIdQuestion => 'Do they have a REPSI ID?';
+  String get repsiIdQuestion => 'Do they have a Repsi ID?';
 
   @override
   String get repsiIdNo => 'No, they\'re new';
@@ -4192,17 +4191,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInWithNumberHint =>
-      'They sign in to REPSI with this number. No password to share.';
+      'They sign in to Repsi with this number. No password to share.';
 
   @override
   String get subscriptionNeedsAttention =>
-      'Your REPSI subscription needs attention.';
+      'Your Repsi subscription needs attention.';
 
   @override
   String get privacyPolicy => 'Privacy policy';
 
   @override
-  String get authPhotoTitle => 'Open the gym. We’ll keep the register.';
+  String get authPhotoTitle => 'You coach. Repsi keeps count.';
 
   @override
   String get authPhotoText =>
@@ -4218,24 +4217,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authOr => 'or';
 
   @override
-  String get authForOwner => 'Gym owner';
+  String get authForOwner => 'My business';
 
   @override
   String get authForMe => 'Just me';
 
   @override
-  String get authOwnerTitle => 'Your gym, run from one screen.';
+  String get authOwnerTitle => 'Your whole business on one screen.';
 
   @override
   String get authOwnerText =>
-      'Members, fees, check-ins and staff. Sign in and open the doors.';
+      'Members, payments, check-ins and staff, for gyms, fitness studios and every fitness business.';
 
   @override
   String get authMeTitle => 'Your training, your progress.';
 
   @override
   String get authMeText =>
-      'Workouts, runs, meals and steps. Free, with or without a gym.';
+      'Workouts, runs, meals and steps. Free, wherever you train.';
 
   @override
   String stepsOfGoal(String goal) {
@@ -4267,7 +4266,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepsNoDataHelp =>
-      'REPSI only shows steps your phone or watch counted. It never guesses them.';
+      'Repsi only shows steps your phone or watch counted. It never guesses them.';
 
   @override
   String get stepsEditGoal => 'Change goal';
@@ -4340,7 +4339,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthWebOnly =>
-      'Steps are counted by your phone. Install the REPSI app on it to see them here too, or type them in.';
+      'Steps are counted by your phone. Install the Repsi app on it to see them here too, or type them in.';
 
   @override
   String get healthSyncNow => 'Sync now';
@@ -4356,7 +4355,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepsTypeInHelp =>
-      'For a day your phone missed. If your phone also has a count, REPSI uses the higher one, never both added up.';
+      'For a day your phone missed. If your phone also has a count, Repsi uses the higher one, never both added up.';
 
   @override
   String get stepsSave => 'Save steps';
@@ -4411,7 +4410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membersYours => 'Your members';
 
   @override
-  String get gymManage => 'Manage your gym';
+  String get gymManage => 'Manage your business';
 
   @override
   String get joinQrShort => 'Join QR';
@@ -4426,7 +4425,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payNothingDue => 'You\'re all paid up';
 
   @override
-  String get payNothingDueBody => 'No fees are due right now.';
+  String get payNothingDueBody => 'Nothing is due right now.';
 
   @override
   String get payUnderReview => 'Being checked';
@@ -4531,7 +4530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payPaidLabel => 'Paid';
 
   @override
-  String get payAmountPaid => 'Amount you paid (₹)';
+  String get payAmountPaid => 'Amount you paid';
 
   @override
   String get payHowPaid => 'How you paid';
@@ -4577,7 +4576,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String payWarnAmount(String shown, String due) {
-    return 'The screenshot shows ₹$shown, but ₹$due is due. It will be checked before it\'s confirmed.';
+    return 'The screenshot shows $shown, but $due is due. It will be checked before it\'s confirmed.';
   }
 
   @override
@@ -4648,7 +4647,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachAllDoneHint =>
-      'Fees due, plans ending and form checks show up here.';
+      'Payments due, plans ending and form checks show up here.';
 
   @override
   String coachJoinRequests(String count) {
@@ -4852,7 +4851,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachPrivateNotesHint => 'Only you see these';
 
   @override
-  String get coachFees => 'Fees';
+  String get coachFees => 'Payments';
 
   @override
   String get coachFeesAndPayments => 'Plan, payments and history';
@@ -4913,7 +4912,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachNothingDue => 'Everyone has paid';
 
   @override
-  String get coachNothingDueHint => 'Clients who owe a fee show up here.';
+  String get coachNothingDueHint => 'Clients with a payment due show up here.';
 
   @override
   String coachDueOn(String date) {
@@ -5012,7 +5011,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachWebsite => 'My website';
 
   @override
-  String get coachEnquiries => 'Enquiries';
+  String get coachEnquiries => 'Leads';
 
   @override
   String get coachBroadcast => 'Message all clients';
@@ -5046,7 +5045,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startHint => 'Pick one to start. You can add the others later.';
 
   @override
-  String get startGym => 'I run a gym';
+  String get startGym => 'I run a gym or studio';
 
   @override
   String get startGymText => 'Members, payments, staff and check-in';
@@ -5055,13 +5054,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startTrainer => 'I am a trainer';
 
   @override
-  String get startTrainerText => 'My own clients, plans, video calls and fees';
+  String get startTrainerText =>
+      'My own clients, plans, video calls and payments';
 
   @override
-  String get startMember => 'I go to a gym';
+  String get startMember => 'I\'m a member somewhere';
 
   @override
-  String get startMemberText => 'Check in, follow my plan, pay my fees';
+  String get startMemberText => 'Check in, follow my plan, pay my membership';
 
   @override
   String get startSolo => 'I train on my own';
@@ -5090,7 +5090,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberSignupText =>
-      'Use the mobile number your gym has. Next you find your gym.';
+      'Use the mobile number your gym or studio has. Next you find them here.';
 
   @override
   String get coachSetupTitle => 'Set up your coaching';
@@ -5120,7 +5120,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachPriceNote =>
-      'Free for 14 days, then ₹299 a month for up to 50 clients.';
+      'Free for 14 days, then ₹299 or \$19 a month for up to 100 clients.';
 
   @override
   String get coachStartOwn => 'Coach clients of your own';
@@ -5149,7 +5149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dutyHint => 'Start when you reach the gym';
+  String get dutyHint => 'Start when you arrive';
 
   @override
   String get dutyStart => 'Start duty';
@@ -5164,7 +5164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dutyEnded => 'Duty ended.';
 
   @override
-  String get uiFees => 'Fees';
+  String get uiFees => 'Payments';
 
   @override
   String get uiTrainerPlan => 'Trainer plan';
@@ -5194,10 +5194,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiShop => 'Shop';
 
   @override
-  String get uiJoinGym => 'Join a gym';
+  String get uiJoinGym => 'Join a gym or studio';
 
   @override
-  String get uiSwitchGym => 'Switch or join a gym';
+  String get uiSwitchGym => 'Switch or join a gym or studio';
 
   @override
   String get uiAssignedPlan => 'From your trainer';
@@ -5326,11 +5326,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiReviewJoin => 'Review and approve join requests';
 
   @override
-  String get uiNoFeesDue => 'No fees outstanding';
+  String get uiNoFeesDue => 'Nothing left to collect';
 
   @override
   String uiFeesDueFrom(String amount, String count) {
-    return 'Fees outstanding $amount from $count members';
+    return '$amount due from $count members';
   }
 
   @override
@@ -5365,7 +5365,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiFrontDeskHint =>
-      'Put your gym QR at the entrance, or check someone in at the front desk.';
+      'Put your QR code at the entrance, or check someone in at the front desk.';
 
   @override
   String get uiOpenFrontDesk => 'Open front desk';
@@ -5380,7 +5380,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiPaymentApprovals => 'Payment approvals';
 
   @override
-  String get uiGymCode => 'Gym code and join requests';
+  String get uiGymCode => 'Join code and requests';
 
   @override
   String get uiAddMembers => 'Add members';
@@ -5397,5 +5397,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get siteBlockedHint =>
-      'Visitors can\'t open your website right now. Everything else in your gym keeps working.';
+      'Visitors can\'t open your website right now. Everything else keeps working.';
+
+  @override
+  String homeVisitsToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits today',
+      one: '1 visit today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeCollected => 'Collected this month';
+
+  @override
+  String homeCollectedOf(String percent, String total) {
+    return '$percent of $total';
+  }
+
+  @override
+  String get homeStillToCollect => 'Still to collect';
+
+  @override
+  String homeFromMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'From $count members',
+      one: 'From 1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homePlansEnding => 'Plans ending';
+
+  @override
+  String get homeNext7Days => 'In the next 7 days';
+
+  @override
+  String get homePaymentsDue => 'Payments due';
+
+  @override
+  String get homeRemind => 'Remind';
+
+  @override
+  String get homeReminded => 'Sent';
+
+  @override
+  String get homeCheckinsByHour => 'Check-ins by hour';
+
+  @override
+  String get homeToday => 'Today';
+
+  @override
+  String get homePlansEndingWeek => 'Plans ending this week';
+
+  @override
+  String get homeNoPlansEnding => 'No plans end in the next 7 days.';
+
+  @override
+  String get homeJustCheckedIn => 'Just checked in';
+
+  @override
+  String get homeNoVisitsYet => 'No one has checked in today yet.';
+
+  @override
+  String homeDaysLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeDueToday => 'due today';
+
+  @override
+  String homeDueOn(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String get homeEndsToday => 'Ends today';
+
+  @override
+  String homeEndsOn(String day) {
+    return 'Ends $day';
+  }
+
+  @override
+  String get homeSeeAll => 'See all';
+
+  @override
+  String homeWantToJoin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people want to join',
+      one: '1 person wants to join',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loginWelcome => 'Welcome to Repsi';
+
+  @override
+  String get loginOwnerSub =>
+      'Sign in to run your gym, studio or fitness business. Staff and trainers too.';
+
+  @override
+  String get loginPersonSub =>
+      'Sign in to train on your own or where you are a member.';
+
+  @override
+  String get loginMobileSub =>
+      'We send a 6-digit code to your number on WhatsApp.';
+
+  @override
+  String get loginNewOwner =>
+      'New here? Just continue, then add your business. It takes about 3 minutes.';
+
+  @override
+  String get loginNewPerson =>
+      'New here? Just continue. Your free account is ready in a minute.';
+
+  @override
+  String get signupOwnerTitle => 'Create your business account';
+
+  @override
+  String get signupOwnerText =>
+      'Start with your account. Next you add your gym, studio or fitness business; it takes about 3 minutes.';
+
+  @override
+  String get signupPersonTitle => 'Create your free account';
+
+  @override
+  String get signupPersonText =>
+      'Track workouts, runs, steps and meals. No membership needed.';
 }

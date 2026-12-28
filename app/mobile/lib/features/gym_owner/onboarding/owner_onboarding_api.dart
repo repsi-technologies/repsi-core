@@ -97,7 +97,7 @@ class OwnerOnboardingApi {
         return OwnerOnboardingState.fromJson(Map<String, dynamic>.from(res.data as Map));
       });
 
-  /// Invites someone as a trainer by the REPSI ID on their profile. Returns their name when known.
+  /// Invites someone as a trainer by the Repsi ID on their profile. Returns their name when known.
   Future<String?> inviteTrainer(String repId) => _call(() async {
         final res = await _client.post('/invitations/invite-by-rep-id', data: {'rep_id': repId, 'role': 'trainer'});
         final data = res.data;
@@ -105,11 +105,11 @@ class OwnerOnboardingApi {
       });
 
   /// Sends a WhatsApp code to [phone] so it can be linked to the signed-in account.
-  Future<void> requestPhoneOtp(String phone) =>
-      _call(() => _client.post('/auth/me/phone/request-otp', data: {'phone': phone, 'country': 'IN'}));
+  Future<void> requestPhoneOtp(String phone, String country) =>
+      _call(() => _client.post('/auth/me/phone/request-otp', data: {'phone': phone, 'country': country}));
 
-  Future<void> verifyPhone(String phone, String code) =>
-      _call(() => _client.post('/auth/me/phone/verify', data: {'phone': phone, 'country': 'IN', 'code': code}));
+  Future<void> verifyPhone(String phone, String code, String country) =>
+      _call(() => _client.post('/auth/me/phone/verify', data: {'phone': phone, 'country': country, 'code': code}));
 
   Future<void> requestEmailOtp() => _call(() => _client.post('/auth/me/email/request-otp'));
 

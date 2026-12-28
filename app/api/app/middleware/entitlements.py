@@ -3,7 +3,6 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.saas_catalog import ADDONS
 from app.middleware.tenant import get_current_tenant, TenantContext
 from app.services.billing import BillingService
 from app.models.billing import SubscriptionStatus
@@ -105,7 +104,7 @@ def require_feature(feature_key: str):
 
 
 def has_addon(db: Session, workspace_id: Optional[str], feature_key: str) -> bool:
-    """Whether a gym may use a tool sold as an extra. Always true while online billing is off."""
+    """Whether a gym may use a tool: its plan has it and no super admin has turned it off."""
     tool = tool_access.FEATURE_TOOLS.get(feature_key)
     if tool and tool_access.is_off(db, workspace_id, tool):
         return False  # a super admin's block wins over the plan
@@ -114,14 +113,14 @@ def has_addon(db: Session, workspace_id: Optional[str], feature_key: str) -> boo
 
 
 def require_addon(feature_key: str):
-    """Gate for tools sold as extras (CRM, website, classes...): blocks changes, never reading, so dropping
-    an extra doesn't hide or delete what the gym already recorded. Off while online billing is off, when
-    every gym keeps these tools as before."""
+    """Gate for the larger tools (CRM, website, classes...): blocks changes, never reading, so losing a tool
+    doesn't hide or delete what the gym already recorded."""
     def dependency(request: Request, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
         if (request.method in ("GET", "HEAD", "OPTIONS") or tenant.role == "SUPER_ADMIN"
                 or has_addon(db, tenant.workspace_id, feature_key)):
             return True
-        name = next((a["name"] for a in ADDONS.values() if feature_key in a.get("features", ())), "This tool")
+        tool = tool_access.FEATURE_TOOLS.get(feature_key)
+        name = tool_access.label(tool) if tool else "This tool"
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={
             "error_code": "FEATURE_NOT_IN_PLAN",
             "required_feature": feature_key,

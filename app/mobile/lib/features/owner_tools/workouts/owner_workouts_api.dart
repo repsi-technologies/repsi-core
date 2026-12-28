@@ -44,7 +44,7 @@ class OwnerWorkoutsApi {
     return GymProgram.fromJson(res.data!);
   }
 
-  /// GET /fitness/exercises (ExerciseListResponse): REPSI's exercises plus this gym's own.
+  /// GET /fitness/exercises (ExerciseListResponse): Repsi's exercises plus this gym's own.
   Future<({List<GymExercise> items, int total})> exercises({
     String search = '',
     String? category,

@@ -15,7 +15,7 @@ import '../../../core/providers/api_provider.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_card.dart';
 
-/// Sponsored partner offers. REPSI never takes payment here: tapping opens the partner's own store.
+/// Sponsored partner offers. Repsi never takes payment here: tapping opens the partner's own store.
 /// Key: "category|merchant|search" (empty parts mean "any").
 final shopOffersProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String?>((ref, key) async {
   ref.smooth();
@@ -49,7 +49,7 @@ const _categories = <(String?, String)>[
   ('supplements', 'Supplements'),
   ('pre_workout', 'Pre-workout'),
   ('smartwatches', 'Smartwatches'),
-  ('accessories', 'Gym accessories'),
+  ('accessories', 'Training accessories'),
   ('equipment', 'Equipment'),
   ('nutrition', 'Nutrition'),
   ('apparel', 'Apparel'),
@@ -119,7 +119,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xxl),
           children: [
             Text(
-              'Hand-picked deals from our partners. You buy on their store — REPSI never asks for payment.',
+              'Hand-picked deals from our partners. You buy on their store — Repsi never asks for payment.',
               style: AppTypography.bodySmall.copyWith(color: p.textSecondary),
             ),
             const SizedBox(height: AppSpacing.md),

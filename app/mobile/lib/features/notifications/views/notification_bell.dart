@@ -56,7 +56,7 @@ class _NotificationAlertsHostState extends ConsumerState<NotificationAlertsHost>
   @override
   void initState() {
     super.initState();
-    // Phones: ask once (Android 13+) so alerts reach the notification shade while REPSI is in the
+    // Phones: ask once (Android 13+) so alerts reach the notification shade while Repsi is in the
     // background. Browsers only allow the prompt on a tap (the bell does that).
     if (!kIsWeb) Future.microtask(requestSystemAlertPermission);
   }

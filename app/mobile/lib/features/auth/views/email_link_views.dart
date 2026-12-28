@@ -152,7 +152,7 @@ class _AcceptInviteViewState extends ConsumerState<AcceptInviteView> {
           subtitle: i == null
               ? null
               : Text([
-                  '${i['invited_by_name'] ?? 'The gym'} invited you as ${'${i['role']}'.toLowerCase()}.',
+                  '${i['invited_by_name'] ?? 'A fitness business'} invited you as ${'${i['role']}'.toLowerCase()}.',
                   if (branches.isNotEmpty) 'Branch: $branches.',
                 ].join(' ')),
         ),
@@ -179,7 +179,7 @@ class _AcceptInviteViewState extends ConsumerState<AcceptInviteView> {
             child: const Text('Use a different account'),
           ),
         ] else if (i != null && i['account_exists'] == true) ...[
-          Text('${i['email']} already has a REPSI account.'),
+          Text('${i['email']} already has a Repsi account.'),
           const SizedBox(height: AppSpacing.lg),
           RepsiButton(text: 'Sign in to accept', isFullWidth: true, onPressed: _signIn),
         ] else if (i != null) ...[

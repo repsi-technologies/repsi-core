@@ -21,7 +21,7 @@ export function WhatsAppCta() {
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={t("whatsapp.chat_label", "Chat with REPSI on WhatsApp")}
+      aria-label={t("whatsapp.chat_label", "Chat with Repsi on WhatsApp")}
       data-scrolled={scrolled}
       className="max-sm:data-[scrolled=false]:invisible fixed bottom-6 right-6 z-40 max-lg:[body:has([data-plan-bar])_&]:bottom-20 group flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-md transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2"
     >

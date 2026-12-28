@@ -7,7 +7,7 @@ from app.core.database import get_db
 from app.middleware.tenant import get_current_tenant, TenantContext
 from app.middleware.entitlements import check_trainer_capacity, require_feature
 from app.core.permissions import require_permission
-from app.core.phone import normalize_phone
+from app.core.phone import normalize_phone, workspace_country
 from app.models.trainer import (
     Trainer,
     TrainerStatus,
@@ -78,13 +78,14 @@ def create_trainer(
     clean_phone = data.phone.strip() if data.phone else None
 
     # One trainer per person in a gym, whichever detail was typed.
-    phone_key = normalize_phone(clean_phone, "IN") or clean_phone
+    country = workspace_country(db, tenant.workspace_id)
+    phone_key = normalize_phone(clean_phone, country) or clean_phone
     for t in db.query(Trainer).filter(
         Trainer.workspace_id == tenant.workspace_id, Trainer.status != TrainerStatus.REMOVED
     ):
         if clean_email and (t.email or "").lower() == clean_email:
             raise HTTPException(status_code=400, detail="Trainer with this email already exists.")
-        if phone_key and t.phone and (normalize_phone(t.phone, "IN") or t.phone) == phone_key:
+        if phone_key and t.phone and (normalize_phone(t.phone, country) or t.phone) == phone_key:
             raise HTTPException(status_code=400, detail="Trainer with this mobile number already exists.")
 
     # Link an account that has proven this number or email. Otherwise no login is made here: the account

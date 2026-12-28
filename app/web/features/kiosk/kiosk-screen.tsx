@@ -155,7 +155,7 @@ export function KioskScreen() {
     return (
       <Frame>
         <div className="m-auto max-w-md space-y-4 text-center">
-          <TabletSmartphone className="mx-auto h-12 w-12 text-[#FF9A6E]" aria-hidden />
+          <TabletSmartphone className="mx-auto h-12 w-12 text-[#FF8F63]" aria-hidden />
           <h1 className="font-display text-4xl">This tablet isn&apos;t set up</h1>
           <p className="text-lg text-white/70">In REPSI, open Attendance, then Check-in tablets, and add a tablet. Open the link it gives you on this device.</p>
         </div>
@@ -175,7 +175,7 @@ export function KioskScreen() {
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <p className="text-xl tabular-nums text-white/70">{clock}</p>
-          <button type="button" aria-label="Full screen" className="p-3 text-white/70 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-[#FF6A2B]"
+          <button type="button" aria-label="Full screen" className="p-3 text-white/70 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
             onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})}>
             <Maximize className="h-5 w-5" />
           </button>
@@ -190,12 +190,12 @@ export function KioskScreen() {
             </h1>
             <p className="text-lg text-white/70">{leaving ? "Enter your mobile number to check out." : "Enter your mobile number to check in."}</p>
             <p aria-live="polite" aria-label="Mobile number"
-              className={cn("h-16 truncate border-b-4 text-5xl font-semibold tabular-nums tracking-wider", digits ? "border-[#FF6A2B]" : "border-white/30 text-white/30")}>
+              className={cn("h-16 truncate border-b-4 text-5xl font-semibold tabular-nums tracking-wider", digits ? "border-[#FF5A1F]" : "border-white/30 text-white/30")}>
               {digits ? digits.replace(/^(\d{5})(\d+)$/, "$1 $2") : "00000 00000"}
             </p>
             {offline && <p role="alert" className="text-base font-semibold text-[#FFD9C4]">{offline}</p>}
             <button type="button" onClick={() => { setLeaving((v) => !v); setDigits(""); }}
-              className="inline-flex min-h-12 items-center gap-2 text-base text-white/70 underline underline-offset-4 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-[#FF6A2B]">
+              className="inline-flex min-h-12 items-center gap-2 text-base text-white/70 underline underline-offset-4 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-[#FF5A1F]">
               <LogOut className="h-4 w-4" /> {leaving ? "Check in instead" : "Leaving? Check out"}
             </button>
           </div>
@@ -205,7 +205,7 @@ export function KioskScreen() {
             <PadKey onClick={() => setDigits((v) => v.slice(0, -1))} label="Delete the last digit"><Delete className="h-8 w-8" /></PadKey>
             <PadKey onClick={() => press("0")}>0</PadKey>
             <button type="button" disabled={digits.length < min || busy} onClick={submit}
-              className="font-display flex h-[4.5rem] items-center justify-center rounded-[24px] bg-[#FF6A2B] text-2xl text-[#0F2B2D] outline-none transition-colors hover:bg-[#FF8350] focus-visible:ring-4 focus-visible:ring-white disabled:bg-white/10 disabled:text-white/30 lg:h-24">
+              className="font-display flex h-[4.5rem] items-center justify-center rounded-lg bg-[#FF5A1F] text-2xl text-[#0A0A0A] outline-none transition-colors hover:bg-[#FF7A47] focus-visible:ring-4 focus-visible:ring-white disabled:bg-white/10 disabled:text-white/30 lg:h-24">
               {busy ? <Loader2 className="h-7 w-7 animate-spin" aria-label="Checking" /> : leaving ? "Out" : "Go"}
             </button>
           </div>
@@ -215,14 +215,14 @@ export function KioskScreen() {
           <div className="relative shrink-0">
             {done?.photo_url ? (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={done.photo_url} alt="" className="h-60 w-60 rounded-full object-cover ring-8 ring-[#FF6A2B] sm:h-80 sm:w-80" />
+              <img src={done.photo_url} alt="" className="h-60 w-60 rounded-full object-cover ring-8 ring-[#FF5A1F] sm:h-80 sm:w-80" />
             ) : (
               <div className="font-display flex h-60 w-60 items-center justify-center rounded-full bg-white/10 text-8xl uppercase sm:h-80 sm:w-80">
                 {done?.first_name ? getInitials(done.first_name) : <Hand className="h-24 w-24" aria-hidden />}
               </div>
             )}
             {done && ACCEPTED.has(done.result) && (
-              <span className="absolute bottom-1 right-1 rounded-full bg-[#FF6A2B] p-3 text-[#0F2B2D]"><Check className="h-9 w-9 stroke-[3]" aria-hidden /></span>
+              <span className="absolute bottom-1 right-1 rounded-full bg-[#FF5A1F] p-3 text-[#0A0A0A]"><Check className="h-9 w-9 stroke-[3]" aria-hidden /></span>
             )}
           </div>
           <div role="status" className="min-w-0 space-y-3">
@@ -238,13 +238,13 @@ export function KioskScreen() {
 }
 
 function Frame({ children }: { children: React.ReactNode }) {
-  return <main className="flex min-h-dvh select-none flex-col gap-6 bg-[#0F4A4C] p-5 text-white sm:p-8">{children}</main>;
+  return <main className="flex min-h-dvh select-none flex-col gap-6 bg-[#0A0A0A] p-5 text-white sm:p-8">{children}</main>;
 }
 
 function PadKey({ children, onClick, label }: { children: React.ReactNode; onClick: () => void; label?: string }) {
   return (
     <button type="button" onClick={onClick} aria-label={label}
-      className="flex h-[4.5rem] touch-manipulation items-center justify-center rounded-[24px] bg-white/10 text-4xl font-semibold tabular-nums outline-none transition-colors hover:bg-white/15 focus-visible:ring-4 focus-visible:ring-[#FF6A2B] active:bg-white active:text-[#0F3336] lg:h-24">
+      className="flex h-[4.5rem] touch-manipulation items-center justify-center rounded-lg bg-[#1D1D1D] text-4xl font-semibold tabular-nums outline-none transition-colors hover:bg-[#2A2A2A] focus-visible:ring-4 focus-visible:ring-[#FF5A1F] active:bg-white active:text-[#0A0A0A] lg:h-24">
       {children}
     </button>
   );

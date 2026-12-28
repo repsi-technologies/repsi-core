@@ -135,7 +135,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isAdmin = auth.user?.isSuperadmin == true ||
           role == 'SUPER_ADMIN' ||
           role == 'ADMIN';
-      final isTrainer = role == 'TRAINER' || role == 'STAFF';
+      final isTrainer = role == 'TRAINER';
       final isMember = role == 'USER' || role == 'MEMBER';
 
       // Protect Super Admin routes
@@ -153,6 +153,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               location == RouteNames.operations ||
               location == RouteNames.finance)) {
         return RouteNames.userDashboard;
+      }
+
+      // Front-desk staff have the business's home, members and check-ins. The server refuses the rest.
+      if (role == 'STAFF' &&
+          (location == RouteNames.paymentApprovals ||
+              location == RouteNames.gymJoin ||
+              location == RouteNames.membershipPlans ||
+              location == RouteNames.finance)) {
+        return RouteNames.ownerDashboard;
       }
 
       // If user is trainer, restrict access to owner business/finance routes

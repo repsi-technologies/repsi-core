@@ -33,7 +33,7 @@ class AdminAnalyticsView extends ConsumerWidget {
             children: [
               Text('Revenue', style: AppTypography.heading.copyWith(fontSize: 26, fontWeight: FontWeight.w700, color: p.text)),
               const SizedBox(height: 2),
-              Text('Subscription revenue collected by REPSI, last 12 months.',
+              Text('Subscription revenue collected by Repsi, last 12 months.',
                   style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
               const SizedBox(height: 20),
               revenue.when(

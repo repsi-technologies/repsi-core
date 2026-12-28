@@ -1,7 +1,6 @@
 import '../../personal/views/mode_toggle.dart';
 import '../../owner_tools/owner_tools.dart';
 import '../../owner_tools/finance_tools/owner_finance_tools_api.dart';
-import '../../owner_tools/finance_tools/owner_finance_tools_view.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,23 +11,21 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../shared/models/dashboard_metrics_model.dart';
-import '../../../shared/widgets/photo_banner.dart';
-import '../../../shared/widgets/dash_widgets.dart';
-import '../../../shared/widgets/live_dot.dart';
 import '../../../shared/widgets/repsi_avatar.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
-import '../../../shared/widgets/repsi_payment_badge.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../shared/widgets/scan_art.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../notifications/providers/notification_provider.dart';
 import '../../workspaces/providers/workspace_provider.dart';
 import '../providers/dashboard_provider.dart';
+import 'home_sections.dart';
 import 'owner_search_modal.dart';
+import '../../../core/providers/theme_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../shared/money.dart';
 
-final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
 /// Owner home: today's numbers from /dashboard/metrics, who is in the gym from
 /// /attendance/currently-inside, and alerts built only from those real figures.
@@ -85,7 +82,6 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     avatarUrl: auth.user?.avatarUrl,
                     unread: ref.watch(notificationProvider).unreadCount,
                     onSearch: _openSearch,
-                    metrics: metrics,
                     palette: c,
                   ),
                 ),
@@ -94,7 +90,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxxl),
                 sliver: SliverList.list(
                   children: [
-                    const _TrialBanner(),
+                    if (!_staff) const _TrialBanner(),
                     if (metrics == null && dash.isLoading)
                       ..._loading()
                     else if (metrics == null)
@@ -106,10 +102,10 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                     else
                       LayoutBuilder(
                         builder: (context, box) => box.maxWidth >= 880
-                            ? _desktopGrid(metrics, c, isDark)
+                            ? _desktopGrid(metrics, c)
                             : Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: _phoneColumn(metrics, c, isDark),
+                                children: _phoneColumn(metrics, c),
                               ),
                       ),
                   ],
@@ -122,98 +118,96 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     );
   }
 
+  /// Front-desk staff don't get the owner's tools, approvals or plan reminder.
+  bool get _staff => ref.read(authProvider).user?.isFrontDesk ?? false;
+
   /// Phones: one column, most important first.
-  List<Widget> _phoneColumn(DashboardMetricsModel metrics, _Palette c, bool isDark) => [
+  List<Widget> _phoneColumn(DashboardMetricsModel metrics, _Palette c) => [
         const ModeToggle(minSpaces: 2),
-        _RevenueCard(metrics: metrics, palette: c),
+        HomeStats(metrics: metrics),
+        ..._attention(metrics, c),
+        const SizedBox(height: AppSpacing.xl),
+        _QuickActions(palette: c, staff: _staff),
+        const SizedBox(height: AppSpacing.lg),
+        const PaymentsDueCard(),
         const SizedBox(height: AppSpacing.md),
-        _DuesCard(palette: c),
-        ..._attention(metrics, c, isDark),
-        const SizedBox(height: AppSpacing.xl),
-        _QuickActions(palette: c),
-        const SizedBox(height: AppSpacing.xl),
-        _InsideNowSection(palette: c),
-        const SizedBox(height: AppSpacing.xl),
+        CheckinsByHourCard(metrics: metrics),
+        const SizedBox(height: AppSpacing.md),
+        PlansEndingCard(metrics: metrics),
+        const SizedBox(height: AppSpacing.md),
+        const JustCheckedInCard(),
+        const SizedBox(height: AppSpacing.md),
         _StatGrid(metrics: metrics, palette: c),
         const SizedBox(height: AppSpacing.xxl),
         _SectionTitle(context.l10n.checkIns, trailing: metrics.checkinsThisWeek > 0 ? context.l10n.dashPeakHour(metrics.attendancePeakHour) : null, palette: c),
         _AttendanceChart(points: metrics.attendanceChart, palette: c),
         _BirthdaysSection(people: metrics.birthdaysToday, palette: c),
         _MembersSection(breakdown: metrics.breakdown, palette: c),
-        const SizedBox(height: AppSpacing.xxl),
-        _SectionTitle(context.l10n.gymManage, palette: c),
-        _ManageGrid(palette: c),
+        if (!_staff) ...[
+          const SizedBox(height: AppSpacing.xxl),
+          _SectionTitle(context.l10n.gymManage, palette: c),
+          _ManageGrid(palette: c),
+        ],
       ];
 
-  /// Desktop: money and trends on the left, today and actions on the right, so the whole day
-  /// fits on one screen instead of a phone column stretched across a monitor.
-  Widget _desktopGrid(DashboardMetricsModel metrics, _Palette c, bool isDark) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const ModeToggle(minSpaces: 2),
-                _RevenueCard(metrics: metrics, palette: c),
-                const SizedBox(height: AppSpacing.xxl),
-                _SectionTitle(context.l10n.checkIns,
-                    trailing: metrics.checkinsThisWeek > 0 ? context.l10n.dashPeakHour(metrics.attendancePeakHour) : null, palette: c),
-                _AttendanceChart(points: metrics.attendanceChart, palette: c),
-                _MembersSection(breakdown: metrics.breakdown, palette: c),
-                const SizedBox(height: AppSpacing.xxl),
-                _InsideNowSection(palette: c),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xxl),
-          Expanded(
-            flex: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _DuesCard(palette: c),
-                const SizedBox(height: AppSpacing.md),
-                _StatGrid(metrics: metrics, palette: c),
-                ..._attention(metrics, c, isDark),
-                const SizedBox(height: AppSpacing.xxl),
-                _QuickActions(palette: c),
-                _BirthdaysSection(people: metrics.birthdaysToday, palette: c),
-                const SizedBox(height: AppSpacing.xxl),
-                _SectionTitle(context.l10n.gymManage, palette: c),
-                _ManageGrid(palette: c),
-              ],
-            ),
-          ),
-        ],
-      );
+  /// Computers and tablets on their side: the four figures across the top, then what needs doing on
+  /// the left and today on the right, in rows that line up.
+  Widget _desktopGrid(DashboardMetricsModel metrics, _Palette c) {
+    Widget pair(Widget left, Widget right) => IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(flex: 3, child: left),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(flex: 2, child: right),
+          ]),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const ModeToggle(minSpaces: 2),
+      HomeStats(metrics: metrics),
+      ..._attention(metrics, c),
+      const SizedBox(height: AppSpacing.lg),
+      pair(const PaymentsDueCard(), CheckinsByHourCard(metrics: metrics)),
+      const SizedBox(height: AppSpacing.lg),
+      pair(PlansEndingCard(metrics: metrics), const JustCheckedInCard()),
+      const SizedBox(height: AppSpacing.lg),
+      _StatGrid(metrics: metrics, palette: c),
+      const SizedBox(height: AppSpacing.xxl),
+      _QuickActions(palette: c, staff: _staff),
+      const SizedBox(height: AppSpacing.xxl),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          flex: 3,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _SectionTitle(context.l10n.checkIns,
+                trailing: metrics.checkinsThisWeek > 0 ? context.l10n.dashPeakHour(metrics.attendancePeakHour) : null, palette: c),
+            _AttendanceChart(points: metrics.attendanceChart, palette: c),
+            _MembersSection(breakdown: metrics.breakdown, palette: c),
+          ]),
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(
+          flex: 2,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (!_staff) ...[
+              _SectionTitle(context.l10n.gymManage, palette: c),
+              _ManageGrid(palette: c),
+            ],
+            _BirthdaysSection(people: metrics.birthdaysToday, palette: c),
+          ]),
+        ),
+      ]),
+    ]);
+  }
 
-  List<Widget> _attention(DashboardMetricsModel metrics, _Palette c, bool isDark) => [
-        if (metrics.expiringMemberships > 0 || metrics.pendingJoinRequests > 0) ...[
-          const SizedBox(height: AppSpacing.xxl),
-          _SectionTitle(context.l10n.needsAttention, palette: c),
-        ],
-        if (metrics.pendingJoinRequests > 0) ...[
+  /// People waiting for an answer. Plans that are ending have their own card.
+  List<Widget> _attention(DashboardMetricsModel metrics, _Palette c) => [
+        if (metrics.pendingJoinRequests > 0 && !_staff) ...[
+          const SizedBox(height: AppSpacing.lg),
           _AttentionRow(
             icon: Icons.how_to_reg_rounded,
-            tone: AppColors.primary,
-            title: metrics.pendingJoinRequests == 1
-                ? '1 person wants to join'
-                : '${metrics.pendingJoinRequests} people want to join',
+            tone: c.accentText,
+            title: context.l10n.homeWantToJoin(metrics.pendingJoinRequests),
             subtitle: context.l10n.uiReviewJoin,
             onTap: () => context.push(RouteNames.gymJoin),
-            palette: c,
-          ),
-          if (metrics.expiringMemberships > 0) const SizedBox(height: AppSpacing.sm),
-        ],
-        if (metrics.expiringMemberships > 0) ...[
-          _AttentionRow(
-            icon: Icons.event_busy_rounded,
-            tone: isDark ? AppColors.darkWarning : context.palette.warning,
-            title: context.l10n.dashExpiringSoon(metrics.expiringMemberships),
-            subtitle: context.l10n.remindToRenew,
-            onTap: () => context.go(RouteNames.members),
             palette: c,
           ),
         ],
@@ -257,24 +251,22 @@ class _Surface extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: palette.dark ? Border.all(color: palette.border) : null,
+        border: Border.all(color: palette.border),
       ),
       child: child,
     );
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   final String gymName;
   final String userName;
   final String? avatarUrl;
   final int unread;
   final VoidCallback onSearch;
-  final DashboardMetricsModel? metrics;
   final _Palette palette;
 
   const _Header({
-    this.metrics,
     required this.gymName,
     required this.userName,
     required this.avatarUrl,
@@ -284,48 +276,51 @@ class _Header extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final now = DateTime.now();
     final greeting = now.hour < 12 ? context.l10n.greetingMorning : (now.hour < 17 ? context.l10n.greetingAfternoon : context.l10n.greetingEvening);
     final first = userName.trim().split(' ').first;
-    const onPhoto = Colors.white;
-    return PhotoBanner(
-      photo: 'assets/images/banner_owner.webp',
-      alignment: const Alignment(0, -0.1),
-      minHeight: MediaQuery.sizeOf(context).width >= 1024 ? 132 : 104,
-      padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                first.isEmpty
-                    ? context.l10n.dashGreetingLine(greeting, DateFormat('EEE d MMM', L10n.localeName).format(now))
-                    : context.l10n.dashGreetingNameLine(greeting, first, DateFormat('EEE d MMM', L10n.localeName).format(now)),
+    final desktop = MediaQuery.sizeOf(context).width >= 1024;
+    final day = DateFormat(desktop ? 'EEEE d MMMM' : 'EEE d MMM', L10n.localeName).format(now);
+    return Row(children: [
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Semantics(
+            header: true,
+            child: Text(gymName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary),
-              ),
-            ],
+                style: AppTypography.heading.copyWith(color: palette.text, fontSize: desktop ? 30 : 23)),
           ),
-        ),
+          const SizedBox(height: 2),
+          Text(first.isEmpty ? context.l10n.dashGreetingLine(greeting, day) : context.l10n.dashGreetingNameLine(greeting, first, day),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption.copyWith(color: palette.secondary, fontSize: desktop ? 15 : 13)),
+        ]),
+      ),
+      // The side menu already has the light and dark switch on wider screens.
+      if (MediaQuery.sizeOf(context).width < 768)
         IconButton(
-          tooltip: context.l10n.commonSearch,
-          onPressed: onSearch,
-          icon: const Icon(Icons.search_rounded, color: onPhoto),
+          tooltip: palette.dark ? context.l10n.themeLight : context.l10n.themeDark,
+          onPressed: () => ref.read(themeNotifierProvider.notifier).setTheme(palette.dark ? AppThemeMode.light : AppThemeMode.dark),
+          icon: Icon(palette.dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined, color: palette.text),
         ),
-        IconButton(
-          tooltip: unread > 0 ? context.l10n.dashNotificationsUnread(unread) : context.l10n.commonNotifications,
-          onPressed: () => context.push(RouteNames.notifications),
-          icon: Badge(
-            isLabelVisible: unread > 0,
-            label: Text(unread > 9 ? '9+' : '$unread'),
-            child: const Icon(Icons.notifications_none_rounded, color: onPhoto),
-          ),
+      IconButton(
+        tooltip: context.l10n.commonSearch,
+        onPressed: onSearch,
+        icon: Icon(Icons.search_rounded, color: palette.text),
+      ),
+      IconButton(
+        tooltip: unread > 0 ? context.l10n.dashNotificationsUnread(unread) : context.l10n.commonNotifications,
+        onPressed: () => context.push(RouteNames.notifications),
+        icon: Badge(
+          isLabelVisible: unread > 0,
+          label: Text(unread > 9 ? '9+' : '$unread'),
+          child: Icon(Icons.notifications_none_rounded, color: palette.text),
         ),
+      ),
+      if (desktop)
         Semantics(
           button: true,
           label: context.l10n.accountAndSettings,
@@ -334,72 +329,12 @@ class _Header extends StatelessWidget {
             customBorder: const CircleBorder(),
             child: Padding(
               padding: const EdgeInsets.all(6),
-              child: RepsiAvatar(name: userName, imageUrl: avatarUrl, size: 34),
+              child: RepsiAvatar(name: userName, imageUrl: avatarUrl, size: 36),
             ),
           ),
         ),
-        ]),
-        const SizedBox(height: 2),
-        Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: Semantics(
-            header: true,
-            child: Text(
-              gymName,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.heading.copyWith(color: onPhoto, fontSize: 24, height: 1.15, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ),
-        if (metrics != null) ...[
-          const SizedBox(height: 22),
-          _LiveCount(metrics!),
-        ],
-      ]),
-    );
+    ]);
   }
-}
-
-/// "34 in the gym now", on the photo at the top. The dot breathes while people are inside.
-class _LiveCount extends StatelessWidget {
-  final DashboardMetricsModel metrics;
-  const _LiveCount(this.metrics);
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        label: '${context.l10n.commonInTheGymNow}: ${metrics.insideNow}. ${context.l10n.checkInsToday}: ${metrics.todayAttendance}',
-        excludeSemantics: true,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          AnimatedCount(
-            value: metrics.insideNow,
-            style: AppTypography.display.copyWith(
-                fontSize: 52, height: 1, color: Colors.white, fontFeatures: const [FontFeature.tabularFigures()]),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  LiveDot(on: metrics.insideNow > 0),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(context.l10n.commonInTheGymNow,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
-                  ),
-                ]),
-                Text('${context.l10n.checkInsToday}: ${metrics.todayAttendance}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(color: AppColors.inkTextSecondary)),
-              ]),
-            ),
-          ),
-        ]),
-      );
 }
 
 class _TrialBanner extends ConsumerWidget {
@@ -438,172 +373,7 @@ class _TrialBanner extends ConsumerWidget {
   }
 }
 
-/// What members owe the gym right now (open invoices plus unbilled membership fees), from
-/// `/payments/dues/outstanding`. Tapping opens the dues list, where reminders are one tap away.
-class _DuesCard extends ConsumerWidget {
-  final _Palette palette;
-  const _DuesCard({required this.palette});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final dues = ref.watch(ownerDuesProvider);
-    // Staff without payments access get a 403: show nothing rather than an error card.
-    final summary = dues.valueOrNull;
-    if (summary == null) return const SizedBox.shrink();
-    final members = summary.items.map((d) => d.memberId).toSet().length;
-    final overdue = summary.byAge.entries.where((e) => e.key != 'current').fold<double>(0, (s, e) => s + e.value);
-    final clear = summary.total <= 0;
-    final accent = clear ? palette.success : (palette.dark ? AppColors.darkWarning : AppColors.warning);
-    return Semantics(
-      button: true,
-      label: clear ? context.l10n.uiNoFeesDue : context.l10n.uiFeesDueFrom(_inr.format(summary.total), '$members'),
-      child: _Surface(
-        palette: palette,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusTile),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const OwnerFinanceToolsView(openDues: true)),
-          ),
-          child: ExcludeSemantics(
-            child: Row(children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
-                child: Icon(clear ? Icons.check_circle_outline_rounded : Icons.account_balance_wallet_outlined,
-                    color: accent, size: 20),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(context.l10n.feesOwed, style: AppTypography.caption.copyWith(color: palette.secondary)),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      _inr.format(summary.total),
-                      style: AppTypography.tabularNumber(fontSize: 22, fontWeight: FontWeight.w700, color: palette.text),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    clear
-                        ? context.l10n.uiEveryonePaid
-                        : '$members ${members == 1 ? 'member' : 'members'}'
-                            '${overdue > 0 ? ' · ${_inr.format(overdue)} overdue' : ''}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(color: overdue > 0 ? palette.error : palette.secondary),
-                  ),
-                ]),
-              ),
-              Icon(Icons.chevron_right_rounded, color: palette.secondary),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RevenueCard extends StatelessWidget {
-  final DashboardMetricsModel metrics;
-  final _Palette palette;
-
-  const _RevenueCard({required this.metrics, required this.palette});
-
-  @override
-  Widget build(BuildContext context) {
-    final growth = metrics.revenueGrowthPct;
-    final up = growth >= 0;
-    final bars = metrics.revenueChart.length > 12
-        ? metrics.revenueChart.sublist(metrics.revenueChart.length - 12)
-        : metrics.revenueChart;
-    final maxV = bars.fold<double>(0, (m, p) => p.value > m ? p.value : m);
-    // Nothing earned last month: a percentage would be meaningless (it read "0.0%").
-    final compare = bars.length < 2 || bars[bars.length - 2].value > 0;
-    return Semantics(
-      label: !compare
-          ? '${context.l10n.revenueThisMonth}: ${_inr.format(metrics.monthlyRevenue)}'
-          : up
-          ? context.l10n.dashRevenueSemantics(_inr.format(metrics.monthlyRevenue), growth.abs().toStringAsFixed(1))
-          : context.l10n.dashRevenueSemanticsDown(_inr.format(metrics.monthlyRevenue), growth.abs().toStringAsFixed(1)),
-      child: _Surface(
-        palette: palette,
-        child: ExcludeSemantics(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.l10n.revenueThisMonth, style: AppTypography.caption.copyWith(color: palette.secondary)),
-                    const SizedBox(height: AppSpacing.xs),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: CountUp(
-                        metrics.monthlyRevenue,
-                        format: _inr.format,
-                        style: AppTypography.tabularNumber(fontSize: 32, fontWeight: FontWeight.w700, color: palette.text)
-                            .copyWith(letterSpacing: -0.8),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    if (!compare)
-                      Text(context.l10n.uiNothingLastMonth, style: AppTypography.caption.copyWith(color: palette.secondary))
-                    else Row(
-                      children: [
-                        Icon(up ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-                            size: 16, color: up ? palette.success : palette.error),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            context.l10n.dashVsLastMonth(growth.abs().toStringAsFixed(1)),
-                            style: AppTypography.caption.copyWith(
-                              color: up ? palette.success : palette.error,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              if (bars.length >= 2 && maxV > 0)
-                SizedBox(
-                  width: 96,
-                  height: 52,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (var i = 0; i < bars.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 3),
-                        Expanded(
-                          child: Container(
-                            height: 6 + 46 * (bars[i].value / maxV),
-                            decoration: BoxDecoration(
-                              color: i == bars.length - 1 ? AppColors.primary : AppColors.primary.withValues(alpha: 0.28),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Four numbers an owner checks daily, two per row.
+/// Members and visits: three smaller figures under the main ones.
 class _StatGrid extends StatelessWidget {
   final DashboardMetricsModel metrics;
   final _Palette palette;
@@ -620,7 +390,10 @@ class _StatGrid extends StatelessWidget {
             label: '$label: $value',
             child: Material(
               color: palette.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                side: BorderSide(color: palette.border),
+              ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => context.go(route),
@@ -635,7 +408,7 @@ class _StatGrid extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              NumberFormat.decimalPattern('en_IN').format(value),
+                              Money.count(value),
                               maxLines: 1,
                               style: AppTypography.tabularNumber(fontSize: 24, fontWeight: FontWeight.w700, color: palette.text),
                             ),
@@ -652,40 +425,33 @@ class _StatGrid extends StatelessWidget {
           ),
         );
     const gap = SizedBox(width: AppSpacing.md);
-    return Column(children: [
-      IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          cell(Icons.groups_rounded, metrics.activeMembers, context.l10n.activeMembers, RouteNames.members),
-          gap,
-          cell(Icons.event_repeat_rounded, metrics.expiringMemberships, context.l10n.renewalsDue, RouteNames.members),
-        ]),
-      ),
-      const SizedBox(height: AppSpacing.md),
-      IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          cell(Icons.person_add_alt_rounded, metrics.newMembersThisMonth, context.l10n.newThisMonth, RouteNames.members),
-          gap,
-          cell(
-            Icons.calendar_view_week_rounded,
-            metrics.checkinsThisWeek,
-            context.l10n.uiCheckins7,
-            RouteNames.operations,
-            badge: trend == null
-                ? null
-                : Text('${up ? '↑' : '↓'}${trend.abs().round()}%',
-                    style: AppTypography.caption
-                        .copyWith(color: up ? palette.success : palette.error, fontWeight: FontWeight.w700)),
-          ),
-        ]),
-      ),
-    ]);
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        cell(Icons.groups_rounded, metrics.activeMembers, context.l10n.activeMembers, RouteNames.members),
+        gap,
+        cell(Icons.person_add_alt_rounded, metrics.newMembersThisMonth, context.l10n.newThisMonth, RouteNames.members),
+        gap,
+        cell(
+          Icons.calendar_view_week_rounded,
+          metrics.checkinsThisWeek,
+          context.l10n.uiCheckins7,
+          RouteNames.operations,
+          badge: trend == null
+              ? null
+              : Text('${up ? '+' : '-'}${trend.abs().round()}%',
+                  style: AppTypography.caption
+                      .copyWith(color: up ? palette.success : palette.error, fontWeight: FontWeight.w700)),
+        ),
+      ]),
+    );
   }
 }
 
 class _QuickActions extends StatelessWidget {
   final _Palette palette;
+  final bool staff;
 
-  const _QuickActions({required this.palette});
+  const _QuickActions({required this.palette, this.staff = false});
 
   static List<String> _labelLines(String label) {
     final cut = label.indexOf(' ');
@@ -697,9 +463,9 @@ class _QuickActions extends StatelessWidget {
     final actions = [
       (Icons.person_add_alt_1_rounded, context.l10n.addMember, () => context.push(RouteNames.addMember)),
       (Icons.how_to_reg_rounded, context.l10n.commonAttendance, () => context.go(RouteNames.operations)),
-      (Icons.payments_rounded, context.l10n.commonPayments, () => context.go(RouteNames.finance)),
+      if (!staff) (Icons.payments_rounded, context.l10n.commonPayments, () => context.go(RouteNames.finance)),
       (Icons.groups_rounded, context.l10n.commonMembers, () => context.go(RouteNames.members)),
-      (Icons.qr_code_2_rounded, context.l10n.joinQrShort, () => context.push(RouteNames.gymJoin)),
+      if (!staff) (Icons.qr_code_2_rounded, context.l10n.joinQrShort, () => context.push(RouteNames.gymJoin)),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -774,7 +540,7 @@ class _ManageGrid extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppSpacing.radiusDefault),
-                      border: palette.dark ? Border.all(color: palette.border) : null,
+                      border: Border.all(color: palette.border),
                     ),
                     child: Row(children: [
                       Icon(t.icon, size: 20, color: palette.accentText),
@@ -800,7 +566,7 @@ class _ManageGrid extends StatelessWidget {
       });
 }
 
-/// Members whose birthday is today. REPSI wishes them in the app; a call is the owner's.
+/// Members whose birthday is today. Repsi wishes them in the app; a call is the owner's.
 class _BirthdaysSection extends StatelessWidget {
   final List<BirthdayPerson> people;
   final _Palette palette;
@@ -959,7 +725,7 @@ class _AttentionRow extends StatelessWidget {
       color: palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        side: palette.dark ? BorderSide(color: palette.border) : BorderSide.none,
+        side: BorderSide(color: palette.border),
       ),
       child: ListTile(
         onTap: onTap,
@@ -1091,97 +857,3 @@ class _AttendanceChart extends StatelessWidget {
   }
 }
 
-class _InsideNowSection extends ConsumerWidget {
-  final _Palette palette;
-
-  const _InsideNowSection({required this.palette});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final inside = ref.watch(currentlyInsideProvider);
-    final count = inside.valueOrNull?.length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionTitle(context.l10n.commonInTheGymNow, trailing: count == null ? null : context.l10n.dashCheckedInCount(count), palette: palette),
-        inside.when(
-          loading: () => Column(children: [for (var i = 0; i < 3; i++) RepsiSkeleton.memberListItem()]),
-          error: (_, __) => _Surface(
-            palette: palette,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(context.l10n.errorLoadCheckedIn,
-                      style: AppTypography.bodySmall.copyWith(color: palette.secondary)),
-                ),
-                TextButton(onPressed: () => ref.invalidate(currentlyInsideProvider), child: Text(context.l10n.commonRetry)),
-              ],
-            ),
-          ),
-          data: (people) {
-            if (people.isEmpty) {
-              return _Surface(
-                palette: palette,
-                child: Row(
-                  children: [
-                    Icon(Icons.door_front_door_outlined, color: palette.secondary),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(context.l10n.commonNoOneCheckedIn,
-                          style: AppTypography.bodySmall.copyWith(color: palette.secondary)),
-                    ),
-                  ],
-                ),
-              );
-            }
-            final shown = people.take(5).toList();
-            return _Surface(
-              palette: palette,
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  for (var i = 0; i < shown.length; i++) ...[
-                    if (i > 0) Divider(height: 1, indent: 64, color: palette.border),
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                      leading: RepsiAvatar(name: shown[i].name, imageUrl: shown[i].avatarUrl, size: 44),
-                      title: Text(shown[i].name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall.copyWith(color: palette.text, fontWeight: FontWeight.w600)),
-                      subtitle: Text(
-                        [
-                          if (shown[i].personType != 'member') context.l10n.commonStaff else if (shown[i].planName != null) shown[i].planName!,
-                          context.l10n.dashInSince(DateFormat.jm().format(shown[i].checkInTime)),
-                        ].join(' · '),
-                        style: AppTypography.caption.copyWith(color: palette.secondary),
-                      ),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          if (shown[i].payment != null) RepsiPaymentBadge(shown[i].payment),
-                          Text(shown[i].duration,
-                              style: AppTypography.tabularNumber(
-                                  fontSize: 13, fontWeight: FontWeight.w500, color: palette.secondary)),
-                        ],
-                      ),
-                    ),
-                  ],
-                  if (people.length > shown.length) ...[
-                    Divider(height: 1, color: palette.border),
-                    TextButton(
-                      onPressed: () => context.go(RouteNames.operations),
-                      style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      child: Text(context.l10n.dashSeeAll(people.length), style: AppTypography.button.copyWith(color: palette.accentText)),
-                    ),
-                  ],
-                ],
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}

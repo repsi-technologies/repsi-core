@@ -5,39 +5,53 @@ import { API, apiToken, bearer, openPay, seed } from "./helpers";
 // Central checkout (repsi.app/pay). The e2e API has SAAS_BILLING_ENABLED=true and no Cashfree credentials,
 // so these cover sign-in, server-side pricing, roles and handoff; a real sandbox payment is a manual check.
 
-test("owner picks extras and the server prices them", async ({ page, request }) => {
+test("owner picks a plan and branches and the server prices them", async ({ page, request }) => {
   await openPay(page, request, seed().accounts.owner);
   await expect(page.getByRole("heading", { name: "Free trial" })).toBeVisible();
   await page.getByRole("link", { name: "Choose a plan" }).click();
   await expect(page).toHaveURL(/\/pay\/subscribe/);
   const plan = page.getByRole("region", { name: "Your plan" });
   await expect(plan.getByRole("button", { name: "Pay ₹299" })).toBeVisible();
+  await expect(page.getByLabel("Number of branches")).toHaveCount(0); // Basic has one branch
 
-  await page.getByRole("checkbox", { name: "CRM and leads" }).check({ force: true });
-  await page.getByRole("button", { name: "Add one: 50 more members" }).click();
-  await page.getByRole("button", { name: "Add one: 50 more members" }).click();
-  await expect(plan).toContainText("150 members");
-  await expect(plan.getByRole("button", { name: "Pay ₹696" })).toBeVisible(); // 299 + 199 + 2 × 99
+  await page.getByRole("radio", { name: "Growth" }).click();
+  await expect(plan.getByRole("button", { name: "Pay ₹499" })).toBeVisible();
+  await page.getByRole("button", { name: "One more branch" }).click();
+  await page.getByRole("button", { name: "One more branch" }).click();
+  await expect(plan).toContainText("1,500 members");
+  await expect(plan.getByRole("button", { name: "Pay ₹1,197" })).toBeVisible(); // 499 + 2 × 349
 
-  await page.getByRole("radio", { name: /1 year/ }).click();
-  await expect(plan.getByRole("button", { name: /Pay ₹5,4/ })).toBeVisible();
+  await page.getByRole("radio", { name: "Yearly" }).click();
+  await expect(plan.getByRole("button", { name: "Pay ₹11,997" })).toBeVisible(); // 4,999 + 2 × 3,499
   await plan.getByRole("button", { name: /^Pay/ }).click();
   // No provider credentials on the e2e stack: the order is refused, nothing is charged.
   await expect(page.getByRole("main").getByRole("alert")).toContainText("not configured");
 });
 
-test("the choice made on the public pricing page reaches checkout", async ({ page, request }) => {
+test("the plan chosen on the public pricing page reaches checkout", async ({ page, request }) => {
   await page.goto("/pricing");
-  await page.getByRole("radio", { name: /Monthly/ }).click();
-  await page.getByRole("checkbox", { name: "Diet plans" }).check({ force: true });
+  await page.getByRole("radio", { name: "Monthly" }).click();
   // Sign-up opens the app; don't leave for the real one in a test.
   await page.route("**/signup*", (route) => route.abort());
-  await page.getByRole("link", { name: "Start 14-day Free Trial" }).click();
+  await page.getByRole("link", { name: "Try Pro free" }).click();
   await openPay(page, request, seed().accounts.owner);
   await expect(page.getByRole("heading", { name: "Free trial" })).toBeVisible(); // signed in before leaving
   await page.goto("/pay/subscribe");
-  await expect(page.getByRole("checkbox", { name: "Diet plans" })).toBeChecked();
-  await expect(page.getByRole("button", { name: "Pay ₹448" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Pro" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Pay ₹999" })).toBeVisible();
+});
+
+test("visitors see prices in their own currency and can change it", async ({ browser }) => {
+  for (const [timezoneId, price] of [["America/New_York", "$39"], ["Europe/London", "£29"], ["Asia/Kolkata", "₹499"]]) {
+    const context = await browser.newContext({ baseURL: "http://localhost:3000", timezoneId });
+    const page = await context.newPage();
+    await page.goto("/pricing");
+    await page.getByRole("radio", { name: "Monthly" }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: "Try Growth free" }).last()).toContainText(price);
+    await page.getByLabel("Currency").selectOption("EUR");
+    await expect(page.getByRole("listitem").filter({ hasText: "Try Growth free" }).last()).toContainText("€35");
+    await context.close();
+  }
 });
 
 test("public pages stay light whatever theme the app uses", async ({ page }) => {
@@ -52,7 +66,7 @@ test("public pages stay light whatever theme the app uses", async ({ page }) => 
 test("signed-out visitors are asked to sign in", async ({ page }) => {
   await page.goto("/pay");
   await expect(page.getByRole("heading", { name: "Sign in to manage billing" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open the REPSI app" })).toHaveAttribute("href", "https://my.repsi.app/settings");
+  await expect(page.getByRole("link", { name: "Open the Repsi app" })).toHaveAttribute("href", "https://my.repsi.app/settings");
 });
 
 test("staff cannot create orders", async ({ request }) => {
@@ -60,7 +74,7 @@ test("staff cannot create orders", async ({ request }) => {
   const token = await apiToken(request, staff);
   const res = await request.post(`${API}/saas-billing/orders`, {
     headers: bearer(token),
-    data: { plan_code: "flex", billing_cycle: "monthly", currency: "INR", idempotency_key: "e2e-staff-attempt" },
+    data: { plan_code: "basic_v2", billing_cycle: "monthly", currency: "INR", idempotency_key: "e2e-staff-attempt" },
   });
   expect(res.status()).toBe(403);
 });

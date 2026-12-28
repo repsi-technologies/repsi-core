@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/routes/route_names.dart';
@@ -20,8 +19,8 @@ import '../../../shared/widgets/repsi_text_field.dart';
 import 'owner_trainers_api.dart';
 import 'owner_widgets.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/money.dart';
 
-final _money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
 const _specializations = [
   'Strength & Conditioning',
@@ -90,7 +89,7 @@ class _OwnerTrainersViewState extends ConsumerState<OwnerTrainersView> {
     final ok = await confirmOwnerAction(
       context,
       title: 'Remove ${trainer.name}?',
-      message: 'They lose access to your gym and their member assignments end. '
+      message: 'They lose access and their member assignments end. '
           'Past sessions and history are kept.',
       confirmLabel: 'Remove trainer',
     );
@@ -313,7 +312,7 @@ class _TrainerCard extends StatelessWidget {
                 Text('${t.clientsCount} ${t.clientsCount == 1 ? 'member' : 'members'}',
                     style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: p.text)),
                 const Spacer(),
-                if (t.hourlyRate > 0) Text('${_money.format(t.hourlyRate)}/hr', style: muted),
+                if (t.hourlyRate > 0) Text('${Money.format(t.hourlyRate)}/hr', style: muted),
               ]),
               if (t.phone.isNotEmpty) ...[
                 const SizedBox(height: 6),
@@ -492,7 +491,7 @@ class _TrainerFormState extends ConsumerState<_TrainerForm> {
             hintText: 'e.g. 800',
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-            prefixIcon: const Padding(padding: EdgeInsets.all(14), child: Text('₹')),
+            prefixIcon: Padding(padding: const EdgeInsets.all(14), child: Text(Money.unit)),
             validator: (v) {
               final s = (v ?? '').trim();
               if (s.isEmpty) return null;

@@ -34,7 +34,7 @@ String homeFor(AuthState auth) {
 
 /// Which sign-up journey the visitor picked: `gym_owner`, `trainer`, `member`, `independent`, or null when they came
 /// through the plain sign-in screen. Null creates an account with no mode, and the router then
-/// asks "How will you use REPSI?" once. Kept across the WhatsApp code and complete-profile
+/// asks "How will you use Repsi?" once. Kept across the WhatsApp code and complete-profile
 /// screens, which navigate on their own.
 String? _signupIntent;
 

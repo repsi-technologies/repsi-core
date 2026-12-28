@@ -115,21 +115,29 @@ class _AttendanceTab extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          RepsiButton(
-            text: context.l10n.checkInMember,
-            isFullWidth: true,
-            leadingIcon: const Icon(Icons.how_to_reg_rounded, size: 20, color: Colors.white),
-            onPressed: () => RepsiBottomSheet.show<void>(context: context, title: context.l10n.commonCheckIn, child: const _CheckInSheet()),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          RepsiButton(
-            text: 'Check-in tablets',
-            isFullWidth: true,
-            variant: RepsiButtonVariant.outline,
-            leadingIcon: Icon(Icons.tablet_android_rounded, size: 20, color: _text(isDark)),
-            onPressed: () =>
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CheckInTabletsView())),
-          ),
+          Builder(builder: (context) {
+            final checkIn = RepsiButton(
+              text: context.l10n.checkInMember,
+              isFullWidth: true,
+              leadingIcon: const Icon(Icons.how_to_reg_rounded, size: 20, color: AppColors.onPrimary),
+              onPressed: () => RepsiBottomSheet.show<void>(context: context, title: context.l10n.commonCheckIn, child: const _CheckInSheet()),
+            );
+            final tablets = RepsiButton(
+              text: 'Check-in tablets',
+              isFullWidth: true,
+              variant: RepsiButtonVariant.outline,
+              leadingIcon: Icon(Icons.tablet_android_rounded, size: 20, color: _text(isDark)),
+              onPressed: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CheckInTabletsView())),
+            );
+            return MediaQuery.sizeOf(context).width >= 700
+                ? Row(children: [
+                    Expanded(child: checkIn),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: tablets),
+                  ])
+                : Column(children: [checkIn, const SizedBox(height: AppSpacing.md), tablets]);
+          }),
           const SizedBox(height: AppSpacing.xxl),
           Text(context.l10n.commonInTheGymNow, style: AppTypography.sectionHeading.copyWith(color: _text(isDark), fontSize: 17)),
           const SizedBox(height: AppSpacing.md),
@@ -377,7 +385,7 @@ class _LeadsTabState extends ConsumerState<_LeadsTab> {
                 labelStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w600, color: selected ? AppColors.onPrimary : _text(isDark)),
                 backgroundColor: _surface(isDark),
                 side: BorderSide(color: selected ? AppColors.primary : _border(isDark)),
-                shape: const StadiumBorder(),
+                shape: AppSpacing.buttonShape,
               );
             },
           ),

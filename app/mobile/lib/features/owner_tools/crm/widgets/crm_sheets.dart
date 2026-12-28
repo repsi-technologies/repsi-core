@@ -14,6 +14,7 @@ import '../../../../shared/widgets/repsi_text_field.dart';
 import '../data/crm_api.dart';
 import 'crm_widgets.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../shared/money.dart';
 
 /// Keeps a sheet's form scrollable above the keyboard on short phones.
 class _SheetScroll extends StatelessWidget {
@@ -200,7 +201,7 @@ class _AddLeadFormState extends ConsumerState<_AddLeadForm> {
             controller: _value,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-            prefixIcon: const Padding(padding: EdgeInsets.all(14), child: Text('₹')),
+            prefixIcon: Padding(padding: const EdgeInsets.all(14), child: Text(Money.unit)),
             validator: (v) {
               final s = (v ?? '').trim();
               if (s.isEmpty) return null;
@@ -459,7 +460,7 @@ class _LeadDetailState extends ConsumerState<_LeadDetail> {
           key: formKey,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text(
-              'If a member with this phone or email already exists, the lead is linked to them. Otherwise REPSI '
+              'If a member with this phone or email already exists, the lead is linked to them. Otherwise Repsi '
               'creates the member and their app login. Assign a membership from Members afterwards.',
             ),
             const SizedBox(height: 12),
@@ -546,7 +547,7 @@ class _LeadDetailState extends ConsumerState<_LeadDetail> {
       if (l.email != null) (LucideIcons.mail, 'Email', l.email!),
       (LucideIcons.tag, 'Source', l.source),
       (LucideIcons.flag, 'Priority', '${l.priority[0].toUpperCase()}${l.priority.substring(1)}'),
-      if (l.expectedValue > 0) (LucideIcons.indianRupee, 'Expected value', crmMoney.format(l.expectedValue)),
+      if (l.expectedValue > 0) (LucideIcons.wallet, 'Expected value', Money.compact(l.expectedValue)),
       if (l.interestedPlan?.isNotEmpty == true) (LucideIcons.dumbbell, 'Interested in', l.interestedPlan!),
       if (l.nextFollowUpAt != null) (LucideIcons.alarmClock, 'Next follow-up', crmWhen.format(l.nextFollowUpAt!)),
       if (l.createdAt != null) (LucideIcons.calendarPlus, 'Added', DateFormat('d MMM yyyy').format(l.createdAt!)),

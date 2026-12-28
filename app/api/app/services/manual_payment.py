@@ -24,6 +24,7 @@ from app.schemas.payment_settings import (
 
 from app.core.storage import LOCAL_ROOT, detect_mime_type, get_storage
 from app.services import proof_check
+from app.services.finance_ops import money, workspace_currency
 from app.services.membership_balance import membership_payments
 
 # Base directory for private uploads (local storage backend)
@@ -295,7 +296,8 @@ class ManualPaymentService:
                     unbilled_ms, unbilled_due = self._unbilled_membership_due(m)
 
         ws = self.db.query(Workspace).filter(Workspace.id == self.workspace_id).first()
-        gym_name = ws.name if ws else "Fitness Gym"
+        gym_name = ws.name if ws else "Your fitness business"
+        currency = (ws.currency if ws else None) or "INR"
 
         if invoice:
             inv_id = invoice.id
@@ -334,8 +336,9 @@ class ManualPaymentService:
         # UPI payload generator
         upi_data = None
         if settings.upi_enabled and settings.upi_id:
-            # Without a known amount the payer's UPI app asks for it instead of pre-filling one.
-            amount_part = f"&am={outstanding:.2f}" if outstanding > 0 else ""
+            # Without a known amount the payer's UPI app asks for it instead of pre-filling one. UPI only
+            # moves rupees, so an amount in another currency is never pre-filled as if it were rupees.
+            amount_part = f"&am={outstanding:.2f}" if outstanding > 0 and currency == "INR" else ""
             upi_uri = (
                 f"upi://pay?pa={quote(settings.upi_id)}&pn={quote(settings.upi_name or gym_name)}"
                 f"{amount_part}&tn={quote(ref_code)}&cu=INR"
@@ -378,7 +381,7 @@ class ManualPaymentService:
 
         has_active = bool(upi_data or qr_data or phone_data or bank_data)
 
-        amount_line = (f"2. Transfer exact fee of ₹{outstanding:,.2f} using any enabled method.\n" if outstanding > 0
+        amount_line = (f"2. Transfer exact fee of {money(outstanding, currency)} using any enabled method.\n" if outstanding > 0
                        else "2. Transfer the amount your gym told you, using any enabled method.\n")
         instructions_text = (
             f"1. Open your UPI or banking application (Google Pay, PhonePe, Paytm, or Net Banking).\n"
@@ -552,11 +555,12 @@ class ManualPaymentService:
                 detail="Submitted payment amount must be greater than zero.",
             )
 
+        currency = workspace_currency(self.db, self.workspace_id)
         # Unless partial payments are configured, require matching amount
         if abs(amount - outstanding) > 0.01:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Submitted amount (₹{amount:,.2f}) must match outstanding invoice balance (₹{outstanding:,.2f}).",
+                detail=f"Submitted amount ({money(amount, currency)}) must match outstanding invoice balance ({money(outstanding, currency)}).",
             )
 
         # File validation
@@ -587,7 +591,7 @@ class ManualPaymentService:
             used_in = None
             if read_ref and proof_check.clean_ref(clean_ref) != read_ref:
                 used_in = self.find_transaction_ref_use(read_ref)
-            flags = proof_check.flags_for(proof_read, claimed_amount=amount, owed=outstanding,
+            flags = proof_check.flags_for(proof_read, claimed_amount=amount, owed=outstanding, currency=currency,
                                           typed_ref=clean_ref, ref_used_in=used_in)
             check_json = proof_check.to_json(proof_read, flags)
 
@@ -597,7 +601,7 @@ class ManualPaymentService:
             invoice_id=invoice.id,
             membership_id=invoice.membership_id,
             amount=amount,
-            currency="INR",
+            currency=currency,
             payment_method=payment_method,
             transaction_ref=transaction_ref.strip() if transaction_ref else None,
             reference_code=ref_code,
@@ -628,7 +632,7 @@ class ManualPaymentService:
                 workspace_id=self.workspace_id,
                 user_id=owner_member.user_id,
                 title="New Payment Receipt Submitted",
-                message=f"{member.first_name} {member.last_name or ''} submitted ₹{amount:,.2f} receipt for #{invoice.invoice_number}. Verification required.",
+                message=f"{member.first_name} {member.last_name or ''} submitted {money(amount, currency)} receipt for #{invoice.invoice_number}. Verification required.",
                 action_url="/payments",
             )
             self.db.add(notification)
@@ -1016,7 +1020,7 @@ class ManualPaymentService:
             workspace_id=self.workspace_id,
             user_id=reviewer_user.id,
             action="approve_manual_payment",
-            details=f"Approved payment of ₹{sub.amount:,.2f} for #{invoice.invoice_number} (Member: {member.first_name if member else 'Unknown'}). Activated gym access.",
+            details=f"Approved payment of {money(sub.amount, sub.currency)} for #{invoice.invoice_number} (Member: {member.first_name if member else 'Unknown'}). Activated gym access.",
         )
         self.db.add(audit)
 
@@ -1097,11 +1101,10 @@ class ManualPaymentService:
         # Tell the member on every channel they get (in-app, email, WhatsApp if opted in): a rejection
         # they never see leaves them thinking they paid.
         if sub.member:
-            from app.services.finance_ops import money
             from app.services.notify import safe_notify
 
             safe_notify(self.db, sub.member, "payment_rejected", sub.id, action_url="/member/payments",
-                        variables={"amount": money(sub.amount), "reason": clean_reason})
+                        variables={"amount": money(sub.amount, sub.currency), "reason": clean_reason})
 
         self.db.commit()
         self.db.refresh(sub)

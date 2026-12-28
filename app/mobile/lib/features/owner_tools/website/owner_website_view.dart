@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -24,8 +23,8 @@ import '../../gym_admin/data/gym_admin_repository.dart';
 import '../settings/owner_tool_ui.dart';
 import 'owner_website_api.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/money.dart';
 
-final _money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
 /// Trainers shown on the site: the gym's active trainers (same call as the web builder, GET /trainers).
 final _siteTrainersProvider =
@@ -42,9 +41,9 @@ class _Template {
 
 // Same ids and accents as the web builder (app/web/app/(workspace)/[workspace]/website/page.tsx).
 const _templates = [
-  _Template('modern-fitness', 'Modern Fitness', 'Commercial gym', '#E25822', true),
+  _Template('modern-fitness', 'Modern Fitness', 'Gyms', '#E25822', true),
   _Template('clean-studio', 'Clean Studio', 'Boutique studio', '#0EA5E9', false),
-  _Template('premium-gym', 'Premium Gym', 'Luxury fitness', '#EAB308', true),
+  _Template('premium-gym', 'Premium', 'Luxury fitness', '#EAB308', true),
   _Template('sports-club', 'Sports Club', 'Athletics', '#2563EB', true),
   _Template('personal-trainer', 'Personal Coaching', 'Individual trainer', '#8B5CF6', true),
   _Template('womens-fitness', "Women's Fitness", 'Wellness', '#EC4899', false),
@@ -58,7 +57,7 @@ Color _hex(String hex, [Color fallback = AppColors.primary]) {
   return v == null ? fallback : Color(v);
 }
 
-/// Gym website builder on the phone: a form editor with collapsible sections, a publish switch,
+/// Website builder on the phone: a form editor with collapsible sections, a publish switch,
 /// address check and a link to the live site.
 class OwnerWebsiteView extends ConsumerStatefulWidget {
   const OwnerWebsiteView({super.key});
@@ -248,7 +247,7 @@ class _EditorState extends ConsumerState<_Editor> {
       final ok = await confirmOwnerAction(
         context,
         title: 'Take your website offline?',
-        message: 'Visitors to repsi.app/${_site.subdomain} will no longer see your site or be able to send enquiries.',
+        message: 'Visitors to repsi.app/${_site.subdomain} will no longer see your site or be able to send you a message.',
         confirmLabel: 'Unpublish',
         destructive: true,
       );
@@ -316,7 +315,7 @@ class _EditorState extends ConsumerState<_Editor> {
     final ok = await confirmOwnerAction(
       context,
       title: 'Change your address?',
-      message: 'Your website and gym link move to repsi.app/$clean. The old link repsi.app/${_site.subdomain} '
+      message: 'Your website and link move to repsi.app/$clean. The old link repsi.app/${_site.subdomain} '
           'stops working, so update any QR codes, posters or bios that use it.',
       confirmLabel: 'Change address',
     );
@@ -432,11 +431,7 @@ class _EditorState extends ConsumerState<_Editor> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
         border: Border.all(color: live ? p.success.withValues(alpha: 0.4) : p.border),
-        gradient: LinearGradient(
-          colors: [(live ? p.success : _hex(_color)).withValues(alpha: 0.14), p.surface],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: p.surface,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -471,7 +466,7 @@ class _EditorState extends ConsumerState<_Editor> {
         Row(children: [
           _Stat(icon: LucideIcons.eye, label: 'Views', value: '${_site.viewsCount}'),
           const SizedBox(width: 10),
-          _Stat(icon: LucideIcons.userPlus, label: 'Enquiries', value: '${_site.leadsCount}'),
+          _Stat(icon: LucideIcons.userPlus, label: 'Leads', value: '${_site.leadsCount}'),
         ]),
         const SizedBox(height: 14),
         Wrap(spacing: 10, runSpacing: 10, children: [
@@ -527,7 +522,7 @@ class _EditorState extends ConsumerState<_Editor> {
         RepsiTextField(
           controller: _slug,
           label: 'Address',
-          hintText: 'your-gym',
+          hintText: 'your-studio',
           prefixIcon: Padding(
             padding: const EdgeInsets.only(left: 14, right: 4),
             child: Text('repsi.app/', style: AppTypography.body.copyWith(color: p.textMuted)),
@@ -550,7 +545,7 @@ class _EditorState extends ConsumerState<_Editor> {
                           : p.textMuted)),
         ],
         const SizedBox(height: 6),
-        Text('3–40 lowercase letters, numbers or hyphens. This is also your gym link in the app.',
+        Text('3–40 lowercase letters, numbers or hyphens. This is also your link in the app.',
             style: AppTypography.caption.copyWith(color: p.textMuted)),
         const SizedBox(height: 12),
         Align(
@@ -595,7 +590,7 @@ class _EditorState extends ConsumerState<_Editor> {
           const SizedBox(height: 14),
           RepsiTextField(
             controller: _about,
-            label: 'About your gym',
+            label: 'About your business',
             maxLines: 5,
             minLines: 3,
             validator: (v) => (v ?? '').trim().length > 3000 ? 'Keep it under 3000 characters' : null,
@@ -744,7 +739,7 @@ class _EditorState extends ConsumerState<_Editor> {
   Widget _seoCard(RepsiPalette p) => _Collapsible(
         icon: LucideIcons.search,
         title: 'Search engines (SEO)',
-        subtitle: 'How your gym appears on Google.',
+        subtitle: 'How your business appears on Google.',
         child: Column(children: [
           RepsiTextField(
             controller: _seoTitle,
@@ -775,7 +770,7 @@ class _EditorState extends ConsumerState<_Editor> {
   // ── Assistant ──
   Widget _assistantCard(RepsiPalette p) => _Collapsible(
         icon: LucideIcons.botMessageSquare,
-        title: 'Gym assistant',
+        title: 'Website assistant',
         subtitle: _assistantEnabled ? 'On' : 'Off',
         child: Column(children: [
           SwitchListTile.adaptive(
@@ -792,7 +787,7 @@ class _EditorState extends ConsumerState<_Editor> {
           ),
           if (_assistantEnabled) ...[
             const SizedBox(height: 8),
-            RepsiTextField(controller: _assistantName, label: 'Assistant name', hintText: 'Gym Assistant'),
+            RepsiTextField(controller: _assistantName, label: 'Assistant name', hintText: 'Assistant'),
             const SizedBox(height: 14),
             RepsiTextField(controller: _assistantWelcome, label: 'Welcome message', maxLines: 2, minLines: 1),
             const SizedBox(height: 14),
@@ -969,7 +964,7 @@ class _SectionEditorState extends State<_SectionEditor> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   s.type == 'memberships' || s.type == 'trainers'
-                      ? 'Filled automatically from your gym.'
+                      ? 'Filled in from your profile.'
                       : 'This section has no text to edit here.',
                   style: AppTypography.caption.copyWith(color: p.textMuted),
                 ),
@@ -1013,7 +1008,7 @@ class _SyncedContentCard extends ConsumerWidget {
     return _Collapsible(
       icon: LucideIcons.refreshCw,
       title: 'Plans & coaches on your site',
-      subtitle: 'Synced from your gym automatically.',
+      subtitle: 'Kept up to date from your profile.',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Membership plans', style: AppTypography.labelLarge.copyWith(color: p.text)),
         const SizedBox(height: 6),
@@ -1032,7 +1027,7 @@ class _SyncedContentCard extends ConsumerWidget {
                   icon: LucideIcons.creditCard,
                   title: plan.name,
                   subtitle: '${plan.durationMonths} ${plan.durationMonths == 1 ? 'month' : 'months'}',
-                  trailing: _money.format(plan.price),
+                  trailing: Money.format(plan.price),
                 ),
             ]);
           },

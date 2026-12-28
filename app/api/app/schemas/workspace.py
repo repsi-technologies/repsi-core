@@ -46,6 +46,9 @@ class WorkspaceResponse(BaseModel):
     address: Optional[str] = None
     city: Optional[str] = None
     country: str = "India"
+    # What the business charges in, so every screen shows its own money.
+    currency: Optional[str] = None
+    timezone: Optional[str] = None
     gym_type: str = "Commercial Fitness"
     business_types: Optional[str] = None
     business_size: Optional[str] = None

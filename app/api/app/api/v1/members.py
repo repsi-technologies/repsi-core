@@ -10,7 +10,7 @@ from app.services.membership_lifecycle import workspace_today
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.images import ImageUploadFailed, delete_image, read_local_image, upload_image, validate_image
-from app.core.phone import normalize_phone
+from app.core.phone import normalize_phone, workspace_country
 from app.core.security import get_password_hash
 from app.models.member import Member, MemberStatus, Membership, MembershipPlan
 from app.models.user import User, WorkspaceMember, UserRole
@@ -317,10 +317,11 @@ def create_member(
     dup_filters = []
     if clean_phone:
         # The same number can be typed with or without the country code.
-        key = normalize_phone(clean_phone, "IN")
+        country = workspace_country(db, tenant.workspace_id)
+        key = normalize_phone(clean_phone, country)
         same = [m.id for m in db.query(Member.id, Member.phone).filter(
             Member.workspace_id == tenant.workspace_id, Member.phone.like(f"%{clean_phone[-8:]}%")
-        ) if key and normalize_phone(m.phone, "IN") == key]
+        ) if key and normalize_phone(m.phone, country) == key]
         dup_filters.append(or_(Member.phone == clean_phone, Member.id.in_(same)))
     if clean_email:
         dup_filters.append(func.lower(Member.email) == clean_email)
@@ -341,7 +342,8 @@ def create_member(
     linked_user_id = None
     if clean_email or clean_phone:
         # A number only matches an account that has proven it; a typed one could be someone else's.
-        existing_user = AuthService(db).find_proven_user(clean_phone, clean_email) or (
+        existing_user = AuthService(db).find_proven_user(
+            normalize_phone(clean_phone, workspace_country(db, tenant.workspace_id)), clean_email) or (
             db.query(User).filter(func.lower(User.email) == clean_email).first() if clean_email else None
         )
         if existing_user:

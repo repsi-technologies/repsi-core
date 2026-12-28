@@ -17,7 +17,7 @@ export default function Page() {
             Documentation
           </h1>
           <p className="text-lg sm:text-xl text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">
-            Step-by-step guides for gym owners, trainers and members. Pick yours.
+            Step-by-step guides for gym and studio owners, trainers and members. Pick yours.
           </p>
           <GuideHub />
         </FadeIn>

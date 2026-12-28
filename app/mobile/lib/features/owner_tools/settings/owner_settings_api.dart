@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/providers/api_provider.dart';
 
-/// Gym profile, rename and REPSI subscription endpoints (app/api/app/api/v1/workspaces.py and
+/// Gym profile, rename and Repsi subscription endpoints (app/api/app/api/v1/workspaces.py and
 /// saas_billing.py). The workspace is always the caller's active one: the API scopes by the
 /// `X-Workspace-ID` header the client adds, never by anything in the body.
 class OwnerSettingsApi {

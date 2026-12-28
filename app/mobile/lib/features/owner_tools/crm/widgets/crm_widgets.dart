@@ -13,8 +13,8 @@ import '../../../../shared/widgets/repsi_card.dart';
 import '../../../../shared/widgets/repsi_skeleton.dart';
 import '../data/crm_api.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../shared/money.dart';
 
-final crmMoney = NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 final crmWhen = DateFormat('d MMM, h:mm a');
 
 String crmError(Object e, String fallback) => e is ApiError ? e.message : fallback;
@@ -156,7 +156,7 @@ class LeadTile extends StatelessWidget {
     final p = context.palette;
     final meta = [
       lead.source,
-      if (lead.expectedValue > 0) crmMoney.format(lead.expectedValue),
+      if (lead.expectedValue > 0) Money.compact(lead.expectedValue),
       if (lead.interestedPlan?.isNotEmpty == true) lead.interestedPlan!,
     ].join(' · ');
     return RepsiCard(

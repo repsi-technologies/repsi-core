@@ -5,7 +5,7 @@ import { GuidePage } from "@/features/guides/guide-page";
 export const metadata: Metadata = constructMetadata({
   title: "Trainer Guide",
   description:
-    "How trainers use REPSI: join your gym, manage clients, build and assign workout and diet plans, run sessions and mark attendance.",
+    "How trainers use Repsi: join your gym, manage clients, build and assign workout and diet plans, run sessions and mark attendance.",
   keywords: ["personal trainer app guide", "gym trainer app", "assign workout plans"],
   path: "/trainer",
 });

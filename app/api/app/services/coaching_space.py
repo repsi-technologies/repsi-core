@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.audit import record_audit
+from app.core.currency import currency_for_country
 from app.core.phone import require_phone
 from app.models.member import Member, MemberStatus, Membership, MembershipPlan
 from app.models.personal import GymJoinRequest
@@ -87,7 +88,7 @@ def create(db: Session, user: User, name: Optional[str], phone: str, phone_count
     ws = Workspace(
         name=title, slug=AuthService(db).unique_slug(title), kind=COACHING, gym_type="Personal Training", phone=number,
         email=real_email(user.email), city=(city or "").strip() or None, country_code=phone_country, country="India" if phone_country == "IN" else None,
-        timezone=tz, currency="INR", locale="en-IN", default_language=user.preferred_language or "en",
+        timezone=tz, currency=currency_for_country(phone_country), locale="en-IN" if phone_country == "IN" else "en", default_language=user.preferred_language or "en",
         default_meeting_link=link, trainers_needed=1, is_active=True, onboarding_completed=True, onboarding_step=5)
     db.add(ws)
     db.flush()

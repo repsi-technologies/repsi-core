@@ -27,6 +27,6 @@ test.describe("roles and tenant isolation", () => {
   test("the control center without a session points to the app", async ({ page }) => {
     await page.goto("/superadmin/users");
     await expect(page).toHaveURL(/\/superadmin\/enter$/);
-    await expect(page.getByRole("link", { name: "Open the REPSI app" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open the Repsi app" })).toBeVisible();
   });
 });

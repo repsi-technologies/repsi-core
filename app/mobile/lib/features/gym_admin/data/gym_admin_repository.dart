@@ -6,6 +6,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_endpoints.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
+import '../../../shared/money.dart';
 
 /// Owner/staff screens moved over from the web dashboard (payments review, plan management).
 /// Typed against the API's own field names (`duration_months`, `features` as text).
@@ -102,7 +103,7 @@ class PaymentSubmission {
     if (read == null || read['read'] != true) return null;
     final amount = (read['amount'] as num?)?.toDouble();
     final parts = [
-      if (amount != null) '₹${amount.toStringAsFixed(amount.truncateToDouble() == amount ? 0 : 2)}',
+      if (amount != null) Money.format(amount),
       if (read['utr'] != null) 'UTR ${read['utr']}',
       if (read['paid_on'] != null) '${read['paid_on']}',
       if (read['payee'] != null) 'to ${read['payee']}',

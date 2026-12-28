@@ -411,7 +411,7 @@ abstract class AppLocalizations {
   /// No description provided for @commonInTheGymNow.
   ///
   /// In en, this message translates to:
-  /// **'In the gym now'**
+  /// **'Checked in now'**
   String get commonInTheGymNow;
 
   /// No description provided for @commonNoOneCheckedIn.
@@ -495,7 +495,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTagline.
   ///
   /// In en, this message translates to:
-  /// **'Your gym. Your progress.'**
+  /// **'Fitness, run well.'**
   String get appTagline;
 
   /// No description provided for @errorTimeout.
@@ -507,7 +507,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorNoConnection.
   ///
   /// In en, this message translates to:
-  /// **'Unable to connect to REPSI. Check your internet connection or server status.'**
+  /// **'Unable to connect to Repsi. Check your internet connection or server status.'**
   String get errorNoConnection;
 
   /// No description provided for @errorValidation.
@@ -543,13 +543,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorForbidden.
   ///
   /// In en, this message translates to:
-  /// **'You don\'t have permission to access this gym.'**
+  /// **'You don\'t have access to this business.'**
   String get errorForbidden;
 
   /// No description provided for @errorNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Account or gym not found.'**
+  /// **'Account or business not found.'**
   String get errorNotFound;
 
   /// No description provided for @errorRequestTimeout.
@@ -579,7 +579,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorServerUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'REPSI is temporarily unavailable.'**
+  /// **'Repsi is temporarily unavailable.'**
   String get errorServerUnavailable;
 
   /// No description provided for @errorUnknown.
@@ -693,7 +693,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorLoadWorkspaces.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load your gyms.'**
+  /// **'Couldn\'t load your businesses.'**
   String get errorLoadWorkspaces;
 
   /// No description provided for @errorOnboarding.
@@ -705,7 +705,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrGymCheckIn.
   ///
   /// In en, this message translates to:
-  /// **'Gym check-in'**
+  /// **'Check in'**
   String get qrGymCheckIn;
 
   /// No description provided for @navClients.
@@ -729,7 +729,7 @@ abstract class AppLocalizations {
   /// No description provided for @navGyms.
   ///
   /// In en, this message translates to:
-  /// **'Gyms'**
+  /// **'Businesses'**
   String get navGyms;
 
   /// No description provided for @navUsers.
@@ -771,19 +771,19 @@ abstract class AppLocalizations {
   /// No description provided for @languageSheetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose the language REPSI uses on this device.'**
+  /// **'Choose the language Repsi uses on this device.'**
   String get languageSheetSubtitle;
 
   /// No description provided for @signOutConfirmGeneric.
   ///
   /// In en, this message translates to:
-  /// **'Sign out of REPSI on this device?'**
+  /// **'Sign out of Repsi on this device?'**
   String get signOutConfirmGeneric;
 
   /// No description provided for @switchWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Switch gym'**
+  /// **'Switch business'**
   String get switchWorkspace;
 
   /// No description provided for @avatarTitle.
@@ -813,13 +813,13 @@ abstract class AppLocalizations {
   /// No description provided for @avatarCameraError.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t open the camera. Check REPSI\'s camera permission in Settings.'**
+  /// **'Couldn\'t open the camera. Check Repsi\'s camera permission in Settings.'**
   String get avatarCameraError;
 
   /// No description provided for @avatarGalleryError.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t open your photos. Check REPSI\'s photo permission in Settings.'**
+  /// **'Couldn\'t open your photos. Check Repsi\'s photo permission in Settings.'**
   String get avatarGalleryError;
 
   /// No description provided for @avatarChange.
@@ -855,13 +855,13 @@ abstract class AppLocalizations {
   /// No description provided for @gymOwner.
   ///
   /// In en, this message translates to:
-  /// **'Gym Owner'**
+  /// **'Owner'**
   String get gymOwner;
 
   /// No description provided for @gymSettings.
   ///
   /// In en, this message translates to:
-  /// **'Gym Settings'**
+  /// **'Business settings'**
   String get gymSettings;
 
   /// No description provided for @accountSettings.
@@ -891,19 +891,19 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountWarning.
   ///
   /// In en, this message translates to:
-  /// **'This permanently removes your login, profile details and synced activity data. Your gym keeps its own member records (attendance and payments) as required for its accounts. This cannot be undone.'**
+  /// **'This permanently removes your login, profile details and synced activity data. The gym or studio you belong to keeps its own member records (attendance and payments) as required for its accounts. This cannot be undone.'**
   String get deleteAccountWarning;
 
   /// No description provided for @ownerSignupExplainer.
   ///
   /// In en, this message translates to:
-  /// **'Gym businesses are created on the REPSI website, where you choose a plan and set up your branches. Once it is ready, sign in here with the same mobile number.'**
+  /// **'Your business is set up on the Repsi website, where you choose a plan and add your branches. Once it is ready, sign in here with the same mobile number.'**
   String get ownerSignupExplainer;
 
   /// No description provided for @resetLinkSent.
   ///
   /// In en, this message translates to:
-  /// **'If {email} has a REPSI account, a reset link is on its way. Open it on this phone or a computer to choose a new password.'**
+  /// **'If {email} has a Repsi account, a reset link is on its way. Open it on this phone or a computer to choose a new password.'**
   String resetLinkSent(String email);
 
   /// No description provided for @otpSentTo.
@@ -1119,13 +1119,13 @@ abstract class AppLocalizations {
   /// No description provided for @accountNotFoundPassword.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t find a REPSI account with those details. Check your email or mobile number, or sign in with a WhatsApp code.'**
+  /// **'We couldn\'t find a Repsi account with those details. Check your email or mobile number, or sign in with a WhatsApp code.'**
   String get accountNotFoundPassword;
 
   /// No description provided for @accountNotFoundGoogle.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t find a REPSI account linked to this Google account. Sign in with your mobile number instead.'**
+  /// **'We couldn\'t find a Repsi account linked to this Google account. Sign in with your mobile number instead.'**
   String get accountNotFoundGoogle;
 
   /// No description provided for @accountNotFound.
@@ -1143,7 +1143,7 @@ abstract class AppLocalizations {
   /// No description provided for @setUpNewGym.
   ///
   /// In en, this message translates to:
-  /// **'Set up a new gym'**
+  /// **'Set up your gym or studio'**
   String get setUpNewGym;
 
   /// No description provided for @copyRepsiLink.
@@ -1155,7 +1155,7 @@ abstract class AppLocalizations {
   /// No description provided for @setUpNewGymQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Setting up a new gym?'**
+  /// **'Setting up a gym or studio?'**
   String get setUpNewGymQuestion;
 
   /// No description provided for @startOnRepsi.
@@ -1323,7 +1323,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleAdminDesc.
   ///
   /// In en, this message translates to:
-  /// **'Internal administration: gym tenants, accounts & system metrics'**
+  /// **'Internal administration: businesses, accounts and system figures'**
   String get roleAdminDesc;
 
   /// No description provided for @roleAdminBadge.
@@ -1347,7 +1347,7 @@ abstract class AppLocalizations {
   /// No description provided for @signOutConfirmOwner.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to sign out of your REPSI owner account?'**
+  /// **'Are you sure you want to sign out of your Repsi owner account?'**
   String get signOutConfirmOwner;
 
   /// No description provided for @signingOut.
@@ -1365,7 +1365,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinGymTitle.
   ///
   /// In en, this message translates to:
-  /// **'Join your gym'**
+  /// **'Join your gym or studio'**
   String get joinGymTitle;
 
   /// No description provided for @signupStep1.
@@ -1377,7 +1377,7 @@ abstract class AppLocalizations {
   /// No description provided for @signupStep2.
   ///
   /// In en, this message translates to:
-  /// **'Step 2 of 2: Join your gym'**
+  /// **'Step 2 of 2: Join your gym or studio'**
   String get signupStep2;
 
   /// No description provided for @nameHintExample.
@@ -1401,19 +1401,19 @@ abstract class AppLocalizations {
   /// No description provided for @continueToGym.
   ///
   /// In en, this message translates to:
-  /// **'Continue to Gym'**
+  /// **'Continue'**
   String get continueToGym;
 
   /// No description provided for @gymCode.
   ///
   /// In en, this message translates to:
-  /// **'Gym link name'**
+  /// **'Business link name'**
   String get gymCode;
 
   /// No description provided for @gymCodeRequired.
   ///
   /// In en, this message translates to:
-  /// **'Gym link name is required'**
+  /// **'Business link name is required'**
   String get gymCodeRequired;
 
   /// No description provided for @phoneOptional.
@@ -1815,7 +1815,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourGym.
   ///
   /// In en, this message translates to:
-  /// **'Your gym'**
+  /// **'Your business'**
   String get yourGym;
 
   /// No description provided for @errorLoadDashboardTitle.
@@ -1947,7 +1947,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchLeadsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Enquiries, trials and follow-ups'**
+  /// **'Leads, trials and follow-ups'**
   String get searchLeadsDesc;
 
   /// No description provided for @searchFinanceDesc.
@@ -2409,7 +2409,7 @@ abstract class AppLocalizations {
   /// No description provided for @amountRupees.
   ///
   /// In en, this message translates to:
-  /// **'Amount (₹)'**
+  /// **'Amount'**
   String get amountRupees;
 
   /// No description provided for @enterAmountReceived.
@@ -2511,7 +2511,7 @@ abstract class AppLocalizations {
   /// No description provided for @addTrainerDesc.
   ///
   /// In en, this message translates to:
-  /// **'Onboard gym coach or PT'**
+  /// **'Add a coach or personal trainer'**
   String get addTrainerDesc;
 
   /// No description provided for @app.
@@ -2619,7 +2619,7 @@ abstract class AppLocalizations {
   /// No description provided for @noNotificationsDesc.
   ///
   /// In en, this message translates to:
-  /// **'You are all caught up! Updates about your gym membership, classes, and payments will appear here.'**
+  /// **'You are all caught up. Updates about your membership, classes and payments will appear here.'**
   String get noNotificationsDesc;
 
   /// No description provided for @leadNew.
@@ -2727,7 +2727,7 @@ abstract class AppLocalizations {
   /// No description provided for @leadsEmptyDesc.
   ///
   /// In en, this message translates to:
-  /// **'Capture walk-ins and enquiries so nobody slips through.'**
+  /// **'Add walk-ins and people who ask about joining, so nobody slips through.'**
   String get leadsEmptyDesc;
 
   /// No description provided for @addLead.
@@ -2817,13 +2817,13 @@ abstract class AppLocalizations {
   /// No description provided for @qrDesc.
   ///
   /// In en, this message translates to:
-  /// **'Members scan this with the REPSI app to check themselves in. Show it at the front desk or print it.'**
+  /// **'Members scan this with the Repsi app to check themselves in. Show it at the front desk or print it.'**
   String get qrDesc;
 
   /// No description provided for @qrSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Gym check-in QR code'**
+  /// **'Check-in QR code'**
   String get qrSemantics;
 
   /// No description provided for @refresh.
@@ -2847,31 +2847,31 @@ abstract class AppLocalizations {
   /// No description provided for @chooseGym.
   ///
   /// In en, this message translates to:
-  /// **'Choose your gym'**
+  /// **'Choose where to go'**
   String get chooseGym;
 
   /// No description provided for @chooseGymSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Select which gym location you would like to view and manage today.'**
+  /// **'Pick the gym or studio you want to open now.'**
   String get chooseGymSubtitle;
 
   /// No description provided for @noGymsFound.
   ///
   /// In en, this message translates to:
-  /// **'No gyms found'**
+  /// **'No businesses found'**
   String get noGymsFound;
 
   /// No description provided for @registerGymOnWeb.
   ///
   /// In en, this message translates to:
-  /// **'Register your gym on repsi.app to activate your workspace.'**
+  /// **'Register your business on repsi.app to get started.'**
   String get registerGymOnWeb;
 
   /// No description provided for @gymWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Gym'**
+  /// **'Business'**
   String get gymWorkspace;
 
   /// No description provided for @openWorkspace.
@@ -2883,13 +2883,13 @@ abstract class AppLocalizations {
   /// No description provided for @registerAnotherGym.
   ///
   /// In en, this message translates to:
-  /// **'Want to register another gym location?'**
+  /// **'Want to add another location?'**
   String get registerAnotherGym;
 
   /// No description provided for @createGymOnDesktop.
   ///
   /// In en, this message translates to:
-  /// **'Gyms are created on repsi.app from a computer.'**
+  /// **'New businesses are created on repsi.app from a computer.'**
   String get createGymOnDesktop;
 
   /// No description provided for @memberExpiredOn.
@@ -3099,7 +3099,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMembershipYet.
   ///
   /// In en, this message translates to:
-  /// **'No membership yet. Ask your gym to set one up for you.'**
+  /// **'No membership yet. Ask your gym or studio to set one up for you.'**
   String get noMembershipYet;
 
   /// No description provided for @errorLoadYourAttendance.
@@ -3195,7 +3195,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthDisconnectBody.
   ///
   /// In en, this message translates to:
-  /// **'REPSI will stop syncing and delete the activity totals it has stored for you.'**
+  /// **'Repsi will stop syncing and delete the activity totals it has stored for you.'**
   String get healthDisconnectBody;
 
   /// No description provided for @aiWorkoutCoach.
@@ -3231,7 +3231,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipDetailsUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Your current plan and renewal options are not available here yet. Contact your gym to confirm your membership.'**
+  /// **'Your current plan and renewal options are not available here yet. Ask your gym or studio to confirm your membership.'**
   String get membershipDetailsUnavailable;
 
   /// No description provided for @paymentHistoryHeader.
@@ -3255,7 +3255,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanGymQr.
   ///
   /// In en, this message translates to:
-  /// **'Scan gym QR'**
+  /// **'Scan check-in QR'**
   String get scanGymQr;
 
   /// No description provided for @toggleFlashlight.
@@ -3279,7 +3279,7 @@ abstract class AppLocalizations {
   /// No description provided for @cameraAccessOffDesc.
   ///
   /// In en, this message translates to:
-  /// **'Allow camera access for REPSI in your phone settings to scan the gym QR, or ask the front desk to check you in.'**
+  /// **'Allow camera access for Repsi in your phone settings to scan the check-in QR, or ask the front desk to check you in.'**
   String get cameraAccessOffDesc;
 
   /// No description provided for @cameraStartFailed.
@@ -3291,7 +3291,7 @@ abstract class AppLocalizations {
   /// No description provided for @notRepsiQr.
   ///
   /// In en, this message translates to:
-  /// **'That is not a REPSI gym QR code. Scan the code shown at your gym entrance.'**
+  /// **'That is not a Repsi check-in code. Scan the code shown at the entrance.'**
   String get notRepsiQr;
 
   /// No description provided for @checkedInGreat.
@@ -3309,7 +3309,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkOutBody.
   ///
   /// In en, this message translates to:
-  /// **'This ends your current gym visit.'**
+  /// **'This ends your current visit.'**
   String get checkOutBody;
 
   /// No description provided for @checkedOutBye.
@@ -3321,7 +3321,7 @@ abstract class AppLocalizations {
   /// No description provided for @pointCamera.
   ///
   /// In en, this message translates to:
-  /// **'Point your camera at the QR code at your gym entrance.'**
+  /// **'Point your camera at the QR code at the entrance.'**
   String get pointCamera;
 
   /// No description provided for @youAreCheckedIn.
@@ -3351,7 +3351,7 @@ abstract class AppLocalizations {
   /// No description provided for @memberPassSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Your REPSI member pass QR code'**
+  /// **'Your Repsi member pass QR code'**
   String get memberPassSemantics;
 
   /// No description provided for @showFrontDesk.
@@ -3363,7 +3363,7 @@ abstract class AppLocalizations {
   /// No description provided for @passRefreshNote.
   ///
   /// In en, this message translates to:
-  /// **'It refreshes automatically and only works at your gym. Do not share a screenshot.'**
+  /// **'It refreshes by itself and only works where you are a member. Do not share a screenshot.'**
   String get passRefreshNote;
 
   /// No description provided for @scanMemberPassDesc.
@@ -3381,13 +3381,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorLoadGymVisits.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load your gym visits.'**
+  /// **'Couldn\'t load your visits.'**
   String get errorLoadGymVisits;
 
   /// No description provided for @gymVisits.
   ///
   /// In en, this message translates to:
-  /// **'Gym visits'**
+  /// **'Visits'**
   String get gymVisits;
 
   /// No description provided for @avgVisit.
@@ -3399,7 +3399,7 @@ abstract class AppLocalizations {
   /// No description provided for @noVisitsStartStreak.
   ///
   /// In en, this message translates to:
-  /// **'No visits yet. Check in at your gym to start your streak.'**
+  /// **'No visits yet. Check in to start your streak.'**
   String get noVisitsStartStreak;
 
   /// No description provided for @inProgress.
@@ -3928,7 +3928,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding1Body.
   ///
   /// In en, this message translates to:
-  /// **'One app for your gym: check-ins, memberships, payments and training, for owners, trainers and members.'**
+  /// **'One app for gyms, fitness studios and every fitness business: check-ins, memberships, payments and training, for owners, trainers and members.'**
   String get onboarding1Body;
 
   /// No description provided for @onboarding2Lead.
@@ -4030,7 +4030,7 @@ abstract class AppLocalizations {
   /// No description provided for @hourlyRateOptional.
   ///
   /// In en, this message translates to:
-  /// **'Hourly rate (₹) (optional)'**
+  /// **'Hourly rate (optional)'**
   String get hourlyRateOptional;
 
   /// No description provided for @bioOptional.
@@ -4246,7 +4246,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveAsTemplate.
   ///
   /// In en, this message translates to:
-  /// **'Save as gym template'**
+  /// **'Save as template'**
   String get saveAsTemplate;
 
   /// No description provided for @notOnPlan.
@@ -4264,7 +4264,7 @@ abstract class AppLocalizations {
   /// No description provided for @insightsUpgrade.
   ///
   /// In en, this message translates to:
-  /// **'Business insights aren\'t part of your gym\'s plan.'**
+  /// **'Business insights aren\'t part of your plan.'**
   String get insightsUpgrade;
 
   /// No description provided for @summaryByAi.
@@ -4456,7 +4456,7 @@ abstract class AppLocalizations {
   /// No description provided for @safetyDisclaimerBody.
   ///
   /// In en, this message translates to:
-  /// **'REPSI AI Workout Coach gives general exercise suggestions based on sports science and automated generation. It does not replace personal medical advice or a fitness consultation. Stop exercising immediately if you feel dizzy, have sharp pain or are short of breath.'**
+  /// **'Repsi AI Workout Coach gives general exercise suggestions based on sports science and automated generation. It does not replace personal medical advice or a fitness consultation. Stop exercising immediately if you feel dizzy, have sharp pain or are short of breath.'**
   String get safetyDisclaimerBody;
 
   /// No description provided for @understood.
@@ -4570,7 +4570,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiPersonalisedNotice.
   ///
   /// In en, this message translates to:
-  /// **'Personalised by REPSI AI'**
+  /// **'Personalised by Repsi AI'**
   String get aiPersonalisedNotice;
 
   /// No description provided for @aiDisclaimer.
@@ -4624,7 +4624,7 @@ abstract class AppLocalizations {
   /// No description provided for @activeGymLicences.
   ///
   /// In en, this message translates to:
-  /// **'Active gym licences'**
+  /// **'Active subscriptions'**
   String get activeGymLicences;
 
   /// No description provided for @totalCheckinsToday.
@@ -4648,7 +4648,7 @@ abstract class AppLocalizations {
   /// No description provided for @totalGyms.
   ///
   /// In en, this message translates to:
-  /// **'Total gyms'**
+  /// **'Total businesses'**
   String get totalGyms;
 
   /// No description provided for @plusThreeThisMonth.
@@ -4672,7 +4672,7 @@ abstract class AppLocalizations {
   /// No description provided for @acrossAllGyms.
   ///
   /// In en, this message translates to:
-  /// **'Across all gyms'**
+  /// **'Across all businesses'**
   String get acrossAllGyms;
 
   /// No description provided for @platformRevenue.
@@ -4702,7 +4702,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchGymsHint.
   ///
   /// In en, this message translates to:
-  /// **'Search gyms by name or owner…'**
+  /// **'Search by business or owner'**
   String get searchGymsHint;
 
   /// No description provided for @systemSettings.
@@ -4750,7 +4750,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchUsersHint.
   ///
   /// In en, this message translates to:
-  /// **'Search users across all gyms…'**
+  /// **'Search users across all businesses'**
   String get searchUsersHint;
 
   /// No description provided for @skip.
@@ -4774,7 +4774,7 @@ abstract class AppLocalizations {
   /// No description provided for @gymPass.
   ///
   /// In en, this message translates to:
-  /// **'Gym pass'**
+  /// **'Check-in pass'**
   String get gymPass;
 
   /// No description provided for @checkedIn.
@@ -4840,7 +4840,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourGymLinkPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'your-gym'**
+  /// **'your-studio'**
   String get yourGymLinkPlaceholder;
 
   /// No description provided for @memberNoteMeta.
@@ -6352,7 +6352,7 @@ abstract class AppLocalizations {
   /// No description provided for @getATrainerHint.
   ///
   /// In en, this message translates to:
-  /// **'Ask your gym to assign a trainer to you.'**
+  /// **'Ask your gym or studio to assign a trainer to you.'**
   String get getATrainerHint;
 
   /// No description provided for @noTrainerTitle.
@@ -6364,7 +6364,7 @@ abstract class AppLocalizations {
   /// No description provided for @noTrainerMessage.
   ///
   /// In en, this message translates to:
-  /// **'Request a trainer or personal training. Your gym owner will review it and assign someone.'**
+  /// **'Ask for a trainer or personal training. The owner will review it and assign someone.'**
   String get noTrainerMessage;
 
   /// No description provided for @trainerPerkPlan.
@@ -6400,7 +6400,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestPersonalTrainingHint.
   ///
   /// In en, this message translates to:
-  /// **'One-on-one sessions, arranged by your gym.'**
+  /// **'One-on-one sessions, arranged for you.'**
   String get requestPersonalTrainingHint;
 
   /// No description provided for @requestKindTrainer.
@@ -6424,7 +6424,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestSheetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your gym owner gets this request and assigns a trainer.'**
+  /// **'The owner gets this request and assigns a trainer.'**
   String get requestSheetSubtitle;
 
   /// No description provided for @preferredTrainerOptional.
@@ -6442,7 +6442,7 @@ abstract class AppLocalizations {
   /// No description provided for @anyTrainerHint.
   ///
   /// In en, this message translates to:
-  /// **'Let the gym pick the best match'**
+  /// **'Let them pick the best match'**
   String get anyTrainerHint;
 
   /// No description provided for @trainerFull.
@@ -6454,7 +6454,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestMessageHint.
   ///
   /// In en, this message translates to:
-  /// **'Anything the gym should know? Timings, injuries…'**
+  /// **'Anything they should know? Timings, injuries…'**
   String get requestMessageHint;
 
   /// No description provided for @sendRequest.
@@ -6466,7 +6466,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestSent.
   ///
   /// In en, this message translates to:
-  /// **'Request sent to your gym'**
+  /// **'Request sent'**
   String get requestSent;
 
   /// No description provided for @requestPendingTitle.
@@ -6478,13 +6478,13 @@ abstract class AppLocalizations {
   /// No description provided for @requestPendingShort.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for your gym to assign a trainer.'**
+  /// **'Waiting for a trainer to be assigned.'**
   String get requestPendingShort;
 
   /// No description provided for @requestPendingBody.
   ///
   /// In en, this message translates to:
-  /// **'Your gym will review it soon. You\'ll get a notification when a trainer is assigned.'**
+  /// **'Your request will be reviewed soon. You\'ll get a notification when a trainer is assigned.'**
   String get requestPendingBody;
 
   /// No description provided for @cancelRequest.
@@ -6688,7 +6688,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionsBookedHint.
   ///
   /// In en, this message translates to:
-  /// **'Sessions booked by your gym or members appear here.'**
+  /// **'Sessions booked by the front desk or members appear here.'**
   String get sessionsBookedHint;
 
   /// No description provided for @myClasses.
@@ -7084,7 +7084,7 @@ abstract class AppLocalizations {
   /// No description provided for @personaliseWithAiHint.
   ///
   /// In en, this message translates to:
-  /// **'Uses your gym\'s AI quota. Off = instant rule-based plan.'**
+  /// **'Uses your business\'s AI allowance. Off = instant rule-based plan.'**
   String get personaliseWithAiHint;
 
   /// No description provided for @generatePlan.
@@ -7168,7 +7168,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatReportDesc.
   ///
   /// In en, this message translates to:
-  /// **'Your gym\'s owner will review this. The other person is not told who reported.'**
+  /// **'The owner will review this. The other person is not told who reported.'**
   String get chatReportDesc;
 
   /// No description provided for @chatReportReason.
@@ -7228,7 +7228,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatReportSent.
   ///
   /// In en, this message translates to:
-  /// **'Report sent to the gym owner.'**
+  /// **'Report sent to the owner.'**
   String get chatReportSent;
 
   /// No description provided for @dietBuildTitle.
@@ -7336,7 +7336,7 @@ abstract class AppLocalizations {
   /// No description provided for @dietNoTrainer.
   ///
   /// In en, this message translates to:
-  /// **'Saved. You don\'t have a trainer yet — the gym can assign one.'**
+  /// **'Saved. You don\'t have a trainer yet. Your gym or studio can assign one.'**
   String get dietNoTrainer;
 
   /// No description provided for @dietEnterWeight.
@@ -7354,7 +7354,7 @@ abstract class AppLocalizations {
   /// No description provided for @authGymAddedHint.
   ///
   /// In en, this message translates to:
-  /// **'Added by your gym? Use the mobile number you gave them.'**
+  /// **'Added by your gym or studio? Use the mobile number you gave them.'**
   String get authGymAddedHint;
 
   /// No description provided for @mobileAndPassword.
@@ -7378,7 +7378,7 @@ abstract class AppLocalizations {
   /// No description provided for @repsiIdQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Do they have a REPSI ID?'**
+  /// **'Do they have a Repsi ID?'**
   String get repsiIdQuestion;
 
   /// No description provided for @repsiIdNo.
@@ -7408,13 +7408,13 @@ abstract class AppLocalizations {
   /// No description provided for @signInWithNumberHint.
   ///
   /// In en, this message translates to:
-  /// **'They sign in to REPSI with this number. No password to share.'**
+  /// **'They sign in to Repsi with this number. No password to share.'**
   String get signInWithNumberHint;
 
   /// No description provided for @subscriptionNeedsAttention.
   ///
   /// In en, this message translates to:
-  /// **'Your REPSI subscription needs attention.'**
+  /// **'Your Repsi subscription needs attention.'**
   String get subscriptionNeedsAttention;
 
   /// No description provided for @privacyPolicy.
@@ -7426,7 +7426,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPhotoTitle.
   ///
   /// In en, this message translates to:
-  /// **'Open the gym. We’ll keep the register.'**
+  /// **'You coach. Repsi keeps count.'**
   String get authPhotoTitle;
 
   /// No description provided for @authPhotoText.
@@ -7456,7 +7456,7 @@ abstract class AppLocalizations {
   /// No description provided for @authForOwner.
   ///
   /// In en, this message translates to:
-  /// **'Gym owner'**
+  /// **'My business'**
   String get authForOwner;
 
   /// No description provided for @authForMe.
@@ -7468,13 +7468,13 @@ abstract class AppLocalizations {
   /// No description provided for @authOwnerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your gym, run from one screen.'**
+  /// **'Your whole business on one screen.'**
   String get authOwnerTitle;
 
   /// No description provided for @authOwnerText.
   ///
   /// In en, this message translates to:
-  /// **'Members, fees, check-ins and staff. Sign in and open the doors.'**
+  /// **'Members, payments, check-ins and staff, for gyms, fitness studios and every fitness business.'**
   String get authOwnerText;
 
   /// No description provided for @authMeTitle.
@@ -7486,7 +7486,7 @@ abstract class AppLocalizations {
   /// No description provided for @authMeText.
   ///
   /// In en, this message translates to:
-  /// **'Workouts, runs, meals and steps. Free, with or without a gym.'**
+  /// **'Workouts, runs, meals and steps. Free, wherever you train.'**
   String get authMeText;
 
   /// No description provided for @stepsOfGoal.
@@ -7540,7 +7540,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepsNoDataHelp.
   ///
   /// In en, this message translates to:
-  /// **'REPSI only shows steps your phone or watch counted. It never guesses them.'**
+  /// **'Repsi only shows steps your phone or watch counted. It never guesses them.'**
   String get stepsNoDataHelp;
 
   /// No description provided for @stepsEditGoal.
@@ -7666,7 +7666,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthWebOnly.
   ///
   /// In en, this message translates to:
-  /// **'Steps are counted by your phone. Install the REPSI app on it to see them here too, or type them in.'**
+  /// **'Steps are counted by your phone. Install the Repsi app on it to see them here too, or type them in.'**
   String get healthWebOnly;
 
   /// No description provided for @healthSyncNow.
@@ -7696,7 +7696,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepsTypeInHelp.
   ///
   /// In en, this message translates to:
-  /// **'For a day your phone missed. If your phone also has a count, REPSI uses the higher one, never both added up.'**
+  /// **'For a day your phone missed. If your phone also has a count, Repsi uses the higher one, never both added up.'**
   String get stepsTypeInHelp;
 
   /// No description provided for @stepsSave.
@@ -7798,7 +7798,7 @@ abstract class AppLocalizations {
   /// No description provided for @gymManage.
   ///
   /// In en, this message translates to:
-  /// **'Manage your gym'**
+  /// **'Manage your business'**
   String get gymManage;
 
   /// No description provided for @joinQrShort.
@@ -7828,7 +7828,7 @@ abstract class AppLocalizations {
   /// No description provided for @payNothingDueBody.
   ///
   /// In en, this message translates to:
-  /// **'No fees are due right now.'**
+  /// **'Nothing is due right now.'**
   String get payNothingDueBody;
 
   /// No description provided for @payUnderReview.
@@ -8002,7 +8002,7 @@ abstract class AppLocalizations {
   /// No description provided for @payAmountPaid.
   ///
   /// In en, this message translates to:
-  /// **'Amount you paid (₹)'**
+  /// **'Amount you paid'**
   String get payAmountPaid;
 
   /// No description provided for @payHowPaid.
@@ -8086,7 +8086,7 @@ abstract class AppLocalizations {
   /// No description provided for @payWarnAmount.
   ///
   /// In en, this message translates to:
-  /// **'The screenshot shows ₹{shown}, but ₹{due} is due. It will be checked before it\'s confirmed.'**
+  /// **'The screenshot shows {shown}, but {due} is due. It will be checked before it\'s confirmed.'**
   String payWarnAmount(String shown, String due);
 
   /// No description provided for @payErrAmount.
@@ -8212,7 +8212,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachAllDoneHint.
   ///
   /// In en, this message translates to:
-  /// **'Fees due, plans ending and form checks show up here.'**
+  /// **'Payments due, plans ending and form checks show up here.'**
   String get coachAllDoneHint;
 
   /// No description provided for @coachJoinRequests.
@@ -8566,7 +8566,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachFees.
   ///
   /// In en, this message translates to:
-  /// **'Fees'**
+  /// **'Payments'**
   String get coachFees;
 
   /// No description provided for @coachFeesAndPayments.
@@ -8686,7 +8686,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachNothingDueHint.
   ///
   /// In en, this message translates to:
-  /// **'Clients who owe a fee show up here.'**
+  /// **'Clients with a payment due show up here.'**
   String get coachNothingDueHint;
 
   /// No description provided for @coachDueOn.
@@ -8872,7 +8872,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachEnquiries.
   ///
   /// In en, this message translates to:
-  /// **'Enquiries'**
+  /// **'Leads'**
   String get coachEnquiries;
 
   /// No description provided for @coachBroadcast.
@@ -8932,7 +8932,7 @@ abstract class AppLocalizations {
   /// No description provided for @startGym.
   ///
   /// In en, this message translates to:
-  /// **'I run a gym'**
+  /// **'I run a gym or studio'**
   String get startGym;
 
   /// No description provided for @startGymText.
@@ -8950,19 +8950,19 @@ abstract class AppLocalizations {
   /// No description provided for @startTrainerText.
   ///
   /// In en, this message translates to:
-  /// **'My own clients, plans, video calls and fees'**
+  /// **'My own clients, plans, video calls and payments'**
   String get startTrainerText;
 
   /// No description provided for @startMember.
   ///
   /// In en, this message translates to:
-  /// **'I go to a gym'**
+  /// **'I\'m a member somewhere'**
   String get startMember;
 
   /// No description provided for @startMemberText.
   ///
   /// In en, this message translates to:
-  /// **'Check in, follow my plan, pay my fees'**
+  /// **'Check in, follow my plan, pay my membership'**
   String get startMemberText;
 
   /// No description provided for @startSolo.
@@ -9016,7 +9016,7 @@ abstract class AppLocalizations {
   /// No description provided for @memberSignupText.
   ///
   /// In en, this message translates to:
-  /// **'Use the mobile number your gym has. Next you find your gym.'**
+  /// **'Use the mobile number your gym or studio has. Next you find them here.'**
   String get memberSignupText;
 
   /// No description provided for @coachSetupTitle.
@@ -9070,7 +9070,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachPriceNote.
   ///
   /// In en, this message translates to:
-  /// **'Free for 14 days, then ₹299 a month for up to 50 clients.'**
+  /// **'Free for 14 days, then ₹299 or \$19 a month for up to 100 clients.'**
   String get coachPriceNote;
 
   /// No description provided for @coachStartOwn.
@@ -9124,7 +9124,7 @@ abstract class AppLocalizations {
   /// No description provided for @dutyHint.
   ///
   /// In en, this message translates to:
-  /// **'Start when you reach the gym'**
+  /// **'Start when you arrive'**
   String get dutyHint;
 
   /// No description provided for @dutyStart.
@@ -9154,7 +9154,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiFees.
   ///
   /// In en, this message translates to:
-  /// **'Fees'**
+  /// **'Payments'**
   String get uiFees;
 
   /// No description provided for @uiTrainerPlan.
@@ -9214,13 +9214,13 @@ abstract class AppLocalizations {
   /// No description provided for @uiJoinGym.
   ///
   /// In en, this message translates to:
-  /// **'Join a gym'**
+  /// **'Join a gym or studio'**
   String get uiJoinGym;
 
   /// No description provided for @uiSwitchGym.
   ///
   /// In en, this message translates to:
-  /// **'Switch or join a gym'**
+  /// **'Switch or join a gym or studio'**
   String get uiSwitchGym;
 
   /// No description provided for @uiAssignedPlan.
@@ -9466,13 +9466,13 @@ abstract class AppLocalizations {
   /// No description provided for @uiNoFeesDue.
   ///
   /// In en, this message translates to:
-  /// **'No fees outstanding'**
+  /// **'Nothing left to collect'**
   String get uiNoFeesDue;
 
   /// No description provided for @uiFeesDueFrom.
   ///
   /// In en, this message translates to:
-  /// **'Fees outstanding {amount} from {count} members'**
+  /// **'{amount} due from {count} members'**
   String uiFeesDueFrom(String amount, String count);
 
   /// No description provided for @uiEveryonePaid.
@@ -9538,7 +9538,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiFrontDeskHint.
   ///
   /// In en, this message translates to:
-  /// **'Put your gym QR at the entrance, or check someone in at the front desk.'**
+  /// **'Put your QR code at the entrance, or check someone in at the front desk.'**
   String get uiFrontDeskHint;
 
   /// No description provided for @uiOpenFrontDesk.
@@ -9568,7 +9568,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiGymCode.
   ///
   /// In en, this message translates to:
-  /// **'Gym code and join requests'**
+  /// **'Join code and requests'**
   String get uiGymCode;
 
   /// No description provided for @uiAddMembers.
@@ -9598,8 +9598,206 @@ abstract class AppLocalizations {
   /// No description provided for @siteBlockedHint.
   ///
   /// In en, this message translates to:
-  /// **'Visitors can\'t open your website right now. Everything else in your gym keeps working.'**
+  /// **'Visitors can\'t open your website right now. Everything else keeps working.'**
   String get siteBlockedHint;
+
+  /// No description provided for @homeVisitsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 visit today} other{{count} visits today}}'**
+  String homeVisitsToday(int count);
+
+  /// No description provided for @homeCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected this month'**
+  String get homeCollected;
+
+  /// No description provided for @homeCollectedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of {total}'**
+  String homeCollectedOf(String percent, String total);
+
+  /// No description provided for @homeStillToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to collect'**
+  String get homeStillToCollect;
+
+  /// No description provided for @homeFromMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{From 1 member} other{From {count} members}}'**
+  String homeFromMembers(int count);
+
+  /// No description provided for @homePlansEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans ending'**
+  String get homePlansEnding;
+
+  /// No description provided for @homeNext7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'In the next 7 days'**
+  String get homeNext7Days;
+
+  /// No description provided for @homePaymentsDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments due'**
+  String get homePaymentsDue;
+
+  /// No description provided for @homeRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get homeRemind;
+
+  /// No description provided for @homeReminded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get homeReminded;
+
+  /// No description provided for @homeCheckinsByHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins by hour'**
+  String get homeCheckinsByHour;
+
+  /// No description provided for @homeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get homeToday;
+
+  /// No description provided for @homePlansEndingWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans ending this week'**
+  String get homePlansEndingWeek;
+
+  /// No description provided for @homeNoPlansEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans end in the next 7 days.'**
+  String get homeNoPlansEnding;
+
+  /// No description provided for @homeJustCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Just checked in'**
+  String get homeJustCheckedIn;
+
+  /// No description provided for @homeNoVisitsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has checked in today yet.'**
+  String get homeNoVisitsYet;
+
+  /// No description provided for @homeDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day late} other{{count} days late}}'**
+  String homeDaysLate(int count);
+
+  /// No description provided for @homeDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'due today'**
+  String get homeDueToday;
+
+  /// No description provided for @homeDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String homeDueOn(String date);
+
+  /// No description provided for @homeEndsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends today'**
+  String get homeEndsToday;
+
+  /// No description provided for @homeEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {day}'**
+  String homeEndsOn(String day);
+
+  /// No description provided for @homeSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get homeSeeAll;
+
+  /// No description provided for @homeWantToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person wants to join} other{{count} people want to join}}'**
+  String homeWantToJoin(int count);
+
+  /// No description provided for @loginWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Repsi'**
+  String get loginWelcome;
+
+  /// No description provided for @loginOwnerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to run your gym, studio or fitness business. Staff and trainers too.'**
+  String get loginOwnerSub;
+
+  /// No description provided for @loginPersonSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to train on your own or where you are a member.'**
+  String get loginPersonSub;
+
+  /// No description provided for @loginMobileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'We send a 6-digit code to your number on WhatsApp.'**
+  String get loginMobileSub;
+
+  /// No description provided for @loginNewOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Just continue, then add your business. It takes about 3 minutes.'**
+  String get loginNewOwner;
+
+  /// No description provided for @loginNewPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Just continue. Your free account is ready in a minute.'**
+  String get loginNewPerson;
+
+  /// No description provided for @signupOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your business account'**
+  String get signupOwnerTitle;
+
+  /// No description provided for @signupOwnerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with your account. Next you add your gym, studio or fitness business; it takes about 3 minutes.'**
+  String get signupOwnerText;
+
+  /// No description provided for @signupPersonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your free account'**
+  String get signupPersonTitle;
+
+  /// No description provided for @signupPersonText.
+  ///
+  /// In en, this message translates to:
+  /// **'Track workouts, runs, steps and meals. No membership needed.'**
+  String get signupPersonText;
 }
 
 class _AppLocalizationsDelegate

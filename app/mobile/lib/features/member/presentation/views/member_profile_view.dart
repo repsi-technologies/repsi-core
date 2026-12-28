@@ -289,7 +289,7 @@ class MemberProfileView extends ConsumerWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.caption.copyWith(color: palette.textSecondary, fontSize: 13)),
                             if ((user?.repId ?? '').isNotEmpty)
-                              // REPSI ID: a gym can invite this person as a member or trainer with it.
+                              // Repsi ID: a gym can invite this person as a member or trainer with it.
                               InkWell(
                                 onTap: () {
                                   Clipboard.setData(ClipboardData(text: user.repId!));
@@ -392,7 +392,7 @@ class MemberProfileView extends ConsumerWidget {
 }
 
 
-/// The user's REPSI ID as a QR: a gym owner scans it from "Add trainer" / "Add member".
+/// The user's Repsi ID as a QR: a gym owner scans it from "Add trainer" / "Add member".
 void _showRepQr(BuildContext context, String repId) {
   showDialog<void>(
     context: context,
@@ -407,7 +407,7 @@ void _showRepQr(BuildContext context, String repId) {
         const SizedBox(height: 12),
         SelectableText(repId, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.2)),
         const SizedBox(height: 4),
-        const Text('A gym scans this to invite you as a member or trainer.', textAlign: TextAlign.center),
+        const Text('A gym or studio scans this to add you as a member or trainer.', textAlign: TextAlign.center),
       ]),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.uiClose))],
     ),

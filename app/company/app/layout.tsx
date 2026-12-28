@@ -4,20 +4,10 @@ import { Header } from "@/components/header";
 import { EMAIL, REPSI, SITE } from "@/lib/site";
 import "./globals.css";
 
-// Open Font License, see fonts/OFL.txt. The same files as repsi.app and the app.
-const figtree = localFont({
-  src: [
-    { path: "./fonts/Figtree-Regular.ttf", weight: "400" },
-    { path: "./fonts/Figtree-Medium.ttf", weight: "500" },
-    { path: "./fonts/Figtree-SemiBold.ttf", weight: "600" },
-    { path: "./fonts/Figtree-Bold.ttf", weight: "700" },
-  ],
-  display: "swap",
-  variable: "--font-figtree",
-});
-const gabarito = localFont({ src: "./fonts/Gabarito-Bold.ttf", weight: "700", display: "swap", variable: "--font-gabarito" });
+// Open Font License, see fonts/OFL-Anek.txt. The same file as repsi.app and the app.
+const anek = localFont({ src: "./fonts/AnekLatin.woff2", weight: "400 700", declarations: [{ prop: "font-stretch", value: "100% 112%" }], display: "swap", variable: "--font-anek" });
 
-const description = "We make software for gyms, trainers, runners and riders, with our own hardware on the way. Makers of Repsi.";
+const description = "We make software for gyms, fitness studios, trainers, runners and riders, with our own hardware on the way. Makers of Repsi.";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFFFFF" };
 
@@ -25,13 +15,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: "Repsi Technologies", template: "%s | Repsi Technologies" },
   description,
-  openGraph: { type: "website", siteName: "Repsi Technologies", locale: "en_IN", description },
+  openGraph: { type: "website", siteName: "Repsi Technologies", description },
   twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${figtree.variable} ${gabarito.variable}`}>
+    <html lang="en" className={anek.variable}>
       <body>
         <a href="#main" className="skip">Skip to content</a>
         <Header />

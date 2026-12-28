@@ -204,7 +204,7 @@ class AuthLayout extends StatelessWidget {
       );
 }
 
-/// A gym photo with the logo and one line about REPSI. The left half of the desktop sign-in, and
+/// A gym photo with the logo and one line about Repsi. The left half of the desktop sign-in, and
 /// with [compact] the top of the first screen on phones.
 class AuthPhotoPanel extends StatelessWidget {
   final bool compact;
@@ -246,7 +246,7 @@ class AuthPhotoPanel extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   stops: [0, 0.28, 0.45, 1],
-                  colors: [Color(0xB30F3336), Color(0x000F3336), Color(0x1A0F3336), Color(0xE60F3336)],
+                  colors: [Color(0xB30A0A0A), Color(0x000A0A0A), Color(0x1A0A0A0A), Color(0xE60A0A0A)],
                 ),
               ),
             ),

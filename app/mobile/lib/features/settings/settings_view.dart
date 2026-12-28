@@ -72,11 +72,11 @@ class SettingsView extends ConsumerWidget {
               ]),
             ),
             if (owner) ...[
-              const _Section('Gym'),
+              const _Section('Business'),
               _Card(
                 child: _Tile(
                   icon: LucideIcons.building2,
-                  title: 'Gym profile & billing',
+                  title: 'Business profile & billing',
                   subtitle: 'Name, contact, address, plan and invoices',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OwnerGymSettingsView())),
                 ),

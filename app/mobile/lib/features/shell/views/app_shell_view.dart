@@ -14,7 +14,10 @@ import '../../../shared/navigation/sidebar_account_card.dart';
 import '../../workspaces/providers/workspace_provider.dart';
 import '../../owner_tools/owner_tools.dart';
 import '../../coaching/views/trainer_requests_view.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../../staff/views/my_shift_view.dart';
 import '../../staff/views/staff_admin_views.dart';
+import '../../../shared/navigation/repsi_bottom_nav.dart';
 import '../../../app/theme/repsi_palette.dart';
 
 class AppShellView extends ConsumerStatefulWidget {
@@ -73,23 +76,44 @@ class _AppShellViewState extends ConsumerState<AppShellView> {
       page('Team', LucideIcons.inbox, l.trainerRequests, const TrainerRequestsView()),
       page('Team', LucideIcons.shieldCheck, l.staffAndPermissions, const StaffPermissionsView()),
       page('Team', LucideIcons.clock3, l.staffAttendance, const StaffAttendanceView()),
-      ...tools('Gym'),
-      route('Gym', LucideIcons.bell, l.commonNotifications, RouteNames.notifications),
-      route('Gym', LucideIcons.settings, l.commonSettings, RouteNames.settings),
+      ...tools('Business'),
+      route('Business', LucideIcons.bell, l.commonNotifications, RouteNames.notifications),
+      route('Business', LucideIcons.settings, l.commonSettings, RouteNames.settings),
+    ];
+  }
+
+  /// Front-desk staff have no Finance page, so their tabs skip it.
+  static const _staffTabs = [0, 1, 2, 4];
+
+  List<RepsiSideLink> _staffLinks(BuildContext context) {
+    final l = context.l10n;
+    return [
+      RepsiSideLink(icon: LucideIcons.userPlus, label: l.addMember, group: 'Members', onTap: () => context.push(RouteNames.addMember)),
+      RepsiSideLink(
+          icon: LucideIcons.clock3,
+          label: l.myShiftAttendance,
+          group: 'Me',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyShiftView()))),
+      RepsiSideLink(icon: LucideIcons.bell, label: l.commonNotifications, group: 'Me', onTap: () => context.push(RouteNames.notifications)),
+      RepsiSideLink(icon: LucideIcons.settings, label: l.commonSettings, group: 'Me', onTap: () => context.push(RouteNames.settings)),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
+    final staff = ref.watch(authProvider.select((s) => s.user?.isFrontDesk ?? false));
+    final current = widget.navigationShell.currentIndex;
+    final items = RepsiBottomNav.getItemsForRole(context, UserRole.owner);
     return UpdateGate(child: RepsiAdaptiveScaffold(
       backgroundColor: context.palette.background,
       body: VerifyEmailGate(child: widget.navigationShell),
-      currentIndex: widget.navigationShell.currentIndex,
-      onTap: _onTabSelected,
+      currentIndex: staff ? _staffTabs.indexOf(current).clamp(0, 3) : current,
+      onTap: staff ? (i) => _onTabSelected(_staffTabs[i]) : _onTabSelected,
+      customItems: staff ? [for (final i in _staffTabs) items[i]] : null,
       role: UserRole.owner,
       maxBodyWidth: 1280,
       sidebarFooter: const SidebarAccountCard(),
-      sideLinks: _ownerLinks(context),
+      sideLinks: staff ? _staffLinks(context) : _ownerLinks(context),
     ));
   }
 }

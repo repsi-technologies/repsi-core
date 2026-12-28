@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, or_
 
 from app.core.database import get_db
+from app.core.phone import normalize_phone, workspace_country
 from app.models.crm import Lead, LeadActivity, LeadFollowUp, LeadStatus, LeadPriority, FollowUpType, FollowUpStatus
 from app.models.member import Member, MemberStatus, Membership, MembershipPlan
 from app.models.user import User, WorkspaceMember, UserRole
@@ -310,7 +311,8 @@ def convert_lead_to_member(
 
         # Link the account that has proven this number or email. Otherwise no login is made here: the
         # account starts when the member first signs in with this number (WhatsApp code) or email (Google).
-        user = AuthService(db).find_proven_user(clean_phone, lead.email)
+        user = AuthService(db).find_proven_user(
+            normalize_phone(clean_phone, workspace_country(db, tenant.workspace_id)), lead.email)
         if user:
             new_member.user_id = user.id
             if not db.query(WorkspaceMember.id).filter(

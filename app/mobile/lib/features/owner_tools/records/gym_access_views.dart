@@ -32,7 +32,7 @@ class CheckInRulesView extends StatelessWidget {
     Json qr = const {};
     return RecordPage(
       title: 'Check-in rules and devices',
-      empty: 'No fingerprint devices. Add one if your gym uses a fingerprint reader.',
+      empty: 'No fingerprint devices. Add one if you use a fingerprint reader.',
       addLabel: 'Add device',
       load: (api) async {
         settings = _map((await api.get<dynamic>('/attendance/settings')).data);
@@ -57,7 +57,7 @@ class CheckInRulesView extends StatelessWidget {
           ),
           RecordRow(
             title: 'Check-in QR code',
-            details: 'Make a new code if the old one was shared outside the gym.',
+            details: 'Make a new code if the old one was shared outside.',
             status: qr['is_active'] == true ? 'On' : 'Off',
             tone: qr['is_active'] == true ? PillTone.success : PillTone.neutral,
             menu: {
@@ -201,7 +201,7 @@ class _ImportMembersViewState extends State<ImportMembersView> {
   @override
   Widget build(BuildContext context) => RecordPage(
         title: 'Add members from a file',
-        empty: 'Choose a CSV file with the columns name, phone and email. People already in your gym are skipped.',
+        empty: 'Choose a CSV file with the columns name, phone and email. People you already have are skipped.',
         addLabel: 'Choose file',
         load: (_) async => _rows,
         onAdd: (c, run) => run(() async {
@@ -230,7 +230,7 @@ class StaffRolesView extends StatelessWidget {
     List<Json> branches = const [];
     return RecordPage(
       title: 'Staff roles',
-      empty: 'No staff yet. Invite them by email or REPSI ID.',
+      empty: 'No staff yet. Invite them by email or Repsi ID.',
       load: (api) async {
         branches = jsonList((await api.get<dynamic>('/branches')).data);
         return jsonList((await api.get<dynamic>('/team')).data);
@@ -254,7 +254,7 @@ class StaffRolesView extends StatelessWidget {
                         fields: [
                           const FieldSpec('role', 'Role', kind: FieldKind.choice, required: true,
                               options: {'ADMIN': 'Admin', 'MANAGER': 'Manager', 'STAFF': 'Staff', 'TRAINER': 'Trainer', 'USER': 'Member'}),
-                          const FieldSpec('is_active', 'Can sign in to this gym', kind: FieldKind.toggle),
+                          const FieldSpec('is_active', 'Can sign in here', kind: FieldKind.toggle),
                           if (branches.length > 1)
                             for (final b in branches) FieldSpec('b_${b['id']}', '${b['name']}', kind: FieldKind.toggle),
                         ],

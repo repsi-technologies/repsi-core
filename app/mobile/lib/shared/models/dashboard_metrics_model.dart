@@ -73,6 +73,23 @@ class BirthdayPerson {
       );
 }
 
+/// A member whose plan ends within a week.
+class PlanEnding {
+  final String memberId, name;
+  final String? planName, avatarUrl;
+  final DateTime endDate;
+
+  const PlanEnding({required this.memberId, required this.name, this.planName, this.avatarUrl, required this.endDate});
+
+  factory PlanEnding.fromJson(Map<String, dynamic> j) => PlanEnding(
+        memberId: '${j['member_id']}',
+        name: '${j['name'] ?? ''}',
+        planName: j['plan_name']?.toString(),
+        avatarUrl: AppConfig.resolveMediaUrl(j['avatar_url']?.toString()),
+        endDate: DateTime.tryParse('${j['end_date']}') ?? DateTime.now(),
+      );
+}
+
 class DashboardMetricsModel {
   final int activeMembers;
   final double monthlyRevenue;
@@ -91,6 +108,10 @@ class DashboardMetricsModel {
   final MemberBreakdown breakdown;
   final List<BirthdayPerson> birthdaysToday;
 
+  /// Check-ins today by hour; the label is the hour, 0 to 23.
+  final List<ChartDataPointModel> checkinsByHour;
+  final List<PlanEnding> plansEnding;
+
   const DashboardMetricsModel({
     required this.activeMembers,
     required this.monthlyRevenue,
@@ -108,6 +129,8 @@ class DashboardMetricsModel {
     this.checkinsLastWeek = 0,
     this.breakdown = const MemberBreakdown(),
     this.birthdaysToday = const [],
+    this.checkinsByHour = const [],
+    this.plansEnding = const [],
   });
 
   /// Week-over-week change in check-ins, or null when last week had none.
@@ -140,6 +163,8 @@ class DashboardMetricsModel {
       checkinsThisWeek: (json['checkins_this_week'] as num?)?.toInt() ?? 0,
       checkinsLastWeek: (json['checkins_last_week'] as num?)?.toInt() ?? 0,
       breakdown: MemberBreakdown.fromJson(json['member_breakdown']),
+      checkinsByHour: [for (final h in (json['checkins_by_hour'] as List? ?? const []).whereType<Map<String, dynamic>>()) ChartDataPointModel.fromJson(h)],
+      plansEnding: [for (final m in (json['plans_ending'] as List? ?? const []).whereType<Map<String, dynamic>>()) PlanEnding.fromJson(m)],
       birthdaysToday: [
         for (final b in (json['birthdays_today'] as List? ?? const []).whereType<Map<String, dynamic>>())
           BirthdayPerson.fromJson(b),

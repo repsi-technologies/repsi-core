@@ -2,48 +2,48 @@
 
 **App name** (30 characters at most)
 ```
-REPSI: Gym & Fitness
+Repsi: Gym & Fitness Studio
 ```
 
 **Short description** (80 at most)
 ```
-Run your gym, check in with a QR code, and track workouts, food and walks.
+Run your gym or fitness studio, and track workouts, food, runs and steps.
 ```
 
 **Full description** (4000 at most)
 ```
-REPSI is one app for gym owners, trainers, members and people who train on their own.
+Repsi is one app for gyms, fitness studios and every fitness business, for their trainers and members, and for people who train on their own.
 
-IF YOU RUN A GYM
+IF YOU RUN A GYM, A STUDIO OR A FITNESS BUSINESS
 • Add members with just a name and mobile number
 • See who has paid, who is due and who has expired, with a photo beside each name
 • Check members in with a QR code, or by mobile number on a tablet at the entrance
-• Record payments, send receipts and remind members about fees
+• Record payments in your own currency, send receipts and remind members about fees
 • Keep trainers, classes, events and reports in one place
 
 IF YOU TRAIN PEOPLE
 • See your clients, their attendance and their progress
 • Set workout and diet plans they can follow on their phone
 
-IF YOU ARE A GYM MEMBER
-• Your gym pass on your phone
+IF YOU ARE A MEMBER
+• Your entry pass on your phone
 • Your membership, fees and receipts
 • Your trainer's workouts and diet plan
 
 IF YOU TRAIN ON YOUR OWN
-No gym needed, and it is free.
+No membership needed, and it is free.
 • Plan workouts and log your sets
 • Log food and water, with Indian dishes and single pieces
 • Record walks, runs and rides with a map
 • See your steps from Health Connect, if you choose to connect it
-• Join a gym later and keep everything you recorded
+• Join a gym or studio later and keep everything you recorded
 
 Available in English, Tamil, Malayalam and Hindi.
 
 YOUR DATA
 Location is used only while you record an activity you started. Health Connect is optional and read-only. You can delete your account in Settings at any time.
 
-REPSI is for general fitness. It doesn't give medical advice. Talk to a doctor before you start a new exercise or diet plan.
+Repsi is for general fitness. It doesn't give medical advice. Talk to a doctor before you start a new exercise or diet plan.
 
 Help: support@repsi.app
 ```
@@ -64,7 +64,8 @@ Help: support@repsi.app
 
 **What's new**
 ```
-• Sign in with Google, a mobile code, or your mobile number and password
-• Gyms can add people with just a name and mobile number
-• Privacy policy and account deletion in Settings
+• A new look in flame orange and black, in light and dark
+• The home screen shows who is in, what you collected and who still owes
+• Front desk staff have their own home
+• Each business sees its own currency
 ```

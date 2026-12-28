@@ -127,7 +127,7 @@ class _BroadcastDetailPageState extends ConsumerState<BroadcastDetailPage> {
             const SizedBox(height: 12),
             const BcNotice(
               kind: 'warning',
-              message: 'Some messages were skipped because email or WhatsApp is not set up for this gym yet.',
+              message: 'Some messages were skipped because email or WhatsApp is not set up yet.',
             ),
           ],
           if (b.byChannel.isNotEmpty) ...[

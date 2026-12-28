@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_typography.dart';
-import '../../app/theme/repsi_palette.dart';
+import '../../app/theme/app_colors.dart';
 import '../../core/responsive/responsive.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../widgets/repsi_avatar.dart';
@@ -37,7 +37,6 @@ class SidebarAccountCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider.select((s) => s.user));
     if (user == null) return const SizedBox.shrink();
-    final p = context.palette;
     // Same breakpoint at which the rail becomes the labelled sidebar.
     final extended = this.extended ?? MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
     final role = roleLabel(user.role, independent: user.isIndependent);
@@ -52,7 +51,7 @@ class SidebarAccountCard extends ConsumerWidget {
         label: 'Account: ${user.fullName}, $subtitle',
         excludeSemantics: true,
         child: Material(
-          color: p.surfaceSecondary.withValues(alpha: 0.6),
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           child: InkWell(
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -72,18 +71,18 @@ class SidebarAccountCard extends ConsumerWidget {
                                 user.fullName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600, color: p.text),
+                                style: AppTypography.body.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white),
                               ),
                               Text(
                                 subtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption.copyWith(fontSize: 12, color: p.textSecondary),
+                                style: AppTypography.caption.copyWith(fontSize: 12, color: AppColors.inkTextSecondary),
                               ),
                             ],
                           ),
                         ),
-                        Icon(Icons.unfold_more_rounded, size: 18, color: p.textMuted),
+                        const Icon(Icons.unfold_more_rounded, size: 18, color: AppColors.inkTextSecondary),
                       ],
                     )
                   : Tooltip(message: user.fullName, child: Center(child: avatar)),

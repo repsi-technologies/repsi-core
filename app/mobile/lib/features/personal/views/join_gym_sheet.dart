@@ -78,7 +78,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
   Future<void> _submitJoin([String? scanned]) async {
     final code = (scanned ?? _codeCtrl.text).trim();
     if (code.length < 2) {
-      setState(() => _errorMessage = 'Enter a gym code or invitation token.');
+      setState(() => _errorMessage = 'Enter a join code or invitation.');
       return;
     }
     setState(() {
@@ -101,7 +101,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
       setState(() {
         _submitting = false;
         _scanning = false;
-        _statusMessage = 'Request sent to $gymName. You will gain gym access once approved.';
+        _statusMessage = 'Request sent to $gymName. You get in once they approve it.';
       });
       await _loadContextData();
     } on ApiError catch (e) {
@@ -144,7 +144,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
       appBar: AppBar(
         backgroundColor: p.background,
         elevation: 0,
-        title: const Text('Join or Switch Gym'),
+        title: const Text('Join or switch'),
       ),
       body: RefreshIndicator(
         onRefresh: _loadContextData,
@@ -152,7 +152,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
           padding: const EdgeInsets.all(AppSpacing.pageHorizontalPadding),
           children: [
             Text(
-              'Enter a gym code, paste an invitation token, or scan your gym\'s QR code. Your personal workouts and history always stay with your account.',
+              'Enter a join code, paste an invitation, or scan the QR code at the entrance. Your personal workouts and history always stay with your account.',
               style: AppTypography.bodySmall.copyWith(color: p.textSecondary),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -192,13 +192,13 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
                     const SizedBox(height: AppSpacing.md),
                   ],
                   RepsiTextField(
-                    label: 'Gym code, trainer code or invitation',
+                    label: 'Join code, trainer code or invitation',
                     hintText: 'e.g. iron-paradise (member) or TR-iron-paradise (trainer)',
                     controller: _codeCtrl,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   RepsiTextField(
-                    label: 'Note to Gym (Optional)',
+                    label: 'Note (optional)',
                     hintText: 'Member name or batch preference',
                     controller: _noteCtrl,
                   ),
@@ -241,7 +241,7 @@ class _JoinGymViewState extends ConsumerState<JoinGymView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Personal Fitness Mode', style: AppTypography.labelLarge.copyWith(color: p.textPrimary)),
-                        Text('Track solo workouts without gym clutter',
+                        Text('Just your own workouts',
                             style: AppTypography.caption.copyWith(color: p.textSecondary)),
                       ],
                     ),
@@ -337,7 +337,7 @@ final myGymInvitesProvider = FutureProvider.autoDispose<List<Map<String, dynamic
   return items.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
 });
 
-/// Gyms that invited this person by REPSI ID. Nothing happens until they accept.
+/// Gyms that invited this person by Repsi ID. Nothing happens until they accept.
 class MyGymInvites extends ConsumerStatefulWidget {
   const MyGymInvites({super.key});
 

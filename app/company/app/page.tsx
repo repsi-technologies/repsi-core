@@ -23,7 +23,7 @@ export default function Home() {
       <section className="wrap hero">
         <h1>Technology for people who move</h1>
         <p>
-          We make software for gyms, trainers, runners and riders, with our own hardware on the way. We’re based in
+          We make software for gyms, fitness studios, trainers, runners and riders, with our own hardware on the way. We’re based in
           India and build for how fitness works here.
         </p>
       </section>
@@ -56,7 +56,7 @@ export default function Home() {
             phone, and support English, Tamil, Malayalam and Hindi.
           </p>
           <p>
-            The software comes first. The hardware we’re planning will plug into it, so a gym or a rider only ever needs
+            The software comes first. The hardware we’re planning will plug into it, so a studio or a rider only ever needs
             one account.
           </p>
           <p><Link href="/what-we-do">More about what we do</Link></p>

@@ -150,7 +150,7 @@ export default function PartnerPortalPage() {
                 <span>Your Unique Referral Attribution Assets</span>
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Share either your URL or custom coupon code with gym owners. Commissions are locked on first purchase.
+                Share either your URL or custom coupon code with gym and studio owners. Commissions are locked on first purchase.
               </p>
             </div>
             <div className="text-xs font-bold text-[var(--primary-dark)] bg-[var(--primary-soft)] px-3 py-1 rounded-lg border border-transparent">
@@ -319,7 +319,7 @@ export default function PartnerPortalPage() {
               <span>Partner Marketing Kit & Ready-to-Use Scripts</span>
             </h3>
             <p className="text-xs text-[var(--text-secondary)]">
-              Copy and paste pre-tested messages to send to gym owners over WhatsApp or email.
+              Copy and paste pre-tested messages to send to gym and studio owners over WhatsApp or email.
             </p>
           </div>
 
