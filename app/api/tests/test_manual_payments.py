@@ -126,6 +126,7 @@ def setup_tenants(db: Session):
         is_active=True,
     )
     db.add(plan1)
+    db.flush()  # the user has to exist before their member record
 
     mem1 = Member(
         id="m_john_1",
