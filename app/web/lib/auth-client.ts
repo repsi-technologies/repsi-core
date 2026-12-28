@@ -87,7 +87,7 @@ export async function apiRequest<T>(
     if (err?.name === "AbortError") {
       throw new ApiError(0, "Request timed out. Please check your connection and try again.");
     }
-    throw new ApiError(0, "Can't reach REPSI right now. Check your connection and try again.");
+    throw new ApiError(0, "Can't reach Repsi right now. Check your connection and try again.");
   } finally {
     clearTimeout(timeout);
   }

@@ -157,7 +157,7 @@ export function KioskScreen() {
         <div className="m-auto max-w-md space-y-4 text-center">
           <TabletSmartphone className="mx-auto h-12 w-12 text-[#FF8F63]" aria-hidden />
           <h1 className="font-display text-4xl">This tablet isn&apos;t set up</h1>
-          <p className="text-lg text-white/70">In REPSI, open Attendance, then Check-in tablets, and add a tablet. Open the link it gives you on this device.</p>
+          <p className="text-lg text-white/70">In Repsi, open Attendance, then Check-in tablets, and add a tablet. Open the link it gives you on this device.</p>
         </div>
       </Frame>
     );
