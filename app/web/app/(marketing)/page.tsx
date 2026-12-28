@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { HomeHero } from "@/components/marketing/home-hero";
-import { DaySection } from "@/components/marketing/day-section";
+import { ThemeSection } from "@/components/marketing/theme-section";
 import { AudienceSection } from "@/components/marketing/audience-section";
+import { RolesSection } from "@/components/marketing/roles-section";
 import { StartSteps } from "@/components/marketing/start-steps";
 import { HomePricing } from "@/components/marketing/home-pricing";
 import { ReviewsSection } from "@/components/marketing/reviews-section";
@@ -16,9 +17,9 @@ import { HOME_FAQS } from "@/lib/home-faq";
 import { constructMetadata, getFaqSchema, getWebsiteSchema } from "@/lib/seo";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Repsi — Gym Management Software for Gyms, Studios & Trainers",
+  title: "Repsi — One App to Run Your Gym or Fitness Studio",
   description:
-    "Repsi is gym management software for gyms, fitness studios and personal trainers in India. Manage members, memberships, QR attendance, UPI payments, renewals, trainers, workouts and diet plans in one app. Plans from ₹299/month.",
+    "Run your gym, fitness studio, yoga studio or training business from one app: members, payments, check-in, classes, workouts and reports. Made for fitness businesses everywhere. Free for 14 days.",
   keywords: [
     "best gym management software",
     "gym management app",
@@ -37,11 +38,12 @@ export default function MarketingLandingPage() {
       <MarketingNav />
       <main>
         <HomeHero />
-        <DaySection />
+        <ThemeSection />
         <AudienceSection />
+        <RolesSection />
+        <HomePricing />
         <StartSteps />
         <ReviewsSection />
-        <HomePricing />
         <DownloadSection />
         <HomeFaqSection />
         <FinalCtaSection />

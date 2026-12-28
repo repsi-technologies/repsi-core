@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../shared/models/user_model.dart';
 import '../animations/repsi_motion.dart';
@@ -53,7 +54,7 @@ class RepsiBottomNav extends StatelessWidget {
           RepsiNavItem(icon: LucideIcons.house, label: context.l10n.commonHome),
           RepsiNavItem(icon: LucideIcons.users, label: context.l10n.commonMembers),
           RepsiNavItem(icon: LucideIcons.scanLine, label: context.l10n.commonFrontDesk),
-          RepsiNavItem(icon: LucideIcons.indianRupee, label: context.l10n.commonFinance),
+          RepsiNavItem(icon: LucideIcons.wallet, label: context.l10n.commonFinance),
           RepsiNavItem(icon: LucideIcons.ellipsis, label: context.l10n.commonMore, inSidebar: false),
         ];
       case UserRole.admin:
@@ -80,13 +81,11 @@ class RepsiBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = customItems ?? getItemsForRole(context, role);
-    final palette = context.palette;
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [BoxShadow(color: palette.shadow, blurRadius: 24, offset: const Offset(0, -4))],
+        color: AppColors.ink,
+        border: Border(top: BorderSide(color: context.isDarkMode ? AppColors.inkBorder : AppColors.ink)),
       ),
       child: SafeArea(
         top: false,
@@ -95,19 +94,22 @@ class RepsiBottomNav extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final slot = constraints.maxWidth / items.length;
-              final pillWidth = (slot - 16).clamp(40.0, 60.0);
+              const lineWidth = 28.0;
               return Stack(
                 children: [
-                  // Peach pill that slides behind the selected tab's icon.
+                  // Orange line that slides to the selected tab.
                   AnimatedPositioned(
                     duration: RepsiMotion.nav,
                     curve: RepsiMotion.easeOut,
-                    top: 7,
-                    left: slot * currentIndex + (slot - pillWidth) / 2,
-                    width: pillWidth,
-                    height: 32,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(color: palette.primarySoft, borderRadius: BorderRadius.circular(16)),
+                    top: 0,
+                    left: slot * currentIndex + (slot - lineWidth) / 2,
+                    width: lineWidth,
+                    height: 3,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.vertical(bottom: Radius.circular(3)),
+                      ),
                     ),
                   ),
                   Row(
@@ -147,8 +149,7 @@ class _RepsiNavItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    final color = isSelected ? palette.primaryDark : palette.textMuted;
+    final color = isSelected ? Colors.white : AppColors.inkTextSecondary;
 
     return Semantics(
       selected: isSelected,
@@ -175,7 +176,7 @@ class _RepsiNavItemWidget extends StatelessWidget {
                     isSelected ? (item.activeIcon ?? item.icon) : item.icon,
                     key: ValueKey(isSelected),
                     size: 22,
-                    color: color,
+                    color: isSelected ? AppColors.primary : color,
                   ),
                 ),
               ),
@@ -186,9 +187,9 @@ class _RepsiNavItemWidget extends StatelessWidget {
                   duration: RepsiMotion.nav,
                   curve: RepsiMotion.easeOut,
                   style: AppTypography.caption.copyWith(
-                    fontSize: 11,
+                    fontSize: 12.5,
                     height: 1.2,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                     color: color,
                   ),
                   // Tamil/Malayalam labels are long: one line, shrink before clipping.

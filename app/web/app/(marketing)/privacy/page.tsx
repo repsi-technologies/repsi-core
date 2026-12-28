@@ -4,7 +4,7 @@ import { LegalPage, LegalSection } from "@/components/marketing/legal-page";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What REPSI collects, why, who handles it, and how to see or delete your data.",
+  description: "What Repsi collects, why, who handles it, and how to see or delete your data.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
     <LegalPage
       title="Privacy policy"
       updated="20 December 2026"
-      intro="REPSI is made by REPSI Technologies. Gyms use it to run their business, and anyone can use it to track their own fitness. This policy covers the REPSI apps, my.repsi.app and repsi.app."
+      intro="Repsi is made by Repsi Technologies. Gyms use it to run their business, and anyone can use it to track their own fitness. This policy covers the Repsi apps, my.repsi.app and repsi.app."
     >
       <LegalSection title="What we collect">
         <ul>
@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
 
       <LegalSection id="health" title="Health Connect data">
         <p>
-          If you connect Health Connect, REPSI reads your daily <strong>steps, distance and active calories</strong>. It never writes to Health Connect.
+          If you connect Health Connect, Repsi reads your daily <strong>steps, distance and active calories</strong>. It never writes to Health Connect.
           We use these only to show your activity, goals and progress to you in the app.
         </p>
         <p>
@@ -68,13 +68,13 @@ export default function PrivacyPolicyPage() {
       <LegalSection title="How long we keep it, and deleting it">
         <p>
           We keep your data while your account is open. You can delete your account at any time in the app or on the web: see{" "}
-          <Link href="/delete-account">Delete your REPSI account</Link> for the steps and what stays. Records a gym keeps about its members belong to that
-          gym, so ask the gym to correct or remove those. Gym owners can export their members and payments from the dashboard.
+          <Link href="/delete-account">Delete your Repsi account</Link> for the steps and what stays. Records a gym keeps about its members belong to that
+          gym, so ask the gym to correct or remove those. Gym and studio owners can export their members and payments from the dashboard.
         </p>
       </LegalSection>
 
       <LegalSection title="Children">
-        <p>REPSI isn&apos;t for children under 13. If you are under 18, use it with the permission of your parent or guardian. A gym may keep a membership record for a younger member with that permission.</p>
+        <p>Repsi isn&apos;t for children under 13. If you are under 18, use it with the permission of your parent or guardian. A gym may keep a membership record for a younger member with that permission.</p>
       </LegalSection>
 
       <LegalSection title="Your choices and contact">

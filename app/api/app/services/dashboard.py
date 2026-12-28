@@ -12,7 +12,7 @@ from app.models.attendance import Attendance
 from app.models.member import Member, MembershipPlan, Membership, MemberStatus
 from app.models.trainer import TrainerClient, TrainerClientStatus
 from app.models.personal import GymJoinRequest
-from app.schemas.dashboard import BirthdayPerson, ChartDataPoint, DashboardMetricsResponse, MemberBreakdown
+from app.schemas.dashboard import BirthdayPerson, ChartDataPoint, DashboardMetricsResponse, MemberBreakdown, PlanEnding
 from app.services.birthdays import members_with_birthday
 from app.services.membership_lifecycle import gym_midnight_utc, to_gym_time, workspace_now, workspace_today
 
@@ -142,6 +142,14 @@ class DashboardService:
         hour_counts = Counter(to_gym_time(a.check_in_time, now).hour for a in raw_attendance if a.check_in_time)
         peak_hour = _format_hour_window(hour_counts.most_common(1)[0][0]) if hour_counts else "N/A"
 
+        today_start = gym_midnight_utc(now, today)
+        today_hours = Counter(
+            to_gym_time(a.check_in_time, now).hour for a in raw_attendance if a.check_in_time and a.check_in_time >= today_start
+        )
+        by_hour = [
+            ChartDataPoint(label=str(h), value=today_hours[h]) for h in range(min(today_hours), max(today_hours) + 1)
+        ] if today_hours else []
+
         t_end = time.perf_counter()
         elapsed_ms = round((t_end - t_start) * 1000, 2)
         logger.info(f"⚡ [DashboardService] owner metrics compiled in {elapsed_ms}ms for workspace '{self.workspace_id}'")
@@ -162,12 +170,37 @@ class DashboardService:
             checkins_this_week=checkins_this_week,
             checkins_last_week=checkins_last_week,
             member_breakdown=self._member_breakdown(),
+            checkins_by_hour=by_hour,
+            plans_ending=self._plans_ending(today),
             birthdays_today=[
                 BirthdayPerson(member_id=m.id, name=f"{m.first_name} {m.last_name or ''}".strip(),
                                phone=m.phone, avatar_url=m.photo_url)
                 for m in members_with_birthday(self.db, self.workspace_id, workspace_today(self.db, self.workspace_id))
             ],
         )
+
+    def _plans_ending(self, today: date, days: int = 7, limit: int = 5) -> list[PlanEnding]:
+        """Members whose last paid day is within the week. Someone who already renewed isn't one of them."""
+        until = today + timedelta(days=days)
+        renewed = self.db.query(Membership.member_id).filter(
+            Membership.workspace_id == self.workspace_id, Membership.status == MemberStatus.ACTIVE, Membership.end_date > until)
+        rows = (
+            self.db.query(Member, MembershipPlan.name, Membership.end_date)
+            .join(Membership, Membership.member_id == Member.id)
+            .outerjoin(MembershipPlan, Membership.plan_id == MembershipPlan.id)
+            .filter(Member.workspace_id == self.workspace_id, Membership.workspace_id == self.workspace_id,
+                    Membership.status == MemberStatus.ACTIVE, Membership.end_date >= today,
+                    Membership.end_date <= until, Member.id.notin_(renewed))
+            .order_by(Membership.end_date, Member.first_name)
+            .limit(limit * 3)
+            .all()
+        )
+        seen: dict[str, PlanEnding] = {}
+        for m, plan_name, end in rows:
+            seen.setdefault(m.id, PlanEnding(
+                member_id=m.id, name=f"{m.first_name} {m.last_name or ''}".strip(), plan_name=plan_name,
+                avatar_url=m.photo_url, end_date=end))
+        return list(seen.values())[:limit]
 
     def _member_breakdown(self) -> MemberBreakdown:
         today = workspace_today(self.db, self.workspace_id)

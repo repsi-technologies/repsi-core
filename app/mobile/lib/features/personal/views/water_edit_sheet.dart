@@ -128,7 +128,7 @@ class _WaterEditSheetState extends ConsumerState<_WaterEditSheet> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final nf = NumberFormat.decimalPattern('en_IN');
+    final nf = NumberFormat.decimalPattern();
     final time = DateFormat.jm();
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + MediaQuery.of(context).viewInsets.bottom),

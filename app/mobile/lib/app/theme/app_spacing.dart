@@ -20,21 +20,23 @@ class AppSpacing {
   static const double xxl = space24;
   static const double xxxl = space32;
 
-  // Buttons and badges are pills, cards 24, sheets 32. Something inside a card is rounder than square but
-  // less round than the card.
-  static const double radiusSm = 10.0;
-  static const double radiusTile = 14.0; // icon tiles and small thumbnails
-  static const double radiusDefault = 16.0;
-  static const double radiusInput = 16.0;
-  static const double radiusButton = 999.0;
-  static const double radiusCard = 24.0;
-  static const double radiusLg = 20.0;
-  static const double radiusSheet = 32.0;
-  static const double radiusPill = 999.0;
-  static const double radiusBadge = 999.0;
+  // One quiet corner everywhere: cards 12, controls and chips 8, badges 6, sheets 16.
+  static const double radiusSm = 6.0;
+  static const double radiusTile = 8.0; // icon tiles and small thumbnails
+  static const double radiusDefault = 8.0;
+  static const double radiusInput = 8.0;
+  static const double radiusButton = 8.0;
+  static const double radiusCard = 12.0;
+  static const double radiusLg = 8.0;
+  static const double radiusSheet = 16.0;
+  static const double radiusPill = 8.0;
+  static const double radiusBadge = 6.0;
   static const double radiusMd = radiusInput;
   static const double radiusXl = radiusSheet;
-  static const double radiusFull = radiusPill;
+  static const double radiusFull = radiusBadge;
+
+  /// Buttons, chips and segmented controls.
+  static const OutlinedBorder buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(radiusButton)));
 
   // Element Heights
   static const double buttonHeight = 52.0;

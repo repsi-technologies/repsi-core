@@ -39,14 +39,14 @@ void main() {
       }
     });
 
-    test('$name: no surface is plain black', () {
-      for (final c in [p.background, p.surface, p.surfaceSubtle, AppColors.ink, AppColors.inkSurface].where((c) => c.computeLuminance() < 0.5)) {
-        expect((c.r - c.b).abs(), greaterThan(0.005), reason: '$c has no tint');
+    test('$name: surfaces and lines are neutral, so the orange is the only colour', () {
+      for (final c in [p.background, p.surface, p.surfaceSubtle, p.border, p.text, AppColors.ink, AppColors.inkSurface]) {
+        expect((c.r - c.b).abs(), lessThan(0.005), reason: '$c has a tint');
       }
     });
   }
 
-  test('labels are readable on orange buttons and deep teal cards', () {
+  test('labels are readable on orange buttons and black cards', () {
     expect(_contrast(AppColors.onPrimary, AppColors.primary), greaterThanOrEqualTo(4.5));
     expect(_contrast(AppColors.onPrimary, AppColors.darkPrimary), greaterThanOrEqualTo(4.5));
     expect(_contrast(Colors.white, AppColors.ink), greaterThanOrEqualTo(4.5));
@@ -63,10 +63,11 @@ void main() {
     }
   });
 
-  test('corners are round', () {
-    expect(AppSpacing.radiusCard, 24);
-    expect(AppSpacing.radiusSheet, 32);
-    expect(AppSpacing.radiusButton, greaterThan(AppSpacing.buttonHeight));
+  test('one quiet corner: cards 12, controls 8, badges 6', () {
+    expect(AppSpacing.radiusCard, 12);
+    expect(AppSpacing.radiusSheet, 16);
+    expect([AppSpacing.radiusButton, AppSpacing.radiusInput, AppSpacing.radiusPill], everyElement(8));
+    expect(AppSpacing.radiusBadge, 6);
   });
 
   test('no screen brings back square corners', () {
@@ -80,7 +81,7 @@ void main() {
 
   test('every language keeps the rupee sign and its own script font', () {
     addTearDown(() => AppTypography.applyScript('en'));
-    for (final (code, font) in [('ta', 'NotoSansTamil_regular'), ('ml', 'NotoSansMalayalam_regular'), ('hi', 'NotoSansDevanagari_regular')]) {
+    for (final (code, font) in [('ta', 'AnekTamil_regular'), ('ml', 'AnekMalayalam_regular'), ('hi', 'AnekDevanagari_regular')]) {
       AppTypography.applyScript(code);
       expect(AppTypography.body.fontFamilyFallback, ['RepsiSymbols', font]);
       expect(AppTypography.heading.fontFamilyFallback, ['RepsiSymbols', font]);

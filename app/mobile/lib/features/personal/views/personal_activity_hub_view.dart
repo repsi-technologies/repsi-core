@@ -152,7 +152,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                             color: _filter == v ? AppColors.onPrimary : p.text, fontWeight: FontWeight.w700),
                         backgroundColor: p.surface,
                         side: BorderSide(color: _filter == v ? AppColors.primary : p.border),
-                        shape: const StadiumBorder(),
+                        shape: AppSpacing.buttonShape,
                       ),
                     ),
                 ]),

@@ -77,6 +77,9 @@ class UserModel {
   /// Short public ID (e.g. REP7K2M9Q) a gym uses to invite this person.
   final String? repId;
 
+  /// What the business this session is in charges members in (ISO code), or null without one.
+  final String? currency;
+
   /// `gym`, or `coaching` for a solo trainer's own space.
   final String workspaceKind;
 
@@ -102,6 +105,7 @@ class UserModel {
     this.onboardingRequired = false,
     this.goalPrompted = false,
     this.workspaceKind = 'gym',
+    this.currency,
     this.toolsOff = const [],
   });
 
@@ -114,6 +118,9 @@ class UserModel {
           (role.toUpperCase() == 'USER' || role.toUpperCase() == 'MEMBER'));
 
   bool get isOwner => role.toUpperCase() == 'OWNER';
+
+  /// Front-desk staff: the business's home, members and check-ins, without its money settings or tools.
+  bool get isFrontDesk => role.toUpperCase() == 'STAFF';
 
   bool get inCoachingSpace => workspaceKind == 'coaching' && (workspaceId ?? '').isNotEmpty;
 
@@ -152,6 +159,7 @@ class UserModel {
       onboardingRequired: json['onboarding_required'] == true,
       goalPrompted: json['goal_prompted'] == true,
       workspaceKind: json['workspace_kind']?.toString() ?? 'gym',
+      currency: json['currency']?.toString(),
       toolsOff: [for (final t in (json['tools_off'] as List?) ?? const []) if (t is Map) Map<String, dynamic>.from(t)],
     );
   }
@@ -176,6 +184,7 @@ class UserModel {
       'onboarding_required': onboardingRequired,
       'goal_prompted': goalPrompted,
       'workspace_kind': workspaceKind,
+      'currency': currency,
       'tools_off': toolsOff,
     };
   }
@@ -215,6 +224,7 @@ class UserModel {
       onboardingRequired: onboardingRequired,
       goalPrompted: goalPrompted ?? this.goalPrompted,
       workspaceKind: workspaceKind,
+      currency: currency,
       toolsOff: toolsOff,
     );
   }

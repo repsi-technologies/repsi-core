@@ -7,6 +7,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../data/member_sections.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/money.dart';
 
 /// Sections a gym groups members into: built-ins plus the owner's own (e.g. "Day scholar 18-21",
 /// "Morning batch"). A no-fee section makes new members in it fee-exempt by default; a monthly fee
@@ -47,7 +48,7 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
         _toast('Section "${result.label}" added');
       } else if (section.builtin) {
         await api.update(section.key, feeAmount: result.fee, clearFee: result.fee == null);
-        _toast(result.fee == null ? '${section.label}: plan price applies' : '${section.label}: ₹${_money(result.fee!)} a month');
+        _toast(result.fee == null ? '${section.label}: plan price applies' : '${section.label}: ${Money.format(result.fee!)} a month');
       } else {
         await api.update(section.key,
             label: result.label, feeExempt: result.feeExempt, feeAmount: result.fee, clearFee: result.fee == null);
@@ -107,7 +108,7 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
                 children: [
                   Text(
                     'Group members by who they are, e.g. "Day scholar 18-21" or "Morning batch". Filter the member list by section and set it when approving a join request. '
-                    'A monthly fee replaces the plan price for new members of that section (₹500 a month on a 3-month plan = ₹1,500).',
+                    'A monthly fee replaces the plan price for new members of that section (${Money.format(500)} a month on a 3-month plan = ${Money.format(1500)}).',
                     style: AppTypography.bodySmall.copyWith(color: p.textSecondary, height: 1.5),
                   ),
                   const SizedBox(height: 16),
@@ -142,7 +143,7 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
           [
             if (s.builtin) 'Built-in',
             if (s.feeExempt) 'No fee',
-            if (!s.feeExempt && s.feeAmount != null) '₹${_money(s.feeAmount!)} a month',
+            if (!s.feeExempt && s.feeAmount != null) '${Money.format(s.feeAmount!)} a month',
             if (!s.feeExempt && s.feeAmount == null) 'Plan price',
           ].join(' · '),
           style: AppTypography.caption.copyWith(color: p.textSecondary),
@@ -152,7 +153,7 @@ class _MemberSectionsViewState extends ConsumerState<MemberSectionsView> {
                 ? null
                 : IconButton(
                     tooltip: 'Set monthly fee',
-                    icon: const Icon(LucideIcons.indianRupee, size: 18),
+                    icon: const Icon(LucideIcons.wallet, size: 18),
                     onPressed: () => _edit(s),
                   ))
             : PopupMenuButton<String>(
@@ -238,7 +239,7 @@ class _SectionDialogState extends State<_SectionDialog> {
               autofocus: _builtin,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                labelText: 'Monthly fee (₹)',
+                labelText: 'Monthly fee (${Money.unit})',
                 hintText: 'Empty = plan price',
                 helperText: 'Used instead of the plan price when you approve someone into this section.',
                 helperMaxLines: 2,

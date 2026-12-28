@@ -334,7 +334,7 @@ export function GymAssistantWidget({
               <div>
                 <h3 className="text-sm font-bold text-white flex items-center gap-1.5 leading-none">
                   {assistantName}
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-[var(--primary)]/20 font-medium">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-[var(--primary)]/20 font-medium">
                     Live
                   </span>
                 </h3>
@@ -410,7 +410,7 @@ export function GymAssistantWidget({
                       <div>
                         <div className="font-semibold text-white group-hover:text-[var(--primary)] flex items-center gap-1.5">
                           Book Free Trial
-                          <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold uppercase">
+                          <span className="text-[9px] px-1.5 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold uppercase">
                             Free
                           </span>
                         </div>
@@ -779,7 +779,7 @@ export function GymAssistantWidget({
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-white text-xs">{t.name}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700 font-medium">
+                          <span className="text-[10px] px-2 py-0.5 rounded-lg bg-zinc-800 text-zinc-300 border border-zinc-700 font-medium">
                             {t.specialty || "Fitness Coach"}
                           </span>
                         </div>

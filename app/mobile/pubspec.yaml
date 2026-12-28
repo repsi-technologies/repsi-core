@@ -2,7 +2,7 @@ name: mobile
 description: "Repsi - Modern Gym Management SaaS Mobile Application"
 publish_to: 'none'
 
-version: 1.0.0+37
+version: 1.1.0+38
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -71,7 +71,7 @@ flutter_launcher_icons:
   ios: true
   image_path: assets/logos/app_icon.png
   remove_alpha_ios: true
-  adaptive_icon_background: "#0F4A4C"
+  adaptive_icon_background: "#0A0A0A"
   adaptive_icon_foreground: assets/logos/app_icon_foreground.png
   adaptive_icon_monochrome: assets/logos/app_icon_monochrome.png
 
@@ -81,30 +81,29 @@ flutter:
   assets:
     - assets/logos/
     - assets/fonts/OFL.txt
+    - assets/fonts/OFL-Anek.txt
     - assets/images/
     - assets/images/goals/
     - assets/animations/
     - assets/.env
   fonts:
-    - family: Gabarito
+    - family: Anek Display
       fonts:
-        - asset: assets/fonts/Gabarito-SemiBold.ttf
+        - asset: assets/fonts/AnekDisplay-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Gabarito-Bold.ttf
+        - asset: assets/fonts/AnekDisplay-Bold.ttf
           weight: 700
-    - family: Figtree
+    - family: Anek Text
       fonts:
-        - asset: assets/fonts/Figtree-Regular.ttf
+        - asset: assets/fonts/AnekText-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Figtree-Medium.ttf
+        - asset: assets/fonts/AnekText-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Figtree-SemiBold.ttf
+        - asset: assets/fonts/AnekText-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Figtree-Bold.ttf
+        - asset: assets/fonts/AnekText-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Figtree-ExtraBold.ttf
-          weight: 800
-    # Gabarito and Figtree have no rupee sign: this family is only their fallback for it.
+    # Arrows and a few other signs that Anek lacks.
     - family: RepsiSymbols
       fonts:
         - asset: assets/fonts/IBMPlexSans-Regular.ttf

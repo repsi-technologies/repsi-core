@@ -38,9 +38,9 @@ const ownerTools = [
   OwnerTool(LucideIcons.receipt, 'Money', 'Receipts & day close', 'Receipts, refunds, dues, cash count', OwnerFinanceToolsView(), 'payments'),
   OwnerTool(LucideIcons.ticketPercent, 'Money', 'Offers & coupons', 'Discount codes for joining', OwnerOffersView(), 'offers'),
   OwnerTool(LucideIcons.chartColumn, 'Money', 'Reports', 'Run, save and export reports', OwnerReportsView(), 'reports'),
-  OwnerTool(LucideIcons.target, 'Grow', 'CRM & leads', 'Enquiries, follow-ups, at-risk members', OwnerCrmView(), 'crm'),
+  OwnerTool(LucideIcons.target, 'Grow', 'CRM & leads', 'Leads, follow-ups, members at risk', OwnerCrmView(), 'crm'),
   OwnerTool(LucideIcons.megaphone, 'Grow', 'Broadcasts', 'Message all or some members', OwnerBroadcastsView(), 'broadcasts'),
-  OwnerTool(LucideIcons.globe, 'Grow', 'Website', 'Your public gym page', OwnerWebsiteView(), 'website'),
-  OwnerTool(LucideIcons.building2, 'Gym', 'Gym settings & billing', 'Profile, address, subscription', OwnerGymSettingsView()),
-  OwnerTool(LucideIcons.wrench, 'Gym', 'More gym tools', 'Check-in rules, renewals, staff roles, machines, imports', MoreGymToolsView()),
+  OwnerTool(LucideIcons.globe, 'Grow', 'Website', 'Your public page', OwnerWebsiteView(), 'website'),
+  OwnerTool(LucideIcons.building2, 'Business', 'Business settings & billing', 'Profile, address, subscription', OwnerGymSettingsView()),
+  OwnerTool(LucideIcons.wrench, 'Business', 'More tools', 'Check-in rules, renewals, staff roles, machines, imports', MoreGymToolsView()),
 ];

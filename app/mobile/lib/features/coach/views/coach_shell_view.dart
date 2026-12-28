@@ -56,7 +56,7 @@ class _CoachShellViewState extends State<CoachShellView> {
             RepsiNavItem(icon: LucideIcons.users, label: l.navClients),
             RepsiNavItem(icon: LucideIcons.clipboardList, label: l.coachNavPlans),
             RepsiNavItem(icon: LucideIcons.calendarDays, label: l.coachNavCalendar),
-            RepsiNavItem(icon: LucideIcons.indianRupee, label: l.coachNavMoney),
+            RepsiNavItem(icon: LucideIcons.wallet, label: l.coachNavMoney),
           ],
           maxBodyWidth: 1080,
           sidebarFooter: const SidebarAccountCard(),

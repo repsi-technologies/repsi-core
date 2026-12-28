@@ -175,7 +175,7 @@ Future<void> showGoogleLinkDialog(BuildContext context, WidgetRef ref) async {
     final String s => s,
     final ApiError a => a.message,
     final GoogleWebSignInError g => g.message,
-    _ => 'Could not reach Google or REPSI. Try again.',
+    _ => 'Could not reach Google or Repsi. Try again.',
   })));
   try {
     final ids = (await api.get<dynamic>('/auth/me/identities')).data as Map;

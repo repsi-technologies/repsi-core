@@ -8,6 +8,8 @@ import '../widgets/repsi_white_logo.dart';
 import '../../core/responsive/responsive.dart';
 import 'repsi_bottom_nav.dart';
 import 'sidebar_account_card.dart';
+import 'sidebar_theme_switch.dart';
+import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 
 /// Layout breakpoints shared by every shell and wide-screen screen.
@@ -337,14 +339,14 @@ class RepsiSideNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    final active = palette.primaryDark;
+    const active = Colors.white;
 
+    // Black in both themes; the hairline separates it from the dark page.
     return Container(
       width: extended ? 248 : 76,
       decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border(right: BorderSide(color: palette.border)),
+        color: AppColors.ink,
+        border: Border(right: BorderSide(color: context.isDarkMode ? AppColors.inkBorder : AppColors.ink)),
       ),
       child: SafeArea(
         right: false,
@@ -355,13 +357,13 @@ class RepsiSideNav extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(extended ? 20 : 0, 16, extended ? 8 : 0, onToggle == null ? 24 : 12),
               child: extended
                   ? Row(children: [
-                      RepsiWhiteLogo(height: 26, color: palette.text),
+                      RepsiWhiteLogo(height: 26, color: Colors.white),
                       const Spacer(),
-                      if (onToggle != null) _toggleButton(palette, collapse: true),
+                      if (onToggle != null) _toggleButton(collapse: true),
                     ])
                   : Column(children: [
-                      RepsiWhiteLogo(width: 48, color: palette.text),
-                      if (onToggle != null) ...[const SizedBox(height: 8), _toggleButton(palette, collapse: false)],
+                      RepsiWhiteLogo(width: 48, color: Colors.white),
+                      if (onToggle != null) ...[const SizedBox(height: 8), _toggleButton(collapse: false)],
                     ]),
             ),
             Expanded(
@@ -389,13 +391,13 @@ class RepsiSideNav extends StatelessWidget {
                                 style: AppTypography.caption.copyWith(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  color: palette.textMuted,
+                                  color: AppColors.inkTextSecondary,
                                 ),
                               ),
                             )
                           : Padding(
                               padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
-                              child: Divider(height: 1, color: palette.border),
+                              child: const Divider(height: 1, color: AppColors.inkBorder),
                             ),
                     _tile(
                       context,
@@ -411,7 +413,8 @@ class RepsiSideNav extends StatelessWidget {
               ),
             ),
             if (footer != null) ...[
-              Divider(height: 1, color: palette.border),
+              SidebarThemeSwitch(extended: extended),
+              const Divider(height: 1, color: AppColors.inkBorder),
               footer!,
             ],
           ],
@@ -420,11 +423,11 @@ class RepsiSideNav extends StatelessWidget {
     );
   }
 
-  Widget _toggleButton(RepsiPalette palette, {required bool collapse}) => IconButton(
+  Widget _toggleButton({required bool collapse}) => IconButton(
         tooltip: collapse ? 'Hide sidebar' : 'Show sidebar',
         onPressed: onToggle,
         icon: Icon(collapse ? Icons.keyboard_double_arrow_left_rounded : Icons.keyboard_double_arrow_right_rounded,
-            size: 20, color: palette.textSecondary),
+            size: 20, color: AppColors.inkTextSecondary),
       );
 
   Widget _tile(
@@ -436,10 +439,9 @@ class RepsiSideNav extends StatelessWidget {
     required VoidCallback onTap,
     bool external = false,
   }) {
-    final palette = context.palette;
-    final color = selected ? activeColor : palette.textSecondary;
+    final color = selected ? activeColor : AppColors.inkTextSecondary;
     final tile = Material(
-      color: selected ? palette.primarySoft : Colors.transparent,
+      color: selected ? const Color(0xFF262626) : Colors.transparent,
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -449,7 +451,7 @@ class RepsiSideNav extends StatelessWidget {
           child: Row(
             mainAxisAlignment: extended ? MainAxisAlignment.start : MainAxisAlignment.center,
             children: [
-              Icon(icon, size: extended ? 18 : 20, color: color),
+              Icon(icon, size: 20, color: selected ? AppColors.primary : color),
               if (extended) ...[
                 const SizedBox(width: 12),
                 Expanded(
@@ -458,13 +460,13 @@ class RepsiSideNav extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.body.copyWith(
-                      fontSize: 14,
+                      fontSize: 15,
                       color: color,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
                 ),
-                if (external) Icon(Icons.north_east_rounded, size: 14, color: palette.textMuted),
+                if (external) const Icon(Icons.north_east_rounded, size: 14, color: AppColors.inkTextSecondary),
               ],
             ],
           ),

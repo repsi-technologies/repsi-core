@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FLEX_CATALOG } from "@/lib/flex-plan";
+import { PLANS } from "@/lib/plans-data";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://repsi.app";
 
@@ -81,7 +81,7 @@ export function constructMetadata({
           width: 1200,
           height: 630,
           type: "image/png",
-          alt: `${title} | REPSI`,
+          alt: `${title} | Repsi`,
         },
       ],
     },
@@ -114,7 +114,7 @@ export function getOrganizationSchema() {
       "https://linkedin.com/company/repsi",
       "https://instagram.com/repsi.app",
     ],
-    description: "The modern operating system for gyms, studios, swimming pools, and fitness businesses.",
+    description: "The modern operating system for gyms, fitness studios and trainers.",
     telephone: "+918667783321",
     email: "contact@repsi.app",
     address: {
@@ -129,7 +129,7 @@ export function getOrganizationSchema() {
 
 /**
  * Generate SoftwareApplication JSON-LD Schema.
- * The price is the Basic plan, monthly, in INR (lib/flex-catalog.json). No ratings are claimed: only add an
+ * The prices are the Basic plan, monthly, in each currency we list (lib/plan-catalog.json). No ratings are claimed: only add an
  * aggregateRating here once it is backed by real, published reviews.
  */
 export function getSoftwareAppSchema() {
@@ -143,25 +143,26 @@ export function getSoftwareAppSchema() {
     applicationCategory: "BusinessApplication",
     applicationSubCategory: "Gym management software",
     inLanguage: ["en", "ta", "ml", "hi"],
-    offers: {
+    offers: Object.entries(PLANS[0].prices).map(([currency, price]) => ({
       "@type": "Offer",
-      priceCurrency: FLEX_CATALOG.currency,
-      price: String(FLEX_CATALOG.base.prices.monthly / 100),
+      name: `${PLANS[0].name}, monthly`,
+      priceCurrency: currency,
+      price: String(price.monthly / 100),
       url: `${SITE_URL}/pricing`,
-    },
+    })),
     featureList: [
       "Member and membership management",
       "QR code attendance and check-in",
       "Online and UPI payments, invoices and receipts",
-      "WhatsApp, SMS and email renewal reminders",
+      "Renewal reminders by app, email and WhatsApp",
       "Trainer management, workout plans and diet plans",
       "Trainer–member chat",
       "Member mobile app with workout tracking",
-      "CRM, leads and gym website builder",
+      "Leads, follow-ups and your own website",
       "Reports, analytics and multi-branch support",
     ],
     description:
-      "Repsi is gym management software for gyms, fitness studios, yoga studios, swimming pools and personal trainers. It handles members, memberships, attendance, payments, trainers, workouts, diet plans and reminders in one web and mobile platform.",
+      "Repsi is one app for gyms, fitness studios, yoga and Pilates studios, sports clubs and personal trainers anywhere in the world. It handles members, memberships, attendance, payments, trainers, workouts, diet plans and reminders in one web and mobile platform.",
     publisher: { "@type": "Organization", name: "Repsi", url: SITE_URL },
   };
 }
@@ -176,7 +177,7 @@ export function getWebsiteSchema() {
     name: "Repsi",
     alternateName: ["REPSI", "repsi.app"],
     url: SITE_URL,
-    inLanguage: "en-IN",
+    inLanguage: "en",
   };
 }
 

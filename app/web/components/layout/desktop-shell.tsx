@@ -7,7 +7,7 @@ import { isMarketingPath } from "@/lib/marketing-routes";
 import { isDesktopApp } from "@/lib/saas-billing";
 
 /**
- * Inside the REPSI desktop (Tauri) shell the app behaves like the mobile app: it opens on sign-in,
+ * Inside the Repsi desktop (Tauri) shell the app behaves like the mobile app: it opens on sign-in,
  * never shows the marketing site, and has no browser right-click menu outside text fields.
  */
 export function DesktopShell() {

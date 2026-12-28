@@ -66,7 +66,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 4,
     defaultReps: 8,
     defaultRestSec: 90,
-    gradientColors: [Color(0xFF064E3B), AppColors.text],
+    gradientColors: [AppColors.ink, AppColors.ink],
     trainerNote: 'Focus on driving your feet firm into the ground and keeping your back neutral.',
   ),
   const ExerciseItem(
@@ -87,7 +87,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 10,
     defaultRestSec: 75,
-    gradientColors: [Color(0xFF0F766E), AppColors.text],
+    gradientColors: [AppColors.ink, AppColors.ink],
     trainerNote: 'Keep your elbows tucked at a 45-degree angle to protect your rotator cuffs.',
   ),
   const ExerciseItem(
@@ -109,7 +109,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 4,
     defaultReps: 6,
     defaultRestSec: 120,
-    gradientColors: [Color(0xFF1E3A8A), AppColors.text],
+    gradientColors: [AppColors.ink, AppColors.ink],
     trainerNote: 'Add 5kg to your top set this week if depth feels comfortable.',
   ),
   const ExerciseItem(
@@ -130,7 +130,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 12,
     defaultRestSec: 60,
-    gradientColors: [Color(0xFF312E81), AppColors.text],
+    gradientColors: [AppColors.ink, AppColors.ink],
   ),
   const ExerciseItem(
     id: 'ex-005',
@@ -150,7 +150,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 10,
     defaultRestSec: 75,
-    gradientColors: [Color(0xFF581C87), AppColors.text],
+    gradientColors: [AppColors.ink, AppColors.ink],
     trainerNote: 'Avoid arching your lower back away from the bench pad.',
   ),
   const ExerciseItem(
@@ -171,7 +171,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 12,
     defaultRestSec: 60,
-    gradientColors: [Color(0xFF78350F), AppColors.text],
+    gradientColors: [AppColors.ink, AppColors.ink],
   ),
   const ExerciseItem(
     id: 'ex-007',
@@ -191,7 +191,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 3,
     defaultReps: 15,
     defaultRestSec: 45,
-    gradientColors: [Color(0xFF881337), AppColors.text],
+    gradientColors: [AppColors.ink, AppColors.ink],
   ),
   const ExerciseItem(
     id: 'ex-008',
@@ -211,7 +211,7 @@ final List<ExerciseItem> kExerciseDatabase = [
     defaultSets: 4,
     defaultReps: 10,
     defaultRestSec: 75,
-    gradientColors: [Color(0xFF1E293B), Color(0xFF064E3B)],
+    gradientColors: [AppColors.ink, AppColors.ink],
     trainerNote: 'Drive with elbows, not your biceps, to maximize lat engagement.',
   ),
 ];

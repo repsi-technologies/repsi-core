@@ -26,7 +26,7 @@ export type GuideSection = {
   id: string;
   title: string;
   icon: GuideIcon;
-  /** Where this is done: the REPSI app, the web dashboard, or both. */
+  /** Where this is done: the Repsi app, the web dashboard, or both. */
   where?: ("App" | "Web")[];
   summary: string;
   blocks: GuideBlock[];
@@ -45,27 +45,27 @@ export type Guide = {
 const owner: Guide = {
   role: "owner",
   path: "/owner",
-  label: "Gym owners",
-  title: "Run your gym on REPSI",
+  label: "Business owners",
+  title: "Run your fitness business on Repsi",
   intro:
-    "Set up your gym, bring members in, collect fees and keep the day running, on your phone or the web. Both use the same account and the same data.",
+    "Set up your gym or studio, bring members in, collect fees and keep the day running, on your phone or the web. Both use the same account and the same data.",
   minutes: 12,
   sections: [
     {
       id: "start",
       title: "Your first day",
       icon: "flag",
-      summary: "The five things that get a new gym running. Tick them off as you go; this page remembers.",
+      summary: "The five things that get a new gym or studio running. Tick them off as you go; this page remembers.",
       blocks: [
         {
           type: "checklist",
           id: "owner-first-day",
           title: "First day checklist",
           items: [
-            "Create your account and finish gym setup",
+            "Create your account and finish the setup",
             "Add your membership plans and member sections",
             "Fill in your UPI ID, QR code or bank details",
-            "Share your gym code or QR with members",
+            "Share your join code or QR with members",
             "Approve your first join request",
           ],
         },
@@ -73,28 +73,28 @@ const owner: Guide = {
     },
     {
       id: "setup",
-      title: "Setting up your gym",
+      title: "Setting up your business",
       icon: "rocket",
       where: ["App"],
       summary: "About 10 minutes. Every step saves, so you can stop and come back, and everything can be changed later in Settings.",
       blocks: [
         {
           type: "text",
-          text: "Open the REPSI app, enter your mobile number and type the code sent on WhatsApp. Choose **Gym owner** when asked what you want to do. The setup then walks you through ten steps:",
+          text: "Open the Repsi app, enter your mobile number and type the code sent on WhatsApp. Choose **My business** when asked what you want to do. The setup then walks you through ten steps:",
         },
         {
           type: "steps",
           items: [
             { title: "Welcome", body: "A short overview of what comes next." },
-            { title: "Verify contact", body: "Confirm your mobile number with a WhatsApp code and your email with an email code. The verified number becomes your gym's business phone." },
-            { title: "Gym details", body: "Gym name, business email (optional), address, city, state and PIN code." },
+            { title: "Verify contact", body: "Confirm your mobile number with a WhatsApp code and your email with an email code. The verified number becomes your business phone." },
+            { title: "Business details", body: "Business name, business email (optional), address, city, state and PIN code." },
             { title: "Hours & region", body: "Opening hours, time zone and currency." },
             { title: "Membership plans", body: "At least one plan with a name, price and length, for example Monthly ₹1,000 or Quarterly ₹2,700." },
-            { title: "Trainers & features", body: "How many trainers you need and which features you want. Invite trainers now by REPSI ID or QR, or later." },
+            { title: "Trainers & features", body: "How many trainers you need and which features you want. Invite trainers now by Repsi ID or QR, or later." },
             { title: "Member sections", body: "Your member groups, such as Morning batch or Hostellers. Each can have its own monthly fee or be marked No fee." },
             { title: "Payment details", body: "UPI ID, UPI number, the name shown on UPI, a payment QR image and bank details. Members see these when they pay." },
-            { title: "Branding", body: "Upload your gym logo." },
-            { title: "Launch", body: "Check the summary and open your gym." },
+            { title: "Branding", body: "Upload your logo." },
+            { title: "Launch", body: "Check the summary and open your business." },
           ],
         },
         { type: "tip", text: "Fill in payment details now. Members who cannot see a UPI ID or QR code cannot pay you through the app." },
@@ -121,7 +121,7 @@ const owner: Guide = {
           type: "list",
           items: [
             "**App:** open Member sections. Tap a section to rename it, set its fee or archive it. Built-in sections have a ₹ button for the fee.",
-            "**Web:** Gym Settings → **Member Sections & Fees**. Edit names and fees on each row, archive or restore, or add a new section.",
+            "**Web:** Business settings → **Member Sections & Fees**. Edit names and fees on each row, archive or restore, or add a new section.",
             "**While approving:** choose **+ New section…** to create one on the spot.",
           ],
         },
@@ -133,16 +133,16 @@ const owner: Guide = {
       title: "Members and join requests",
       icon: "users",
       where: ["App", "Web"],
-      summary: "Members join with your gym code or QR, and nobody gets in until you approve them.",
+      summary: "Members join with your join code or QR, and nobody gets in until you approve them.",
       blocks: [
         {
           type: "text",
-          text: "In the app open **More → Gym code & join requests**. You get a QR code to print at the desk, your **gym code**, a **trainer code** (TR- plus your gym code) and **Copy join link** for WhatsApp groups.",
+          text: "In the app open **More → Join code and requests**. You get a QR code to print at the desk, your **join code**, a **trainer code** (TR- plus your join code) and **Copy join link** for WhatsApp groups.",
         },
         {
           type: "steps",
           items: [
-            { title: "The member joins", body: "They sign in with their mobile number, open Profile → Join a Gym, and scan your QR or type your code." },
+            { title: "The member joins", body: "They sign in with their mobile number, open Profile → Join a gym or studio, and scan your QR or type your code." },
             { title: "You get a request", body: "It appears under Waiting for approval, and you get a notification." },
             { title: "Choose the details", body: "Pick the plan, the trainer (optional) and the section. The amount due fills in from the section fee or plan price; change it if you agreed something else." },
             { title: "Approve", body: "The membership starts and the fee shows on the member's home screen. Reject declines the request." },
@@ -153,7 +153,7 @@ const owner: Guide = {
           items: [
             "**Walk-ins without the app:** add them from Members on the web.",
             "**Export:** download the member list as a CSV. Pick a section in the filter first to export only that group.",
-            "Members who used REPSI on their own before keep their personal history. Your gym's features are added to their app.",
+            "Members who used Repsi on their own before keep their personal history. Your gym or studio's features are added to their app.",
           ],
         },
       ],
@@ -163,13 +163,13 @@ const owner: Guide = {
       title: "Collecting fees",
       icon: "wallet",
       where: ["App", "Web"],
-      summary: "Members pay you directly by UPI, QR or bank transfer, send a screenshot, and you approve it. REPSI never holds the money.",
+      summary: "Members pay you directly by UPI, QR or bank transfer, send a screenshot, and you approve it. Repsi never holds the money.",
       blocks: [
         {
           type: "steps",
           items: [
             { title: "Member taps Pay now", body: "The fee due shows on their home screen with your payment details." },
-            { title: "They pay and send proof", body: "Submit Payment Proof: amount, payment mode and the payment screenshot. REPSI reads the screenshot and fills in the UTR." },
+            { title: "They pay and send proof", body: "Submit Payment Proof: amount, payment mode and the payment screenshot. Repsi reads the screenshot and fills in the UTR." },
             { title: "You review", body: "Open Payment approvals in the app or Payments on the web, look at the screenshot and amount." },
             { title: "Approve or reject", body: "Approve marks the fee paid and the member can download a receipt. Reject asks for a reason the member sees, and they can send a new proof." },
           ],
@@ -193,7 +193,7 @@ const owner: Guide = {
             "**Cash at the desk:** record it yourself from Payments → Record payment.",
             "**Who owes what:** the dashboard's **Members owe** tile shows the total due and overdue. Tap it for the dues list, and filter by section.",
             "**Reminders:** Remind sends a fee reminder to everyone in the list, or one section. **Send me a test reminder** sends it only to you and says whether WhatsApp is ready.",
-            "**Skipped members:** after sending, REPSI says why anyone was not reached: no app account, no phone, WhatsApp off, already reminded today, or another section.",
+            "**Skipped members:** after sending, Repsi says why anyone was not reached: no app account, no phone, WhatsApp off, already reminded today, or another section.",
             "**Day close:** Receipts & Day Close on the web lists the day's collections to match against cash and your bank.",
           ],
         },
@@ -204,13 +204,13 @@ const owner: Guide = {
       title: "Trainers and staff",
       icon: "dumbbell",
       where: ["App", "Web"],
-      summary: "Trainers join with their REPSI ID or your trainer code. Staff and roles are managed in Team & Roles.",
+      summary: "Trainers join with their Repsi ID or your trainer code. Staff and roles are managed in Team & Roles.",
       blocks: [
         {
           type: "list",
           items: [
-            "**Invite by REPSI ID:** every REPSI user has a REPSI ID with a QR on their profile. Enter it or scan it; they accept in their app.",
-            "**Trainer code:** give trainers TR- plus your gym code. They type it in Join a Gym and you approve them.",
+            "**Invite by Repsi ID:** every Repsi user has a Repsi ID with a QR on their profile. Enter it or scan it; they accept in their app.",
+            "**Trainer code:** give trainers TR- plus your join code. They type it in Join a gym or studio and you approve them.",
             "**Assign a trainer** when approving a member, or later from the member's profile.",
           ],
         },
@@ -255,7 +255,7 @@ const owner: Guide = {
       title: "Dashboard and reports",
       icon: "chart",
       where: ["Web"],
-      summary: "The dashboard shows the state of the gym at a glance; the rest of the sidebar goes deeper.",
+      summary: "The dashboard shows the state of the business at a glance; the rest of the sidebar goes deeper.",
       blocks: [
         {
           type: "table",
@@ -276,13 +276,13 @@ const owner: Guide = {
       title: "Settings and help",
       icon: "settings",
       where: ["Web"],
-      summary: "Everything from setup can be changed under Gym Settings.",
+      summary: "Everything from setup can be changed under Business settings.",
       blocks: [
         {
           type: "table",
           head: ["Settings tab", "What you change"],
           rows: [
-            ["Business Profile", "Gym name, address, contact details, logo"],
+            ["Business Profile", "Business name, address, contact details, logo"],
             ["Hours & Preferences", "Opening hours, time zone, currency"],
             ["Team & Access", "Staff, trainers and their roles"],
             ["Member Sections & Fees", "Sections, monthly fees, No fee sections"],
@@ -292,10 +292,10 @@ const owner: Guide = {
         {
           type: "faq",
           items: [
-            { q: "A member cannot find my gym", a: "Send the join link from Gym code & join requests, or check they typed the gym code exactly." },
+            { q: "A member cannot find my business", a: "Send the join link from Join code and requests, or check they typed the join code exactly." },
             { q: "A member shows the wrong amount due", a: "Check their section fee and plan. A new section fee only applies to members approved after the change." },
             { q: "A reminder did not reach a member", a: "Read the reason shown after sending. Usually the member has no app account, no phone number, or WhatsApp reminders off." },
-            { q: "WhatsApp messages are not sent", a: "Use Send me a test reminder. It tells you whether WhatsApp is ready for your gym." },
+            { q: "WhatsApp messages are not sent", a: "Use Send me a test reminder. It tells you whether WhatsApp is ready for your business." },
             { q: "A proof has a warning but the money arrived", a: "Check your bank or UPI app and approve. Warnings are advice, not a block." },
           ],
         },
@@ -308,24 +308,24 @@ const trainer: Guide = {
   role: "trainer",
   path: "/trainer",
   label: "Trainers",
-  title: "Coach your clients on REPSI",
+  title: "Coach your clients on Repsi",
   intro:
-    "Join your gym, see your clients, build their workout and diet plans, run sessions and mark attendance, all from the same app you train with.",
+    "Join a gym or studio, see your clients, build their workout and diet plans, run sessions and mark attendance, all from the same app you train with.",
   minutes: 7,
   sections: [
     {
       id: "start",
       title: "Getting started",
       icon: "flag",
-      summary: "Your account is yours, the gym adds you. Tick these off as you go; this page remembers.",
+      summary: "Your account is yours, the gym or studio adds you. Tick these off as you go; this page remembers.",
       blocks: [
         {
           type: "checklist",
           id: "trainer-start",
           title: "Getting started checklist",
           items: [
-            "Sign in to the REPSI app with your mobile number",
-            "Join your gym with its trainer code, or accept the gym's invite",
+            "Sign in to the Repsi app with your mobile number",
+            "Join your gym or studio with its trainer code, or accept its invite",
             "Open your client list",
             "Create a workout plan and assign it to a client",
             "Clock in for your first shift",
@@ -335,16 +335,16 @@ const trainer: Guide = {
     },
     {
       id: "join",
-      title: "Joining your gym",
+      title: "Joining a gym or studio",
       icon: "qr",
       where: ["App"],
-      summary: "Two ways in, both approved by the gym owner.",
+      summary: "Two ways in, both approved by the owner.",
       blocks: [
         {
           type: "steps",
           items: [
-            { title: "Sign in", body: "Install REPSI and sign in with your mobile number and the WhatsApp code." },
-            { title: "Share your REPSI ID, or use the trainer code", body: "Your REPSI ID and its QR are on your profile. The owner can invite you with it. Or open Join a Gym and type the trainer code (TR- plus the gym code)." },
+            { title: "Sign in", body: "Install Repsi and sign in with your mobile number and the WhatsApp code." },
+            { title: "Share your Repsi ID, or use the trainer code", body: "Your Repsi ID and its QR are on your profile. The owner can invite you with it. Or open Join a gym or studio and type the trainer code (TR- plus the gym code)." },
             { title: "Wait for approval", body: "The owner approves you, and the trainer tools appear in your app." },
           ],
         },
@@ -356,13 +356,13 @@ const trainer: Guide = {
       title: "Your clients",
       icon: "users",
       where: ["App", "Web"],
-      summary: "Members assigned to you by the gym, or who asked for you.",
+      summary: "Members assigned to you by the business, or who asked for you.",
       blocks: [
         {
           type: "list",
           items: [
             "**Clients** lists everyone assigned to you. Open a client for their goal, plan, attendance and progress.",
-            "Members without a trainer can ask the gym for one. The owner assigns them, and they appear in your list.",
+            "Members without a trainer can ask the business for one. The owner assigns them, and they appear in your list.",
             "**Messages** keeps your chats with clients in one place.",
           ],
         },
@@ -419,7 +419,7 @@ const trainer: Guide = {
         {
           type: "faq",
           items: [
-            { q: "I joined but see no trainer tools", a: "The owner has not approved you yet. Ask them to check Gym code & join requests." },
+            { q: "I joined but see no trainer tools", a: "The owner has not approved you yet. Ask them to check Join code and requests." },
             { q: "A client is missing from my list", a: "The owner assigns clients. Ask them to set you as the member's trainer." },
             { q: "Can I keep training myself?", a: "Yes. Switch to Personal to log your own workouts, food and activity." },
           ],
@@ -433,9 +433,9 @@ const user: Guide = {
   role: "user",
   path: "/user",
   label: "Members & personal",
-  title: "Train smarter with REPSI",
+  title: "Train on your own with Repsi",
   intro:
-    "Track workouts, food, water and activity on your own, for free. Join a gym whenever you like: its pass, fees and trainer are added to the same app.",
+    "Track workouts, food, water and activity on your own, for free. Join a gym or studio whenever you like: its pass, fees and trainer are added to the same app.",
   minutes: 6,
   sections: [
     {
@@ -463,13 +463,13 @@ const user: Guide = {
       title: "Signing up",
       icon: "rocket",
       where: ["App"],
-      summary: "No gym needed. Your data is yours and stays with you.",
+      summary: "No membership needed. Your data is yours and stays with you.",
       blocks: [
         {
           type: "steps",
           items: [
             { title: "Sign in", body: "Enter your mobile number and the code sent on WhatsApp, then your name." },
-            { title: "Choose Track my own fitness", body: "Or join your gym straight away if you have its code." },
+            { title: "Choose Track my own fitness", body: "Or join your gym or studio straight away if you have its code." },
             { title: "Answer 4 quick questions", body: "About you (optional body details for a calorie estimate), your goal, your level and preferences. You can skip any of it." },
           ],
         },
@@ -489,7 +489,7 @@ const user: Guide = {
             "**Quick access:** Start Walk, Start Run or Gym Workout.",
             "**Activity** records runs, walks and rides with GPS, keeps your streak, personal records and history.",
             "**Steps** sync from Health Connect on Android. On other devices, log steps or a walk yourself.",
-            "**Android widget:** add the REPSI widget to your home screen for steps, streak and water.",
+            "**Android widget:** add the Repsi widget to your home screen for steps, streak and water.",
           ],
         },
       ],
@@ -504,7 +504,7 @@ const user: Guide = {
         {
           type: "list",
           items: [
-            "**My week:** plan what you train each day, for example Monday chest and biceps. Tap **Suggest** and REPSI plans a week for your goal.",
+            "**My week:** plan what you train each day, for example Monday chest and biceps. Tap **Suggest** and Repsi plans a week for your goal.",
             "The calendar marks the days you trained and keeps your workout streak.",
             "Log strength sets to track personal records and estimated one-rep max automatically.",
             "**AI Coach** answers training questions and can adjust your plan.",
@@ -531,7 +531,7 @@ const user: Guide = {
     },
     {
       id: "gym",
-      title: "Joining a gym",
+      title: "Joining a gym or studio",
       icon: "qr",
       where: ["App"],
       summary: "Join any time. Your personal history comes with you.",
@@ -539,27 +539,27 @@ const user: Guide = {
         {
           type: "steps",
           items: [
-            { title: "Open Profile → Join a Gym", body: "Scan your gym's QR or type its code. Add a note such as your batch." },
-            { title: "Wait for approval", body: "The gym approves you with your plan, section and trainer." },
-            { title: "Your gym appears in your app", body: "QR pass for check-in, Fees, your trainer, the trainer's workout and diet plans, and membership cards on Home." },
+            { title: "Open Profile → Join a gym or studio", body: "Scan its QR or type its code. Add a note such as your batch." },
+            { title: "Wait for approval", body: "The owner approves you with your plan, section and trainer." },
+            { title: "Your gym or studio appears in your app", body: "QR pass for check-in, Fees, your trainer, the trainer's workout and diet plans, and membership cards on Home." },
           ],
         },
       ],
     },
     {
       id: "fees",
-      title: "Paying gym fees",
+      title: "Paying your fees",
       icon: "wallet",
       where: ["App"],
-      summary: "Pay the gym directly, send the screenshot, and track it until it is approved.",
+      summary: "Pay the business directly, send the screenshot, and track it until it is approved.",
       blocks: [
         {
           type: "steps",
           items: [
-            { title: "Tap Pay now", body: "Your fee due shows on Home. The gym's UPI ID, QR and bank details are on the next screen." },
+            { title: "Tap Pay now", body: "Your fee due shows on Home. The business's UPI ID, QR and bank details are on the next screen." },
             { title: "Pay with any UPI app", body: "Or by bank transfer. Take a screenshot of the success screen." },
-            { title: "Submit Payment Proof", body: "Attach the screenshot. REPSI reads it and fills in the UTR for you. Check the amount and send." },
-            { title: "Track it", body: "It shows Under review until the gym approves it. If they reject it, you see why and can send a new one." },
+            { title: "Submit Payment Proof", body: "Attach the screenshot. Repsi reads it and fills in the UTR for you. Check the amount and send." },
+            { title: "Track it", body: "It shows Under review until the owner approves it. If they reject it, you see why and can send a new one." },
             { title: "Download your receipt", body: "Every paid fee has a PDF receipt on your payments page." },
           ],
         },
@@ -571,13 +571,13 @@ const user: Guide = {
       title: "Profile and help",
       icon: "help",
       where: ["App"],
-      summary: "Your REPSI ID, goals, connected services and notifications live in Profile.",
+      summary: "Your Repsi ID, goals, connected services and notifications live in Profile.",
       blocks: [
         {
           type: "faq",
           items: [
-            { q: "What is my REPSI ID?", a: "Your REPSI identity, shown on your profile with a QR code. Gyms use it to invite you as a trainer." },
-            { q: "Will I lose my data if I leave a gym?", a: "No. Your personal workouts, food and activity stay with you. Only the gym's pass, fees and trainer disappear." },
+            { q: "What is my Repsi ID?", a: "Your Repsi identity, shown on your profile with a QR code. Businesses use it to invite you as a trainer." },
+            { q: "Will I lose my data if I leave a gym or studio?", a: "No. Your personal workouts, food and activity stay with you. Only that business's pass, fees and trainer disappear." },
             { q: "Steps show 0", a: "On Android, open Profile → Steps & Health Connect and allow access. Elsewhere, log steps or a walk yourself." },
             { q: "Can I use my own AI key?", a: "Yes. Profile → Connect your own AI." },
           ],

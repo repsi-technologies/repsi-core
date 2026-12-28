@@ -48,21 +48,21 @@ const LINK = "rounded transition-colors hover:text-white hover:underline hover:u
 export function MarketingFooter() {
   const { t } = useTranslation();
   return (
-    <footer className="on-ink bg-[#0F4A4C] text-[#CFE3E1]">
+    <footer className="on-ink bg-[#0A0A0A] text-[#C4C4C4]">
       <div className="mx-auto max-w-[1200px] px-5 pb-8 pt-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div>
             <Link href="/" className="inline-block rounded-lg">
               <Image src="/logos/repsi-logo-white.png" alt="Repsi" width={160} height={50} className="h-8 w-auto object-contain" />
             </Link>
-            <p className="mt-4 max-w-sm">{t("footer.tagline", "A smarter way to manage your fitness business. Members, attendance, memberships and payments in one place.")}</p>
+            <p className="mt-4 max-w-sm">{t("footer.tagline", "One app for members, payments, classes and workouts. Made in India, for fitness businesses everywhere.")}</p>
             <p className="mt-5 flex flex-col items-start gap-1">
               <a href="mailto:contact@repsi.app" className={LINK}>contact@repsi.app</a>
               <a href="tel:+918667783321" className={LINK}>+91 86677 83321</a>
             </p>
             <div className="mt-5 flex gap-2">
               {SOCIAL.map((s) => (
-                <a key={s.href} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} className="grid size-11 place-items-center rounded-full bg-[#1A5F61] text-white transition-colors hover:bg-[#2A6F71]">{s.icon}</a>
+                <a key={s.href} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} className="grid size-11 place-items-center rounded-lg bg-[#2B2B2B] text-white transition-colors hover:bg-[#333333]">{s.icon}</a>
               ))}
             </div>
           </div>

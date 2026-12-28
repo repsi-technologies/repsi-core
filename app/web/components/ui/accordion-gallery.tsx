@@ -60,9 +60,9 @@ export function AccordionGallery({
     >
       {items.map((item) => {
         const isActive = activeId === item.id;
-        const accentColor = item.accentColor || "#FF6A2B";
-        const accentBg = item.accentBg || "#EDF3F2";
-        const accentBorder = item.accentBorder || "#D3E3E0";
+        const accentColor = item.accentColor || "#FF5A1F";
+        const accentBg = item.accentBg || "#F0F0F0";
+        const accentBorder = item.accentBorder || "#E3E3E3";
 
         return (
           <div
@@ -70,8 +70,8 @@ export function AccordionGallery({
             onMouseEnter={() => handleItemHover(item.id)}
             className={`group rounded-xl sm:rounded-2xl lg:rounded-3xl border transition-all duration-300 overflow-hidden bg-white ${
               isActive
-                ? "border-[#FF6A2B] shadow-md shadow-[#FF6A2B]/10 ring-1 ring-[#FF6A2B]/20"
-                : "border-[#D3E3E0] hover:border-[#D3E3E0] hover:"
+                ? "border-[#FF5A1F] shadow-md shadow-[#FF5A1F]/10 ring-1 ring-[#FF5A1F]/20"
+                : "border-[#E3E3E3] hover:border-[#E3E3E3] hover:"
             }`}
           >
             {/* Header / Clickable Accordion Bar */}
@@ -83,28 +83,28 @@ export function AccordionGallery({
               aria-expanded={isActive}
               aria-controls={`accordion-panel-${item.id}`}
               id={`accordion-header-${item.id}`}
-              className="w-full text-left p-3.5 sm:p-5 lg:p-6 flex items-center justify-between gap-3 sm:gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A2B] transition-colors"
+              className="w-full text-left p-3.5 sm:p-5 lg:p-6 flex items-center justify-between gap-3 sm:gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] transition-colors"
             >
               <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">
                 {/* Number Badge */}
                 <span
                   className="font-mono text-xs sm:text-xs md:text-[13px] font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg shrink-0 border transition-colors self-center"
                   style={{
-                    backgroundColor: isActive ? accentBg : "#F2F6F5",
-                    borderColor: isActive ? accentBorder : "#D3E3E0",
-                    color: isActive ? accentColor : "#4A6668",
+                    backgroundColor: isActive ? accentBg : "#F5F5F5",
+                    borderColor: isActive ? accentBorder : "#E3E3E3",
+                    color: isActive ? accentColor : "#5C5C5C",
                   }}
                 >
                   {item.number}
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <span className="text-xs sm:text-xs font-bold text-[#4A6668] block mb-0.5">
+                  <span className="text-xs sm:text-xs font-bold text-[#5C5C5C] block mb-0.5">
                     {item.tag}
                   </span>
                   <h3
                     className={`font-heading font-extrabold text-sm sm:text-base md:text-lg lg:text-xl tracking-tight transition-colors whitespace-normal break-words leading-snug ${
-                      isActive ? "text-[#0F3336]" : "text-[#0F3336]/90 group-hover:text-[var(--brand-text)]"
+                      isActive ? "text-[#0A0A0A]" : "text-[#0A0A0A]/90 group-hover:text-[var(--brand-text)]"
                     }`}
                   >
                     {item.title}
@@ -114,15 +114,15 @@ export function AccordionGallery({
 
               {/* Right Summary Pill + Animated Chevron */}
               <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                <span className="hidden sm:inline-block text-xs text-[#4A6668] font-normal px-2.5 py-1 rounded-lg bg-[#F2F6F5] border border-[#D3E3E0] group-hover:border-[#D3E3E0] transition-colors">
+                <span className="hidden sm:inline-block text-xs text-[#5C5C5C] font-normal px-2.5 py-1 rounded-lg bg-[#F5F5F5] border border-[#E3E3E3] group-hover:border-[#E3E3E3] transition-colors">
                   {item.summary}
                 </span>
 
                 <div
                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border transition-all duration-300 shrink-0 ${
                     isActive
-                      ? "bg-[#EDF3F2] text-[var(--brand-text)] border-[#D3E3E0] rotate-180"
-                      : "bg-[#F2F6F5] text-[#4A6668] border-[#D3E3E0] group-hover:border-[#D3E3E0] group-hover:text-[var(--brand-text)]"
+                      ? "bg-[#F0F0F0] text-[var(--brand-text)] border-[#E3E3E3] rotate-180"
+                      : "bg-[#F5F5F5] text-[#5C5C5C] border-[#E3E3E3] group-hover:border-[#E3E3E3] group-hover:text-[var(--brand-text)]"
                   }`}
                   aria-hidden="true"
                 >
@@ -159,7 +159,7 @@ export function AccordionGallery({
                         <div className="space-y-2.5 sm:space-y-3">
                           {item.descriptionPoints.map((point, idx) => (
                             <div key={idx} className="flex items-start gap-2.5 sm:gap-3">
-                              <span className="w-2 h-2 rounded-full bg-[#FF6A2B] shrink-0 mt-2" />
+                              <span className="w-2 h-2 rounded-full bg-[#FF5A1F] shrink-0 mt-2" />
                               <p className="text-sm sm:text-[15px] lg:text-base text-[#3A3D42] leading-relaxed font-normal">
                                 {point}
                               </p>
@@ -168,9 +168,9 @@ export function AccordionGallery({
                         </div>
 
                         {/* Friction Callout Box */}
-                        <div className="p-3 sm:p-3.5 rounded-xl bg-[#F2F6F5] border border-[#D3E3E0] flex items-center gap-2.5 text-xs sm:text-sm text-[#0F3336]">
+                        <div className="p-3 sm:p-3.5 rounded-xl bg-[#F5F5F5] border border-[#E3E3E3] flex items-center gap-2.5 text-xs sm:text-sm text-[#0A0A0A]">
                           <AlertCircle className="w-4 h-4 text-[var(--brand-text)] shrink-0" />
-                          <span className="font-semibold text-xs sm:text-sm text-[#0F3336] leading-snug">
+                          <span className="font-semibold text-xs sm:text-sm text-[#0A0A0A] leading-snug">
                             Operational friction: {item.badgeText}
                           </span>
                         </div>
@@ -178,7 +178,7 @@ export function AccordionGallery({
 
                       {/* Right: Crisp Rounded Editorial Photograph */}
                       <div className="lg:col-span-6">
-                        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-xl sm:rounded-2xl overflow-hidden border border-[#D3E3E0] bg-[#F5F2ED]">
+                        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-xl sm:rounded-2xl overflow-hidden border border-[#E3E3E3] bg-[#F5F2ED]">
                           <ImageWithSkeleton
                             src={item.imageSrc}
                             alt={item.imageAlt}
@@ -194,7 +194,7 @@ export function AccordionGallery({
                               className="w-2 h-2 rounded-full animate-pulse shrink-0"
                               style={{ backgroundColor: accentColor }}
                             />
-                            <span className="text-xs sm:text-xs font-semibold text-[#0F3336] truncate">
+                            <span className="text-xs sm:text-xs font-semibold text-[#0A0A0A] truncate">
                               {item.badgeText}
                             </span>
                           </div>

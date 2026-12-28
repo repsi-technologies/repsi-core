@@ -13,6 +13,7 @@ import '../../gym_admin/views/invite_by_rep_id_view.dart';
 import '../../operations/providers/operations_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../shared/money.dart';
 
 class AddTrainerView extends ConsumerStatefulWidget {
   const AddTrainerView({super.key});
@@ -208,11 +209,11 @@ class _AddTrainerViewState extends ConsumerState<AddTrainerView> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   RepsiTextField(
-                    label: context.l10n.hourlyRateOptional,
+                    label: '${context.l10n.hourlyRateOptional} ${Money.unit}',
                     hintText: 'e.g. 800',
                     controller: _hourlyRateController,
                     keyboardType: TextInputType.number,
-                    prefixIcon: const Icon(LucideIcons.indianRupee, size: 18),
+                    prefixIcon: const Icon(LucideIcons.wallet, size: 18),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   RepsiTextField(

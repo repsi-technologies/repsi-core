@@ -151,7 +151,7 @@ class PassPreview extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
-                    child: const Icon(Icons.login_rounded, size: 18, color: Colors.white),
+                    child: const Icon(Icons.login_rounded, size: 18, color: AppColors.onPrimary),
                   ),
                   const SizedBox(width: 10),
                   Column(
@@ -232,7 +232,7 @@ class MembersPreview extends StatelessWidget {
                 width: 30,
                 height: 30,
                 decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
-                child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+                child: const Icon(Icons.add_rounded, size: 18, color: AppColors.onPrimary),
               ),
             ],
           ),

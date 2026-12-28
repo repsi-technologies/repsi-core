@@ -1,3 +1,4 @@
+from datetime import date
 from typing import List, Optional
 from pydantic import BaseModel
 
@@ -26,6 +27,14 @@ class BirthdayPerson(BaseModel):
     avatar_url: Optional[str] = None
 
 
+class PlanEnding(BaseModel):
+    member_id: str
+    name: str
+    plan_name: Optional[str] = None
+    avatar_url: Optional[str] = None
+    end_date: date
+
+
 class DashboardMetricsResponse(BaseModel):
     active_members: int
     monthly_revenue: float
@@ -44,3 +53,6 @@ class DashboardMetricsResponse(BaseModel):
     checkins_last_week: int = 0
     member_breakdown: MemberBreakdown = MemberBreakdown()
     birthdays_today: List[BirthdayPerson] = []
+    # Check-ins today, one entry per hour of the day from the first to the last (label = hour, 0 to 23).
+    checkins_by_hour: List[ChartDataPoint] = []
+    plans_ending: List[PlanEnding] = []  # soonest first, same window as `expiring_memberships`

@@ -1,4 +1,4 @@
-// Central REPSI checkout (repsi.app/pay): the one place gym owners buy and manage their subscription,
+// Central Repsi checkout (repsi.app/pay): the one place gym and studio owners buy and manage their subscription,
 // reached from the web dashboard and from the desktop app through a single-use handoff link.
 
 import type { Metadata } from "next";
@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "REPSI Billing",
+  title: "Repsi Billing",
   robots: { index: false, follow: false },
 };
 
@@ -17,7 +17,7 @@ export default function PayLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-[var(--background)] text-[var(--text)] flex flex-col antialiased">
       <header className="px-4 py-4 sm:px-8 flex items-center justify-between max-w-7xl w-full mx-auto">
         <Link href="/" className="inline-block transition-opacity hover:opacity-80">
-          <Image src="/logos/logo-dark.png" alt="REPSI" width={120} height={40} className="brand-logo h-6 sm:h-7 w-auto object-contain" priority />
+          <Image src="/logos/logo-dark.png" alt="Repsi" width={120} height={40} className="brand-logo h-6 sm:h-7 w-auto object-contain" priority />
         </Link>
         <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] font-medium">
           <span className="inline-flex items-center gap-1.5">

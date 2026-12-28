@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 // Same strings as in home-hero.tsx, which is a client file: server pages can't read constants from it.
 const WRAP = "mx-auto max-w-[1200px] px-5 sm:px-6";
 const H2 = "text-[clamp(2rem,3.6vw,2.875rem)]";
-const BUTTON = "inline-flex h-14 items-center justify-center rounded-full px-7 text-[17px] font-bold transition-colors";
+const BUTTON = "inline-flex h-14 items-center justify-center rounded-lg px-7 text-[17px] font-bold transition-colors";
 
 export const GYM_PHOTOS = {
   owner: { src: "/images/gym/kettlebells.webp", at: "50% 30%" },
@@ -72,7 +72,7 @@ export function DetailPage({ title, intro, photo, crumbs, sections = [], include
               <p className="mt-4 text-lg">{s.text}</p>
               <Points items={s.points} />
             </div>
-            <div className="overflow-hidden rounded-[28px] bg-[var(--primary)] pl-5 pt-5 sm:rounded-[40px] sm:pl-8 sm:pt-8">
+            <div className="overflow-hidden rounded-xl bg-[var(--primary)] pl-5 pt-5 sm:rounded-xl sm:pl-8 sm:pt-8">
               <Image src={`/images/product/${s.shot}.webp`} alt={`${s.title} in Repsi, with a demo gym's data`} width={1800} height={1125} sizes="(min-width: 1024px) 580px, 94vw" className="h-auto w-full rounded-tl-[18px]" />
             </div>
           </section>
@@ -92,7 +92,7 @@ export function DetailPage({ title, intro, photo, crumbs, sections = [], include
 
         {includes && (
           <section className={`${WRAP} pt-24 sm:pt-32`}>
-            <div className="rounded-[36px] bg-[var(--teal-soft)] p-7 sm:rounded-[48px] sm:p-12">
+            <div className="rounded-xl bg-[var(--teal-soft)] p-7 sm:rounded-xl sm:p-12">
               <h2 className={H2}>{includes.title}</h2>
               <Points items={includes.items} wide />
             </div>

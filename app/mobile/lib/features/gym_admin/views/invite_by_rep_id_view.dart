@@ -15,8 +15,8 @@ import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_text_field.dart';
 import '../../../app/theme/app_spacing.dart';
 
-/// Invites someone who already uses REPSI, by the ID on their profile. They join after accepting.
-/// People who are new to REPSI are added with a name and mobile number instead (Add member / Add trainer).
+/// Invites someone who already uses Repsi, by the ID on their profile. They join after accepting.
+/// People who are new to Repsi are added with a name and mobile number instead (Add member / Add trainer).
 class InviteByRepIdView extends StatefulWidget {
   const InviteByRepIdView({super.key, this.role = 'member'});
   final String role; // member | trainer
@@ -62,7 +62,7 @@ class _InviteByRepIdViewState extends State<InviteByRepIdView> {
                     const Icon(LucideIcons.qrCode, color: AppColors.primary, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text('Or share your gym code (members) or trainer code (TR-…) so they can ask to join.',
+                      child: Text('Or share your join code (members) or trainer code (TR-…) so they can ask to join.',
                           style: AppTypography.caption.copyWith(color: p.text)),
                     ),
                     TextButton(onPressed: () => context.push(RouteNames.gymJoin), child: const Text('Codes')),
@@ -77,7 +77,7 @@ class _InviteByRepIdViewState extends State<InviteByRepIdView> {
   }
 }
 
-/// "Do they have a REPSI ID?": the first question on Add member and Add trainer.
+/// "Do they have a Repsi ID?": the first question on Add member and Add trainer.
 class RepsiIdQuestion extends StatelessWidget {
   const RepsiIdQuestion({super.key, required this.hasId, required this.onChanged});
   final bool hasId;
@@ -140,7 +140,7 @@ class _RepsiIdInviteFormState extends ConsumerState<RepsiIdInviteForm> {
   bool _sending = false;
   String? _error;
 
-  /// Scans the QR on the person's profile (repsi:rep:REPXXXX) or any QR that contains a REPSI ID.
+  /// Scans the QR on the person's profile (repsi:rep:REPXXXX) or any QR that contains a Repsi ID.
   Future<void> _scan() async {
     final code = await showModalBottomSheet<String>(
       context: context,
@@ -150,7 +150,7 @@ class _RepsiIdInviteFormState extends ConsumerState<RepsiIdInviteForm> {
         return SizedBox(
           height: MediaQuery.sizeOf(ctx).height * 0.7,
           child: Column(children: [
-            const Padding(padding: EdgeInsets.all(16), child: Text('Scan their REPSI ID QR')),
+            const Padding(padding: EdgeInsets.all(16), child: Text('Scan their Repsi ID QR')),
             Expanded(
               child: MobileScanner(onDetect: (capture) {
                 if (done) return;
@@ -181,7 +181,7 @@ class _RepsiIdInviteFormState extends ConsumerState<RepsiIdInviteForm> {
   Future<void> _send() async {
     final id = _repId.text.trim();
     if (id.length < 3) {
-      setState(() => _error = 'Enter the REPSI ID from their profile (e.g. REP7K2M9Q).');
+      setState(() => _error = 'Enter the Repsi ID from their profile (e.g. REP7K2M9Q).');
       return;
     }
     setState(() {
@@ -214,18 +214,18 @@ class _RepsiIdInviteFormState extends ConsumerState<RepsiIdInviteForm> {
     final p = context.palette;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(
-        'Ask them for the REPSI ID on their REPSI profile. They get a notification and join your gym '
+        'Ask them for the Repsi ID on their Repsi profile. They get a notification and join your business '
         'as a ${widget.role} only after they accept.',
         style: AppTypography.bodySmall.copyWith(color: p.textSecondary),
       ),
       const SizedBox(height: 16),
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Expanded(child: RepsiTextField(label: 'REPSI ID', hintText: 'REP7K2M9Q', controller: _repId)),
+        Expanded(child: RepsiTextField(label: 'Repsi ID', hintText: 'REP7K2M9Q', controller: _repId)),
         const SizedBox(width: 8),
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: IconButton.filledTonal(
-            tooltip: 'Scan REPSI ID QR',
+            tooltip: 'Scan Repsi ID QR',
             onPressed: _scan,
             icon: const Icon(LucideIcons.scanLine),
             style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
@@ -233,7 +233,7 @@ class _RepsiIdInviteFormState extends ConsumerState<RepsiIdInviteForm> {
         ),
       ]),
       const SizedBox(height: 12),
-      RepsiTextField(label: 'Message (optional)', hintText: 'Welcome to the gym!', controller: _message),
+      RepsiTextField(label: 'Message (optional)', hintText: 'Welcome! Good to have you with us.', controller: _message),
       if (_error != null) ...[
         const SizedBox(height: 8),
         Text(_error!, style: AppTypography.caption.copyWith(color: p.error)),

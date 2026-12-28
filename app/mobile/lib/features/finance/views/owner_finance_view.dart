@@ -11,9 +11,8 @@ import '../../../shared/widgets/repsi_skeleton.dart';
 import '../providers/finance_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../shared/money.dart';
 
-final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
-final _compact = NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹', decimalDigits: 1);
 
 /// Owner finance: this month's money in and out, who owes what, collections by month and method,
 /// and recent expenses. Payments are recorded from a member's profile.
@@ -106,7 +105,7 @@ class _SummarySection extends ConsumerWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(_inr.format(s.revenue),
+                  child: Text(Money.format(s.revenue),
                       style: AppTypography.tabularNumber(fontSize: 32, fontWeight: FontWeight.w700, color: _text(d)).copyWith(letterSpacing: -0.8)),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -114,9 +113,9 @@ class _SummarySection extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
-                    _Mini(context.l10n.expenses, _inr.format(s.expenses), _text(d)),
-                    _Mini(context.l10n.net, _inr.format(s.net), s.net >= 0 ? (d ? AppColors.darkSuccess : context.palette.success) : (d ? AppColors.darkError : context.palette.error)),
-                    _Mini(context.l10n.duesToCollect, _inr.format(s.pendingDues), s.pendingDues > 0 ? (d ? AppColors.darkWarning : context.palette.warning) : _text(d)),
+                    _Mini(context.l10n.expenses, Money.format(s.expenses), _text(d)),
+                    _Mini(context.l10n.net, Money.format(s.net), s.net >= 0 ? (d ? AppColors.darkSuccess : context.palette.success) : (d ? AppColors.darkError : context.palette.error)),
+                    _Mini(context.l10n.duesToCollect, Money.format(s.pendingDues), s.pendingDues > 0 ? (d ? AppColors.darkWarning : context.palette.warning) : _text(d)),
                   ],
                 ),
               ],
@@ -185,7 +184,7 @@ class _CollectionsSection extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Semantics(
-                        label: periods.map((p) => '${_monthLabel(p.period)} ${_inr.format(p.collected)}').join(', '),
+                        label: periods.map((p) => '${_monthLabel(p.period)} ${Money.format(p.collected)}').join(', '),
                         child: ExcludeSemantics(
                           child: SizedBox(
                             height: 140,
@@ -199,7 +198,7 @@ class _CollectionsSection extends ConsumerWidget {
                                       child: Column(
                                         mainAxisAlignment: MainAxisAlignment.end,
                                         children: [
-                                          Text(_compact.format(periods[i].collected),
+                                          Text(Money.compact(periods[i].collected),
                                               maxLines: 1,
                                               style: AppTypography.caption.copyWith(color: _secondary(d), fontSize: 10.5)),
                                           const SizedBox(height: 4),
@@ -301,7 +300,7 @@ class _DuesSection extends ConsumerWidget {
                             style: AppTypography.caption.copyWith(
                                 color: list[i].daysOverdue > 14 ? (d ? AppColors.darkError : context.palette.error) : _secondary(d)),
                           ),
-                          trailing: Text(_inr.format(list[i].balance),
+                          trailing: Text(Money.format(list[i].balance),
                               style: AppTypography.tabularNumber(fontSize: 15, fontWeight: FontWeight.w700, color: _text(d))),
                         ),
                       ],
@@ -352,7 +351,7 @@ class _ExpensesSection extends ConsumerWidget {
                                 '${list[i].category[0].toUpperCase()}${list[i].category.substring(1)} · ${DateFormat('d MMM').format(list[i].date)}',
                                 style: AppTypography.caption.copyWith(color: _secondary(d)),
                               ),
-                              trailing: Text(_inr.format(list[i].amount),
+                              trailing: Text(Money.format(list[i].amount),
                                   style: AppTypography.tabularNumber(fontSize: 14, fontWeight: FontWeight.w600, color: _text(d))),
                             ),
                           ],

@@ -80,6 +80,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return PhotoBanner(
       photo: 'assets/images/banner_admin.webp',
+      wideAlignment: const Alignment(0, 0.4),
       minHeight: 120,
       child: Row(
       children: [

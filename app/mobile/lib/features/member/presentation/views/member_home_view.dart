@@ -54,6 +54,7 @@ import '../../../activity/engine/activity_kind.dart';
 import '../../../activity/views/record_view.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../app/theme/repsi_palette.dart';
+import '../../../../shared/money.dart';
 
 class MemberHomeView extends ConsumerStatefulWidget {
   /// Switches the member shell to Activity, Workouts, Nutrition, Progress, or AI Coach tabs.
@@ -685,7 +686,7 @@ class _MembershipCard extends ConsumerWidget {
                   Icon(LucideIcons.receipt, size: 16, color: context.palette.warningDark),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('₹${NumberFormat.decimalPattern('en_IN').format(due.round())} fee due',
+                    child: Text('${Money.format(due)} due',
                         style: AppTypography.bodySmall
                             .copyWith(fontWeight: FontWeight.w700, color: context.palette.warningDark)),
                   ),

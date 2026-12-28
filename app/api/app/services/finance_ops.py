@@ -49,6 +49,11 @@ def assign_receipt_number(db: Session, payment: Payment) -> str:
     return payment.receipt_number
 
 
+def workspace_currency(db: Session, workspace_id: str) -> str:
+    """What this business charges its members in."""
+    return (db.query(Workspace.currency).filter(Workspace.id == workspace_id).scalar() or "INR").upper()
+
+
 def money(amount: float, currency: str = "INR") -> str:
     symbol = {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£"}.get((currency or "INR").upper(), f"{currency} ")
     return f"{symbol}{amount:,.2f}"

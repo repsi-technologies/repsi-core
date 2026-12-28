@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 const REASONS = [
-  { title: "I run a gym or train clients", text: "Tell us how many members or clients you have and what takes up your day.", label: "Email about Repsi", subject: "Repsi for my gym" },
+  { title: "I run a gym or studio, or train clients", text: "Tell us how many members or clients you have and what takes up your day.", label: "Email about Repsi", subject: "Repsi for my gym" },
   { title: "I want to work with you", text: "Hardware makers, resellers and people who’d like a job: say what you do and where you are.", label: "Email about working together", subject: "Working with Repsi Technologies" },
   { title: "Something else", text: "Press, questions, or a product we haven’t thought of.", label: "Email a question", subject: "A question for Repsi Technologies" },
 ];

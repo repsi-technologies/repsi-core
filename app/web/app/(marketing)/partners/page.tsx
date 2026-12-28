@@ -33,7 +33,7 @@ const PARTNER_CATEGORIES = [
   },
   {
     title: "Personal Trainers & Coaches",
-    desc: "You interact with gym owners daily. Introduce them to automated billing and client workout apps.",
+    desc: "You interact with gym and studio owners daily. Introduce them to automated billing and client workout apps.",
     icon: Users,
   },
   {
@@ -43,7 +43,7 @@ const PARTNER_CATEGORIES = [
   },
   {
     title: "Fitness Influencers & Creators",
-    desc: "You inspire gym owners and fitness communities. Monetize your industry reach transparently.",
+    desc: "You inspire gym and studio owners and fitness communities. Monetize your industry reach transparently.",
     icon: Sparkles,
   },
   {
@@ -125,7 +125,8 @@ export default function PartnersPage() {
       <MarketingNav />
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[var(--border)]">
+      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[var(--border)]">
+
 
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <FadeIn>
@@ -212,9 +213,9 @@ export default function PartnersPage() {
 
         <div className="mx-auto max-w-2xl border border-[var(--border)] p-7 text-center">
           <p className="font-display text-6xl font-bold text-[var(--text)]">20%</p>
-          <p className="mt-3 text-[var(--text-secondary)]">of what the gym pays REPSI, whichever extras it picks.</p>
+          <p className="mt-3 text-[var(--text-secondary)]">of what the gym pays Repsi, whichever plan it picks.</p>
           <p className="mt-4 border-t border-[var(--border)] pt-4 text-sm text-[var(--text-secondary)]">
-            For example, a gym on Basic with CRM pays ₹3,876 a year, so you earn ₹775.
+            For example, a gym on Growth pays ₹4,999 a year, so you earn ₹999.
           </p>
         </div>
       </section>
@@ -224,7 +225,7 @@ export default function PartnersPage() {
         <div className="text-center space-y-2">
           <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">Who is this Program For?</h2>
           <p className="text-sm sm:text-sm text-[var(--text-secondary)]">
-            If you already have relationships with gym owners, Repsi turns your network into recurring income.
+            If you already have relationships with gym and studio owners, Repsi turns your network into recurring income.
           </p>
         </div>
 

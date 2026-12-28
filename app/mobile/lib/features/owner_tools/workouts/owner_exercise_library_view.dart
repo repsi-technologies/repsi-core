@@ -20,7 +20,7 @@ import '../../../app/theme/app_spacing.dart';
 
 String workoutLabel(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1).replaceAll('_', ' ');
 
-/// Every exercise the gym can use: REPSI's own list plus the ones this gym added. Owners add, edit
+/// Every exercise the gym can use: Repsi's own list plus the ones this gym added. Owners add, edit
 /// and archive their gym's exercises here. With [pick] a tap returns the exercise to the caller
 /// (the program editor) instead of opening it.
 class OwnerExerciseLibraryView extends ConsumerStatefulWidget {
@@ -168,7 +168,7 @@ class _OwnerExerciseLibraryViewState extends ConsumerState<OwnerExerciseLibraryV
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
-                      label: const Text('Added by your gym'),
+                      label: const Text('Added by you'),
                       selected: _gymOnly,
                       onSelected: (v) {
                         _gymOnly = v;
@@ -205,7 +205,7 @@ class _OwnerExerciseLibraryViewState extends ConsumerState<OwnerExerciseLibraryV
                   RepsiEmptyState(
                     icon: LucideIcons.dumbbell,
                     title: 'No exercises found',
-                    message: _gymOnly ? 'Exercises your gym adds show up here.' : 'Try another word, or add your own.',
+                    message: _gymOnly ? 'Exercises you add show up here.' : 'Try another word, or add your own.',
                     actionLabel: 'New exercise',
                     onAction: _edit,
                   )
@@ -252,7 +252,7 @@ class _OwnerExerciseLibraryViewState extends ConsumerState<OwnerExerciseLibraryV
           if (e.isArchived)
             const OwnerPill('Archived')
           else if (e.isGymOwned)
-            const OwnerPill('Your gym', tone: OwnerPillTone.info),
+            const OwnerPill('Yours', tone: OwnerPillTone.info),
           if (widget.pick)
             Padding(
               padding: const EdgeInsets.only(left: 12),

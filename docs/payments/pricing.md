@@ -1,11 +1,45 @@
-# REPSI pricing: Basic plus the extras a gym picks
+# REPSI pricing: Basic, Growth and Pro
 
-> Prices chosen by the owner on 20 December 2026. The source of truth is `app/api/app/core/saas_catalog.py`.
-> After a change run `python -m scripts.export_flex_catalog` (website price list) and, on the server,
-> `python -m scripts.sync_saas_plans`.
+> Plan prices, limits and setup terms chosen by the owner in December 2026. The source of truth is
+> `app/api/app/core/saas_catalog.py`. After a change run `python -m scripts.export_plan_catalog` (website price list).
+> The database copy is refreshed when the API starts, or with `python -m scripts.sync_saas_plans`.
+> **Extra-branch prices are drafts by Claude, still to be confirmed by the owner.**
 
-## Basic (`flex`): ₹299 a month
-50 members, 3 trainers, 3 staff and 1 branch, with members, QR check-in, payments, dues, reminders, workouts, reports and the member app.
+Every plan has every feature. They differ in size, branches, setup and support.
+
+| Monthly / yearly | Basic (`basic_v2`) | Growth (`growth_v2`) | Pro (`pro_v2`) |
+|---|---:|---:|---:|
+| INR | ₹299 / ₹2,999 | ₹499 / ₹4,999 | ₹999 / ₹9,999 |
+| USD | $19 / $190 | $39 / $390 | $79 / $790 |
+| EUR | €17 / €170 | €35 / €350 | €69 / €690 |
+| GBP | £15 / £150 | £29 / £290 | £59 / £590 |
+| Members per branch | 100 | 500 | unlimited |
+| Trainers / staff per branch | 2 / 2 | 10 / 10 | unlimited |
+| Branches | 1 | any number | any number |
+| Setup and member import | paid, optional | paid, optional | free |
+| Priority support | no | no | yes |
+
+Extra branches a month, for the 2nd to 5th branch, then the 6th and later (draft):
+
+| | Growth | Pro |
+|---|---:|---:|
+| INR | ₹349, then ₹249 | ₹699, then ₹499 |
+| USD | $27, then $19 | $55, then $39 |
+| EUR | €24, then €17 | €49, then €35 |
+| GBP | £20, then £15 | £39, then £29 |
+
+Paid yearly, a branch costs ten times the month (₹3,499 / ₹2,499 and ₹6,999 / ₹4,999 in rupees).
+
+Only INR can be paid online today (`ENABLED_CURRENCIES`). The other currencies are shown on the website; charging them needs
+international payments switched on with the payment provider. The server works out every total; the browser only sends
+the plan, the cycle and the number of branches. There is no published setup amount yet.
+
+## Retired packages
+New buyers can't choose these. A business already on one keeps it, at its price, until it switches. All of them now have
+every feature, so only sizes are still charged for on the old pick-your-own plan.
+
+### Pick-your-own (`flex`): ₹299 a month
+100 members (raised from 50), 3 trainers, 3 staff and 1 branch.
 
 | Extra (code) | Per month |
 |---|---:|
@@ -13,20 +47,14 @@
 | Unlimited members (`members_unlimited`) | ₹1,499 |
 | 5 more trainers and 5 more staff (`team_5`) | ₹99 |
 | Extra branch (`branch`) | ₹299 |
-| CRM and leads (`crm`) | ₹199 |
-| Gym website (`website`) | ₹199 |
-| Diet plans (`diet`) | ₹149 |
-| Classes and batches (`classes`) | ₹149 |
-| Broadcast messages (`broadcasts`) | ₹149 |
-| AI insights (`ai_insights`) | ₹149 |
-| Expenses and profit (`expenses`) | ₹99 |
+
+The tools once sold as extras (CRM, website, diet plans, classes, broadcasts, AI insights, expenses) are part of every plan.
+They no longer add to a renewal, and what was paid for them counts as credit when switching.
 
 Paying for 3 months saves 10%, 6 months 25%, a year 35%. The server works out every total and stores the chosen extras, with each
 line's price, on the order. The browser only sends codes and quantities.
 
-## Retired packages
-New buyers can't choose these. A gym already on one keeps it, at its price, until it switches.
-
+### Older packages
 Amounts are totals per billing period in INR, GST-inclusive at whatever rate is set later. INR is the only enabled currency. USD, EUR, GBP and AED prices are stored but disabled.
 
 | Plan (code) | Monthly | 3 months | 6 months | Annual |
@@ -48,15 +76,8 @@ Amounts are totals per billing period in INR, GST-inclusive at whatever rate is 
 
 **Member grace:** the enforced limit is `floor(cap × 1.1)`, computed as `cap * 11 // 10` (so Lite allows 22 and Growth 165). Above that limit, only adding or reactivating members is blocked. Check-ins, renewals and payments always continue.
 
-## Features of the retired packages
-- **All plans:** members, QR attendance, payment records, workouts, dashboard, reminders, data export, trainer accounts, AI assistant and AI workouts.
-- **Starter and up:** member portal, growth analytics.
-- **Growth and up:** AI insights, broadcasts, structured workouts, diet plans, sales CRM.
-- **Pro and up:** multi-branch, advanced analytics, WhatsApp automation.
-- **Enterprise:** custom domain, API access.
-
 ## Trial and lifecycle
-- A 14-day trial with Growth entitlements and no card required. One trial per workspace and per owner; repeats are matched by email or phone.
+- A 14-day trial with the new Growth plan and no card required. One trial per workspace and per owner; repeats are matched by email or phone.
 - Grace lasts 7 days after `paid_until`, then the subscription goes `read_only`. A cancelled subscription goes straight to `read_only` at the period end.
 - Existing gyms get grandfathered Growth trials until launch + 60 days.
 

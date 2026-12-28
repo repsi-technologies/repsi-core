@@ -20,7 +20,7 @@ const buttonVariants = cva(
         ghost:
           "bg-transparent text-[var(--text-secondary)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--text)]",
         destructive:
-          "bg-[#B4232F] text-white hover:bg-[#97202A]",
+          "bg-[#B00020] text-white hover:bg-[#8F001A]",
         link: "text-[var(--primary-dark)] underline-offset-4 hover:underline p-0 h-auto",
       },
       size: {

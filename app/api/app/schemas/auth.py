@@ -33,6 +33,7 @@ class UserResponse(BaseModel):
     onboarding_required: bool = False
     fitness_mode: str | None = None
     goal_prompted: bool = False
+    currency: str | None = None  # what the business in this session charges in
     workspace_kind: str = "gym"  # gym | coaching (a solo trainer's space)
     # Tools the app should hide or mark as off: [{key, label, why, reason}] (app/services/tool_access.py)
     tools_off: list[dict] = []

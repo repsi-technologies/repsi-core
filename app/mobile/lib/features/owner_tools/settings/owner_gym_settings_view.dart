@@ -19,11 +19,12 @@ import '../../auth/providers/auth_provider.dart';
 import 'owner_settings_api.dart';
 import 'owner_tool_ui.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/money.dart';
 
 final _date = DateFormat('d MMM yyyy');
 
-/// Gym settings & billing for owners: business profile (with the 30-day rename rule), the REPSI
-/// subscription and usage, and closing the gym. Plan payments open REPSI's payment page, already signed in.
+/// Business settings & billing for owners: business profile (with the 30-day rename rule), the Repsi
+/// subscription and usage, and closing the gym. Plan payments open Repsi's payment page, already signed in.
 class OwnerGymSettingsView extends ConsumerStatefulWidget {
   const OwnerGymSettingsView({super.key});
 
@@ -51,12 +52,12 @@ class _OwnerGymSettingsViewState extends ConsumerState<OwnerGymSettingsView> {
       backgroundColor: p.background,
       appBar: AppBar(
         backgroundColor: p.background,
-        title: Text('Gym settings', style: AppTypography.heading.copyWith(color: p.text)),
+        title: Text('Business settings', style: AppTypography.heading.copyWith(color: p.text)),
       ),
       body: slug == null || slug.isEmpty
           ? const RepsiErrorState(
-              title: 'No gym selected',
-              message: 'Switch to your gym workspace to manage its settings.',
+              title: 'No business selected',
+              message: 'Switch to your business to manage its settings.',
             )
           : _Body(slug: slug, onRefresh: _refresh),
     );
@@ -75,7 +76,7 @@ class _Body extends ConsumerWidget {
     return profile.when(
       loading: () => const OwnerSkeletonPage(),
       error: (e, _) => RepsiErrorState(
-        message: ownerErrorText(e, 'Could not load your gym settings.'),
+        message: ownerErrorText(e, 'Could not load your settings.'),
         onRetry: () => ref.invalidate(ownerGymProfileProvider(slug)),
       ),
       data: (gym) => RefreshIndicator(
@@ -115,11 +116,7 @@ class _GymHeader extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        gradient: LinearGradient(
-          colors: [AppColors.primary.withValues(alpha: 0.16), p.surface],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: p.surface,
         border: Border.all(color: p.border),
       ),
       child: Row(children: [
@@ -232,16 +229,16 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
       if (_nameChanged) {
         if (eligibility != null && !eligibility.canRename) {
           throw StateError(
-              eligibility.message.isEmpty ? 'Gym name changes are on a 30-day cooldown.' : eligibility.message);
+              eligibility.message.isEmpty ? 'Name changes are on a 30-day cooldown.' : eligibility.message);
         }
         if (_nameState == _NameState.checking) throw StateError('Wait for the name check to finish.');
-        if (_nameState == _NameState.unavailable) throw StateError(_nameMessage ?? 'This gym name is not available.');
+        if (_nameState == _NameState.unavailable) throw StateError(_nameMessage ?? 'This name is not available.');
         final ok = await confirmOwnerAction(
           context,
-          title: 'Rename your gym?',
+          title: 'Rename your business?',
           message:
               'Members will see "${_name.text.trim()}" everywhere. You can change the name again only after 30 days. '
-              'Your gym link (repsi.app/${widget.slug}) stays the same.',
+              'Your link (repsi.app/${widget.slug}) stays the same.',
           confirmLabel: 'Rename',
         );
         if (!ok) {
@@ -265,7 +262,7 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
       setState(() => _saving = false);
       ref.invalidate(ownerRenameEligibilityProvider);
       ref.invalidate(ownerGymProfileProvider(widget.slug));
-      if (messenger.mounted) showOwnerSnack(messenger, 'Gym profile saved');
+      if (messenger.mounted) showOwnerSnack(messenger, 'Business profile saved');
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -308,7 +305,7 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           RepsiTextField(
             controller: _name,
-            label: 'Gym name',
+            label: 'Business name',
             enabled: canRename || _nameChanged,
             prefixIcon: const Icon(LucideIcons.building2, size: 18),
             suffixIcon: nameSuffix,
@@ -316,7 +313,7 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
             onChanged: _onNameChanged,
             validator: (v) {
               final t = (v ?? '').trim();
-              if (t.length < 2) return 'Enter your gym name';
+              if (t.length < 2) return 'Enter the business name';
               if (t.length > 80) return 'Keep it under 80 characters';
               return null;
             },
@@ -327,7 +324,7 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
           else if (eligibility != null)
             Text(
               eligibility.canRename
-                  ? 'You can rename your gym once every 30 days.'
+                  ? 'You can rename your business once every 30 days.'
                   : (eligibility.message.isNotEmpty
                       ? eligibility.message
                       : 'Next rename available ${eligibility.nextAvailableAt == null ? 'soon' : _date.format(eligibility.nextAvailableAt!.toLocal())}.'),
@@ -448,7 +445,7 @@ class _BillingCard extends ConsumerWidget {
     if (!context.mounted) return;
     if (!enabled) {
       showOwnerSnack(context,
-          'Online plan payments are not open yet. Your gym keeps full access meanwhile. Contact billing@repsi.app.');
+          'Online plan payments are not open yet. You keep full access meanwhile. Contact billing@repsi.app.');
       return;
     }
     // The card details are entered on Cashfree's own page, reached through a one-time signed-in link.
@@ -473,7 +470,7 @@ class _BillingCard extends ConsumerWidget {
     return OwnerSectionCard(
       icon: LucideIcons.creditCard,
       title: 'Subscription & billing',
-      subtitle: 'Your REPSI plan, usage and invoices.',
+      subtitle: 'Your Repsi plan, usage and invoices.',
       child: billing.when(
         loading: () => Column(children: [
           RepsiSkeleton(height: 72, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
@@ -497,7 +494,7 @@ class _BillingCard extends ConsumerWidget {
               ? 'Complimentary'
               : b.price == null
                   ? null
-                  : '${NumberFormat.currency(locale: 'en_IN', symbol: b.currency == 'INR' ? '₹' : '${b.currency} ', decimalDigits: 0).format(b.price)} / ${b.interval}';
+                  : '${Money.format(b.price!, currency: b.currency)} / ${b.interval}';
           final renew = b.status.toLowerCase().startsWith('trial') && b.trialEndsAt != null
               ? 'Trial ends ${_date.format(b.trialEndsAt!.toLocal())}'
               : b.nextBillingDate != null
@@ -628,7 +625,7 @@ class _Meter extends StatelessWidget {
   }
 }
 
-// ─── Close this gym ────────────────────────────────────────────────────
+// ─── Close this business ────────────────────────────────────────────────────
 
 class _CloseGymCard extends ConsumerWidget {
   const _CloseGymCard({required this.gymName});
@@ -653,18 +650,18 @@ class _CloseGymCard extends ConsumerWidget {
     final p = context.palette;
     return OwnerSectionCard(
       icon: LucideIcons.triangleAlert,
-      title: 'Close this gym',
+      title: 'Close this business',
       tone: p.error,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
-          'Staff and members can no longer open $gymName, and its REPSI plan is cancelled.',
+          'Staff and members can no longer open $gymName, and its Repsi plan is cancelled.',
           style: AppTypography.bodySmall.copyWith(color: p.textSecondary),
         ),
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerRight,
           child: RepsiButton(
-            text: 'Close this gym',
+            text: 'Close this business',
             variant: RepsiButtonVariant.outline,
             onPressed: () => _close(context, ref),
           ),
@@ -709,7 +706,7 @@ class _CloseGymDialogState extends ConsumerState<_CloseGymDialog> {
       if (mounted) {
         setState(() {
           _closing = false;
-          _error = ownerErrorText(e, 'Could not close the gym. Try again.');
+          _error = ownerErrorText(e, 'Could not close the business. Try again.');
         });
       }
     }
@@ -725,7 +722,7 @@ class _CloseGymDialogState extends ConsumerState<_CloseGymDialog> {
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(
-              'Everyone loses access straight away and the plan is cancelled. Only REPSI support can open the gym again.',
+              'Everyone loses access straight away and the plan is cancelled. Only Repsi support can open it again.',
               style: AppTypography.body.copyWith(color: p.textSecondary),
             ),
             const SizedBox(height: 16),
@@ -749,7 +746,7 @@ class _CloseGymDialogState extends ConsumerState<_CloseGymDialog> {
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.error),
           onPressed: _matches && !_closing ? _submit : null,
-          child: Text(_closing ? 'Closing…' : 'Close gym'),
+          child: Text(_closing ? 'Closing…' : 'Close business'),
         ),
       ],
     );

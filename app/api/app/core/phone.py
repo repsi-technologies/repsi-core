@@ -21,6 +21,13 @@ def normalize_phone(raw: Optional[str], country: Optional[str] = None) -> Option
     return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
 
 
+def workspace_country(db, workspace_id: Optional[str]) -> str:
+    """The country a number typed without a dial code belongs to, for this business."""
+    from app.models.user import Workspace
+
+    return db.query(Workspace.country_code).filter(Workspace.id == workspace_id).scalar() or "IN"
+
+
 def require_phone(raw: Optional[str], country: Optional[str] = None, field: str = "phone") -> str:
     normalized = normalize_phone(raw, country)
     if not normalized:

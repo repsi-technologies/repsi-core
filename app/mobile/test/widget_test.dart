@@ -9,7 +9,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('Your gym. Your progress.'), findsOneWidget);
+    expect(find.text('Fitness, run well.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox()); // dispose before the splash timers fire
   });
 }

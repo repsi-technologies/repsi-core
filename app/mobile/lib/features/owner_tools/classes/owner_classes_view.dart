@@ -859,7 +859,7 @@ class _ScheduleFormState extends ConsumerState<_ScheduleForm> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              'Times are in your gym\'s time zone. Each session uses the class\'s ${widget.gymClass.durationMinutes} min '
+              'Times are in your local time zone. Each session uses the class\'s ${widget.gymClass.durationMinutes} min '
               'length and ${widget.gymClass.capacity} places.',
               style: AppTypography.caption.copyWith(color: p.textMuted),
             ),

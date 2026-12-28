@@ -314,14 +314,14 @@ class _WorkspaceSelectionViewState extends ConsumerState<WorkspaceSelectionView>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Use REPSI Personal Fitness',
+                              'Use Repsi Personal Fitness',
                               style: AppTypography.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: context.palette.text,
                               ),
                             ),
                             Text(
-                              'Track workouts, activities, PRs & AI Coach without a gym',
+                              'Track workouts, activities, PRs & AI Coach on your own',
                               style: AppTypography.caption.copyWith(color: context.palette.textSecondary),
                             ),
                           ],

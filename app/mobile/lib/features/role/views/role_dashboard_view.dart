@@ -20,7 +20,7 @@ class RoleDashboardView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: const Text('REPSI'), actions: const [Padding(padding: EdgeInsets.only(right: 16), child: Icon(Icons.account_circle_outlined))]),
+      appBar: AppBar(title: const Text('Repsi'), actions: const [Padding(padding: EdgeInsets.only(right: 16), child: Icon(Icons.account_circle_outlined))]),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [

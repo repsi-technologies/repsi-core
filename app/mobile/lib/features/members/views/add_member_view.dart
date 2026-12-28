@@ -15,6 +15,7 @@ import '../providers/member_detail_provider.dart';
 import '../providers/member_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../../../shared/money.dart';
 
 /// New member: photo, name, mobile number (what they type at the entrance to check in), and a plan
 /// from the gym's own list.
@@ -117,7 +118,6 @@ class _AddMemberViewState extends ConsumerState<AddMemberView> {
     final l = context.l10n;
     final p = context.palette;
     final plans = ref.watch(membershipPlansProvider).valueOrNull ?? const <PlanOption>[];
-    final money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
     const gap = SizedBox(height: AppSpacing.lg);
     Widget label(String text) => Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -227,7 +227,7 @@ class _AddMemberViewState extends ConsumerState<AddMemberView> {
                         Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
                           _chip(l.noPlan, _planId == null, () => setState(() => _planId = null)),
                           for (final plan in plans)
-                            _chip('${plan.name} · ${money.format(plan.price)}', _planId == plan.id,
+                            _chip('${plan.name} · ${Money.format(plan.price)}', _planId == plan.id,
                                 () => setState(() => _planId = plan.id)),
                         ]),
                       const SizedBox(height: AppSpacing.xxl),

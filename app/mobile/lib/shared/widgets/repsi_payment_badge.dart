@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_typography.dart';
 import '../../app/theme/repsi_palette.dart';
 import '../models/payment_label.dart';
+import '../money.dart';
 
-final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
 /// "Paid", "Due ₹1,200", "Expired": a colour plus an icon, so it reads at arm's length and never by
 /// colour alone. Renders nothing without a label (the viewer may not see payments).
@@ -17,8 +16,8 @@ class RepsiPaymentBadge extends StatelessWidget {
 
   static String textFor(PaymentLabel l) => switch (l.status) {
         'paid' => 'Paid',
-        'due' => 'Due ${_inr.format(l.amountDue)}',
-        'expired' => l.amountDue > 0 ? 'Expired, owes ${_inr.format(l.amountDue)}' : 'Expired',
+        'due' => 'Due ${Money.format(l.amountDue)}',
+        'expired' => l.amountDue > 0 ? 'Expired, owes ${Money.format(l.amountDue)}' : 'Expired',
         'exempt' => 'No fee',
         _ => 'No plan',
       };

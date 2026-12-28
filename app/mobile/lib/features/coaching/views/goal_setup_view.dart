@@ -319,6 +319,7 @@ class _GoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final wide = MediaQuery.sizeOf(context).width >= 900;
     return Semantics(
       button: true,
       selected: selected,
@@ -327,7 +328,7 @@ class _GoalCard extends StatelessWidget {
         child: AnimatedContainer(
           duration: RepsiMotion.nav,
           curve: RepsiMotion.easeOut,
-          constraints: const BoxConstraints(minHeight: 176),
+          constraints: BoxConstraints(minHeight: wide ? 230 : 176),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: selected ? goal.color.withValues(alpha: context.isDarkMode ? 0.18 : 0.08) : palette.surface,
@@ -341,10 +342,10 @@ class _GoalCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                height: 76,
+                height: wide ? 140 : 76,
                 width: double.infinity,
                 child: Stack(fit: StackFit.expand, children: [
-                  Image.asset(goal.imageAsset, fit: BoxFit.cover, cacheWidth: 420,
+                  Image.asset(goal.imageAsset, fit: BoxFit.cover, cacheWidth: 900, alignment: const Alignment(0, -0.4),
                       errorBuilder: (_, __, ___) => ColoredBox(color: goal.color.withValues(alpha: 0.2))),
                   DecoratedBox(
                     decoration: BoxDecoration(
@@ -362,7 +363,7 @@ class _GoalCard extends StatelessWidget {
                       width: 30,
                       height: 30,
                       decoration: BoxDecoration(color: goal.color, borderRadius: BorderRadius.circular(AppSpacing.radiusTile)),
-                      child: Icon(goal.icon, size: 17, color: Colors.white),
+                      child: Icon(goal.icon, size: 17, color: AppColors.onPrimary),
                     ),
                   ),
                   Positioned(

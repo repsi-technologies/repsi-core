@@ -15,12 +15,15 @@ interface LanguageSelectorProps {
   className?: string;
   variant?: "ghost" | "outline" | "default";
   showLabel?: boolean;
+  /** On a black bar: white text, dark button. */
+  onDark?: boolean;
 }
 
 export function LanguageSelector({
   className = "",
   variant = "ghost",
   showLabel = true,
+  onDark = false,
 }: LanguageSelectorProps) {
   const { language, setLanguage, languages, currentLanguageMeta, t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -31,14 +34,14 @@ export function LanguageSelector({
         <Button
           variant={variant}
           size="sm"
-          className={`h-8 px-2.5 gap-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--text)] transition-colors ${className}`}
+          className={`h-8 px-2.5 gap-1.5 text-xs font-semibold rounded-lg border transition-colors ${onDark ? "border-[#4A4A4A] bg-transparent text-white hover:bg-[#262626] hover:text-white" : "border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--text)]"} ${className}`}
           title={t("lang.title")}
           aria-label={t("lang.title")}
         >
-          <span className="flex items-center justify-center w-4 h-4 rounded bg-[var(--primary)]/20 text-[var(--primary-dark)] text-xs font-bold">
+          <span className={`flex items-center justify-center w-4 h-4 rounded text-xs font-bold ${onDark ? "bg-white/20 text-white" : "bg-[var(--primary)]/20 text-[var(--primary-dark)]"}`}>
             {currentLanguageMeta.badge}
           </span>
-          <Globe className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <Globe className={`h-3.5 w-3.5 ${onDark ? "text-[#C4C4C4]" : "text-[var(--text-muted)]"}`} />
           {showLabel && <span className="hidden sm:inline" lang={currentLanguageMeta.code}>{currentLanguageMeta.nativeName}</span>}
         </Button>
       </DropdownMenuTrigger>

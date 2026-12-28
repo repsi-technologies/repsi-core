@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 export const metadata = {
-  title: "Terms of Service | REPSI Fitness Business Management",
-  description: "Terms and conditions of using the REPSI fitness management platform.",
+  title: "Terms of Service | Repsi",
+  description: "Terms and conditions of using the Repsi fitness management platform.",
 };
 
 export default function TermsOfServicePage() {
@@ -24,32 +24,32 @@ export default function TermsOfServicePage() {
             <h1 className="font-heading font-bold text-3xl sm:text-4xl text-[var(--text)]">
               Terms of Service & Cancellation Policy
             </h1>
-            <p className="text-xs text-[#4A6668] mt-2">
+            <p className="text-xs text-[#5C5C5C] mt-2">
               Effective Date: October 2026 • REPSI Technologies Pvt. Ltd.
             </p>
           </div>
 
           <div className="space-y-6 text-sm text-[#4A4E54] leading-relaxed">
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#0F3336]">
+              <h2 className="font-heading font-bold text-lg text-[#0A0A0A]">
                 1. Acceptance of Terms
               </h2>
               <p>
-                By signing up for an account or using the REPSI fitness workspace, you agree to these Terms of Service. If you are entering into this agreement on behalf of a business, gym, or fitness studio, you represent that you have the authority to bind such entity.
+                By signing up for an account or using the Repsi fitness workspace, you agree to these Terms of Service. If you are entering into this agreement on behalf of a business, gym, or fitness studio, you represent that you have the authority to bind such entity.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#0F3336]">
+              <h2 className="font-heading font-bold text-lg text-[#0A0A0A]">
                 2. Subscription & Free Trial
               </h2>
               <p>
-                REPSI provides a 14-day free trial on new accounts with no payment card required. Following the trial, continued access to write operations and active turnstile gate synchronization requires an active paid REPSI plan.
+                Repsi provides a 14-day free trial on new accounts with no payment card required. Following the trial, continued access to write operations and active turnstile gate synchronization requires an active paid Repsi plan.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#0F3336]">
+              <h2 className="font-heading font-bold text-lg text-[#0A0A0A]">
                 3. Cancellation & Refund Policy
               </h2>
               <p>
@@ -58,7 +58,7 @@ export default function TermsOfServicePage() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="font-heading font-bold text-lg text-[#0F3336]">
+              <h2 className="font-heading font-bold text-lg text-[#0A0A0A]">
                 4. Availability & Support
               </h2>
               <p>

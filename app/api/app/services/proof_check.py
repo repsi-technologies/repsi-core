@@ -14,9 +14,10 @@ from sqlalchemy.orm import Session
 
 from app.core.storage import detect_mime_type
 from app.services import ai_core
+from app.services.finance_ops import money
 
 PROOF_SYSTEM = (
-    "You read a screenshot of a payment made in India (Google Pay, PhonePe, Paytm, BHIM, a bank app "
+    "You read a screenshot of a payment (Google Pay, PhonePe, Paytm, BHIM, another payment app, a bank app "
     "or a bank statement). Extract only what is printed on it. The UTR / UPI reference / transaction ID "
     "is usually 12 digits for UPI; a bank reference may have letters. Do not guess: use null for "
     "anything you can't read. If the image is not a payment receipt, set is_payment to false.\n"
@@ -77,7 +78,7 @@ def read_proof(db: Session, ctx: ai_core.AiContext, file_bytes: bytes) -> dict:
     return {**empty, **data, "read": bool(data.get("utr") or data.get("amount")), "notice": None}
 
 
-def flags_for(read: dict, *, claimed_amount: float, owed: Optional[float], typed_ref: Optional[str],
+def flags_for(read: dict, *, claimed_amount: float, owed: Optional[float], currency: str = "INR", typed_ref: Optional[str],
               ref_used_in: Optional[str]) -> list[dict]:
     """Things the reviewer should look at. Never blocks the proof: a misread must not stop a payment."""
     out: list[dict] = []
@@ -96,9 +97,9 @@ def flags_for(read: dict, *, claimed_amount: float, owed: Optional[float], typed
     amount = read.get("amount")
     if amount is not None:
         if owed is not None and abs(amount - owed) > 0.5:
-            flag("amount_differs_from_dues", f"Screenshot shows ₹{amount:,.0f} but the dues are ₹{owed:,.0f}.")
+            flag("amount_differs_from_dues", f"Screenshot shows {money(amount, currency)} but the dues are {money(owed, currency)}.")
         elif abs(amount - claimed_amount) > 0.5:
-            flag("amount_differs_from_entered", f"Screenshot shows ₹{amount:,.0f}; the member entered ₹{claimed_amount:,.0f}.")
+            flag("amount_differs_from_entered", f"Screenshot shows {money(amount, currency)}; the member entered {money(claimed_amount, currency)}.")
     utr = read.get("utr")
     typed = clean_ref(typed_ref)
     if utr and typed and utr != typed:

@@ -1,88 +1,132 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { preload } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 
 import { useTranslation } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 /** The one orange button on a screen, and the quiet one next to it. */
 export const CTA =
-  "inline-flex h-14 items-center justify-center rounded-full bg-[var(--accent)] px-7 text-[17px] font-bold text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]";
+  "inline-flex h-14 items-center justify-center rounded-lg bg-[var(--accent)] px-7 text-[17px] font-bold text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-text)]";
 export const CTA_QUIET =
-  "inline-flex h-14 items-center justify-center rounded-full bg-[var(--teal-soft)] px-7 text-[17px] font-bold text-[var(--text)] transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]";
+  "inline-flex h-14 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-7 text-[17px] font-bold text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]";
 /** Page width and side padding, the same on every public page. */
 export const WRAP = "mx-auto max-w-[1200px] px-5 sm:px-6";
-export const H2 = "text-[clamp(2.125rem,4vw,3.125rem)]";
+export const H2 = "text-[clamp(2rem,4vw,3.25rem)]";
 
 /** "Start free trial". Signing up happens in the app, so this is a plain link. */
 export function TrialButton({ label, onClick, className = "" }: { label: string; onClick?: () => void; className?: string }) {
-  return <a href="/signup" onClick={onClick} className={`${CTA} ${className}`}>{label}</a>;
+  return <a href="/signup" onClick={onClick} className={cn(CTA, className)}>{label}</a>;
 }
 
-const LAP = "M260 14H892a246 246 0 0 1 0 492H260a246 246 0 0 1 0-492Z";
-// Example people, shown once each and then left alone.
-const FEED = [
-  { who: "Priya N", key: "checked_in", fallback: "checked in", inside: 34 },
-  { who: "Sanjay R", key: "paid_upi", fallback: "paid ₹1,499 by UPI", inside: 34 },
-  { who: "Meera K", key: "checked_in", fallback: "checked in", inside: 35 },
-  { who: "Joel P", key: "finished", fallback: "finished leg day", inside: 34 },
-] as const;
+const PHOTO = "/images/gym/hero-floor.webp";
+// One made-up day at a studio, 6 am to 11 pm: [people inside, check-ins so far, payments so far].
+const DAY: [number, number, number][] = [
+  [8, 8, 0], [11, 17, 2], [12, 27, 3], [11, 35, 6], [9, 41, 8], [8, 46, 9], [9, 51, 11], [12, 59, 12], [18, 70, 13],
+  [30, 92, 15], [38, 114, 18], [46, 139, 22], [50, 163, 27], [48, 181, 31], [44, 194, 33], [36, 201, 34], [26, 205, 34], [17, 206, 34],
+];
+const PEAK = Math.max(...DAY.map(([inside]) => inside));
+const BUSIEST = DAY.findIndex(([inside]) => inside === PEAK);
+const TOUR = [1, 6, 11, BUSIEST]; // where the marker stops by itself, once, when the page opens
+const PLACES = ["studio", "gym", "yoga", "pilates", "club"] as const;
+const PLACE_NAMES = { studio: "fitness studio", gym: "gym", yoga: "yoga studio", pilates: "Pilates studio", club: "sports club" };
 
-/** A photo inside a running track; the orange lap draws once when the page opens. */
-export function TrackPhoto({ src, alt, position = "50% 50%", lap = 72, children }: { src: string; alt: string; position?: string; lap?: number; children?: React.ReactNode }) {
-  return (
-    <div className="relative">
-      <svg aria-hidden viewBox="0 0 1152 520" preserveAspectRatio="none" fill="none" className="block h-auto min-h-[260px] w-full">
-        <path d={LAP} stroke="var(--border)" strokeWidth="22" />
-        <path d={LAP} pathLength={100} stroke="var(--accent)" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${lap} 100`} className="track-lap" />
-      </svg>
-      <div className="absolute inset-x-[3.6%] inset-y-[8.5%] overflow-hidden rounded-full bg-[var(--primary)]">
-        <Image src={src} alt={alt} fill priority sizes="(min-width: 1200px) 1070px, 94vw" className="object-cover" style={{ objectPosition: position }} />
-      </div>
-      {children}
-    </div>
-  );
-}
-
-/** The headline is plain server-rendered text because it is the largest thing the browser paints first. */
+/**
+ * The photo is the chart: one strip of it per hour, as tall as the number of people inside. The headline
+ * sits in the space above the quiet hours. Dragging (or the arrow keys) moves through the day.
+ */
 export function HomeHero() {
-  const { t } = useTranslation();
+  const { t, currentLanguageMeta } = useTranslation();
   const still = useReducedMotion();
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(BUSIEST);
+  const [grown, setGrown] = useState(false);
+  const [touring, setTouring] = useState(true);
+  const [place, setPlace] = useState(0);
+  preload(PHOTO, { as: "image", type: "image/webp" });
+
   useEffect(() => {
-    if (still || at >= FEED.length - 1) return;
-    const id = setTimeout(() => setAt(at + 1), 2800);
-    return () => clearTimeout(id);
-  }, [still, at]);
-  const now = FEED[at];
+    const id = requestAnimationFrame(() => setGrown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  // One pass through the day and the kinds of business, then everything rests.
+  useEffect(() => {
+    if (still || !touring) return;
+    const stops = TOUR.map((hour, i) => setTimeout(() => setAt(hour), 1100 + i * 1900));
+    return () => stops.forEach(clearTimeout);
+  }, [still, touring]);
+  useEffect(() => {
+    if (still) return;
+    const stops = [...PLACES.keys()].slice(1).concat(0).map((p, i) => setTimeout(() => setPlace(p), (i + 1) * 2400));
+    return () => stops.forEach(clearTimeout);
+  }, [still]);
+
+  const [inside, visits, paid] = DAY[at];
+  const hour = new Intl.DateTimeFormat(currentLanguageMeta.intlLocale, { hour: "numeric", hour12: true, timeZone: "UTC" })
+    .format(new Date(Date.UTC(2026, 0, 1, at + 6)));
+  const id = PLACES[place];
 
   return (
-    <section className={`${WRAP} pt-8 sm:pt-10`}>
-      <div className="flex flex-wrap items-end gap-x-14 gap-y-6">
-        <h1 className="display-heading flex-[999_1_520px] text-[clamp(2.75rem,6.5vw,5.25rem)] !leading-[0.98] [&:lang(hi)]:!leading-[1.25] [&:lang(ml)]:!leading-[1.25] [&:lang(ta)]:!leading-[1.25]">
-          <span className="sr-only">{t("hero.seo_h1", "Gym management software for gyms, studios & personal trainers")}: </span>
-          {t("home.hero_title", "Know who's in, who's paid and who's due")}
+    <section className="hero-day on-ink relative overflow-hidden bg-[#0A0A0A] text-white">
+      <div className={cn(WRAP, "hero-words pointer-events-none relative z-10")}>
+        <h1 className="display-heading pointer-events-auto max-sm:min-h-[3lh] lg:min-h-[3lh] text-[clamp(2.75rem,5vw,4.5rem)] !leading-[1.02] lg:max-w-[52%] [&:lang(hi)]:!leading-[1.3] [&:lang(ml)]:!leading-[1.3] [&:lang(ta)]:!leading-[1.3]">
+          <span className="sr-only">{t("home.hero_title", "One app to run your {place}", { place: t("home.place_studio", "fitness studio") })}</span>
+          <span aria-hidden>
+            {t("home.hero_title", "One app to run your {place}", { place: "\u0000" }).split("\u0000").map((part, i) => {
+              // A comma right after the word stays on its line.
+              const comma = i > 0 && part.startsWith(",") ? "," : "";
+              // A word at the end gets its own line, so a longer or shorter one never moves the page.
+              return <span key={i}>{i > 0 && <span key={id} className={cn("hero-place", !part && "!block")}>{t(`home.place_${id}`, PLACE_NAMES[id])}{comma}</span>}{part.slice(comma.length)}</span>;
+            })}
+          </span>
         </h1>
-        <div className="flex-[1_1_320px]">
-          <p className="text-[19px] leading-normal">
-            {t("home.hero_lead", "Repsi runs your front desk, memberships, payments and training from one place. Start with the basics and add only what you need.")}
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <TrialButton label={t("home.start_trial", "Start free trial")} />
-            <span className="text-[15px] text-[var(--text-secondary)]">{t("home.trial_note", "Free for 14 days. No card needed.")}</span>
-          </div>
+        <p className="pointer-events-auto mt-5 max-w-[30rem] text-[19px] leading-normal text-[#D6D6D6] lg:max-w-[42%]">
+          {t("home.hero_lead", "Members, payments, classes and workouts in one place. Made for gyms, fitness studios and trainers, anywhere in the world.")}
+        </p>
+        <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 lg:max-w-[46%]">
+          <TrialButton label={t("home.start_trial", "Start free trial")} />
+          <span className="text-[15px] text-[#C4C4C4]">{t("home.trial_note", "Free for 14 days. No card needed.")}</span>
         </div>
       </div>
-      <div className="mt-12 pb-9">
-        <TrackPhoto src="/images/gym/studio-class.webp" position="50% 58%" alt={t("home.hero_studio_alt", "A yoga class in a bright studio in Rishikesh")}>
-          <div className="absolute -bottom-8 left-1/2 flex min-h-[68px] w-[min(560px,94%)] -translate-x-1/2 items-center gap-3.5 rounded-[34px] bg-[var(--surface)] px-5 py-3 text-base sm:text-[17px]">
-            <span aria-hidden className="size-3.5 shrink-0 rounded-full bg-[#1F9D61]" />
-            <span className="sr-only">{t("home.example", "Example")}: </span>
-            <span className="min-w-0 flex-1"><strong className="font-semibold">{now.who}</strong> {t(`home.live_${now.key}`, now.fallback)}</span>
-            <span className="whitespace-nowrap font-display text-lg sm:text-[22px]">{t("home.live_inside", "{count} inside", { count: now.inside })}</span>
-          </div>
-        </TrackPhoto>
+
+      <div className="hero-chart" data-grown={grown}>
+        <div aria-hidden className="hero-bars">
+          {DAY.map(([people], i) => (
+            <span key={i} data-on={i === at} className="hero-bar"
+              style={{ "--i": i, "--half": Math.floor(i / 2), "--h": `${(people / PEAK) * 100}%` } as React.CSSProperties}>
+              <span className="hero-photo" style={{ backgroundImage: `url(${PHOTO})` }} />
+            </span>
+          ))}
+        </div>
+        <input type="range" min={0} max={DAY.length - 1} step={1} value={at} className="hero-range"
+          aria-label={t("home.hero_range", "Move through the day")}
+          aria-valuetext={t("home.hero_value", "{hour}: {inside} people inside", { hour, inside })}
+          onPointerDown={() => setTouring(false)} onKeyDown={() => setTouring(false)}
+          onChange={(e) => { setTouring(false); setAt(Number(e.target.value)); }}
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse" || e.buttons) return;
+            const box = e.currentTarget.getBoundingClientRect();
+            setTouring(false);
+            setAt(Math.min(DAY.length - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * DAY.length))));
+          }} />
+      </div>
+
+      <div className="relative z-10 border-t border-[#333333] bg-[#0A0A0A]">
+        <dl className={cn(WRAP, "grid grid-cols-2 gap-x-6 gap-y-4 py-5 sm:grid-cols-4")}>
+          {[
+            [t("home.day_time", "An example day"), hour],
+            [t("home.day_inside", "People inside"), inside],
+            [t("home.day_visits", "Check-ins so far"), visits],
+            [t("home.day_paid", "Payments taken"), paid],
+          ].map(([name, value]) => (
+            <div key={name} className="flex flex-col-reverse">
+              <dt className="text-[15px] text-[#C4C4C4]">{name}</dt>
+              <dd className="font-display text-[clamp(1.5rem,2.6vw,2.125rem)] leading-tight tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

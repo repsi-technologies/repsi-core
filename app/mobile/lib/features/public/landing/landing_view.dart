@@ -45,7 +45,6 @@ class LandingView extends StatelessWidget {
             };
             return Stack(
               children: [
-                const Positioned.fill(child: _Glow()),
                 SafeArea(
                   child: SingleChildScrollView(
                     child: Center(
@@ -264,7 +263,7 @@ class _Lede extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: Text(
-        'One platform to run your gym, train your members, and track your own fitness journey: '
+        'One platform to run your gym or studio, train your members, and track your own fitness journey: '
         'check-ins, memberships, payments, workouts, runs and meals.',
         style: AppTypography.body.copyWith(fontSize: 17, height: 1.55, color: AppColors.inkTextSecondary),
       ),
@@ -282,10 +281,10 @@ class _MemberHint extends StatelessWidget {
       spacing: 6,
       children: [
         Text(
-          'Member of a gym on REPSI?',
+          'Is your gym or studio on Repsi?',
           style: AppTypography.bodySmall.copyWith(color: AppColors.inkTextSecondary),
         ),
-        _InlineLink(label: 'Sign in with the number your gym has', onTap: () => context.push(RouteNames.login)),
+        _InlineLink(label: 'Sign in with the number they have', onTap: () => context.push(RouteNames.login)),
       ],
     );
   }
@@ -301,8 +300,8 @@ class _RoleCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final owner = RoleChoiceCard(
       icon: LucideIcons.building2,
-      title: 'I\'m a Gym Owner',
-      body: 'Manage your gym, members, trainers and business.',
+      title: 'I run a gym or studio',
+      body: 'Members, trainers, payments and the whole business.',
       onTap: () => LandingView.startAs(context, 'gym_owner'),
     );
     final individual = RoleChoiceCard(
@@ -489,7 +488,7 @@ class _Audiences extends StatelessWidget {
   static const _items = [
     (
       LucideIcons.building2,
-      'For gym owners',
+      'For owners',
       'Members, memberships and renewals, payments and approvals, attendance, trainers and reports.'
     ),
     (
@@ -499,8 +498,8 @@ class _Audiences extends StatelessWidget {
     ),
     (
       LucideIcons.qrCode,
-      'For gym members',
-      'Your gym pass and check-in, membership and payments, workouts from your trainer.'
+      'For members',
+      'Your check-in pass, membership and payments, workouts from your trainer.'
     ),
   ];
 
@@ -531,7 +530,7 @@ class _Audiences extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Built for everyone in the gym, and everyone without one.',
+          'Built for everyone who trains, coaches or runs the place.',
           style: AppTypography.heading.copyWith(fontSize: columns == 1 ? 22 : 28, color: AppColors.inkText),
         ),
         const SizedBox(height: 24),
@@ -563,7 +562,7 @@ class _Footer extends StatelessWidget {
         runSpacing: 12,
         spacing: 24,
         children: [
-          Text('© REPSI', style: AppTypography.bodySmall.copyWith(color: AppColors.inkTextSecondary)),
+          Text('© Repsi', style: AppTypography.bodySmall.copyWith(color: AppColors.inkTextSecondary)),
           Wrap(spacing: 20, children: [
             _InlineLink(label: 'Log in', onTap: () => context.push(RouteNames.login)),
             _InlineLink(label: 'Create an account', onTap: () => context.push(RouteNames.getStarted)),
@@ -596,25 +595,6 @@ class _InlineLink extends StatelessWidget {
 }
 
 // ─── Atmosphere & motion ──────────────────────────────────────────────────
-
-class _Glow extends StatelessWidget {
-  const _Glow();
-
-  @override
-  Widget build(BuildContext context) {
-    return const IgnorePointer(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0.7, -0.6),
-            radius: 0.9,
-            colors: [Color(0x33FF6A2B), Color(0x000F4A4C)],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// Fades and lifts its child in once, unless the system asks for reduced motion.
 class _Reveal extends StatefulWidget {
@@ -663,7 +643,7 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Phone welcome: brand, three things REPSI does, one "Get started" button that opens the
+/// Phone welcome: brand, three things Repsi does, one "Get started" button that opens the
 /// role-neutral sign-in. The role question comes after sign-in, only for new accounts.
 class _MobileWelcome extends StatelessWidget {
   const _MobileWelcome();
@@ -690,7 +670,6 @@ class _MobileWelcome extends StatelessWidget {
         );
 
     return Stack(children: [
-      const Positioned.fill(child: _Glow()),
       SafeArea(
         child: LayoutBuilder(
           builder: (context, c) => SingleChildScrollView(
@@ -718,7 +697,7 @@ class _MobileWelcome extends StatelessWidget {
                         Text('Progress.',
                             style: AppTypography.heading.copyWith(color: AppColors.primaryBright, fontSize: 64, height: 1.0, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 12),
-                        Text('Your workouts, runs, meals and gym in one app.',
+                        Text('Your workouts, runs, meals and membership in one app.',
                             style: AppTypography.body.copyWith(color: AppColors.inkTextSecondary, height: 1.4)),
                       ]),
                     ),
@@ -728,7 +707,7 @@ class _MobileWelcome extends StatelessWidget {
                       child: Column(children: [
                         feature(LucideIcons.footprints, 'Track runs and workouts', 'GPS routes, plans and personal bests.'),
                         feature(LucideIcons.droplet, 'Eat and drink better', 'Calories, macros and water in a tap.'),
-                        feature(LucideIcons.building2, 'Run or join a gym', 'Members, payments and check-ins.'),
+                        feature(LucideIcons.building2, 'Run or join a gym or studio', 'Members, payments and check-ins.'),
                       ]),
                     ),
                     const Spacer(),

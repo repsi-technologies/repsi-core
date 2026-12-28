@@ -71,7 +71,7 @@ class _WhatsAppOptInTileState extends ConsumerState<WhatsAppOptInTile> {
             title: Text('WhatsApp reminders',
                 style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text)),
             subtitle: Text(
-              on ? 'Fee reminders and receipts also come on WhatsApp.' : 'Get fee reminders and receipts on WhatsApp too.',
+              on ? 'Payment reminders and receipts also come on WhatsApp.' : 'Get payment reminders and receipts on WhatsApp too.',
               style: AppTypography.caption.copyWith(color: p.textSecondary),
             ),
           ),

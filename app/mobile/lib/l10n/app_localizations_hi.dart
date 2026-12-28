@@ -163,7 +163,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।';
 
   @override
-  String get commonInTheGymNow => 'अभी जिम में';
+  String get commonInTheGymNow => 'अभी अंदर';
 
   @override
   String get commonNoOneCheckedIn => 'अभी कोई चेक-इन नहीं है।';
@@ -223,7 +223,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commonLanguage => 'भाषा';
 
   @override
-  String get appTagline => 'आपका जिम। आपकी प्रगति।';
+  String get appTagline => 'फिटनेस, सही तरीके से।';
 
   @override
   String get errorTimeout =>
@@ -231,7 +231,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorNoConnection =>
-      'REPSI से कनेक्ट नहीं हो सका। अपना इंटरनेट कनेक्शन या सर्वर की स्थिति जांचें।';
+      'Repsi से कनेक्ट नहीं हो सका। अपना इंटरनेट कनेक्शन या सर्वर की स्थिति जांचें।';
 
   @override
   String get errorValidation => 'जानकारी की जांच में त्रुटि हुई।';
@@ -270,7 +270,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'बहुत ज़्यादा कोशिशें। कृपया कुछ देर बाद फिर कोशिश करें।';
 
   @override
-  String get errorServerUnavailable => 'REPSI अभी उपलब्ध नहीं है।';
+  String get errorServerUnavailable => 'Repsi अभी उपलब्ध नहीं है।';
 
   @override
   String get errorUnknown => 'अनुरोध पूरा नहीं हो सका। कृपया फिर कोशिश करें।';
@@ -377,13 +377,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get languageSheetSubtitle =>
-      'इस डिवाइस पर REPSI किस भाषा में दिखे, चुनें।';
+      'इस डिवाइस पर Repsi किस भाषा में दिखे, चुनें।';
 
   @override
-  String get signOutConfirmGeneric => 'इस डिवाइस पर REPSI से साइन आउट करें?';
+  String get signOutConfirmGeneric => 'इस डिवाइस पर Repsi से साइन आउट करें?';
 
   @override
-  String get switchWorkspace => 'जिम बदलें';
+  String get switchWorkspace => 'बिज़नेस बदलें';
 
   @override
   String get avatarTitle => 'प्रोफ़ाइल फ़ोटो';
@@ -399,11 +399,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get avatarCameraError =>
-      'कैमरा नहीं खुल सका। सेटिंग्स में REPSI की कैमरा अनुमति जांचें।';
+      'कैमरा नहीं खुल सका। सेटिंग्स में Repsi की कैमरा अनुमति जांचें।';
 
   @override
   String get avatarGalleryError =>
-      'आपकी फ़ोटो नहीं खुल सकीं। सेटिंग्स में REPSI की फ़ोटो अनुमति जांचें।';
+      'आपकी फ़ोटो नहीं खुल सकीं। सेटिंग्स में Repsi की फ़ोटो अनुमति जांचें।';
 
   @override
   String get avatarChange => 'प्रोफ़ाइल फ़ोटो बदलें';
@@ -423,10 +423,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ownerProfileTitle => 'मालिक की प्रोफ़ाइल';
 
   @override
-  String get gymOwner => 'जिम मालिक';
+  String get gymOwner => 'मालिक';
 
   @override
-  String get gymSettings => 'जिम सेटिंग्स';
+  String get gymSettings => 'बिज़नेस सेटिंग्स';
 
   @override
   String get accountSettings => 'खाता सेटिंग्स';
@@ -446,11 +446,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ownerSignupExplainer =>
-      'जिम का बिज़नेस REPSI वेबसाइट पर बनाया जाता है, जहां आप प्लान चुनते हैं और ब्रांच सेट करते हैं। तैयार होने पर उसी मोबाइल नंबर से यहां साइन इन करें।';
+      'जिम का बिज़नेस Repsi वेबसाइट पर बनाया जाता है, जहां आप प्लान चुनते हैं और ब्रांच सेट करते हैं। तैयार होने पर उसी मोबाइल नंबर से यहां साइन इन करें।';
 
   @override
   String resetLinkSent(String email) {
-    return 'अगर $email का REPSI खाता है, तो रीसेट लिंक भेजा जा रहा है। नया पासवर्ड चुनने के लिए इसे इस फ़ोन या कंप्यूटर पर खोलें।';
+    return 'अगर $email का Repsi खाता है, तो रीसेट लिंक भेजा जा रहा है। नया पासवर्ड चुनने के लिए इसे इस फ़ोन या कंप्यूटर पर खोलें।';
   }
 
   @override
@@ -571,11 +571,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get accountNotFoundPassword =>
-      'इन विवरणों वाला कोई REPSI खाता नहीं मिला। अपना ईमेल या मोबाइल नंबर जांचें, या WhatsApp कोड से साइन इन करें।';
+      'इन विवरणों वाला कोई Repsi खाता नहीं मिला। अपना ईमेल या मोबाइल नंबर जांचें, या WhatsApp कोड से साइन इन करें।';
 
   @override
   String get accountNotFoundGoogle =>
-      'इस Google खाते से जुड़ा कोई REPSI खाता नहीं मिला। इसके बजाय अपने मोबाइल नंबर से साइन इन करें।';
+      'इस Google खाते से जुड़ा कोई Repsi खाता नहीं मिला। इसके बजाय अपने मोबाइल नंबर से साइन इन करें।';
 
   @override
   String get accountNotFound => 'खाता नहीं मिला';
@@ -584,13 +584,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get useMobileNumber => 'मोबाइल नंबर इस्तेमाल करें';
 
   @override
-  String get setUpNewGym => 'नया जिम सेट करें';
+  String get setUpNewGym => 'अपना जिम या स्टूडियो सेट करें';
 
   @override
   String get copyRepsiLink => 'repsi.app लिंक कॉपी करें';
 
   @override
-  String get setUpNewGymQuestion => 'नया जिम सेट कर रहे हैं?';
+  String get setUpNewGymQuestion => 'जिम या स्टूडियो सेट कर रहे हैं?';
 
   @override
   String get startOnRepsi => 'repsi.app पर शुरू करें';
@@ -693,7 +693,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get signOutConfirmOwner =>
-      'क्या आप अपने REPSI मालिक खाते से साइन आउट करना चाहते हैं?';
+      'क्या आप अपने Repsi मालिक खाते से साइन आउट करना चाहते हैं?';
 
   @override
   String get signingOut => 'साइन आउट हो रहा है…';
@@ -702,13 +702,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get createAccountTitle => 'अपना खाता बनाएं';
 
   @override
-  String get joinGymTitle => 'अपने जिम से जुड़ें';
+  String get joinGymTitle => 'अपने जिम या स्टूडियो से जुड़ें';
 
   @override
   String get signupStep1 => 'चरण 1 / 2: सदस्य प्रोफ़ाइल';
 
   @override
-  String get signupStep2 => 'चरण 2 / 2: अपने जिम से जुड़ें';
+  String get signupStep2 => 'चरण 2 / 2: अपने जिम या स्टूडियो से जुड़ें';
 
   @override
   String get nameHintExample => 'Priya Sharma';
@@ -1057,7 +1057,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get yourGym => 'आपका जिम';
+  String get yourGym => 'आपका बिज़नेस';
 
   @override
   String get errorLoadDashboardTitle => 'आपका डैशबोर्ड लोड नहीं हो सका';
@@ -1362,7 +1362,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recordPayment => 'भुगतान दर्ज करें';
 
   @override
-  String get amountRupees => 'राशि (₹)';
+  String get amountRupees => 'राशि';
 
   @override
   String get enterAmountReceived => 'मिली हुई राशि डालें';
@@ -1569,7 +1569,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get qrDesc =>
-      'सदस्य REPSI ऐप से इसे स्कैन करके खुद चेक-इन करते हैं। इसे फ्रंट डेस्क पर दिखाएं या प्रिंट करें।';
+      'सदस्य Repsi ऐप से इसे स्कैन करके खुद चेक-इन करते हैं। इसे फ्रंट डेस्क पर दिखाएं या प्रिंट करें।';
 
   @override
   String get qrSemantics => 'जिम चेक-इन QR कोड';
@@ -1585,11 +1585,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'अपने फ़ोन से ही ट्रेनर जोड़ें और स्टाफ़ रोल मैनेज करें।';
 
   @override
-  String get chooseGym => 'अपना जिम चुनें';
+  String get chooseGym => 'कहाँ जाना है, चुनें';
 
   @override
-  String get chooseGymSubtitle =>
-      'आज कौन-सा जिम देखना और मैनेज करना है, चुनें।';
+  String get chooseGymSubtitle => 'अभी कौन-सा जिम या स्टूडियो खोलना है, चुनें।';
 
   @override
   String get noGymsFound => 'कोई जिम नहीं मिला';
@@ -1845,7 +1844,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthDisconnectBody =>
-      'REPSI सिंक करना बंद कर देगा और आपके लिए सेव किए गए गतिविधि आंकड़े हटा देगा।';
+      'Repsi सिंक करना बंद कर देगा और आपके लिए सेव किए गए गतिविधि आंकड़े हटा देगा।';
 
   @override
   String get aiWorkoutCoach => 'AI वर्कआउट कोच';
@@ -1876,7 +1875,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get scanMemberPass => 'सदस्य पास स्कैन करें';
 
   @override
-  String get scanGymQr => 'जिम QR स्कैन करें';
+  String get scanGymQr => 'चेक-इन QR स्कैन करें';
 
   @override
   String get toggleFlashlight => 'फ़्लैशलाइट चालू/बंद करें';
@@ -1889,7 +1888,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cameraAccessOffDesc =>
-      'जिम QR स्कैन करने के लिए फ़ोन सेटिंग्स में REPSI को कैमरा की अनुमति दें, या फ्रंट डेस्क से चेक-इन करवाएं।';
+      'जिम QR स्कैन करने के लिए फ़ोन सेटिंग्स में Repsi को कैमरा की अनुमति दें, या फ्रंट डेस्क से चेक-इन करवाएं।';
 
   @override
   String get cameraStartFailed =>
@@ -1897,7 +1896,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notRepsiQr =>
-      'यह REPSI जिम का QR कोड नहीं है। अपने जिम के प्रवेश पर लगा कोड स्कैन करें।';
+      'यह Repsi जिम का QR कोड नहीं है। अपने जिम के प्रवेश पर लगा कोड स्कैन करें।';
 
   @override
   String get checkedInGreat => 'चेक-इन हो गया। आपका वर्कआउट शानदार रहे!';
@@ -1929,7 +1928,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recentVisits => 'हाल की विज़िट';
 
   @override
-  String get memberPassSemantics => 'आपका REPSI सदस्य पास QR कोड';
+  String get memberPassSemantics => 'आपका Repsi सदस्य पास QR कोड';
 
   @override
   String get showFrontDesk => 'इसे फ्रंट डेस्क पर दिखाएं';
@@ -1949,7 +1948,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get errorLoadGymVisits => 'आपकी जिम विज़िट लोड नहीं हो सकीं।';
 
   @override
-  String get gymVisits => 'जिम विज़िट';
+  String get gymVisits => 'विज़िट';
 
   @override
   String get avgVisit => 'औसत विज़िट';
@@ -2267,7 +2266,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboarding1Body =>
-      'आपके जिम के लिए एक ऐप: चेक-इन, मेंबरशिप, भुगतान और ट्रेनिंग — मालिकों, ट्रेनरों और सदस्यों के लिए।';
+      'जिम, फिटनेस स्टूडियो और हर फिटनेस बिज़नेस के लिए एक ऐप: चेक-इन, मेंबरशिप, भुगतान और ट्रेनिंग। मालिकों, ट्रेनरों और सदस्यों के लिए।';
 
   @override
   String get onboarding2Lead => 'मैनेज करें';
@@ -2320,7 +2319,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get specialization => 'विशेषज्ञता';
 
   @override
-  String get hourlyRateOptional => 'घंटे का रेट (₹) (वैकल्पिक)';
+  String get hourlyRateOptional => 'घंटे का रेट (वैकल्पिक)';
 
   @override
   String get bioOptional => 'परिचय / अनुभव (वैकल्पिक)';
@@ -2540,7 +2539,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get safetyDisclaimerBody =>
-      'REPSI AI वर्कआउट कोच स्पोर्ट्स साइंस और ऑटोमेटेड जनरेशन के आधार पर सामान्य एक्सरसाइज़ सुझाव देता है। यह व्यक्तिगत मेडिकल सलाह या फ़िटनेस परामर्श की जगह नहीं लेता। चक्कर, तेज़ दर्द या सांस फूलने पर तुरंत एक्सरसाइज़ रोक दें।';
+      'Repsi AI वर्कआउट कोच स्पोर्ट्स साइंस और ऑटोमेटेड जनरेशन के आधार पर सामान्य एक्सरसाइज़ सुझाव देता है। यह व्यक्तिगत मेडिकल सलाह या फ़िटनेस परामर्श की जगह नहीं लेता। चक्कर, तेज़ दर्द या सांस फूलने पर तुरंत एक्सरसाइज़ रोक दें।';
 
   @override
   String get understood => 'समझ गया';
@@ -2603,7 +2602,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'हर 1–2 हफ़्ते में मुख्य लिफ़्ट में वज़न या रेप बढ़ाने की कोशिश करें।';
 
   @override
-  String get aiPersonalisedNotice => 'REPSI AI द्वारा पर्सनलाइज़ किया गया';
+  String get aiPersonalisedNotice => 'Repsi AI द्वारा पर्सनलाइज़ किया गया';
 
   @override
   String get aiDisclaimer =>
@@ -2707,7 +2706,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get next => 'आगे';
 
   @override
-  String get gymPass => 'जिम पास';
+  String get gymPass => 'चेक-इन पास';
 
   @override
   String get checkedIn => 'चेक-इन हुआ';
@@ -4115,7 +4114,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authGymAddedHint =>
-      'क्या आपके जिम ने आपको जोड़ा है? उन्हें दिया मोबाइल नंबर इस्तेमाल करें।';
+      'क्या जिम या स्टूडियो ने आपको जोड़ा है? उन्हें दिया मोबाइल नंबर इस्तेमाल करें।';
 
   @override
   String get mobileAndPassword => 'मोबाइल नंबर और पासवर्ड';
@@ -4127,7 +4126,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get otherWaysToSignIn => 'साइन इन के दूसरे तरीके';
 
   @override
-  String get repsiIdQuestion => 'क्या उनके पास REPSI ID है?';
+  String get repsiIdQuestion => 'क्या उनके पास Repsi ID है?';
 
   @override
   String get repsiIdNo => 'नहीं, वे नए हैं';
@@ -4143,17 +4142,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get signInWithNumberHint =>
-      'वे इसी नंबर से REPSI में साइन इन करते हैं। पासवर्ड देने की ज़रूरत नहीं।';
+      'वे इसी नंबर से Repsi में साइन इन करते हैं। पासवर्ड देने की ज़रूरत नहीं।';
 
   @override
   String get subscriptionNeedsAttention =>
-      'आपकी REPSI सदस्यता पर ध्यान देने की ज़रूरत है।';
+      'आपकी Repsi सदस्यता पर ध्यान देने की ज़रूरत है।';
 
   @override
   String get privacyPolicy => 'गोपनीयता नीति';
 
   @override
-  String get authPhotoTitle => 'आप जिम खोलिए। रजिस्टर हम संभालेंगे।';
+  String get authPhotoTitle => 'ट्रेनिंग आपकी। हिसाब Repsi का।';
 
   @override
   String get authPhotoText =>
@@ -4169,24 +4168,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authOr => 'या';
 
   @override
-  String get authForOwner => 'जिम मालिक';
+  String get authForOwner => 'मेरा बिज़नेस';
 
   @override
   String get authForMe => 'सिर्फ़ मैं';
 
   @override
-  String get authOwnerTitle => 'पूरा जिम, एक स्क्रीन पर।';
+  String get authOwnerTitle => 'पूरा बिज़नेस, एक स्क्रीन पर।';
 
   @override
   String get authOwnerText =>
-      'सदस्य, फ़ीस, चेक-इन और स्टाफ़। साइन इन करें और जिम खोलें।';
+      'सदस्य, भुगतान, चेक-इन और स्टाफ़। जिम, फिटनेस स्टूडियो और हर फिटनेस बिज़नेस के लिए।';
 
   @override
   String get authMeTitle => 'आपकी ट्रेनिंग, आपकी प्रगति।';
 
   @override
   String get authMeText =>
-      'वर्कआउट, दौड़, खाना और कदम। मुफ़्त, जिम हो या न हो।';
+      'वर्कआउट, दौड़, खाना और कदम। मुफ़्त, आप कहीं भी ट्रेन करें।';
 
   @override
   String stepsOfGoal(String goal) {
@@ -4218,7 +4217,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stepsNoDataHelp =>
-      'REPSI सिर्फ़ वही क़दम दिखाता है जो आपके फ़ोन या वॉच ने गिने। अंदाज़ा नहीं लगाता।';
+      'Repsi सिर्फ़ वही क़दम दिखाता है जो आपके फ़ोन या वॉच ने गिने। अंदाज़ा नहीं लगाता।';
 
   @override
   String get stepsEditGoal => 'लक्ष्य बदलें';
@@ -4289,7 +4288,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthWebOnly =>
-      'क़दम आपका फ़ोन गिनता है। उस पर REPSI ऐप लगाएँ, या ख़ुद लिखें।';
+      'क़दम आपका फ़ोन गिनता है। उस पर Repsi ऐप लगाएँ, या ख़ुद लिखें।';
 
   @override
   String get healthSyncNow => 'अभी सिंक करें';
@@ -4305,7 +4304,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stepsTypeInHelp =>
-      'जिस दिन फ़ोन चूक गया हो। फ़ोन की गिनती भी हो तो REPSI ज़्यादा वाली लेता है, दोनों जोड़ता नहीं।';
+      'जिस दिन फ़ोन चूक गया हो। फ़ोन की गिनती भी हो तो Repsi ज़्यादा वाली लेता है, दोनों जोड़ता नहीं।';
 
   @override
   String get stepsSave => 'क़दम सेव करें';
@@ -4360,7 +4359,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get membersYours => 'आपके सदस्य';
 
   @override
-  String get gymManage => 'अपना जिम संभालें';
+  String get gymManage => 'अपना बिज़नेस संभालें';
 
   @override
   String get joinQrShort => 'जुड़ने का QR';
@@ -4479,7 +4478,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get payPaidLabel => 'चुकाया';
 
   @override
-  String get payAmountPaid => 'आपने कितना दिया (₹)';
+  String get payAmountPaid => 'आपने कितना दिया';
 
   @override
   String get payHowPaid => 'कैसे भुगतान किया';
@@ -4525,7 +4524,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String payWarnAmount(String shown, String due) {
-    return 'स्क्रीनशॉट में ₹$shown है, पर ₹$due बाकी है। पुष्टि से पहले जाँच होगी।';
+    return 'स्क्रीनशॉट में $shown है, पर $due बाकी है। पुष्टि से पहले जाँच होगी।';
   }
 
   @override
@@ -4799,7 +4798,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get coachPrivateNotesHint => 'केवल आपको दिखते हैं';
 
   @override
-  String get coachFees => 'फीस';
+  String get coachFees => 'भुगतान';
 
   @override
   String get coachFeesAndPayments => 'प्लान, भुगतान और इतिहास';
@@ -4992,7 +4991,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'शुरू करने के लिए एक चुनें। बाकी बाद में जोड़ सकते हैं।';
 
   @override
-  String get startGym => 'मैं जिम चलाता/चलाती हूँ';
+  String get startGym => 'मैं जिम या स्टूडियो चलाता/चलाती हूँ';
 
   @override
   String get startGymText => 'मेंबर, भुगतान, स्टाफ और चेक-इन';
@@ -5004,7 +5003,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get startTrainerText => 'मेरे अपने क्लाइंट, प्लान, वीडियो कॉल और फीस';
 
   @override
-  String get startMember => 'मैं जिम जाता/जाती हूँ';
+  String get startMember => 'मैं कहीं सदस्य हूँ';
 
   @override
   String get startMemberText => 'चेक-इन, मेरा प्लान, मेरी फीस';
@@ -5036,7 +5035,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get memberSignupText =>
-      'वही मोबाइल नंबर दें जो जिम के पास है। इसके बाद अपना जिम खोजें।';
+      'वही मोबाइल नंबर दें जो जिम या स्टूडियो के पास है। इसके बाद उन्हें यहाँ खोजें।';
 
   @override
   String get coachSetupTitle => 'अपनी कोचिंग सेट करें';
@@ -5064,7 +5063,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get coachFinish => 'मेरी जगह खोलें';
 
   @override
-  String get coachPriceNote => '14 दिन मुफ़्त, फिर 50 क्लाइंट तक ₹299 महीना।';
+  String get coachPriceNote =>
+      '14 दिन मुफ़्त, फिर 100 क्लाइंट तक ₹299 या \$19 महीना।';
 
   @override
   String get coachStartOwn => 'अपने क्लाइंट को ट्रेनिंग दें';
@@ -5108,7 +5108,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dutyEnded => 'ड्यूटी खत्म हुई।';
 
   @override
-  String get uiFees => 'फीस';
+  String get uiFees => 'भुगतान';
 
   @override
   String get uiTrainerPlan => 'ट्रेनर प्लान';
@@ -5138,7 +5138,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uiShop => 'शॉप';
 
   @override
-  String get uiJoinGym => 'जिम से जुड़ें';
+  String get uiJoinGym => 'जिम या स्टूडियो से जुड़ें';
 
   @override
   String get uiSwitchGym => 'जिम बदलें या जुड़ें';
@@ -5341,4 +5341,125 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get siteBlockedHint =>
       'अभी आपकी वेबसाइट कोई नहीं खोल सकता। जिम का बाकी सब कुछ चलता रहेगा।';
+
+  @override
+  String homeVisitsToday(int count) {
+    return 'आज $count विज़िट';
+  }
+
+  @override
+  String get homeCollected => 'इस महीने जमा हुए';
+
+  @override
+  String homeCollectedOf(String percent, String total) {
+    return '$total में से $percent';
+  }
+
+  @override
+  String get homeStillToCollect => 'अभी आना बाकी';
+
+  @override
+  String homeFromMembers(int count) {
+    return '$count सदस्यों से';
+  }
+
+  @override
+  String get homePlansEnding => 'खत्म हो रहे प्लान';
+
+  @override
+  String get homeNext7Days => 'अगले 7 दिनों में';
+
+  @override
+  String get homePaymentsDue => 'बकाया भुगतान';
+
+  @override
+  String get homeRemind => 'याद दिलाएं';
+
+  @override
+  String get homeReminded => 'भेज दिया';
+
+  @override
+  String get homeCheckinsByHour => 'घंटे के हिसाब से चेक-इन';
+
+  @override
+  String get homeToday => 'आज';
+
+  @override
+  String get homePlansEndingWeek => 'इस हफ्ते खत्म हो रहे प्लान';
+
+  @override
+  String get homeNoPlansEnding =>
+      'अगले 7 दिनों में कोई प्लान खत्म नहीं हो रहा।';
+
+  @override
+  String get homeJustCheckedIn => 'अभी-अभी आए';
+
+  @override
+  String get homeNoVisitsYet => 'आज अभी तक किसी ने चेक-इन नहीं किया।';
+
+  @override
+  String homeDaysLate(int count) {
+    return '$count दिन की देरी';
+  }
+
+  @override
+  String get homeDueToday => 'आज देना है';
+
+  @override
+  String homeDueOn(String date) {
+    return '$date को देना है';
+  }
+
+  @override
+  String get homeEndsToday => 'आज खत्म';
+
+  @override
+  String homeEndsOn(String day) {
+    return '$day को खत्म';
+  }
+
+  @override
+  String get homeSeeAll => 'सभी देखें';
+
+  @override
+  String homeWantToJoin(int count) {
+    return '$count लोग जुड़ना चाहते हैं';
+  }
+
+  @override
+  String get loginWelcome => 'Repsi में आपका स्वागत है';
+
+  @override
+  String get loginOwnerSub =>
+      'अपना जिम, स्टूडियो या फिटनेस बिज़नेस चलाने के लिए साइन इन करें। स्टाफ़ और ट्रेनर भी।';
+
+  @override
+  String get loginPersonSub =>
+      'अकेले या जहाँ आप सदस्य हैं, वहाँ ट्रेन करने के लिए साइन इन करें।';
+
+  @override
+  String get loginMobileSub =>
+      'हम आपके नंबर पर WhatsApp से 6 अंकों का कोड भेजेंगे।';
+
+  @override
+  String get loginNewOwner =>
+      'नए हैं? आगे बढ़ें, फिर अपना बिज़नेस जोड़ें। करीब 3 मिनट लगते हैं।';
+
+  @override
+  String get loginNewPerson =>
+      'नए हैं? आगे बढ़ें। आपका मुफ़्त खाता एक मिनट में तैयार।';
+
+  @override
+  String get signupOwnerTitle => 'अपना बिज़नेस खाता बनाएं';
+
+  @override
+  String get signupOwnerText =>
+      'पहले अपना खाता। फिर अपना जिम, स्टूडियो या फिटनेस बिज़नेस जोड़ें; करीब 3 मिनट।';
+
+  @override
+  String get signupPersonTitle => 'अपना मुफ़्त खाता बनाएं';
+
+  @override
+  String get signupPersonText =>
+      'वर्कआउट, दौड़, कदम और खाना दर्ज करें। मेंबरशिप ज़रूरी नहीं।';
 }

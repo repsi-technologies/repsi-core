@@ -7,20 +7,25 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PayCard, PayError, PayLoading, SignInPrompt, StatusBadge, subscriptionSummary } from "@/components/pay/pay-ui";
 import { ApiError, applySession, getToken } from "@/lib/auth-client";
-import { CYCLE_NAMES, FLEX_CATALOG, type Extras } from "@/lib/flex-plan";
+import { CATALOG } from "@/lib/plans";
 import {
-  formatDate, formatMoney, isDesktopApp, openCheckoutInBrowser, saasBillingApi,
-  type SaasInvoice, type SaasSubscription,
+  CYCLE_LABELS, formatDate, formatMoney, isDesktopApp, openCheckoutInBrowser, saasBillingApi,
+  type Addons, type SaasInvoice, type SaasSubscription,
 } from "@/lib/saas-billing";
 
 type View = "loading" | "signin" | "forbidden" | "disabled" | "ready" | "error";
 
 const USAGE: [string, string][] = [
-  ["members", "Members"], ["trainers", "Trainers"], ["staff", "Staff sign-ins"], ["branches", "Branches"],
+  ["members", "Members"], ["trainers", "Trainers"], ["staff", "Staff"], ["branches", "Branches"],
 ];
 
-function extraNames(extras: Extras): string[] {
-  return FLEX_CATALOG.addons.filter((a) => extras[a.code]).map((a) => (extras[a.code] > 1 ? `${a.name} × ${extras[a.code]}` : a.name));
+// Sizes a business may still have from an older plan. Tools once sold as extras are in every plan now.
+const SIZE_NAMES: Record<string, string> = {
+  members_50: "50 more members", members_unlimited: "Unlimited members", team_5: "5 more trainers and staff",
+};
+function extraNames(addons: Addons): string[] {
+  return Object.entries(addons).filter(([code, n]) => n > 0 && (code === "branch" || code in SIZE_NAMES)).map(([code, n]) =>
+    code === "branch" ? `${n} extra ${n === 1 ? "branch" : "branches"}` : n > 1 ? `${SIZE_NAMES[code]} × ${n}` : SIZE_NAMES[code]);
 }
 
 /** The gym's plan, usage and invoices. Used by repsi.app/pay and by the gym's own billing settings. */
@@ -95,11 +100,10 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
       <PayCard className="mx-auto mt-10 max-w-xl">
         <h2 className="text-xl font-semibold">Online billing isn&apos;t open yet</h2>
         <p className="mt-2 text-[var(--text-secondary)]">
-          Your gym keeps working as it does today and nothing is charged. When billing opens, you&apos;ll pick a plan here
-          and pay only for the tools you use.
+          Everything keeps working as it does today and nothing is charged. When billing opens, you&apos;ll pick a plan here.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-4">
-          <Link href="/pricing" className="inline-flex h-12 items-center bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] rounded-full">
+          <Link href="/pricing" className="inline-flex h-12 items-center bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] rounded-lg">
             See plans and prices
           </Link>
           <a className="text-sm underline" href="mailto:billing@repsi.app">Ask a question</a>
@@ -109,16 +113,17 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
   if (view === "forbidden")
     return (
       <PayCard className="mx-auto mt-10 max-w-md text-center">
-        <h1 className="text-xl font-semibold">Billing is managed by the gym owner</h1>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">Ask your gym owner to manage the REPSI plan.</p>
+        <h1 className="text-xl font-semibold">Billing is managed by the owner</h1>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">Ask them to change or renew the Repsi plan.</p>
       </PayCard>
     );
   if (view === "error" || !sub) return <div className="mt-10"><PayError message={error} retry={load} /></div>;
 
   const trial = sub.status === "trialing";
   const extras = extraNames(sub.addons);
-  const pending = sub.pending_addons ? extraNames(sub.pending_addons) : [];
-  const label = trial || sub.status === "read_only" ? "Choose a plan" : "Renew or change extras";
+  const pending = extraNames(sub.pending_addons ?? {});
+  const nextPlan = CATALOG.plans.find((p) => p.code === sub.pending_plan_code)?.name ?? "your new plan";
+  const label = trial || sub.status === "read_only" ? "Choose a plan" : "Renew or change plan";
   return (
     <div className="mt-4 space-y-6">
       {notice && <PayError message={notice} />}
@@ -130,14 +135,14 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
             <h2 className="mt-1 text-2xl font-semibold">
               {trial ? "Free trial" : sub.plan_name}
               {sub.billing_cycle && !trial && (
-                <span className="ml-2 text-base font-normal text-[var(--text-secondary)]">{CYCLE_NAMES[sub.billing_cycle]}</span>
+                <span className="ml-2 text-base font-normal text-[var(--text-secondary)]">{CYCLE_LABELS[sub.billing_cycle]}</span>
               )}
             </h2>
             <p className="mt-2 max-w-xl text-sm text-[var(--text-secondary)]">{subscriptionSummary(sub)}</p>
-            {extras.length > 0 && !trial && <p className="mt-3 text-sm"><strong>Extras:</strong> {extras.join(", ")}</p>}
+            {extras.length > 0 && !trial && <p className="mt-3 text-sm"><strong>Also paid for:</strong> {extras.join(", ")}</p>}
             {sub.pending_plan_code && (
               <p className="mt-3 text-sm">
-                <strong>From {formatDate(sub.paid_until)}:</strong> Basic{pending.length ? ` with ${pending.join(", ")}` : " with no extras"}.{" "}
+                <strong>From {formatDate(sub.paid_until)}:</strong> {nextPlan}{pending.length ? ` with ${pending.join(", ")}` : ""}.{" "}
                 {sub.can_manage && (
                   <button type="button" className="underline" disabled={busy} onClick={() => act(saasBillingApi.cancelDowngrade)}>
                     Keep what I have now
@@ -168,7 +173,7 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
               </Button>
             )}
             {sub.status !== "suspended" && !isDesktopApp() && (
-              <Link href="/pay/subscribe" className="inline-flex h-12 items-center justify-center bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] rounded-full">
+              <Link href="/pay/subscribe" className="inline-flex h-12 items-center justify-center bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] rounded-lg">
                 {label}
               </Link>
             )}
@@ -180,7 +185,7 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
                   variant="ghost"
                   disabled={busy}
                   onClick={() => {
-                    if (window.confirm(`Cancel your plan? You keep everything until ${formatDate(sub.paid_until)}. After that the gym is read-only and your data is kept.`)) {
+                    if (window.confirm(`Cancel your plan? You keep everything until ${formatDate(sub.paid_until)}. After that your account is read-only and your data is kept.`)) {
                       void act(saasBillingApi.cancel);
                     }
                   }}
@@ -191,7 +196,7 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
             )}
           </div>
         ) : (
-          <p className="mt-5 text-sm text-[var(--text-secondary)]">Only the gym owner can change the plan.</p>
+          <p className="mt-5 text-sm text-[var(--text-secondary)]">Only the owner can change the plan.</p>
         )}
       </PayCard>
 

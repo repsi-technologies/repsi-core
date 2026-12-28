@@ -118,10 +118,10 @@ class CoachingApi {
       return TemplateWorkoutProgram(
         key: 'assigned_$assignmentId',
         name: detail['title'] as String? ?? 'Assigned Program',
-        description: detail['notes'] as String? ?? 'Customized training plan from your gym.',
+        description: detail['notes'] as String? ?? 'A training plan made for you.',
         objective: 'assigned',
         difficulty: 'custom',
-        badge: detail['trainer_name'] != null ? 'Trainer: ${detail['trainer_name']}' : 'Gym Assigned',
+        badge: detail['trainer_name'] != null ? 'Trainer: ${detail['trainer_name']}' : 'Assigned to you',
         trainingDays: daysList.length,
         exerciseCount: daysList.fold(0, (sum, d) => sum + d.exercises.length),
         days: daysList,

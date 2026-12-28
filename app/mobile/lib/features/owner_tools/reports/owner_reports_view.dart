@@ -15,7 +15,7 @@ import '../finance_tools/owner_tools_common.dart';
 import 'owner_reports_api.dart';
 
 const _reports = <(String, String, IconData)>[
-  ('revenue', 'Revenue', LucideIcons.indianRupee),
+  ('revenue', 'Revenue', LucideIcons.wallet),
   ('memberships', 'Memberships', LucideIcons.users),
   ('attendance', 'Attendance', LucideIcons.clock),
   ('dues', 'Dues', LucideIcons.handCoins),
@@ -52,7 +52,7 @@ String _humanKey(String k) {
 
 String _cell(Object? value, String kind) {
   if (value == null || value == '') return '—';
-  if (kind == 'money' && value is num) return formatInr(value);
+  if (kind == 'money' && value is num) return formatMoney(value);
   if (kind == 'number' && value is num) return formatCount(value);
   if (kind == 'date') {
     final d = DateTime.tryParse(value.toString());
@@ -175,7 +175,7 @@ class _OwnerReportsViewState extends ConsumerState<OwnerReportsView> {
         const SizedBox(width: AppSpacing.xs),
       ],
       children: [
-        Text('Built from your gym\'s own records.', style: AppTypography.bodySmall.copyWith(color: p.textMuted)),
+        Text('Built from your own records.', style: AppTypography.bodySmall.copyWith(color: p.textMuted)),
         const SizedBox(height: AppSpacing.md),
         _ChipStrip(children: [
           for (final r in _reports)
@@ -354,7 +354,7 @@ class _ReportBodyState extends State<_ReportBody> {
                   child: OwnerStat(
                     label: _humanKey(e.key),
                     value: e.value is num
-                        ? (_moneyKey.hasMatch(e.key) ? formatInr(e.value as num) : formatCount(e.value as num))
+                        ? (_moneyKey.hasMatch(e.key) ? formatMoney(e.value as num) : formatCount(e.value as num))
                         : e.value.toString(),
                   ),
                 ),

@@ -10,7 +10,7 @@ const values = [
   {
     icon: Target,
     title: "Zero Operational Drag",
-    description: "Software should get out of the way. Gym owners should spend their time coaching and building community, not wrestling clunky spreadsheets.",
+    description: "Software should get out of the way. Gym and studio owners should spend their time coaching and building community, not wrestling clunky spreadsheets.",
   },
   {
     icon: Shield,
@@ -43,7 +43,7 @@ export function AboutView() {
             {t("marketing_about.hero_title", "Building the operating system for the future of fitness")}
           </h1>
           <p className="text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
-            {t("marketing_about.hero_subtitle", "REPSI was born out of frustration with legacy, slow desktop software and clunky apps that gyms were forced to use. We designed REPSI to bring world-class design, modern speed, and multi-tenant security to fitness businesses worldwide.")}
+            {t("marketing_about.hero_subtitle", "Repsi was born out of frustration with legacy, slow desktop software and clunky apps that gyms were forced to use. We designed Repsi to bring world-class design, modern speed, and multi-tenant security to fitness businesses worldwide.")}
           </p>
         </div>
 

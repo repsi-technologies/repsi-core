@@ -31,7 +31,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.email import PLACEHOLDER_EMAIL_DOMAIN, real_email, send_password_reset_email, send_registration_otp
-from app.core.phone import normalize_phone
+from app.core.phone import normalize_phone, workspace_country
 from app.core.security import create_access_token, get_password_hash, verify_password
 from app.models.auth import AuthIdentity, AuthSession, PasswordResetToken, PendingRegistration
 from app.models.member import Member
@@ -222,6 +222,7 @@ class AuthService:
             onboarding_required=onboarding_required,
             fitness_mode="independent" if workspace_hint == "__personal__" else getattr(user, "fitness_mode", None),
             goal_prompted=getattr(user, "goal_prompted_at", None) is not None,
+            currency=(workspace.currency or "INR") if workspace else None,
             workspace_kind=(workspace.kind or "gym") if workspace else "gym",
             tools_off=tool_access.tools_off(self.db, workspace, role) if workspace else [],
         )
@@ -574,7 +575,7 @@ class AuthService:
             rows = self.db.query(model).filter(
                 model.user_id.is_(None), model.phone.like(f"%{phone_e164[-8:]}%")
             ).order_by(model.created_at.desc()).all()
-            record = next((r for r in rows if normalize_phone(r.phone, "IN") == phone_e164), None)
+            record = next((r for r in rows if normalize_phone(r.phone, workspace_country(self.db, r.workspace_id)) == phone_e164), None)
             if record is None:
                 continue
             name = record.name if model is Trainer else f"{record.first_name} {record.last_name or ''}"

@@ -106,7 +106,7 @@ final currentlyInsideProvider = FutureProvider.autoDispose<List<InsideNow>>((ref
   return list.map((e) => InsideNow.fromJson(e as Map<String, dynamic>)).toList();
 });
 
-/// Subscription banner for owners: trial countdown, or a "needs attention" note when the gym's REPSI
+/// Subscription banner for owners: trial countdown, or a "needs attention" note when the gym's Repsi
 /// subscription is in grace or read-only. Purchases happen only on repsi.app; the app never shows
 /// prices or purchase buttons (store policy). Reads GET /saas-billing/subscription when central billing
 /// is enabled, else the legacy GET /billing/trial-status.

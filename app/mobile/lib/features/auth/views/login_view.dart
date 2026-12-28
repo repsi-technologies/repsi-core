@@ -204,8 +204,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
             // or gym member once. Nothing to choose before signing in.
             Text(
               _audience == AuthAudience.owner
-                  ? 'New here? Just continue, then add your gym. It takes about 3 minutes.'
-                  : 'New here? Just continue. Your free account is ready in a minute.',
+                  ? context.l10n.loginNewOwner
+                  : context.l10n.loginNewPerson,
               style: AppTypography.bodySmall.copyWith(color: secondary, height: 1.4),
             ),
             if (kDebugMode) ...[
@@ -229,13 +229,13 @@ class _LoginViewState extends ConsumerState<LoginView> {
               ),
               child: AuthHeading(
                 key: ValueKey(_method),
-                title: _method == _Method.email ? context.l10n.welcomeBack : 'Welcome to REPSI',
+                title: _method == _Method.email ? context.l10n.welcomeBack : context.l10n.loginWelcome,
                 subtitle: Text(
                   switch (_method) {
                     _Method.choose => _audience == AuthAudience.owner
-                        ? 'Sign in to run your gym. Staff and trainers too.'
-                        : 'Sign in to train on your own or with your gym.',
-                    _Method.mobile => 'We send a 6-digit code to your number on WhatsApp.',
+                        ? context.l10n.loginOwnerSub
+                        : context.l10n.loginPersonSub,
+                    _Method.mobile => context.l10n.loginMobileSub,
                     _Method.email => context.l10n.loginPasswordSubtitle,
                   },
                 ),

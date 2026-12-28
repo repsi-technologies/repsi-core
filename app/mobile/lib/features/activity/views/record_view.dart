@@ -470,7 +470,7 @@ class _Panel extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Your phone may stop GPS when the screen is off. Set REPSI battery to "Unrestricted" so runs record fully.',
+                  'Your phone may stop GPS when the screen is off. Set Repsi battery to "Unrestricted" so runs record fully.',
                   style: AppTypography.body.copyWith(fontSize: 13, color: palette.warningDark),
                 ),
               ),
@@ -512,8 +512,8 @@ class _Panel extends StatelessWidget {
                 child: Text(
                   switch (s.access) {
                     LocationAccess.serviceOff => 'Location is turned off on this phone. Turn it on to record your route.',
-                    LocationAccess.deniedForever => 'Location access is blocked for REPSI. Allow it in Settings → Permissions → Location.',
-                    _ => 'REPSI needs your location to record route, distance and pace. Only while you record.',
+                    LocationAccess.deniedForever => 'Location access is blocked for Repsi. Allow it in Settings → Permissions → Location.',
+                    _ => 'Repsi needs your location to record route, distance and pace. Only while you record.',
                   },
                   style: AppTypography.body.copyWith(fontSize: 14, color: palette.warningDark),
                 ),
@@ -523,7 +523,7 @@ class _Panel extends StatelessWidget {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: onGrant,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: const StadiumBorder()),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: AppSpacing.buttonShape),
             child: Text(s.access == LocationAccess.denied ? 'Allow location' : 'Open settings'),
           ),
           TextButton(
@@ -546,7 +546,7 @@ class _Panel extends StatelessWidget {
             label: Text('Start $verb'),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(56),
-              shape: const StadiumBorder(),
+              shape: AppSpacing.buttonShape,
               textStyle: AppTypography.button.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
@@ -578,12 +578,12 @@ class _Panel extends StatelessWidget {
 
     String? banner;
     if (s.recovered && paused) {
-      banner = 'REPSI was closed by your phone. Your activity was restored: resume or finish.';
+      banner = 'Repsi was closed by your phone. Your activity was restored: resume or finish.';
     } else if (paused) {
       banner = 'Paused';
     } else if (s.signalLost && s.kind.usesGps) {
       banner = restricted
-          ? 'Reconnecting GPS… your phone is limiting REPSI. Tap Allow above, then keep moving.'
+          ? 'Reconnecting GPS… your phone is limiting Repsi. Tap Allow above, then keep moving.'
           : 'Reconnecting GPS… time keeps recording. Stay outdoors and keep moving.';
     } else if (s.autoPaused) {
       banner = 'Auto-paused: you seem to be stopped';
@@ -743,7 +743,7 @@ class _LiveButton extends StatelessWidget {
           minimumSize: const Size.fromHeight(62),
           backgroundColor: color,
           foregroundColor: foreground,
-          shape: const StadiumBorder(),
+          shape: AppSpacing.buttonShape,
           textStyle: AppTypography.button.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
         ),
       );

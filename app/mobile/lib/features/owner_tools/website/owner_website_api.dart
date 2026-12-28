@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/providers/api_provider.dart';
 
-/// Gym website builder endpoints (app/api/app/api/v1/websites.py, schemas/website.py).
+/// Website builder endpoints (app/api/app/api/v1/websites.py, schemas/website.py).
 /// `/websites/my-website*` need the `website.manage` permission and are scoped to the active workspace.
 class OwnerWebsiteApi {
   OwnerWebsiteApi(this._api);

@@ -21,8 +21,9 @@ import '../../../../shared/widgets/repsi_skeleton.dart';
 import '../../../notifications/views/whatsapp_opt_in_tile.dart';
 import '../../../owner_tools/finance_tools/owner_tools_common.dart' show saveAndAnnounce, showSnack, errorText;
 import '../../data/member_repository.dart';
+import '../../../../shared/money.dart';
 
-String _rupees(double v) => '₹${v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 2)}';
+String _amount(double v) => Money.format(v);
 
 /// What a member owes, how to pay it, the proofs they sent and their receipts.
 class MembershipPaymentsView extends ConsumerStatefulWidget {
@@ -150,7 +151,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
     );
   }
 
-  /// The one strong moment on this page: what is owed, in the brand teal.
+  /// The one strong moment on this page: what is owed, on black.
   Widget _dueCard(GymPaymentInstructions i, {required bool underReview}) {
     final l = context.l10n;
     final paid = i.amountDue <= 0;
@@ -171,7 +172,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
         ]),
         if (!paid) ...[
           const SizedBox(height: 10),
-          Text(_rupees(i.amountDue), style: AppTypography.headingLarge.copyWith(color: Colors.white, fontSize: 46, height: 1.05)),
+          Text(_amount(i.amountDue), style: AppTypography.headingLarge.copyWith(color: Colors.white, fontSize: 46, height: 1.05)),
           const SizedBox(height: 2),
           Text(i.planName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodySmall.copyWith(color: soft)),
         ],
@@ -290,7 +291,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
       _ => (p.error, l.payProofRejected),
     };
     return _MoneyRow(
-      title: '${_rupees(s.amount)}, ${_mode(s.paymentMethod)}',
+      title: '${_amount(s.amount)}, ${_mode(s.paymentMethod)}',
       subtitle: s.status == 'rejected' && (s.rejectionReason ?? '').isNotEmpty
           ? s.rejectionReason!
           : (s.transactionRef ?? '').isNotEmpty
@@ -311,7 +312,7 @@ class _MembershipPaymentsViewState extends ConsumerState<MembershipPaymentsView>
       subtitle: l.paymentRefLine(pay.receiptNumber, _mode(pay.paymentMethod)),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(_rupees(pay.amount), style: AppTypography.bodyMedium.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+          Text(_amount(pay.amount), style: AppTypography.bodyMedium.copyWith(color: p.text, fontWeight: FontWeight.w700)),
           Text(refunded ? l.payRefunded : pay.status == 'success' ? l.payPaidLabel : pay.status,
               style: AppTypography.caption.copyWith(color: pay.status == 'success' ? p.success : p.textSecondary, fontWeight: FontWeight.w600)),
         ]),
@@ -428,14 +429,14 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
       if (read['read'] != true) return;
       if (utr != null && _utrCtrl.text.trim().isEmpty) _utrCtrl.text = utr;
       _scanNote = [
-        if (amount != null) _rupees(amount),
+        if (amount != null) _amount(amount),
         if (utr != null) 'UTR $utr',
         if (read['paid_on'] != null) '${read['paid_on']}',
       ].join(', ');
       if (read['status'] == 'failed' || read['status'] == 'pending') {
         _scanWarning = context.l10n.payWarnFailed;
       } else if (amount != null && due > 0 && (amount - due).abs() > 0.5) {
-        _scanWarning = context.l10n.payWarnAmount(amount.toStringAsFixed(0), due.toStringAsFixed(0));
+        _scanWarning = context.l10n.payWarnAmount(Money.format(amount), Money.format(due));
       }
     });
   }
@@ -575,7 +576,7 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
             TextField(
               controller: _amountCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(prefixText: '₹ '),
+              decoration: InputDecoration(prefixText: '${Money.unit} '),
             ),
             label(l.payHowPaid),
             Wrap(spacing: 8, runSpacing: 8, children: [

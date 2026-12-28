@@ -74,7 +74,7 @@ class WeekPlanCard extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 0, 8, 6),
             child: Text(
-              'Plan what you train each day, e.g. Monday chest + biceps. Tap a day to choose, or let REPSI suggest a week.',
+              'Plan what you train each day, e.g. Monday chest + biceps. Tap a day to choose, or let Repsi suggest a week.',
               style: AppTypography.caption.copyWith(color: p.textSecondary),
             ),
           ),
@@ -151,7 +151,7 @@ class WeekPlanCard extends ConsumerWidget {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('How many days a week?', style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
-              Text('REPSI plans a balanced split. You can change any day after.',
+              Text('Repsi plans a balanced split. You can change any day after.',
                   style: AppTypography.caption.copyWith(color: p.textSecondary)),
               const SizedBox(height: 12),
               for (final (n, label) in const [

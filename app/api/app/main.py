@@ -29,6 +29,14 @@ async def lifespan(app: FastAPI):
         ensure_superadmin()
     except Exception:
         logging.getLogger("repsi.startup").exception("Super admin bootstrap failed")
+    try:
+        # Plans and prices come from app/core/saas_catalog.py. Subscriptions and orders are never touched.
+        from app.core.database import SessionLocal
+        from app.services.saas_billing import sync_catalog
+        with SessionLocal() as db:
+            sync_catalog(db)
+    except Exception:
+        logging.getLogger("repsi.startup").exception("Plan catalogue sync failed")
     from app.core import scheduler
     scheduler.start()
     try:

@@ -20,8 +20,8 @@ from app.services.saas_billing import (
     render_invoice_pdf,
 )
 from app.services.saas_payments import (
-    check_plan_for_sale, checkout_view, create_order, ingest_webhook, merge_addons, normalize_addons, quote,
-    subscription_view, sync_order, usage_over_limits,
+    check_plan_for_sale, checkout_view, create_order, ingest_webhook, live_addons, merge_addons, normalize_addons, quote,
+    subscription_view, sync_order, usage_over_limits, waits_for_renewal,
 )
 
 router = APIRouter(prefix="/saas-billing", tags=["SaaS billing"])
@@ -95,9 +95,9 @@ def list_plans(db: Session = Depends(get_db)):
 
 @router.get("/catalog")
 def plan_catalog():
-    """The Basic plan and every extra, with a price for each billing period. Extra prices are per unit."""
+    """The plans on sale, with prices for each currency and billing period."""
     _enabled()
-    return cat.flex_catalog()
+    return cat.plan_catalog()
 
 
 # --- subscription ---------------------------------------------------------------------------------
@@ -106,7 +106,7 @@ Addons = dict[str, int]
 
 
 class QuoteRequest(BaseModel):
-    plan_code: str = Field(default=cat.FLEX_PLAN_CODE, max_length=50)
+    plan_code: str = Field(max_length=50)
     billing_cycle: str = Field(max_length=20)
     addons: Addons = Field(default_factory=dict, max_length=50)
     coupon_code: Optional[str] = Field(default=None, max_length=40)
@@ -146,7 +146,7 @@ class DowngradeRequest(BaseModel):
 
 @router.post("/subscription/downgrade")
 def schedule_downgrade(req: DowngradeRequest, tenant: TenantContext = Depends(_owner), db: Session = Depends(get_db)):
-    """Remove extras, or move from an old package to Basic, when the paid period ends."""
+    """Move to a smaller plan, or drop branches or extras, when the paid period ends."""
     sub = get_or_create_subscription(db, tenant.workspace_id)
     current = db.get(SaasPlan, sub.plan_id)
     target = db.query(SaasPlan).filter_by(code=req.plan_code, is_active=True).first()
@@ -158,8 +158,9 @@ def schedule_downgrade(req: DowngradeRequest, tenant: TenantContext = Depends(_o
         except BillingError as e:
             raise _billing_error(e)
     removes_only = (target is not None and target.id == current.id and addons is not None
-                    and addons != (sub.addons or {}) and merge_addons(sub.addons, addons) == (sub.addons or {}))
-    if sub.status != "active" or target is None or not (target.rank < current.rank or removes_only):
+                    and addons != live_addons(sub.addons)
+                    and merge_addons(live_addons(sub.addons), addons) == live_addons(sub.addons))
+    if sub.status != "active" or target is None or not (removes_only or waits_for_renewal(db, sub, target)):
         raise HTTPException(status_code=409, detail={"error_code": "DOWNGRADE_NOT_ALLOWED",
                                                      "message": "Downgrades can be scheduled from an active paid plan to a lower plan."})
     if not db.query(SaasPlanPrice).filter_by(plan_id=target.id, billing_cycle=req.billing_cycle, currency=sub.currency, is_enabled=True).first():

@@ -53,6 +53,33 @@ const List<CountryInfo> kSupportedCountries = [
   CountryInfo(code: 'JP', dialCode: '+81', name: 'Japan', flag: '🇯🇵', minLength: 10, maxLength: 10, sample: '90 1234 5678'),
 ];
 
+/// What is wrong with a national number for this country, or null when it is fine.
+String? phoneProblem(CountryInfo c, String digits) {
+  final ok = c.code == 'IN'
+      ? RegExp(r'^[6-9]\d{9}$').hasMatch(digits)
+      : digits.length >= c.minLength && digits.length <= c.maxLength;
+  if (ok) return null;
+  return c.minLength == c.maxLength
+      ? 'Enter a valid ${c.minLength}-digit mobile number.'
+      : 'Enter a valid mobile number (${c.minLength} to ${c.maxLength} digits).';
+}
+
+/// "+447911123456" as (United Kingdom, "7911123456"). A number with no country code belongs to [fallback].
+(CountryInfo, String) splitPhone(String value, {CountryInfo? fallback}) {
+  final digits = value.replaceAll(RegExp(r'\D'), '');
+  final home = fallback ?? kSupportedCountries.first;
+  if (value.trim().startsWith('+')) {
+    for (final c in kSupportedCountries) {
+      final dial = c.dialCode.substring(1);
+      final rest = digits.length - dial.length;
+      if (digits.startsWith(dial) && rest >= c.minLength && rest <= c.maxLength) return (c, digits.substring(dial.length));
+    }
+  } else if (home.code == 'IN' && digits.length > 10 && digits.startsWith('91')) {
+    return (home, digits.substring(digits.length - 10));
+  }
+  return (home, digits);
+}
+
 /// Clickable dial code prefix with flag and chevron that opens a country picker sheet.
 class CountryDialCodePicker extends StatelessWidget {
   final CountryInfo selected;

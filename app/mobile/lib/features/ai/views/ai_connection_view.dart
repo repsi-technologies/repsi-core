@@ -12,7 +12,7 @@ import '../../../core/providers/api_provider.dart';
 import '../../../shared/widgets/dash_widgets.dart';
 
 /// "Connect your own AI": a Gemini key or any OpenAI-compatible endpoint (OpenAI, Groq,
-/// OpenRouter, Together, DeepSeek…). The key goes to REPSI's server once, encrypted, and is never
+/// OpenRouter, Together, DeepSeek…). The key goes to Repsi's server once, encrypted, and is never
 /// shown again; the coach, meal photos and suggestions then use it instead of shared limits.
 class AiConnectionView extends ConsumerStatefulWidget {
   const AiConnectionView({super.key});
@@ -149,7 +149,7 @@ class _AiConnectionViewState extends ConsumerState<AiConnectionView> {
       await ref.read(apiClientProvider).delete(ApiEndpoints.aiConnection);
       setState(() {
         _current = null;
-        _message = 'Disconnected. REPSI\'s built-in AI is used again.';
+        _message = 'Disconnected. Repsi\'s built-in AI is used again.';
         _messageOk = true;
       });
     } catch (e) {
@@ -178,12 +178,12 @@ class _AiConnectionViewState extends ConsumerState<AiConnectionView> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(connected ? 'Using your ${_current!['model']}' : 'Using REPSI\'s built-in AI',
+                        Text(connected ? 'Using your ${_current!['model']}' : 'Using Repsi\'s built-in AI',
                             style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 2),
                         Text(
                           connected
-                              ? 'Key ending ••${_current!['key_hint']}. Coach answers and meal photos use your key, with no daily limit from REPSI.'
+                              ? 'Key ending ••${_current!['key_hint']}. Coach answers and meal photos use your key, with no daily limit from Repsi.'
                               : 'Free, with a daily limit. Connect Gemini, OpenAI or any compatible endpoint to use your own.',
                           style: AppTypography.caption.copyWith(color: p.textSecondary),
                         ),
@@ -240,7 +240,7 @@ class _AiConnectionViewState extends ConsumerState<AiConnectionView> {
                 Text(preset.keyHelp, style: AppTypography.caption.copyWith(color: p.textSecondary)),
                 const SizedBox(height: 4),
                 Text(
-                  'Your key is encrypted on REPSI\'s server and never shown again. You pay your provider for what you use.',
+                  'Your key is encrypted on Repsi\'s server and never shown again. You pay your provider for what you use.',
                   style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11),
                 ),
                 if (_message != null) ...[
@@ -263,7 +263,7 @@ class _AiConnectionViewState extends ConsumerState<AiConnectionView> {
                 ),
                 if (connected) ...[
                   const SizedBox(height: 8),
-                  TextButton(onPressed: _busy ? null : _disconnect, child: const Text('Disconnect and use REPSI\'s AI')),
+                  TextButton(onPressed: _busy ? null : _disconnect, child: const Text('Disconnect and use Repsi\'s AI')),
                 ],
               ],
             ),

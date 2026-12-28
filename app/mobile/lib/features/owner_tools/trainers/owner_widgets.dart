@@ -284,7 +284,7 @@ class _MemberPickerState extends ConsumerState<_MemberPicker> {
                 return RepsiEmptyState(
                   icon: LucideIcons.users,
                   title: _query.isEmpty ? 'No members yet' : 'No match',
-                  message: _query.isEmpty ? 'Add members to your gym first.' : 'Try another name or phone number.',
+                  message: _query.isEmpty ? 'Add members first.' : 'Try another name or phone number.',
                 );
               }
               return ListView.separated(

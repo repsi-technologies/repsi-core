@@ -11,6 +11,7 @@ import '../../../shared/widgets/repsi_button.dart';
 import '../finance_tools/owner_tools_common.dart';
 import 'gym_access_views.dart';
 import 'records_kit.dart';
+import '../../../shared/money.dart';
 
 void _push(BuildContext context, Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
@@ -113,15 +114,15 @@ class _ActivityLogViewState extends State<ActivityLogView> {
       );
 }
 
-// ─── REPSI support ────────────────────────────────────────────────────
+// ─── Repsi support ────────────────────────────────────────────────────
 
 class SupportTicketsView extends StatelessWidget {
   const SupportTicketsView({super.key});
 
   @override
   Widget build(BuildContext context) => RecordPage(
-        title: 'REPSI support',
-        empty: 'No requests yet. Ask us anything about REPSI.',
+        title: 'Repsi support',
+        empty: 'No requests yet. Ask us anything about Repsi.',
         addLabel: 'Ask for help',
         load: (api) async {
           final d = (await api.get<dynamic>('/support/tickets')).data;
@@ -141,7 +142,7 @@ class SupportTicketsView extends StatelessWidget {
                   'feature_request': 'A feature I need', 'data': 'My data', 'other': 'Something else',
                 }),
                 FieldSpec('priority', 'How urgent', kind: FieldKind.choice,
-                    options: {'low': 'Not urgent', 'normal': 'Normal', 'high': 'Important', 'urgent': 'Urgent, the gym is blocked'}),
+                    options: {'low': 'Not urgent', 'normal': 'Normal', 'high': 'Important', 'urgent': 'Urgent, we can\'t work'}),
                 FieldSpec('message', 'What happened', kind: FieldKind.lines, required: true),
               ],
               onSave: (v) => run.api.post<dynamic>('/support/tickets', data: v),
@@ -491,6 +492,33 @@ class GymProfileView extends StatelessWidget {
     if (saved) await run.reload();
   }
 
+  /// Changes how amounts are shown and what new payments are recorded in. Past payments keep theirs.
+  Future<void> _currency(BuildContext context, Json org, RecordActions run) async {
+    final saved = await RecordForm.open(
+      context,
+      RecordForm(
+        title: 'Currency',
+        note: 'Your prices keep their numbers: 500 stays 500. Payments already recorded keep the currency they were paid in.',
+        initial: {'currency': org['currency'] ?? 'INR'},
+        fields: [
+          FieldSpec('currency', 'Currency', required: true, kind: FieldKind.choice, options: {for (final (code, name) in Money.currencies) code: '$code, $name'}),
+        ],
+        onSave: (v) async {
+          await run.api.put<dynamic>('/organization/preferences', data: {
+            'timezone': org['timezone'] ?? 'Asia/Kolkata',
+            'currency': v['currency'],
+            if (org['locale'] != null) 'locale': org['locale'],
+            'default_language': org['default_language'],
+            'opening_hours': org['opening_hours'],
+            'closed_dates': org['closed_dates'] ?? const [],
+          });
+          Money.use('${v['currency']}');
+        },
+      ),
+    );
+    if (saved) await run.reload();
+  }
+
   @override
   Widget build(BuildContext context) => RecordPage(
         title: 'Logo, hours and branches',
@@ -505,7 +533,7 @@ class GymProfileView extends StatelessWidget {
         row: (c, x, run) {
           if (x['org'] case final Json org) {
             return Column(children: [
-              RecordRow(title: 'Gym logo', details: org['logo_url'] == null ? 'No logo yet' : 'Shown to members and on receipts', menu: {
+              RecordRow(title: 'Logo', details: org['logo_url'] == null ? 'No logo yet' : 'Shown to members and on receipts', menu: {
                 org['logo_url'] == null ? 'Add logo' : 'Replace logo': () => run(() async {
                       final file = await pickUpload();
                       if (file != null) await run.api.post<dynamic>('/organization/logo', data: FormData.fromMap({'file': file}));
@@ -513,6 +541,7 @@ class GymProfileView extends StatelessWidget {
                 if (org['logo_url'] != null) 'Remove logo': () => run(() => run.api.delete<dynamic>('/organization/logo'), 'Logo removed'),
               }),
               RecordRow(title: 'Opening hours', details: 'Weekly hours and holidays', onTap: () => _hours(c, org, run)),
+              RecordRow(title: 'Currency', details: 'Prices and payments show in ${org['currency'] ?? 'INR'}', onTap: () => _currency(c, org, run)),
             ]);
           }
           final active = x['is_active'] != false;
@@ -543,7 +572,7 @@ class GymProfileView extends StatelessWidget {
           FieldSpec('address_line2', 'Area'),
           FieldSpec('city', 'City'),
           FieldSpec('state', 'State'),
-          FieldSpec('postal_code', 'PIN code'),
+          FieldSpec('postal_code', 'Postcode'),
           FieldSpec('phone', 'Phone'),
           FieldSpec('email', 'Email'),
           FieldSpec('is_primary', 'Main branch', kind: FieldKind.toggle),
@@ -823,7 +852,7 @@ class _DietPlanEditorState extends ConsumerState<DietPlanEditor> {
           ] else
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: Text('Only the gym or the trainer who made this plan can change it.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+              child: Text('Only the business or the trainer who made this plan can change it.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
             ),
         ],
       ],
@@ -843,7 +872,7 @@ class MoreGymToolsView extends StatelessWidget {
     ('Staff roles', 'Change a role, branches or access', StaffRolesView()),
     ('Add members from a file', 'Import a spreadsheet (CSV)', ImportMembersView()),
     ('Reports in plain words', 'A short summary of your numbers', ReportSummaryView()),
-    ('Logo, hours and branches', 'Gym logo, opening hours, holidays', GymProfileView()),
+    ('Logo, hours and branches', 'Logo, opening hours, holidays', GymProfileView()),
     ('How members pay you', 'UPI, QR code, bank account', MemberPaymentSettingsView()),
     ('Diet plans', 'Build plans to give members', DietPlansView()),
     ('Attendance history', 'Search, correct and download visits', AttendanceHistoryView()),
@@ -852,12 +881,12 @@ class MoreGymToolsView extends StatelessWidget {
     ('Sent messages', 'Which reminders reached members', DeliveryLogView()),
     ('Reported chats', 'Review what members or trainers report', ChatReportsView()),
     ('Activity log', 'Who changed what, and when', ActivityLogView()),
-    ('REPSI support', 'Ask us for help', SupportTicketsView()),
+    ('Repsi support', 'Ask us for help', SupportTicketsView()),
   ];
 
   @override
   Widget build(BuildContext context) => Consumer(
-        builder: (context, ref, _) => OwnerToolScaffold(title: 'More gym tools', onRefresh: () async {}, children: [
+        builder: (context, ref, _) => OwnerToolScaffold(title: 'More tools', onRefresh: () async {}, children: [
           OwnerListPanel(children: [
             for (final (title, details, page) in _pages) RecordRow(title: title, details: details, onTap: () => _push(context, page)),
             RecordRow(title: 'Download members', details: 'All members as a spreadsheet', onTap: () => downloadCsv(context, ref.read(apiClientProvider), '/members/export-csv', 'members.csv')),

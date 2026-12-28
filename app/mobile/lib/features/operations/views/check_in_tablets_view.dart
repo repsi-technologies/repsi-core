@@ -95,7 +95,7 @@ class _CheckInTabletsViewState extends ConsumerState<CheckInTabletsView> {
       children: [
         Text(
           'Put a tablet or spare phone at the entrance. Members type their mobile number, see their photo, '
-          'and they are checked in. It never shows fees: if someone can\'t enter, it asks them to see the front desk.',
+          'and they are checked in. It never shows payments: if someone can\'t enter, it asks them to see the front desk.',
           style: AppTypography.bodySecondary.copyWith(color: p.textSecondary),
         ),
         const SizedBox(height: AppSpacing.lg),

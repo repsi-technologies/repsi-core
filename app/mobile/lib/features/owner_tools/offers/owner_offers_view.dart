@@ -15,6 +15,7 @@ import '../../../shared/widgets/repsi_text_field.dart';
 import '../finance_tools/owner_tools_common.dart';
 import '../records/gym_access_views.dart';
 import 'owner_offers_api.dart';
+import '../../../shared/money.dart';
 
 /// Offers & coupons for owners (mirrors the web dashboard's coupons manager): create codes for
 /// festival offers or referrals, edit limits and dates, switch them on and off. Staff apply a code
@@ -263,7 +264,7 @@ class _CouponCard extends StatelessWidget {
                   _Meta(
                       icon: LucideIcons.users,
                       text: c.maxPerMember == 1 ? 'Once per member' : '${c.maxPerMember}× per member'),
-                  if (c.minAmount != null) _Meta(icon: LucideIcons.indianRupee, text: 'Min ${formatInr(c.minAmount!)}'),
+                  if (c.minAmount != null) _Meta(icon: LucideIcons.wallet, text: 'Min ${formatMoney(c.minAmount!)}'),
                   if (c.newMembersOnly) const _Meta(icon: LucideIcons.userPlus, text: 'New members only'),
                 ]),
               ),
@@ -471,7 +472,7 @@ class _CouponFormState extends ConsumerState<_CouponForm> {
               SegmentedButton<String>(
                 segments: const [
                   ButtonSegment(value: 'percent', label: Text('Percentage'), icon: Icon(LucideIcons.percent, size: 16)),
-                  ButtonSegment(value: 'flat', label: Text('Fixed ₹'), icon: Icon(LucideIcons.indianRupee, size: 16)),
+                  ButtonSegment(value: 'flat', label: Text('Fixed amount'), icon: Icon(LucideIcons.wallet, size: 16)),
                 ],
                 selected: {_type},
                 onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -480,7 +481,7 @@ class _CouponFormState extends ConsumerState<_CouponForm> {
               _pair(
                 context,
                 RepsiTextField(
-                  label: _type == 'percent' ? 'Percent off' : 'Amount off (₹)',
+                  label: _type == 'percent' ? 'Percent off' : 'Amount off (${Money.unit})',
                   controller: _value,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: numeric,
@@ -493,7 +494,7 @@ class _CouponFormState extends ConsumerState<_CouponForm> {
                 ),
                 _type == 'percent'
                     ? RepsiTextField(
-                        label: 'Maximum discount ₹ (optional)',
+                        label: 'Maximum discount ${Money.unit} (optional)',
                         controller: _maxDiscount,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: numeric,
@@ -518,7 +519,7 @@ class _CouponFormState extends ConsumerState<_CouponForm> {
               if (_c.isPercent) ...[
                 const SizedBox(height: AppSpacing.md),
                 RepsiTextField(
-                  label: 'Maximum discount ₹ (optional)',
+                  label: 'Maximum discount ${Money.unit} (optional)',
                   controller: _maxDiscount,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: numeric,

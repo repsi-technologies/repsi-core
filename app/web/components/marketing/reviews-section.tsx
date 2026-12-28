@@ -11,7 +11,7 @@ function Stars({ rating }: { rating: number }) {
   return (
     <div className="flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
       {Array.from({ length: 5 }, (_, i) => (
-        <Star key={i} className={`w-4 h-4 ${i < rating ? "fill-[#F5A524] text-[#F5A524]" : "text-[#D3E3E0]"}`} aria-hidden />
+        <Star key={i} className={`w-4 h-4 ${i < rating ? "fill-[#F5A524] text-[#F5A524]" : "text-[#E3E3E3]"}`} aria-hidden />
       ))}
     </div>
   );
@@ -25,20 +25,20 @@ function ReviewCard({ review }: { review: Review }) {
     .slice(0, 2)
     .toUpperCase();
   return (
-    <figure className="h-full rounded-lg bg-white border border-[#D3E3E0] p-6 flex flex-col gap-4 hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300">
+    <figure className="h-full rounded-lg bg-white border border-[#E3E3E3] p-6 flex flex-col gap-4 hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300">
       <Stars rating={review.rating} />
-      <blockquote className="text-[15px] leading-relaxed text-[#0F3336] flex-1">&ldquo;{review.quote}&rdquo;</blockquote>
-      <figcaption className="flex items-center gap-3 pt-3 border-t border-[#E3EDEB]">
+      <blockquote className="text-[15px] leading-relaxed text-[#0A0A0A] flex-1">&ldquo;{review.quote}&rdquo;</blockquote>
+      <figcaption className="flex items-center gap-3 pt-3 border-t border-[#ECECEC]">
         {review.photo ? (
           <Image src={review.photo} alt="" width={40} height={40} className="w-10 h-10 rounded-full object-cover" />
         ) : (
-          <span className="w-10 h-10 rounded-full bg-[#EDF3F2] text-[var(--brand-text)] text-sm font-bold flex items-center justify-center" aria-hidden>
+          <span className="w-10 h-10 rounded-full bg-[#F0F0F0] text-[var(--brand-text)] text-sm font-bold flex items-center justify-center" aria-hidden>
             {initials}
           </span>
         )}
         <div className="min-w-0">
-          <div className="text-sm font-semibold text-[#0F3336] truncate">{review.name}</div>
-          <div className="text-xs text-[#4A6668] truncate">
+          <div className="text-sm font-semibold text-[#0A0A0A] truncate">{review.name}</div>
+          <div className="text-xs text-[#5C5C5C] truncate">
             {[review.role, review.org, review.city].filter(Boolean).join(" · ")}
           </div>
         </div>
@@ -55,7 +55,7 @@ export function ReviewsSection() {
   const average = REVIEWS.reduce((sum, r) => sum + r.rating, 0) / REVIEWS.length;
 
   return (
-    <section id="reviews" className="w-full bg-[#F2F6F5] py-20 sm:py-28 border-b border-[#D3E3E0]">
+    <section id="reviews" className="w-full bg-[#F5F5F5] py-20 sm:py-28 border-b border-[#E3E3E3]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 16 }}
@@ -64,10 +64,10 @@ export function ReviewsSection() {
           transition={{ duration: 0.7, ease: EASE }}
           className="text-center max-w-2xl mx-auto mb-12"
         >
-          <h2 className="font-heading font-bold text-3xl sm:text-4xl md:text-5xl text-[#0F3336] leading-[1.12]">
+          <h2 className="font-heading font-bold text-3xl sm:text-4xl md:text-5xl text-[#0A0A0A] leading-[1.12]">
             Loved by the people who use it every day
           </h2>
-          <p className="mt-3 text-base text-[#4A6668] flex items-center justify-center gap-2">
+          <p className="mt-3 text-base text-[#5C5C5C] flex items-center justify-center gap-2">
             <Stars rating={Math.round(average)} />
             <span>
               {average.toFixed(1)} average from {REVIEWS.length} {REVIEWS.length === 1 ? "review" : "reviews"}

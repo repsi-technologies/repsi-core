@@ -85,13 +85,13 @@ class RouteNames {
       case 'SUPERADMIN':
         return adminDashboard;
       case 'TRAINER':
-      case 'STAFF':
         return trainerDashboard;
       case 'USER':
       case 'MEMBER':
         return userDashboard;
       case 'OWNER':
       case 'MANAGER':
+      case 'STAFF':
       default:
         return ownerDashboard;
     }

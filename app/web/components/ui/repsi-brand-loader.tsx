@@ -18,7 +18,7 @@ export interface RepsiBrandLoaderProps {
   onRetry?: () => void;
   /** Fullscreen fixed overlay vs inline container */
   fullScreen?: boolean;
-  /** Color theme variant: 'light' (#F2F6F5 background) vs 'dark' (#0F3336 background) */
+  /** Color theme variant: 'light' (#F5F5F5 background) vs 'dark' (#0A0A0A background) */
   variant?: "light" | "dark";
   /** Trigger exit fade-out transition */
   isExiting?: boolean;
@@ -30,7 +30,7 @@ export interface RepsiBrandLoaderProps {
  * Premium Minimal REPSI Application Loading Screen
  *
  * Ultra-clean aesthetic:
- * - Standalone authentic R Lettermark with Flame Orange (#FF6A2B) slash
+ * - Standalone authentic R Lettermark with Flame Orange (#FF5A1F) slash
  * - Thin rounded progress track with smooth continuous loading motion
  * - Pure, minimal design with zero distracting text clutter
  * - GPU-accelerated keyframe animation
@@ -49,7 +49,7 @@ export function RepsiBrandLoader({
   const isDark = variant === "dark";
   const { t } = useTranslation();
 
-  const containerBg = isDark ? "bg-[#0F4A4C] text-[#F2F6F5]" : "bg-[#F2F6F5] text-[#0F3336]";
+  const containerBg = isDark ? "bg-[#0A0A0A] text-[#F5F5F5]" : "bg-[#F5F5F5] text-[#0A0A0A]";
 
   const containerBase = fullScreen
     ? `fixed inset-0 z-[9999] flex flex-col items-center justify-center select-none p-6 ${containerBg}`
@@ -67,7 +67,7 @@ export function RepsiBrandLoader({
       className={`${containerBase} ${exitStyle} ${className}`}
       role="status"
       aria-live="polite"
-      aria-label={error ? t("ui.initialization_error_error", undefined, { error }) : t("common.loadingApp", "Loading REPSI")}
+      aria-label={error ? t("ui.initialization_error_error", undefined, { error }) : t("common.loadingApp", "Loading Repsi")}
     >
       <div className="flex flex-col items-center justify-center max-w-sm w-full mx-auto text-center px-4">
         {/* ───────────────────────────────────────────────────────────── */}
@@ -88,7 +88,7 @@ export function RepsiBrandLoader({
           <div className="flex flex-col items-center mt-5 w-full animate-repsi-brand-reveal">
             <h2
               className={`font-heading font-black text-xl sm:text-2xl uppercase tracking-[0.3em] pl-[0.3em] leading-none ${
-                isDark ? "text-[#F2F6F5]" : "text-[#0F3336]"
+                isDark ? "text-[#F5F5F5]" : "text-[#0A0A0A]"
               }`}
             >
               REPSI
@@ -96,7 +96,7 @@ export function RepsiBrandLoader({
 
             <p
               className={`font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.25em] uppercase pl-[0.25em] mt-1.5 ${
-                isDark ? "text-[#9BA1AC]" : "text-[#4A6668]"
+                isDark ? "text-[#9BA1AC]" : "text-[#5C5C5C]"
               }`}
             >
               {t("ui.gym_management_platform")}
@@ -105,7 +105,7 @@ export function RepsiBrandLoader({
             {message && (
               <p
                 className={`text-xs font-medium mt-3 ${
-                  isDark ? "text-[#C5C9D1]" : "text-[#4A6668]"
+                  isDark ? "text-[#C5C9D1]" : "text-[#5C5C5C]"
                 }`}
               >
                 {message}
@@ -128,7 +128,7 @@ export function RepsiBrandLoader({
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-[#FF6A2B] hover:bg-[#E04A12] text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A2B]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-[#FF5A1F] hover:bg-[#E04A12] text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F]"
               >
                 {richText(t("ui.refreshcwretry"), { refreshcw: <RefreshCw className="w-3.5 h-3.5" /> })}</button>
             )}
@@ -139,18 +139,18 @@ export function RepsiBrandLoader({
             {/* Thin Rounded Progress Track */}
             <div
               className={`w-44 sm:w-52 h-1 sm:h-1.5 rounded-full overflow-hidden relative shadow-inner ${
-                isDark ? "bg-[#252830]" : "bg-[#D3E3E0]"
+                isDark ? "bg-[#252830]" : "bg-[#E3E3E3]"
               }`}
             >
               {hasNumericProgress ? (
                 // Smooth fill with Flame Orange gradient
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#FF8350] to-[#FF6A2B] transition-[width] duration-200 ease-out shadow-[0_0_8px_rgba(226,88,34,0.4)]"
+                  className="h-full rounded-full bg-gradient-to-r from-[#FF7A47] to-[#FF5A1F] transition-[width] duration-200 ease-out shadow-[0_0_8px_rgba(226,88,34,0.4)]"
                   style={{ width: `${clampedProgress}%` }}
                 />
               ) : (
                 // Indeterminate Mode: Continuous GPU-accelerated sweep (never stuck)
-                <div className="absolute top-0 bottom-0 bg-gradient-to-r from-[#FF6A2B] via-[#FF8350] to-[#FF6A2B] rounded-full shadow-[0_0_8px_rgba(226,88,34,0.4)] animate-repsi-sweep" />
+                <div className="absolute top-0 bottom-0 bg-gradient-to-r from-[#FF5A1F] via-[#FF7A47] to-[#FF5A1F] rounded-full shadow-[0_0_8px_rgba(226,88,34,0.4)] animate-repsi-sweep" />
               )}
             </div>
           </div>

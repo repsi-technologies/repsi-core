@@ -273,7 +273,7 @@ void main() {
       expect(find.text('@ironhouse'), findsOneWidget);
       expect(find.byTooltip('Disconnect Iron House'), findsNothing);
       expect(find.text('Get leads now'), findsNothing);
-      expect(find.textContaining('Only the gym owner or an admin'), findsOneWidget);
+      expect(find.textContaining('Only the owner or an admin'), findsOneWidget);
     });
 
     testWidgets('disconnecting asks first', (tester) async {

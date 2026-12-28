@@ -60,11 +60,7 @@ class FoodThumb extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: radius,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [p.primarySoft, p.surfaceSubtle],
-          ),
+          color: p.surfaceSubtle,
         ),
         child: Text(emoji == null || emoji!.isEmpty ? '🍽️' : emoji!, style: TextStyle(fontSize: size * 0.52, height: 1.1)),
       );

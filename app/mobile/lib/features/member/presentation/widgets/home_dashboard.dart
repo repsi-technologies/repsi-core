@@ -18,7 +18,7 @@ import '../../../../shared/widgets/track_progress.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../l10n/l10n.dart';
 
-/// Home dashboard pieces: one deep teal card with the running track, then quiet white cards.
+/// Home dashboard pieces: one black card with the running track, then quiet white cards.
 
 final _nf = NumberFormat.decimalPattern();
 
@@ -54,7 +54,7 @@ class TodayActivityCard extends StatelessWidget {
     final goal = stepGoal <= 0 ? 10000 : stepGoal;
     return Material(
       color: AppColors.ink,
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onSteps,
@@ -167,7 +167,7 @@ class _MiniStat extends StatelessWidget {
   final Color iconColor;
   const _MiniStat({required this.icon, required this.value, required this.label, this.iconColor = AppColors.primaryBright});
 
-  // Sits on the deep teal hero card, so text is light in both themes.
+  // Sits on the black hero card, so text is light in both themes.
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -423,7 +423,7 @@ class _WaterTileState extends State<_WaterTile> {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   visualDensity: VisualDensity.compact,
                   textStyle: AppTypography.caption.copyWith(fontWeight: FontWeight.w700),
-                  shape: const StadiumBorder(),
+                  shape: AppSpacing.buttonShape,
                 ),
               ),
             ),
@@ -641,7 +641,7 @@ class _ActivityRow extends StatelessWidget {
   }
 }
 
-/// Floating AI coach button: orange gradient disc, chat-bot mark and a soft pulsing halo.
+/// Floating AI coach button: orange disc, chat-bot mark and a soft pulsing halo.
 class AiCoachFab extends StatefulWidget {
   final VoidCallback onTap;
   const AiCoachFab({super.key, required this.onTap});
@@ -686,11 +686,7 @@ class _AiCoachFabState extends State<AiCoachFab> with SingleTickerProviderStateM
               child: Ink(
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppColors.primaryBright, AppColors.primaryHover],
-                  ),
+                  color: AppColors.primary,
                 ),
                 child: InkWell(
                   customBorder: const CircleBorder(),
@@ -702,7 +698,7 @@ class _AiCoachFabState extends State<AiCoachFab> with SingleTickerProviderStateM
                     width: 54,
                     height: 54,
                     child: Stack(alignment: Alignment.center, children: [
-                      const Icon(LucideIcons.botMessageSquare, color: Colors.white, size: 25),
+                      const Icon(LucideIcons.botMessageSquare, color: AppColors.onPrimary, size: 25),
                       // Small "online" dot: the coach is ready.
                       Positioned(
                         right: 12,

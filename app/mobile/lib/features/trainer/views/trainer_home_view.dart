@@ -53,6 +53,128 @@ class TrainerHomeView extends ConsumerWidget {
     final unread = convs.valueOrNull?.fold<int>(0, (s, c) => s + c.unread) ?? 0;
     var i = 0;
 
+    final banner = RepsiStaggerItem(
+      index: i++,
+      child: PhotoBanner(
+        photo: 'assets/images/goals/trainer.jpg', alignment: const Alignment(0, -0.7),
+        minHeight: 168,
+        padding: const EdgeInsets.all(18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(DateFormat.MMMMEEEEd(L10n.localeName).format(now),
+              style: AppTypography.caption.copyWith(color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w600)),
+          const SizedBox(height: 14),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _HeroStat(
+                value: schedule.hasValue ? '${today.where((s) => s.isScheduled).length}' : '–',
+                label: l.sessionsToday,
+                onTap: () => onSelectTab?.call(2)),
+            _HeroStat(
+                value: clients.hasValue ? '${clients.value!.length}' : '–', label: l.activeClients, onTap: () => onSelectTab?.call(1)),
+            _HeroStat(value: convs.hasValue ? '$unread' : '–', label: l.unreadMessages, onTap: () => onSelectTab?.call(3)),
+            // Keeps the numbers off the person in the photo on a wide screen.
+            if (MediaQuery.sizeOf(context).width >= 900) const Spacer(flex: 2),
+          ]),
+        ]),
+      ),
+    );
+    final duty = RepsiStaggerItem(index: i++, child: const _TrainerAttendanceCard());
+    final sessions = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _SectionHeader(title: l.todaysSessions, action: l.viewAll, onAction: () => onSelectTab?.call(2)),
+      const SizedBox(height: 8),
+      schedule.when(
+        loading: () => const RepsiSkeleton(height: 72),
+        error: (_, __) => _InlineNote(text: l.errorLoadSchedule, onRetry: () => ref.invalidate(trainerScheduleProvider)),
+        data: (_) => today.isEmpty
+            ? _InlineNote(text: l.noSessionsToday)
+            : Column(children: [
+                for (final s in today)
+                  RepsiStaggerItem(
+                    index: i++,
+                    child: Padding(padding: const EdgeInsets.only(bottom: 8), child: SessionTile(session: s)),
+                  ),
+              ]),
+      ),
+    ]);
+    final messages = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _SectionHeader(title: l.messages, action: l.viewAll, onAction: () => onSelectTab?.call(3)),
+      const SizedBox(height: 8),
+      convs.when(
+        loading: () => const RepsiSkeleton(height: 64),
+        error: (_, __) => _InlineNote(text: l.errorLoadMessages, onRetry: () => ref.invalidate(conversationsProvider)),
+        data: (rows) => rows.isEmpty
+            ? _InlineNote(text: l.noConversationsTrainer)
+            : Column(children: [
+                for (final c in rows.take(3))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: RepsiCard(
+                      padding: const EdgeInsets.all(12),
+                      onTap: () async {
+                        await Navigator.of(context)
+                            .push(MaterialPageRoute(builder: (_) => ChatThreadView(conversation: c, asTrainer: true)));
+                        ref.invalidate(conversationsProvider);
+                      },
+                      child: Row(children: [
+                        RepsiAvatar(name: c.memberName, size: 40),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(c.memberName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: palette.text)),
+                            Text(c.lastMessage ?? l.noMessagesYet,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption.copyWith(color: palette.textSecondary)),
+                          ]),
+                        ),
+                        if (c.unread > 0) UnreadBadge(count: c.unread),
+                      ]),
+                    ),
+                  ),
+              ]),
+      ),
+    ]);
+    final clientList = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _SectionHeader(title: l.myClients, action: l.viewAll, onAction: () => onSelectTab?.call(1)),
+      const SizedBox(height: 8),
+      clients.when(
+        loading: () => const RepsiSkeleton(height: 96),
+        error: (_, __) => _InlineNote(text: l.errorGeneric, onRetry: () => ref.invalidate(trainerClientsProvider)),
+        data: (rows) => rows.isEmpty
+            ? _InlineNote(text: l.noClientsAssigned)
+            : SizedBox(
+                height: 96,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: rows.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  itemBuilder: (_, n) {
+                    final c = rows[n];
+                    final clientName = c['name'] as String? ?? '';
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                      onTap: () =>
+                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => TrainerClientDetailView(client: clientArgs(c)))),
+                      child: SizedBox(
+                        width: 72,
+                        child: Column(children: [
+                          RepsiAvatar(name: clientName, size: 56),
+                          const SizedBox(height: 6),
+                          Text(clientName.split(' ').first,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.caption.copyWith(color: palette.text, fontWeight: FontWeight.w600)),
+                        ]),
+                      ),
+                    );
+                  },
+                ),
+              ),
+      ),
+    ]);
+
     return Scaffold(
       backgroundColor: palette.background,
       body: SafeArea(
@@ -72,13 +194,10 @@ class TrainerHomeView extends ConsumerWidget {
                 child: Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(_greeting(l),
-                          style: AppTypography.caption.copyWith(color: palette.textSecondary, fontWeight: FontWeight.w600)),
+                      Text(_greeting(l), style: AppTypography.caption.copyWith(color: palette.textSecondary, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
                       Text(firstName.isEmpty ? l.commonTrainer : firstName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.heading.copyWith(color: palette.text)),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.heading.copyWith(color: palette.text)),
                     ]),
                   ),
                   const NotificationBell(),
@@ -86,124 +205,23 @@ class TrainerHomeView extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               const ModeToggle(),
-              RepsiStaggerItem(
-                index: i++,
-                child: PhotoBanner(
-                  photo: 'assets/images/goals/trainer.jpg',
-                  minHeight: 168,
-                  padding: const EdgeInsets.all(18),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(DateFormat.MMMMEEEEd(L10n.localeName).format(now),
-                        style: AppTypography.caption.copyWith(color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 14),
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      _HeroStat(value: schedule.hasValue ? '${today.where((s) => s.isScheduled).length}' : '–', label: l.sessionsToday,
-                          onTap: () => onSelectTab?.call(2)),
-                      _HeroStat(value: clients.hasValue ? '${clients.value!.length}' : '–', label: l.activeClients,
-                          onTap: () => onSelectTab?.call(1)),
-                      _HeroStat(value: convs.hasValue ? '$unread' : '–', label: l.unreadMessages, onTap: () => onSelectTab?.call(3)),
-                    ]),
-                  ]),
-                ),
-              ),
+              banner,
               const SizedBox(height: 16),
-              RepsiStaggerItem(
-                index: i++,
-                child: const _TrainerAttendanceCard(),
-              ),
-              const SizedBox(height: 22),
-              _SectionHeader(title: l.todaysSessions, action: l.viewAll, onAction: () => onSelectTab?.call(2)),
-              const SizedBox(height: 8),
-              schedule.when(
-                loading: () => const RepsiSkeleton(height: 72),
-                error: (_, __) => _InlineNote(text: l.errorLoadSchedule, onRetry: () => ref.invalidate(trainerScheduleProvider)),
-                data: (_) => today.isEmpty
-                    ? _InlineNote(text: l.noSessionsToday)
-                    : Column(children: [
-                        for (final s in today)
-                          RepsiStaggerItem(
-                            index: i++,
-                            child: Padding(padding: const EdgeInsets.only(bottom: 8), child: SessionTile(session: s)),
-                          ),
-                      ]),
-              ),
-              const SizedBox(height: 18),
-              _SectionHeader(title: l.messages, action: l.viewAll, onAction: () => onSelectTab?.call(3)),
-              const SizedBox(height: 8),
-              convs.when(
-                loading: () => const RepsiSkeleton(height: 64),
-                error: (_, __) => _InlineNote(text: l.errorLoadMessages, onRetry: () => ref.invalidate(conversationsProvider)),
-                data: (rows) => rows.isEmpty
-                    ? _InlineNote(text: l.noConversationsTrainer)
-                    : Column(children: [
-                        for (final c in rows.take(3))
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: RepsiCard(
-                              padding: const EdgeInsets.all(12),
-                              onTap: () async {
-                                await Navigator.of(context)
-                                    .push(MaterialPageRoute(builder: (_) => ChatThreadView(conversation: c, asTrainer: true)));
-                                ref.invalidate(conversationsProvider);
-                              },
-                              child: Row(children: [
-                                RepsiAvatar(name: c.memberName, size: 40),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Text(c.memberName,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: palette.text)),
-                                    Text(c.lastMessage ?? l.noMessagesYet,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.caption.copyWith(color: palette.textSecondary)),
-                                  ]),
-                                ),
-                                if (c.unread > 0) UnreadBadge(count: c.unread),
-                              ]),
-                            ),
-                          ),
-                      ]),
-              ),
-              const SizedBox(height: 18),
-              _SectionHeader(title: l.myClients, action: l.viewAll, onAction: () => onSelectTab?.call(1)),
-              const SizedBox(height: 8),
-              clients.when(
-                loading: () => const RepsiSkeleton(height: 96),
-                error: (_, __) => _InlineNote(text: l.errorGeneric, onRetry: () => ref.invalidate(trainerClientsProvider)),
-                data: (rows) => rows.isEmpty
-                    ? _InlineNote(text: l.noClientsAssigned)
-                    : SizedBox(
-                        height: 96,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: rows.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (_, n) {
-                            final c = rows[n];
-                            final clientName = c['name'] as String? ?? '';
-                            return InkWell(
-                              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                                  builder: (_) => TrainerClientDetailView(client: clientArgs(c)))),
-                              child: SizedBox(
-                                width: 72,
-                                child: Column(children: [
-                                  RepsiAvatar(name: clientName, size: 56),
-                                  const SizedBox(height: 6),
-                                  Text(clientName.split(' ').first,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.caption.copyWith(color: palette.text, fontWeight: FontWeight.w600)),
-                                ]),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-              ),
+              if (MediaQuery.sizeOf(context).width >= 1024)
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(flex: 3, child: Column(children: [sessions, const SizedBox(height: 24), messages])),
+                  const SizedBox(width: 24),
+                  Expanded(flex: 2, child: Column(children: [duty, const SizedBox(height: 24), clientList])),
+                ])
+              else ...[
+                duty,
+                const SizedBox(height: 22),
+                sessions,
+                const SizedBox(height: 18),
+                messages,
+                const SizedBox(height: 18),
+                clientList,
+              ],
             ],
           ),
         ),
@@ -236,7 +254,7 @@ class UnreadBadge extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
           child: Text(count > 99 ? '99+' : '$count',
-              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+              style: const TextStyle(color: AppColors.onPrimary, fontSize: 11, fontWeight: FontWeight.w700)),
         ),
       );
 }
@@ -265,8 +283,7 @@ class SessionTile extends StatelessWidget {
           decoration: BoxDecoration(color: palette.surfaceSecondary, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
           child: Column(children: [
             Text(DateFormat.jm(L10n.localeName).format(s.scheduledAt),
-                textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(fontWeight: FontWeight.w800, color: palette.text)),
+                textAlign: TextAlign.center, style: AppTypography.caption.copyWith(fontWeight: FontWeight.w800, color: palette.text)),
             Text(l.unitMinutes(s.durationMinutes), style: AppTypography.caption.copyWith(fontSize: 10, color: palette.textSecondary)),
           ]),
         ),
@@ -316,12 +333,9 @@ class _HeroStat extends StatelessWidget {
                 duration: const Duration(milliseconds: 500),
                 curve: Curves.easeOutBack,
                 builder: (_, v, child) => Transform.scale(scale: v, alignment: Alignment.centerLeft, child: child),
-                child: Text(value,
-                    style: AppTypography.heading.copyWith(color: Colors.white, fontSize: 34)),
+                child: Text(value, style: AppTypography.heading.copyWith(color: Colors.white, fontSize: 34)),
               ),
-              Text(label,
-                  maxLines: 2,
-                  style: AppTypography.caption.copyWith(color: Colors.white.withValues(alpha: 0.9), height: 1.2)),
+              Text(label, maxLines: 2, style: AppTypography.caption.copyWith(color: Colors.white.withValues(alpha: 0.9), height: 1.2)),
             ]),
           ),
         ),
@@ -356,7 +370,7 @@ class _InlineNote extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Theme.of(context).brightness == Brightness.dark ? Border.all(color: palette.border) : null,
+        border: Border.all(color: palette.border),
       ),
       child: Row(children: [
         Expanded(child: Text(text, style: AppTypography.bodySmall.copyWith(color: palette.textSecondary))),
@@ -466,9 +480,7 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          isClockedIn
-                              ? context.l10n.dutySince(DateFormat.jm().format(active.checkIn.toLocal()))
-                              : context.l10n.dutyHint,
+                          isClockedIn ? context.l10n.dutySince(DateFormat.jm().format(active.checkIn.toLocal())) : context.l10n.dutyHint,
                           style: AppTypography.caption.copyWith(color: palette.textSecondary, fontSize: 12),
                         ),
                       ],
@@ -516,4 +528,3 @@ class _TrainerAttendanceCardState extends ConsumerState<_TrainerAttendanceCard> 
     );
   }
 }
-

@@ -167,7 +167,7 @@ void main() {
     await tester.pumpWidget(_app(const LoginView(), service: service));
     await tester.pumpAndSettle();
     await _chooseMobile(tester);
-    expect(find.text('Welcome to REPSI'), findsOneWidget);
+    expect(find.text('Welcome to Repsi'), findsOneWidget);
     // One door: no separate "create account" or "gym account" sign-up links.
     expect(find.text('Create an account'), findsNothing);
     expect(find.text('Create a gym account'), findsNothing);
@@ -271,7 +271,7 @@ void main() {
 
     expect(service.requested, ['9876543210']);
     // 'auth' (not 'login'): the server answers "registration required" for new numbers after
-    // the code, which leads to profile setup and then "How will you use REPSI?".
+    // the code, which leads to profile setup and then "How will you use Repsi?".
     expect(service.lastPurpose, 'auth');
     expect(find.text('Verify your number'), findsOneWidget);
     expect(tester.takeException(), isNull);

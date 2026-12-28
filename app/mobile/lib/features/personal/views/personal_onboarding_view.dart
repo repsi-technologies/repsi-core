@@ -580,9 +580,9 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
     final steps = [aboutYou, goal, experience, preferences];
     final subtitles = [
       'Optional. Used only to estimate your daily calories and track your progress.',
-      'What do you want REPSI to help you with?',
+      'What do you want Repsi to help you with?',
       'So workouts start at the right level.',
-      'Home, gym or both: pick what you enjoy and what you have.',
+      'At home, at a gym or both: pick what you enjoy and what you have.',
     ];
     final last = _stepIndex == steps.length - 1;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -645,7 +645,7 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                           Semantics(
                             header: true,
                             child: Text(
-                              _stepIndex == 0 ? 'Let\'s personalise REPSI' : _stepTitles[_stepIndex],
+                              _stepIndex == 0 ? 'Let\'s personalise Repsi' : _stepTitles[_stepIndex],
                               style: AppTypography.display.copyWith(fontSize: 28, letterSpacing: -0.6, color: p.text),
                             ),
                           ),
@@ -657,7 +657,7 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const JoinGymView())),
-                              child: const Text('Have a gym invite code? Connect to a gym instead'),
+                              child: const Text('Have an invite code? Join your gym or studio instead'),
                             ),
                           ],
                         ],

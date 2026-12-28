@@ -23,7 +23,7 @@ const faqs = [
   {
     question: "Why choose Repsi as gym management software in India?",
     answer:
-      "Repsi is built specifically for Indian gym owners with direct UPI/Cashfree payment links, WhatsApp reminders, numbered receipts, QR code attendance, and prices in rupees.",
+      "Repsi is built specifically for Indian gym and studio owners with direct UPI/Cashfree payment links, WhatsApp reminders, numbered receipts, QR code attendance, and prices in rupees.",
   },
   {
     question: "Does Repsi issue GST invoices for gym memberships?",
@@ -52,7 +52,7 @@ export default function IndiaGymSoftwarePage() {
           <h2 className="text-[clamp(2rem,3.6vw,2.875rem)]">Repsi in your city</h2>
           <ul className="mt-7 flex flex-wrap gap-3">
             {Object.values(CITY_DATA).map((c) => (
-              <li key={c.slug}><Link href={`/cities/${c.slug}`} className="inline-flex min-h-12 items-center rounded-full bg-[var(--teal-soft)] px-6 font-semibold transition-colors hover:bg-[var(--border)]">{c.city}</Link></li>
+              <li key={c.slug}><Link href={`/cities/${c.slug}`} className="inline-flex min-h-12 items-center rounded-lg bg-[var(--teal-soft)] px-6 font-semibold transition-colors hover:bg-[var(--border)]">{c.city}</Link></li>
             ))}
           </ul>
         </section>

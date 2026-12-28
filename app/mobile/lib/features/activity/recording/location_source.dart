@@ -104,7 +104,7 @@ class GeolocatorLocationSource implements LocationSource {
           forceLocationManager: rawGps,
           foregroundNotificationConfig: const ForegroundNotificationConfig(
             notificationTitle: 'Recording your activity',
-            notificationText: 'REPSI is tracking your route. Open the app to pause or finish.',
+            notificationText: 'Repsi is tracking your route. Open the app to pause or finish.',
             notificationChannelName: 'Activity recording',
             enableWakeLock: true,
             setOngoing: true,

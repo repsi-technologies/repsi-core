@@ -128,12 +128,12 @@ class _CoachCalendarViewState extends ConsumerState<CoachCalendarView> {
       excludeSemantics: true,
       child: InkWell(
         onTap: () => setState(() => _day = d),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
         child: AnimatedContainer(
           duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
           margin: const EdgeInsets.symmetric(horizontal: 2),
           padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(color: on ? AppColors.ink : Colors.transparent, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: on ? AppColors.ink : Colors.transparent, borderRadius: BorderRadius.circular(AppSpacing.radiusCard)),
           child: Column(children: [
             Text(DateFormat.E(L10n.localeName).format(d), maxLines: 1, overflow: TextOverflow.clip,
                 style: AppTypography.caption.copyWith(fontSize: 11, color: on ? AppColors.tealSoft : p.textSecondary)),

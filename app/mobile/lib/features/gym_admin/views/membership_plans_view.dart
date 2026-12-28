@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -11,8 +10,8 @@ import '../../../core/api/api_error.dart';
 import '../../../shared/widgets/repsi_data_table.dart';
 import '../data/gym_admin_repository.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/money.dart';
 
-final _money = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
 String _duration(int months) =>
     months % 12 == 0 ? '${months ~/ 12} ${months == 12 ? 'year' : 'years'}' : '$months ${months == 1 ? 'month' : 'months'}';
@@ -146,9 +145,9 @@ class _MembershipPlansViewState extends ConsumerState<MembershipPlansView> {
                         label: 'Price',
                         flex: 2,
                         numeric: true,
-                        cell: (c, p) => Text(_money.format(p.price), style: const TextStyle(fontWeight: FontWeight.w600))),
+                        cell: (c, p) => Text(Money.format(p.price), style: const TextStyle(fontWeight: FontWeight.w600))),
                     RepsiColumn(
-                        label: 'Per month', flex: 2, numeric: true, cell: (c, p) => Text(_money.format(p.price / p.durationMonths))),
+                        label: 'Per month', flex: 2, numeric: true, cell: (c, p) => Text(Money.format(p.price / p.durationMonths))),
                     RepsiColumn(label: 'Status', flex: 2, cell: (c, p) => _Active(active: p.isActive)),
                     RepsiColumn(
                         label: '',
@@ -162,7 +161,7 @@ class _MembershipPlansViewState extends ConsumerState<MembershipPlansView> {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(p.name, style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: palette.text)),
-                          Text('${_duration(p.durationMonths)} · ${_money.format(p.price)}',
+                          Text('${_duration(p.durationMonths)} · ${Money.format(p.price)}',
                               style: AppTypography.caption.copyWith(color: palette.textMuted)),
                         ]),
                       ),
@@ -288,7 +287,7 @@ class _PlanDialogState extends ConsumerState<_PlanDialog> {
       controller: _price,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-      decoration: const InputDecoration(labelText: 'Price', prefixText: '₹ ', border: OutlineInputBorder()),
+      decoration: InputDecoration(labelText: 'Price', prefixText: '${Money.unit} ', border: const OutlineInputBorder()),
       validator: (v) {
         final n = double.tryParse((v ?? '').trim());
         if (n == null) return 'Enter a price';
@@ -338,7 +337,7 @@ class _PlanDialogState extends ConsumerState<_PlanDialog> {
                 maxLines: 4,
                 decoration: const InputDecoration(
                   labelText: 'What\'s included (optional, one per line)',
-                  hintText: 'Gym floor access\nLocker',
+                  hintText: 'Training floor\nLocker',
                   border: OutlineInputBorder(),
                 ),
               ),

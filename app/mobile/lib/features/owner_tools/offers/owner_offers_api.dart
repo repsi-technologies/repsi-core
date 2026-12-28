@@ -67,8 +67,8 @@ class Coupon {
   bool get isPercent => discountType == 'percent';
 
   String get discountLabel {
-    final value = isPercent ? '${_trim(discountValue)}% off' : '${formatInr(discountValue)} off';
-    return maxDiscount != null && isPercent ? '$value, up to ${formatInr(maxDiscount!)}' : value;
+    final value = isPercent ? '${_trim(discountValue)}% off' : '${formatMoney(discountValue)} off';
+    return maxDiscount != null && isPercent ? '$value, up to ${formatMoney(maxDiscount!)}' : value;
   }
 
   CouponState stateOn(DateTime today) {

@@ -53,11 +53,26 @@ def resolve_price(db: Session, sub: SaasSubscription, plan: SaasPlan, cycle: str
     return amount, row.period_months
 
 
+def live_addons(addons: Optional[dict]) -> dict:
+    """Extras that still cost something. The tools once sold as extras are part of every plan now."""
+    return {code: qty for code, qty in (addons or {}).items() if code not in cat.INCLUDED_ADDONS}
+
+
 def normalize_addons(plan: SaasPlan, addons: Optional[dict]) -> Optional[dict]:
     """The owner's choice as {code: quantity}, checked against the catalogue. None for the old packages."""
+    addons = live_addons(addons)
+    if plan.code in cat.TIER_CODES:
+        extra = addons.pop("branch", 0)
+        if addons:
+            raise BillingError(400, "UNKNOWN_ADDON", "Every feature is already part of this plan.")
+        if isinstance(extra, bool) or not isinstance(extra, int) or not 0 <= extra <= cat.MAX_EXTRA_BRANCHES:
+            raise BillingError(400, "BAD_ADDON_QUANTITY", f"Choose up to {cat.MAX_EXTRA_BRANCHES} extra branches.")
+        if extra and plan.code not in cat.BRANCH_PRICES:
+            raise BillingError(400, "ONE_BRANCH_ONLY", f"{plan.name} is for one branch. Choose Growth or Pro for more.")
+        return {"branch": extra} if extra else {}
     if plan.code != cat.FLEX_PLAN_CODE:
         if addons:
-            raise BillingError(400, "ADDONS_NOT_AVAILABLE", "Extras can only be added to the Basic plan.")
+            raise BillingError(400, "ADDONS_NOT_AVAILABLE", "Extras can't be added to this plan.")
         return None
     clean = {}
     for code, qty in (addons or {}).items():
@@ -90,6 +105,10 @@ def line_items(db: Session, sub: SaasSubscription, plan: SaasPlan, cycle: str, c
     if addons and currency not in cat.ENABLED_CURRENCIES:
         raise BillingError(400, "PRICE_UNAVAILABLE", f"Extras are not available in {currency}.")
     for code, qty in (addons or {}).items():
+        if plan.code in cat.TIER_CODES:
+            items.append({"code": code, "name": cat.ADDONS[code]["name"], "qty": qty,
+                          "amount_minor": cat.branch_total(plan.code, currency, cycle, qty)})
+            continue
         addon = cat.ADDONS.get(code)
         if addon is None:  # retired since it was bought: nothing to charge for
             continue
@@ -109,7 +128,9 @@ def prorated_upgrade_amount(db: Session, sub: SaasSubscription, target: SaasPlan
     cycle = sub.billing_cycle or "monthly"
     currency = (sub.currency or "INR").upper()
     _, months = resolve_price(db, sub, current, cycle, currency)
-    cur_amount = _total(line_items(db, sub, current, cycle, currency, sub.addons))
+    cur_amount = _total(line_items(db, sub, current, cycle, currency, live_addons(sub.addons)))
+    if target.id != current.id:  # credit the tools it paid for as extras before they became part of every plan
+        cur_amount += sum(cat.cycle_amount(cat.INCLUDED_ADDONS[c], cycle) for c in sub.addons or {} if c in cat.INCLUDED_ADDONS)
     new_amount = _total(line_items(db, sub, target, cycle, currency, addons))
     diff = new_amount - cur_amount
     if diff <= 0:
@@ -154,20 +175,31 @@ def _customer_phone(user: Optional[User], ws: Workspace) -> str:
     raise BillingError(400, "PHONE_REQUIRED", "Add a mobile number to your profile or gym before paying.")
 
 
+def waits_for_renewal(db: Session, sub: SaasSubscription, target: SaasPlan) -> bool:
+    """Whether moving to `target` starts when the paid period ends: a lower plan, or one that isn't sold for
+    the billing length already paid for."""
+    if target.id == sub.plan_id:
+        return False
+    current = db.get(SaasPlan, sub.plan_id)
+    return target.rank < current.rank or not db.query(SaasPlanPrice.id).filter_by(
+        plan_id=target.id, billing_cycle=sub.billing_cycle or "monthly", currency=sub.currency, is_enabled=True).first()
+
+
 def _order_kind(db: Session, sub: SaasSubscription, plan: SaasPlan, now: datetime, addons: Optional[dict] = None) -> str:
     current = db.get(SaasPlan, sub.plan_id)
     paid_through = sub.status in ("active", "grace") and not sub.is_complimentary and sub.paid_until is not None
     if paid_through and plan.id == current.id:
-        if (addons or {}) == (sub.addons or {}):
+        had = live_addons(sub.addons)
+        if (addons or {}) == had:
             return "renewal"
         if sub.status == "active" and as_utc(sub.paid_until) > now:
-            if merge_addons(sub.addons, addons) != (sub.addons or {}):
+            if merge_addons(had, addons) != had:
                 return "upgrade"
             raise BillingError(409, "DOWNGRADE_REQUIRES_SCHEDULE",
                                "You've already paid for these extras, so removing them starts at your next renewal.")
         return "new"
     if sub.status == "active" and paid_through and as_utc(sub.paid_until) > now:
-        if plan.rank > current.rank:
+        if not waits_for_renewal(db, sub, plan):
             return "upgrade"
         raise BillingError(409, "DOWNGRADE_REQUIRES_SCHEDULE",
                            "Lower plans start at the end of your current period. Schedule a downgrade instead.")
@@ -177,7 +209,7 @@ def _order_kind(db: Session, sub: SaasSubscription, plan: SaasPlan, now: datetim
 def check_plan_for_sale(sub: SaasSubscription, plan: SaasPlan) -> None:
     """Retired packages can only be renewed by a gym that already pays for that package."""
     if not plan.is_public and not (sub.plan_id == plan.id and sub.billing_cycle and sub.status != "trialing"):
-        raise BillingError(409, "PLAN_RETIRED", f"{plan.name} is no longer sold. Choose Basic and add the extras you need.")
+        raise BillingError(409, "PLAN_RETIRED", f"{plan.name} is no longer sold. Choose Basic, Growth or Pro.")
 
 
 def quote(db: Session, sub: SaasSubscription, plan: SaasPlan, cycle: str, currency: str, addons: Optional[dict],
@@ -204,20 +236,21 @@ def quote(db: Session, sub: SaasSubscription, plan: SaasPlan, cycle: str, curren
     if kind == "upgrade":
         cycle, currency = sub.billing_cycle or cycle, (sub.currency or currency).upper()
         if plan.id == sub.plan_id:
-            active_addons = merge_addons(sub.addons, addons) if addons is not None else None
+            active_addons = merge_addons(live_addons(sub.addons), addons) if addons is not None else None
             next_addons = addons if addons != active_addons else None
         amount = prorated_upgrade_amount(db, sub, plan, now, active_addons)
-        before = sub.addons or {}
+        before = (sub.addons or {}) if plan.id == sub.plan_id else {}
         # One pro-rated total: list what is being added without inventing a price per line.
         items = [{"code": c, "name": cat.ADDONS[c]["name"], "qty": q - before.get(c, 0), "amount_minor": None}
                  for c, q in (active_addons or {}).items() if c in cat.ADDONS and q > before.get(c, 0)]
-        items = items or [{"code": plan.code, "name": f"{plan.name} plan", "qty": 1, "amount_minor": None}]
+        if plan.id != sub.plan_id or not items:
+            items.insert(0, {"code": plan.code, "name": f"{plan.name} plan", "qty": 1, "amount_minor": None})
     else:
         items = line_items(db, sub, plan, cycle, currency, addons)
         amount = _total(items)
     # Renewing what a gym already has, or only adding to it, is never blocked by its current usage.
-    blocked = over if next_addons is not None or (kind == "new" and (
-        plan.code == cat.FLEX_PLAN_CODE or plan.rank < db.get(SaasPlan, sub.plan_id).rank)) else []
+    blocked = over if next_addons is not None or (kind != "renewal" and plan.id != sub.plan_id) or (
+        kind == "new" and (plan.code == cat.FLEX_PLAN_CODE or plan.code in cat.TIER_CODES)) else []
     return {"action": "pay", "kind": kind, "plan_code": plan.code, "billing_cycle": cycle,
             "period_months": resolve_price(db, sub, plan, cycle, currency)[1], "currency": currency,
             "amount_minor": amount, "recurring_minor": _total(line_items(db, sub, plan, cycle, currency, addons)),
@@ -397,7 +430,7 @@ def _activate(db: Session, sub: SaasSubscription, order: SaasOrder, now: datetim
     paid_until = as_utc(sub.paid_until)
     base = max(now, paid_until) if (sub.status in ("active", "grace") and paid_until and not sub.is_complimentary) else now
     if (order.kind == "renewal" and sub.status == "active" and paid_until and paid_until > now
-            and not plan_changed and (sub.addons or {}) != (order.addons or {})):
+            and not plan_changed and live_addons(sub.addons) != (order.addons or {})):
         order.needs_review = True  # extras changed between checkout and payment: keep what was already paid for
         sub.addons = merge_addons(sub.addons, order.addons)
         audit(db, "subscription", sub, "renewal_addons_changed", actor="payment", meta={"order": order.order_ref})

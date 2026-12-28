@@ -20,6 +20,7 @@ import 'instagram_leads_view.dart';
 import 'widgets/crm_sheets.dart';
 import 'widgets/crm_widgets.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/money.dart';
 
 /// Gym CRM for owners and staff: pipeline, leads, follow-ups and members at risk.
 /// Mirrors app/web/app/(workspace)/[workspace]/crm. Conversion always goes through
@@ -186,7 +187,7 @@ class _PipelineTabState extends ConsumerState<_PipelineTab> with AutomaticKeepAl
               CrmSectionLabel(
                 '${current.title} · ${current.count}',
                 trailing: current.totalValue > 0
-                    ? Text(crmMoney.format(current.totalValue),
+                    ? Text(Money.compact(current.totalValue),
                         style: AppTypography.labelMedium.copyWith(color: p.textSecondary, fontWeight: FontWeight.w700))
                     : null,
               ),
@@ -215,7 +216,7 @@ class _NoLeadsYet extends StatelessWidget {
     return RepsiEmptyState(
       icon: LucideIcons.funnel,
       title: 'No leads yet',
-      message: 'Add walk-ins, enquiries and referrals here, then move them through the pipeline until they join.',
+      message: 'Add walk-ins, messages and referrals here, then move them through the pipeline until they join.',
       actionLabel: 'Add your first lead',
       onAction: onAdd,
     );
@@ -265,8 +266,8 @@ class _DashboardGrid extends ConsumerWidget {
           ),
           RepsiMetricCard(
             title: 'Pipeline value',
-            value: crmMoney.format(d.pipelineValue),
-            icon: LucideIcons.indianRupee,
+            value: Money.compact(d.pipelineValue),
+            icon: LucideIcons.wallet,
             iconColor: p.info,
           ),
         ]),
@@ -430,7 +431,7 @@ class _LeadsTabState extends ConsumerState<_LeadsTab> with AutomaticKeepAliveCli
                 title: filtered ? 'No matching leads' : 'No leads yet',
                 message: filtered
                     ? 'Try another name or number, or clear the filter.'
-                    : 'Every enquiry you add here can be followed up and converted into a member.',
+                    : 'Every lead you add here can be followed up and converted into a member.',
                 actionLabel: filtered ? 'Clear filters' : 'Add a lead',
                 onAction: filtered
                     ? () {
@@ -563,7 +564,7 @@ class _FollowUpsTabState extends ConsumerState<_FollowUpsTab> with AutomaticKeep
                 icon: LucideIcons.calendarCheck,
                 title: _filter == 'pending' ? 'You\'re all caught up' : 'Nothing here',
                 message: _filter == 'pending'
-                    ? 'Schedule calls, visits and trials so no enquiry goes cold.'
+                    ? 'Schedule calls, visits and trials so no lead goes cold.'
                     : 'Follow-ups with this status will show up here.',
                 actionLabel: 'Schedule follow-up',
                 onAction: widget.onAdd,

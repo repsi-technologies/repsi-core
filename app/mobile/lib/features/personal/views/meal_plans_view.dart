@@ -390,7 +390,7 @@ class _MealCard extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
             onPressed: onLog,
-            style: FilledButton.styleFrom(shape: const StadiumBorder()),
+            style: FilledButton.styleFrom(shape: AppSpacing.buttonShape),
             icon: const Icon(LucideIcons.zap, size: 16),
             label: Text(kind == 'day_plan' ? 'Log whole day' : 'Log it'),
           ),

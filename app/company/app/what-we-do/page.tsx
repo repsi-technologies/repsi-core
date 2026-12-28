@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 const WORK = [
-  ["Software for gyms and trainers", "Repsi is our first product. We design it, build it and keep improving it once gyms are using it."],
-  ["Apps for people who train alone", "Runs, walks, steps, food and workouts, without needing a gym. Your own record stays yours when you join or leave one."],
+  ["Software for fitness businesses", "Repsi is our first product. We design it, build it and keep improving it once people are using it."],
+  ["Apps for people who train alone", "Runs, walks, steps, food and workouts, wherever you train. Your own record stays yours when you join or leave a gym."],
   ["Hardware that plugs in", "A door device, a cycling app and a small GPS tracker are planned. Each will use the account you already have."],
 ];
 
@@ -27,7 +27,7 @@ export default function WhatWeDo() {
     <>
       <section className="wrap hero small">
         <h1>We build the tools fitness runs on</h1>
-        <p>Many gyms still run on a register, a spreadsheet and somebody’s memory. We’re replacing those, one job at a time.</p>
+        <p>Many fitness businesses still run on a register, a spreadsheet and somebody’s memory. We’re replacing those, one job at a time.</p>
       </section>
       <section className="wrap split">
         <Image className="pill-photo" src="/images/arm-curl.webp" alt="A man doing an arm curl on a bench in a gym" width={900} height={1200} priority />

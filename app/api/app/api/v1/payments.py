@@ -791,6 +791,7 @@ def remind_outstanding_dues(
             row["due_date"] = d["due_date"]
     members = {m.id: m for m in db.query(Member).filter(
         Member.workspace_id == tenant.workspace_id, Member.id.in_(list(owed) or ["-"])).all()}
+    currency = finance_ops.workspace_currency(db, tenant.workspace_id)
     queued = already = 0
     for member_id, row in owed.items():
         member = members.get(member_id)
@@ -798,7 +799,7 @@ def remind_outstanding_dues(
             continue
         due = date.fromisoformat(row["due_date"]).strftime("%d %b %Y") if row["due_date"] else "now"
         written = safe_notify(db, member, "payment_due", dedupe, action_url="/member/payments",
-                              variables={"amount": finance_ops.money(row["balance"]), "due_date": due})
+                              variables={"amount": finance_ops.money(row["balance"], currency), "due_date": due})
         if written:
             queued += 1
         else:
@@ -841,7 +842,8 @@ def test_dues_reminder(
 
     user = db.get(User, tenant.user_id)
     first = ((user.full_name or "").split() or ["there"])[0] if user else "there"
-    sample = {"first_name": first, "amount": finance_ops.money(1500), "due_date": workspace_today(db, tenant.workspace_id).strftime("%d %b %Y")}
+    sample = {"first_name": first, "amount": finance_ops.money(1500, finance_ops.workspace_currency(db, tenant.workspace_id)),
+              "due_date": workspace_today(db, tenant.workspace_id).strftime("%d %b %Y")}
     preview = preview_copy(db, tenant.workspace_id, "payment_due", sample, getattr(user, "preferred_language", None))
     db.add(Notification(workspace_id=tenant.workspace_id, user_id=tenant.user_id,
                         title=f"[Test] {preview['subject']}"[:255], message=preview["body"], is_read=False))

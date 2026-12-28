@@ -1,0 +1,199 @@
+{
+  "currencies": [
+    {
+      "code": "INR",
+      "payable": true
+    },
+    {
+      "code": "USD",
+      "payable": false
+    },
+    {
+      "code": "EUR",
+      "payable": false
+    },
+    {
+      "code": "GBP",
+      "payable": false
+    }
+  ],
+  "branch_step": 4,
+  "max_extra_branches": 199,
+  "plans": [
+    {
+      "code": "basic_v2",
+      "name": "Basic",
+      "limits": {
+        "members": 100,
+        "trainers": 2,
+        "staff": 2,
+        "branches": 1
+      },
+      "prices": {
+        "INR": {
+          "monthly": 29900,
+          "annual": 299900
+        },
+        "USD": {
+          "monthly": 1900,
+          "annual": 19000
+        },
+        "EUR": {
+          "monthly": 1700,
+          "annual": 17000
+        },
+        "GBP": {
+          "monthly": 1500,
+          "annual": 15000
+        }
+      },
+      "branch_prices": null,
+      "free_setup": false,
+      "priority_support": false
+    },
+    {
+      "code": "growth_v2",
+      "name": "Growth",
+      "limits": {
+        "members": 500,
+        "trainers": 10,
+        "staff": 10,
+        "branches": 1
+      },
+      "prices": {
+        "INR": {
+          "monthly": 49900,
+          "annual": 499900
+        },
+        "USD": {
+          "monthly": 3900,
+          "annual": 39000
+        },
+        "EUR": {
+          "monthly": 3500,
+          "annual": 35000
+        },
+        "GBP": {
+          "monthly": 2900,
+          "annual": 29000
+        }
+      },
+      "branch_prices": {
+        "INR": [
+          {
+            "monthly": 34900,
+            "annual": 349900
+          },
+          {
+            "monthly": 24900,
+            "annual": 249900
+          }
+        ],
+        "USD": [
+          {
+            "monthly": 2700,
+            "annual": 27000
+          },
+          {
+            "monthly": 1900,
+            "annual": 19000
+          }
+        ],
+        "EUR": [
+          {
+            "monthly": 2400,
+            "annual": 24000
+          },
+          {
+            "monthly": 1700,
+            "annual": 17000
+          }
+        ],
+        "GBP": [
+          {
+            "monthly": 2000,
+            "annual": 20000
+          },
+          {
+            "monthly": 1500,
+            "annual": 15000
+          }
+        ]
+      },
+      "free_setup": false,
+      "priority_support": false
+    },
+    {
+      "code": "pro_v2",
+      "name": "Pro",
+      "limits": {
+        "members": -1,
+        "trainers": -1,
+        "staff": -1,
+        "branches": 1
+      },
+      "prices": {
+        "INR": {
+          "monthly": 99900,
+          "annual": 999900
+        },
+        "USD": {
+          "monthly": 7900,
+          "annual": 79000
+        },
+        "EUR": {
+          "monthly": 6900,
+          "annual": 69000
+        },
+        "GBP": {
+          "monthly": 5900,
+          "annual": 59000
+        }
+      },
+      "branch_prices": {
+        "INR": [
+          {
+            "monthly": 69900,
+            "annual": 699900
+          },
+          {
+            "monthly": 49900,
+            "annual": 499900
+          }
+        ],
+        "USD": [
+          {
+            "monthly": 5500,
+            "annual": 55000
+          },
+          {
+            "monthly": 3900,
+            "annual": 39000
+          }
+        ],
+        "EUR": [
+          {
+            "monthly": 4900,
+            "annual": 49000
+          },
+          {
+            "monthly": 3500,
+            "annual": 35000
+          }
+        ],
+        "GBP": [
+          {
+            "monthly": 3900,
+            "annual": 39000
+          },
+          {
+            "monthly": 2900,
+            "annual": 29000
+          }
+        ]
+      },
+      "free_setup": true,
+      "priority_support": true
+    }
+  ]
+}

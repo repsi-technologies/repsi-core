@@ -14,7 +14,7 @@ int _nextId = 1;
 const _channel = AndroidNotificationDetails(
   'repsi_alerts',
   'REPSI alerts',
-  channelDescription: 'Fee reminders, approvals, trainer messages and gym updates',
+  channelDescription: 'Payment reminders, approvals, trainer messages and updates',
   importance: Importance.high,
   priority: Priority.high,
 );

@@ -20,7 +20,7 @@ class AdminGymsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return AdminListScaffold(
       title: 'Gyms',
-      subtitle: 'Every gym on REPSI, with plan, members and owner.',
+      subtitle: 'Every gym on Repsi, with plan, members and owner.',
       searchHint: 'Search gyms, cities or owners',
       builder: (context, q) => _GymsTable(query: q),
     );

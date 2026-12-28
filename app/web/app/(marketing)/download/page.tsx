@@ -38,7 +38,7 @@ const PLATFORMS: Platform[] = [
     name: "Android",
     platform: "Android 8.0 and newer",
     icon: <AndroidIcon />,
-    description: "The full REPSI app for members, independent athletes, trainers and gym owners.",
+    description: "The full Repsi app for members, independent athletes, trainers and gym and studio owners.",
     highlights: ["QR check-in at your gym", "Workouts, meals and progress tracking", "WhatsApp and Google sign-in", "Signed APK: new versions install over old ones"],
     primary: { label: "Download APK", href: DOWNLOADS.androidApk, download: true },
     secondary: { label: "All Android releases", href: GITHUB_RELEASES_URL, external: true },
@@ -48,10 +48,10 @@ const PLATFORMS: Platform[] = [
     category: "mobile",
     name: "iPhone & iPad",
     platform: "Safari on iOS 16.4+",
-    icon: <Apple className="w-8 h-8 text-[#0F3336]" />,
-    description: "Install REPSI from Safari as a web app. It opens full screen from your home screen, like any other app.",
+    icon: <Apple className="w-8 h-8 text-[#0A0A0A]" />,
+    description: "Install Repsi from Safari as a web app. It opens full screen from your home screen, like any other app.",
     highlights: ["No App Store needed", "Home-screen icon, full-screen", "Always the latest version", "Same account as Android and web"],
-    primary: { label: "Open REPSI for iPhone", href: PWA_URL, external: true },
+    primary: { label: "Open Repsi for iPhone", href: PWA_URL, external: true },
     secondary: { label: "How to add to Home Screen", href: "#ios-install" },
   },
   {
@@ -71,7 +71,7 @@ const PLATFORMS: Platform[] = [
     name: "Linux",
     platform: "Ubuntu, Debian, Fedora, Arch",
     icon: <Monitor className="w-8 h-8 text-[#E95420]" />,
-    description: "Desktop REPSI as an AppImage that runs anywhere, or a .deb for Debian-based systems.",
+    description: "Desktop Repsi as an AppImage that runs anywhere, or a .deb for Debian-based systems.",
     highlights: ["AppImage: download, mark executable, run", ".deb for apt-based distros"],
     primary: { label: "Download .AppImage", href: DOWNLOADS.linuxAppImage, download: true },
     secondary: { label: "Download .deb", href: DOWNLOADS.linuxDeb, download: true },
@@ -84,15 +84,15 @@ const PLATFORMS: Platform[] = [
     icon: <Globe className="w-8 h-8 text-[var(--brand-text)]" />,
     description: "Nothing to install. Sign in from any browser and pick up where you left off.",
     highlights: ["Always up to date", "Gym dashboard and personal fitness", "Works on any computer"],
-    primary: { label: "Open REPSI on the web", href: "/login" },
+    primary: { label: "Open Repsi on the web", href: "/login" },
     secondary: { label: "Create a free account", href: "/signup" },
   },
 ];
 
 function ActionLink({ action, primary }: { action: Action; primary?: boolean }) {
   const className = primary
-    ? "group w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-sm font-semibold transition-colors"
-    : "w-full inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-full bg-[#F2F6F5] hover:bg-[#EDF3F2] border border-[#D3E3E0] text-[#0F3336] text-xs font-semibold transition-colors duration-200";
+    ? "group w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-sm font-semibold transition-colors"
+    : "w-full inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-lg bg-[#F5F5F5] hover:bg-[#F0F0F0] border border-[#E3E3E3] text-[#0A0A0A] text-xs font-semibold transition-colors duration-200";
   const content = (
     <>
       {primary && action.download && <Download className="w-4 h-4" aria-hidden />}
@@ -120,19 +120,19 @@ export default function DownloadPage() {
   const filtered = selectedCategory === "all" ? PLATFORMS : PLATFORMS.filter((p) => p.category === selectedCategory);
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased selection:bg-[#FF6A2B] selection:text-[#0F2B2D] flex flex-col">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased selection:bg-[#FF5A1F] selection:text-[#0A0A0A] flex flex-col">
       <MarketingNav />
 
       <main className="flex-1 pt-12 sm:pt-16 pb-20">
         <section className="relative px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center space-y-5 mb-12 sm:mb-16">
           <h1
-            className="font-heading font-bold text-3xl sm:text-5xl md:text-6xl text-[#0F3336] leading-[1.12]"
+            className="font-heading font-bold text-3xl sm:text-5xl md:text-6xl text-[#0A0A0A] leading-[1.12]"
           >
-            {t("marketing_download.hero_title", "Download REPSI on every device")}
+            {t("marketing_download.hero_title", "Download Repsi on every device")}
           </h1>
 
           <p
-            className="text-base sm:text-lg text-[#4A6668] max-w-2xl mx-auto leading-relaxed"
+            className="text-base sm:text-lg text-[#5C5C5C] max-w-2xl mx-auto leading-relaxed"
           >
             Android, iPhone, Windows, Mac, Linux and the web. One account, the same data everywhere.
           </p>
@@ -144,19 +144,19 @@ export default function DownloadPage() {
               href={GITHUB_LATEST_RELEASE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#0F4A4C] hover:bg-[#1A5F61] text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#0A0A0A] hover:bg-[#2B2B2B] text-white text-sm font-semibold transition-colors"
             >
               <Package className="w-4 h-4" aria-hidden />
               Latest release on GitHub
             </a>
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#4A6668]">
-              <ShieldCheck className="w-4 h-4 text-[#17794B]" aria-hidden />
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#5C5C5C]">
+              <ShieldCheck className="w-4 h-4 text-[#0F6B38]" aria-hidden />
               Built and signed by our public release pipeline
             </span>
           </div>
 
           <div className="pt-6 flex items-center justify-center">
-            <div role="tablist" aria-label="Platform" className="inline-flex flex-wrap justify-center gap-1 p-1 bg-white border border-[#D3E3E0] rounded-full">
+            <div role="tablist" aria-label="Platform" className="inline-flex flex-wrap justify-center gap-1 p-1 bg-white border border-[#E3E3E3] rounded-full">
               {(
                 [
                   { id: "all", label: "All" },
@@ -173,14 +173,14 @@ export default function DownloadPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedCategory(tab.id)}
-                    className="relative min-h-10 px-4 rounded-full text-xs font-semibold cursor-pointer"
+                    className="relative min-h-10 px-4 rounded-lg text-xs font-semibold cursor-pointer"
                   >
                     {active && (
                       <span
-                        className="absolute inset-0 rounded-full bg-[#0F4A4C]"
+                        className="absolute inset-0 rounded-full bg-[#0A0A0A]"
                       />
                     )}
-                    <span className={`relative ${active ? "text-white" : "text-[#4A6668]"}`}>{tab.label}</span>
+                    <span className={`relative ${active ? "text-white" : "text-[#5C5C5C]"}`}>{tab.label}</span>
                   </button>
                 );
               })}
@@ -193,20 +193,20 @@ export default function DownloadPage() {
               {filtered.map((p) => (
                 <div
                   key={p.id}
-                  className="rounded-lg bg-white border border-[#D3E3E0] p-6 sm:p-7 flex flex-col justify-between gap-6 hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300"
+                  className="rounded-lg bg-white border border-[#E3E3E3] p-6 sm:p-7 flex flex-col justify-between gap-6 hover:shadow-lg hover:-translate-y-1 transition-[box-shadow,transform] duration-300"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-14 h-14 rounded-2xl bg-[#F2F6F5] border border-[#D3E3E0] flex items-center justify-center">{p.icon}</div>
+                      <div className="w-14 h-14 rounded-2xl bg-[#F5F5F5] border border-[#E3E3E3] flex items-center justify-center">{p.icon}</div>
                       <div>
-                        <h2 className="font-heading font-bold text-lg text-[#0F3336]">{p.name}</h2>
-                        <p className="text-xs text-[#4A6668]">{p.platform}</p>
+                        <h2 className="font-heading font-bold text-lg text-[#0A0A0A]">{p.name}</h2>
+                        <p className="text-xs text-[#5C5C5C]">{p.platform}</p>
                       </div>
                     </div>
-                    <p className="text-sm text-[#4A6668] leading-relaxed">{p.description}</p>
+                    <p className="text-sm text-[#5C5C5C] leading-relaxed">{p.description}</p>
                     <ul className="space-y-2">
                       {p.highlights.map((h) => (
-                        <li key={h} className="flex items-start gap-2 text-xs text-[#0F3336]">
+                        <li key={h} className="flex items-start gap-2 text-xs text-[#0A0A0A]">
                           <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--brand-text)]" aria-hidden />
                           <span className="leading-snug">{h}</span>
                         </li>
@@ -223,27 +223,27 @@ export default function DownloadPage() {
         </section>
 
         <section id="ios-install" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 scroll-mt-24">
-          <div className="rounded-lg bg-white border border-[#D3E3E0] p-8 sm:p-12 shadow-sm">
+          <div className="rounded-lg bg-white border border-[#E3E3E3] p-8 sm:p-12 shadow-sm">
             <div className="text-center max-w-2xl mx-auto mb-10">
-              <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-4xl text-[#0F3336]">
-                Install REPSI on iPhone in three taps
+              <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-4xl text-[#0A0A0A]">
+                Install Repsi on iPhone in three taps
               </h2>
-              <p className="text-sm text-[#4A6668] mt-2">Use Safari. Other browsers on iOS can&apos;t add web apps to the home screen.</p>
+              <p className="text-sm text-[#5C5C5C] mt-2">Use Safari. Other browsers on iOS can&apos;t add web apps to the home screen.</p>
             </div>
             <ol className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
               {[
                 { icon: <Globe className="w-5 h-5" />, title: "Open my.repsi.app", body: "In Safari on your iPhone or iPad." },
                 { icon: <Share className="w-5 h-5" />, title: "Tap Share", body: "The square with an arrow at the bottom of Safari." },
-                { icon: <Download className="w-5 h-5" />, title: "Add to Home Screen", body: "REPSI now opens full screen from its own icon." },
+                { icon: <Download className="w-5 h-5" />, title: "Add to Home Screen", body: "Repsi now opens full screen from its own icon." },
               ].map((step, i) => (
                 <li key={step.title} className="space-y-2 text-center sm:text-left">
-                  <div className="w-10 h-10 rounded-xl bg-[#EDF3F2] border border-[#D3E3E0] flex items-center justify-center text-[var(--brand-text)] mx-auto sm:mx-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#F0F0F0] border border-[#E3E3E3] flex items-center justify-center text-[var(--brand-text)] mx-auto sm:mx-0">
                     {step.icon}
                   </div>
-                  <h3 className="font-heading font-bold text-base text-[#0F3336]">
+                  <h3 className="font-heading font-bold text-base text-[#0A0A0A]">
                     {i + 1}. {step.title}
                   </h3>
-                  <p className="text-xs text-[#4A6668] leading-relaxed">{step.body}</p>
+                  <p className="text-xs text-[#5C5C5C] leading-relaxed">{step.body}</p>
                 </li>
               ))}
             </ol>
@@ -251,15 +251,15 @@ export default function DownloadPage() {
         </section>
 
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-center font-heading font-bold text-2xl sm:text-3xl text-[#0F3336] mb-8">Download questions</h2>
+          <h2 className="text-center font-heading font-bold text-2xl sm:text-3xl text-[#0A0A0A] mb-8">Download questions</h2>
           <div className="space-y-3">
             {[
               {
                 q: "Is the Android APK safe to install?",
-                a: "Yes. It is built from our source by GitHub Actions and signed with REPSI's release key. Android asks you to allow installs from your browser the first time; every later version installs as an update.",
+                a: "Yes. It is built from our source by GitHub Actions and signed with Repsi's release key. Android asks you to allow installs from your browser the first time; every later version installs as an update.",
               },
               {
-                q: "Why isn't REPSI in the App Store yet?",
+                q: "Why isn't Repsi in the App Store yet?",
                 a: "The iPhone version is a web app you install from Safari. It uses the same account and data, updates instantly, and doesn't need App Store approval.",
               },
               {
@@ -271,12 +271,12 @@ export default function DownloadPage() {
                 a: "No. Independent mode lets you track workouts, meals and progress on your own, and you can join a gym later without losing anything.",
               },
             ].map((faq) => (
-              <details key={faq.q} className="group bg-white rounded-2xl border border-[#D3E3E0] p-5 open:shadow-sm transition-shadow">
-                <summary className="flex items-center justify-between cursor-pointer list-none font-heading font-bold text-sm sm:text-base text-[#0F3336]">
+              <details key={faq.q} className="group bg-white rounded-2xl border border-[#E3E3E3] p-5 open:shadow-sm transition-shadow">
+                <summary className="flex items-center justify-between cursor-pointer list-none font-heading font-bold text-sm sm:text-base text-[#0A0A0A]">
                   {faq.q}
-                  <RefreshCw className="w-4 h-4 text-[#4A6668] transition-transform duration-300 group-open:rotate-180" aria-hidden />
+                  <RefreshCw className="w-4 h-4 text-[#5C5C5C] transition-transform duration-300 group-open:rotate-180" aria-hidden />
                 </summary>
-                <p className="text-sm text-[#4A6668] leading-relaxed mt-2">{faq.a}</p>
+                <p className="text-sm text-[#5C5C5C] leading-relaxed mt-2">{faq.a}</p>
               </details>
             ))}
           </div>
