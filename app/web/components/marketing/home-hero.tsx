@@ -74,10 +74,12 @@ export function HomeHero() {
         <h1 className="display-heading pointer-events-auto max-sm:min-h-[3lh] lg:min-h-[3lh] text-[clamp(2.75rem,5vw,4.5rem)] !leading-[1.02] lg:max-w-[52%] [&:lang(hi)]:!leading-[1.3] [&:lang(ml)]:!leading-[1.3] [&:lang(ta)]:!leading-[1.3]">
           <span className="sr-only">{t("home.hero_title", "One app to run your {place}", { place: t("home.place_studio", "fitness studio") })}</span>
           <span aria-hidden>
-            {t("home.hero_title", "One app to run your {place}", { place: "\u0000" }).split("\u0000").map((part, i) => (
+            {t("home.hero_title", "One app to run your {place}", { place: "\u0000" }).split("\u0000").map((part, i) => {
+              // A comma right after the word stays on its line.
+              const comma = i > 0 && part.startsWith(",") ? "," : "";
               // A word at the end gets its own line, so a longer or shorter one never moves the page.
-              <span key={i}>{i > 0 && <span key={id} className={cn("hero-place", !part && "!block")}>{t(`home.place_${id}`, PLACE_NAMES[id])}</span>}{part}</span>
-            ))}
+              return <span key={i}>{i > 0 && <span key={id} className={cn("hero-place", !part && "!block")}>{t(`home.place_${id}`, PLACE_NAMES[id])}{comma}</span>}{part.slice(comma.length)}</span>;
+            })}
           </span>
         </h1>
         <p className="pointer-events-auto mt-5 max-w-[30rem] text-[19px] leading-normal text-[#D6D6D6] lg:max-w-[42%]">

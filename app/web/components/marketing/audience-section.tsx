@@ -30,7 +30,7 @@ export function AudienceSection() {
               <Image src={`/images/gym/${k.photo}.webp`} alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" style={{ objectPosition: k.at }} />
               <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/10" />
               <span className="relative w-full p-5 lg:w-[400px] lg:shrink-0 lg:p-6">
-                <h3 className="text-2xl lg:max-w-[150px] lg:group-data-[open=true]/kind:max-w-none lg:group-data-[open=true]/kind:text-3xl">{t(`home.kind_${k.id}`, k.title)}</h3>
+                <h3 className="text-2xl lg:max-w-[116px] lg:text-xl lg:group-data-[open=true]/kind:max-w-none lg:group-data-[open=true]/kind:text-3xl lg:group-data-[open=false]/kind:[&:lang(ml)]:text-[15px] lg:group-data-[open=false]/kind:[&:lang(ta)]:text-[15px]">{t(`home.kind_${k.id}`, k.title)}</h3>
                 <span className="mt-1.5 block text-[17px] text-[#E0E0E0] lg:hidden lg:group-data-[open=true]/kind:block">{t(`home.kind_${k.id}_text`, k.text)}</span>
               </span>
             </Link>

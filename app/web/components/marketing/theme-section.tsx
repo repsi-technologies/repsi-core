@@ -30,7 +30,7 @@ export function ThemeSection() {
           </div>
         ))}
         <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[var(--at)] w-1 -translate-x-1/2 bg-[var(--accent)]">
-          <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)]"><ChevronsLeftRight className="size-6" /></span>
+          <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-[#0A0A0A] text-white ring-2 ring-[var(--accent)]"><ChevronsLeftRight className="size-6" /></span>
         </div>
         <input type="range" min={0} max={100} value={at} onChange={(e) => setAt(Number(e.target.value))}
           aria-label={t("home.screen_range", "Compare the light and dark themes")}

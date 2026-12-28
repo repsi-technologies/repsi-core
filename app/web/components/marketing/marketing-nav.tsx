@@ -75,7 +75,7 @@ export function MarketingNav() {
       <div className="mx-auto flex min-h-[68px] max-w-[1200px] items-center gap-2 px-5 sm:min-h-[76px] sm:px-6">
         <Link href="/" className="mr-auto shrink-0 rounded-lg">{logo}</Link>
 
-        <nav aria-label="Main" className="hidden items-center lg:flex">
+        <nav aria-label="Main" className="hidden items-center lg:flex max-xl:[&:lang(ml)]:hidden max-xl:[&:lang(ta)]:hidden">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined}
               className={cn(PILL, "hover:bg-[#262626]", pathname === l.href && "bg-[#262626]")}>
@@ -106,14 +106,14 @@ export function MarketingNav() {
         <a href="/login" className={cn(PILL, "hidden hover:bg-[#262626] sm:inline-flex")}>{t("auth.signIn", "Sign in")}</a>
         <a href="/signup" className={cn(PILL, "bg-[var(--accent)] font-bold text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)] max-sm:text-[15px] sm:px-5")}>{t("home.start_trial", "Start free trial")}</a>
         <button type="button" onClick={() => menu.current?.showModal()} aria-label="Open navigation menu" aria-haspopup="dialog"
-          className="grid size-11 place-items-center rounded-full transition-colors hover:bg-[#262626] lg:hidden">
+          className="grid size-11 place-items-center rounded-full transition-colors hover:bg-[#262626] lg:hidden max-xl:[&:lang(ml)]:grid max-xl:[&:lang(ta)]:grid">
           <Menu className="size-6" aria-hidden />
         </button>
       </div>
 
       {/* <dialog> gives the phone menu its focus trap, Escape key and backdrop. */}
       <dialog ref={menu} aria-label="Menu" onClick={(e) => e.target === e.currentTarget && close()}
-        className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-[#0A0A0A] text-white lg:hidden">
+        className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-[#0A0A0A] text-white xl:hidden">
         <div className="flex min-h-[68px] items-center justify-between px-5">
           {logo}
           <button type="button" onClick={close} aria-label="Close navigation menu" className="grid size-11 place-items-center rounded-lg hover:bg-[#262626]"><X className="size-6" aria-hidden /></button>
