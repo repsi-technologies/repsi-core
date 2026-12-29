@@ -49,13 +49,16 @@
       },
       "branch_prices": null,
       "free_setup": false,
+      "setup_fee": {
+        "INR": 49900
+      },
       "priority_support": false
     },
     {
       "code": "growth_v2",
       "name": "Growth",
       "limits": {
-        "members": 500,
+        "members": -1,
         "trainers": 10,
         "staff": 10,
         "branches": 1
@@ -120,7 +123,8 @@
           }
         ]
       },
-      "free_setup": false,
+      "free_setup": true,
+      "setup_fee": null,
       "priority_support": false
     },
     {
@@ -193,6 +197,7 @@
         ]
       },
       "free_setup": true,
+      "setup_fee": null,
       "priority_support": true
     }
   ]

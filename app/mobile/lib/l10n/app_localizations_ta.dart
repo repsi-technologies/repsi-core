@@ -5158,7 +5158,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get coachPriceNote =>
-      '14 நாட்கள் இலவசம், பின்னர் 100 வாடிக்கையாளர்கள் வரை மாதம் ₹299 அல்லது \$19.';
+      '14 நாட்கள் இலவசம், பின்னர் 100 வாடிக்கையாளர்கள் வரை மாதம் ₹299 அல்லது \$19. அமைப்புக் கட்டணம் ₹499, ஒருமுறை மட்டும் (பெரிய திட்டங்களில் இலவசம்).';
 
   @override
   String get coachStartOwn =>

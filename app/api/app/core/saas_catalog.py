@@ -31,8 +31,10 @@ BRANCH_PRICES = {
                "EUR": ((4900, 49000), (3500, 35000)), "GBP": ((3900, 39000), (2900, 29000))},
 }
 MAX_EXTRA_BRANCHES = 199
-# On Pro, setting up the account and bringing in the member list is free.
-FREE_SETUP = ("pro_v2",)
+# Setting up the account and bringing in the member list: a one-time charge with the first payment, for a business
+# that has never paid Repsi before. Plans not listed here have free setup. Only rupees are decided so far.
+SETUP_CODE = "setup"
+SETUP_FEES = {"basic_v2": {"INR": 49900}}
 PRIORITY_SUPPORT = ("pro_v2",)
 
 # Pick-your-own plan (0.3.1 to 1.0.0): a smaller Basic plan plus the extras in ADDONS below. Retired.
@@ -55,7 +57,7 @@ PLANS = {
 # Limits: -1 = unlimited. For the plans on sale these are per branch: each extra branch adds them again.
 LIMITS = {
     "basic_v2": {"members": 100, "trainers": 2, "staff": 2, "branches": 1},
-    "growth_v2": {"members": 500, "trainers": 10, "staff": 10, "branches": 1},
+    "growth_v2": {"members": -1, "trainers": 10, "staff": 10, "branches": 1},
     "pro_v2": {"members": -1, "trainers": -1, "staff": -1, "branches": 1},
     # Raised from 50 members when the plans changed, so nobody pays the same for less.
     "flex": {"members": 100, "trainers": 3, "staff": 3, "branches": 1},
@@ -124,7 +126,8 @@ def plan_catalog() -> dict:
             "prices": {c: pair(TIER_PRICES[code][c]) for c in PRICE_CURRENCIES},
             "branch_prices": ({c: [pair(p) for p in BRANCH_PRICES[code][c]] for c in PRICE_CURRENCIES}
                               if code in BRANCH_PRICES else None),
-            "free_setup": code in FREE_SETUP, "priority_support": code in PRIORITY_SUPPORT,
+            "free_setup": code not in SETUP_FEES, "setup_fee": SETUP_FEES.get(code),
+            "priority_support": code in PRIORITY_SUPPORT,
         } for code in TIER_CODES],
     }
 

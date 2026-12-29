@@ -26,7 +26,7 @@ const DOES = [
 ];
 const FAQ = [
   { q: "Do I need a gym?", a: "No. You get your own space, with only the tools a trainer needs. If you also work at a gym that uses Repsi, you switch between the two in the same app." },
-  { q: "What does it cost?", a: "The Basic plan, with every feature included. The first 14 days are free and need no card." },
+  { q: "What does it cost?", a: "The Basic plan, with every feature included, plus a one-time setup fee with your first payment (₹499 in India). The first 14 days are free and need no card." },
   { q: "Are video calls inside the app?", a: "You use your own Google Meet or Zoom link. Clients tap Join on the session and the call opens." },
   { q: "What can my clients see?", a: "Their own plans, sessions, payments and messages with you. Never another client's." },
 ];
@@ -81,7 +81,7 @@ export function TrainerPage() {
         <div className="relative h-[320px] overflow-hidden rounded-xl sm:h-[420px]"><Image src="/images/gym/dumbbell.webp" alt="" fill sizes="(min-width: 1024px) 520px, 94vw" className="object-cover" style={{ objectPosition: "50% 20%" }} /></div>
         <div>
           <h2 className={H2}>{money(PLANS[0].prices[currency].monthly, currency)} a month</h2>
-          <p className="mt-4 text-lg">The Basic plan, with every feature and room for 100 clients. You can stop whenever you like.</p>
+          <p className="mt-4 text-lg">The Basic plan, with every feature and room for 100 clients. A one-time setup fee is added to your first payment. You can stop whenever you like.</p>
           <TrialButton label={t("home.start_trial", "Start free trial")} className="mt-7" />
         </div>
       </section>

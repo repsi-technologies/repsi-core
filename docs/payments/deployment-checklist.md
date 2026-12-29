@@ -13,6 +13,7 @@
 - [ ] Desktop: build on a machine with Rust (`cd app/desktop && npm run build`). Confirm "Renew in browser" opens the system browser and comes back signed in.
 - [ ] Android and iOS: confirm no prices or links appear. Review the store payment rules.
 
+- [ ] Buy Basic with a new business: ₹499 setup is its own line, once, and the next renewal does not have it.
 - [ ] Basic, Growth and Pro: buy Growth with two extra branches, move up to Pro mid-period (charged only for the days left), then down again (applies at the next renewal). A gym still on the old pick-your-own plan can renew it. The amount on Cashfree's page must match the one shown on `/pay`.
 
 ## 2. Production environment variables (names only; values never go in git)
@@ -26,7 +27,7 @@
 - [ ] Apply the backfill: `... --apply`. Re-run it to confirm `skipped_existing` equals the number of workspaces.
 
 ## 4. Turn it on
-- [ ] Shortcut for sections 3 and 4: on the server run `bash deploy/enable-billing.sh`. It asks for the Cashfree keys without showing them, checks them with Cashfree, takes a backup, syncs the plans, shows the backfill as a dry run, and switches billing on only after you type "yes". If the API does not come back healthy it restores the old settings. To check keys alone: `python -m scripts.check_cashfree`.
+- [ ] Shortcut for sections 3 and 4: on the server run `bash deploy/enable-billing.sh`. It asks for the Cashfree keys without showing them, checks them with Cashfree, takes a backup, syncs the plans, shows the backfill as a dry run, and switches billing on only after you type "yes". If the API does not come back healthy it restores the old settings. To check keys alone: `python -m scripts.check_cashfree`. Add `--order 9999999999` to also open a one-rupee payment page the way checkout does; it stays unpaid, and the reason is printed if Cashfree refuses.
 - [ ] Set `SAAS_BILLING_ENABLED=true` and restart the API and job runner.
 - [ ] Make sure cron runs `python -m scripts.run_jobs` every minute. Check that `saas_webhook_drain`, `saas_reconcile` and `saas_lifecycle` appear in `--list` and complete.
 - [ ] Do a ₹1 smoke test with an internal workspace and a founder override (`PUT /saas-billing/admin/workspaces/{id}/price-override`), or a low plan.

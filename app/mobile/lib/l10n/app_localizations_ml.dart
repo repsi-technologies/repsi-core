@@ -5126,7 +5126,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get coachPriceNote =>
-      '14 ദിവസം സൗജന്യം, പിന്നെ 100 ക്ലയന്റുകൾ വരെ മാസം ₹299 അല്ലെങ്കിൽ \$19.';
+      '14 ദിവസം സൗജന്യം, പിന്നെ 100 ക്ലയന്റുകൾ വരെ മാസം ₹299 അല്ലെങ്കിൽ \$19. സെറ്റപ്പ് ₹499, ഒരിക്കൽ മാത്രം (വലിയ പ്ലാനുകളിൽ സൗജന്യം).';
 
   @override
   String get coachStartOwn => 'സ്വന്തം ക്ലയന്റുകളെ പരിശീലിപ്പിക്കുക';

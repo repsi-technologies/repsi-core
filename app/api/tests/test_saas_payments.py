@@ -212,6 +212,22 @@ def test_phone_required_and_provider_failure_marks_order_failed(cf):
         assert "transactions are not enabled" in refusals(db, 1)[0]
 
 
+def test_the_cashfree_check_can_open_an_order_like_checkout_does(cf):
+    from scripts.check_cashfree import open_order
+    ok, message = open_order("9999999999")
+    assert ok and "sandbox" in message and "Nothing was charged" in message
+    (ref, sent), = cf.orders.items()
+    assert ref.startswith("repsi_check_") and sent["order_amount"] == 1.0 and sent["order_currency"] == "INR"
+    assert sent["order_meta"]["return_url"].startswith(settings.SAAS_CHECKOUT_URL)
+    assert ("GET", f"/pg/orders/{ref}/payments") in cf.calls  # and reads it back
+    assert "9999999999" not in message and f"session_{ref}" not in message
+    with TestingSessionLocal() as db:
+        assert db.query(SaasOrder).filter_by(order_ref=ref).count() == 0  # not a sale
+    cf.fail_create = True
+    ok, message = open_order("9999999999")
+    assert not ok and "transactions are not enabled" in message
+
+
 def test_a_providers_reason_never_keeps_a_phone_or_email():
     reply = httpx.Response(400, json={"code": "customer_details.customer_phone_invalid",
                                       "message": "customer_phone : invalid value: +91 98123-45678 for owner@gym.in"})

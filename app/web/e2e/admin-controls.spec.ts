@@ -77,18 +77,18 @@ test("a coupon made by the super admin takes money off at checkout", async ({ pa
   await expect(pay.getByRole("heading", { name: "Free trial" })).toBeVisible(); // signed in before leaving
   await pay.goto("/pay/subscribe");
   const plan = pay.getByRole("region", { name: "Your plan" });
-  await expect(plan.getByRole("button", { name: "Pay ₹299" })).toBeVisible();
+  await expect(plan.getByRole("button", { name: "Pay ₹798" })).toBeVisible();
   await plan.getByLabel("Coupon code").fill("nope123");
   await plan.getByRole("button", { name: "Apply" }).click();
   await expect(plan.getByText("This coupon code isn't valid.")).toBeVisible();
-  await expect(plan.getByRole("button", { name: "Pay ₹299" })).toBeVisible();
+  await expect(plan.getByRole("button", { name: "Pay ₹798" })).toBeVisible();
   await plan.getByLabel("Coupon code").fill("welcome50");
   await plan.getByRole("button", { name: "Apply" }).click();
   await expect(plan.getByText("Coupon WELCOME50")).toBeVisible();
-  await expect(plan.getByRole("button", { name: /Pay ₹(149\.50|150)/ })).toBeVisible();
+  await expect(plan.getByRole("button", { name: "Pay ₹399" })).toBeVisible();
   await shot(pay, "pay-coupon");
   await plan.getByRole("button", { name: "Remove" }).click();
-  await expect(plan.getByRole("button", { name: "Pay ₹299" })).toBeVisible();
+  await expect(plan.getByRole("button", { name: "Pay ₹798" })).toBeVisible();
   await context.close();
 });
 

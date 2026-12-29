@@ -63,4 +63,5 @@ jobs:
           ssh $OPTS -p "$VPS_PORT" "$VPS_USERNAME@$VPS_HOST" "mkdir -p $D"
           scp $OPTS -P "$VPS_PORT" Repsi-pwa.zip pwa.sh "$VPS_USERNAME@$VPS_HOST:$D/"
           ssh $OPTS -p "$VPS_PORT" "$VPS_USERNAME@$VPS_HOST" "bash $D/pwa.sh $D/Repsi-pwa.zip && rm -rf $D"
-          curl -fsS "https://my.repsi.app/release.txt?t=$(date +%s)"
+          # The web server may answer with an error for a moment while the new files go live.
+          curl -fsS --retry 6 --retry-delay 5 --retry-all-errors "https://my.repsi.app/release.txt?t=$(date +%s)"

@@ -149,7 +149,7 @@ def test_order_total_is_the_plan_plus_its_extra_branches(cf):
 def test_sizes_are_per_branch(cf):
     gym = _gym()
     _paid(cf, gym, "growth_v2", 2, cycle="annual")
-    assert _ents(gym)["limits"] == {"members": 1500, "trainers": 30, "staff": 30, "branches": 3}
+    assert _ents(gym)["limits"] == {"members": -1, "trainers": 30, "staff": 30, "branches": 3}
     other = _gym("+919812345679")
     _paid(cf, other, "pro_v2", 1)
     assert _ents(other)["limits"] == {"members": -1, "trainers": -1, "staff": -1, "branches": 2}
@@ -157,7 +157,7 @@ def test_sizes_are_per_branch(cf):
 
 def test_amount_in_the_request_is_ignored(cf):
     res = _buy(_gym(), "basic_v2", amount_minor=100, line_items=[])
-    assert res.json()["amount_minor"] == 29900
+    assert res.json()["amount_minor"] == 29900 + 49900  # the plan and the one-time setup
 
 
 @pytest.mark.parametrize("plan,addons,code", [
@@ -194,6 +194,84 @@ def test_plan_must_cover_current_usage(cf, monkeypatch):
     assert _buy(gym, "basic_v2").json()["detail"]["error_code"] == "USAGE_EXCEEDS_PLAN"
     assert _quote(gym, "growth_v2").json()["over_limits"] == []
     assert _buy(gym, "growth_v2").status_code == 201
+
+
+def test_growth_has_any_number_of_members_but_ten_trainers(cf, monkeypatch):
+    gym = _gym()
+    _usage(monkeypatch, members=25_000, trainers=10, staff=10)
+    assert _quote(gym, "growth_v2").json()["over_limits"] == []
+    _usage(monkeypatch, members=25_000, trainers=11, staff=10)
+    assert _quote(gym, "growth_v2").json()["over_limits"] == ["trainers"]
+    assert _quote(gym, "growth_v2", 1).json()["over_limits"] == []  # a second branch brings ten more
+    assert _quote(gym, "pro_v2").json()["over_limits"] == []
+
+
+# --- one-time setup on Basic ---------------------------------------------------------------------
+
+SETUP = ("setup", 1, 49900)
+
+
+def _lines(q):
+    return [(i["code"], i["qty"], i["amount_minor"]) for i in q["line_items"]]
+
+
+@pytest.mark.parametrize("cycle,price", [("monthly", 29900), ("annual", 299900)])
+def test_the_first_basic_payment_includes_setup_once(cf, cycle, price):
+    gym = _gym()
+    q = _quote(gym, "basic_v2", cycle=cycle).json()
+    assert _lines(q) == [("basic_v2", 1, price), SETUP]
+    assert q["amount_minor"] == price + 49900 and q["recurring_minor"] == price
+    done = _paid(cf, gym, "basic_v2", cycle=cycle)
+    assert done["amount_minor"] == price + 49900 and not done["needs_review"]
+    assert cf.orders[done["order_ref"]]["order_amount"] == (price + 49900) / 100  # what Cashfree collects
+    inv = client.get(f"{API}/invoices", headers=gym.headers["OWNER"]).json()[0]
+    assert [i["name"] for i in inv["line_items"]] == ["Basic plan", "One-time setup"]
+    # Never again: not when renewing early, and not when coming back after the plan ran out.
+    assert _lines(_quote(gym, "basic_v2", cycle=cycle).json()) == [("basic_v2", 1, price)]
+    _set(gym, status="read_only", paid_until=datetime.now(UTC) - timedelta(days=30))
+    back = _quote(gym, "basic_v2", cycle=cycle).json()
+    assert back["kind"] == "new" and _lines(back) == [("basic_v2", 1, price)]
+
+
+def test_an_unpaid_order_does_not_use_up_setup(cf):
+    gym = _gym()
+    assert _buy(gym, "basic_v2").status_code == 201  # opened, never paid
+    assert SETUP in _lines(_quote(gym, "basic_v2").json())
+
+
+def test_setup_paid_twice_from_two_open_checkouts_is_flagged(cf):
+    gym = _gym()
+    first, second = (_buy(gym, "basic_v2").json()["order_ref"] for _ in range(2))
+    for ref in (first, second):
+        cf.pay(ref)
+        client.get(f"{API}/orders/{ref}", headers=gym.headers["OWNER"])
+    with TestingSessionLocal() as db:
+        flags = {o.order_ref: o.needs_review for o in db.query(SaasOrder).filter(SaasOrder.order_ref.in_([first, second]))}
+        assert flags == {first: False, second: True}
+        assert db.query(SaasAudit).filter_by(entity="order", action="setup_paid_twice").count() >= 1
+
+
+@pytest.mark.parametrize("plan,price", [("growth_v2", 49900), ("pro_v2", 99900)])
+def test_growth_and_pro_have_free_setup(cf, plan, price):
+    gym = _gym()
+    assert _lines(_quote(gym, plan).json()) == [(plan, 1, price)]
+    _paid(cf, gym, plan)
+    _set(gym, status="read_only", paid_until=datetime.now(UTC) - timedelta(days=1))
+    assert SETUP not in _lines(_quote(gym, "basic_v2").json())  # already a customer
+
+
+def test_a_gym_already_on_a_plan_pays_no_setup_for_basic(cf):
+    gym = _gym()
+    _on(gym, "flex", days=-20)
+    _set(gym, status="read_only")
+    assert SETUP not in _lines(_quote(gym, "basic_v2").json())
+
+
+def test_moving_up_from_basic_is_not_charged_or_credited_for_setup(cf):
+    gym = _gym()
+    _paid(cf, gym, "basic_v2")
+    _half_used(gym)
+    assert 9600 <= _quote(gym, "growth_v2").json()["amount_minor"] <= 10800  # half of 499 - 299
 
 
 # --- changing plan mid-period --------------------------------------------------------------------
@@ -333,7 +411,7 @@ def test_trial_has_growth_sizes(cf):
     gym = _gym()
     with TestingSessionLocal() as db:
         ents = entitlements_for(db, saas_billing.get_or_create_subscription(db, gym.id))
-    assert ents["plan_code"] == "growth_v2" and ents["limits"]["members"] == 500
+    assert ents["plan_code"] == "growth_v2" and ents["limits"]["members"] == -1
 
 
 def test_nothing_is_locked_while_online_billing_is_off():

@@ -9094,7 +9094,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachPriceNote.
   ///
   /// In en, this message translates to:
-  /// **'Free for 14 days, then ₹299 or \$19 a month for up to 100 clients.'**
+  /// **'Free for 14 days, then ₹299 or \$19 a month for up to 100 clients, plus ₹499 setup once (free on bigger plans).'**
   String get coachPriceNote;
 
   /// No description provided for @coachStartOwn.

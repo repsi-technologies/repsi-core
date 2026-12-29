@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/app_version.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -95,7 +96,8 @@ class _CoachSetupViewState extends ConsumerState<CoachSetupView> {
         if (_error != null) SheetError(_error!),
         RepsiButton(text: l.coachFinish, isFullWidth: true, isLoading: _busy, onPressed: _busy ? null : _save),
         const SizedBox(height: 12),
-        Text(l.coachPriceNote, textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: p.textSecondary)),
+        // Google Play: prices for plans bought elsewhere stay out of the app.
+        if (!isPlayStoreBuild) Text(l.coachPriceNote, textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: p.textSecondary)),
       ]),
     );
   }

@@ -32,7 +32,7 @@ export const HOME_FAQS: HomeFaq[] = [
     id: "pricing",
     question: "How much does Repsi cost?",
     answer:
-      "Basic is ₹299 or $19 a month for up to 100 members. Growth is ₹499 or $39 for up to 500, and Pro is ₹999 or $79 with no limit. Every plan has every feature, paying yearly costs less, and the first 14 days are free. Prices in euros and pounds are on the pricing page.",
+      "Basic is ₹299 or $19 a month for up to 100 members, plus a one-time setup fee (₹499 in India). Growth is ₹499 or $39 with unlimited members, up to 10 trainers and free setup. Pro is ₹999 or $79 with no limits. Every plan has every feature, paying yearly costs less, and the first 14 days are free. Prices in euros and pounds are on the pricing page.",
   },
   {
     id: "mobile",

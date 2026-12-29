@@ -20,6 +20,8 @@ export interface Plan {
   /** Each extra branch: the first `branch_step` of them, then every one after. Null: one branch only. */
   branch_prices: Record<Currency, [Prices, Prices]> | null;
   free_setup: boolean;
+  /** Paid once, with a business's first payment, where a price is set. Null: setup is free. */
+  setup_fee: Partial<Record<Currency, number>> | null;
   priority_support: boolean;
 }
 

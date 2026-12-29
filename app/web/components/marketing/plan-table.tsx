@@ -39,7 +39,7 @@ export function CurrencySelect({ value, onChange }: { value: Currency; onChange:
   );
 }
 
-/** "500 members", "Unlimited trainers"… */
+/** "100 members", "Unlimited trainers"… */
 export function usePlanLines() {
   const { t } = useTranslation();
   return (plan: Plan, branches = 1) => {
@@ -60,7 +60,9 @@ export function PlanTable({ cycle, currency }: { cycle: PlanCycle; currency: Cur
         const rows = [
           ...lines(plan),
           plan.branch_prices ? t("plans.branches_any", "Any number of branches") : t("plans.branches_one", "1 branch"),
-          plan.free_setup ? t("plans.setup_free", "Setup and member import free") : t("plans.setup_paid", "Setup and member import optional, paid"),
+          plan.free_setup ? t("plans.setup_free", "Setup and member import free")
+            : plan.setup_fee?.[currency] ? t("plans.setup_fee", "{price} setup, paid once", { price: money(plan.setup_fee[currency], currency) })
+              : t("plans.setup_once", "Setup fee, paid once"),
           plan.priority_support ? t("plans.support_first", "Priority support: we answer you first") : t("plans.support", "Support by WhatsApp and email"),
         ];
         return (

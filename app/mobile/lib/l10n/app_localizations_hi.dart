@@ -5078,7 +5078,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get coachPriceNote =>
-      '14 दिन मुफ़्त, फिर 100 क्लाइंट तक ₹299 या \$19 महीना।';
+      '14 दिन मुफ़्त, फिर 100 क्लाइंट तक ₹299 या \$19 महीना। सेटअप ₹499, सिर्फ़ एक बार (बड़े प्लान में मुफ़्त)।';
 
   @override
   String get coachStartOwn => 'अपने क्लाइंट को ट्रेनिंग दें';
