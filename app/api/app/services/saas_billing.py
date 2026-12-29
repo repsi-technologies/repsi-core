@@ -382,8 +382,7 @@ def set_plan(db: Session, workspace_id: str, plan_code: str, cycle: str, *, acto
     plan = db.query(SaasPlan).filter_by(code=plan_code, is_active=True).first()
     if plan is None or plan_code not in cat.TIER_CODES:
         raise BillingError(409, "PLAN_RETIRED", "That plan is no longer sold. Choose Basic, Growth or Pro.")
-    sub_id = get_or_create_subscription(db, workspace_id, now).id
-    sub = db.query(SaasSubscription).filter_by(id=sub_id).populate_existing().with_for_update().one()
+    sub = _locked(db, workspace_id, now)
     if sub.status == "suspended":
         raise BillingError(409, "SUSPENDED", "This business is suspended. Restore it before changing its plan.")
     if sub.is_complimentary and sub.paid_until is None:
@@ -426,6 +425,90 @@ def set_plan(db: Session, workspace_id: str, plan_code: str, cycle: str, *, acto
     return sub
 
 
+def _locked(db: Session, workspace_id: str, now: datetime) -> SaasSubscription:
+    sub_id = get_or_create_subscription(db, workspace_id, now).id
+    return db.query(SaasSubscription).filter_by(id=sub_id).populate_existing().with_for_update().one()
+
+
+def suspend(db: Session, workspace_id: str, *, actor: str, reason: str, now: Optional[datetime] = None) -> SaasSubscription:
+    """Super admin only: makes a business read-only whatever it has paid for, until `restore`."""
+    sub = _locked(db, workspace_id, as_utc(now) or datetime.now(timezone.utc))
+    if not transition(db, "subscription", sub, "suspended", actor=actor, reason=reason):
+        raise BillingError(409, "ALREADY_SUSPENDED", "This business is already suspended.")
+    db.commit()
+    return sub
+
+
+def restore(db: Session, workspace_id: str, *, actor: str, reason: str, now: Optional[datetime] = None) -> SaasSubscription:
+    """Super admin only: ends a suspension. The business goes back to whatever its dates still give it."""
+    from app.core.config import settings
+
+    now = as_utc(now) or datetime.now(timezone.utc)
+    sub = _locked(db, workspace_id, now)
+    if sub.status != "suspended":
+        raise BillingError(409, "NOT_SUSPENDED", "This business isn't suspended.")
+    paid_until, trial_end = as_utc(sub.paid_until), as_utc(sub.trial_ends_at)
+    grace_end = paid_until + timedelta(days=settings.SAAS_GRACE_DAYS) if paid_until else None
+    renews = not sub.is_complimentary and not sub.cancel_at_period_end
+    if (paid_until and paid_until > now) or (sub.is_complimentary and paid_until is None):
+        to = "active"
+    elif grace_end and grace_end > now and renews:
+        to = "grace"
+        sub.grace_ends_at = grace_end
+    elif paid_until is None and trial_end and trial_end > now:
+        to = "trialing"
+    else:
+        to = "read_only"
+    sub.read_only_since = (sub.read_only_since or now) if to == "read_only" else None
+    transition(db, "subscription", sub, to, actor=actor, reason=reason)
+    db.commit()
+    return sub
+
+
+def give_free_days(db: Session, workspace_id: str, days: int, *, actor: str, reason: str,
+                   now: Optional[datetime] = None) -> SaasSubscription:
+    """Super admin only: free days on the plan a business has, added after the days it still has. A business with
+    a paid plan running stays a paying customer with a later end date; any other is free until the days end."""
+    now = as_utc(now) or datetime.now(timezone.utc)
+    sub = _locked(db, workspace_id, now)
+    if sub.status == "suspended":
+        raise BillingError(409, "SUSPENDED", "This business is suspended. Restore it before giving it free access.")
+    if sub.is_complimentary and sub.paid_until is None:
+        raise BillingError(409, "LIFETIME_FREE", "This business is already free for life.")
+    before = as_utc(sub.trial_ends_at if sub.status == "trialing" else sub.paid_until)
+    paying = sub.status == "active" and not sub.is_complimentary and before is not None and before > now
+    if not paying:
+        sub.plan_id = effective_plan(db, sub).id
+        sub.is_complimentary = True
+        sub.cancel_at_period_end, sub.cancel_requested_at = False, None
+        sub.pending_plan_id = sub.pending_billing_cycle = sub.pending_addons = None
+    sub.paid_until = max(now, before or now) + timedelta(days=days)
+    sub.grace_ends_at = sub.read_only_since = None
+    if not transition(db, "subscription", sub, "active", actor=actor, reason=reason):
+        sub.version = (sub.version or 0) + 1
+    audit(db, "subscription", sub, "free_days_given", actor=actor, reason=reason,
+          meta={"days": days, "from": before.isoformat() if before else None, "to": sub.paid_until.isoformat()})
+    db.commit()
+    return sub
+
+
+def set_custom_limits(db: Session, workspace_id: str, limits: dict, *, actor: str, reason: str) -> SaasSubscription:
+    """Super admin only: replaces a business's own higher limits. An empty dict goes back to the plan's."""
+    sub = _locked(db, workspace_id, datetime.now(timezone.utc))
+    ents = entitlements_for(db, sub)
+    for key, value in limits.items():
+        cap = ents["plan_limits"][key]
+        if cap < 0 or value <= cap:
+            raise BillingError(409, "LIMIT_NOT_HIGHER", f"{ents['plan_name']} already allows {'any number of' if cap < 0 else cap} {key}. "
+                                                        "Give a higher number or leave it blank.")
+    before = sub.custom_limits
+    sub.custom_limits = limits or None
+    sub.version = (sub.version or 0) + 1
+    audit(db, "subscription", sub, "limits_set_by_admin", actor=actor, reason=reason, meta={"from": before, "to": sub.custom_limits})
+    db.commit()
+    return sub
+
+
 # What the control center calls each state (its filters predate this table).
 _ADMIN_STATUS = {"read_only": "expired", "grace": "grace_period"}
 
@@ -435,7 +518,8 @@ def admin_summary(db: Session, sub: SaasSubscription) -> dict:
     ents = entitlements_for(db, sub)
     return {"plan_code": ents["plan_code"], "plan_name": ents["plan_name"], "status": _ADMIN_STATUS.get(sub.status, sub.status),
             "billing_cycle": sub.billing_cycle, "trial_end": as_utc(sub.trial_ends_at), "period_end": as_utc(sub.paid_until),
-            "is_complimentary": bool(sub.is_complimentary), "limits": ents["limits"]}
+            "is_complimentary": bool(sub.is_complimentary), "limits": ents["limits"], "plan_limits": ents["plan_limits"],
+            "custom_limits": sub.custom_limits or {}}
 
 
 def saas_subscription_if_enabled(db: Session, workspace_id: Optional[str]) -> Optional[SaasSubscription]:
@@ -476,7 +560,15 @@ def entitlements_for(db: Session, sub: SaasSubscription) -> dict:
         # The plan's sizes are per branch.
         branches = 1 + int((sub.addons or {}).get("branch", 0))
         ents["limits"] = {k: v if v < 0 else v * branches for k, v in ents["limits"].items()}
+    ents["plan_limits"] = ents["limits"]
+    ents["limits"] = raise_limits(ents["limits"], sub.custom_limits)
     return ents
+
+
+def raise_limits(limits: dict, custom: Optional[dict]) -> dict:
+    """The plan's limits with a business's own higher ones. A bigger plan is never held back by an older custom limit."""
+    custom = custom or {}
+    return {k: v if v < 0 else max(v, custom.get(k, v)) for k, v in limits.items()}
 
 
 def apply_addons(ents: dict, addons: Optional[dict]) -> dict:
@@ -540,7 +632,10 @@ def read_only_refusal(db: Session, workspace_id: Optional[str], method: str, pat
     return {
         "error_code": "SUBSCRIPTION_READ_ONLY",
         "status": sub.status,
-        "message": "Your Repsi plan isn't active, so you can look but not change things. Check-ins, member "
+        "message": "Repsi has suspended this business, so you can look but not change things. Check-ins, member "
+                   "payments and exports still work. The owner can write to contact@repsi.app."
+        if sub.status == "suspended" else
+                   "Your Repsi plan isn't active, so you can look but not change things. Check-ins, member "
                    "payments and exports still work. The owner can choose a plan at repsi.app/pay to continue.",
     }
 

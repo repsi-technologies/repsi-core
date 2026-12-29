@@ -3413,6 +3413,8 @@ export const repsiApi = {
       member_limit: g.usage?.members?.unlimited ? -1 : g.usage?.members?.limit,
       active_trainers_count: g.usage?.trainers?.current ?? 0,
       trainer_limit: g.usage?.trainers?.unlimited ? -1 : g.usage?.trainers?.limit,
+      plan_limits: g.subscription?.plan_limits,
+      custom_limits: g.subscription?.custom_limits,
     }));
   },
 
@@ -3471,7 +3473,7 @@ export const repsiApi = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || "Failed to grant complimentary access");
+      throw new Error(typeof err.detail === "string" ? err.detail : "Check the days and the reason, then try again.");
     }
     return await res.json();
   },
@@ -3487,7 +3489,7 @@ export const repsiApi = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || "Failed to set gym overrides");
+      throw new Error(typeof err.detail === "string" ? err.detail : "Check the limits and the reason, then try again.");
     }
     return await res.json();
   },
@@ -3503,7 +3505,7 @@ export const repsiApi = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || "Failed to update subscription status");
+      throw new Error(typeof err.detail === "string" ? err.detail : "Give a reason, then try again.");
     }
     return await res.json();
   },

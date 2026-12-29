@@ -92,28 +92,6 @@ test("a coupon made by the super admin takes money off at checkout", async ({ pa
   await context.close();
 });
 
-test("the subscriptions page names every gym, finds one, gives free access for good and keeps the history", async ({ page, request }) => {
-  await openAdmin(page, request);
-  await page.goto("/superadmin/subscriptions");
-  const row = (slug: string) => page.getByRole("row").filter({ hasText: `/${slug}` });
-  await expect(row(seed().alpha)).toContainText(/Members: \d+ \/ (\d+|Unlimited)/);
-  await expect(row(seed().beta)).toBeVisible();
-
-  await page.getByPlaceholder(/Search by gym name/).fill(seed().beta);
-  await page.keyboard.press("Enter");
-  await expect(row(seed().alpha)).toHaveCount(0);
-  await expect(row(seed().beta)).toBeVisible();
-
-  const admin = bearer(await apiToken(request, seed().accounts.superadmin));
-  const id = await gymId(request, "other_owner");
-  const free = await request.post(`${API}/superadmin/subscriptions/gyms/${id}/complimentary`, { headers: admin, data: { is_indefinite: true, reason: "Partner gym" } });
-  expect(free.status(), await free.text()).toBe(200);
-  await page.reload();
-  await row(seed().beta).getByRole("button").last().click();
-  await expect(page.getByText("Partner gym")).toBeVisible();
-  await shot(page, "admin-subscriptions");
-});
-
 test("changing a plan changes what the business really has", async ({ page, request }) => {
   await openAdmin(page, request);
   await page.goto("/superadmin/subscriptions");
@@ -145,6 +123,74 @@ test("changing a plan changes what the business really has", async ({ page, requ
   await expect(dialog.getByRole("alert")).toContainText("already on Pro");
   await page.setViewportSize({ width: 390, height: 800 });
   await shot(page, "admin-change-plan-phone");
+});
+
+test("limits, free days, suspend and restore change what the business really has", async ({ page, request }) => {
+  const admin = bearer(await apiToken(request, seed().accounts.superadmin));
+  const owner = bearer(await apiToken(request, seed().accounts.other_owner));
+  const id = await gymId(request, "other_owner");
+  const basic = await request.post(`${API}/superadmin/subscriptions/gyms/${id}/change-plan`, { headers: admin, data: { plan_code: "basic_v2", reason: "Smaller plan" } });
+  expect(basic.status(), await basic.text()).toBe(200);
+  const addPlan = async (name: string) => (await request.post(`${API}/memberships/plans`, { headers: owner, data: { name, price: 500, duration_days: 30 } })).status();
+
+  await openAdmin(page, request);
+  await page.goto("/superadmin/subscriptions");
+  const row = page.getByRole("row").filter({ hasText: `/${seed().beta}` });
+  const dialog = page.getByRole("dialog");
+  const press = async (button: string) => {
+    const said = new Promise<string>((resolve) => page.once("dialog", async (d) => { resolve(d.message()); await d.accept(); }));
+    await dialog.getByRole("button", { name: button, exact: true }).click();
+    return said;
+  };
+
+  await row.getByTitle("Limits").click();
+  await dialog.getByLabel("Members").fill("150");
+  await dialog.getByLabel("Reason").fill("Agreed 50 more");
+  await shot(page, "admin-limits");
+  expect(await press("Save limits")).toContain("Limits saved");
+  await expect(row).toContainText("/ 150");
+
+  await row.getByTitle("Free access").click();
+  await dialog.getByLabel("Free days").fill("30");
+  await dialog.getByLabel("Reason").fill("Sorry for the delay");
+  await expect(dialog.getByText(/keeps its paid plan/)).toBeVisible();
+  await shot(page, "admin-free-days");
+  expect(await press("Give free access")).toMatch(/has Basic until \d+ \w+ \d{4}\./);
+
+  await row.getByTitle("Suspend").click();
+  await dialog.getByLabel("Reason").fill("Payment disputed");
+  await shot(page, "admin-suspend");
+  expect(await press("Suspend")).toContain("Suspended.");
+  await expect(row.getByText("suspended")).toBeVisible();
+  expect(await addPlan("While suspended")).toBe(402);
+
+  await row.getByTitle("Restore").click();
+  await dialog.getByLabel("Reason").fill("Settled");
+  expect(await press("Restore")).toContain("It is back on Basic.");
+  await expect(row.getByText("suspended")).toHaveCount(0);
+  expect([200, 201]).toContain(await addPlan("After restoring"));
+});
+
+test("the subscriptions page names every gym, finds one, gives free access for good and keeps the history", async ({ page, request }) => {
+  await openAdmin(page, request);
+  await page.goto("/superadmin/subscriptions");
+  const row = (slug: string) => page.getByRole("row").filter({ hasText: `/${slug}` });
+  await expect(row(seed().alpha)).toContainText(/Members: \d+ \/ (\d+|Unlimited)/);
+  await expect(row(seed().beta)).toBeVisible();
+
+  await page.getByPlaceholder(/Search by gym name/).fill(seed().beta);
+  await page.keyboard.press("Enter");
+  await expect(row(seed().alpha)).toHaveCount(0);
+  await expect(row(seed().beta)).toBeVisible();
+
+  const admin = bearer(await apiToken(request, seed().accounts.superadmin));
+  const id = await gymId(request, "other_owner");
+  const free = await request.post(`${API}/superadmin/subscriptions/gyms/${id}/complimentary`, { headers: admin, data: { is_indefinite: true, reason: "Partner gym" } });
+  expect(free.status(), await free.text()).toBe(200);
+  await page.reload();
+  await row(seed().beta).getByRole("button").last().click();
+  await expect(page.getByText("Lifetime free: Partner gym", { exact: true })).toBeVisible();
+  await shot(page, "admin-subscriptions");
 });
 
 test("an AI answer a member reports is reviewed in the support center", async ({ page, request }) => {

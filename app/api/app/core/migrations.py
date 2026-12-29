@@ -462,7 +462,9 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("weekly_schedule_json", "TEXT"),
     ])
     # Pick-your-own plans (0.3.1): extras on the subscription and a snapshot on each order.
-    _add_missing_columns(conn, inspector, "saas_subscription", [("addons", "JSON"), ("pending_addons", "JSON")])
+    _add_missing_columns(conn, inspector, "saas_subscription", [
+        ("addons", "JSON"), ("pending_addons", "JSON"), ("custom_limits", "JSON"),
+    ])
     _add_missing_columns(conn, inspector, "saas_order", [
         ("addons", "JSON"), ("next_addons", "JSON"), ("line_items", "JSON"),
     ])

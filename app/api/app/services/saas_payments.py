@@ -176,7 +176,8 @@ def usage_over_limits(db: Session, workspace_id: str, plan: SaasPlan, addons: Op
     from app.services.billing import BillingService
 
     usage = BillingService.get_workspace_usage(db, workspace_id)
-    limits = entitlements_for(db, SaasSubscription(plan_id=plan.id, status="active", addons=addons))["limits"]
+    own = db.query(SaasSubscription.custom_limits).filter_by(workspace_id=workspace_id).scalar()  # agreed with a super admin
+    limits = entitlements_for(db, SaasSubscription(plan_id=plan.id, status="active", addons=addons, custom_limits=own))["limits"]
     return sorted(k for k, cap in limits.items() if cap >= 0 and usage.get(k, {}).get("current", 0) > cap)
 
 

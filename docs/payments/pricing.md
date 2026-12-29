@@ -101,3 +101,12 @@ Super admin → Gym subscriptions → Plan puts a business on Basic, Growth or P
 - Days already paid for are kept. A month or a year is added only when nothing is paid for now, or when "Add more paid time" is ticked.
 - It records no payment, invoice or revenue, and the business pays no setup fee later.
 - Refused: a plan too small for its members, trainers, staff or branches; a suspended business; one that is free for life.
+
+The other buttons on that page change the same subscription (`suspend`, `restore`, `give_free_days`, `set_custom_limits`):
+
+- **Suspend** makes a business read-only: people can look, and check-ins, member payments and exports still work. Paid and trial
+  days keep running. **Restore** gives back only what those dates still allow.
+- **Free access** adds days after the ones a business still has. A paying business stays a paying one with a later end date; any
+  other is free until the days end, then read-only. "Free for life" is the same as on the business's own page.
+- **Limits** can only raise the plan's limits (`saas_subscription.custom_limits`), so a bigger plan is never held back by them.
+  Limits, suspensions and free access saved before December 2026 on the older record never took effect and still don't.
