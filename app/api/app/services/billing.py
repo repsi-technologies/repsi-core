@@ -636,10 +636,10 @@ class BillingService:
         return bool(effective_features.get(feature_key, False))
 
     @staticmethod
-    def get_workspace_usage(db: Session, workspace_id: str) -> Dict[str, Any]:
-        """Calculates live resource usage vs resolved effective limits."""
-        sub = BillingService.get_or_create_workspace_subscription(db, workspace_id)
-        limits = BillingService.get_effective_limits(db, workspace_id)
+    def get_workspace_usage(db: Session, workspace_id: str, plan_limits: Optional[Dict[str, int]] = None) -> Dict[str, Any]:
+        """Calculates live resource usage vs resolved effective limits, or vs `plan_limits` (members, trainers...)."""
+        limits = ({f"max_{k}": v for k, v in plan_limits.items()} if plan_limits
+                  else BillingService.get_effective_limits(db, workspace_id))
 
         # Active members only (excludes archived, inactive, and deleted)
         active_members_count = (
@@ -789,6 +789,33 @@ class BillingService:
             db, workspace_id, actor_user_id, "trial_extension", old_str, new_str, reason
         )
         return sub
+
+    @staticmethod
+    def set_plan(db: Session, workspace_id: str, plan_code: str, billing_cycle: str, actor_user_id: str, reason: str,
+                 add_period: bool = False):
+        """Super admin: changes the plan a business really has (saas_billing.set_plan) and keeps this older record
+        in step, because the trial emails and the subscription history still read it."""
+        from app.services import saas_billing
+
+        old = BillingService.get_or_create_workspace_subscription(db, workspace_id)
+        was = saas_billing.admin_summary(db, saas_billing.get_or_create_subscription(db, workspace_id))
+        saas = saas_billing.set_plan(db, workspace_id, plan_code, billing_cycle, actor=actor_user_id, reason=reason, add_period=add_period)
+        now = saas_billing.admin_summary(db, saas)
+
+        same_name = db.query(SubscriptionPlan).filter(func.lower(SubscriptionPlan.name) == now["plan_name"].lower()).first()
+        if same_name:
+            old.plan_id = same_name.id
+        old.status = SubscriptionStatus.ACTIVE
+        old.billing_cycle = BillingCycle.ANNUAL if saas.billing_cycle == "annual" else BillingCycle.MONTHLY
+        old.current_period_end = now["period_end"]
+        old.is_complimentary, old.complimentary_until = now["is_complimentary"], None
+        db.commit()
+        invalidate_entitlements(workspace_id)
+
+        def line(s):
+            return f"{s['plan_name']}, {s['status']}" + (f", paid until {s['period_end']:%d %b %Y}" if s["period_end"] else "")
+        BillingService.log_subscription_audit(db, workspace_id, actor_user_id, "plan_change", line(was), line(now), reason)
+        return saas
 
     @staticmethod
     def validate_plan_change(

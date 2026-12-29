@@ -92,3 +92,12 @@ Auth, attendance and check-ins, member payment records and payment-proof review,
 
 ## Refunds
 Refunds are issued from the Cashfree dashboard only. The 7-day refund window applies to 6-month and annual plans, subject to the published terms. REPSI records refunds from verified webhooks.
+
+## Changing a plan by hand
+
+Super admin → Gym subscriptions → Plan puts a business on Basic, Growth or Pro, for example after a bank transfer
+(`saas_billing.set_plan`). It changes the subscription that really limits the business and writes the reason to its history.
+
+- Days already paid for are kept. A month or a year is added only when nothing is paid for now, or when "Add more paid time" is ticked.
+- It records no payment, invoice or revenue, and the business pays no setup fee later.
+- Refused: a plan too small for its members, trainers, staff or branches; a suspended business; one that is free for life.

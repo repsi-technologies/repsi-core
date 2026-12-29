@@ -174,6 +174,8 @@ def get_workspace_billing(
 
     from app.models.billing import BillingInvoice, SubscriptionPayment
     from app.services.billing import BillingService
+    from app.services.saas_billing import admin_summary, saas_subscription_if_enabled
+    from app.services.saas_payments import plan_price
 
     sub = BillingService.get_or_create_workspace_subscription(db, ws.id)
     plan = sub.plan
@@ -181,6 +183,17 @@ def get_workspace_billing(
     usage = BillingService.get_workspace_usage(db, ws.id)
     status_value = sub.status.value if hasattr(sub.status, "value") else str(sub.status)
     annual = str(getattr(sub.billing_cycle, "value", sub.billing_cycle)).lower() == "annual"
+    code, name, price = plan.code, plan.name, plan.annual_price_inr if annual else plan.monthly_price_inr
+    ends, trial_end = sub.current_period_end, sub.trial_ends_at or sub.trial_end
+    free, cancels = bool(sub.is_complimentary), bool(sub.cancel_at_period_end)
+    saas = saas_subscription_if_enabled(db, ws.id)
+    if saas is not None:  # the plan that really applies; the record above is the older one
+        live = admin_summary(db, saas)
+        limits = {f"max_{k}": v for k, v in live["limits"].items()}
+        code, name, status_value = live["plan_code"], live["plan_name"], live["status"]
+        annual, price = live["billing_cycle"] == "annual", plan_price(db, saas)
+        ends, trial_end, free = live["period_end"], live["trial_end"], live["is_complimentary"]
+        cancels = bool(saas.cancel_at_period_end)
 
     def meter(current: int, limit: Optional[int]) -> dict:
         unlimited = limit is None or limit < 0
@@ -198,16 +211,16 @@ def get_workspace_billing(
     pay_status = lambda p: p.status.value if hasattr(p.status, "value") else str(p.status)  # noqa: E731
     return {
         "plan": {
-            "id": plan.code,
-            "name": plan.name,
-            "price_inr": plan.annual_price_inr if annual else plan.monthly_price_inr,
+            "id": code,
+            "name": name,
+            "price_inr": price,
             "currency": sub.currency or "INR",
             "interval": "year" if annual else "month",
             "status": status_value,
-            "next_billing_date": sub.current_period_end.date().isoformat() if sub.current_period_end else None,
-            "trial_ends_at": (sub.trial_ends_at or sub.trial_end).isoformat() if (sub.trial_ends_at or sub.trial_end) else None,
-            "is_complimentary": bool(sub.is_complimentary),
-            "cancel_at_period_end": bool(sub.cancel_at_period_end),
+            "next_billing_date": ends.date().isoformat() if ends else None,
+            "trial_ends_at": trial_end.isoformat() if trial_end else None,
+            "is_complimentary": free,
+            "cancel_at_period_end": cancels,
         },
         "usage": {
             "members": meter(count("members"), limits.get("max_members")),
