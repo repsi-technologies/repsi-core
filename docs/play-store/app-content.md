@@ -13,10 +13,17 @@ Read each answer before you submit it. You are the one declaring it to Google. T
 | Health apps | Activity and fitness, nutrition and weight management. Not a medical device |
 | Advertising ID | No |
 
-## Reviewer login
-Use a demo account that signs in with **email and password**, because reviewers can't receive your WhatsApp codes. The demo gym fits: see
-"Demo gym" in [`RUNBOOK_OPERATIONS.md`](../RUNBOOK_OPERATIONS.md). Type the login into Play Console yourself. In the instructions write:
-"Tap Email and password, then sign in. REPSI also works without a gym: sign up, then choose Track my fitness."
+## Reviewer logins
+Google's reviewers can't create accounts or receive WhatsApp codes, so give them two logins that use an **email and password**. Type both into
+Play Console yourself (App content, Sign-in details) and keep them working: Google uses them for every update.
+
+1. **Personal account (no gym).** Sign up in the app for personal fitness with an email that isn't used anywhere else. It opens activity
+   recording, food log, AI coach, health data and Shop. Guidance: "On the sign-in screen tap Email, then enter these details. No code and no gym
+   are needed. If a bar asks to verify the email, close it with X. Home has every personal feature: Start walk records a walk with location, and
+   there are Log food, AI coach, Health data and Shop."
+2. **Business owner (demo gym).** See "Sales demo gym" in [`RUNBOOK_OPERATIONS.md`](../RUNBOOK_OPERATIONS.md). Guidance: "On the sign-in screen tap
+   Email, then enter these details. This is a sample gym with made-up members, so messages are not sent, and account, billing and team changes
+   are switched off. To try deleting an account, use the personal account."
 
 ## Content rating
 Contact email: contact@repsi.app. Category: other app type. Result: 3+ / Everyone.
