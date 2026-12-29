@@ -13,7 +13,7 @@ LATEST = {
         "Your report goes to the Repsi team, never to your gym",
         "Your activities are private to you, so the choice of who sees them is gone",
         "The privacy policy explains more clearly how your data is used",
-        "Need help? Write to contact@repsi.app",
+        "Meal plans from the AI Coach show their real numbers and can be saved",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",

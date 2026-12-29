@@ -1204,6 +1204,8 @@
   "dietUseThisPlan": "इसे मेरा प्लान बनाएं",
   "dietPersonaliseAi": "AI से पर्सनलाइज़ करें",
   "dietNowFollowing": "अब यह आपका डाइट प्लान है।",
+  "dietSaveDayPlan": "मेरे डे प्लान में सेव करें",
+  "dietSavedDayPlan": "आपके डे प्लान में सेव हो गया। इसे Nutrition में Meals & Recipes के अंदर देखें।",
   "dietTrainerAsked": "आपके ट्रेनर को भेज दिया गया। वे आपके खाने के अनुसार प्लान देंगे।",
   "dietNoTrainer": "सेव हो गया। अभी आपका कोई ट्रेनर नहीं है — जिम एक ट्रेनर दे सकता है।",
   "dietEnterWeight": "सुझाव पाने के लिए अपना वजन डालें।",

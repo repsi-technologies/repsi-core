@@ -2258,6 +2258,8 @@
   "dietUseThisPlan": "Use this as my plan",
   "dietPersonaliseAi": "Personalise with AI",
   "dietNowFollowing": "This is now your diet plan.",
+  "dietSaveDayPlan": "Save to my day plans",
+  "dietSavedDayPlan": "Saved to your day plans. Find it in Nutrition, under Meals & Recipes.",
   "dietTrainerAsked": "Sent to your trainer. They'll assign a plan that fits your foods.",
   "dietNoTrainer": "Saved. You don't have a trainer yet. Your gym or studio can assign one.",
   "dietEnterWeight": "Enter your weight to get a suggestion.",

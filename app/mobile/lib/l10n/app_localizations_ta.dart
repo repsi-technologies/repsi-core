@@ -4161,6 +4161,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get dietNowFollowing => 'இது இப்போது உங்கள் உணவுத் திட்டம்.';
 
   @override
+  String get dietSaveDayPlan => 'என் நாள் திட்டங்களில் சேமி';
+
+  @override
+  String get dietSavedDayPlan =>
+      'உங்கள் நாள் திட்டங்களில் சேமிக்கப்பட்டது. Nutrition-இல் Meals & Recipes பகுதியில் பார்க்கலாம்.';
+
+  @override
   String get dietTrainerAsked =>
       'உங்கள் பயிற்சியாளருக்கு அனுப்பப்பட்டது. உங்கள் உணவுகளுக்கு ஏற்ற திட்டத்தை அவர் வழங்குவார்.';
 

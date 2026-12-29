@@ -4141,6 +4141,13 @@ class AppLocalizationsMl extends AppLocalizations {
   String get dietNowFollowing => 'ഇതാണ് ഇപ്പോൾ നിങ്ങളുടെ ഡയറ്റ് പ്ലാൻ.';
 
   @override
+  String get dietSaveDayPlan => 'എന്റെ ഡേ പ്ലാനുകളിൽ സേവ് ചെയ്യുക';
+
+  @override
+  String get dietSavedDayPlan =>
+      'നിങ്ങളുടെ ഡേ പ്ലാനുകളിൽ സേവ് ചെയ്തു. Nutrition-ൽ Meals & Recipes തുറന്നാൽ കാണാം.';
+
+  @override
   String get dietTrainerAsked =>
       'നിങ്ങളുടെ പരിശീലകന് അയച്ചു. നിങ്ങളുടെ ഭക്ഷണങ്ങൾക്ക് യോജിച്ച പ്ലാൻ അവർ നൽകും.';
 

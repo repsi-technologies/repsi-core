@@ -4099,6 +4099,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dietNowFollowing => 'अब यह आपका डाइट प्लान है।';
 
   @override
+  String get dietSaveDayPlan => 'मेरे डे प्लान में सेव करें';
+
+  @override
+  String get dietSavedDayPlan =>
+      'आपके डे प्लान में सेव हो गया। इसे Nutrition में Meals & Recipes के अंदर देखें।';
+
+  @override
   String get dietTrainerAsked =>
       'आपके ट्रेनर को भेज दिया गया। वे आपके खाने के अनुसार प्लान देंगे।';
 

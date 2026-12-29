@@ -4148,6 +4148,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dietNowFollowing => 'This is now your diet plan.';
 
   @override
+  String get dietSaveDayPlan => 'Save to my day plans';
+
+  @override
+  String get dietSavedDayPlan =>
+      'Saved to your day plans. Find it in Nutrition, under Meals & Recipes.';
+
+  @override
   String get dietTrainerAsked =>
       'Sent to your trainer. They\'ll assign a plan that fits your foods.';
 

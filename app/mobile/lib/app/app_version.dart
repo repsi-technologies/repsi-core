@@ -13,7 +13,7 @@ const whatsNew = [
   'Your report goes to the Repsi team, never to your gym',
   'Your activities are private to you, so the choice of who sees them is gone',
   'The privacy policy explains more clearly how your data is used',
-  'Need help? Write to contact@repsi.app',
+  'Meal plans from the AI Coach show their real numbers and can be saved',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

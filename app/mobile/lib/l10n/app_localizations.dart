@@ -7327,6 +7327,18 @@ abstract class AppLocalizations {
   /// **'This is now your diet plan.'**
   String get dietNowFollowing;
 
+  /// No description provided for @dietSaveDayPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to my day plans'**
+  String get dietSaveDayPlan;
+
+  /// No description provided for @dietSavedDayPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your day plans. Find it in Nutrition, under Meals & Recipes.'**
+  String get dietSavedDayPlan;
+
   /// No description provided for @dietTrainerAsked.
   ///
   /// In en, this message translates to:

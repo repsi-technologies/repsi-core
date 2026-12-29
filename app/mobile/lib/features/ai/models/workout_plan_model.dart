@@ -111,91 +111,103 @@ class AiDietMealItem {
   final String? portion;
   final int? calories;
   final int? protein;
+  final int? carbs;
+  final int? fat;
 
-  const AiDietMealItem({
-    required this.food,
-    this.portion,
-    this.calories,
-    this.protein,
-  });
+  const AiDietMealItem({required this.food, this.portion, this.calories, this.protein, this.carbs, this.fat});
 
-  factory AiDietMealItem.fromJson(Map<String, dynamic> json) {
-    return AiDietMealItem(
-      food: json['food']?.toString() ?? json['name']?.toString() ?? '',
-      portion: json['portion']?.toString(),
-      calories: (json['calories'] as num?)?.toInt(),
-      protein: (json['protein'] as num?)?.toInt(),
-    );
-  }
+  factory AiDietMealItem.fromJson(Map<String, dynamic> json) => AiDietMealItem(
+        food: json['food']?.toString() ?? '',
+        portion: json['portion']?.toString(),
+        calories: (json['calories'] as num?)?.round(),
+        protein: (json['protein'] as num?)?.round(),
+        carbs: (json['carbs'] as num?)?.round(),
+        fat: (json['fat'] as num?)?.round(),
+      );
 }
 
 class AiDietMealSlot {
   final String slot;
-  final String name;
-  final int? targetCalories;
+  final String title;
   final List<AiDietMealItem> items;
 
-  const AiDietMealSlot({
-    required this.slot,
-    required this.name,
-    this.targetCalories,
-    required this.items,
-  });
+  const AiDietMealSlot({required this.slot, required this.title, required this.items});
+
+  int get calories => items.fold(0, (sum, it) => sum + (it.calories ?? 0));
 
   factory AiDietMealSlot.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'] as List<dynamic>? ?? [];
+    final slot = json['slot']?.toString() ?? 'meal';
     return AiDietMealSlot(
-      slot: json['slot']?.toString() ?? 'meal',
-      name: json['name']?.toString() ?? 'Meal',
-      targetCalories: (json['target_calories'] as num?)?.toInt(),
-      items: rawItems
-          .whereType<Map<String, dynamic>>()
-          .map((i) => AiDietMealItem.fromJson(i))
-          .toList(),
+      slot: slot,
+      title: json['title']?.toString() ?? slot,
+      items: [
+        for (final i in (json['items'] as List? ?? const []).whereType<Map>())
+          AiDietMealItem.fromJson(Map<String, dynamic>.from(i)),
+      ],
     );
   }
 }
 
+/// A one-day plan from `POST /ai/diet/suggest`. [raw] is the server's own copy, which is what gets saved.
 class AiDietPlan {
+  final Map<String, dynamic> raw;
   final String name;
-  final String description;
-  final int dailyCalories;
-  final int proteinGrams;
-  final int carbsGrams;
-  final int fatGrams;
-  final int waterMlTarget;
+  final int calories;
+  final int protein;
+  final int carbs;
+  final int fat;
+  final int waterMl;
   final List<AiDietMealSlot> meals;
-  final List<String> tips;
+  final String notes;
 
-  const AiDietPlan({
-    required this.name,
-    required this.description,
-    required this.dailyCalories,
-    required this.proteinGrams,
-    required this.carbsGrams,
-    required this.fatGrams,
-    required this.waterMlTarget,
-    required this.meals,
-    required this.tips,
-  });
+  AiDietPlan.fromJson(this.raw)
+      : name = raw['name']?.toString() ?? '',
+        calories = _whole(raw['calories_target']),
+        protein = _whole(raw['protein_target']),
+        carbs = _whole(raw['carbs_target']),
+        fat = _whole(raw['fat_target']),
+        waterMl = _whole(raw['water_ml_target']),
+        notes = raw['notes']?.toString() ?? '',
+        meals = [
+          for (final m in (raw['meals'] as List? ?? const []).whereType<Map>())
+            AiDietMealSlot.fromJson(Map<String, dynamic>.from(m)),
+        ];
 
-  factory AiDietPlan.fromJson(Map<String, dynamic> json) {
-    final rawMeals = json['meals'] as List<dynamic>? ?? [];
-    final rawTips = json['tips'] as List<dynamic>? ?? [];
-    return AiDietPlan(
-      name: json['name']?.toString() ?? 'Tailored Nutrition Plan',
-      description: json['description']?.toString() ?? '',
-      dailyCalories: (json['daily_calories'] as num?)?.toInt() ?? 2200,
-      proteinGrams: (json['protein_grams'] as num?)?.toInt() ?? 150,
-      carbsGrams: (json['carbs_grams'] as num?)?.toInt() ?? 220,
-      fatGrams: (json['fat_grams'] as num?)?.toInt() ?? 65,
-      waterMlTarget: (json['water_ml_target'] as num?)?.toInt() ?? 3000,
-      meals: rawMeals
-          .whereType<Map<String, dynamic>>()
-          .map((m) => AiDietMealSlot.fromJson(m))
-          .toList(),
-      tips: rawTips.map((t) => t.toString()).toList(),
-    );
+  static int _whole(dynamic v) => (v as num?)?.round() ?? 0;
+
+  /// The same plan as a personal day plan (`POST /personal/meals`), for people without a gym.
+  Map<String, dynamic> toDayPlan() {
+    String cut(String s, int max) => s.length <= max ? s : s.substring(0, max);
+    return {
+      'name': cut(name, 150),
+      'kind': 'day_plan',
+      if (notes.isNotEmpty) 'notes': notes,
+      'items': [
+        for (final m in meals)
+          for (final it in m.items)
+            {
+              'food_name': cut('${it.food}${it.portion == null ? '' : ' (${it.portion})'}', 160),
+              'calories': it.calories ?? 0,
+              'protein_g': it.protein ?? 0,
+              'carbs_g': it.carbs ?? 0,
+              'fat_g': it.fat ?? 0,
+              'meal_slot': const {'breakfast', 'lunch', 'dinner'}.contains(m.slot) ? m.slot : 'snacks',
+            },
+      ],
+    };
   }
 }
 
+/// What the diet tab has to show: a plan, a safety message in its place, or why there is none.
+class AiDietResult {
+  final AiDietPlan? plan;
+  final String? safetyMessage;
+  final String? notice;
+  final String? error;
+  final bool madeByAi;
+
+  const AiDietResult({this.plan, this.safetyMessage, this.notice, this.error, this.madeByAi = false});
+
+  AiDietResult withError(String? message) =>
+      AiDietResult(plan: plan, safetyMessage: safetyMessage, notice: notice, madeByAi: madeByAi, error: message);
+}
