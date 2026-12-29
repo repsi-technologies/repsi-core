@@ -484,7 +484,7 @@ async def upload_member_photo(
     try:
         member.avatar_url = upload_image(f"members/{member.id}", data, mime, _photo_url_prefix(member.id))
     except ImageUploadFailed:
-        raise HTTPException(status_code=502, detail="We couldn't upload the photo. Please try again.")
+        raise HTTPException(status_code=503, detail="We couldn't upload the photo. Please try again.")
     record_member_event(db, member, "photo_updated", tenant.user_id)
     db.commit()
     delete_image(previous, f"members/{member.id}", _photo_url_prefix(member.id))

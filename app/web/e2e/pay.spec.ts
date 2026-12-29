@@ -96,3 +96,24 @@ test("failed page offers a retry", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Payment not completed" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Try again" })).toHaveAttribute("href", "/pay/subscribe");
 });
+
+test("when the payment page can't open, the owner reads why and trying again starts afresh", async ({ page, request }) => {
+  const keys: string[] = [];
+  await page.route("**/saas-billing/orders", async (route) => {
+    keys.push(route.request().postDataJSON().idempotency_key);
+    await route.fulfill({
+      status: 503,
+      headers: { "access-control-allow-origin": "http://localhost:3000", "access-control-allow-credentials": "true" },
+      json: { detail: { error_code: "PROVIDER_UNAVAILABLE", message: "We couldn't open the payment page, and nothing was charged." } },
+    });
+  });
+  await openPay(page, request, seed().accounts.owner);
+  await page.goto("/pay/subscribe");
+  const pay = page.getByRole("button", { name: "Pay ₹299" });
+  await pay.click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("nothing was charged");
+  await pay.click();
+  await expect.poll(() => keys.length).toBe(2);
+  // The first order is closed for good, so using its key again would only bring the failed order back.
+  expect(keys[1]).not.toBe(keys[0]);
+});

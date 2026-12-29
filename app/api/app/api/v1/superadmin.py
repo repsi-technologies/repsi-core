@@ -27,6 +27,7 @@ from app.models.auth import PendingRegistration
 from app.models.billing import SubscriptionPlan, GymSubscription, SubscriptionAuditLog, SubscriptionStatus, BillingCycle
 from app.services.billing import BillingService, invalidate_entitlements
 from app.services import platform_metrics
+from app.services.saas_billing import BillingError
 from app.core import cache
 from app.services.superadmin_rbac import legacy_guard
 from app.core.config import settings
@@ -1209,8 +1210,8 @@ class PlanUpdateRequest(BaseModel):
 
 
 class ExtendTrialRequest(BaseModel):
-    days: int
-    reason: str
+    days: int = Field(ge=1, le=365)
+    reason: str = Field(min_length=3, max_length=500)
 
 
 class AdminChangePlanRequest(BaseModel):
@@ -1513,9 +1514,14 @@ def admin_extend_gym_trial(
 ):
     """Extends gym trial by N days with reason logging."""
     admin_user = check_superadmin(tenant, db)
-    sub = BillingService.extend_trial(
-        db, workspace_id, days=req.days, actor_user_id=admin_user.id, reason=req.reason
-    )
+    if db.get(Workspace, workspace_id) is None:
+        raise HTTPException(status_code=404, detail="Gym workspace not found.")
+    try:
+        sub = BillingService.extend_trial(
+            db, workspace_id, days=req.days, actor_user_id=admin_user.id, reason=req.reason
+        )
+    except BillingError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
     return {
         "status": "success",
         "message": f"Trial extended by {req.days} days successfully.",

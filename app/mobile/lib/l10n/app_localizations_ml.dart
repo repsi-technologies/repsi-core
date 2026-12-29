@@ -4198,6 +4198,13 @@ class AppLocalizationsMl extends AppLocalizations {
       'നിങ്ങളുടെ Repsi സബ്സ്ക്രിപ്ഷൻ ശ്രദ്ധിക്കേണ്ടതുണ്ട്.';
 
   @override
+  String get planNotActive =>
+      'നിങ്ങളുടെ Repsi പ്ലാൻ സജീവമല്ല. ചെക്ക്-ഇന്നും അംഗങ്ങളുടെ പേയ്‌മെന്റും മാത്രം തുടരും.';
+
+  @override
+  String get choosePlan => 'പ്ലാൻ തിരഞ്ഞെടുക്കുക';
+
+  @override
   String get privacyPolicy => 'സ്വകാര്യതാ നയം';
 
   @override

@@ -7429,6 +7429,18 @@ abstract class AppLocalizations {
   /// **'Your Repsi subscription needs attention.'**
   String get subscriptionNeedsAttention;
 
+  /// No description provided for @planNotActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Repsi plan isn\'t active, so changes are paused. Check-ins and member payments still work.'**
+  String get planNotActive;
+
+  /// No description provided for @choosePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a plan'**
+  String get choosePlan;
+
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:

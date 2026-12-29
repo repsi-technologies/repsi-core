@@ -101,7 +101,7 @@ def test_cloudinary_failure_keeps_the_previous_photo(cloudinary):
 
     fake.fail = True
     r = client.post(f"{API}/auth/me/avatar", files={"file": ("me.png", PNG, "image/png")}, headers=auth(t))
-    assert r.status_code == 502
+    assert r.status_code == 503
     assert client.get(f"{API}/auth/me", headers=auth(t)).json()["avatar_url"] == first
 
 

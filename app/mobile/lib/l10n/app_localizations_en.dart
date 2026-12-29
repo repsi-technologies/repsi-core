@@ -4205,6 +4205,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your Repsi subscription needs attention.';
 
   @override
+  String get planNotActive =>
+      'Your Repsi plan isn\'t active, so changes are paused. Check-ins and member payments still work.';
+
+  @override
+  String get choosePlan => 'Choose a plan';
+
+  @override
   String get privacyPolicy => 'Privacy policy';
 
   @override

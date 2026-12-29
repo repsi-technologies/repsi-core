@@ -257,7 +257,7 @@ class CashfreeOrderRequest(BaseModel):
     membership_id: Optional[str] = None
     notes: Optional[dict] = None
     customer_phone: Optional[str] = "9999999999"
-    customer_email: Optional[str] = "billing@repsi.app"
+    customer_email: Optional[str] = "contact@repsi.app"
     customer_name: Optional[str] = "Repsi Customer"
 
 

@@ -97,7 +97,7 @@ void main() {
 
   test('control center link signs the admin in once with a code in the fragment', () {
     final u = ClassicWeb.adminUri('/gyms/abc', handoffCode: 'CODE123');
-    expect(u.host, 'www.repsi.app');
+    expect(u.host, 'repsi.app');
     expect(u.path, '/superadmin/enter');
     expect(u.queryParameters['to'], '/superadmin/gyms/abc');
     expect(u.fragment, 'handoff=CODE123'); // never sent to a server in the request line

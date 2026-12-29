@@ -357,7 +357,11 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
         db.commit()
         if isinstance(e, BillingError):
             raise
-        raise BillingError(502, "PROVIDER_UNAVAILABLE", "Payment provider is unavailable. Please try again.") from e
+        alert("Checkout is failing", f"order={order.order_ref} {e}")
+        # 503, not 502 or 504: Cloudflare replaces those with its own page and the browser can't read the reason.
+        raise BillingError(503, "PROVIDER_UNAVAILABLE",
+                           "We couldn't open the payment page, and nothing was charged. Please try again in a few "
+                           "minutes. If it keeps happening, write to contact@repsi.app.") from e
     order.provider_order_id = created.provider_order_id
     order.provider_session_id = created.session_id
     transition(db, "order", order, "pending", actor="system", reason="Provider checkout created.")

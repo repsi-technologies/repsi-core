@@ -145,6 +145,8 @@ export default function SubscribePage() {
       }
       await openCashfreeCheckout(order.payment_session_id, order.environment);
     } catch (e) {
+      // The server closed that order, so the next try needs a new one. With no answer at all, keep the key.
+      if (e instanceof ApiError && e.status > 0) keyRef.current = null;
       setError(e instanceof Error ? e.message : "Could not start the payment.");
       setBusy(false);
     }
@@ -314,7 +316,7 @@ export default function SubscribePage() {
             </Button>
           )}
           <p className="mt-3 text-xs text-[var(--text-secondary)]">
-            Pay by UPI, card or net banking through Cashfree. No GST is added. Outside India? <a className="underline" href="mailto:billing@repsi.app">Write to us</a> to pay in your currency.
+            Pay by UPI, card or net banking through Cashfree. No GST is added. Outside India? <a className="underline" href="mailto:contact@repsi.app">Write to us</a> to pay in your currency.
           </p>
         </section>
       </div>

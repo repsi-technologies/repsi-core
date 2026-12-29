@@ -108,7 +108,7 @@ final currentlyInsideProvider = FutureProvider.autoDispose<List<InsideNow>>((ref
 
 /// Subscription banner for owners: trial countdown, or a "needs attention" note when the gym's Repsi
 /// subscription is in grace or read-only. Purchases happen only on repsi.app; the app never shows
-/// prices or purchase buttons (store policy). Reads GET /saas-billing/subscription when central billing
+/// prices, and the Play Store build shows no "Choose a plan" button (store policy). Reads GET /saas-billing/subscription when central billing
 /// is enabled, else the legacy GET /billing/trial-status.
 class TrialStatus {
   final bool isTrial;
@@ -117,12 +117,16 @@ class TrialStatus {
   final int daysRemaining;
   final bool needsAttention;
 
+  /// Only the owner can pay for the plan.
+  final bool canPay;
+
   const TrialStatus({
     required this.isTrial,
     required this.isPaid,
     required this.isExpired,
     required this.daysRemaining,
     this.needsAttention = false,
+    this.canPay = false,
   });
 
   bool get showBanner => needsAttention || (isTrial && !isPaid);
@@ -147,6 +151,7 @@ final trialStatusProvider = FutureProvider.autoDispose<TrialStatus?>((ref) async
       isExpired: status == 'read_only',
       daysRemaining: _daysUntil(j['trial_ends_at']?.toString()),
       needsAttention: status == 'grace' || status == 'read_only' || status == 'suspended',
+      canPay: j['can_manage'] == true && status != 'suspended',
     );
   } catch (_) {
     // Central billing off (404) or not an owner/admin: fall back to the legacy trial endpoint.

@@ -294,7 +294,7 @@ class OrganizationService:
         try:
             ws.logo_url = upload_image(f"logos/{ws.id}", data, mime, _logo_url_prefix(ws.id))
         except ImageUploadFailed:
-            raise HTTPException(status_code=502, detail="We couldn't upload the logo. Please try again.")
+            raise HTTPException(status_code=503, detail="We couldn't upload the logo. Please try again.")
         self.db.commit()
         self.db.refresh(ws)
         delete_image(previous, f"logos/{ws.id}", _logo_url_prefix(ws.id))

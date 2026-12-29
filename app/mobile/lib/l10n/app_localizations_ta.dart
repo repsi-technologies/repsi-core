@@ -4218,6 +4218,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get subscriptionNeedsAttention => 'உங்கள் Repsi சந்தாவில் கவனம் தேவை.';
 
   @override
+  String get planNotActive =>
+      'உங்கள் Repsi திட்டம் செயலில் இல்லை. வருகைப் பதிவும் உறுப்பினர் கட்டணங்களும் மட்டும் தொடர்ந்து இயங்கும்.';
+
+  @override
+  String get choosePlan => 'திட்டத்தைத் தேர்வுசெய்க';
+
+  @override
   String get privacyPolicy => 'தனியுரிமைக் கொள்கை';
 
   @override

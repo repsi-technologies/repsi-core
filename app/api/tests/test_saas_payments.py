@@ -15,6 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
+from app.core.security import get_password_hash
 from app.main import app
 from app.models.saas import SaasAudit, SaasInvoice, SaasOrder, SaasPlan, SaasSubscription, SaasWebhookEvent
 from app.models.user import Workspace
@@ -46,7 +47,7 @@ class FakeCashfree:
         self.calls.append((request.method, request.url.path))
         if request.method == "POST" and request.url.path == "/pg/orders":
             if self.fail_create:
-                return httpx.Response(500, json={"code": "internal_error"})
+                return httpx.Response(400, json={"code": "request_failed", "message": "transactions are not enabled for your payment gateway account"})
             body = json.loads(request.content)
             assert set(body) >= {"order_id", "order_amount", "order_currency", "customer_details", "order_meta"}
             assert len(body["customer_details"]["customer_phone"]) >= 10
@@ -196,9 +197,110 @@ def test_phone_required_and_provider_failure_marks_order_failed(cf):
     gym2 = _gym()
     cf.fail_create = True
     res = _order(gym2)
-    assert res.status_code == 502
+    # Not 502 or 504: Cloudflare replaces those with its own page, and the browser only sees "can't reach Repsi".
+    assert res.status_code == 503 and res.json()["detail"]["error_code"] == "PROVIDER_UNAVAILABLE"
+    assert "charged" in res.json()["detail"]["message"]
     with TestingSessionLocal() as db:
-        assert db.query(SaasOrder).filter_by(workspace_id=gym2.id).one().status == "failed"
+        order = db.query(SaasOrder).filter_by(workspace_id=gym2.id).one()
+        assert order.status == "failed"
+        # What the provider said is kept for the team, never shown to the customer.
+        why = db.query(SaasAudit).filter_by(entity="order", entity_id=order.id, to_state="failed").one().reason
+        assert "transactions are not enabled" in why and "transactions" not in res.text
+    assert cf.alerts == ["Checkout is failing"]
+    from scripts.check_cashfree import refusals
+    with TestingSessionLocal() as db:
+        assert "transactions are not enabled" in refusals(db, 1)[0]
+
+
+def test_a_providers_reason_never_keeps_a_phone_or_email():
+    reply = httpx.Response(400, json={"code": "customer_details.customer_phone_invalid",
+                                      "message": "customer_phone : invalid value: +91 98123-45678 for owner@gym.in"})
+    text = payment_providers._why(reply)
+    assert text.startswith("customer_details.customer_phone_invalid: customer_phone : invalid value")
+    assert "98123" not in text and "45678" not in text and "owner@" not in text
+    assert payment_providers._why(httpx.Response(502, text="<html>")) == ""
+
+
+def test_no_reply_uses_a_status_cloudflare_replaces():
+    from pathlib import Path
+    import re
+    app_dir = Path(saas_payments.__file__).resolve().parents[1]
+    raises = re.compile(r"(HTTPException\([^)]*status_code=|BillingError\()(502|504)|HTTP_50[24]")
+    assert [f.name for f in app_dir.rglob("*.py") if raises.search(f.read_text(encoding="utf-8"))] == []
+
+
+# --- super admin: longer trial --------------------------------------------------------------------------
+
+def _extend(gym, days=14):
+    from app.models.user import User
+    with TestingSessionLocal() as db:
+        if db.query(User).filter_by(email="trial.admin@repsi.com").first() is None:
+            db.add(User(email="trial.admin@repsi.com", hashed_password=get_password_hash("TrialAdmin#2026"), full_name="Admin",
+                        is_superadmin=True, is_active=True, email_verified=True))
+            db.commit()
+    token = client.post("/api/v1/auth/login", json={"email": "trial.admin@repsi.com", "password": "TrialAdmin#2026"}).json()["access_token"]
+    return client.post(f"/api/v1/superadmin/subscriptions/gyms/{gym.id}/extend-trial", json={"days": days, "reason": "Needs more time"},
+                       headers={"Authorization": f"Bearer {token}"})
+
+
+def _add_plan(gym):
+    return client.post("/api/v1/memberships/plans", headers=gym.headers["OWNER"], json={"name": f"P{uuid.uuid4().hex[:6]}", "price": 500, "duration_days": 30})
+
+
+def test_extending_a_trial_unlocks_an_inactive_business(cf):
+    gym = _gym()
+    past = datetime.now(UTC) - timedelta(days=1)
+    _set(gym, trial_ends_at=past)
+    with TestingSessionLocal() as db:
+        lifecycle_tick(db)
+        assert _sub(db, gym).status == "read_only"
+    refused = _add_plan(gym)
+    assert refused.status_code == 402 and "choose a plan" in refused.json()["detail"]["message"].lower()
+
+    assert _extend(gym, 14).status_code == 200
+    assert _add_plan(gym).status_code in (200, 201)
+    with TestingSessionLocal() as db:
+        sub = _sub(db, gym)
+        assert sub.status == "trialing" and sub.read_only_since is None
+        assert timedelta(days=13) < as_utc(sub.trial_ends_at) - datetime.now(UTC) <= timedelta(days=14)
+        log = db.query(SaasAudit).filter_by(entity="subscription", entity_id=sub.id, action="trial_extended").one()
+        assert log.reason == "Needs more time" and log.actor != "system"
+    # The nightly jobs read both records, so neither may end the trial again.
+    from app.services.trial_lifecycle import TrialLifecycleService
+    from app.models.billing import GymSubscription
+    with TestingSessionLocal() as db:
+        TrialLifecycleService.reconcile_all_trials(db)
+        lifecycle_tick(db)
+        assert _sub(db, gym).status == "trialing"
+        old = db.query(GymSubscription).filter_by(workspace_id=gym.id).one()
+        assert old.status == "trialing" and as_utc(old.trial_ends_at) == as_utc(_sub(db, gym).trial_ends_at)
+
+
+def test_extending_a_running_trial_adds_to_what_is_left(cf):
+    gym = _gym()
+    _set(gym, trial_ends_at=datetime.now(UTC) + timedelta(days=5))
+    assert _extend(gym, 7).status_code == 200
+    with TestingSessionLocal() as db:
+        left = as_utc(_sub(db, gym).trial_ends_at) - datetime.now(UTC)
+        assert timedelta(days=11) < left <= timedelta(days=12)
+
+
+def test_a_paid_plan_is_never_turned_into_a_trial(cf):
+    gym = _gym()
+    until = datetime.now(UTC) + timedelta(days=20)
+    _set(gym, status="active", billing_cycle="monthly", paid_until=until)
+    res = _extend(gym, 14)
+    assert res.status_code == 409 and "paid" in res.json()["detail"].lower()
+    with TestingSessionLocal() as db:
+        assert _sub(db, gym).status == "active"
+
+
+def test_only_a_super_admin_can_extend_a_trial(cf):
+    gym = _gym()
+    for role in ("OWNER", "TRAINER"):
+        assert client.post(f"/api/v1/superadmin/subscriptions/gyms/{gym.id}/extend-trial", json={"days": 14, "reason": "please"},
+                           headers=gym.headers[role]).status_code == 403
+    assert _extend(gym, 0).status_code == 422 and _extend(gym, 366).status_code == 422
 
 
 # --- webhooks, verification, reconciliation --------------------------------------------------------

@@ -4156,6 +4156,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी Repsi सदस्यता पर ध्यान देने की ज़रूरत है।';
 
   @override
+  String get planNotActive =>
+      'आपका Repsi प्लान चालू नहीं है, इसलिए बदलाव रुके हुए हैं। चेक-इन और सदस्यों के भुगतान चलते रहेंगे।';
+
+  @override
+  String get choosePlan => 'प्लान चुनें';
+
+  @override
   String get privacyPolicy => 'गोपनीयता नीति';
 
   @override
