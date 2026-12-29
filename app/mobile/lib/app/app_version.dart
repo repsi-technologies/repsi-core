@@ -12,6 +12,7 @@ const whatsNew = [
   'Repsi asks for your birth month and year once, before you first use AI',
   'Only the month and year are saved, and they are never sent to an AI company',
   "Without AI you still get Repsi's own workout, meal and coach suggestions",
+  'Picked the wrong month or year? Write to contact@repsi.app and we will reset it',
   'The privacy policy explains who AI is for and what is sent',
 ];
 
