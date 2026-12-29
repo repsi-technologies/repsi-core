@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.middleware.request_context import user_today
 from app.models.personal import PersonalActivitySession as Act
+from app.services.saas_billing import as_utc
 
 DISTANCE_SPORTS = ("running", "cycling", "walking", "hiking")
 
@@ -100,7 +101,7 @@ class ActivityStatsService:
                 "value": value,
                 "activity_id": row.id,
                 "title": row.title,
-                "achieved_at": row.started_at.isoformat(),
+                "achieved_at": as_utc(row.started_at).isoformat(),
             }
             best[(sport, key)] = event
             history[(sport, key)].append(event)

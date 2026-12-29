@@ -88,7 +88,7 @@ Choose **Background location updates**, then **Other**, and paste:
 ```
 The person taps Start to record a walk, run or ride. The app records the route until they tap Stop, including when the screen is off. A notification shows the whole time. Without the service Android stops the GPS and the route has gaps.
 ```
-Google asks for a short video. On a phone, record: open Activity, tap Start, the notification appears, lock the screen, unlock, tap Stop, the map appears.
+Google asks for a short video. On a phone, record: open Activity, tap Start, the notification appears, leave the app with Home, open the notification shade, go back, pause and finish, the map appears. Do not lock the phone: newer Android versions stop a screen recording then.
 
 ## Location permission
 The form does apply. The app asks only "while using the app" and never asks for background location.
