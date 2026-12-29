@@ -11,14 +11,18 @@ test("owner picks a plan and branches and the server prices them", async ({ page
   await page.getByRole("link", { name: "Choose a plan" }).click();
   await expect(page).toHaveURL(/\/pay\/subscribe/);
   const plan = page.getByRole("region", { name: "Your plan" });
-  await expect(plan.getByRole("button", { name: "Pay ₹299" })).toBeVisible();
+  await expect(plan.getByRole("button", { name: "Pay ₹798" })).toBeVisible(); // 299 + 499 setup, once
+  await expect(plan).toContainText("One-time setup");
+  await expect(plan).toContainText("After that it's ₹299 every month");
   await expect(page.getByLabel("Number of branches")).toHaveCount(0); // Basic has one branch
 
-  await page.getByRole("radio", { name: "Growth" }).click();
+  await plan.getByRole("button", { name: "Choose Growth" }).click();
+  await expect(page.getByRole("radio", { name: "Growth" })).toBeChecked();
   await expect(plan.getByRole("button", { name: "Pay ₹499" })).toBeVisible();
+  await expect(plan).not.toContainText("setup");
   await page.getByRole("button", { name: "One more branch" }).click();
   await page.getByRole("button", { name: "One more branch" }).click();
-  await expect(plan).toContainText("1,500 members");
+  await expect(plan).toContainText("Unlimited members, 30 trainers, 30 staff");
   await expect(plan.getByRole("button", { name: "Pay ₹1,197" })).toBeVisible(); // 499 + 2 × 349
 
   await page.getByRole("radio", { name: "Yearly" }).click();
@@ -95,4 +99,26 @@ test("failed page offers a retry", async ({ page }) => {
   await page.goto("/pay/failed?order=rps_00000000000000000000000000000000");
   await expect(page.getByRole("heading", { name: "Payment not completed" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Try again" })).toHaveAttribute("href", "/pay/subscribe");
+});
+
+test("when the payment page can't open, the owner reads why and trying again starts afresh", async ({ page, request }) => {
+  const keys: string[] = [];
+  await page.route("**/saas-billing/orders", async (route) => {
+    keys.push(route.request().postDataJSON().idempotency_key);
+    await route.fulfill({
+      status: 503,
+      headers: { "access-control-allow-origin": "http://localhost:3000", "access-control-allow-credentials": "true" },
+      json: { detail: { error_code: "PROVIDER_UNAVAILABLE", message: "We couldn't open the payment page, and nothing was charged." } },
+    });
+  });
+  await openPay(page, request, seed().accounts.owner);
+  await expect(page.getByRole("heading", { name: "Free trial" })).toBeVisible(); // signed in before leaving
+  await page.goto("/pay/subscribe");
+  const pay = page.getByRole("button", { name: "Pay ₹798" });
+  await pay.click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("nothing was charged");
+  await pay.click();
+  await expect.poll(() => keys.length).toBe(2);
+  // The first order is closed for good, so using its key again would only bring the failed order back.
+  expect(keys[1]).not.toBe(keys[0]);
 });

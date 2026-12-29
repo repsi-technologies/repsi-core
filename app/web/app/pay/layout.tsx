@@ -33,8 +33,8 @@ export default function PayLayout({ children }: { children: React.ReactNode }) {
           </p>
           <p>
             Need help with billing?{" "}
-            <a className="underline hover:text-[var(--text)] font-medium" href="mailto:billing@repsi.app">
-              billing@repsi.app
+            <a className="underline hover:text-[var(--text)] font-medium" href="mailto:contact@repsi.app">
+              contact@repsi.app
             </a>
           </p>
         </div>

@@ -2,7 +2,7 @@
 Coupon codes for a gym's own Repsi subscription. The server works the discount out; the browser only
 ever sends the code.
 
-- One payment only: renewals are charged at the normal price.
+- One payment only: renewals are charged at the normal price. A percentage counts on the whole payment, setup included.
 - Once per gym, and (when set) a total number of uses. A use counts when the payment is confirmed.
 - What is left to pay can't go below one rupee, the smallest order the payment provider takes.
 """

@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/app_version.dart';
 import '../../../app/theme/app_colors.dart';
@@ -18,6 +16,7 @@ import '../../../shared/widgets/repsi_text_field.dart';
 import '../../auth/providers/auth_provider.dart';
 import 'owner_settings_api.dart';
 import 'owner_tool_ui.dart';
+import 'plan_checkout.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../shared/money.dart';
 
@@ -40,7 +39,6 @@ class _OwnerGymSettingsViewState extends ConsumerState<OwnerGymSettingsView> {
     if (slug != null) ref.invalidate(ownerGymProfileProvider(slug));
     ref.invalidate(ownerRenameEligibilityProvider);
     ref.invalidate(ownerBillingProvider);
-    ref.invalidate(ownerCheckoutEnabledProvider);
   }
 
   @override
@@ -435,33 +433,6 @@ class _BillingCard extends ConsumerWidget {
         _ => OwnerPillTone.neutral,
       };
 
-  Future<void> _manage(BuildContext context, WidgetRef ref) async {
-    bool enabled;
-    try {
-      enabled = await ref.refresh(ownerCheckoutEnabledProvider.future);
-    } catch (_) {
-      enabled = false;
-    }
-    if (!context.mounted) return;
-    if (!enabled) {
-      showOwnerSnack(context,
-          'Online plan payments are not open yet. You keep full access meanwhile. Contact billing@repsi.app.');
-      return;
-    }
-    // The card details are entered on Cashfree's own page, reached through a one-time signed-in link.
-    // On the web it replaces this tab: a new tab opened after a request is blocked by some browsers.
-    try {
-      final link = await ref.read(ownerSettingsApiProvider).checkoutLink();
-      final opened = await launchUrl(link,
-          mode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication, webOnlyWindowName: '_self');
-      if (!opened && context.mounted) showOwnerSnack(context, 'Could not open the payment page.', error: true);
-    } catch (e) {
-      if (context.mounted) {
-        showOwnerSnack(context, ownerErrorText(e, 'Could not open the payment page. Try again.'), error: true);
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
@@ -571,7 +542,7 @@ class _BillingCard extends ConsumerWidget {
                 RepsiButton(
                   text: 'Change plan or pay',
                   variant: RepsiButtonVariant.outline,
-                  onPressed: () => _manage(context, ref),
+                  onPressed: () => openPlanCheckout(context),
                 ),
               ]),
               const SizedBox(height: 6),

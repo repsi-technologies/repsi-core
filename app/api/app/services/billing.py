@@ -758,19 +758,26 @@ class BillingService:
         db: Session, workspace_id: str, days: int, actor_user_id: Optional[str] = None, reason: Optional[str] = None
     ) -> GymSubscription:
         """Super Admin action to extend trial days without creating duplicate subscriptions."""
+        from app.core.config import settings
+        from app.services import saas_billing
+
         sub = BillingService.get_or_create_workspace_subscription(db, workspace_id)
         now = datetime.now(timezone.utc)
+        reason = reason or f"Extended by {days} days"
+        saas = None
+        if settings.SAAS_BILLING_ENABLED:  # the subscription that locks a business; refuses a paid one first
+            saas = saas_billing.extend_trial(db, workspace_id, days, actor=actor_user_id or "superadmin", reason=reason, now=now)
 
-        current_end = sub.trial_end or now
+        current_end = sub.trial_ends_at or sub.trial_end or now
         if current_end.tzinfo is None:
             current_end = current_end.replace(tzinfo=timezone.utc)
 
         # If trial already expired in the past, extend from now; otherwise add to current_end
         base_time = max(now, current_end)
-        new_end = base_time + timedelta(days=days)
+        new_end = saas_billing.as_utc(saas.trial_ends_at) if saas else base_time + timedelta(days=days)
 
         old_str = f"status={sub.status.value if hasattr(sub.status, 'value') else sub.status}, trial_end={sub.trial_end}"
-        sub.trial_end = new_end
+        sub.trial_end = sub.trial_ends_at = new_end
         sub.current_period_end = new_end
         sub.status = SubscriptionStatus.TRIALING
         db.commit()
@@ -779,7 +786,7 @@ class BillingService:
 
         new_str = f"status=trialing, trial_end={new_end.isoformat()}, extended_by={days}_days"
         BillingService.log_subscription_audit(
-            db, workspace_id, actor_user_id, "trial_extension", old_str, new_str, reason or f"Extended by {days} days"
+            db, workspace_id, actor_user_id, "trial_extension", old_str, new_str, reason
         )
         return sub
 

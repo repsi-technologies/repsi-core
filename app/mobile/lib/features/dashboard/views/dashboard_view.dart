@@ -19,6 +19,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../notifications/providers/notification_provider.dart';
 import '../../workspaces/providers/workspace_provider.dart';
 import '../providers/dashboard_provider.dart';
+import '../widgets/plan_banner.dart';
 import 'home_sections.dart';
 import 'owner_search_modal.dart';
 import '../../../core/providers/theme_provider.dart';
@@ -90,7 +91,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 padding: EdgeInsets.fromLTRB(gutter, AppSpacing.lg, gutter, AppSpacing.xxxl),
                 sliver: SliverList.list(
                   children: [
-                    if (!_staff) const _TrialBanner(),
+                    if (!_staff) const PlanBanner(),
                     if (metrics == null && dash.isLoading)
                       ..._loading()
                     else if (metrics == null)
@@ -334,42 +335,6 @@ class _Header extends ConsumerWidget {
           ),
         ),
     ]);
-  }
-}
-
-class _TrialBanner extends ConsumerWidget {
-  const _TrialBanner();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final trial = ref.watch(trialStatusProvider).valueOrNull;
-    if (trial == null || !trial.showBanner) return const SizedBox.shrink();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final days = trial.daysRemaining;
-    final text = trial.needsAttention
-        ? context.l10n.subscriptionNeedsAttention
-        : trial.isExpired || days <= 0
-            ? context.l10n.trialEnded
-            : context.l10n.dashTrialDaysLeft(days);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkPrimarySoft : context.palette.primarySoft,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusDefault),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.hourglass_bottom_rounded, size: 18, color: isDark ? AppColors.darkPrimaryLight : context.palette.primaryDark),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(text, style: AppTypography.bodySmall.copyWith(color: isDark ? AppColors.darkText : context.palette.text)),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

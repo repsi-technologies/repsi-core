@@ -230,7 +230,7 @@ SUBSCRIPTION_TRANSITIONS = {
     "trialing": {"active", "read_only", "suspended"},
     "active": {"grace", "read_only", "suspended"},
     "grace": {"active", "read_only", "suspended"},
-    "read_only": {"active", "suspended"},
+    "read_only": {"active", "suspended", "trialing"},  # trialing: only a super admin's longer trial
     "suspended": {"trialing", "active", "grace", "read_only"},  # superadmin restore
 }
 ORDER_TRANSITIONS = {
@@ -347,6 +347,29 @@ def get_or_create_subscription(db: Session, workspace_id: str, now: Optional[dat
     return sub
 
 
+def extend_trial(db: Session, workspace_id: str, days: int, *, actor: str, reason: str,
+                 now: Optional[datetime] = None) -> SaasSubscription:
+    """Super admin only: gives a business more trial days, which also unlocks one that went read-only.
+    Owners can't ask for this; they choose a plan. A paid, free-for-life or suspended business is refused."""
+    now = as_utc(now) or datetime.now(timezone.utc)
+    sub = get_or_create_subscription(db, workspace_id, now)
+    if sub.is_complimentary or sub.status in ("active", "grace"):
+        raise BillingError(409, "NOT_ON_TRIAL", "This business already has a paid or free plan, so there is no trial to extend.")
+    if sub.status == "suspended":
+        raise BillingError(409, "SUSPENDED", "This business is suspended. Restore it before giving it more trial days.")
+    before = as_utc(sub.trial_ends_at)
+    end = max(now, before or now) + timedelta(days=days)
+    transition(db, "subscription", sub, "trialing", actor=actor, reason=reason)
+    sub.trial_ends_at, sub.read_only_since = end, None
+    if sub.trial_started_at is None:  # a repeat trial that was refused when the business signed up
+        owner = _owner_user(db, workspace_id)
+        sub.trial_started_at, sub.trial_owner_user_id = now, owner.id if owner else None
+    audit(db, "subscription", sub, "trial_extended", actor=actor, reason=reason,
+          meta={"days": days, "from": before.isoformat() if before else None, "to": end.isoformat()})
+    db.commit()
+    return sub
+
+
 def saas_subscription_if_enabled(db: Session, workspace_id: Optional[str]) -> Optional[SaasSubscription]:
     from app.core.config import settings
     if not settings.SAAS_BILLING_ENABLED or not workspace_id:
@@ -441,8 +464,8 @@ def read_only_refusal(db: Session, workspace_id: Optional[str], method: str, pat
     return {
         "error_code": "SUBSCRIPTION_READ_ONLY",
         "status": sub.status,
-        "message": "Your REPSI subscription is inactive, so this workspace is read-only. "
-                   "Check-ins, member payments and exports still work. Manage your subscription at repsi.app.",
+        "message": "Your Repsi plan isn't active, so you can look but not change things. Check-ins, member "
+                   "payments and exports still work. The owner can choose a plan at repsi.app/pay to continue.",
     }
 
 

@@ -801,7 +801,7 @@ export default function SuperAdminSubscriptionsPage() {
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <h3 className="font-bold text-base flex items-center gap-2 text-[var(--warning-foreground)]">
                 <Clock className="w-5 h-5" />
-                Extend 14-Day Free Trial
+                Give more trial days
               </h3>
               <button onClick={() => setModalType(null)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
                 <X className="w-4 h-4" />
@@ -809,7 +809,7 @@ export default function SuperAdminSubscriptionsPage() {
             </div>
 
             <p className="text-xs text-[var(--text)]">
-              Extend access for <strong className="text-[var(--text)]">{selectedGym.workspace_name}</strong> without creating duplicate subscriptions.
+              Adds days to the free trial and unlocks an inactive account: <strong className="text-[var(--text)]">{selectedGym.workspace_name}</strong>.
             </p>
 
             <form onSubmit={handleExtendTrialSubmit} className="space-y-4 text-xs">

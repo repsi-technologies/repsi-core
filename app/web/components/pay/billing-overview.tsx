@@ -106,7 +106,7 @@ export function BillingOverview({ handoffToken = null }: { handoffToken?: string
           <Link href="/pricing" className="inline-flex h-12 items-center bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] rounded-lg">
             See plans and prices
           </Link>
-          <a className="text-sm underline" href="mailto:billing@repsi.app">Ask a question</a>
+          <a className="text-sm underline" href="mailto:contact@repsi.app">Ask a question</a>
         </div>
       </PayCard>
     );

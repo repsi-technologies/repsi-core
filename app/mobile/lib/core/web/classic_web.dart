@@ -11,7 +11,7 @@ class ClassicWeb {
 
   /// The platform control center (super admin) on the web: gyms, users, lifetime-free, approvals,
   /// audit, support.
-  static const adminOrigin = 'https://www.repsi.app';
+  static const adminOrigin = origin;
 
   /// The control-center page. With [handoffCode] (from `POST /auth/handoff`)
   /// the website signs the admin in once, without asking again. The code sits in the `#fragment`, so

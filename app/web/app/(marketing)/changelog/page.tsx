@@ -7,6 +7,19 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "1.1.3",
+    date: "29 Dec 2026",
+    title: "Unlimited members on Growth, and clearer payments",
+    items: [
+      "Growth now covers any number of members, with 10 trainers and 10 staff per branch.",
+      "Setup is free on Growth and Pro: we set up your account and bring in your member list. On Basic it costs ₹499, once, with the first payment.",
+      "Billing opens in its own browser tab, so your place in Repsi stays open.",
+      "A business without an active plan can see and choose one from its home screen.",
+      "If a payment page can't open, Repsi says so clearly and nothing is charged.",
+      "Fixed: when the Repsi team gave a business more trial days, the account could stay locked.",
+    ],
+  },
+  {
     version: "1.1.2",
     date: "29 Dec 2026",
     title: "AI is for people aged 18 and over",

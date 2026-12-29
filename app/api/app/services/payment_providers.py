@@ -10,6 +10,7 @@ import base64
 import hashlib
 import hmac
 import logging
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -80,6 +81,18 @@ _CASHFREE_STATUS = {
 }
 
 
+def _why(resp: httpx.Response) -> str:
+    """Cashfree's own reason ("code: message"), without the phone numbers and emails it sometimes repeats back."""
+    try:
+        body = resp.json()
+    except ValueError:
+        return ""
+    if not isinstance(body, dict):
+        return ""
+    text = ": ".join(str(body[k]) for k in ("code", "message") if body.get(k))
+    return re.sub(r"\S+@\S+|\+?\d[\d\s-]{6,}\d", "[hidden]", text)[:300]
+
+
 class CashfreeProvider:
     name = "cashfree"
 
@@ -105,12 +118,8 @@ class CashfreeProvider:
         except httpx.HTTPError as e:
             raise ProviderError(f"Cashfree unreachable: {type(e).__name__}") from e
         if resp.status_code >= 400:
-            code = ""
-            try:
-                code = resp.json().get("code", "")
-            except ValueError:
-                pass
-            raise ProviderError(f"Cashfree {method} {path.split('/')[1]} failed: HTTP {resp.status_code} {code}".strip())
+            raise ProviderError(f"Cashfree {method} {path.split('/')[1]} failed: HTTP {resp.status_code} "
+                                f"{_why(resp)}".strip())
         return resp
 
     def create_order(self, *, order_ref, amount_minor, currency, customer_id, customer_phone, customer_email,

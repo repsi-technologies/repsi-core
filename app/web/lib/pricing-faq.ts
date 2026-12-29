@@ -2,7 +2,7 @@
 export const PRICING_FAQS = [
   {
     q: "What is different between Basic, Growth and Pro?",
-    a: "Only the size, the number of branches and the support. Every plan has every feature. Basic covers 100 members, 2 trainers and 2 staff in one branch. Growth covers 500 members, 10 trainers and 10 staff per branch. Pro has no limits on people, setup is free and support answers you first.",
+    a: "Only the size, the number of branches, setup and support. Every plan has every feature. Basic covers 100 members, 2 trainers and 2 staff in one branch, and has a one-time setup fee. Growth has unlimited members, 10 trainers and 10 staff per branch, and free setup. Pro has no limits on people, free setup, and support answers you first.",
   },
   {
     q: "Who counts as a member?",
@@ -25,8 +25,8 @@ export const PRICING_FAQS = [
     a: "In India, by UPI, credit or debit card, or net banking, through Cashfree. No GST is added. Outside India, write to us when your trial ends and we will set up your payment. You get an invoice for every payment.",
   },
   {
-    q: "What are setup and member import?",
-    a: "You can set everything up and upload your member list yourself, for free. If you would like us to do it, that is a paid service on Basic and Growth and free on Pro.",
+    q: "What is the setup fee?",
+    a: "We set up your account and bring in your member list. On Basic it costs ₹499, once, added to your first payment. You never pay it again when you renew. On Growth and Pro setup is free.",
   },
   {
     q: "What is your refund policy?",

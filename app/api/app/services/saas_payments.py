@@ -121,6 +121,20 @@ def _total(items: list[dict]) -> int:
     return sum(i["amount_minor"] for i in items)
 
 
+def paid_before(db: Session, sub: SaasSubscription) -> bool:
+    """Whether this business has ever paid for Repsi, here or on an older package."""
+    return bool(sub.billing_cycle) or db.query(SaasOrder.id).filter(
+        SaasOrder.workspace_id == sub.workspace_id, SaasOrder.paid_at.isnot(None)).first() is not None
+
+
+def setup_items(db: Session, sub: SaasSubscription, plan: SaasPlan, currency: str) -> list[dict]:
+    """The one-time setup line, only on a business's first payment and only on plans that charge for it."""
+    fee = cat.SETUP_FEES.get(plan.code, {}).get(currency)
+    if not fee or paid_before(db, sub):
+        return []
+    return [{"code": cat.SETUP_CODE, "name": "One-time setup", "qty": 1, "amount_minor": fee}]
+
+
 def prorated_upgrade_amount(db: Session, sub: SaasSubscription, target: SaasPlan, now: datetime,
                             addons: Optional[dict] = None) -> int:
     """Price difference for the unused part of the current period, rounded up to a whole rupee (min ₹1)."""
@@ -173,6 +187,15 @@ def _customer_phone(user: Optional[User], ws: Workspace) -> str:
         if raw.strip().startswith("+") and 8 <= len(digits) <= 15:
             return "+" + digits
     raise BillingError(400, "PHONE_REQUIRED", "Add a mobile number to your profile or gym before paying.")
+
+
+def checkout_urls(order_ref: str) -> dict:
+    """Where Cashfree sends the buyer afterwards, and where it reports the payment."""
+    return {
+        "return_url": f"{settings.SAAS_CHECKOUT_URL.rstrip('/')}/success?order={order_ref}",
+        "notify_url": (f"{settings.SAAS_PUBLIC_API_URL.rstrip('/')}{settings.API_V1_STR}/saas-billing/webhooks/cashfree"
+                       if settings.SAAS_PUBLIC_API_URL.startswith("https://") else None),
+    }
 
 
 def waits_for_renewal(db: Session, sub: SaasSubscription, target: SaasPlan) -> bool:
@@ -247,6 +270,8 @@ def quote(db: Session, sub: SaasSubscription, plan: SaasPlan, cycle: str, curren
             items.insert(0, {"code": plan.code, "name": f"{plan.name} plan", "qty": 1, "amount_minor": None})
     else:
         items = line_items(db, sub, plan, cycle, currency, addons)
+        if kind == "new":
+            items += setup_items(db, sub, plan, currency)
         amount = _total(items)
     # Renewing what a gym already has, or only adding to it, is never blocked by its current usage.
     blocked = over if next_addons is not None or (kind != "renewal" and plan.id != sub.plan_id) or (
@@ -347,17 +372,18 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
             order_ref=order.order_ref, amount_minor=amount, currency=currency,
             customer_id=re.sub(r"[^A-Za-z0-9]", "", workspace_id)[:50] or "repsi",
             customer_phone=phone, customer_email=real_email(user.email), customer_name=user.full_name,
-            return_url=f"{settings.SAAS_CHECKOUT_URL.rstrip('/')}/success?order={order.order_ref}",
-            notify_url=(f"{settings.SAAS_PUBLIC_API_URL.rstrip('/')}{settings.API_V1_STR}/saas-billing/webhooks/cashfree"
-                        if settings.SAAS_PUBLIC_API_URL.startswith("https://") else None),
-            expires_at=order.expires_at,
+            **checkout_urls(order.order_ref), expires_at=order.expires_at,
         )
     except (ProviderError, BillingError) as e:
         transition(db, "order", order, "failed", actor="system", reason=getattr(e, "message", str(e)))
         db.commit()
         if isinstance(e, BillingError):
             raise
-        raise BillingError(502, "PROVIDER_UNAVAILABLE", "Payment provider is unavailable. Please try again.") from e
+        alert("Checkout is failing", f"order={order.order_ref} {e}")
+        # 503, not 502 or 504: Cloudflare replaces those with its own page and the browser can't read the reason.
+        raise BillingError(503, "PROVIDER_UNAVAILABLE",
+                           "We couldn't open the payment page, and nothing was charged. Please try again in a few "
+                           "minutes. If it keeps happening, write to contact@repsi.app.") from e
     order.provider_order_id = created.provider_order_id
     order.provider_session_id = created.session_id
     transition(db, "order", order, "pending", actor="system", reason="Provider checkout created.")
@@ -476,6 +502,11 @@ def apply_verified_payment(db: Session, order: SaasOrder, payment: ProviderPayme
         transition(db, "order", order, "pending", actor="provider")
     transition(db, "order", order, "paid", actor="provider",
                reason="Verified late payment." if late else "Verified payment.", meta={"payment": att.provider_payment_id})
+    # Two checkouts opened before either was paid can both carry the one-time setup: flag the second to give it back.
+    if any(i["code"] == cat.SETUP_CODE for i in order.line_items or []) and db.query(SaasOrder.id).filter(
+            SaasOrder.workspace_id == order.workspace_id, SaasOrder.id != order.id, SaasOrder.paid_at.isnot(None)).first():
+        order.needs_review = True
+        audit(db, "order", order, "setup_paid_twice", actor="payment")
     order.paid_at = now
     if late:
         order.needs_review = True

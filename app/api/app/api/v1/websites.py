@@ -232,7 +232,7 @@ async def upload_website_media(
     try:
         url = upload_image(f"websites/{tenant.workspace_id}", data, mime, prefix)
     except ImageUploadFailed:
-        raise HTTPException(status_code=502, detail="We couldn't upload your image. Please try again.")
+        raise HTTPException(status_code=503, detail="We couldn't upload your image. Please try again.")
     return {"url": url}
 
 

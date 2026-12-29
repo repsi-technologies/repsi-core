@@ -4198,6 +4198,13 @@ class AppLocalizationsMl extends AppLocalizations {
       'നിങ്ങളുടെ Repsi സബ്സ്ക്രിപ്ഷൻ ശ്രദ്ധിക്കേണ്ടതുണ്ട്.';
 
   @override
+  String get planNotActive =>
+      'നിങ്ങളുടെ Repsi പ്ലാൻ സജീവമല്ല. ചെക്ക്-ഇന്നും അംഗങ്ങളുടെ പേയ്‌മെന്റും മാത്രം തുടരും.';
+
+  @override
+  String get choosePlan => 'പ്ലാൻ തിരഞ്ഞെടുക്കുക';
+
+  @override
   String get privacyPolicy => 'സ്വകാര്യതാ നയം';
 
   @override
@@ -5119,7 +5126,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get coachPriceNote =>
-      '14 ദിവസം സൗജന്യം, പിന്നെ 100 ക്ലയന്റുകൾ വരെ മാസം ₹299 അല്ലെങ്കിൽ \$19.';
+      '14 ദിവസം സൗജന്യം, പിന്നെ 100 ക്ലയന്റുകൾ വരെ മാസം ₹299 അല്ലെങ്കിൽ \$19. സെറ്റപ്പ് ₹499, ഒരിക്കൽ മാത്രം (വലിയ പ്ലാനുകളിൽ സൗജന്യം).';
 
   @override
   String get coachStartOwn => 'സ്വന്തം ക്ലയന്റുകളെ പരിശീലിപ്പിക്കുക';

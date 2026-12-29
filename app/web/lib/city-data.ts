@@ -38,7 +38,7 @@ export const CITY_DATA: Record<string, CityDetail> = {
       "UPI & Cashfree Payment Links",
       "Multi-Branch Owner Dashboards",
     ],
-    pricingContext: "Repsi offers transparent INR pricing tailored for small studios and large multi-branch chains in Coimbatore starting with zero setup fees.",
+    pricingContext: "Repsi offers transparent INR pricing tailored for small studios and large multi-branch chains in Coimbatore with free setup on the Growth and Pro plans.",
     faq: [
       {
         question: "Does Repsi support Tamil language invoices or WhatsApp messages?",

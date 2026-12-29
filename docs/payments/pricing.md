@@ -13,10 +13,10 @@ Every plan has every feature. They differ in size, branches, setup and support.
 | USD | $19 / $190 | $39 / $390 | $79 / $790 |
 | EUR | €17 / €170 | €35 / €350 | €69 / €690 |
 | GBP | £15 / £150 | £29 / £290 | £59 / £590 |
-| Members per branch | 100 | 500 | unlimited |
+| Members per branch | 100 | unlimited | unlimited |
 | Trainers / staff per branch | 2 / 2 | 10 / 10 | unlimited |
 | Branches | 1 | any number | any number |
-| Setup and member import | paid, optional | paid, optional | free |
+| Setup and member import | ₹499, once | free | free |
 | Priority support | no | no | yes |
 
 Extra branches a month, for the 2nd to 5th branch, then the 6th and later (draft):
@@ -32,7 +32,13 @@ Paid yearly, a branch costs ten times the month (₹3,499 / ₹2,499 and ₹6,99
 
 Only INR can be paid online today (`ENABLED_CURRENCIES`). The other currencies are shown on the website; charging them needs
 international payments switched on with the payment provider. The server works out every total; the browser only sends
-the plan, the cycle and the number of branches. There is no published setup amount yet.
+the plan, the cycle and the number of branches. 
+
+### Setup on Basic
+₹499 (`SETUP_FEES`), added to the first payment only, for a business that has never paid Repsi. It is its own line on the
+checkout and the invoice (`setup`), is never part of a renewal, and is neither charged nor credited when moving up. An
+unpaid order doesn't use it up. If two checkouts opened side by side are both paid, the second is marked for review so the
+setup can be given back. The dollar, euro and pound amounts are not decided; the website only says there is a fee.
 
 ## Retired packages
 New buyers can't choose these. A business already on one keeps it, at its price, until it switches. All of them now have

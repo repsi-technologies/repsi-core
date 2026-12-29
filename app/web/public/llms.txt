@@ -7,7 +7,7 @@ Key facts:
 - Made in Coimbatore, Tamil Nadu, India. Website: https://repsi.app
 - Platforms: web app, Android app, desktop app (Windows).
 - Languages: English, Tamil, Malayalam, Hindi.
-- Pricing: Basic plan ₹299/month (50 members, 3 trainers, 3 staff, 1 branch). Optional extras from ₹99/month each: more members, more staff, extra branches, CRM, gym website, diet plans, classes, broadcasts, AI insights, expenses. Discounts for 3-, 6- and 12-month billing. 14-day free trial. Current prices: https://repsi.app/pricing
+- Pricing: every plan has every feature. Basic ₹299/month (100 members, 2 trainers, 2 staff, 1 branch) plus a one-time ₹499 setup. Growth ₹499/month (unlimited members, 10 trainers and 10 staff per branch, free setup). Pro ₹999/month (no limits on people, free setup, priority support). Yearly billing costs less. 14-day free trial. Current prices: https://repsi.app/pricing
 - Each gym's data is isolated in its own workspace with role-based access (owner, admin, manager, front desk, trainer, member).
 
 ## Product

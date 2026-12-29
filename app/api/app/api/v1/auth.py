@@ -358,7 +358,7 @@ async def upload_avatar(
     try:
         user.avatar_url = upload_image(f"avatars/{user.id}", data, mime, _avatar_url_prefix(user.id))
     except ImageUploadFailed:
-        raise HTTPException(status_code=502, detail="We couldn't upload your photo. Please try again.")
+        raise HTTPException(status_code=503, detail="We couldn't upload your photo. Please try again.")
     db.commit()
     delete_image(previous, f"avatars/{user.id}", _avatar_url_prefix(user.id))
     response, _, _ = AuthService(db).describe_user(user, tenant.session_hint)

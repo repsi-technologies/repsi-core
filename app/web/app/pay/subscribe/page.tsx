@@ -127,6 +127,9 @@ export default function SubscribePage() {
   const alreadyScheduled = sub.pending_plan_code === code && (sub.pending_addons?.branch ?? 0) === extras && sub.pending_billing_cycle === cycle;
   const short = quote?.over_limits ?? [];
   const billed = quote?.billing_cycle ?? cycle;
+  // The server adds setup only to a first payment, so the offer of a plan without it is only made then.
+  const setup = quote?.line_items.find((i) => i.code === "setup")?.amount_minor ?? 0;
+  const noSetup = setup ? catalog.plans.find((p) => p.free_setup) : undefined;
   const change = (fn: () => void) => { fn(); setInfo(""); };
 
   async function pay(planCode: string, payCycle: BillingCycle, addons: Addons, couponCode?: string) {
@@ -145,6 +148,8 @@ export default function SubscribePage() {
       }
       await openCashfreeCheckout(order.payment_session_id, order.environment);
     } catch (e) {
+      // The server closed that order, so the next try needs a new one. With no answer at all, keep the key.
+      if (e instanceof ApiError && e.status > 0) keyRef.current = null;
       setError(e instanceof Error ? e.message : "Could not start the payment.");
       setBusy(false);
     }
@@ -204,7 +209,8 @@ export default function SubscribePage() {
                       </span>
                     </span>
                     <span className="mt-1 block text-[15px] text-[var(--text-secondary)]">
-                      {[...planLines(p), p.branch_prices ? "any number of branches" : "1 branch", ...(p.free_setup ? ["free setup", "priority support"] : [])].join(", ")}
+                      {[...planLines(p), p.branch_prices ? "any number of branches" : "1 branch",
+                        ...(p.free_setup ? ["free setup"] : []), ...(p.priority_support ? ["priority support"] : [])].join(", ")}
                     </span>
                   </span>
                 </button>
@@ -250,6 +256,7 @@ export default function SubscribePage() {
                 <p className="mt-2 text-sm text-[var(--text-secondary)]">
                   {upgrade && `This covers the change until ${formatDate(sub.paid_until)}. After that you pay ${formatMoney(quote.recurring_minor, quote.currency)} ${PER[billed]}.`}
                   {quote.kind === "new" && `Covers ${LENGTH[billed]} from today. We never charge you automatically.`}
+                  {setup > 0 && ` You pay for setup only this once. After that it's ${formatMoney(quote.recurring_minor, quote.currency)} ${PER[billed]}.`}
                   {quote.kind === "renewal" && `Adds ${LENGTH[billed]} to the time you've already paid for.`}
                   {quote.action === "schedule" && `Nothing to pay now. You keep everything you've paid for until ${formatDate(sub.paid_until)}.`}
                 </p>
@@ -267,6 +274,15 @@ export default function SubscribePage() {
               !error && <p className="text-sm text-[var(--text-secondary)]">Working out the price…</p>
             )}
           </div>
+
+          {noSetup && (
+            <div className="mt-4 border-l-2 border-[var(--accent)] pl-3 text-sm">
+              <p>
+                {noSetup.name} has free setup and {planLines(noSetup)[0].toLowerCase()}: {formatMoney(planTotal(noSetup, "INR", cycle), "INR")} {PER[cycle]}.
+              </p>
+              <Button className="mt-2" size="sm" variant="secondary" onClick={() => change(() => setCode(noSetup.code))}>Choose {noSetup.name}</Button>
+            </div>
+          )}
 
           {quote?.action === "pay" && (quote.coupon ? (
             <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[var(--success-soft)] px-4 py-2 text-sm">
@@ -314,7 +330,7 @@ export default function SubscribePage() {
             </Button>
           )}
           <p className="mt-3 text-xs text-[var(--text-secondary)]">
-            Pay by UPI, card or net banking through Cashfree. No GST is added. Outside India? <a className="underline" href="mailto:billing@repsi.app">Write to us</a> to pay in your currency.
+            Pay by UPI, card or net banking through Cashfree. No GST is added. Outside India? <a className="underline" href="mailto:contact@repsi.app">Write to us</a> to pay in your currency.
           </p>
         </section>
       </div>

@@ -240,6 +240,3 @@ final ownerRenameEligibilityProvider =
     FutureProvider.autoDispose<RenameEligibility>((ref) => (ref..smooth()).watch(ownerSettingsApiProvider).renameEligibility());
 
 final ownerBillingProvider = FutureProvider.autoDispose<GymBilling>((ref) => (ref..smooth()).watch(ownerSettingsApiProvider).billing());
-
-final ownerCheckoutEnabledProvider =
-    FutureProvider.autoDispose<bool>((ref) => (ref..smooth()).watch(ownerSettingsApiProvider).checkoutEnabled());
