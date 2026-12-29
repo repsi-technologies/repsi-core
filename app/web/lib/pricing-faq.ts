@@ -30,6 +30,6 @@ export const PRICING_FAQS = [
   },
   {
     q: "What is your refund policy?",
-    a: "You can ask for a refund within 7 days of paying for a yearly plan.",
+    a: "If you pay for a year, you can ask for a refund of the plan price within 7 days. Monthly payments are not refunded, and the setup fee is not refunded once we have done the setup.",
   },
 ];
