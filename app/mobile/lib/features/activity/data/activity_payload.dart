@@ -6,15 +6,11 @@ import '../recording/activity_recorder.dart';
 class ActivityDetails {
   final String title;
   final String? notes;
-  final String visibility; // private | followers | public
-  final int hideRouteEndsM;
   final double? weightKg;
 
   const ActivityDetails({
     required this.title,
     this.notes,
-    this.visibility = 'followers',
-    this.hideRouteEndsM = 200,
     this.weightKg,
   });
 }
@@ -71,9 +67,9 @@ Map<String, dynamic> buildActivityPayload(FinishedRecording r, ActivityDetails d
     if (hasRoute) 'elevation_gain_m': double.parse(t.elevationGain.toStringAsFixed(1)),
     if (moving > 0) 'calories_kcal': double.parse(t.calories(weightKg: d.weightKg).toStringAsFixed(0)),
     if (d.notes != null && d.notes!.trim().isNotEmpty) 'notes': d.notes!.trim(),
-    'visibility': d.visibility,
-    'is_private': d.visibility == 'private',
-    'hide_route_ends_m': d.hideRouteEndsM,
+    // Activities are never shown to anyone else, so there is nothing for the person to choose.
+    'visibility': 'private',
+    'is_private': true,
     'source': r.kind.usesGps ? 'gps' : 'manual',
     'client_ref': r.clientRef,
     if (splits.isNotEmpty)

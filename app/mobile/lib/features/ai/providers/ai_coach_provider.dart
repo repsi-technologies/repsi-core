@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_endpoints.dart';
+import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
 import '../models/workout_plan_model.dart';
 import '../../../l10n/l10n.dart';
@@ -14,7 +15,7 @@ class AiCoachState {
 
   // Diet additions
   final bool isDietLoading;
-  final AiDietPlan? dietPlan;
+  final AiDietResult diet;
   final Map<String, dynamic> dietAnswers;
 
   // Interactive Coach Q&A + Quotas
@@ -38,13 +39,12 @@ class AiCoachState {
       'health_flags': <String>[],
     },
     this.isDietLoading = false,
-    this.dietPlan,
+    this.diet = const AiDietResult(),
     this.dietAnswers = const {
       'goal': 'muscle_gain',
-      'diet_type': 'non_veg',
+      'diet_type': 'non_vegetarian',
       'meals_per_day': 4,
       'weight_kg': 70,
-      'allergies': 'none',
     },
     this.isAskingCoach = false,
     this.coachResponse,
@@ -58,7 +58,7 @@ class AiCoachState {
     String? error,
     Map<String, dynamic>? answers,
     bool? isDietLoading,
-    AiDietPlan? dietPlan,
+    AiDietResult? diet,
     Map<String, dynamic>? dietAnswers,
     bool? isAskingCoach,
     Map<String, dynamic>? coachResponse,
@@ -71,7 +71,7 @@ class AiCoachState {
       error: error,
       answers: answers ?? this.answers,
       isDietLoading: isDietLoading ?? this.isDietLoading,
-      dietPlan: dietPlan ?? this.dietPlan,
+      diet: diet ?? this.diet,
       dietAnswers: dietAnswers ?? this.dietAnswers,
       isAskingCoach: isAskingCoach ?? this.isAskingCoach,
       coachResponse: coachResponse ?? this.coachResponse,
@@ -94,7 +94,8 @@ class AiCoachNotifier extends StateNotifier<AiCoachState> {
   void updateDietAnswer(String key, dynamic value) {
     final updated = Map<String, dynamic>.from(state.dietAnswers);
     updated[key] = value;
-    state = state.copyWith(dietAnswers: updated);
+    // A plan made for other answers must not stay on screen (a new vegan would see chicken).
+    state = state.copyWith(dietAnswers: updated, diet: const AiDietResult());
   }
 
   Future<void> generatePlan({bool useAi = false}) async {
@@ -132,43 +133,25 @@ class AiCoachNotifier extends StateNotifier<AiCoachState> {
   }
 
   Future<void> generateDietPlan({bool useAi = false}) async {
-    state = state.copyWith(isDietLoading: true, error: null);
-
+    final answers = state.dietAnswers;
+    state = state.copyWith(isDietLoading: true, diet: state.diet.withError(null));
+    AiDietResult result;
     try {
-      final response = await _api.post(
-        '/ai/diet/suggest',
-        data: {
-          'answers': state.dietAnswers,
-          'use_ai': useAi,
-        },
+      final response = await _api.post('/ai/diet/suggest', data: {'answers': answers, 'use_ai': useAi});
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final plan = data['plan'];
+      result = AiDietResult(
+        plan: plan is Map ? AiDietPlan.fromJson(Map<String, dynamic>.from(plan)) : null,
+        safetyMessage: data['safety_message']?.toString(),
+        notice: data['notice']?.toString(),
+        madeByAi: data['source'] == 'ai',
       );
-
-      final data = response.data as Map<String, dynamic>;
-      if (data['plan'] != null) {
-        final plan = AiDietPlan.fromJson(Map<String, dynamic>.from(data['plan'] as Map));
-        state = state.copyWith(
-          isDietLoading: false,
-          dietPlan: plan,
-        );
-        return;
-      }
-    } catch (_) {}
-
-    // Curated fallback
-    final dietType = state.dietAnswers['diet_type']?.toString() ?? 'non_veg';
-    final goal = state.dietAnswers['goal']?.toString() ?? 'muscle_gain';
-    final weight = (state.dietAnswers['weight_kg'] as num?)?.toInt() ?? 70;
-
-    final fallback = _generateCuratedDietFallback(
-      dietType: dietType,
-      goal: goal,
-      weightKg: weight,
-    );
-
-    state = state.copyWith(
-      isDietLoading: false,
-      dietPlan: fallback,
-    );
+    } catch (e) {
+      result = state.diet.withError(e is ApiError ? e.message : L10n.current.errorGeneric);
+    }
+    // The answers changed while waiting: this result belongs to the old ones.
+    final stale = !identical(answers, state.dietAnswers);
+    state = state.copyWith(isDietLoading: false, diet: stale ? const AiDietResult() : result);
   }
 
   Future<void> loadQuotaStatus() async {
@@ -480,156 +463,6 @@ class AiCoachNotifier extends StateNotifier<AiCoachState> {
         ],
       ),
       disclaimer: L10n.current.aiDisclaimerShort,
-    );
-  }
-
-  AiDietPlan _generateCuratedDietFallback({
-    required String dietType,
-    required String goal,
-    required int weightKg,
-  }) {
-    final isLoss = goal == 'fat_loss';
-    final isSurplus = goal == 'muscle_gain';
-
-    final calories = isLoss
-        ? (weightKg * 26).round()
-        : isSurplus
-            ? (weightKg * 34).round()
-            : (weightKg * 30).round();
-
-    final protein = (weightKg * (isSurplus ? 2.1 : isLoss ? 2.2 : 1.8)).round();
-    final fat = ((calories * 0.25) / 9).round();
-    final carbs = ((calories - (protein * 4) - (fat * 9)) / 4).round();
-    final waterTarget = (weightKg * 42).round();
-
-    List<AiDietMealSlot> meals;
-
-    if (dietType == 'non_veg') {
-      meals = [
-        const AiDietMealSlot(
-          slot: 'breakfast',
-          name: 'Breakfast: Power Fuel & Protein Oatmeal',
-          targetCalories: 480,
-          items: [
-            AiDietMealItem(food: 'Rolled Oats (cooked with milk or water)', portion: '75g', calories: 280, protein: 10),
-            AiDietMealItem(food: 'Whey Protein Scoop', portion: '30g', calories: 120, protein: 24),
-            AiDietMealItem(food: 'Crushed Almonds & Fresh Banana', portion: '1 medium', calories: 80, protein: 2),
-          ],
-        ),
-        const AiDietMealSlot(
-          slot: 'mid_morning',
-          name: 'Mid-Morning Snack: Clean Eggs & Green Tea',
-          targetCalories: 210,
-          items: [
-            AiDietMealItem(food: 'Whole Boiled Eggs', portion: '2 large', calories: 150, protein: 13),
-            AiDietMealItem(food: 'Egg Whites', portion: '2 large', calories: 34, protein: 8),
-            AiDietMealItem(food: 'Green Tea (Antioxidant flush)', portion: '1 cup', calories: 0, protein: 0),
-          ],
-        ),
-        const AiDietMealSlot(
-          slot: 'lunch',
-          name: 'Lunch: High-Protein Chicken Bowl',
-          targetCalories: 640,
-          items: [
-            AiDietMealItem(food: 'Grilled Chicken Breast', portion: '200g', calories: 330, protein: 54),
-            AiDietMealItem(food: 'Brown Basmati Rice', portion: '150g cooked', calories: 180, protein: 4),
-            AiDietMealItem(food: 'Steamed Broccoli, Carrots & Cucumber Salad', portion: '1 bowl', calories: 60, protein: 3),
-            AiDietMealItem(food: 'Low-Fat Fresh Curd', portion: '100g', calories: 70, protein: 4),
-          ],
-        ),
-        const AiDietMealSlot(
-          slot: 'evening_snack',
-          name: 'Pre-Workout: Fast Carbs & Energy Surge',
-          targetCalories: 220,
-          items: [
-            AiDietMealItem(food: 'Organic Rice Cakes with Peanut Butter', portion: '2 cakes + 1 tbsp', calories: 160, protein: 5),
-            AiDietMealItem(food: 'Black Coffee or Pre-Workout Drink', portion: '1 cup', calories: 5, protein: 0),
-          ],
-        ),
-        const AiDietMealSlot(
-          slot: 'dinner',
-          name: 'Dinner: Lean Fish / Chicken Stir-Fry',
-          targetCalories: 520,
-          items: [
-            AiDietMealItem(food: 'Pan-Seared Fish Fillet or Chicken Breast', portion: '180g', calories: 280, protein: 44),
-            AiDietMealItem(food: 'Quinoa or Multigrain Roti', portion: '2 rotis', calories: 160, protein: 6),
-            AiDietMealItem(food: 'Sauteed Spinach with Garlic & Olive Oil', portion: '1 cup', calories: 80, protein: 3),
-          ],
-        ),
-      ];
-    } else {
-      meals = [
-        const AiDietMealSlot(
-          slot: 'breakfast',
-          name: 'Breakfast: Paneer Bhurji & Sprouted Toast',
-          targetCalories: 490,
-          items: [
-            AiDietMealItem(food: 'Low-Fat Paneer Bhurji with Bell Peppers', portion: '150g', calories: 290, protein: 28),
-            AiDietMealItem(food: 'Whole Wheat Toast with Chia Seeds', portion: '2 slices', calories: 150, protein: 6),
-            AiDietMealItem(food: 'Black Coffee or Cinnamon Tea', portion: '1 cup', calories: 0, protein: 0),
-          ],
-        ),
-        const AiDietMealSlot(
-          slot: 'mid_morning',
-          name: 'Mid-Morning: Greek Yogurt & Roasted Chana',
-          targetCalories: 240,
-          items: [
-            AiDietMealItem(food: 'High-Protein Plain Greek Yogurt', portion: '150g', calories: 140, protein: 15),
-            AiDietMealItem(food: 'Roasted Bengal Gram (Chana)', portion: '40g', calories: 100, protein: 8),
-          ],
-        ),
-        const AiDietMealSlot(
-          slot: 'lunch',
-          name: 'Lunch: Soya Chunks Curry & Brown Rice',
-          targetCalories: 620,
-          items: [
-            AiDietMealItem(food: 'Boiled & Spiced Soya Chunks Gravy', portion: '60g raw (high protein)', calories: 240, protein: 32),
-            AiDietMealItem(food: 'Steamed Brown Rice', portion: '150g cooked', calories: 180, protein: 4),
-            AiDietMealItem(food: 'Mixed Sprout Salad with Lemon & Herbs', portion: '1 bowl', calories: 110, protein: 9),
-            AiDietMealItem(food: 'Fresh Homemade Dahi', portion: '100g', calories: 70, protein: 4),
-          ],
-        ),
-        const AiDietMealSlot(
-          slot: 'evening_snack',
-          name: 'Pre-Workout: Plant Protein & Fruit',
-          targetCalories: 230,
-          items: [
-            AiDietMealItem(food: 'Plant / Whey Protein Shake', portion: '1 scoop', calories: 120, protein: 24),
-            AiDietMealItem(food: 'Fresh Banana or Apple', portion: '1 medium', calories: 95, protein: 1),
-          ],
-        ),
-        const AiDietMealSlot(
-          slot: 'dinner',
-          name: 'Dinner: Grilled Tofu/Paneer & Moong Dal',
-          targetCalories: 510,
-          items: [
-            AiDietMealItem(food: 'Marinated Tofu or Low-Fat Paneer Tikka', portion: '160g', calories: 240, protein: 26),
-            AiDietMealItem(food: 'Yellow Moong Dal with Spinach', portion: '1 bowl', calories: 150, protein: 11),
-            AiDietMealItem(food: 'Multigrain Roti', portion: '1 piece', calories: 90, protein: 3),
-          ],
-        ),
-      ];
-    }
-
-    return AiDietPlan(
-      name: isSurplus
-          ? 'Muscle Hypertrophy High-Protein Diet'
-          : isLoss
-              ? 'Caloric Deficit Lean Shred Plan'
-              : 'Balanced Performance Nutrition',
-      description:
-          'Scientifically proportioned for $weightKg kg bodyweight with ~${protein}g daily protein for rapid tissue repair and peak performance.',
-      dailyCalories: calories,
-      proteinGrams: protein,
-      carbsGrams: carbs,
-      fatGrams: fat,
-      waterMlTarget: waterTarget,
-      meals: meals,
-      tips: [
-        'Drink 500ml water within 15 minutes of waking up.',
-        'Consume minimum 25g protein within 60-90 minutes post workout.',
-        'Prioritize 7-8 hours sleep to optimize insulin sensitivity and muscle protein synthesis.',
-      ],
     );
   }
 }

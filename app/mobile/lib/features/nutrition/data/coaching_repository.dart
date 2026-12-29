@@ -73,7 +73,7 @@ class CoachingRepository {
   /// Saves [plan] as the member's own diet and starts following it (the previous one is ended).
   Future<void> chooseMyDietPlan(Map<String, dynamic> plan) async {
     await _api.post<Map<String, dynamic>>('/nutrition/me/plan', data: {
-      for (final k in const ['name', 'goal', 'diet_type', 'meals', 'notes', 'calories_target', 'protein_target', 'carbs_target', 'water_ml_target'])
+      for (final k in const ['name', 'goal', 'diet_type', 'meals', 'notes', 'calories_target', 'protein_target', 'carbs_target', 'fat_target', 'water_ml_target'])
         if (plan[k] != null) k: plan[k],
     });
   }

@@ -12,15 +12,18 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="20 December 2026"
+      updated="29 December 2026"
       intro="Repsi is made by Repsi Technologies. Gyms use it to run their business, and anyone can use it to track their own fitness. This policy covers the Repsi apps, my.repsi.app and repsi.app."
     >
       <LegalSection title="What we collect">
         <ul>
           <li><strong>Your account:</strong> name, mobile number, email address, profile photo, and how you sign in (Google, a WhatsApp code, or email and password).</li>
           <li><strong>Gym records:</strong> if you join a gym, or a gym adds you, your membership, payments, receipts, attendance, classes, and the workout and diet plans your trainer sets.</li>
+          <li><strong>Documents:</strong> files your gym adds to your record, such as agreements, waivers, ID proof and medical forms, and payment screenshots you send as proof.</li>
+          <li><strong>Messages:</strong> what you and your trainer write to each other in the app.</li>
           <li><strong>Fitness you record:</strong> workouts, food and water, body measurements, goals, and walks or runs.</li>
-          <li><strong>Gym business details:</strong> for owners, the gym&apos;s name, address, contact details, staff, plans and billing history.</li>
+          <li><strong>Gym business details:</strong> for owners, the gym&apos;s name, address, contact details, staff, plans and billing history. If you want members to pay you directly, also your UPI ID, payment QR code, payment phone number or bank account details.</li>
+          <li><strong>Reports you send us:</strong> if you report an AI answer, we keep that answer, your reason and what you write, so our team can review it.</li>
           <li><strong>Technical data:</strong> server logs and security records, such as sign-in times and network address, used to keep accounts safe. repsi.app may also measure page visits with Google Analytics.</li>
         </ul>
       </LegalSection>
@@ -49,13 +52,26 @@ export default function PrivacyPolicyPage() {
         <p>To run the service: signing you in, checking you in, recording payments, sending the reminders your gym sets up, showing your progress, giving support, and preventing misuse. We don&apos;t sell personal data.</p>
       </LegalSection>
 
+      <LegalSection id="shop" title="Shop offers">
+        <p>
+          The Shop shows products from other companies. These offers are advertising, and we may earn a commission when you buy. We choose which ones to
+          show you first by using the <strong>fitness goal and favourite activities</strong> in your profile. We never use Health Connect data, body
+          measurements, documents or messages for this.
+        </p>
+        <p>
+          We don&apos;t tell the seller who you are or what your goal is. We count how often an offer is opened, without recording who opened it. Once you
+          are on the seller&apos;s site, its own privacy policy applies.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Who else handles it">
         <ul>
-          <li><strong>Your gym:</strong> its owner, staff and trainers see your membership record with them. Your own fitness log is yours and isn&apos;t shown to a gym unless the app tells you it is shared.</li>
-          <li><strong>Messages:</strong> WhatsApp and email delivery providers receive your number or address and the message.</li>
-          <li><strong>Payments:</strong> Cashfree or Razorpay handle online payments. We never see or store card numbers or UPI PINs.</li>
+          <li><strong>Your gym:</strong> its owner and the staff they allow see your membership record and documents. Your trainer sees your training record and your messages with them. If one of you reports a conversation, the gym&apos;s owner and managers can read it. Your own fitness log is yours and isn&apos;t shown to a gym unless the app tells you it is shared.</li>
+          <li><strong>Members of a gym:</strong> they see the UPI ID, QR code, phone number or bank details its owner adds for payments.</li>
+          <li><strong>Message delivery:</strong> WhatsApp and email providers receive your number or address and the message.</li>
+          <li><strong>Payments:</strong> Cashfree or Razorpay handle online payments. We never see or store card numbers or UPI PINs. When you pay a gym directly, the money goes straight to the gym.</li>
           <li><strong>Photos and hosting:</strong> our hosting and image storage providers keep data for us.</li>
-          <li><strong>AI features:</strong> when you use the AI coach, a meal scan or a payment screenshot check, the text or photo needed for it is sent to Google Gemini or Groq.</li>
+          <li><strong>AI features:</strong> when you use the AI coach, a meal scan or a payment screenshot check, the text or photo needed for it is sent to Google Gemini or Groq. AI can be wrong, so every AI answer in the app has a &quot;Report this answer&quot; button.</li>
           <li><strong>Maps:</strong> MapTiler or OpenStreetMap supply map images, and so receive the area of the map being viewed.</li>
           <li><strong>The law:</strong> we share data if the law requires it.</li>
         </ul>
@@ -80,7 +96,11 @@ export default function PrivacyPolicyPage() {
       <LegalSection title="Your choices and contact">
         <p>
           You can ask to see, correct or delete your data, or withdraw a consent you gave, by writing to{" "}
-          <a href="mailto:support@repsi.app">support@repsi.app</a>. If we change this policy in a way that matters, we will say so here and in the app.
+          <a href="mailto:contact@repsi.app">contact@repsi.app</a>. If we change this policy in a way that matters, we will say so here and in the app.
+        </p>
+        <p>
+          On 29 December 2026 we explained more clearly how we handle documents, trainer messages, payment details owners add, Shop offers and reports
+          about AI answers.
         </p>
       </LegalSection>
     </LegalPage>

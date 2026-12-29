@@ -7,6 +7,18 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "1.1.1",
+    date: "29 Dec 2026",
+    title: "Report an AI answer, and a clearer privacy policy",
+    items: [
+      "Every AI answer has a \"Report this answer\" button. Reports go to the Repsi team, not to the gym.",
+      "Walks, runs and workouts are private to the person who recorded them. The \"Who can see this\" choice did nothing, so it is gone.",
+      "The privacy policy covers documents, trainer messages, payment details owners add and Shop offers.",
+      "Meal plans from the AI Coach show their real calories and protein, and the button that follows a plan now saves it.",
+      "You can write to us at contact@repsi.app.",
+    ],
+  },
+  {
     version: "1.1.0",
     date: "29 Dec 2026",
     title: "Flame orange, three plans and your own currency",

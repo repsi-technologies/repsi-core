@@ -113,3 +113,33 @@ test("the subscriptions page names every gym, finds one, gives free access for g
   await expect(page.getByText("Partner gym")).toBeVisible();
   await shot(page, "admin-subscriptions");
 });
+
+test("an AI answer a member reports is reviewed in the support center", async ({ page, request }) => {
+  const report = { feature: "coach", reason: "unsafe", answer: "Keep lifting through sharp pain.", details: "This is bad advice" };
+  const member = bearer(await apiToken(request, seed().accounts.member));
+  expect((await request.post(`${API}/ai/answer-reports`, { headers: member, data: report })).status()).toBe(201);
+  // The gym's owner can't read it.
+  const owner = bearer(await apiToken(request, seed().accounts.owner));
+  expect((await request.get(`${API}/ai/admin/answer-reports`, { headers: owner })).status()).toBe(403);
+
+  await openAdmin(page, request);
+  await page.goto("/superadmin/support");
+  await expect(page.getByRole("heading", { name: "Reported AI answers (1 to review)" })).toBeVisible();
+  await expect(page.getByText(report.answer)).toBeVisible();
+  await expect(page.getByText(report.details)).toBeVisible();
+  await shot(page, "admin-ai-reports");
+  await page.getByLabel("Note (optional)").fill("Prompt changed");
+  await page.getByRole("button", { name: "Mark as reviewed" }).click();
+  await expect(page.getByText("Nothing to review.")).toBeVisible();
+  await page.getByLabel("Show").selectOption("reviewed");
+  await expect(page.getByText("Note: Prompt changed")).toBeVisible();
+});
+
+test("the public pages give the right contact address", async ({ page }) => {
+  for (const path of ["/privacy", "/terms", "/delete-account"]) {
+    await page.goto(path);
+    await expect(page.getByRole("link", { name: "contact@repsi.app" }).first()).toBeVisible();
+    await expect(page.getByText("support@repsi.app")).toHaveCount(0);
+    await shot(page, `public${path.replace("/", "-")}`);
+  }
+});

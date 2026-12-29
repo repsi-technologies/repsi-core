@@ -191,14 +191,14 @@ void main() {
     r.dispose();
   });
 
-  test('payload: stream matches points, times never go back, title default, visibility', () async {
+  test('payload: stream matches points, times never go back, title default, always private', () async {
     final r = newRecorder();
     await r.prepare(ActivityKind.run);
     await r.start();
     gps.controller.add(fixAt(clock.now, 0));
     await runFor(r, 400, 0); // 1.2 km
     final done = await r.finish();
-    final p = buildActivityPayload(done!, const ActivityDetails(title: '  ', visibility: 'public'));
+    final p = buildActivityPayload(done!, const ActivityDetails(title: '  '));
     final stream = p['stream'] as Map<String, dynamic>;
     final pts = decodePolyline(stream['polyline'] as String);
     final times = stream['times'] as List<int>;
@@ -207,8 +207,8 @@ void main() {
       expect(times[i], greaterThanOrEqualTo(times[i - 1]));
     }
     expect(p['title'], endsWith(' run'));
-    expect(p['visibility'], 'public');
-    expect(p['is_private'], isFalse);
+    expect(p['visibility'], 'private');
+    expect(p['is_private'], isTrue);
     expect((p['best_efforts'] as Map).containsKey('1k'), isTrue);
     expect((p['splits'] as List).first['index'], 1);
     r.dispose();

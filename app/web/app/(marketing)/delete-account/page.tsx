@@ -22,7 +22,7 @@ export default function DeleteAccountPage() {
       </LegalSection>
       <LegalSection title="Can't sign in?">
         <p>
-          Email <a href="mailto:support@repsi.app?subject=Delete%20my%20REPSI%20account">support@repsi.app</a> from the address on your account,
+          Email <a href="mailto:contact@repsi.app?subject=Delete%20my%20REPSI%20account">contact@repsi.app</a> from the address on your account,
           or include the mobile number you sign in with. We&apos;ll check that the account is yours before deleting it.
         </p>
       </LegalSection>
@@ -30,7 +30,7 @@ export default function DeleteAccountPage() {
         <ul>
           <li>Your name, email address, mobile number, profile photo and ways of signing in.</li>
           <li>Your personal fitness data: activities and routes, steps, workouts, food and water logs, measurements and goals.</li>
-          <li>Requests to join a gym, and your own AI key if you added one.</li>
+          <li>Requests to join a gym, your own AI key if you added one, and any AI answers you reported.</li>
         </ul>
       </LegalSection>
       <LegalSection title="What stays">

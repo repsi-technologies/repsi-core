@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_spacing.dart';
+import '../../ai/widgets/ai_report.dart';
 import '../finance_tools/owner_tools_common.dart';
 import 'records_kit.dart';
 
@@ -328,7 +329,18 @@ class _ReportSummaryViewState extends State<ReportSummaryView> {
       ],
       header: (_, __, ___) => Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.md),
-        child: OwnerSectionHeader(words(_type), subtitle: '${r['summary'] ?? ''}'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          OwnerSectionHeader(words(_type), subtitle: '${r['summary'] ?? ''}'),
+          if (r['summary'] != null)
+            AiReportButton(
+              feature: 'report_summary',
+              answer: [
+                '${r['summary']}',
+                for (final k in const ['highlights', 'actions'])
+                  for (final t in (r[k] as List? ?? const [])) '- $t',
+              ].join('\n'),
+            ),
+        ]),
       ),
       row: (_, i, __) => RecordRow(title: '${i['text']}', status: i['kind'] == 'actions' ? 'To do' : null, tone: PillTone.info),
     );

@@ -33,7 +33,7 @@ final _streamProvider = FutureProvider.autoDispose.family<Map<String, dynamic>?,
   }
 });
 
-/// A saved activity: route, numbers, splits, charts; edit who sees it, or delete it.
+/// A saved activity: route, numbers, splits, charts; rename it, or delete it.
 class ActivityDetailView extends ConsumerStatefulWidget {
   const ActivityDetailView({super.key, required this.activity});
   final Map<String, dynamic> activity;
@@ -189,25 +189,8 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
             const SectionTitle('Notes'),
             Text(a['notes'].toString(), style: AppTypography.body.copyWith(color: palette.text)),
           ],
-          const SectionTitle('Who can see this'),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'private', label: Text('Only me')),
-              ButtonSegment(value: 'followers', label: Text('Followers')),
-              ButtonSegment(value: 'public', label: Text('Everyone')),
-            ],
-            selected: {a['visibility']?.toString() ?? (a['is_private'] == false ? 'followers' : 'private')},
-            onSelectionChanged: _busy ? null : (v) => _patch({'visibility': v.first}),
-            showSelectedIcon: false,
-          ),
-          if (segments.isNotEmpty)
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              value: (a['hide_route_ends_m'] as num? ?? 200) > 0,
-              onChanged: _busy ? null : (v) => _patch({'hide_route_ends_m': v ? 200 : 0}),
-              activeTrackColor: AppColors.primary,
-              title: const Text('Hide start and finish on the map'),
-            ),
+          const SizedBox(height: 16),
+          const OnlyYouNote(),
           if (segments.isNotEmpty)
             TextButton(
               onPressed: _busy ? null : () => _patch({'clear_route': true}),

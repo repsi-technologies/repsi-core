@@ -3,6 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/api/api_error.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../../nutrition/data/coaching_repository.dart';
+import '../../personal/data/personal_repository.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
@@ -17,6 +21,7 @@ import '../../coaching/views/workout_runner_view.dart';
 import '../../workouts/routine_library.dart';
 import '../models/workout_plan_model.dart';
 import '../providers/ai_coach_provider.dart';
+import '../widgets/ai_report.dart';
 import 'ai_connection_view.dart';
 
 class AiWorkoutCoachView extends ConsumerStatefulWidget {
@@ -71,19 +76,45 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
         'bodyweight': context.l10n.equipBodyweight,
       };
 
-  final Map<String, String> _dietTypeLabels = const {
-    'non_veg': 'Non-Vegetarian (Chicken, Fish, Eggs)',
-    'vegetarian': 'Vegetarian (Paneer, Dairy, Legumes)',
-    'eggetarian': 'Eggetarian (Vegetarian + Eggs)',
-    'vegan': '100% Plant Based / Vegan',
-    'keto': 'High-Protein Keto',
-  };
+  // Keys are the answers the server accepts (DIET_QUESTIONS in the API); it refuses anything else.
+  Map<String, String> get _dietTypeLabels => {
+        'non_vegetarian': context.l10n.dietTypeNonVeg,
+        'vegetarian': context.l10n.dietTypeVegetarian,
+        'eggetarian': context.l10n.dietTypeEggetarian,
+        'vegan': context.l10n.dietTypeVegan,
+      };
 
-  final Map<String, String> _dietGoalLabels = const {
-    'muscle_gain': 'Muscle Building Surplus (+300 kcal)',
-    'fat_loss': 'Fat Loss Deficit (-400 kcal)',
-    'maintenance': 'Lean Recomposition (Maintenance)',
-  };
+  Map<String, String> get _dietGoalLabels => {
+        'muscle_gain': context.l10n.goalMuscleGain,
+        'fat_loss': context.l10n.goalFatLoss,
+        'general_fitness': context.l10n.goalWellness,
+      };
+
+  AiDietPlan? _savedDiet; // the plan already saved, so it can't be saved twice
+  bool _savingDiet = false;
+
+  /// Gym members start following the plan at their gym; without a gym it joins their own day plans.
+  Future<void> _saveDiet(AiDietPlan plan, {required bool inGym}) async {
+    HapticFeedback.mediumImpact();
+    setState(() => _savingDiet = true);
+    String? problem;
+    try {
+      if (inGym) {
+        await ref.read(coachingRepositoryProvider).chooseMyDietPlan(plan.raw);
+        ref.invalidate(nutritionDayProvider(null));
+      } else {
+        await ref.read(personalRepositoryProvider).createMeal(plan.toDayPlan());
+      }
+    } catch (e) {
+      problem = e is ApiError ? e.message : L10n.current.errorGeneric;
+    }
+    if (!mounted) return;
+    setState(() {
+      _savingDiet = false;
+      if (problem == null) _savedDiet = plan;
+    });
+    if (problem != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(problem)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -446,7 +477,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
     AiCoachNotifier notifier,
     bool isDark,
   ) {
-    final selectedDietType = state.dietAnswers['diet_type']?.toString() ?? 'non_veg';
+    final selectedDietType = state.dietAnswers['diet_type']?.toString() ?? 'non_vegetarian';
     final selectedDietGoal = state.dietAnswers['goal']?.toString() ?? 'muscle_gain';
     final selectedWeight = (state.dietAnswers['weight_kg'] as num?)?.toInt() ?? 70;
     final selectedMeals = (state.dietAnswers['meals_per_day'] as num?)?.toInt() ?? 4;
@@ -582,38 +613,53 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                 }).toList(),
               ),
               const SizedBox(height: 22),
-              Row(
-                children: [
-                  Expanded(
-                    child: RepsiButton(
-                      text: 'Generate Diet Plan',
-                      isLoading: state.isDietLoading,
-                      leadingIcon: const Icon(LucideIcons.salad, size: 18),
-                      onPressed: () => notifier.generateDietPlan(useAi: false),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: RepsiButton(
-                      text: 'AI Macro Tune',
-                      variant: RepsiButtonVariant.outline,
-                      isLoading: state.isDietLoading,
-                      leadingIcon: const Icon(LucideIcons.brainCircuit, size: 18, color: AppColors.primary),
-                      onPressed: () => notifier.generateDietPlan(useAi: true),
-                    ),
-                  ),
-                ],
+              // One under the other: side by side the words are cut off on a phone.
+              RepsiButton(
+                text: context.l10n.dietSuggest,
+                isLoading: state.isDietLoading,
+                leadingIcon: const Icon(LucideIcons.salad, size: 18),
+                onPressed: () => notifier.generateDietPlan(useAi: false),
+              ),
+              const SizedBox(height: 10),
+              RepsiButton(
+                text: context.l10n.dietPersonaliseAi,
+                variant: RepsiButtonVariant.outline,
+                isLoading: state.isDietLoading,
+                leadingIcon: const Icon(LucideIcons.brainCircuit, size: 18, color: AppColors.primary),
+                onPressed: () => notifier.generateDietPlan(useAi: true),
               ),
             ],
           ),
         ),
         const SizedBox(height: 20),
-        if (state.dietPlan != null) _buildDietPlanResult(context, state.dietPlan!, isDark),
+        for (final (text, isError) in [
+          (state.diet.error, true),
+          (state.diet.safetyMessage, false),
+          (state.diet.notice, false),
+        ])
+          if (text != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: RepsiCard(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(isError ? LucideIcons.alertTriangle : LucideIcons.info, size: 18,
+                        color: isError ? context.palette.errorDark : context.palette.info),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(text, style: AppTypography.bodySmall.copyWith(color: context.palette.text))),
+                  ],
+                ),
+              ),
+            ),
+        if (state.diet.plan case final plan?) _buildDietPlanResult(context, plan, state.diet.madeByAi, isDark),
       ],
     );
   }
 
-  Widget _buildDietPlanResult(BuildContext context, AiDietPlan plan, bool isDark) {
+  Widget _buildDietPlanResult(BuildContext context, AiDietPlan plan, bool madeByAi, bool isDark) {
+    final inGym = ref.watch(authProvider).user?.hasGym ?? false;
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -636,52 +682,35 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(LucideIcons.flame, size: 12, color: AppColors.primary),
-                        SizedBox(width: 4),
-                        Text(
-                          'AI Macro Plan',
-                          style: TextStyle(
-                            color: context.palette.primaryDark,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  if (madeByAi) ...[
+                    const SizedBox(width: 8),
+                    RepsiBadge(label: l.aiTailored, variant: RepsiBadgeVariant.active),
+                  ],
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                plan.description,
-                style: AppTypography.bodySmall.copyWith(
-                  color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
-                  height: 1.35,
+              if (plan.notes.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  plan.notes,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: isDark ? AppColors.darkTextSecondary : context.palette.textSecondary,
+                    height: 1.35,
+                  ),
                 ),
-              ),
+              ],
 
               const SizedBox(height: 16),
 
               // Macro Dash Grid
               Row(
                 children: [
-                  _buildMacroTile('Calories', '${plan.dailyCalories}', 'kcal', AppColors.primary, isDark),
+                  _buildMacroTile('Calories', '${plan.calories}', 'kcal', AppColors.primary, isDark),
                   const SizedBox(width: 8),
-                  _buildMacroTile('Protein', '${plan.proteinGrams}g', 'Target', context.palette.info, isDark),
+                  _buildMacroTile('Protein', '${plan.protein}g', 'Target', context.palette.info, isDark),
                   const SizedBox(width: 8),
-                  _buildMacroTile('Carbs', '${plan.carbsGrams}g', 'Fuel', AppColors.accentAmber, isDark),
+                  _buildMacroTile('Carbs', '${plan.carbs}g', 'Fuel', AppColors.accentAmber, isDark),
                   const SizedBox(width: 8),
-                  _buildMacroTile('Fats', '${plan.fatGrams}g', 'Healthy', context.palette.success, isDark),
+                  _buildMacroTile('Fats', '${plan.fat}g', 'Healthy', context.palette.success, isDark),
                 ],
               ),
               const SizedBox(height: 10),
@@ -696,7 +725,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                     Icon(LucideIcons.droplets, color: context.palette.info, size: 16),
                     const SizedBox(width: 8),
                     Text(
-                      'Hydration Target: ${(plan.waterMlTarget / 1000).toStringAsFixed(1)} Litres water daily',
+                      'Hydration Target: ${(plan.waterMl / 1000).toStringAsFixed(1)} Litres water daily',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -735,16 +764,16 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        meal.name,
+                      Expanded(child: Text(
+                        meal.title,
                         style: AppTypography.bodyMedium.copyWith(
                           fontWeight: FontWeight.w800,
                           color: isDark ? AppColors.darkText : context.palette.text,
                         ),
-                      ),
-                      if (meal.targetCalories != null)
+                      )),
+                      if (meal.calories > 0)
                         Text(
-                          '~${meal.targetCalories} kcal',
+                          '~${meal.calories} kcal',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -801,23 +830,29 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
           );
         }),
 
+        AiReportButton(feature: 'diet', answer: dietPlanText(plan.raw)),
         const SizedBox(height: 8),
 
-        // Save as Active Plan CTA
-        RepsiButton(
-          text: 'Set as My Active Diet Plan',
-          leadingIcon: const Icon(LucideIcons.checkCheck, size: 18),
-          onPressed: () {
-            HapticFeedback.mediumImpact();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Activated: ${plan.name} has been set as your active meal plan!'),
-                backgroundColor: context.palette.success,
-                behavior: SnackBarBehavior.floating,
+        if (identical(_savedDiet, plan))
+          Row(
+            children: [
+              Icon(LucideIcons.checkCheck, size: 18, color: context.palette.success),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  inGym ? l.dietNowFollowing : l.dietSavedDayPlan,
+                  style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: context.palette.text),
+                ),
               ),
-            );
-          },
-        ),
+            ],
+          )
+        else
+          RepsiButton(
+            text: inGym ? l.dietUseThisPlan : l.dietSaveDayPlan,
+            isLoading: _savingDiet,
+            leadingIcon: const Icon(LucideIcons.checkCheck, size: 18),
+            onPressed: () => _saveDiet(plan, inGym: inGym),
+          ),
       ],
     );
   }
@@ -1082,6 +1117,19 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
             ),
           );
         }),
+        AiReportButton(
+          feature: 'workout',
+          answer: [
+            plan.title,
+            plan.overview,
+            for (final day in plan.days as List<AiWorkoutDay>) ...[
+              day.name,
+              for (final ex in day.exercises)
+                '- ${ex.name}: ${ex.sets} × ${ex.reps}${ex.note?.isNotEmpty == true ? ' (${ex.note})' : ''}',
+            ],
+            for (final t in plan.tips as List<String>) '- $t',
+          ].join('\n'),
+        ),
       ],
     );
   }
@@ -1229,6 +1277,15 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                     ),
                   ],
                 ],
+                const SizedBox(height: 4),
+                AiReportButton(
+                  feature: 'coach',
+                  answer: [
+                    if (_asked != null) 'Asked: $_asked',
+                    res['answer']?.toString() ?? '',
+                    for (final t in [...alts, ...tips]) '- $t',
+                  ].join('\n'),
+                ),
               ],
             ),
           ),

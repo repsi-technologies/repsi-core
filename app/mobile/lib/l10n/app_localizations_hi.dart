@@ -4099,6 +4099,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dietNowFollowing => 'अब यह आपका डाइट प्लान है।';
 
   @override
+  String get dietSaveDayPlan => 'मेरे डे प्लान में सेव करें';
+
+  @override
+  String get dietSavedDayPlan =>
+      'आपके डे प्लान में सेव हो गया। इसे Nutrition में Meals & Recipes के अंदर देखें।';
+
+  @override
   String get dietTrainerAsked =>
       'आपके ट्रेनर को भेज दिया गया। वे आपके खाने के अनुसार प्लान देंगे।';
 
@@ -5462,4 +5469,26 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get signupPersonText =>
       'वर्कआउट, दौड़, कदम और खाना दर्ज करें। मेंबरशिप ज़रूरी नहीं।';
+
+  @override
+  String get aiReport => 'इस जवाब की रिपोर्ट करें';
+
+  @override
+  String get aiReportTitle => 'इस जवाब में क्या गलत है?';
+
+  @override
+  String get aiReportDesc =>
+      'यह जवाब और आप यहाँ जो लिखेंगे, वह Repsi टीम को मिलेगा। आपकी रिपोर्ट और कोई नहीं देखेगा।';
+
+  @override
+  String get aiReportWrong => 'यह गलत है या समझ में नहीं आता';
+
+  @override
+  String get aiReportUnsafe => 'इससे किसी को चोट लग सकती है';
+
+  @override
+  String get aiReportOffensive => 'यह अपमानजनक है';
+
+  @override
+  String get aiReportSent => 'धन्यवाद। Repsi टीम इसकी समीक्षा करेगी।';
 }

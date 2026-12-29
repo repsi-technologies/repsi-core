@@ -4148,6 +4148,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dietNowFollowing => 'This is now your diet plan.';
 
   @override
+  String get dietSaveDayPlan => 'Save to my day plans';
+
+  @override
+  String get dietSavedDayPlan =>
+      'Saved to your day plans. Find it in Nutrition, under Meals & Recipes.';
+
+  @override
   String get dietTrainerAsked =>
       'Sent to your trainer. They\'ll assign a plan that fits your foods.';
 
@@ -5542,4 +5549,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signupPersonText =>
       'Track workouts, runs, steps and meals. No membership needed.';
+
+  @override
+  String get aiReport => 'Report this answer';
+
+  @override
+  String get aiReportTitle => 'What\'s wrong with this answer?';
+
+  @override
+  String get aiReportDesc =>
+      'The Repsi team gets this answer and what you write here. Nobody else sees your report.';
+
+  @override
+  String get aiReportWrong => 'It\'s wrong or doesn\'t make sense';
+
+  @override
+  String get aiReportUnsafe => 'It could hurt someone';
+
+  @override
+  String get aiReportOffensive => 'It\'s offensive';
+
+  @override
+  String get aiReportSent => 'Thank you. The Repsi team will review it.';
 }

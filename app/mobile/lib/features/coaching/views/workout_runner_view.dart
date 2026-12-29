@@ -17,6 +17,7 @@ import '../../../shared/widgets/repsi_button.dart';
 import '../coaching_labels.dart';
 import '../data/coaching_models.dart';
 import '../providers/workout_day_status_provider.dart';
+import '../../ai/widgets/ai_report.dart';
 import '../../member/presentation/exercise_media_widget.dart';
 import '../../personal/data/personal_repository.dart';
 import '../../personal/providers/personal_provider.dart';
@@ -114,6 +115,13 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                   title: Text(alt),
                   onTap: () => Navigator.pop(ctx, alt),
                 ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: AiReportButton(
+                  feature: 'coach',
+                  answer: ['Substitute for ${ex.name}', for (final alt in alts) '- $alt'].join('\n'),
+                ),
+              ),
             ],
           ),
         ),
