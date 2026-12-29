@@ -26,7 +26,7 @@ After this setup, every push to `master` that changes the API deploys itself onc
 ```bash
 # deploy key for GitHub Actions (on your own machine):
 ssh-keygen -t ed25519 -f ~/.ssh/repsi_deploy -C "github-actions-deploy" -N ""
-ssh-copy-id -i ~/.ssh/repsi_deploy.pub repsi@129.121.134.7      # asks for the server password once
+ssh-copy-id -i ~/.ssh/repsi_deploy.pub repsi@129.121.188.205      # asks for the server password once
 
 # on the server, as repsi:
 sudo install -d -m 750 -o root -g repsi /etc/repsi
