@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import case, func
 from sqlalchemy.orm import Session
@@ -14,8 +14,9 @@ from app.middleware.entitlements import require_feature
 from app.middleware.tenant import TenantContext, get_current_tenant, require_roles
 from app.models.ai import BILLABLE_STATUSES, AiUsageLog
 from app.models.user import Workspace
-from app.services import ai_connection, ai_core, ai_features
+from app.services import ai_connection, ai_core, ai_features, ai_reports
 from app.services.billing import BillingService
+from app.services.superadmin_rbac import AdminContext, require
 
 router = APIRouter(prefix="/ai", tags=["AI"])
 logger = logging.getLogger(__name__)
@@ -205,6 +206,45 @@ def test_ai_connection(tenant: TenantContext = Depends(get_current_tenant), db: 
 def delete_ai_connection(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
     ai_connection.delete_connection(db, tenant.user_id)
     return {"connected": False}
+
+
+# ─── Reporting an AI answer ─────────────────────────────────────────────
+
+
+class AnswerReportCreate(BaseModel):
+    feature: Literal["coach", "workout", "diet", "meal_photo", "insights", "report_summary"]
+    reason: Literal["wrong", "unsafe", "offensive", "other"]
+    answer: str = Field(min_length=1, max_length=6000)
+    details: Optional[str] = Field(default=None, max_length=1000)
+
+
+class AnswerReportUpdate(BaseModel):
+    status: Literal["open", "reviewed"]
+    note: Optional[str] = Field(default=None, max_length=1000)
+
+
+@router.post("/answer-reports", status_code=status.HTTP_201_CREATED)
+def report_ai_answer(data: AnswerReportCreate, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    """Anyone who can see an AI answer can report it, on every plan and in personal mode."""
+    ai_reports.file_report(db, tenant, feature=data.feature, reason=data.reason, answer=data.answer, details=data.details)
+    return {"received": True}
+
+
+@router.get("/admin/answer-reports")
+def list_answer_reports(
+    status_filter: Optional[Literal["open", "reviewed"]] = Query(default=None, alias="status"),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    admin: AdminContext = Depends(require("support.read")),
+    db: Session = Depends(get_db),
+):
+    return ai_reports.list_reports(db, status_filter, limit, offset)
+
+
+@router.patch("/admin/answer-reports/{report_id}")
+def update_answer_report(report_id: str, data: AnswerReportUpdate, admin: AdminContext = Depends(require("support.write")),
+                         db: Session = Depends(get_db)):
+    return ai_reports.review_report(db, report_id, admin.id, data.status, data.note)
 
 
 # ─── Super admin: usage and cost visibility ─────────────────────────────

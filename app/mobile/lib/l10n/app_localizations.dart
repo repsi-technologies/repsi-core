@@ -9798,6 +9798,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Track workouts, runs, steps and meals. No membership needed.'**
   String get signupPersonText;
+
+  /// No description provided for @aiReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this answer'**
+  String get aiReport;
+
+  /// No description provided for @aiReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s wrong with this answer?'**
+  String get aiReportTitle;
+
+  /// No description provided for @aiReportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The Repsi team gets this answer and what you write here. Nobody else sees your report.'**
+  String get aiReportDesc;
+
+  /// No description provided for @aiReportWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s wrong or doesn\'t make sense'**
+  String get aiReportWrong;
+
+  /// No description provided for @aiReportUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'It could hurt someone'**
+  String get aiReportUnsafe;
+
+  /// No description provided for @aiReportOffensive.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s offensive'**
+  String get aiReportOffensive;
+
+  /// No description provided for @aiReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. The Repsi team will review it.'**
+  String get aiReportSent;
 }
 
 class _AppLocalizationsDelegate

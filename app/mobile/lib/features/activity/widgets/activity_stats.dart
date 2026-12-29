@@ -1,10 +1,32 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import 'activity_format.dart';
+
+/// Activities are private: no other person, and no gym, can open them.
+class OnlyYouNote extends StatelessWidget {
+  const OnlyYouNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.palette.textSecondary;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(LucideIcons.lock, size: 14, color: color)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text('Private to you. Other people and your gym can\'t see this activity.',
+              style: AppTypography.caption.copyWith(color: color)),
+        ),
+      ],
+    );
+  }
+}
 
 class StatItem {
   final String label;

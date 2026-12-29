@@ -492,3 +492,58 @@ def test_superadmin_edits_limits_and_sees_cost(gym, gemini, roomy):
     assert usage["month"]["spend_inr"] > 0 and usage["period"]["cost_inr"] > 0
     assert any(f["feature"] == "coach_qa" and f["cost_inr"] > 0 for f in usage["feature_cost"])
     assert usage["by_mode"]["independent"]["model_calls"] >= 1 and usage["active_users"] >= 1
+
+
+# ─── Reporting an AI answer ──────────────────────────────────────────────
+
+
+def _report(**over):
+    return {"feature": "coach", "reason": "unsafe", "answer": "Lift through the sharp pain.", **over}
+
+
+def test_anyone_signed_in_can_report_an_ai_answer(gym):
+    assert client.post(f"{API}/answer-reports", json=_report()).status_code == 401
+    for headers in (gym["member"], gym["owner"], _solo("reporter")):
+        res = client.post(f"{API}/answer-reports", headers=headers, json=_report(details="  It told me to ignore pain.  "))
+        assert res.status_code == 201, res.text
+        assert res.json() == {"received": True}  # nothing about other reports or people comes back
+
+    for bad in (_report(reason="nope"), _report(feature="nope"), _report(answer=""), _report(answer="x" * 6001)):
+        assert client.post(f"{API}/answer-reports", headers=gym["member"], json=bad).status_code == 422
+
+
+def test_ai_reports_reach_super_admins_only_and_can_be_reviewed(gym):
+    from app.models.ai import AiAnswerReport
+    from app.models.system import Notification
+
+    admin = _superadmin_headers()
+    answer = f"Eat nothing for a week. {uuid.uuid4().hex}"
+    client.post(f"{API}/answer-reports", headers=gym["member"], json=_report(feature="diet", answer=answer))
+
+    # A gym never sees what its members report about the AI.
+    assert client.get(f"{API}/admin/answer-reports", headers=gym["owner"]).status_code == 403
+    listed = client.get(f"{API}/admin/answer-reports?status=open", headers=admin).json()
+    row = next(r for r in listed["items"] if r["answer"] == answer)
+    assert row["feature"] == "diet" and row["reason"] == "unsafe" and row["status"] == "open"
+    assert row["workspace_name"] == "AI Gym" and listed["open"] >= 1
+
+    db = TestingSessionLocal()
+    try:
+        saved = db.get(AiAnswerReport, row["id"])
+        assert saved.user_id == gym["member_user_id"] and saved.workspace_id == gym["ws"]  # from the token
+        assert db.query(Notification).filter(Notification.action_url == "/superadmin/support").count() >= 1
+    finally:
+        db.close()
+
+    url = f"{API}/admin/answer-reports/{row['id']}"
+    assert client.patch(url, headers=gym["owner"], json={"status": "reviewed"}).status_code == 403
+    done = client.patch(url, headers=admin, json={"status": "reviewed", "note": "Prompt tightened."})
+    assert done.status_code == 200 and done.json()["status"] == "reviewed" and done.json()["note"] == "Prompt tightened."
+    assert all(r["id"] != row["id"] for r in client.get(f"{API}/admin/answer-reports?status=open", headers=admin).json()["items"])
+    assert client.patch(f"{API}/admin/answer-reports/missing", headers=admin, json={"status": "reviewed"}).status_code == 404
+
+
+def test_ai_reports_are_limited_per_person_per_day(gym):
+    me = _solo("flooder")
+    codes = [client.post(f"{API}/answer-reports", headers=me, json=_report()).status_code for _ in range(21)]
+    assert codes[:20] == [201] * 20 and codes[20] == 429

@@ -63,8 +63,8 @@ export default function TermsOfServicePage() {
               </h2>
               <p>
                 We strive for 99.9% platform uptime for all cloud gate controllers and database sync. Official customer support is available via WhatsApp and email at{" "}
-                <a href="mailto:support@repsi.app" className="text-[var(--brand-text)] font-semibold underline">
-                  support@repsi.app
+                <a href="mailto:contact@repsi.app" className="text-[var(--brand-text)] font-semibold underline">
+                  contact@repsi.app
                 </a>.
               </p>
             </section>

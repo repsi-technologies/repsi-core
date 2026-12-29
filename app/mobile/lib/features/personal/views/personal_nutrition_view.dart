@@ -16,6 +16,7 @@ import '../../../core/api/api_endpoints.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
 import '../data/personal_repository.dart';
+import '../../ai/widgets/ai_report.dart';
 import '../providers/personal_provider.dart';
 import '../../../shared/widgets/dash_widgets.dart';
 import '../../member/presentation/widgets/home_dashboard.dart' show WaterBottle;
@@ -654,7 +655,11 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                   ),
               ]),
             ),
-            const SizedBox(height: 12),
+            AiReportButton(
+              feature: 'meal_photo',
+              answer: [for (final it in items) '- ${it['name']}, ${it['grams']} g (matched to ${(it['food'] as Map)['name']})'].join('\n'),
+            ),
+            const SizedBox(height: 4),
             RepsiButton(
               text: 'Add ${keep.where((k) => k).length} · ${total.round()} kcal · ${totalP.round()}g protein',
               isFullWidth: true,

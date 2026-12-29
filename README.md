@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-1.1.0-FF5A1F?style=flat-square" alt="Version 1.1.0" />
+    <img src="https://img.shields.io/badge/Version-1.1.1-FF5A1F?style=flat-square" alt="Version 1.1.1" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,14 @@
 - **Trainers:** assigned clients, workouts, sessions and messages. **Front desk staff:** members, check-ins and their shift.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v1.1.1
+
+- Every AI answer has a "Report this answer" button. Reports go to the Repsi team, not to the gym.
+- Walks, runs and workouts are private to the person who recorded them. The "Who can see this" choice did nothing, so it is gone.
+- The privacy policy covers documents, trainer messages, payment details owners add and Shop offers.
+- You can write to us at contact@repsi.app.
+- Super admins review reported AI answers in the control center, under Support.
 
 ## New in v1.1.0
 

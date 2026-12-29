@@ -1,6 +1,6 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.1.0');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.1.1');
 
 /// True in the bundle uploaded to Google Play (`--dart-define=PLAY_STORE=true`). Play updates the app
 /// itself and doesn't allow downloads or payments that bypass it, so that build shows neither.
@@ -9,11 +9,11 @@ const playStoreUrl = 'https://play.google.com/store/apps/details?id=app.repsi.mo
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'A new look in flame orange and black, in light and dark, fitted to every screen size',
-  'The home screen shows who is in now, what you collected, who still owes and whose plan is ending',
-  'Front desk staff have their own home, with members, check-ins and their shift',
-  'Each business sees its own currency',
-  'Clearer words for gyms, fitness studios and every fitness business, in four languages',
+  'Report an AI answer that is wrong, unsafe or offensive, right under the answer',
+  'Your report goes to the Repsi team, never to your gym',
+  'Your activities are private to you, so the choice of who sees them is gone',
+  'The privacy policy explains more clearly how your data is used',
+  'Need help? Write to contact@repsi.app',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

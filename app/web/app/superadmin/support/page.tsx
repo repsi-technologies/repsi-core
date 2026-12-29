@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { AiAnswerReports } from "@/components/superadmin/ai-answer-reports";
 import { sa } from "@/lib/superadmin-api";
 import {
   Badge, Card, DataTable, Field, FilterBar, Modal, PageHeader, Pager, Select, StatCard, StatusBadge, TextArea, TextInput,
@@ -28,6 +29,7 @@ export default function SupportPage() {
         {STATUSES.map((s) => <StatCard key={s} label={s.replace(/_/g, " ")} value={fmtNum(stats.data?.by_status[s] ?? 0)} loading={stats.loading && !stats.data} />)}
       </div>
       {!!stats.data?.open_urgent && <p className="mb-3 rounded-md bg-[var(--error-soft)] p-2 text-sm text-[var(--error)]">{stats.data.open_urgent} urgent ticket{stats.data.open_urgent > 1 ? "s" : ""} still open.</p>}
+      <AiAnswerReports />
       <FilterBar>
         <Field label="Status"><Select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="">All</option>{STATUSES.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}</Select></Field>
         <Field label="Priority"><Select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}><option value="">All</option>{["urgent", "high", "normal", "low"].map((s) => <option key={s} value={s}>{s}</option>)}</Select></Field>

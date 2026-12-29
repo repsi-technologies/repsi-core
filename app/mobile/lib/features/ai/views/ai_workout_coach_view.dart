@@ -17,6 +17,7 @@ import '../../coaching/views/workout_runner_view.dart';
 import '../../workouts/routine_library.dart';
 import '../models/workout_plan_model.dart';
 import '../providers/ai_coach_provider.dart';
+import '../widgets/ai_report.dart';
 import 'ai_connection_view.dart';
 
 class AiWorkoutCoachView extends ConsumerStatefulWidget {
@@ -801,6 +802,18 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
           );
         }),
 
+        AiReportButton(
+          feature: 'diet',
+          answer: [
+            plan.name,
+            plan.description,
+            for (final m in plan.meals) ...[
+              m.name,
+              for (final it in m.items) '- ${[it.food, it.portion, if (it.calories != null) '${it.calories} kcal'].nonNulls.join(', ')}',
+            ],
+            for (final t in plan.tips) '- $t',
+          ].join('\n'),
+        ),
         const SizedBox(height: 8),
 
         // Save as Active Plan CTA
@@ -1082,6 +1095,19 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
             ),
           );
         }),
+        AiReportButton(
+          feature: 'workout',
+          answer: [
+            plan.title,
+            plan.overview,
+            for (final day in plan.days as List<AiWorkoutDay>) ...[
+              day.name,
+              for (final ex in day.exercises)
+                '- ${ex.name}: ${ex.sets} × ${ex.reps}${ex.note?.isNotEmpty == true ? ' (${ex.note})' : ''}',
+            ],
+            for (final t in plan.tips as List<String>) '- $t',
+          ].join('\n'),
+        ),
       ],
     );
   }
@@ -1229,6 +1255,15 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                     ),
                   ],
                 ],
+                const SizedBox(height: 4),
+                AiReportButton(
+                  feature: 'coach',
+                  answer: [
+                    if (_asked != null) 'Asked: $_asked',
+                    res['answer']?.toString() ?? '',
+                    for (final t in [...alts, ...tips]) '- $t',
+                  ].join('\n'),
+                ),
               ],
             ),
           ),

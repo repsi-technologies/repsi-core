@@ -69,7 +69,7 @@ from app.models.billing import (
     PaymentStatus as BillingPaymentStatus,
 )
 from app.models.biometric import BiometricDevice, BiometricDeviceStatus
-from app.models.ai import AiPlatformSetting, AiResponseCache, AiUsageLog, UserAiConnection
+from app.models.ai import AiAnswerReport, AiPlatformSetting, AiResponseCache, AiUsageLog, UserAiConnection
 from app.models.communication import Broadcast, DeviceToken, MessageTemplate, NotificationDelivery, NotificationPreference
 from app.models.personal import (
     GymJoinRequest,
@@ -87,6 +87,7 @@ from app.models.personal import (
 __all__ = [
     "AiResponseCache",
     "AiUsageLog",
+    "AiAnswerReport",
     "UserAiConnection",
     "Broadcast",
     "MessageTemplate",

@@ -5511,4 +5511,26 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get signupPersonText =>
       'വർക്കൗട്ട്, ഓട്ടം, ചുവടുകൾ, ഭക്ഷണം രേഖപ്പെടുത്തൂ. അംഗത്വം വേണ്ട.';
+
+  @override
+  String get aiReport => 'ഈ ഉത്തരം റിപ്പോർട്ട് ചെയ്യുക';
+
+  @override
+  String get aiReportTitle => 'ഈ ഉത്തരത്തിൽ എന്താണ് തെറ്റ്?';
+
+  @override
+  String get aiReportDesc =>
+      'ഈ ഉത്തരവും നിങ്ങൾ ഇവിടെ എഴുതുന്നതും Repsi ടീമിന് ലഭിക്കും. നിങ്ങളുടെ റിപ്പോർട്ട് മറ്റാരും കാണില്ല.';
+
+  @override
+  String get aiReportWrong => 'ഇത് തെറ്റാണ് അല്ലെങ്കിൽ അർത്ഥമില്ലാത്തതാണ്';
+
+  @override
+  String get aiReportUnsafe => 'ഇത് ആരെയെങ്കിലും അപകടത്തിലാക്കാം';
+
+  @override
+  String get aiReportOffensive => 'ഇത് അധിക്ഷേപകരമാണ്';
+
+  @override
+  String get aiReportSent => 'നന്ദി. Repsi ടീം ഇത് പരിശോധിക്കും.';
 }

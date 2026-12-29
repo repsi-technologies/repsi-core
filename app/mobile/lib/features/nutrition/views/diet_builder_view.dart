@@ -7,6 +7,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/repsi_card.dart';
+import '../../ai/widgets/ai_report.dart';
 import '../data/coaching_repository.dart';
 
 /// Member diet builder: pick veg / egg / non-veg / vegan and the foods you have at home, get a
@@ -264,6 +265,7 @@ class _DietBuilderViewState extends ConsumerState<DietBuilderView> {
                         ]),
                       ),
                     ),
+                  AiReportButton(feature: 'diet', answer: dietPlanText(plan)),
                   FilledButton(
                     onPressed: _busy != null ? null : _usePlan,
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),

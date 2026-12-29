@@ -5462,4 +5462,26 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get signupPersonText =>
       'वर्कआउट, दौड़, कदम और खाना दर्ज करें। मेंबरशिप ज़रूरी नहीं।';
+
+  @override
+  String get aiReport => 'इस जवाब की रिपोर्ट करें';
+
+  @override
+  String get aiReportTitle => 'इस जवाब में क्या गलत है?';
+
+  @override
+  String get aiReportDesc =>
+      'यह जवाब और आप यहाँ जो लिखेंगे, वह Repsi टीम को मिलेगा। आपकी रिपोर्ट और कोई नहीं देखेगा।';
+
+  @override
+  String get aiReportWrong => 'यह गलत है या समझ में नहीं आता';
+
+  @override
+  String get aiReportUnsafe => 'इससे किसी को चोट लग सकती है';
+
+  @override
+  String get aiReportOffensive => 'यह अपमानजनक है';
+
+  @override
+  String get aiReportSent => 'धन्यवाद। Repsi टीम इसकी समीक्षा करेगी।';
 }

@@ -5542,4 +5542,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signupPersonText =>
       'Track workouts, runs, steps and meals. No membership needed.';
+
+  @override
+  String get aiReport => 'Report this answer';
+
+  @override
+  String get aiReportTitle => 'What\'s wrong with this answer?';
+
+  @override
+  String get aiReportDesc =>
+      'The Repsi team gets this answer and what you write here. Nobody else sees your report.';
+
+  @override
+  String get aiReportWrong => 'It\'s wrong or doesn\'t make sense';
+
+  @override
+  String get aiReportUnsafe => 'It could hurt someone';
+
+  @override
+  String get aiReportOffensive => 'It\'s offensive';
+
+  @override
+  String get aiReportSent => 'Thank you. The Repsi team will review it.';
 }

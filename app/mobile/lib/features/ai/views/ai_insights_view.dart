@@ -10,6 +10,7 @@ import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../widgets/ai_report.dart';
 
 class BusinessInsights {
   final String summary;
@@ -122,6 +123,11 @@ class AiInsightsView extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.xxl),
                     Text(i.notice!, style: AppTypography.caption.copyWith(color: secondary)),
                   ],
+                  const SizedBox(height: AppSpacing.md),
+                  AiReportButton(
+                    feature: 'insights',
+                    answer: [i.summary, for (final t in [...i.highlights, ...i.actions]) '- $t'].join('\n'),
+                  ),
                 ],
               ),
             ),

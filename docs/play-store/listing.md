@@ -45,13 +45,13 @@ Location is used only while you record an activity you started. Health Connect i
 
 Repsi is for general fitness. It doesn't give medical advice. Talk to a doctor before you start a new exercise or diet plan.
 
-Help: support@repsi.app
+Help: contact@repsi.app
 ```
 
 | Field | Value |
 |---|---|
 | Category | Health & Fitness |
-| Email | support@repsi.app |
+| Email | contact@repsi.app |
 | Website | https://repsi.app |
 | Privacy policy | https://repsi.app/privacy |
 

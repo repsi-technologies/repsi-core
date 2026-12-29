@@ -17,7 +17,7 @@ import '../widgets/activity_map.dart';
 import '../widgets/activity_stats.dart';
 import '../../../app/theme/app_spacing.dart';
 
-/// Shown right after Finish: review, name, choose who sees it, then save (or discard).
+/// Shown right after Finish: review, name, then save (or discard).
 /// Saving writes to the on-device outbox first, so it never depends on the network.
 class ActivitySummaryView extends ConsumerStatefulWidget {
   const ActivitySummaryView({super.key, required this.recording});
@@ -31,8 +31,6 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
   late final TextEditingController _title = TextEditingController(text: defaultActivityTitle(widget.recording));
   final _notes = TextEditingController();
   final _indoorKm = TextEditingController();
-  String _visibility = 'followers';
-  bool _hideEnds = true;
   bool _saving = false;
   int? _steps; // from the phone's step counter; stays null without a reading
 
@@ -68,8 +66,6 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
       ActivityDetails(
         title: _title.text,
         notes: _notes.text,
-        visibility: _visibility,
-        hideRouteEndsM: _hideEnds ? 200 : 0,
         weightKg: _weightKg,
       ),
     );
@@ -210,26 +206,8 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
                 ),
               ),
             ],
-            const SectionTitle('Who can see this'),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'private', label: Text('Only me')),
-                ButtonSegment(value: 'followers', label: Text('Followers')),
-                ButtonSegment(value: 'public', label: Text('Everyone')),
-              ],
-              selected: {_visibility},
-              onSelectionChanged: (v) => setState(() => _visibility = v.first),
-              showSelectedIcon: false,
-            ),
-            if (r.kind.usesGps)
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                value: _hideEnds,
-                onChanged: (v) => setState(() => _hideEnds = v),
-                activeTrackColor: AppColors.primary,
-                title: const Text('Hide start and finish on the map'),
-                subtitle: const Text('Others won\'t see the first and last 200 m, so your home stays private.'),
-              ),
+            const SizedBox(height: 16),
+            const OnlyYouNote(),
           ],
         ),
         bottomNavigationBar: SafeArea(

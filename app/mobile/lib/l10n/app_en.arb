@@ -3000,5 +3000,12 @@
   "signupOwnerTitle": "Create your business account",
   "signupOwnerText": "Start with your account. Next you add your gym, studio or fitness business; it takes about 3 minutes.",
   "signupPersonTitle": "Create your free account",
-  "signupPersonText": "Track workouts, runs, steps and meals. No membership needed."
+  "signupPersonText": "Track workouts, runs, steps and meals. No membership needed.",
+  "aiReport": "Report this answer",
+  "aiReportTitle": "What's wrong with this answer?",
+  "aiReportDesc": "The Repsi team gets this answer and what you write here. Nobody else sees your report.",
+  "aiReportWrong": "It's wrong or doesn't make sense",
+  "aiReportUnsafe": "It could hurt someone",
+  "aiReportOffensive": "It's offensive",
+  "aiReportSent": "Thank you. The Repsi team will review it."
 }

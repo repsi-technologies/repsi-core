@@ -14,6 +14,7 @@ import '../../../shared/widgets/repsi_card.dart';
 import '../../../shared/widgets/repsi_empty_state.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
+import '../../ai/widgets/ai_report.dart';
 import '../data/assign_api.dart';
 
 /// Trainer: assign a workout program or a diet plan (including an AI-suggested one) to a client.
@@ -492,7 +493,8 @@ class _DietSuggestViewState extends ConsumerState<_DietSuggestView> {
           if (plan != null) ...[
             const SizedBox(height: 20),
             _PlanPreview(plan: plan, aiPersonalised: _source == 'ai' || _source == 'cached'),
-            const SizedBox(height: 16),
+            AiReportButton(feature: 'diet', answer: dietPlanText(plan)),
+            const SizedBox(height: 8),
             RepsiButton(
               text: l.saveAndAssign,
               isFullWidth: true,

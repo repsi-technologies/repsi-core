@@ -5545,4 +5545,26 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get signupPersonText =>
       'பயிற்சி, ஓட்டம், அடிகள், உணவைப் பதிவு செய்யுங்கள். உறுப்பினராக இருக்க வேண்டியதில்லை.';
+
+  @override
+  String get aiReport => 'இந்தப் பதிலைப் புகாரளி';
+
+  @override
+  String get aiReportTitle => 'இந்தப் பதிலில் என்ன தவறு?';
+
+  @override
+  String get aiReportDesc =>
+      'இந்தப் பதிலும் நீங்கள் இங்கே எழுதுவதும் Repsi குழுவுக்கு அனுப்பப்படும். உங்கள் புகாரை வேறு யாரும் பார்க்க முடியாது.';
+
+  @override
+  String get aiReportWrong => 'இது தவறானது அல்லது பொருளற்றது';
+
+  @override
+  String get aiReportUnsafe => 'இது யாரையாவது காயப்படுத்தலாம்';
+
+  @override
+  String get aiReportOffensive => 'இது புண்படுத்துகிறது';
+
+  @override
+  String get aiReportSent => 'நன்றி. Repsi குழு இதை மதிப்பாய்வு செய்யும்.';
 }

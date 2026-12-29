@@ -90,6 +90,7 @@ def test_unverified_signup_phone_does_not_capture_other_users_otp_login():
 
 
 def test_delete_account_erases_personal_fitness_data():
+    from app.models.ai import AiAnswerReport
     from app.models.personal import (
         PersonalActivitySession,
         PersonalFitnessProfile,
@@ -116,6 +117,9 @@ def test_delete_account_erases_personal_fitness_data():
         json={"meal_slot": "breakfast", "food_name": "Idli", "quantity": 1, "unit": "piece", "calories": 40},
     ).status_code == 201
     assert client.post("/api/v1/personal/nutrition/water", headers=h, json={"amount_ml": 250}).status_code == 201
+    assert client.post(
+        "/api/v1/ai/answer-reports", headers=h, json={"feature": "coach", "reason": "wrong", "answer": "Run 40 km today."}
+    ).status_code == 201
 
     res = client.request("DELETE", "/api/v1/auth/me", headers=h, json={"password": "Password123!", "confirm": "DELETE"})
     assert res.status_code == 200, res.text
@@ -127,6 +131,7 @@ def test_delete_account_erases_personal_fitness_data():
             PersonalActivitySession,
             PersonalFoodLog,
             PersonalWaterLog,
+            AiAnswerReport,
         ):
             assert db.query(model).filter(model.user_id == uid).count() == 0, model.__tablename__
 

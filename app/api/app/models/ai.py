@@ -77,3 +77,29 @@ class AiPlatformSetting(Base, TimestampMixin):
 
     key = Column(String(60), primary_key=True)  # free_monthly_credits | monthly_budget_inr
     value = Column(Text, nullable=False)
+
+
+class AiAnswerReport(Base, TimestampMixin):
+    """An AI answer someone flagged as wrong, unsafe or offensive, for the REPSI team to review.
+
+    The answer is stored because the person chose to send it. Only super admins read these (never the
+    person's gym), and they are erased with the account.
+    """
+
+    __tablename__ = "ai_answer_reports"
+    __table_args__ = (
+        Index("ix_ai_answer_reports_status_created", "status", "created_at"),
+        Index("ix_ai_answer_reports_user_created", "user_id", "created_at"),
+    )
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    workspace_id = Column(String(64), nullable=True)  # null in personal mode
+    feature = Column(String(30), nullable=False)
+    reason = Column(String(20), nullable=False)
+    details = Column(Text, nullable=True)
+    answer = Column(Text, nullable=False)
+    status = Column(String(20), nullable=False, default="open")  # open | reviewed
+    note = Column(Text, nullable=True)
+    reviewed_by_user_id = Column(String(64), nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)

@@ -869,7 +869,7 @@ class AuthService:
             )
 
         from app.core.audit import record_audit
-        from app.models.ai import UserAiConnection
+        from app.models.ai import AiAnswerReport, UserAiConnection
         from app.models.health import HealthDailyActivity
         from app.models.personal import (
             GymJoinRequest,
@@ -902,6 +902,7 @@ class AuthService:
             PersonalFitnessProfile,
             GymJoinRequest,
             UserAiConnection,  # their own AI key
+            AiAnswerReport,  # AI answers they reported
         ):
             self.db.query(model).filter(model.user_id == user.id).delete(synchronize_session=False)
         self.db.query(Member).filter(Member.user_id == user.id).update({Member.user_id: None}, synchronize_session=False)

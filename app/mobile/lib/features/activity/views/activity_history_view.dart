@@ -182,11 +182,6 @@ class _ActivityRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (a['visibility'] == 'private')
-              Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Icon(LucideIcons.lock, size: 14, color: palette.textMuted, semanticLabel: 'Only you'),
-              ),
           ],
         ),
       ),

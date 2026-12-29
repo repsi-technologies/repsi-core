@@ -1,36 +1,60 @@
 # App content answers for Play Console
 
-Read each answer before you submit it. You are the one declaring it to Google.
+Read each answer before you submit it. You are the one declaring it to Google. These match what is saved in Play Console since 29 December 2026.
 
 | Section | Answer |
 |---|---|
 | Privacy policy | https://repsi.app/privacy |
-| Ads | No ads. If the Shop tab shows partner offers marked Sponsored, answer **Yes** |
-| App access | Some features need sign-in. Add a reviewer login (see below) |
+| Ads | **Yes.** The Shop tab shows partner offers marked Sponsored |
+| App access (sign-in details) | Some features need sign-in. Add a reviewer login (see below) |
 | Target age | 13 and over. Not designed for children |
-| News app, government app | No |
+| Government app | No |
 | Financial features | None. The app records gym fees. It doesn't lend, invest or move money |
-| Health apps | Yes: activity and fitness, nutrition and weight management. Not a medical device |
+| Health apps | Activity and fitness, nutrition and weight management. Not a medical device |
+| Advertising ID | No |
 
 ## Reviewer login
-Use a demo account that signs in with **email and password**, because reviewers can't receive your WhatsApp codes. Give one owner login with sample
-members. In the instructions write: "Tap Use email and password. REPSI also works without a gym: sign up, then choose Track my fitness."
+Use a demo account that signs in with **email and password**, because reviewers can't receive your WhatsApp codes. The demo gym fits: see
+"Demo gym" in [`RUNBOOK_OPERATIONS.md`](../RUNBOOK_OPERATIONS.md). Type the login into Play Console yourself. In the instructions write:
+"Tap Email and password, then sign in. REPSI also works without a gym: sign up, then choose Track my fitness."
+
+## Content rating
+Contact email: contact@repsi.app. Category: other app type. Result: 3+ / Everyone.
+
+- **Yes:** people can interact or exchange messages (member and trainer), they can report messages, and the app shows online content.
+- **No:** everything else, including violence, sexual content, bad language, drugs, gambling, rewards, sharing location with others, a web browser, and
+  buying digital goods (the Play build leaves out paying for a plan).
+
+Fill it in again if activities ever become visible to other people, or if the Shop ever sells age-restricted products.
+
+## AI-written answers
+Google expects people to be able to report an AI answer inside the app. Every AI answer has a **Report this answer** button. Reports arrive in the
+control center under Support, and nobody at the person's gym sees them.
 
 ## Data safety
-Encrypted in transit: **Yes**. People can ask for deletion: **Yes**, at https://repsi.app/delete-account. Nothing is sold.
+Encrypted in transit: **Yes**. People can ask for deletion: **Yes**, at https://repsi.app/delete-account. Nothing is sold. All 16 types are collected,
+none is shared, and none is temporary only.
 
-| Data type | Collected | Why | Optional? |
-|---|---|---|---|
-| Name, email, phone number | Yes | Account, app function | Email is optional with a mobile number |
-| User IDs | Yes | Account | No |
-| Precise and approximate location | Yes | App function (recorded activities) | Yes |
-| Health info, fitness info | Yes | App function | Yes |
-| Purchase history (gym fees) | Yes | App function | No, for gym members |
-| Photos | Yes | App function (profile, meals, payment proof) | Yes |
-| Messages (with a trainer) | Yes | App function | Yes |
+| Data type | Why | Optional? |
+|---|---|---|
+| Name | App function, account | No |
+| Email address | App function, account, messages from us | Yes |
+| User IDs | App function, account | No |
+| Phone number | App function, account | Yes |
+| Other info (such as age and height) | App function, personalisation | Yes |
+| User payment info (UPI ID or bank details an owner adds) | App function | Yes |
+| Purchase history (gym fees) | App function | No |
+| Approximate and precise location | App function (recorded activities) | Yes |
+| Health info | App function, personalisation | Yes |
+| Fitness info | App function, personalisation, advertising (Shop offers use the person's goal) | Yes |
+| Other in-app messages (with a trainer) | App function | Yes |
+| Photos | App function (profile, meals, payment proof) | Yes |
+| Files and docs (member documents) | App function | Yes |
+| App interactions | Analytics, advertising (offer opens are counted) | No |
+| Other user-generated content | App function | Yes |
 
-**Shared:** No, if you treat WhatsApp delivery, payment, hosting, map and AI companies as service providers working for REPSI. That is how Google defines it.
-Read their terms to be sure this fits, above all for the AI providers.
+**Shared: No** holds only while WhatsApp delivery, payment, hosting, map and AI companies act as service providers working for REPSI. That is how Google
+defines it. Check the AI providers above all: on Gemini's free plan Google may use what is sent to improve its products, so use a paid key.
 
 ## Health Connect declaration
 | Permission | Reason to paste |
@@ -42,11 +66,11 @@ Read their terms to be sure this fits, above all for the AI providers.
 Use case: fitness and wellness. Read-only, never used for advertising, never sold.
 
 ## Foreground service: location
-Task: **User-started location tracking** (fitness).
+Choose **Background location updates**, then **Other**, and paste:
 ```
 The person taps Start to record a walk, run or ride. The app records the route until they tap Stop, including when the screen is off. A notification shows the whole time. Without the service Android stops the GPS and the route has gaps.
 ```
 Google asks for a short video. On a phone, record: open Activity, tap Start, the notification appears, lock the screen, unlock, tap Stop, the map appears.
 
 ## Location permission
-Only "while using the app". REPSI doesn't ask for background location, so that form doesn't apply.
+The form does apply. The app asks only "while using the app" and never asks for background location.

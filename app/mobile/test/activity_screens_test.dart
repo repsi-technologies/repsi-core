@@ -85,15 +85,15 @@ Future<(MemoryTextStore, List<Map<String, dynamic>>)> _pump(WidgetTester tester,
 void main() {
   main3();
 
-  testWidgets('saving uploads the activity with the chosen title, visibility and indoor distance', (tester) async {
+  testWidgets('saving uploads the activity as private, with the chosen title and indoor distance', (tester) async {
     final (store, uploads) = await _pump(tester, _indoor());
     expect(find.text('Save activity'), findsWidgets);
     expect(tester.takeException(), isNull);
 
     await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Spin class');
     await tester.enterText(find.widgetWithText(TextField, 'Distance from the machine (km, optional)'), '18.5');
-    await tester.tap(find.text('Only me'));
-    await tester.pump();
+    expect(find.text('Followers'), findsNothing); // nobody follows anyone, so there is no choice to make
+    expect(find.textContaining('Private to you'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Save activity'));
     await tester.pumpAndSettle();
 
