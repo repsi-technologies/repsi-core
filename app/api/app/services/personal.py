@@ -8,7 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
 
-from app.middleware.request_context import user_today
+from app.middleware.request_context import user_date, user_today
 from app.core import polyline as route_codec
 from app.core.food_seed import CURATED_FOODS, SEARCH_ALIASES, seed_food_catalog
 from app.core.food_visuals import food_emoji
@@ -42,6 +42,7 @@ from app.schemas.personal import (
     PersonalWaterLogCreate,
     ReminderSettings,
 )
+from app.services.saas_billing import as_utc
 
 ACTIVITY_MULTIPLIERS: dict[str, float] = {
     "sedentary": 1.2,
@@ -564,7 +565,7 @@ class PersonalFitnessService:
         completed = data.completed_at
         if completed and completed.tzinfo is not None:
             completed = completed.astimezone(timezone.utc).replace(tzinfo=None)
-        performed = data.performed_on or started.date()
+        performed = data.performed_on or user_date(started)
 
         avg_pace = data.avg_pace_sec_per_km
         if avg_pace is None and data.distance_meters and data.distance_meters > 0 and data.duration_seconds > 0:
@@ -725,8 +726,9 @@ class PersonalFitnessService:
             "activity_type": row.activity_type,
             "title": row.title,
             "performed_on": row.performed_on,
-            "started_at": row.started_at,
-            "completed_at": row.completed_at,
+            # Stored as naive UTC. Sent with the offset, or phones read them as their own local time.
+            "started_at": as_utc(row.started_at),
+            "completed_at": as_utc(row.completed_at),
             "duration_seconds": row.duration_seconds,
             "distance_meters": row.distance_meters,
             "laps": row.laps,
@@ -740,7 +742,7 @@ class PersonalFitnessService:
             "notes": row.notes,
             "is_private": bool(row.is_private) if row.is_private is not None else True,
             "client_ref": row.client_ref,
-            "created_at": row.created_at,
+            "created_at": as_utc(row.created_at),
             "moving_seconds": row.moving_seconds,
             "elevation_gain_m": row.elevation_gain_m,
             "max_speed_kmh": row.max_speed_kmh,
@@ -1743,7 +1745,7 @@ class PersonalFitnessService:
                 "id": f"act-{a.id}",
                 "kind": "activity",
                 "activity_type": a.activity_type,
-                "timestamp": a.started_at.isoformat(),
+                "timestamp": as_utc(a.started_at).isoformat(),
                 "title": a.title,
                 "subtitle": f"{dur_m} min{dist_str}",
                 "calories": a.calories_kcal,
@@ -1753,7 +1755,7 @@ class PersonalFitnessService:
                 "id": f"food-{entry['id']}",
                 "kind": "meal",
                 "meal_slot": entry["meal_slot"],
-                "timestamp": entry["created_at"].isoformat(),
+                "timestamp": as_utc(entry["created_at"]).isoformat(),
                 "title": f"{entry['meal_slot'].capitalize()}: {entry['food_name']}",
                 "subtitle": f"{round(entry['calories'])} kcal · {entry['protein_g']}g P",
                 "calories": entry["calories"],
@@ -1762,7 +1764,7 @@ class PersonalFitnessService:
             timeline.append({
                 "id": f"water-{w['id']}",
                 "kind": "water",
-                "timestamp": w["created_at"].isoformat(),
+                "timestamp": as_utc(w["created_at"]).isoformat(),
                 "title": "Water intake",
                 "subtitle": f"+{w['amount_ml']} ml",
                 "calories": None,

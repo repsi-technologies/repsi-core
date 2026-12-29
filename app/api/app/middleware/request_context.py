@@ -56,6 +56,11 @@ def user_today() -> date:
     return (datetime.now(timezone.utc) + timedelta(minutes=offset)).date()
 
 
+def user_date(at_utc: datetime) -> date:
+    """The day a UTC time falls on, on the caller's phone. Without the offset it is the UTC day, as before."""
+    return (at_utc + timedelta(minutes=utc_offset_var.get() or 0)).date()
+
+
 class RequestIdFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         record.request_id = request_id_var.get()

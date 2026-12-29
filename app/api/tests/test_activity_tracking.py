@@ -1,7 +1,8 @@
 """GPS activity tracking: stream upload, server-derived map line, records validation, privacy."""
 import uuid
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core import polyline
@@ -255,3 +256,49 @@ def test_weekly_stats_streak_and_longest():
     api = client.get("/api/v1/personal/activity-stats", params={"period": "month", "sport": "running"}, headers=headers)
     assert api.status_code == 200 and len(api.json()["buckets"]) == 12
     assert client.get("/api/v1/personal/activity-stats", params={"period": "day"}, headers=headers).status_code == 422
+
+
+# ── Times: stored as UTC, always sent with their offset ───────────────────
+
+def _instant(value: str) -> datetime:
+    """What a phone reads: a time without an offset would be taken as the phone's own local time."""
+    at = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    assert at.tzinfo is not None, f"{value} has no offset"
+    return at
+
+
+def test_activity_times_say_they_are_utc_everywhere():
+    headers = {**_user(), "X-UTC-Offset": "330"}
+    started = datetime.now(timezone.utc).replace(microsecond=0) - timedelta(minutes=5)
+    pts, times = _straight_run(1200)
+    sent = _payload(pts, times, activity_type="walking", started_at=started.isoformat().replace("+00:00", "Z"), best_efforts={"1k": 334})
+
+    created = client.post("/api/v1/personal/activities", json=sent, headers=headers).json()
+    again = client.post("/api/v1/personal/activities", json=sent, headers=headers).json()  # the same upload retried
+    get = lambda path: client.get(f"/api/v1/personal/{path}", headers=headers).json()  # noqa: E731
+    seen = [created, again, get(f"activities/{created['id']}"), get("activities")[0], get("activities/history")["items"][0],
+            client.patch(f"/api/v1/personal/activities/{created['id']}", json={"title": "Evening walk"}, headers=headers).json()]
+    for a in seen:
+        assert _instant(a["started_at"]) == started
+        assert _instant(a["completed_at"]) == started + timedelta(seconds=times[-1])
+        assert abs(_instant(a["created_at"]) - datetime.now(timezone.utc)) < timedelta(minutes=2)
+    records = get("records")["sports"]["walking"]
+    assert records and all(_instant(r["achieved_at"]) == started for r in records)
+
+
+def test_a_time_sent_with_another_offset_is_the_same_moment():
+    pts, times = _straight_run(1200)
+    a = client.post("/api/v1/personal/activities", json=_payload(pts, times, started_at="2026-12-29T16:33:00+05:30"), headers=_user()).json()
+    assert _instant(a["started_at"]) == datetime(2026, 12, 29, 11, 3, tzinfo=timezone.utc)
+
+
+@pytest.mark.parametrize("offset, day", [("330", "2026-12-29"), ("-300", "2026-12-28"), (None, "2026-12-28")])
+def test_an_activity_belongs_to_the_day_on_the_persons_phone(offset, day):
+    """4:30 AM on the 29th in India is still the 28th in UTC."""
+    headers = {**_user(), **({"X-UTC-Offset": offset} if offset else {})}
+    pts, times = _straight_run(1200)
+    sent = _payload(pts, times, started_at="2026-12-28T23:00:00Z")
+    a = client.post("/api/v1/personal/activities", json=sent, headers=headers).json()
+    assert a["performed_on"] == day
+    given = _payload(pts, times, started_at="2026-12-28T23:00:00Z", performed_on="2026-12-20")
+    assert client.post("/api/v1/personal/activities", json=given, headers=headers).json()["performed_on"] == "2026-12-20"
