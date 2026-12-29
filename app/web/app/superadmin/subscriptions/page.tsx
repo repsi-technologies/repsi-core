@@ -48,6 +48,45 @@ function addMonths(from: Date, months: number) {
   return d;
 }
 
+const DIALOG_BUTTON = "bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]";
+const FIELD = "bg-[var(--surface)] border-[var(--border)] text-sm text-[var(--text)]";
+
+/** A change to one business: what it does, a reason that goes in its history, and the server's answer if it refuses. */
+function ChangeDialog({ title, children, note, action, danger, busy, error, reason, onReason, example, onClose, onSubmit }: {
+  title: string; children: React.ReactNode; note?: React.ReactNode; action: string; danger?: boolean; busy: boolean; error: string;
+  reason: string; onReason: (v: string) => void; example: string; onClose: () => void; onSubmit: (e: React.FormEvent) => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+      <div role="dialog" aria-modal="true" aria-labelledby="change-title"
+        className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full max-h-full overflow-y-auto shadow-2xl space-y-4 text-[var(--text)]">
+        <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <h3 id="change-title" className="font-bold text-base">{title}</h3>
+          <button type="button" aria-label="Close" onClick={onClose} className="text-[var(--text-muted)] hover:text-[var(--text)]">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <form onSubmit={onSubmit} className="space-y-4 text-sm">
+          {children}
+          <div>
+            <label htmlFor="change-reason" className="block text-[var(--text-muted)] mb-1">Reason</label>
+            <Input id="change-reason" value={reason} onChange={(e) => onReason(e.target.value)} placeholder={`For example: ${example}`}
+              minLength={3} maxLength={500} required className={FIELD} />
+          </div>
+          {note && <p className="rounded-lg bg-[var(--surface-secondary)] p-3">{note}</p>}
+          {error && <p role="alert" className="text-[var(--error-foreground)]">{error}</p>}
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={busy} className={danger ? "bg-[#B00020] hover:bg-[#8F001A] text-white" : DIALOG_BUTTON}>
+              {busy ? "Saving..." : action}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function SuperAdminSubscriptionsPage() {
   const [currentTime, setCurrentTime] = useState(0);
   const [activeTab, setActiveTab] = useState<"gyms" | "plans">("gyms");
@@ -80,7 +119,7 @@ export default function SuperAdminSubscriptionsPage() {
   const [targetPlanCode, setTargetPlanCode] = useState(MAIN_PLAN);
   const [targetBillingCycle, setTargetBillingCycle] = useState<PlanCycle>("monthly");
   const [addPeriod, setAddPeriod] = useState(false);
-  const [planError, setPlanError] = useState("");
+  const [formError, setFormError] = useState("");
   const targetPlan = planByCode(targetPlanCode);
   // Days already paid for stay. Without any, the new plan starts today with a month or a year.
   const paidUntil = selectedGym?.status === "active" && !selectedGym.is_complimentary && selectedGym.expires_at
@@ -177,120 +216,104 @@ export default function SuperAdminSubscriptionsPage() {
     }
   };
 
+  const freeEnd = new Date((selectedGym?.expires_at && apiDate(selectedGym.expires_at).getTime() > currentTime
+    && ["active", "trialing"].includes(selectedGym.status) ? apiDate(selectedGym.expires_at).getTime() : currentTime) + (compDays || 0) * 86400000);
+  /** What every change dialog shares. */
+  const dialog = { busy: actionLoading, error: formError, reason: actionReason, onReason: setActionReason, onClose: () => setModalType(null) };
+
+  /** Sends one change. The dialog stays open with the server's words if it is refused. */
+  const change = async (send: () => Promise<string>) => {
+    setActionLoading(true);
+    setFormError("");
+    try {
+      const said = await send();
+      setModalType(null);
+      await loadData();
+      alert(said);
+    } catch (err: any) {
+      setFormError(err.message || "Nothing was changed. Try again.");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const openChangePlan = (gym: any) => {
     setSelectedGym(gym);
     setTargetPlanCode(planByCode(gym.plan_code) ? gym.plan_code : MAIN_PLAN);
     setTargetBillingCycle(gym.billing_cycle === "annual" ? "annual" : "monthly");
     setAddPeriod(false);
-    setPlanError("");
+    setFormError("");
     setActionReason("");
     setModalType("change_plan");
   };
 
-  const handleChangePlanSubmit = async (e: React.FormEvent) => {
+  const handleChangePlanSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedGym) return;
-    setActionLoading(true);
-    setPlanError("");
-    try {
+    return change(async () => {
       const done = await repsiApi.changeSuperAdminGymPlan(selectedGym.workspace_id, {
-        plan_code: targetPlanCode,
-        billing_cycle: targetBillingCycle,
-        add_period: addPeriod,
-        reason: actionReason,
+        plan_code: targetPlanCode, billing_cycle: targetBillingCycle, add_period: addPeriod, reason: actionReason,
       });
-      setModalType(null);
-      await loadData();
-      alert(`${selectedGym.workspace_name} is on ${done.plan_name} until ${day(done.paid_until)}.`);
-    } catch (err: any) {
-      setPlanError(err.message || "The plan wasn't changed. Try again.");
-    } finally {
-      setActionLoading(false);
-    }
+      return `${selectedGym.workspace_name} is on ${done.plan_name} until ${day(done.paid_until)}.`;
+    });
   };
 
   const openComplimentary = (gym: any) => {
     setSelectedGym(gym);
     setCompDays(30);
     setCompPermanent(false);
-    setActionReason("Promotional partner grant");
+    setFormError("");
+    setActionReason("");
     setModalType("complimentary");
   };
 
-  const handleComplimentarySubmit = async (e: React.FormEvent) => {
+  const handleComplimentarySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedGym) return;
-    setActionLoading(true);
-    try {
-      await repsiApi.grantSuperAdminComplimentary(selectedGym.workspace_id, {
-        days: compPermanent ? undefined : compDays,
-        is_indefinite: compPermanent,
-        reason: actionReason,
+    return change(async () => {
+      const done = await repsiApi.grantSuperAdminComplimentary(selectedGym.workspace_id, {
+        days: compPermanent ? undefined : compDays, is_indefinite: compPermanent, reason: actionReason,
       });
-      alert(`Complimentary access granted for ${selectedGym.workspace_name}.`);
-      setModalType(null);
-      await loadData();
-    } catch (err: any) {
-      alert(err.message || "Failed to grant complimentary access");
-    } finally {
-      setActionLoading(false);
-    }
+      return done.until ? `${selectedGym.workspace_name} has ${done.plan_name} until ${day(done.until)}.` : `${selectedGym.workspace_name} is free for life.`;
+    });
   };
 
   const openOverrides = (gym: any) => {
     setSelectedGym(gym);
-    setCustomMemberLimit(gym.member_limit === -1 ? "" : gym.member_limit);
-    setCustomTrainerLimit(gym.trainer_limit === -1 ? "" : gym.trainer_limit);
-    setCustomStaffLimit("");
-    setActionReason("Custom gym capacity upgrade");
+    // Only the ones that still raise the plan: an older number below a bigger plan has no effect.
+    const own = (key: string) => { const v = gym.custom_limits?.[key]; const cap = gym.plan_limits?.[key]; return v && cap >= 0 && v > cap ? v : ""; };
+    setCustomMemberLimit(own("members"));
+    setCustomTrainerLimit(own("trainers"));
+    setCustomStaffLimit(own("staff"));
+    setFormError("");
+    setActionReason("");
     setModalType("override");
   };
 
-  const handleOverridesSubmit = async (e: React.FormEvent) => {
+  const handleOverridesSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedGym) return;
-    setActionLoading(true);
-    try {
+    const own = (value: number | string) => (value === "" ? null : Number(value));
+    return change(async () => {
       await repsiApi.setSuperAdminGymOverride(selectedGym.workspace_id, {
-        custom_member_limit: customMemberLimit === "" ? null : Number(customMemberLimit),
-        custom_trainer_limit: customTrainerLimit === "" ? null : Number(customTrainerLimit),
-        custom_staff_limit: customStaffLimit === "" ? null : Number(customStaffLimit),
-        reason: actionReason,
+        custom_member_limit: own(customMemberLimit), custom_trainer_limit: own(customTrainerLimit),
+        custom_staff_limit: own(customStaffLimit), reason: actionReason,
       });
-      alert(`Overrides saved for ${selectedGym.workspace_name}.`);
-      setModalType(null);
-      await loadData();
-    } catch (err: any) {
-      alert(err.message || "Failed to save overrides");
-    } finally {
-      setActionLoading(false);
-    }
+      return `Limits saved for ${selectedGym.workspace_name}.`;
+    });
   };
 
   const openStatusToggle = (gym: any, target: "suspended" | "active") => {
     setSelectedGym(gym);
     setStatusAction(target);
-    setActionReason(target === "suspended" ? "Terms of service audit / Non-payment" : "Account reinstated");
+    setFormError("");
+    setActionReason("");
     setModalType("status");
   };
 
-  const handleStatusSubmit = async (e: React.FormEvent) => {
+  const handleStatusSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedGym) return;
-    setActionLoading(true);
-    try {
-      await repsiApi.updateSuperAdminGymSubscriptionStatus(selectedGym.workspace_id, {
-        status: statusAction,
-        reason: actionReason,
-      });
-      alert(`Subscription marked as ${statusAction.toUpperCase()} for ${selectedGym.workspace_name}.`);
-      setModalType(null);
-      await loadData();
-    } catch (err: any) {
-      alert(err.message || "Failed to update status");
-    } finally {
-      setActionLoading(false);
-    }
+    return change(async () => {
+      const done = await repsiApi.updateSuperAdminGymSubscriptionStatus(selectedGym.workspace_id, { status: statusAction, reason: actionReason });
+      return `${selectedGym.workspace_name}: ${done.message}`;
+    });
   };
 
   const openHistory = async (gym: any) => {
@@ -668,7 +691,7 @@ export default function SuperAdminSubscriptionsPage() {
                                 variant="outline"
                                 onClick={() => openOverrides(gym)}
                                 className="h-7 text-xs bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)] hover:text-[var(--text)]"
-                                title="Change limits for this gym"
+                                title="Limits"
                               >
                                 <Sliders className="w-3 h-3" />
                               </Button>
@@ -679,7 +702,7 @@ export default function SuperAdminSubscriptionsPage() {
                                 variant="outline"
                                 onClick={() => openComplimentary(gym)}
                                 className="h-7 text-xs bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text)] hover:bg-[var(--teal-soft)]"
-                                title="Grant Complimentary Access"
+                                title="Free access"
                               >
                                 <Gift className="w-3 h-3" />
                               </Button>
@@ -690,7 +713,7 @@ export default function SuperAdminSubscriptionsPage() {
                                   size="sm"
                                   onClick={() => openStatusToggle(gym, "active")}
                                   className="h-7 text-xs bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]"
-                                  title="Reactivate subscription"
+                                  title="Restore"
                                 >
                                   <Unlock className="w-3 h-3" />
                                 </Button>
@@ -700,7 +723,7 @@ export default function SuperAdminSubscriptionsPage() {
                                   variant="destructive"
                                   onClick={() => openStatusToggle(gym, "suspended")}
                                   className="h-7 text-xs bg-[#B00020] hover:bg-[#8F001A] text-[var(--primary-foreground)]"
-                                  title="Suspend subscription"
+                                  title="Suspend"
                                 >
                                   <Lock className="w-3 h-3" />
                                 </Button>
@@ -882,275 +905,101 @@ export default function SuperAdminSubscriptionsPage() {
 
       {/* CHANGE PLAN MODAL */}
       {modalType === "change_plan" && selectedGym && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div role="dialog" aria-modal="true" aria-labelledby="change-plan-title"
-            className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full max-h-full overflow-y-auto shadow-2xl space-y-4 text-[var(--text)]">
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 id="change-plan-title" className="font-bold text-base">Change plan</h3>
-              <button type="button" aria-label="Close" onClick={() => setModalType(null)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+        <ChangeDialog title="Change plan" action="Change plan" example="paid by bank transfer" {...dialog} onSubmit={handleChangePlanSubmit}
+          note={<>{targetPlan?.name} starts now and runs until <strong>{day(newEnd)}</strong>. This takes no payment and makes no invoice.</>}>
+          <p className="text-sm text-[var(--text)]">
+            <strong>{selectedGym.workspace_name}</strong> is on{" "}
+            {selectedGym.status === "trialing" ? "the free trial" : selectedGym.plan_name}
+            {paidUntil ? `, paid until ${day(paidUntil)}` : selectedGym.status === "expired" ? ", which has ended" : ""}.
+          </p>
 
-            <p className="text-sm text-[var(--text)]">
-              <strong>{selectedGym.workspace_name}</strong> is on{" "}
-              {selectedGym.status === "trialing" ? "the free trial" : selectedGym.plan_name}
-              {paidUntil ? `, paid until ${day(paidUntil)}` : selectedGym.status === "expired" ? ", which has ended" : ""}.
-            </p>
+          <fieldset className="space-y-2">
+            <legend className="mb-1 text-[var(--text-muted)]">New plan</legend>
+            {PLANS.map((p) => (
+              <label key={p.code} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${
+                targetPlanCode === p.code ? "border-[var(--primary)] bg-[var(--surface-secondary)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+                <input type="radio" name="plan" value={p.code} checked={targetPlanCode === p.code}
+                  onChange={() => setTargetPlanCode(p.code)} className="mt-1 accent-[var(--primary)]" />
+                <span className="min-w-0">
+                  <span className="block font-semibold">{p.name}, {money(p.prices.INR[targetBillingCycle], "INR")} a {targetBillingCycle === "annual" ? "year" : "month"}</span>
+                  <span className="block text-xs text-[var(--text-muted)]">
+                    {size(p.limits.members, "members")}, {size(p.limits.trainers, "trainers")}, {size(p.limits.staff, "staff")}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
 
-            <form onSubmit={handleChangePlanSubmit} className="space-y-4 text-sm">
-              <fieldset className="space-y-2">
-                <legend className="mb-1 text-[var(--text-muted)]">New plan</legend>
-                {PLANS.map((p) => (
-                  <label key={p.code} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${
-                    targetPlanCode === p.code ? "border-[var(--primary)] bg-[var(--surface-secondary)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
-                    <input type="radio" name="plan" value={p.code} checked={targetPlanCode === p.code}
-                      onChange={() => setTargetPlanCode(p.code)} className="mt-1 accent-[var(--primary)]" />
-                    <span className="min-w-0">
-                      <span className="block font-semibold">{p.name}, {money(p.prices.INR[targetBillingCycle], "INR")} a {targetBillingCycle === "annual" ? "year" : "month"}</span>
-                      <span className="block text-xs text-[var(--text-muted)]">
-                        {size(p.limits.members, "members")}, {size(p.limits.trainers, "trainers")}, {size(p.limits.staff, "staff")}
-                      </span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-
-              <div>
-                <label htmlFor="change-plan-cycle" className="block text-[var(--text-muted)] mb-1">Paid for</label>
-                <select id="change-plan-cycle" value={targetBillingCycle} disabled={!!paidUntil && !addPeriod}
-                  onChange={(e) => setTargetBillingCycle(e.target.value as PlanCycle)}
-                  className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg p-2.5 text-sm text-[var(--text)] disabled:opacity-60">
-                  <option value="monthly">One month</option>
-                  <option value="annual">One year</option>
-                </select>
-              </div>
-
-              {paidUntil && (
-                <label className="flex cursor-pointer items-start gap-2">
-                  <input type="checkbox" checked={addPeriod} onChange={(e) => setAddPeriod(e.target.checked)} className="mt-1 accent-[var(--primary)]" />
-                  <span>Add more paid time after {day(paidUntil)}</span>
-                </label>
-              )}
-
-              <div>
-                <label htmlFor="change-plan-reason" className="block text-[var(--text-muted)] mb-1">Reason</label>
-                <Input id="change-plan-reason" value={actionReason} onChange={(e) => setActionReason(e.target.value)}
-                  placeholder="For example: paid by bank transfer" minLength={3} maxLength={500} required
-                  className="bg-[var(--surface)] border-[var(--border)] text-sm text-[var(--text)]" />
-              </div>
-
-              <p className="rounded-lg bg-[var(--surface-secondary)] p-3">
-                {targetPlan?.name} starts now and runs until <strong>{day(newEnd)}</strong>. This takes no payment and makes no invoice.
-              </p>
-              {planError && <p role="alert" className="text-[var(--error-foreground)]">{planError}</p>}
-
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => setModalType(null)}>Cancel</Button>
-                <Button type="submit" disabled={actionLoading} className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]">
-                  {actionLoading ? "Changing..." : "Change plan"}
-                </Button>
-              </div>
-            </form>
+          <div>
+            <label htmlFor="change-plan-cycle" className="block text-[var(--text-muted)] mb-1">Paid for</label>
+            <select id="change-plan-cycle" value={targetBillingCycle} disabled={!!paidUntil && !addPeriod}
+              onChange={(e) => setTargetBillingCycle(e.target.value as PlanCycle)}
+              className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg p-2.5 text-sm text-[var(--text)] disabled:opacity-60">
+              <option value="monthly">One month</option>
+              <option value="annual">One year</option>
+            </select>
           </div>
-        </div>
+
+          {paidUntil && (
+            <label className="flex cursor-pointer items-start gap-2">
+              <input type="checkbox" checked={addPeriod} onChange={(e) => setAddPeriod(e.target.checked)} className="mt-1 accent-[var(--primary)]" />
+              <span>Add more paid time after {day(paidUntil)}</span>
+            </label>
+          )}
+        </ChangeDialog>
       )}
 
-      {/* COMPLIMENTARY ACCESS MODAL */}
+      {/* FREE ACCESS */}
       {modalType === "complimentary" && selectedGym && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--text)]">
-                <Gift className="w-5 h-5" />
-                Grant Complimentary Access
-              </h3>
-              <button onClick={() => setModalType(null)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
-                <X className="w-4 h-4" />
-              </button>
+        <ChangeDialog title={`Free access for ${selectedGym.workspace_name}`} action="Give free access" example="partner gym" {...dialog} onSubmit={handleComplimentarySubmit}
+          note={compPermanent ? "It moves to the largest plan and is never asked to pay. You can end this on the business's own page."
+            : <>{paidUntil ? "It keeps its paid plan, and the end date moves to " : `It is free on ${selectedGym.plan_name} until `}
+              <strong>{day(freeEnd)}</strong>.{paidUntil ? "" : " Then it becomes read-only until the owner chooses a plan."}</>}>
+          <label className="flex cursor-pointer items-start gap-2">
+            <input type="checkbox" checked={compPermanent} onChange={(e) => setCompPermanent(e.target.checked)} className="mt-1 accent-[var(--primary)]" />
+            <span>Free for life</span>
+          </label>
+          {!compPermanent && (
+            <div>
+              <label htmlFor="free-days" className="block text-[var(--text-muted)] mb-1">Free days</label>
+              <Input id="free-days" type="number" inputMode="numeric" min={1} max={3650} required value={compDays || ""}
+                onChange={(e) => setCompDays(Number(e.target.value))} className={FIELD} />
             </div>
-
-            <p className="text-xs text-[var(--text)]">
-              Grant free complimentary access to <strong className="text-[var(--text)]">{selectedGym.workspace_name}</strong> without tampering billing ledger history.
-            </p>
-
-            <form onSubmit={handleComplimentarySubmit} className="space-y-4 text-xs">
-              <div className="flex items-center gap-2 p-3 bg-[var(--surface)] rounded-xl border border-[var(--border)]">
-                <input
-                  type="checkbox"
-                  id="compPerm"
-                  checked={compPermanent}
-                  onChange={(e) => setCompPermanent(e.target.checked)}
-                  className="rounded border-[var(--border-strong)]"
-                />
-                <label htmlFor="compPerm" className="text-xs font-semibold text-[var(--text)]">
-                  Grant Permanent Complimentary Access (until manually revoked)
-                </label>
-              </div>
-
-              {!compPermanent && (
-                <div>
-                  <label className="block text-[var(--text-muted)] mb-1">Duration (Days)</label>
-                  <Input
-                    type="number"
-                    value={compDays}
-                    onChange={(e) => setCompDays(Number(e.target.value))}
-                    min={1}
-                    className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="block text-[var(--text-muted)] mb-1">Reason</label>
-                <Input
-                  value={actionReason}
-                  onChange={(e) => setActionReason(e.target.value)}
-                  placeholder="e.g. VIP Partner sponsorship"
-                  className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  required
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => setModalType(null)} className="text-xs">
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={actionLoading} className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs">
-                  {actionLoading ? "Granting..." : "Grant Access"}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
+          )}
+        </ChangeDialog>
       )}
 
-      {/* OVERRIDES MODAL */}
+      {/* HIGHER LIMITS */}
       {modalType === "override" && selectedGym && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--text)]">
-                <Sliders className="w-5 h-5" />
-                Configure Tenant Resource Overrides
-              </h3>
-              <button onClick={() => setModalType(null)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-[var(--text)]">
-              Apply per-gym custom limits to <strong className="text-[var(--text)]">{selectedGym.workspace_name}</strong>. Leave empty to use plan defaults.
-            </p>
-
-            <form onSubmit={handleOverridesSubmit} className="space-y-4 text-xs">
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-[var(--text-muted)] mb-1">Member Limit</label>
-                  <Input
-                    type="number"
-                    value={customMemberLimit}
-                    onChange={(e) => setCustomMemberLimit(e.target.value)}
-                    placeholder="Plan default"
-                    className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  />
+        <ChangeDialog title={`Limits for ${selectedGym.workspace_name}`} action="Save limits" example="agreed 20 more members" {...dialog} onSubmit={handleOverridesSubmit}>
+          <p>Give this business more than {selectedGym.plan_name} allows. Leave a box blank to use the plan&apos;s own limit.</p>
+          <div className="grid grid-cols-3 gap-3">
+            {([["members", "Members", customMemberLimit, setCustomMemberLimit], ["trainers", "Trainers", customTrainerLimit, setCustomTrainerLimit],
+              ["staff", "Staff", customStaffLimit, setCustomStaffLimit]] as const).map(([key, label, value, set]) => {
+              const cap = selectedGym.plan_limits?.[key] ?? 0;
+              return (
+                <div key={key}>
+                  <label htmlFor={`limit-${key}`} className="block text-[var(--text-muted)] mb-1">{label}</label>
+                  <Input id={`limit-${key}`} type="number" inputMode="numeric" min={cap + 1} max={1000000} disabled={cap < 0} value={value}
+                    onChange={(e) => set(e.target.value)} placeholder={cap < 0 ? "Unlimited" : String(cap)} className={FIELD} />
                 </div>
-                <div>
-                  <label className="block text-[var(--text-muted)] mb-1">Trainer Limit</label>
-                  <Input
-                    type="number"
-                    value={customTrainerLimit}
-                    onChange={(e) => setCustomTrainerLimit(e.target.value)}
-                    placeholder="Plan default"
-                    className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[var(--text-muted)] mb-1">Staff Limit</label>
-                  <Input
-                    type="number"
-                    value={customStaffLimit}
-                    onChange={(e) => setCustomStaffLimit(e.target.value)}
-                    placeholder="Plan default"
-                    className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[var(--text-muted)] mb-1">Reason</label>
-                <Input
-                  value={actionReason}
-                  onChange={(e) => setActionReason(e.target.value)}
-                  placeholder="e.g. Custom agreement addendum"
-                  className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  required
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => setModalType(null)} className="text-xs">
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={actionLoading} className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs">
-                  {actionLoading ? "Saving..." : "Save Overrides"}
-                </Button>
-              </div>
-            </form>
+              );
+            })}
           </div>
-        </div>
+        </ChangeDialog>
       )}
 
-      {/* STATUS TOGGLE MODAL */}
-      {modalType === "status" && selectedGym && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--error-foreground)]">
-                <AlertTriangle className="w-5 h-5" />
-                {statusAction === "suspended" ? "Suspend Subscription" : "Reactivate Subscription"}
-              </h3>
-              <button onClick={() => setModalType(null)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-[var(--text)]">
-              {statusAction === "suspended"
-                ? `Suspending will block all feature and capacity operations for ${selectedGym.workspace_name}.`
-                : `Reactivating will restore plan entitlements for ${selectedGym.workspace_name}.`}
-            </p>
-
-            <form onSubmit={handleStatusSubmit} className="space-y-4 text-xs">
-              <div>
-                <label className="block text-[var(--text-muted)] mb-1">Reason for Status Change</label>
-                <Input
-                  value={actionReason}
-                  onChange={(e) => setActionReason(e.target.value)}
-                  placeholder="Required administrative reason"
-                  className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  required
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => setModalType(null)} className="text-xs">
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={actionLoading}
-                  className={`${
-                    statusAction === "suspended" ? "bg-[#B00020] hover:bg-[#8F001A]" : "bg-[var(--primary)] hover:bg-[var(--primary-hover)]"
-                  } text-[var(--text)] text-xs`}
-                >
-                  {actionLoading ? "Updating..." : `Confirm ${statusAction.toUpperCase()}`}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* SUSPEND / RESTORE */}
+      {modalType === "status" && selectedGym && (statusAction === "suspended" ? (
+        <ChangeDialog title={`Suspend ${selectedGym.workspace_name}?`} action="Suspend" danger example="payment disputed" {...dialog} onSubmit={handleStatusSubmit}
+          note="Paid days and trial days keep running while it is suspended.">
+          <p>Everyone can still sign in and look. Check-ins, member payments and exports keep working. Nothing else can be changed until you restore it.</p>
+        </ChangeDialog>
+      ) : (
+        <ChangeDialog title={`Restore ${selectedGym.workspace_name}?`} action="Restore" example="payment settled" {...dialog} onSubmit={handleStatusSubmit}>
+          <p>It goes back to its plan or trial if it has days left. If not, it stays read-only until the owner chooses a plan.</p>
+        </ChangeDialog>
+      ))}
 
       {/* HISTORY / AUDIT MODAL */}
       {modalType === "history" && selectedGym && (

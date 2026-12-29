@@ -444,6 +444,9 @@ def test_orders_keep_the_price_paid(cf, monkeypatch):
 ADMIN = "/api/v1/superadmin/subscriptions/gyms"
 
 
+_signed_in = {}
+
+
 def _admin():
     from app.core.security import get_password_hash
     from app.models.user import User
@@ -452,8 +455,11 @@ def _admin():
             db.add(User(email="plan.admin@repsi.com", hashed_password=get_password_hash("PlanAdmin#2026"), full_name="Admin",
                         is_superadmin=True, is_active=True, email_verified=True))
             db.commit()
-    token = client.post("/api/v1/auth/login", json={"email": "plan.admin@repsi.com", "password": "PlanAdmin#2026"}).json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}
+            _signed_in.clear()
+    if not _signed_in:  # once, because sign-ins are rate limited
+        res = client.post("/api/v1/auth/login", json={"email": "plan.admin@repsi.com", "password": "PlanAdmin#2026"})
+        _signed_in["Authorization"] = f"Bearer {res.json()['access_token']}"
+    return dict(_signed_in)
 
 
 def _change(gym, plan, headers=None, **body):
@@ -603,3 +609,163 @@ def test_the_owner_sees_the_real_plan_and_price_in_the_app(cf):
     _on(gym, "basic_v2")
     usage = client.get("/api/v1/workspaces/billing", headers=gym.headers["OWNER"]).json()["usage"]
     assert (usage["members"]["limit"], usage["trainers"]["limit"]) == (100, 2)
+
+
+# --- super admin: suspend, free access and higher limits ---------------------------------------------------
+
+def _do(gym, action, headers=None, **body):
+    return client.post(f"{ADMIN}/{gym.id}/{action}", headers=headers or _admin(), json={"reason": "Agreed by phone", **body})
+
+
+def _can_change(gym):
+    return client.post("/api/v1/memberships/plans", headers=gym.headers["OWNER"],
+                       json={"name": f"P{next(_n)}", "price": 500, "duration_days": 30})
+
+
+def _state(gym):
+    with TestingSessionLocal() as db:
+        sub = _sub(db, gym)
+        return sub.status, as_utc(sub.paid_until), sub.is_complimentary
+
+
+def _old(gym):
+    from app.models.billing import GymSubscription
+    with TestingSessionLocal() as db:
+        return db.query(GymSubscription).filter_by(workspace_id=gym.id).one().status
+
+
+def test_suspend_really_locks_a_business_and_restore_gives_back_its_paid_plan(cf):
+    gym = _gym()
+    _on(gym, "growth_v2", days=20)
+    until = _state(gym)[1]
+    assert _can_change(gym).status_code in (200, 201)
+    assert _do(gym, "status", status="suspended").status_code == 200
+    assert _state(gym)[0] == _old(gym) == _row(gym)["subscription"]["status"] == "suspended"
+    refused = _can_change(gym)
+    assert refused.status_code == 402
+    message = refused.json()["detail"]["message"]
+    assert "suspended" in message and "contact@repsi.app" in message and "choose a plan" not in message
+    assert client.get("/api/v1/memberships/plans", headers=gym.headers["OWNER"]).status_code == 200  # can still look
+    assert _do(gym, "status", status="suspended").status_code == 409
+
+    res = _do(gym, "status", status="active")
+    assert res.status_code == 200 and "Growth" in res.json()["message"]
+    assert _state(gym)[:2] == ("active", until) and _old(gym) == "active"
+    assert _can_change(gym).status_code in (200, 201)
+    assert _do(gym, "status", status="active").status_code == 409
+    with TestingSessionLocal() as db:
+        rows = db.query(SaasAudit).filter_by(entity_id=_sub(db, gym).id, reason="Agreed by phone").all()
+        assert {"suspended", "active"} <= {r.to_state for r in rows}
+
+
+@pytest.mark.parametrize("before,after", [
+    ({"status": "trialing", "trial_ends_at": 5}, "trialing"),
+    ({"status": "trialing", "trial_ends_at": -1}, "read_only"),
+    ({"status": "active", "billing_cycle": "monthly", "paid_until": -1}, "grace"),
+    ({"status": "active", "billing_cycle": "monthly", "paid_until": -90}, "read_only"),
+    ({"status": "active", "billing_cycle": "monthly", "paid_until": -1, "cancel_at_period_end": True}, "read_only"),
+    ({"status": "active", "is_complimentary": True, "paid_until": None}, "active"),
+    ({"status": "active", "is_complimentary": True, "paid_until": -1}, "read_only"),
+])
+def test_restore_never_gives_more_than_the_business_has_left(cf, before, after):
+    gym = _gym()
+    _set(gym, **{k: datetime.now(UTC) + timedelta(days=v) if isinstance(v, int) and not isinstance(v, bool) else v
+                 for k, v in before.items()})
+    assert _do(gym, "status", status="suspended").status_code == 200
+    assert _do(gym, "status", status="active").status_code == 200
+    assert _state(gym)[0] == after
+    with TestingSessionLocal() as db:
+        lifecycle_tick(db)
+        assert _sub(db, gym).status == after
+
+
+def test_free_days_unlock_a_lapsed_business_then_end(cf):
+    gym = _gym()
+    _set(gym, trial_ends_at=datetime.now(UTC) - timedelta(days=1))
+    with TestingSessionLocal() as db:
+        lifecycle_tick(db)
+    assert _can_change(gym).status_code == 402
+    assert _do(gym, "complimentary", days=30).status_code == 200
+    status, until, free = _state(gym)
+    assert (status, free) == ("active", True) and _near(until, datetime.now(UTC) + timedelta(days=30))
+    assert _can_change(gym).status_code in (200, 201)
+    shown = _row(gym)["subscription"]
+    assert shown["is_complimentary"] and shown["complimentary_until"]
+    with TestingSessionLocal() as db:
+        lifecycle_tick(db, datetime.now(UTC) + timedelta(days=31))
+    assert _state(gym)[0] == "read_only"
+
+
+def test_free_days_are_added_to_what_a_business_already_has(cf):
+    paid, trial = _gym(), _gym()
+    _on(paid, "pro_v2", days=20)
+    assert _do(paid, "complimentary", days=10).status_code == 200
+    status, until, free = _state(paid)
+    assert (status, free) == ("active", False) and _near(until, datetime.now(UTC) + timedelta(days=30))  # still a paying customer
+    _set(trial, trial_ends_at=datetime.now(UTC) + timedelta(days=5))
+    assert _do(trial, "complimentary", days=10).status_code == 200
+    assert _near(_state(trial)[1], datetime.now(UTC) + timedelta(days=15))
+
+
+def test_free_for_good_matches_the_business_page_and_is_not_given_while_suspended(cf):
+    gym = _gym()
+    _set(gym, status="suspended")
+    assert _do(gym, "complimentary", days=10).status_code == 409
+    assert _do(gym, "complimentary", is_indefinite=True).status_code == 409
+    assert _do(gym, "status", status="active").status_code == 200
+    assert _do(gym, "complimentary", is_indefinite=True).status_code == 200
+    assert _state(gym) == ("active", None, True)
+    assert _do(gym, "complimentary", days=10).status_code == 409  # already free for good
+    for bad in ({}, {"days": 0}, {"days": 4000}, {"days": 5, "reason": " "}):
+        assert _do(gym, "complimentary", **bad).status_code == 422
+
+
+def test_higher_limits_count_and_can_be_removed(cf, monkeypatch):
+    gym = _gym()
+    _on(gym, "basic_v2")
+    assert _do(gym, "override", custom_member_limit=150, custom_trainer_limit=4).status_code == 200
+    row = _row(gym)
+    assert (row["usage"]["members"]["limit"], row["usage"]["trainers"]["limit"], row["usage"]["staff"]["limit"]) == (150, 4, 2)
+    assert row["subscription"]["custom_limits"] == {"members": 150, "trainers": 4}
+    assert row["subscription"]["plan_limits"]["members"] == 100
+    with monkeypatch.context() as m:
+        _usage(m, members=140, trainers=3)
+        with TestingSessionLocal() as db:
+            assert saas_billing.saas_capacity_error(db, _sub(db, gym), gym.id, "members") is None
+            assert saas_billing.saas_capacity_error(db, _sub(db, gym), gym.id, "trainers") is None
+            assert saas_billing.saas_capacity_error(db, _sub(db, gym), gym.id, "trainers", 2)
+        assert _quote(gym, "basic_v2").json()["over_limits"] == []  # so it can still renew
+    # A bigger plan is never held back by an older custom limit.
+    assert _change(gym, "growth_v2").status_code == 200
+    with TestingSessionLocal() as db:
+        assert entitlements_for(db, _sub(db, gym))["limits"] == {"members": -1, "trainers": 10, "staff": 10, "branches": 1}
+    assert _do(gym, "override").status_code == 200  # all blank: back to the plan
+    with TestingSessionLocal() as db:
+        assert _sub(db, gym).custom_limits is None
+
+
+def test_a_limit_that_is_not_higher_than_the_plan_is_refused(cf):
+    gym = _gym()
+    _on(gym, "growth_v2")
+    for body in ({"custom_trainer_limit": 10}, {"custom_member_limit": 500}):
+        res = _do(gym, "override", **body)
+        assert res.status_code == 409 and "Growth already allows" in res.json()["detail"]
+    assert _do(gym, "override", custom_trainer_limit=-5).status_code == 422
+
+
+def test_limits_saved_on_the_older_record_do_not_start_counting(cf):
+    from app.services.billing import BillingService
+    gym = _gym()
+    _on(gym, "basic_v2")
+    with TestingSessionLocal() as db:
+        BillingService.set_gym_overrides(db, gym.id, custom_member_limit=5, reason="long ago")
+        assert entitlements_for(db, _sub(db, gym))["limits"]["members"] == 100
+
+
+def test_only_a_super_admin_can_suspend_give_free_access_or_raise_limits(cf):
+    gym = _gym()
+    for action, body in (("status", {"status": "suspended"}), ("complimentary", {"days": 5}), ("override", {"custom_member_limit": 900})):
+        for role in ("OWNER", "TRAINER"):
+            assert _do(gym, action, headers=gym.headers[role], **body).status_code == 403
+    assert _row(gym)["subscription"]["status"] == "trialing"
+    assert _do(gym, "status", status="cancelled").status_code == 422

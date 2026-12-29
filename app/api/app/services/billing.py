@@ -797,25 +797,62 @@ class BillingService:
         in step, because the trial emails and the subscription history still read it."""
         from app.services import saas_billing
 
+        return BillingService._change_subscription(db, workspace_id, actor_user_id, "plan_change", reason, lambda: saas_billing.set_plan(
+            db, workspace_id, plan_code, billing_cycle, actor=actor_user_id, reason=reason, add_period=add_period))
+
+    @staticmethod
+    def _change_subscription(db: Session, workspace_id: str, actor_user_id: str, action: str, reason: str, change):
+        """Runs a super admin's `change` to the real subscription, copies the result to this older record (the trial
+        emails read it) and adds it to the history the control center shows."""
+        from app.services import saas_billing
+
         old = BillingService.get_or_create_workspace_subscription(db, workspace_id)
         was = saas_billing.admin_summary(db, saas_billing.get_or_create_subscription(db, workspace_id))
-        saas = saas_billing.set_plan(db, workspace_id, plan_code, billing_cycle, actor=actor_user_id, reason=reason, add_period=add_period)
+        saas = change()
         now = saas_billing.admin_summary(db, saas)
 
         same_name = db.query(SubscriptionPlan).filter(func.lower(SubscriptionPlan.name) == now["plan_name"].lower()).first()
         if same_name:
             old.plan_id = same_name.id
-        old.status = SubscriptionStatus.ACTIVE
+        old.status = SubscriptionStatus(now["status"])
         old.billing_cycle = BillingCycle.ANNUAL if saas.billing_cycle == "annual" else BillingCycle.MONTHLY
-        old.current_period_end = now["period_end"]
-        old.is_complimentary, old.complimentary_until = now["is_complimentary"], None
+        if now["period_end"]:
+            old.current_period_end = now["period_end"]
+        if now["status"] == "trialing":
+            old.trial_end = old.trial_ends_at = now["trial_end"]
+        old.is_complimentary = now["is_complimentary"]
+        old.complimentary_until = now["period_end"] if now["is_complimentary"] else None
+        suspended = now["status"] == "suspended"
+        old.suspended_at = (old.suspended_at or datetime.now(timezone.utc)) if suspended else None
+        old.suspension_reason = (reason if was["status"] != "suspended" else old.suspension_reason) if suspended else None
         db.commit()
         invalidate_entitlements(workspace_id)
 
         def line(s):
-            return f"{s['plan_name']}, {s['status']}" + (f", paid until {s['period_end']:%d %b %Y}" if s["period_end"] else "")
-        BillingService.log_subscription_audit(db, workspace_id, actor_user_id, "plan_change", line(was), line(now), reason)
+            own = ", ".join(f"{v} {k}" for k, v in s["custom_limits"].items())
+            return (f"{s['plan_name']}, {'free' if s['is_complimentary'] else s['status']}"
+                    + (f", until {s['period_end']:%d %b %Y}" if s["period_end"] else "") + (f", own limits: {own}" if own else ""))
+        BillingService.log_subscription_audit(db, workspace_id, actor_user_id, action, line(was), line(now), reason)
         return saas
+
+    @staticmethod
+    def suspend_or_restore(db: Session, workspace_id: str, suspended: bool, actor_user_id: str, reason: str):
+        from app.services import saas_billing
+        do = saas_billing.suspend if suspended else saas_billing.restore
+        return BillingService._change_subscription(db, workspace_id, actor_user_id, "suspended" if suspended else "restored", reason,
+                                                   lambda: do(db, workspace_id, actor=actor_user_id, reason=reason))
+
+    @staticmethod
+    def give_free_days(db: Session, workspace_id: str, days: int, actor_user_id: str, reason: str):
+        from app.services import saas_billing
+        return BillingService._change_subscription(db, workspace_id, actor_user_id, "free_access", reason,
+                                                   lambda: saas_billing.give_free_days(db, workspace_id, days, actor=actor_user_id, reason=reason))
+
+    @staticmethod
+    def set_custom_limits(db: Session, workspace_id: str, limits: Dict[str, int], actor_user_id: str, reason: str):
+        from app.services import saas_billing
+        return BillingService._change_subscription(db, workspace_id, actor_user_id, "limits_changed", reason,
+                                                   lambda: saas_billing.set_custom_limits(db, workspace_id, limits, actor=actor_user_id, reason=reason))
 
     @staticmethod
     def validate_plan_change(

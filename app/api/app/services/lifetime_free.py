@@ -43,6 +43,9 @@ def grant(db: Session, workspace_id: str, actor_user_id: Optional[str], reason: 
     if not reason:
         raise HTTPException(status_code=422, detail="Give a reason (for example: partner college gym pilot).")
 
+    saas = saas_billing.saas_subscription_if_enabled(db, workspace_id)  # created now if it has none yet
+    if saas is not None and saas.status == "suspended":
+        raise HTTPException(status_code=409, detail="This business is suspended. Restore it before giving it free access.")
     sub = BillingService.get_or_create_workspace_subscription(db, workspace_id)
     top = _top_legacy_plan(db)
     if top is not None and sub.plan_id != top.id:

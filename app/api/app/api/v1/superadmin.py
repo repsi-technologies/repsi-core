@@ -1,7 +1,7 @@
 from typing import List, Literal, Optional, Dict, Any
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 from sqlalchemy import func, or_, desc, String
 
@@ -26,7 +26,7 @@ from app.models.system import AuditLog, Notification
 from app.models.auth import PendingRegistration
 from app.models.billing import SubscriptionPlan, GymSubscription, SubscriptionAuditLog, SubscriptionStatus, BillingCycle
 from app.services.billing import BillingService, invalidate_entitlements
-from app.services import platform_metrics
+from app.services import lifetime_free, platform_metrics
 from app.services.saas_billing import BillingError, admin_summary, saas_subscription_if_enabled
 from app.core.saas_catalog import TIER_CODES
 from app.core import cache
@@ -1215,11 +1215,7 @@ class ExtendTrialRequest(BaseModel):
     reason: str = Field(min_length=3, max_length=500)
 
 
-class AdminChangePlanRequest(BaseModel):
-    plan_code: str = Field(max_length=40)
-    billing_cycle: Literal["monthly", "annual"] = "monthly"
-    # Adds a month or year after the days already paid for. A business with nothing paid for always gets one.
-    add_period: bool = False
+class _WithReason(BaseModel):
     reason: str = Field(max_length=500)
 
     @field_validator("reason")
@@ -1230,25 +1226,34 @@ class AdminChangePlanRequest(BaseModel):
         return v.strip()
 
 
-class ComplimentaryAccessRequest(BaseModel):
-    days: Optional[int] = None
-    exact_date: Optional[datetime] = None
-    is_indefinite: Optional[bool] = False
-    reason: str
+class AdminChangePlanRequest(_WithReason):
+    plan_code: str = Field(max_length=40)
+    billing_cycle: Literal["monthly", "annual"] = "monthly"
+    # Adds a month or year after the days already paid for. A business with nothing paid for always gets one.
+    add_period: bool = False
 
 
-class GymOverridesRequest(BaseModel):
-    custom_member_limit: Optional[int] = None
-    custom_trainer_limit: Optional[int] = None
-    custom_staff_limit: Optional[int] = None
-    custom_branch_limit: Optional[int] = None
-    custom_features: Optional[Dict[str, bool]] = None
-    reason: str
+class ComplimentaryAccessRequest(_WithReason):
+    days: Optional[int] = Field(default=None, ge=1, le=3650)
+    is_indefinite: bool = False
+
+    @model_validator(mode="after")
+    def _how_long(self):
+        if self.is_indefinite == (self.days is not None):
+            raise ValueError("Choose a number of days, or free for life.")
+        return self
 
 
-class SubscriptionStatusRequest(BaseModel):
-    status: str
-    reason: str
+class GymOverridesRequest(_WithReason):
+    """The business's own limits. One left out goes back to the plan's."""
+    custom_member_limit: Optional[int] = Field(default=None, ge=1, le=1_000_000)
+    custom_trainer_limit: Optional[int] = Field(default=None, ge=1, le=1_000_000)
+    custom_staff_limit: Optional[int] = Field(default=None, ge=1, le=1_000_000)
+    custom_branch_limit: Optional[int] = Field(default=None, ge=1, le=1_000_000)
+
+
+class SubscriptionStatusRequest(_WithReason):
+    status: Literal["suspended", "active"]
 
 
 @router.get("/subscriptions/plans")
@@ -1435,6 +1440,8 @@ def list_gym_subscriptions(
                 "current_period_end": period_end.isoformat() if period_end else None,
                 "is_complimentary": live["is_complimentary"] if live else sub.is_complimentary,
                 "complimentary_until": free_until.isoformat() if free_until else None,
+                "plan_limits": live["plan_limits"] if live else None,
+                "custom_limits": live["custom_limits"] if live else {},
             },
             "usage": usage,
             "created_at": ws.created_at.isoformat() if ws.created_at else None,
@@ -1544,6 +1551,18 @@ def admin_extend_gym_trial(
     }
 
 
+def _change_real_subscription(db: Session, workspace_id: str, change) -> dict:
+    """Runs a change to the subscription that limits a business and returns what the business has now."""
+    if db.get(Workspace, workspace_id) is None:
+        raise HTTPException(status_code=404, detail="Gym workspace not found.")
+    if not settings.SAAS_BILLING_ENABLED:
+        raise HTTPException(status_code=409, detail="Plans are switched off on this server, so nothing is limited by them.")
+    try:
+        return admin_summary(db, change())
+    except BillingError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
 @router.post("/subscriptions/gyms/{workspace_id}/change-plan")
 def admin_change_gym_plan(
     workspace_id: str,
@@ -1553,15 +1572,8 @@ def admin_change_gym_plan(
 ):
     """Puts a business on Basic, Growth or Pro: the plan that sets its limits and unlocks it."""
     admin_user = check_superadmin(tenant, db)
-    if db.get(Workspace, workspace_id) is None:
-        raise HTTPException(status_code=404, detail="Gym workspace not found.")
-    if not settings.SAAS_BILLING_ENABLED:
-        raise HTTPException(status_code=409, detail="Plans are switched off on this server, so nothing is limited by them.")
-    try:
-        sub = BillingService.set_plan(db, workspace_id, req.plan_code, req.billing_cycle, admin_user.id, req.reason, req.add_period)
-    except BillingError as e:
-        raise HTTPException(status_code=e.status_code, detail=e.message)
-    now = admin_summary(db, sub)
+    now = _change_real_subscription(db, workspace_id, lambda: BillingService.set_plan(
+        db, workspace_id, req.plan_code, req.billing_cycle, admin_user.id, req.reason, req.add_period))
     return {"status": "success", "message": f"Plan changed to {now['plan_name']}.", "plan_code": now["plan_code"],
             "plan_name": now["plan_name"], "paid_until": now["period_end"]}
 
@@ -1573,17 +1585,18 @@ def admin_grant_complimentary_access(
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db)
 ):
-    """Grants complimentary SaaS access without corrupting payment history."""
+    """Free days on the plan a business has, or free for life (the same as on the business's own page)."""
     admin_user = check_superadmin(tenant, db)
-    sub = BillingService.grant_complimentary_access(
-        db, workspace_id, days=req.days, exact_date=req.exact_date, is_indefinite=req.is_indefinite,
-        actor_user_id=admin_user.id, reason=req.reason
-    )
-    return {
-        "status": "success",
-        "message": "Complimentary access granted successfully.",
-        "complimentary_until": sub.complimentary_until.isoformat() if sub.complimentary_until else "indefinite",
-    }
+    if req.is_indefinite:
+        def change():
+            lifetime_free.grant(db, workspace_id, admin_user.id, req.reason)
+            return saas_subscription_if_enabled(db, workspace_id)
+    else:
+        def change():
+            return BillingService.give_free_days(db, workspace_id, req.days, admin_user.id, req.reason)
+    now = _change_real_subscription(db, workspace_id, change)
+    return {"status": "success", "message": f"Free access given on {now['plan_name']}.", "plan_name": now["plan_name"],
+            "until": now["period_end"], "is_complimentary": now["is_complimentary"]}
 
 
 @router.post("/subscriptions/gyms/{workspace_id}/override")
@@ -1593,23 +1606,13 @@ def admin_set_gym_overrides(
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db)
 ):
-    """Sets per-gym custom limits (members, trainers, staff) or feature flag overrides."""
+    """Gives one business higher limits than its plan. Tools are turned on and off on the business's own page."""
     admin_user = check_superadmin(tenant, db)
-    sub = BillingService.set_gym_overrides(
-        db, workspace_id,
-        custom_member_limit=req.custom_member_limit,
-        custom_trainer_limit=req.custom_trainer_limit,
-        custom_staff_limit=req.custom_staff_limit,
-        custom_branch_limit=req.custom_branch_limit,
-        custom_features=req.custom_features,
-        actor_user_id=admin_user.id,
-        reason=req.reason
-    )
-    return {
-        "status": "success",
-        "message": "Custom overrides applied successfully.",
-        "limits": BillingService.get_effective_limits(db, workspace_id),
-    }
+    limits = {"members": req.custom_member_limit, "trainers": req.custom_trainer_limit,
+              "staff": req.custom_staff_limit, "branches": req.custom_branch_limit}
+    now = _change_real_subscription(db, workspace_id, lambda: BillingService.set_custom_limits(
+        db, workspace_id, {k: v for k, v in limits.items() if v is not None}, admin_user.id, req.reason))
+    return {"status": "success", "message": "Limits saved.", "limits": now["limits"]}
 
 
 @router.post("/subscriptions/gyms/{workspace_id}/status")
@@ -1619,18 +1622,14 @@ def admin_set_gym_subscription_status(
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db)
 ):
-    """Suspends, reactivates, or cancels a gym subscription."""
+    """Suspends a business (read-only until restored), or restores it to what its paid or trial days still give it."""
     admin_user = check_superadmin(tenant, db)
-    sub = BillingService.set_subscription_status(
-        db, workspace_id, new_status=req.status, actor_user_id=admin_user.id, reason=req.reason
-    )
-    return {
-        "status": "success",
-        "message": f"Subscription status changed to '{req.status}'.",
-        "status": sub.status.value if hasattr(sub.status, "value") else str(sub.status),
-    }
-
-
+    now = _change_real_subscription(db, workspace_id, lambda: BillingService.suspend_or_restore(
+        db, workspace_id, req.status == "suspended", admin_user.id, req.reason))
+    left = {"trialing": "It is back on its free trial.", "expired": "Its paid days or trial have ended, so it is still read-only."}
+    message = ("Suspended." if now["status"] == "suspended"
+               else "Restored. " + left.get(now["status"], f"It is back on {now['plan_name']}."))
+    return {"message": message, "status": now["status"], "plan_name": now["plan_name"]}
 
 
 # ─── Background jobs ────────────────────────────────────────────────────

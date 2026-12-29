@@ -106,6 +106,9 @@ class SaasSubscription(Base, TimestampMixin):
     addons = Column(JSON(none_as_null=True), nullable=True)
     pending_addons = Column(JSON(none_as_null=True), nullable=True)  # takes effect with pending_plan_id
 
+    # Higher limits a super admin agreed with this business, {limit: number}. They only ever raise the plan's own.
+    custom_limits = Column(JSON(none_as_null=True), nullable=True)
+
     # Founder price lock: renewals of the same plan/cycle charge this instead of the catalogue price.
     price_override_minor = Column(BigInteger, nullable=True)
     price_override_currency = Column(String(3), nullable=True)
