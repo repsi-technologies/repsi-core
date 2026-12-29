@@ -1,6 +1,6 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.1.1');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.1.2');
 
 /// True in the bundle uploaded to Google Play (`--dart-define=PLAY_STORE=true`). Play updates the app
 /// itself and doesn't allow downloads or payments that bypass it, so that build shows neither.
@@ -9,11 +9,10 @@ const playStoreUrl = 'https://play.google.com/store/apps/details?id=app.repsi.mo
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'Report an AI answer that is wrong, unsafe or offensive, right under the answer',
-  'Your report goes to the Repsi team, never to your gym',
-  'Your activities are private to you, so the choice of who sees them is gone',
-  'The privacy policy explains more clearly how your data is used',
-  'Meal plans from the AI Coach show their real numbers and can be saved',
+  'Repsi asks for your birth month and year once, before you first use AI',
+  'Only the month and year are saved, and they are never sent to an AI company',
+  "Without AI you still get Repsi's own workout, meal and coach suggestions",
+  'The privacy policy explains who AI is for and what is sent',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

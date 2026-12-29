@@ -7,6 +7,16 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "1.1.2",
+    date: "29 Dec 2026",
+    title: "AI is for people aged 18 and over",
+    items: [
+      "Repsi asks for your birth month and year once, before you first use AI. Only the month and year are saved, and they are never sent to an AI company.",
+      "For anyone under 18, nothing is sent to an AI company. They get Repsi's own workout, meal and coach suggestions.",
+      "The privacy policy explains who AI is for and what is sent.",
+    ],
+  },
+  {
     version: "1.1.1",
     date: "29 Dec 2026",
     title: "Report an AI answer, and a clearer privacy policy",
