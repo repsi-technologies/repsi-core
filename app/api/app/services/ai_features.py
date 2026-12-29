@@ -30,7 +30,7 @@ from app.models.fitness import Exercise
 from app.models.member import Member, MemberStatus, Membership
 from app.models.member_records import MembershipFreeze
 from app.models.user import Workspace
-from app.services import ai_core
+from app.services import ai_age, ai_core
 from app.services.ai_core import AiContext, AiResult, clean_list, clean_text, scrub_pii
 from app.services.communication import workspace_today
 from app.services.membership_balance import membership_payments
@@ -1300,6 +1300,8 @@ def food_photo(db: Session, ctx: AiContext, image_b64: str, mime_type: str) -> d
             entry["fat_g"] = round(best["fat_g"] * factor, 1)
         out.append(entry)
     notice = result.notice
+    if result.age_block:
+        notice = f"{ai_age.PHOTO_REASONS[result.age_block]} Search for the dish instead."
     if not result.ai and not notice:
         notice = "Couldn't recognise the photo right now. Search for the dish instead."
     return {"items": out, "ai": result.ai, "notice": notice}

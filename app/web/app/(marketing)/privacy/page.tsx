@@ -18,6 +18,7 @@ export default function PrivacyPolicyPage() {
       <LegalSection title="What we collect">
         <ul>
           <li><strong>Your account:</strong> name, mobile number, email address, profile photo, and how you sign in (Google, a WhatsApp code, or email and password).</li>
+          <li><strong>Your birth month and year:</strong> asked once, before AI is first used, to check that you are 18 or over. If your gym saved your date of birth, or you gave your age in your fitness profile, we use that for the same check.</li>
           <li><strong>Gym records:</strong> if you join a gym, or a gym adds you, your membership, payments, receipts, attendance, classes, and the workout and diet plans your trainer sets.</li>
           <li><strong>Documents:</strong> files your gym adds to your record, such as agreements, waivers, ID proof and medical forms, and payment screenshots you send as proof.</li>
           <li><strong>Messages:</strong> what you and your trainer write to each other in the app.</li>
@@ -71,7 +72,7 @@ export default function PrivacyPolicyPage() {
           <li><strong>Message delivery:</strong> WhatsApp and email providers receive your number or address and the message.</li>
           <li><strong>Payments:</strong> Cashfree or Razorpay handle online payments. We never see or store card numbers or UPI PINs. When you pay a gym directly, the money goes straight to the gym.</li>
           <li><strong>Photos and hosting:</strong> our hosting and image storage providers keep data for us.</li>
-          <li><strong>AI features:</strong> when you use the AI coach, a meal scan or a payment screenshot check, the text or photo needed for it is sent to Google Gemini or Groq. AI can be wrong, so every AI answer in the app has a &quot;Report this answer&quot; button.</li>
+          <li><strong>AI features:</strong> when you use the AI coach, a meal scan or a payment screenshot check, the text or photo needed for it is sent to Google Gemini or Groq, or to the AI company you choose if you connect your own key. This happens only for people aged 18 and over. We never send your birth month to them. AI can be wrong, so every AI answer in the app has a &quot;Report this answer&quot; button.</li>
           <li><strong>Maps:</strong> MapTiler or OpenStreetMap supply map images, and so receive the area of the map being viewed.</li>
           <li><strong>The law:</strong> we share data if the law requires it.</li>
         </ul>
@@ -90,7 +91,7 @@ export default function PrivacyPolicyPage() {
       </LegalSection>
 
       <LegalSection title="Children">
-        <p>Repsi isn&apos;t for children under 13. If you are under 18, use it with the permission of your parent or guardian. A gym may keep a membership record for a younger member with that permission.</p>
+        <p>Repsi isn&apos;t for children under 13. If you are under 18, use it with the permission of your parent or guardian. AI is only for people aged 18 and over: anyone younger gets Repsi&apos;s own standard suggestions, and nothing they write or photograph is sent to an AI company. A gym may keep a membership record for a younger member with that permission.</p>
       </LegalSection>
 
       <LegalSection title="Your choices and contact">

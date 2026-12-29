@@ -16,6 +16,7 @@ import '../../../core/api/api_endpoints.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
 import '../data/personal_repository.dart';
+import '../../ai/widgets/ai_age.dart';
 import '../../ai/widgets/ai_report.dart';
 import '../providers/personal_provider.dart';
 import '../../../shared/widgets/dash_widgets.dart';
@@ -469,6 +470,15 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
   /// Scan a meal: back camera, front camera or an uploaded photo. The AI names each dish and
   /// estimates grams, each is matched to the catalog, and the person checks before anything is logged.
   Future<void> _snapMeal(String slot, {PhotoSource? source}) async {
+    final access = await askAiAge(context, ref);
+    if (!mounted || access == AiAccess.unanswered) return;
+    if (access == AiAccess.under18) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.l10n.aiAdultsOnly),
+        action: SnackBarAction(label: 'Search', onPressed: () => _showFoodSearchSheet(slot)),
+      ));
+      return;
+    }
     source ??= await askPhotoSource(context);
     if (source == null || !mounted) return;
     final photo = await pickFoodPhoto(context, source);

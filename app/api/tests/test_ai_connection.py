@@ -2,6 +2,7 @@
 import json
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -10,6 +11,7 @@ from app.services import ai_connection
 from tests.conftest import TestingSessionLocal
 
 client = TestClient(app)
+pytestmark = pytest.mark.usefixtures("adult_users")
 
 
 def _independent(email: str) -> dict[str, str]:

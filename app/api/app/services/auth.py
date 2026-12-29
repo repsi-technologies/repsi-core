@@ -917,6 +917,7 @@ class AuthService:
         user.phone_e164 = None
         user.phone_verified = False
         user.email_verified = False
+        user.birth_month = None
         previous_avatar = user.avatar_url
         user.avatar_url = None
         user.hashed_password = UNUSABLE_PASSWORD

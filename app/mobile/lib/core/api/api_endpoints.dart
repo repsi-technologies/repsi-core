@@ -121,6 +121,7 @@ class ApiEndpoints {
   static const String aiDietQuestions = '/ai/diet/questions';
   static const String aiDietSuggest = '/ai/diet/suggest';
   static const String aiCoachAsk = '/ai/coach/ask';
+  static const String aiAge = '/ai/age';
   static const String aiConnection = '/ai/connection';
   static const String aiConnectionTest = '/ai/connection/test';
   static const String aiFoodPhoto = '/ai/food-photo';

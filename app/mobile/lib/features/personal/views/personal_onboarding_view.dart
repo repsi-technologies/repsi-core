@@ -291,7 +291,7 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Used only to estimate daily calories (Mifflin-St Jeor) and track your personal progress.',
+                    'Used to estimate daily calories (Mifflin-St Jeor), track your progress and check your age before AI is used.',
                     style: AppTypography.caption.copyWith(color: p.textSecondary),
                   ),
                   const SizedBox(height: 12),
@@ -579,7 +579,7 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
 
     final steps = [aboutYou, goal, experience, preferences];
     final subtitles = [
-      'Optional. Used only to estimate your daily calories and track your progress.',
+      'Optional. Used to estimate your daily calories, track your progress and check your age before AI is used.',
       'What do you want Repsi to help you with?',
       'So workouts start at the right level.',
       'At home, at a gym or both: pick what you enjoy and what you have.',

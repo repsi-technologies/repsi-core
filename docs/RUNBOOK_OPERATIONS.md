@@ -123,6 +123,13 @@ It is on Enterprise as complimentary access with unlimited members, staff, train
 ~140 members with renewal history, receipts, part-paid dues, 60 days of check-ins, trainers, classes,
 expenses and leads.
 
+On the server, this asks for the password without showing it or saving it in the shell history. Google Play's reviewers use
+this login, so after changing the password, update Play Console too (App content, Sign-in details):
+
+```bash
+cd /opt/repsi-core && sudo docker compose -f docker-compose.production.yml exec api bash -c 'read -rsp "Password (12+ characters): " P; echo; read -rsp "Again: " Q; echo; if [ "$P" = "$Q" ]; then DEMO_ACCOUNT_PASSWORD="$P" uv run --no-sync python -m scripts.seed_demo --yes; else echo "The two did not match. Nothing was changed."; fi'
+```
+
 Isolation (`app/core/demo.py`): tenant scoping keeps it apart from every real gym; email, WhatsApp, SMS
 and push from it are recorded as `skipped_demo` and never sent; account security, billing, payment
 gateways and settings, invitations, website publishing, support tickets, team roles, rename/deregister,
@@ -133,3 +140,13 @@ Re-running updates the password and plan; sample data is only created once. Pros
 data, so plan a periodic refresh (not automated yet). The seeder refuses to reuse an email or slug
 that belongs to a real account or gym.
 
+## 9. Birth month for AI
+
+AI is only for people aged 18 and over. The app asks for a birth month once and nobody can change it in the app, so that someone under 18
+can't simply try again. If a person chose the wrong one by mistake and has explained it, clear it and the app asks again:
+
+```bash
+cd /opt/repsi-core && sudo docker compose -f docker-compose.production.yml exec api uv run --no-sync python -m scripts.clear_birth_month their@email.com
+```
+
+This doesn't change a date of birth saved by a gym or the age in a fitness profile. If either says under 18, AI stays off until it is corrected there.

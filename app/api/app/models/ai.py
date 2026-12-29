@@ -28,6 +28,7 @@ class AiUsageLog(Base, TimestampMixin):
     user_id = Column(String(64), nullable=True)
     feature = Column(String(40), nullable=False)  # assistant | support | insights | report | workout
     # ok | cached | kb | rules | fallback | invalid_output | error | quota | disabled | blocked
+    # | age_unknown | age_minor
     status = Column(String(20), nullable=False)
     model = Column(String(60), nullable=True)
     input_tokens = Column(Integer, nullable=False, default=0)

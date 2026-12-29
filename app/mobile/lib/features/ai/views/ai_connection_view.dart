@@ -9,7 +9,9 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_endpoints.dart';
 import '../../../core/api/api_error.dart';
 import '../../../core/providers/api_provider.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/dash_widgets.dart';
+import '../widgets/ai_age.dart';
 
 /// "Connect your own AI": a Gemini key or any OpenAI-compatible endpoint (OpenAI, Groq,
 /// OpenRouter, Together, DeepSeek…). The key goes to Repsi's server once, encrypted, and is never
@@ -108,6 +110,15 @@ class _AiConnectionViewState extends ConsumerState<AiConnectionView> {
     if (_current == null && _key.text.trim().length < 8) {
       setState(() {
         _message = 'Paste your API key.';
+        _messageOk = false;
+      });
+      return;
+    }
+    final access = await askAiAge(context, ref);
+    if (!mounted || access == AiAccess.unanswered) return;
+    if (access == AiAccess.under18) {
+      setState(() {
+        _message = context.l10n.aiAdultsOnly;
         _messageOk = false;
       });
       return;

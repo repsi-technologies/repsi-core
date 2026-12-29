@@ -3009,5 +3009,11 @@
   "aiReportWrong": "It's wrong or doesn't make sense",
   "aiReportUnsafe": "It could hurt someone",
   "aiReportOffensive": "It's offensive",
-  "aiReportSent": "Thank you. The Repsi team will review it."
+  "aiReportSent": "Thank you. The Repsi team will review it.",
+  "aiAgeTitle": "When were you born?",
+  "aiAgeText": "We ask this once, before AI is used. Only the month and year are saved. You can't change them later, so please check them.",
+  "aiAgeMonth": "Month",
+  "aiAgeYear": "Year",
+  "aiAdultsOnly": "AI is for people aged 18 and over.",
+  "aiUse": "Use AI"
 }

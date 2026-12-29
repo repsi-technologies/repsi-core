@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-1.1.1-FF5A1F?style=flat-square" alt="Version 1.1.1" />
+    <img src="https://img.shields.io/badge/Version-1.1.2-FF5A1F?style=flat-square" alt="Version 1.1.2" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,12 @@
 - **Trainers:** assigned clients, workouts, sessions and messages. **Front desk staff:** members, check-ins and their shift.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v1.1.2
+
+- AI is only for people aged 18 and over. Repsi asks for a birth month and year once, before AI is first used.
+- For anyone younger, nothing is sent to an AI company, even with their own AI key. They get Repsi's built-in suggestions.
+- The privacy policy explains this.
 
 ## New in v1.1.1
 

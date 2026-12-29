@@ -18,6 +18,7 @@ import '../../../../shared/models/fitness_models.dart' show MemberPayment;
 import '../../../../shared/widgets/repsi_button.dart';
 import '../../../../shared/widgets/repsi_card.dart';
 import '../../../../shared/widgets/repsi_skeleton.dart';
+import '../../../ai/widgets/ai_age.dart';
 import '../../../notifications/views/whatsapp_opt_in_tile.dart';
 import '../../../owner_tools/finance_tools/owner_tools_common.dart' show saveAndAnnounce, showSnack, errorText;
 import '../../data/member_repository.dart';
@@ -419,6 +420,12 @@ class _SubmitProofModalState extends ConsumerState<_SubmitProofModal> {
   /// Fills the UTR from the screenshot and warns when its amount isn't what's due. Best effort:
   /// nothing here blocks submitting.
   Future<void> _scan(Uint8List bytes, String name) async {
+    final access = await askAiAge(context, ref); // AI reads the screenshot; without it the details are typed in
+    if (!mounted || !identical(_receipt, bytes)) return;
+    if (access != AiAccess.allowed) {
+      setState(() => _scanning = false);
+      return;
+    }
     final read = await ref.read(memberRepositoryProvider).scanPaymentProof(fileBytes: bytes, filename: name);
     if (!mounted || !identical(_receipt, bytes)) return; // a newer screenshot was picked meanwhile
     final utr = read['utr'] as String?;

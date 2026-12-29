@@ -14,7 +14,7 @@ from app.middleware.entitlements import require_feature
 from app.middleware.tenant import TenantContext, get_current_tenant, require_roles
 from app.models.ai import BILLABLE_STATUSES, AiUsageLog
 from app.models.user import Workspace
-from app.services import ai_connection, ai_core, ai_features, ai_reports
+from app.services import ai_age, ai_connection, ai_core, ai_features, ai_reports
 from app.services.billing import BillingService
 from app.services.superadmin_rbac import AdminContext, require
 
@@ -67,15 +67,33 @@ def ai_status(tenant: TenantContext = Depends(get_current_tenant), db: Session =
     if not tenant.workspace_id:
         return {
             **ai_core.quota_status(db, ctx),
+            "age_status": ai_age.age_status(db, tenant.user_id),
             "own_connection": own,
             "features": {"ai_assistant": True, "ai_insights": False, "ai_workouts": True},
         }
     features = BillingService.entitlement_snapshot(db, tenant.workspace_id)["features"]
     return {
         **ai_core.quota_status(db, ctx),
+        "age_status": ai_age.age_status(db, tenant.user_id),
         "own_connection": own,
         "features": {k: bool(features.get(k)) for k in ("ai_assistant", "ai_insights", "ai_workouts")},
     }
+
+
+class BirthMonth(BaseModel):
+    year: int = Field(ge=1900, le=2200)
+    month: int = Field(ge=1, le=12)
+
+
+@router.get("/age")
+def get_age_status(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    return {"age_status": ai_age.age_status(db, tenant.user_id)}
+
+
+@router.put("/age")
+def save_birth_month(data: BirthMonth, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    """The caller's own birth month, kept once. AI is for adults; see services/ai_age.py."""
+    return {"age_status": ai_age.save_birth_month(db, tenant.user_id, data.year, data.month)}
 
 
 @router.post("/assistant")
@@ -187,6 +205,7 @@ def get_ai_connection(tenant: TenantContext = Depends(get_current_tenant), db: S
 
 @router.put("/connection")
 def save_ai_connection(data: AiConnectionIn, tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    ai_age.require_adult(db, tenant.user_id)
     row = ai_connection.save_connection(
         db, tenant.user_id, provider=data.provider, model=data.model, api_key=data.api_key,
         base_url=data.base_url, is_enabled=data.is_enabled,
@@ -196,6 +215,7 @@ def save_ai_connection(data: AiConnectionIn, tenant: TenantContext = Depends(get
 
 @router.post("/connection/test")
 def test_ai_connection(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    ai_age.require_adult(db, tenant.user_id)
     row = ai_connection.get_connection(db, tenant.user_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Connect an AI provider first.")

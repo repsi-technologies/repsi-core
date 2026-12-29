@@ -10,6 +10,7 @@ import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/repsi_palette.dart';
+import '../widgets/ai_age.dart';
 import '../widgets/ai_report.dart';
 
 class BusinessInsights {
@@ -122,6 +123,17 @@ class AiInsightsView extends ConsumerWidget {
                   if (i.notice != null && i.notice!.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xxl),
                     Text(i.notice!, style: AppTypography.caption.copyWith(color: secondary)),
+                  ],
+                  if (!i.generatedByAi && ref.watch(aiAgeProvider).valueOrNull == 'unknown') ...[
+                    const SizedBox(height: AppSpacing.md),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        if (await askAiAge(context, ref) != AiAccess.unanswered) ref.invalidate(businessInsightsProvider);
+                      },
+                      icon: const Icon(Icons.psychology_outlined, size: 18),
+                      label: Text(context.l10n.aiUse),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.md),
                   AiReportButton(

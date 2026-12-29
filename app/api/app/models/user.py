@@ -1,6 +1,6 @@
 import enum
 
-from sqlalchemy import Boolean, Column, DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint, Index
+from sqlalchemy import Boolean, Column, Date, DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint, Index
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -95,6 +95,8 @@ class User(Base, TimestampMixin):
     fitness_mode = Column(String(32), nullable=True)  # "independent" for personal fitness users without a gym
     # When the app first asked for the member's fitness goal (so skipping it sticks across devices).
     goal_prompted_at = Column(DateTime, nullable=True)
+    # First day of the month they were born, asked once before AI is used (app/services/ai_age.py).
+    birth_month = Column(Date, nullable=True)
 
     # Relationships
     workspaces = relationship(

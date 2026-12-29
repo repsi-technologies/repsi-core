@@ -22,6 +22,7 @@ from tests.conftest import TestingSessionLocal
 
 client = TestClient(app)
 API = "/api/v1/ai"
+pytestmark = pytest.mark.usefixtures("adult_users")
 
 
 @pytest.fixture

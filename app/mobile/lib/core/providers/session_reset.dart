@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/ai/providers/ai_coach_provider.dart';
+import '../../features/ai/widgets/ai_age.dart';
 import '../../features/attendance/providers/attendance_provider.dart';
 import '../../features/dashboard/providers/dashboard_provider.dart';
 import '../../features/member/data/member_repository.dart';
@@ -19,6 +20,7 @@ void resetSessionProviders(WidgetRef ref) {
   ref.invalidate(memberListProvider);
   ref.invalidate(workspaceProvider);
   ref.invalidate(aiCoachProvider);
+  ref.invalidate(aiAgeProvider);
   ref.invalidate(notificationProvider);
   ref.invalidate(todayWorkoutProvider);
   ref.invalidate(gymMachinesProvider);
