@@ -96,7 +96,7 @@ def _on(gym, code, addons=None, cycle="monthly", days=15):
 
 def _usage(monkeypatch, **used):
     monkeypatch.setattr("app.services.billing.BillingService.get_workspace_usage",
-                        staticmethod(lambda db, ws: {k: {"current": v} for k, v in used.items()}))
+                        staticmethod(lambda db, ws, limits=None: {k: {"current": v} for k, v in used.items()}))
 
 
 # --- catalogue -----------------------------------------------------------------------------------
@@ -437,3 +437,169 @@ def test_orders_keep_the_price_paid(cf, monkeypatch):
     with TestingSessionLocal() as db:
         order = db.query(SaasOrder).filter_by(order_ref=done["order_ref"]).one()
         assert order.amount_minor == 84800 and order.line_items[1]["amount_minor"] == 34900
+
+
+# --- super admin: change a business's plan ---------------------------------------------------------------
+
+ADMIN = "/api/v1/superadmin/subscriptions/gyms"
+
+
+def _admin():
+    from app.core.security import get_password_hash
+    from app.models.user import User
+    with TestingSessionLocal() as db:
+        if db.query(User).filter_by(email="plan.admin@repsi.com").first() is None:
+            db.add(User(email="plan.admin@repsi.com", hashed_password=get_password_hash("PlanAdmin#2026"), full_name="Admin",
+                        is_superadmin=True, is_active=True, email_verified=True))
+            db.commit()
+    token = client.post("/api/v1/auth/login", json={"email": "plan.admin@repsi.com", "password": "PlanAdmin#2026"}).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _change(gym, plan, headers=None, **body):
+    return client.post(f"{ADMIN}/{gym.id}/change-plan", headers=headers or _admin(),
+                       json={"plan_code": plan, "billing_cycle": "monthly", "reason": "Paid by bank transfer", **body})
+
+
+def _row(gym, **params):
+    rows = client.get(ADMIN, headers=_admin(), params=params).json()
+    return next((r for r in rows if r["workspace_id"] == gym.id), None)
+
+
+def _near(moment, expected):
+    return abs(as_utc(moment) - expected) < timedelta(minutes=2)
+
+
+@pytest.mark.parametrize("cycle,months", [("monthly", 1), ("annual", 12)])
+def test_admin_puts_a_lapsed_business_on_a_plan(cf, cycle, months):
+    gym = _gym()
+    _set(gym, trial_ends_at=datetime.now(UTC) - timedelta(days=1))
+    with TestingSessionLocal() as db:
+        lifecycle_tick(db)
+    assert _row(gym)["subscription"]["status"] == "expired"
+    new_plan = {"name": "Monthly", "price": 500, "duration_days": 30}
+    assert client.post("/api/v1/memberships/plans", headers=gym.headers["OWNER"], json=new_plan).status_code == 402
+
+    res = _change(gym, "basic_v2", billing_cycle=cycle)
+    assert res.status_code == 200, res.text
+    assert client.post("/api/v1/memberships/plans", headers=gym.headers["OWNER"], json=new_plan).status_code in (200, 201)
+    until = saas_billing.add_months(datetime.now(UTC), months)
+    with TestingSessionLocal() as db:
+        sub = _sub(db, gym)
+        assert (sub.status, db.get(SaasPlan, sub.plan_id).code, sub.billing_cycle) == ("active", "basic_v2", cycle)
+        assert _near(sub.paid_until, until) and sub.read_only_since is None
+        assert entitlements_for(db, sub)["limits"]["members"] == 100
+        log = db.query(SaasAudit).filter_by(entity_id=sub.id, action="plan_set_by_admin").one()
+        assert log.reason == "Paid by bank transfer" and log.actor not in ("system", None)
+        assert db.query(SaasOrder).filter_by(workspace_id=gym.id).count() == 0  # no invented payment
+        # The nightly trial job reads the older record: it must not tell a paying owner their trial ended.
+        from app.models.billing import GymSubscription
+        from app.services.trial_lifecycle import TrialLifecycleService
+        TrialLifecycleService.reconcile_all_trials(db)
+        assert db.query(GymSubscription).filter_by(workspace_id=gym.id).one().status == "active"
+    shown = _row(gym)
+    assert (shown["subscription"]["plan_name"], shown["subscription"]["status"]) == ("Basic", "active")
+    assert shown["usage"]["members"]["limit"] == 100
+    history = client.get(f"{ADMIN}/{gym.id}", headers=_admin()).json()["history"]
+    assert any(h["reason"] == "Paid by bank transfer" and "Basic" in h["new_value"] for h in history)
+
+
+def test_admin_changing_the_plan_keeps_the_days_already_paid_for(cf):
+    gym = _gym()
+    until = datetime.now(UTC) + timedelta(days=200)
+    _on(gym, "basic_v2", cycle="annual", days=200)
+    _set(gym, price_override_minor=100, price_override_currency="INR")
+    assert _change(gym, "growth_v2", billing_cycle="monthly").status_code == 200
+    with TestingSessionLocal() as db:
+        sub = _sub(db, gym)
+        assert db.get(SaasPlan, sub.plan_id).code == "growth_v2"
+        assert _near(sub.paid_until, until) and sub.billing_cycle == "annual" and sub.price_override_minor is None
+    # Pressing the button twice adds nothing.
+    again = _change(gym, "growth_v2")
+    assert again.status_code == 409 and "already on Growth" in again.json()["detail"]
+    with TestingSessionLocal() as db:
+        assert _near(_sub(db, gym).paid_until, until)
+
+
+def test_admin_adds_paid_time_after_the_current_end(cf):
+    gym = _gym()
+    _on(gym, "growth_v2", days=10)
+    until = saas_billing.add_months(datetime.now(UTC) + timedelta(days=10), 12)
+    assert _change(gym, "growth_v2", billing_cycle="annual", add_period=True).status_code == 200
+    with TestingSessionLocal() as db:
+        sub = _sub(db, gym)
+        assert _near(sub.paid_until, until) and sub.billing_cycle == "annual"
+
+
+def test_admin_change_replaces_a_scheduled_plan_and_keeps_extra_branches(cf):
+    gym = _gym()
+    _on(gym, "pro_v2", {"branch": 2})
+    assert _schedule(gym, "growth_v2", 2).status_code == 200
+    basic = _change(gym, "basic_v2")
+    assert basic.status_code == 409 and "extra branches" in basic.json()["detail"]
+    assert _change(gym, "growth_v2").status_code == 200
+    with TestingSessionLocal() as db:
+        sub = _sub(db, gym)
+        assert sub.addons == {"branch": 2} and sub.pending_plan_id is None and sub.pending_addons is None
+
+
+def test_admin_cannot_pick_a_plan_that_is_too_small_or_retired(cf, monkeypatch):
+    gym = _gym()
+    for code in ("growth", "enterprise", "nope"):
+        assert _change(gym, code).status_code == 409
+    _usage(monkeypatch, members=140, trainers=4)
+    res = _change(gym, "basic_v2")
+    assert res.status_code == 409 and "members" in res.json()["detail"] and "trainers" in res.json()["detail"]
+    with TestingSessionLocal() as db:
+        assert _sub(db, gym).status == "trialing"
+
+
+def test_admin_change_plan_leaves_suspended_and_free_for_good_alone(cf):
+    gym = _gym()
+    _set(gym, status="suspended")
+    assert _change(gym, "growth_v2").status_code == 409
+    _set(gym, status="active", is_complimentary=True, paid_until=None)
+    res = _change(gym, "growth_v2")
+    assert res.status_code == 409 and "free" in res.json()["detail"].lower()
+
+
+def test_only_a_super_admin_changes_a_plan_and_the_choice_is_checked(cf):
+    gym = _gym()
+    assert _change(gym, "pro_v2", headers=gym.headers["OWNER"]).status_code == 403
+    assert _change(gym, "pro_v2", billing_cycle="weekly").status_code == 422
+    assert _change(gym, "pro_v2", reason=" ").status_code == 422
+    assert client.post(f"{ADMIN}/no-such-gym/change-plan", headers=_admin(),
+                       json={"plan_code": "pro_v2", "reason": "Paid"}).status_code == 404
+
+
+def test_admin_list_filters_by_the_real_plan(cf):
+    gym = _gym()
+    _on(gym, "pro_v2")
+    assert _row(gym, plan_filter="pro_v2")["subscription"]["plan_code"] == "pro_v2"
+    assert _row(gym, plan_filter="growth_v2") is None
+    assert _row(gym, status_filter="active") and _row(gym, filter_type="expired") is None
+    _on(gym, "enterprise")
+    assert _row(gym, plan_filter="older")
+
+
+def test_a_business_can_open_the_extra_branches_it_pays_for(cf):
+    gym = _gym()
+    add = lambda: client.post("/api/v1/branches", headers=gym.headers["OWNER"], json={"name": f"Branch {next(_n)}"})  # noqa: E731
+    _on(gym, "growth_v2", {"branch": 2})
+    have = len(client.get("/api/v1/branches", headers=gym.headers["OWNER"]).json())
+    assert [add().status_code for _ in range(3 - have)] == [201] * (3 - have)
+    full = add()
+    assert full.status_code == 402 and "3 branches" in full.json()["detail"]
+
+
+def test_the_owner_sees_the_real_plan_and_price_in_the_app(cf):
+    gym = _gym()
+    assert _change(gym, "pro_v2", billing_cycle="annual").status_code == 200
+    seen = client.get("/api/v1/workspaces/billing", headers=gym.headers["OWNER"]).json()
+    plan, usage = seen["plan"], seen["usage"]
+    assert (plan["name"], plan["status"], plan["price_inr"], plan["interval"]) == ("Pro", "active", 9999, "year")
+    assert plan["next_billing_date"] == saas_billing.add_months(datetime.now(UTC), 12).date().isoformat()
+    assert usage["members"]["unlimited"] and usage["trainers"]["unlimited"]
+    _on(gym, "basic_v2")
+    usage = client.get("/api/v1/workspaces/billing", headers=gym.headers["OWNER"]).json()["usage"]
+    assert (usage["members"]["limit"], usage["trainers"]["limit"]) == (100, 2)

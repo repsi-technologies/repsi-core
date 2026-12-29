@@ -3408,7 +3408,7 @@ export const repsiApi = {
       billing_cycle: g.subscription?.billing_cycle,
       is_complimentary: g.subscription?.is_complimentary,
       expires_at: g.subscription?.is_complimentary ? g.subscription?.complimentary_until
-        : g.subscription?.status === "trialing" ? g.subscription?.trial_end : g.subscription?.current_period_end,
+        : g.subscription?.status === "trialing" ? g.subscription?.trial_end : g.subscription?.current_period_end ?? g.subscription?.trial_end,
       active_members_count: g.usage?.members?.current ?? 0,
       member_limit: g.usage?.members?.unlimited ? -1 : g.usage?.members?.limit,
       active_trainers_count: g.usage?.trainers?.current ?? 0,
@@ -3444,7 +3444,7 @@ export const repsiApi = {
     return await res.json();
   },
 
-  async changeSuperAdminGymPlan(workspaceId: string, data: { plan_code: string; billing_cycle?: string; reason?: string }): Promise<any> {
+  async changeSuperAdminGymPlan(workspaceId: string, data: { plan_code: string; billing_cycle: string; add_period: boolean; reason: string }): Promise<{ plan_name: string; paid_until: string }> {
     const res = await fetch(`${API_BASE}/superadmin/subscriptions/gyms/${workspaceId}/change-plan`, {
       method: "POST",
       headers: {
@@ -3455,7 +3455,7 @@ export const repsiApi = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || "Failed to change gym plan");
+      throw new Error(typeof err.detail === "string" ? err.detail : "Check the plan and the reason, then try again.");
     }
     return await res.json();
   },

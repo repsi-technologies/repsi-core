@@ -1,7 +1,7 @@
-from typing import List, Optional, Dict, Any
+from typing import List, Literal, Optional, Dict, Any
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy.orm import Session
 from sqlalchemy import func, or_, desc, String
 
@@ -27,7 +27,8 @@ from app.models.auth import PendingRegistration
 from app.models.billing import SubscriptionPlan, GymSubscription, SubscriptionAuditLog, SubscriptionStatus, BillingCycle
 from app.services.billing import BillingService, invalidate_entitlements
 from app.services import platform_metrics
-from app.services.saas_billing import BillingError
+from app.services.saas_billing import BillingError, admin_summary, saas_subscription_if_enabled
+from app.core.saas_catalog import TIER_CODES
 from app.core import cache
 from app.services.superadmin_rbac import legacy_guard
 from app.core.config import settings
@@ -1215,9 +1216,18 @@ class ExtendTrialRequest(BaseModel):
 
 
 class AdminChangePlanRequest(BaseModel):
-    plan_code: str
-    billing_cycle: Optional[str] = "monthly"
-    reason: str
+    plan_code: str = Field(max_length=40)
+    billing_cycle: Literal["monthly", "annual"] = "monthly"
+    # Adds a month or year after the days already paid for. A business with nothing paid for always gets one.
+    add_period: bool = False
+    reason: str = Field(max_length=500)
+
+    @field_validator("reason")
+    @classmethod
+    def _reason(cls, v: str) -> str:
+        if len(v.strip()) < 3:
+            raise ValueError("Give a reason.")
+        return v.strip()
 
 
 class ComplimentaryAccessRequest(BaseModel):
@@ -1362,14 +1372,17 @@ def list_gym_subscriptions(
 
     for ws in workspaces:
         sub = BillingService.get_or_create_workspace_subscription(db, ws.id)
-        status_str = sub.status.value if hasattr(sub.status, "value") else str(sub.status)
+        saas = saas_subscription_if_enabled(db, ws.id)
+        live = admin_summary(db, saas) if saas is not None else None  # the plan that really limits the business
+        status_str = live["status"] if live else sub.status.value if hasattr(sub.status, "value") else str(sub.status)
+        plan_code = live["plan_code"] if live else sub.plan.code
 
         if status_filter and status_str != status_filter:
             continue
-        if plan_filter and sub.plan.code != plan_filter:
+        if plan_filter and (plan_code in TIER_CODES if plan_filter == "older" else plan_code != plan_filter):
             continue
 
-        usage = BillingService.get_workspace_usage(db, ws.id)
+        usage = BillingService.get_workspace_usage(db, ws.id, live["limits"] if live else None)
         owner_member = db.query(WorkspaceMember).filter(
             WorkspaceMember.workspace_id == ws.id,
             WorkspaceMember.role == UserRole.OWNER
@@ -1378,7 +1391,7 @@ def list_gym_subscriptions(
 
         trial_days_remaining = None
         trial_hours_remaining = None
-        t_end = sub.trial_ends_at or sub.trial_end
+        t_end = live["trial_end"] if live else sub.trial_ends_at or sub.trial_end
         if t_end:
             t_end_utc = t_end if t_end.tzinfo else t_end.replace(tzinfo=timezone.utc)
             delta = t_end_utc - now
@@ -1397,6 +1410,8 @@ def list_gym_subscriptions(
             elif filter_type == "paid" and status_str != "active":
                 continue
 
+        period_end = live["period_end"] if live else sub.current_period_end
+        free_until = live["period_end"] if live else sub.complimentary_until
         results.append({
             "workspace_id": ws.id,
             "gym_name": ws.name,
@@ -1408,18 +1423,18 @@ def list_gym_subscriptions(
             "owner_email": owner_user.email if owner_user else "N/A",
             "subscription": {
                 "id": sub.id,
-                "plan_code": sub.plan.code,
-                "plan_name": sub.plan.name,
+                "plan_code": plan_code,
+                "plan_name": live["plan_name"] if live else sub.plan.name,
                 "status": status_str,
-                "billing_cycle": sub.billing_cycle.value if hasattr(sub.billing_cycle, "value") else str(sub.billing_cycle),
+                "billing_cycle": live["billing_cycle"] if live else sub.billing_cycle.value if hasattr(sub.billing_cycle, "value") else str(sub.billing_cycle),
                 "trial_start": sub.trial_started_at.isoformat() if sub.trial_started_at else (sub.trial_start.isoformat() if sub.trial_start else None),
                 "trial_end": t_end.isoformat() if t_end else None,
                 "trial_days_remaining": trial_days_remaining,
                 "trial_hours_remaining": trial_hours_remaining,
                 "trial_converted_at": sub.trial_converted_at.isoformat() if sub.trial_converted_at else None,
-                "current_period_end": sub.current_period_end.isoformat() if sub.current_period_end else None,
-                "is_complimentary": sub.is_complimentary,
-                "complimentary_until": sub.complimentary_until.isoformat() if sub.complimentary_until else None,
+                "current_period_end": period_end.isoformat() if period_end else None,
+                "is_complimentary": live["is_complimentary"] if live else sub.is_complimentary,
+                "complimentary_until": free_until.isoformat() if free_until else None,
             },
             "usage": usage,
             "created_at": ws.created_at.isoformat() if ws.created_at else None,
@@ -1536,17 +1551,19 @@ def admin_change_gym_plan(
     tenant: TenantContext = Depends(get_current_tenant),
     db: Session = Depends(get_db)
 ):
-    """Directly switches a gym to a designated plan tier."""
+    """Puts a business on Basic, Growth or Pro: the plan that sets its limits and unlocks it."""
     admin_user = check_superadmin(tenant, db)
-    sub = BillingService.change_gym_plan(
-        db, workspace_id, new_plan_code=req.plan_code, billing_cycle=req.billing_cycle or "monthly",
-        actor_user_id=admin_user.id, reason=req.reason
-    )
-    return {
-        "status": "success",
-        "message": f"Gym plan updated to {sub.plan.name}.",
-        "plan_code": sub.plan.code,
-    }
+    if db.get(Workspace, workspace_id) is None:
+        raise HTTPException(status_code=404, detail="Gym workspace not found.")
+    if not settings.SAAS_BILLING_ENABLED:
+        raise HTTPException(status_code=409, detail="Plans are switched off on this server, so nothing is limited by them.")
+    try:
+        sub = BillingService.set_plan(db, workspace_id, req.plan_code, req.billing_cycle, admin_user.id, req.reason, req.add_period)
+    except BillingError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+    now = admin_summary(db, sub)
+    return {"status": "success", "message": f"Plan changed to {now['plan_name']}.", "plan_code": now["plan_code"],
+            "plan_name": now["plan_name"], "paid_until": now["period_end"]}
 
 
 @router.post("/subscriptions/gyms/{workspace_id}/complimentary")

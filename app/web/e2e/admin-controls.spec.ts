@@ -114,6 +114,39 @@ test("the subscriptions page names every gym, finds one, gives free access for g
   await shot(page, "admin-subscriptions");
 });
 
+test("changing a plan changes what the business really has", async ({ page, request }) => {
+  await openAdmin(page, request);
+  await page.goto("/superadmin/subscriptions");
+  const row = page.getByRole("row").filter({ hasText: `/${seed().beta}` });
+  await expect(row).toContainText("Free trial");
+  await row.getByRole("button", { name: "Plan", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Change plan" });
+  await expect(dialog.getByRole("radio")).toHaveCount(3);
+  await dialog.getByRole("radio", { name: /Pro, ₹999 a month/ }).check();
+  await dialog.getByLabel("Paid for").selectOption("annual");
+  await expect(dialog.getByRole("radio", { name: /Pro, ₹9,999 a year/ })).toBeChecked();
+  await dialog.getByLabel("Reason").fill("Paid by bank transfer");
+  await shot(page, "admin-change-plan");
+  const said = new Promise<string>((resolve) => page.once("dialog", async (d) => { resolve(d.message()); await d.accept(); }));
+  await dialog.getByRole("button", { name: "Change plan" }).click();
+  expect(await said).toMatch(/is on Pro until \d+ \w+ \d{4}\./);
+  await expect(row).toContainText("Pro");
+  await expect(row).toContainText("Paid yearly");
+  await expect(row).toContainText("Unlimited");
+
+  // The owner has it too, and pressing it again only explains.
+  const owner = bearer(await apiToken(request, seed().accounts.other_owner));
+  const real = await (await request.get(`${API}/saas-billing/subscription`, { headers: owner })).json();
+  expect(real.status).toBe("active");
+  await row.getByRole("button", { name: "Plan", exact: true }).click();
+  await expect(dialog.getByText(/paid until/)).toBeVisible();
+  await dialog.getByLabel("Reason").fill("Pressed twice");
+  await dialog.getByRole("button", { name: "Change plan" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("already on Pro");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await shot(page, "admin-change-plan-phone");
+});
+
 test("an AI answer a member reports is reviewed in the support center", async ({ page, request }) => {
   const report = { feature: "coach", reason: "unsafe", answer: "Keep lifting through sharp pain.", details: "This is bad advice" };
   const member = bearer(await apiToken(request, seed().accounts.member));

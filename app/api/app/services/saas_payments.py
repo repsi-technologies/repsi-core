@@ -22,7 +22,7 @@ from app.models.user import User, Workspace
 from app.services import saas_coupons
 from app.services.payment_providers import PaymentProvider, ProviderError, ProviderPayment, get_provider, to_minor
 from app.services.saas_billing import (
-    BillingError, add_months, alert, as_utc, audit, create_invoice_for_order, entitlements_for,
+    BillingError, add_months, alert, as_utc, audit, create_invoice_for_order, effective_plan, entitlements_for,
     get_or_create_subscription, transition,
 )
 
@@ -119,6 +119,17 @@ def line_items(db: Session, sub: SaasSubscription, plan: SaasPlan, cycle: str, c
 
 def _total(items: list[dict]) -> int:
     return sum(i["amount_minor"] for i in items)
+
+
+def plan_price(db: Session, sub: SaasSubscription) -> Optional[float]:
+    """What a month or year of its plan costs, in whole currency units. None for a package with no such price."""
+    if sub.billing_cycle not in (None, *cat.TIER_CYCLES):
+        return None
+    plan = effective_plan(db, sub)
+    try:
+        return _total(line_items(db, sub, plan, sub.billing_cycle or "monthly", (sub.currency or "INR").upper(), live_addons(sub.addons))) / 100
+    except BillingError:
+        return None
 
 
 def paid_before(db: Session, sub: SaasSubscription) -> bool:

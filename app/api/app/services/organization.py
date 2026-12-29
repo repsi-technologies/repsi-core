@@ -34,6 +34,7 @@ from app.schemas.organization import (
 )
 from app.services.auth import RESERVED_SLUGS, AuthService
 from app.services.billing import BillingService
+from app.services.saas_billing import entitlements_for, saas_subscription_if_enabled
 from app.core.images import ImageUploadFailed, delete_image, read_local_image, upload_image, validate_image
 from app.services.workspace_moderation import WorkspaceModerationService
 
@@ -413,6 +414,9 @@ class OrganizationService:
             GymLocation.workspace_id == ws.id, GymLocation.is_active == True
         ).scalar() or 0
         limit = BillingService.get_effective_limits(self.db, ws.id)["max_branches"]
+        saas = saas_subscription_if_enabled(self.db, ws.id)
+        if saas is not None and BillingService.get_or_create_workspace_subscription(self.db, ws.id).custom_branch_limit is None:
+            limit = entitlements_for(self.db, saas)["limits"]["branches"]  # the plan and extra branches it pays for
         if limit >= 0 and active >= limit:
             raise HTTPException(
                 status_code=402,

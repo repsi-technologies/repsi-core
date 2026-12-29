@@ -30,10 +30,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { repsiApi } from "@/lib/api";
+import { MAIN_PLAN, PLANS, money, planByCode, type PlanCycle } from "@/lib/plans-data";
 import { motion, AnimatePresence } from "framer-motion";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { ShinyText } from "@/components/ui/shiny-text";
 import { AnimatedNumber } from "@/components/ui/animated-number";
+
+const size = (n: number, what: string) => (n < 0 ? `unlimited ${what}` : `${n} ${what}`);
+const day = (value: string | Date) => (typeof value === "string" ? apiDate(value) : value)
+  .toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+/** The same day `months` later, or that month's last day: how the server counts a paid month or year. */
+function addMonths(from: Date, months: number) {
+  const d = new Date(from);
+  d.setMonth(d.getMonth() + months);
+  if (d.getDate() !== from.getDate()) d.setDate(0);
+  return d;
+}
 
 export default function SuperAdminSubscriptionsPage() {
   const [currentTime, setCurrentTime] = useState(0);
@@ -64,8 +77,16 @@ export default function SuperAdminSubscriptionsPage() {
   const [actionReason, setActionReason] = useState("");
 
   // Change plan form
-  const [targetPlanCode, setTargetPlanCode] = useState("growth");
-  const [targetBillingCycle, setTargetBillingCycle] = useState("monthly");
+  const [targetPlanCode, setTargetPlanCode] = useState(MAIN_PLAN);
+  const [targetBillingCycle, setTargetBillingCycle] = useState<PlanCycle>("monthly");
+  const [addPeriod, setAddPeriod] = useState(false);
+  const [planError, setPlanError] = useState("");
+  const targetPlan = planByCode(targetPlanCode);
+  // Days already paid for stay. Without any, the new plan starts today with a month or a year.
+  const paidUntil = selectedGym?.status === "active" && !selectedGym.is_complimentary && selectedGym.expires_at
+    && apiDate(selectedGym.expires_at).getTime() > currentTime ? apiDate(selectedGym.expires_at) : null;
+  const newEnd = paidUntil && !addPeriod ? paidUntil
+    : addMonths(paidUntil ?? new Date(currentTime), targetBillingCycle === "annual" ? 12 : 1);
 
   // Complimentary form
   const [compDays, setCompDays] = useState(30);
@@ -158,9 +179,11 @@ export default function SuperAdminSubscriptionsPage() {
 
   const openChangePlan = (gym: any) => {
     setSelectedGym(gym);
-    setTargetPlanCode(gym.plan_code || "growth");
-    setTargetBillingCycle(gym.billing_cycle || "monthly");
-    setActionReason("Super Admin plan migration");
+    setTargetPlanCode(planByCode(gym.plan_code) ? gym.plan_code : MAIN_PLAN);
+    setTargetBillingCycle(gym.billing_cycle === "annual" ? "annual" : "monthly");
+    setAddPeriod(false);
+    setPlanError("");
+    setActionReason("");
     setModalType("change_plan");
   };
 
@@ -168,17 +191,19 @@ export default function SuperAdminSubscriptionsPage() {
     e.preventDefault();
     if (!selectedGym) return;
     setActionLoading(true);
+    setPlanError("");
     try {
-      await repsiApi.changeSuperAdminGymPlan(selectedGym.workspace_id, {
+      const done = await repsiApi.changeSuperAdminGymPlan(selectedGym.workspace_id, {
         plan_code: targetPlanCode,
         billing_cycle: targetBillingCycle,
+        add_period: addPeriod,
         reason: actionReason,
       });
-      alert(`Updated plan to ${targetPlanCode.toUpperCase()} for ${selectedGym.workspace_name}.`);
       setModalType(null);
       await loadData();
+      alert(`${selectedGym.workspace_name} is on ${done.plan_name} until ${day(done.paid_until)}.`);
     } catch (err: any) {
-      alert(err.message || "Failed to change plan");
+      setPlanError(err.message || "The plan wasn't changed. Try again.");
     } finally {
       setActionLoading(false);
     }
@@ -493,7 +518,7 @@ export default function SuperAdminSubscriptionsPage() {
                 className="bg-[var(--background)] border border-[var(--border)] text-[var(--text)] text-xs rounded-lg px-3 py-2 outline-none"
               >
                 <option value="all">All Statuses</option>
-                <option value="trialing">Trialing (Growth)</option>
+                <option value="trialing">Free trial</option>
                 <option value="active">Active (Paid)</option>
                 <option value="grace_period">Grace Period</option>
                 <option value="expired">Expired</option>
@@ -507,12 +532,8 @@ export default function SuperAdminSubscriptionsPage() {
                 className="bg-[var(--background)] border border-[var(--border)] text-[var(--text)] text-xs rounded-lg px-3 py-2 outline-none"
               >
                 <option value="all">All Plans</option>
-                <option value="basic">Basic</option>
-                <option value="growth">Growth</option>
-                <option value="premium">Premium</option>
-                <option value="pro">Pro</option>
-                <option value="pro_plus">Pro Plus+</option>
-                <option value="enterprise">Enterprise</option>
+                {PLANS.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
+                <option value="older">Older plans</option>
               </select>
             </div>
           </div>
@@ -569,7 +590,9 @@ export default function SuperAdminSubscriptionsPage() {
                               {gym.plan_name}
                             </div>
                             <div className="text-xs text-[var(--text-muted)]">
-                              {gym.billing_cycle === "annual" ? "Paid yearly" : "Paid monthly"}
+                              {gym.status === "trialing" ? "Free trial" : gym.is_complimentary ? "Not charged"
+                                : gym.billing_cycle === "annual" ? "Paid yearly" : gym.billing_cycle === "monthly" ? "Paid monthly"
+                                : gym.billing_cycle ? "Older billing" : "Never paid"}
                             </div>
                           </td>
 
@@ -860,67 +883,72 @@ export default function SuperAdminSubscriptionsPage() {
       {/* CHANGE PLAN MODAL */}
       {modalType === "change_plan" && selectedGym && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 text-[var(--text)]">
+          <div role="dialog" aria-modal="true" aria-labelledby="change-plan-title"
+            className="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-6 max-w-md w-full max-h-full overflow-y-auto shadow-2xl space-y-4 text-[var(--text)]">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <h3 className="font-bold text-base flex items-center gap-2 text-[var(--success-foreground)]">
-                <Edit2 className="w-5 h-5" />
-                Change Gym Plan
-              </h3>
-              <button onClick={() => setModalType(null)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
+              <h3 id="change-plan-title" className="font-bold text-base">Change plan</h3>
+              <button type="button" aria-label="Close" onClick={() => setModalType(null)} className="text-[var(--text-muted)] hover:text-[var(--text)]">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[var(--text)]">
-              Assign a new catalog plan to <strong className="text-[var(--text)]">{selectedGym.workspace_name}</strong>.
+            <p className="text-sm text-[var(--text)]">
+              <strong>{selectedGym.workspace_name}</strong> is on{" "}
+              {selectedGym.status === "trialing" ? "the free trial" : selectedGym.plan_name}
+              {paidUntil ? `, paid until ${day(paidUntil)}` : selectedGym.status === "expired" ? ", which has ended" : ""}.
             </p>
 
-            <form onSubmit={handleChangePlanSubmit} className="space-y-4 text-xs">
+            <form onSubmit={handleChangePlanSubmit} className="space-y-4 text-sm">
+              <fieldset className="space-y-2">
+                <legend className="mb-1 text-[var(--text-muted)]">New plan</legend>
+                {PLANS.map((p) => (
+                  <label key={p.code} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${
+                    targetPlanCode === p.code ? "border-[var(--primary)] bg-[var(--surface-secondary)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+                    <input type="radio" name="plan" value={p.code} checked={targetPlanCode === p.code}
+                      onChange={() => setTargetPlanCode(p.code)} className="mt-1 accent-[var(--primary)]" />
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{p.name}, {money(p.prices.INR[targetBillingCycle], "INR")} a {targetBillingCycle === "annual" ? "year" : "month"}</span>
+                      <span className="block text-xs text-[var(--text-muted)]">
+                        {size(p.limits.members, "members")}, {size(p.limits.trainers, "trainers")}, {size(p.limits.staff, "staff")}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+
               <div>
-                <label className="block text-[var(--text-muted)] mb-1">Target Plan</label>
-                <select
-                  value={targetPlanCode}
-                  onChange={(e) => setTargetPlanCode(e.target.value)}
-                  className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg p-2.5 text-xs text-[var(--text)] outline-none"
-                >
-                  <option value="basic">Basic (10 Members · ₹149/mo)</option>
-                  <option value="growth">Growth (35 Members · ₹499/mo)</option>
-                  <option value="premium">Premium (100 Members · ₹1,299/mo)</option>
-                  <option value="pro">Pro (250 Members · ₹2,499/mo)</option>
-                  <option value="pro_plus">Pro Plus+ (Unlimited Members · ₹4,999/mo)</option>
-                  <option value="enterprise">Enterprise (Custom)</option>
+                <label htmlFor="change-plan-cycle" className="block text-[var(--text-muted)] mb-1">Paid for</label>
+                <select id="change-plan-cycle" value={targetBillingCycle} disabled={!!paidUntil && !addPeriod}
+                  onChange={(e) => setTargetBillingCycle(e.target.value as PlanCycle)}
+                  className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg p-2.5 text-sm text-[var(--text)] disabled:opacity-60">
+                  <option value="monthly">One month</option>
+                  <option value="annual">One year</option>
                 </select>
               </div>
 
-              <div>
-                <label className="block text-[var(--text-muted)] mb-1">Billing Cycle</label>
-                <select
-                  value={targetBillingCycle}
-                  onChange={(e) => setTargetBillingCycle(e.target.value)}
-                  className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-lg p-2.5 text-xs text-[var(--text)] outline-none"
-                >
-                  <option value="monthly">Monthly</option>
-                  <option value="annual">Annual</option>
-                </select>
-              </div>
+              {paidUntil && (
+                <label className="flex cursor-pointer items-start gap-2">
+                  <input type="checkbox" checked={addPeriod} onChange={(e) => setAddPeriod(e.target.checked)} className="mt-1 accent-[var(--primary)]" />
+                  <span>Add more paid time after {day(paidUntil)}</span>
+                </label>
+              )}
 
               <div>
-                <label className="block text-[var(--text-muted)] mb-1">Administrative Reason</label>
-                <Input
-                  value={actionReason}
-                  onChange={(e) => setActionReason(e.target.value)}
-                  placeholder="e.g. Plan upgrade requested via support ticket"
-                  className="bg-[var(--surface)] border-[var(--border)] text-xs text-[var(--text)]"
-                  required
-                />
+                <label htmlFor="change-plan-reason" className="block text-[var(--text-muted)] mb-1">Reason</label>
+                <Input id="change-plan-reason" value={actionReason} onChange={(e) => setActionReason(e.target.value)}
+                  placeholder="For example: paid by bank transfer" minLength={3} maxLength={500} required
+                  className="bg-[var(--surface)] border-[var(--border)] text-sm text-[var(--text)]" />
               </div>
+
+              <p className="rounded-lg bg-[var(--surface-secondary)] p-3">
+                {targetPlan?.name} starts now and runs until <strong>{day(newEnd)}</strong>. This takes no payment and makes no invoice.
+              </p>
+              {planError && <p role="alert" className="text-[var(--error-foreground)]">{planError}</p>}
 
               <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => setModalType(null)} className="text-xs">
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={actionLoading} className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs">
-                  {actionLoading ? "Applying..." : "Assign Plan"}
+                <Button type="button" variant="outline" onClick={() => setModalType(null)}>Cancel</Button>
+                <Button type="submit" disabled={actionLoading} className="bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)]">
+                  {actionLoading ? "Changing..." : "Change plan"}
                 </Button>
               </div>
             </form>

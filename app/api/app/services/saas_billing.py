@@ -370,6 +370,74 @@ def extend_trial(db: Session, workspace_id: str, days: int, *, actor: str, reaso
     return sub
 
 
+def set_plan(db: Session, workspace_id: str, plan_code: str, cycle: str, *, actor: str, reason: str,
+             add_period: bool = False, now: Optional[datetime] = None) -> SaasSubscription:
+    """Super admin only: puts a business on a plan, for example after it paid by bank transfer. No payment or
+    invoice is made up for it. Days already paid for are kept: a new month or year is added only when nothing
+    is paid for now, or when `add_period` asks for it."""
+    from app.core import saas_catalog as cat
+    from app.services.saas_payments import live_addons, usage_over_limits
+
+    now = as_utc(now) or datetime.now(timezone.utc)
+    plan = db.query(SaasPlan).filter_by(code=plan_code, is_active=True).first()
+    if plan is None or plan_code not in cat.TIER_CODES:
+        raise BillingError(409, "PLAN_RETIRED", "That plan is no longer sold. Choose Basic, Growth or Pro.")
+    sub_id = get_or_create_subscription(db, workspace_id, now).id
+    sub = db.query(SaasSubscription).filter_by(id=sub_id).populate_existing().with_for_update().one()
+    if sub.status == "suspended":
+        raise BillingError(409, "SUSPENDED", "This business is suspended. Restore it before changing its plan.")
+    if sub.is_complimentary and sub.paid_until is None:
+        raise BillingError(409, "LIFETIME_FREE", "This business is free for life. End that on its own page before choosing a paid plan.")
+
+    paid_until = as_utc(sub.paid_until)
+    running = sub.status == "active" and paid_until is not None and paid_until > now
+    plan_changed = sub.plan_id != plan.id
+    if running and not plan_changed and not add_period and not sub.is_complimentary:
+        raise BillingError(409, "SAME_PLAN", f"This business is already on {plan.name}. To give it more time, tick the box that adds it.")
+    addons = {k: v for k, v in live_addons(sub.addons).items() if k == "branch"} or None
+    if addons and plan_code not in cat.BRANCH_PRICES:
+        raise BillingError(409, "HAS_BRANCHES", f"This business has extra branches and {plan.name} is for one branch. Choose Growth or Pro.")
+    over = usage_over_limits(db, workspace_id, plan, addons)
+    if over:
+        raise BillingError(409, "USAGE_EXCEEDS_PLAN", f"This business has more {' and '.join(over)} than {plan.name} allows. Choose a bigger plan.")
+
+    def state():
+        end = as_utc(sub.paid_until)
+        return {"plan_id": sub.plan_id, "cycle": sub.billing_cycle, "status": sub.status, "addons": sub.addons,
+                "paid_until": end.isoformat() if end else None}
+
+    before = state()
+    if add_period or not running or sub.is_complimentary:
+        sub.paid_until = add_months(paid_until if running else now, cat.TIER_CYCLES[cycle])
+        sub.billing_cycle = cycle
+        sub.cancel_at_period_end, sub.cancel_requested_at = False, None
+        sub.is_complimentary = False
+    elif sub.billing_cycle not in cat.TIER_CYCLES:  # a length the plans on sale don't have
+        sub.billing_cycle = cycle
+    sub.plan_id, sub.addons = plan.id, addons
+    sub.pending_plan_id = sub.pending_billing_cycle = sub.pending_addons = None
+    sub.grace_ends_at = sub.read_only_since = None
+    if plan_changed:
+        sub.price_override_minor = sub.price_override_currency = None
+    if not transition(db, "subscription", sub, "active", actor=actor, reason=reason):
+        sub.version = (sub.version or 0) + 1
+    audit(db, "subscription", sub, "plan_set_by_admin", actor=actor, reason=reason, meta={"from": before, "to": state()})
+    db.commit()
+    return sub
+
+
+# What the control center calls each state (its filters predate this table).
+_ADMIN_STATUS = {"read_only": "expired", "grace": "grace_period"}
+
+
+def admin_summary(db: Session, sub: SaasSubscription) -> dict:
+    """The plan a business really has, for the super admin's list."""
+    ents = entitlements_for(db, sub)
+    return {"plan_code": ents["plan_code"], "plan_name": ents["plan_name"], "status": _ADMIN_STATUS.get(sub.status, sub.status),
+            "billing_cycle": sub.billing_cycle, "trial_end": as_utc(sub.trial_ends_at), "period_end": as_utc(sub.paid_until),
+            "is_complimentary": bool(sub.is_complimentary), "limits": ents["limits"]}
+
+
 def saas_subscription_if_enabled(db: Session, workspace_id: Optional[str]) -> Optional[SaasSubscription]:
     from app.core.config import settings
     if not settings.SAAS_BILLING_ENABLED or not workspace_id:
@@ -379,14 +447,22 @@ def saas_subscription_if_enabled(db: Session, workspace_id: Optional[str]) -> Op
 
 # --- entitlements -----------------------------------------------------------------------------------
 
-def entitlements_for(db: Session, sub: SaasSubscription) -> dict:
-    """{"plan_code", "plan_name", "features": {key: bool}, "limits": {key: int}} of the effective plan.
-    Trials use the trial plan (Growth)."""
+def effective_plan(db: Session, sub: SaasSubscription) -> SaasPlan:
+    """The plan in force: the trial's plan during a trial, else the business's own."""
     from app.core import saas_catalog as cat
 
     plan = db.get(SaasPlan, sub.plan_id)
     if sub.status == "trialing":
         plan = db.query(SaasPlan).filter_by(code=cat.TRIAL_PLAN_CODE).first() or plan
+    return plan
+
+
+def entitlements_for(db: Session, sub: SaasSubscription) -> dict:
+    """{"plan_code", "plan_name", "features": {key: bool}, "limits": {key: int}} of the effective plan.
+    Trials use the trial plan (Growth)."""
+    from app.core import saas_catalog as cat
+
+    plan = effective_plan(db, sub)
     rows = db.query(SaasEntitlement).filter_by(plan_id=plan.id).all()
     ents = {
         "plan_code": plan.code,
