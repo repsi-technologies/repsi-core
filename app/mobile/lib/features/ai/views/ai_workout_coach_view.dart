@@ -21,6 +21,7 @@ import '../../coaching/views/workout_runner_view.dart';
 import '../../workouts/routine_library.dart';
 import '../models/workout_plan_model.dart';
 import '../providers/ai_coach_provider.dart';
+import '../widgets/ai_age.dart';
 import '../widgets/ai_report.dart';
 import 'ai_connection_view.dart';
 
@@ -46,6 +47,18 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
   @override
   void dispose() {
     super.dispose();
+  }
+
+  Future<void> _personaliseWorkout() async {
+    final access = await askAiAge(context, ref);
+    if (!mounted || access == AiAccess.unanswered) return;
+    if (access == AiAccess.under18) showAiAdultsOnly(context);
+    await ref.read(aiCoachProvider.notifier).generatePlan(useAi: access == AiAccess.allowed);
+  }
+
+  Future<void> _personaliseDiet() async {
+    if (await askAiAge(context, ref) == AiAccess.unanswered || !mounted) return;
+    await ref.read(aiCoachProvider.notifier).generateDietPlan(useAi: true); // under 18: the server says why
   }
 
   final Map<String, String> _muscleFocusLabels = const {
@@ -452,7 +465,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                       variant: RepsiButtonVariant.outline,
                       isLoading: state.isPersonalizingAi,
                       leadingIcon: const Icon(LucideIcons.brainCircuit, size: 18, color: AppColors.primary),
-                      onPressed: () => notifier.generatePlan(useAi: true),
+                      onPressed: _personaliseWorkout,
                     ),
                   ),
                 ],
@@ -626,7 +639,7 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                 variant: RepsiButtonVariant.outline,
                 isLoading: state.isDietLoading,
                 leadingIcon: const Icon(LucideIcons.brainCircuit, size: 18, color: AppColors.primary),
-                onPressed: () => notifier.generateDietPlan(useAi: true),
+                onPressed: _personaliseDiet,
               ),
             ],
           ),
@@ -1207,8 +1220,11 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
         _CoachOptions(
           busy: state.isAskingCoach,
           asked: _asked,
-          onAsk: (label, mode, {question, exercise}) {
+          onAsk: (label, mode, {question, exercise}) async {
             HapticFeedback.selectionClick();
+            // Whatever the answer, the coach replies: with AI, or with Repsi's own advice.
+            await askAiAge(context, ref);
+            if (!mounted) return;
             setState(() => _asked = label);
             notifier.askCoach(mode: mode, question: question, exerciseName: exercise, days: 30);
           },
@@ -1262,7 +1278,8 @@ class _AiWorkoutCoachViewState extends ConsumerState<AiWorkoutCoachView> {
                 if (res['notice'] != null) ...[
                   const SizedBox(height: 8),
                   Text(res['notice'].toString(), style: AppTypography.caption.copyWith(color: AppColors.warning)),
-                  if (res['source'] == 'fallback') ...[
+                  // Their own key follows the same age rule, so it's no way around it.
+                  if (res['source'] == 'fallback' && !const {'minor', 'unknown'}.contains(ref.watch(aiAgeProvider).valueOrNull)) ...[
                     const SizedBox(height: 10),
                     OutlinedButton.icon(
                       onPressed: () =>

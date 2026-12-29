@@ -2,6 +2,7 @@
 Low-cost AI core: one place that decides whether a Gemini call happens at all.
 
 Order for every AI request:
+  0. Person not known to be 18 or over (services/ai_age.py)       -> deterministic fallback + notice
   1. Database cache (shared across workers, survives restarts)  -> free
   2. AI disabled / no key                                       -> deterministic fallback, ai=false
   3. Quotas: platform per-minute + per-day, workspace per-day (by plan), person per-day
@@ -83,6 +84,7 @@ class AiResult:
     model: Optional[str] = None
     notice: Optional[str] = None
     usage: dict = field(default_factory=dict)
+    age_block: Optional[str] = None  # unknown | minor: AI wasn't used because of the person's age
 
     @property
     def ai(self) -> bool:
@@ -420,9 +422,14 @@ def run(
     ttl: timedelta = timedelta(hours=24),
     images: Optional[list[tuple[str, str]]] = None,
 ) -> AiResult:
-    # A person's own key ("Connect your own AI") wins: no REPSI quota, no shared cache.
-    from app.services import ai_connection
+    from app.services import ai_age, ai_connection
 
+    age = ai_age.age_status(db, ctx.user_id)
+    if age != "adult":
+        log_usage(db, ctx, feature, f"age_{age}")
+        return AiResult(fallback(), "fallback", notice=ai_age.NOTICES[age], age_block=age)
+
+    # A person's own key ("Connect your own AI") wins: no REPSI quota, no shared cache.
     own = ai_connection.active_connection(db, ctx.user_id)
     if own is not None:
         started = time.perf_counter()
@@ -459,8 +466,6 @@ def run(
 
     # Gemini first, then each free fallback provider. A billing/quota/outage error moves on to the
     # next one; a safety block stops the chain (another model shouldn't be asked to work around it).
-    from app.services import ai_connection
-
     chain: list[tuple[str, Callable[[], tuple[dict, dict]]]] = []
     if settings.GEMINI_API_KEY:
         for m in [settings.GEMINI_MODEL] + ([settings.GEMINI_FALLBACK_MODEL] if settings.GEMINI_FALLBACK_MODEL else []):

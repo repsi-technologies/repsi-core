@@ -75,6 +75,13 @@ def _reset_rate_limits():
     yield
 
 
+@pytest.fixture
+def adult_users(monkeypatch):
+    """Everyone in the test has already told Repsi they are 18 or over (the age rule has its own tests: test_ai_age.py)."""
+    from app.services import ai_age
+    monkeypatch.setattr(ai_age, "age_status", lambda db, user_id: "adult")
+
+
 def give_active_membership(workspace_id: str, member_id: str, months: int = 1):
     """Test helper: gives a member a paid-up active membership covering today (check-in requires one)."""
     from datetime import date, timedelta

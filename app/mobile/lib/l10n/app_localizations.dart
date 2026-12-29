@@ -9852,6 +9852,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thank you. The Repsi team will review it.'**
   String get aiReportSent;
+
+  /// No description provided for @aiAgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When were you born?'**
+  String get aiAgeTitle;
+
+  /// No description provided for @aiAgeText.
+  ///
+  /// In en, this message translates to:
+  /// **'We ask this once, before AI is used. Only the month and year are saved. You can\'t change them later, so please check them.'**
+  String get aiAgeText;
+
+  /// No description provided for @aiAgeMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get aiAgeMonth;
+
+  /// No description provided for @aiAgeYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get aiAgeYear;
+
+  /// No description provided for @aiAdultsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is for people aged 18 and over.'**
+  String get aiAdultsOnly;
+
+  /// No description provided for @aiUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use AI'**
+  String get aiUse;
 }
 
 class _AppLocalizationsDelegate

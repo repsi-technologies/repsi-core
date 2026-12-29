@@ -14,6 +14,7 @@ import '../../../shared/widgets/repsi_card.dart';
 import '../../../shared/widgets/repsi_empty_state.dart';
 import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_skeleton.dart';
+import '../../ai/widgets/ai_age.dart';
 import '../../ai/widgets/ai_report.dart';
 import '../data/assign_api.dart';
 
@@ -339,6 +340,11 @@ class _DietSuggestViewState extends ConsumerState<_DietSuggestView> {
 
   Future<void> _suggest() async {
     final w = double.tryParse(_weight.text.trim()) ?? 70.0;
+    if (_useAi) {
+      final access = await askAiAge(context, ref);
+      if (!mounted || access == AiAccess.unanswered) return;
+      if (access == AiAccess.under18) showAiAdultsOnly(context);
+    }
     setState(() {
       _loading = true;
       _plan = null;

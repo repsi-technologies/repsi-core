@@ -5571,4 +5571,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiReportSent => 'Thank you. The Repsi team will review it.';
+
+  @override
+  String get aiAgeTitle => 'When were you born?';
+
+  @override
+  String get aiAgeText =>
+      'We ask this once, before AI is used. Only the month and year are saved. You can\'t change them later, so please check them.';
+
+  @override
+  String get aiAgeMonth => 'Month';
+
+  @override
+  String get aiAgeYear => 'Year';
+
+  @override
+  String get aiAdultsOnly => 'AI is for people aged 18 and over.';
+
+  @override
+  String get aiUse => 'Use AI';
 }

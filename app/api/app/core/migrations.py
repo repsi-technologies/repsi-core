@@ -227,6 +227,11 @@ def _add_missing_columns(conn, inspector, table: str, columns: list[tuple[str, s
             logger.warning(f"Could not add column {col_name} to {table}: {e}")
 
 
+def add_birth_month_column(conn, inspector) -> None:
+    """Asked once before AI is used, which is for adults only (app/services/ai_age.py)."""
+    _add_missing_columns(conn, inspector, "users", [("birth_month", "DATE")])
+
+
 def _apply_platform_admin_migrations(conn, inspector) -> None:
     """Super admin control center: shop approval columns (new tables come from create_all)."""
     _add_missing_columns(conn, inspector, "sponsored_offers", [
@@ -417,6 +422,7 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
     _add_missing_columns(conn, inspector, "users", [("rep_id", "VARCHAR(16)")])
     # When the member was first asked for their fitness goal: remembered per account, not per device.
     _add_missing_columns(conn, inspector, "users", [("goal_prompted_at", "TIMESTAMP")])
+    add_birth_month_column(conn, inspector)
     # v0.2.8: a monthly fee per member section, and what was read from a payment proof screenshot.
     _add_missing_columns(conn, inspector, "member_sections", [("fee_amount", "FLOAT")])
     _add_missing_columns(conn, inspector, "manual_payment_submissions", [("proof_check", "TEXT")])

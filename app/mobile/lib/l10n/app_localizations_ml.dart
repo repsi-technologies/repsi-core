@@ -5540,4 +5540,24 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get aiReportSent => 'നന്ദി. Repsi ടീം ഇത് പരിശോധിക്കും.';
+
+  @override
+  String get aiAgeTitle => 'നിങ്ങൾ ജനിച്ചത് എപ്പോഴാണ്?';
+
+  @override
+  String get aiAgeText =>
+      'AI ഉപയോഗിക്കുന്നതിന് മുമ്പ് ഒരിക്കൽ മാത്രമാണ് ഇത് ചോദിക്കുന്നത്. മാസവും വർഷവും മാത്രമേ സൂക്ഷിക്കൂ. പിന്നീട് മാറ്റാൻ കഴിയില്ല, അതിനാൽ ശരിയാണെന്ന് ഉറപ്പാക്കുക.';
+
+  @override
+  String get aiAgeMonth => 'മാസം';
+
+  @override
+  String get aiAgeYear => 'വർഷം';
+
+  @override
+  String get aiAdultsOnly =>
+      'AI 18 വയസ്സും അതിന് മുകളിലുമുള്ളവർക്ക് മാത്രമാണ്.';
+
+  @override
+  String get aiUse => 'AI ഉപയോഗിക്കുക';
 }

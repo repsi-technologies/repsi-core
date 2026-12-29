@@ -7,7 +7,7 @@ Read each answer before you submit it. You are the one declaring it to Google. T
 | Privacy policy | https://repsi.app/privacy |
 | Ads | **Yes.** The Shop tab shows partner offers marked Sponsored |
 | App access (sign-in details) | Some features need sign-in. Add a reviewer login (see below) |
-| Target age | 13 and over. Not designed for children |
+| Target age | 13 to 15, 16 to 17, 18 and over. Not designed for children. AI is only for 18 and over (see below) |
 | Government app | No |
 | Financial features | None. The app records gym fees. It doesn't lend, invest or move money |
 | Health apps | Activity and fitness, nutrition and weight management. Not a medical device |
@@ -16,6 +16,9 @@ Read each answer before you submit it. You are the one declaring it to Google. T
 ## Reviewer logins
 Google's reviewers can't create accounts or receive WhatsApp codes, so give them two logins that use an **email and password**. Type both into
 Play Console yourself (App content, Sign-in details) and keep them working: Google uses them for every update.
+
+The app asks for a birth month and year before AI is first used. Open AI Coach once with **each** login and choose an adult one, so reviewers
+see AI working. It can't be changed in the app afterwards; `clear_birth_month` in the runbook resets it.
 
 1. **Personal account (no gym).** Sign up in the app for personal fitness with an email you can open (a 6-digit code is sent to it)
    that has never been used in Repsi. It opens activity
@@ -39,6 +42,13 @@ Fill it in again if activities ever become visible to other people, or if the Sh
 Google expects people to be able to report an AI answer inside the app. Every AI answer has a **Report this answer** button. Reports arrive in the
 control center under Support, and nobody at the person's gym sees them.
 
+**18 and over only.** The app is for 13 and over, but Google's Gemini API may not be used by, or in apps likely to be used by, people under 18. So:
+
+- The app asks for the birth month and year before the first use of AI, without saying which ages can use it. The answer is saved once.
+- The server checks this on every AI request (`app/api/app/services/ai_age.py`), so an old app or a person's own AI key can't get around it.
+- Under 18, or not answered yet: nothing is sent to an AI company. The person gets Repsi's built-in suggestions.
+- Any sign of being under 18 counts: the birth month, a gym's date of birth or a profile age.
+
 ## Data safety
 Encrypted in transit: **Yes**. People can ask for deletion: **Yes**, at https://repsi.app/delete-account. Nothing is sold. All 16 types are collected,
 none is shared, and none is temporary only.
@@ -49,7 +59,7 @@ none is shared, and none is temporary only.
 | Email address | App function, account, messages from us | Yes |
 | User IDs | App function, account | No |
 | Phone number | App function, account | Yes |
-| Other info (such as age and height) | App function, personalisation | Yes |
+| Other info (such as age, birth month and height) | App function, personalisation | Yes |
 | User payment info (UPI ID or bank details an owner adds) | App function | Yes |
 | Purchase history (gym fees) | App function | No |
 | Approximate and precise location | App function (recorded activities) | Yes |

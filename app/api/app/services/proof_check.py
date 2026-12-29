@@ -13,7 +13,7 @@ from typing import Any, Optional
 from sqlalchemy.orm import Session
 
 from app.core.storage import detect_mime_type
-from app.services import ai_core
+from app.services import ai_age, ai_core
 from app.services.finance_ops import money
 
 PROOF_SYSTEM = (
@@ -72,6 +72,8 @@ def read_proof(db: Session, ctx: ai_core.AiContext, file_bytes: bytes) -> dict:
         validate=_validate, fallback=lambda: {}, max_tokens=200, temperature=0.0,
         images=[(mime, base64.b64encode(file_bytes).decode())],
     )
+    if result.age_block:
+        return {**empty, "notice": f"{ai_age.PHOTO_REASONS[result.age_block]} Type the UTR and amount instead."}
     if not result.ai:
         return {**empty, "notice": result.notice}
     data = result.data

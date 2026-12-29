@@ -5574,4 +5574,24 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get aiReportSent => 'நன்றி. Repsi குழு இதை மதிப்பாய்வு செய்யும்.';
+
+  @override
+  String get aiAgeTitle => 'நீங்கள் எப்போது பிறந்தீர்கள்?';
+
+  @override
+  String get aiAgeText =>
+      'AI பயன்படுத்தும் முன் இதை ஒருமுறை மட்டும் கேட்கிறோம். மாதமும் ஆண்டும் மட்டுமே சேமிக்கப்படும். பிறகு மாற்ற முடியாது, எனவே சரிபார்க்கவும்.';
+
+  @override
+  String get aiAgeMonth => 'மாதம்';
+
+  @override
+  String get aiAgeYear => 'ஆண்டு';
+
+  @override
+  String get aiAdultsOnly =>
+      'AI 18 வயது மற்றும் அதற்கு மேற்பட்டவர்களுக்கு மட்டுமே.';
+
+  @override
+  String get aiUse => 'AI பயன்படுத்து';
 }

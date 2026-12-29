@@ -5491,4 +5491,24 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiReportSent => 'धन्यवाद। Repsi टीम इसकी समीक्षा करेगी।';
+
+  @override
+  String get aiAgeTitle => 'आपका जन्म कब हुआ था?';
+
+  @override
+  String get aiAgeText =>
+      'AI इस्तेमाल करने से पहले हम यह सिर्फ़ एक बार पूछते हैं। केवल महीना और साल सहेजा जाता है। बाद में इन्हें बदला नहीं जा सकता, इसलिए जाँच लें।';
+
+  @override
+  String get aiAgeMonth => 'महीना';
+
+  @override
+  String get aiAgeYear => 'साल';
+
+  @override
+  String get aiAdultsOnly =>
+      'AI 18 साल और उससे ज़्यादा उम्र के लोगों के लिए है।';
+
+  @override
+  String get aiUse => 'AI इस्तेमाल करें';
 }

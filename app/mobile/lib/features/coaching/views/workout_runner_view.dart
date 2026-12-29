@@ -17,6 +17,7 @@ import '../../../shared/widgets/repsi_button.dart';
 import '../coaching_labels.dart';
 import '../data/coaching_models.dart';
 import '../providers/workout_day_status_provider.dart';
+import '../../ai/widgets/ai_age.dart';
 import '../../ai/widgets/ai_report.dart';
 import '../../member/presentation/exercise_media_widget.dart';
 import '../../personal/data/personal_repository.dart';
@@ -90,6 +91,8 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
 
   Future<void> _suggestSubstitution() async {
     final ex = _current;
+    await askAiAge(context, ref); // without AI the server suggests swaps from the exercise library
+    if (!mounted) return;
     try {
       final api = ref.read(apiClientProvider);
       final res = await api.post(ApiEndpoints.aiCoachAsk, data: {

@@ -7,6 +7,7 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../core/api/api_error.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/repsi_card.dart';
+import '../../ai/widgets/ai_age.dart';
 import '../../ai/widgets/ai_report.dart';
 import '../data/coaching_repository.dart';
 
@@ -117,6 +118,11 @@ class _DietBuilderViewState extends ConsumerState<DietBuilderView> {
   }
 
   Future<void> _suggest({bool ai = false}) => _run(ai ? 'ai' : 'rules', () async {
+        if (ai) {
+          final access = await askAiAge(context, ref);
+          if (!mounted || access == AiAccess.unanswered) return;
+          if (access == AiAccess.under18) showAiAdultsOnly(context);
+        }
         final r = await _repo.suggestDiet({
           'goal': _goal,
           'diet_type': _dietType,
