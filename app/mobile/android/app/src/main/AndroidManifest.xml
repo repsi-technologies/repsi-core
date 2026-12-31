@@ -8,6 +8,9 @@
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <!-- Only when the user turns on "Watch workouts": runs and workouts from a watch -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
 
     <!-- Outdoor walk/run GPS tracking (requested only when user starts an activity) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

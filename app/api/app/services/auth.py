@@ -880,9 +880,14 @@ class AuthService:
             PersonalFoodLog,
             PersonalMealTemplate,
             PersonalMeasurement,
+            PersonalPhysiqueGoal,
+            PersonalProgressPhoto,
             PersonalWaterLog,
             PersonalWorkoutPlan,
         )
+        from app.services.physique import erase_photo_files
+
+        erase_photo_files(self.db, user.id)  # before anything else: if a file can't go, nothing is deleted
 
         for m in memberships:
             m.is_active = False
@@ -899,6 +904,8 @@ class AuthService:
             PersonalActivitySession,
             PersonalWorkoutPlan,
             PersonalMeasurement,
+            PersonalProgressPhoto,
+            PersonalPhysiqueGoal,
             PersonalFitnessProfile,
             GymJoinRequest,
             UserAiConnection,  # their own AI key

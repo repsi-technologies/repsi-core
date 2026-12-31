@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>NSHealthShareUsageDescription</key>
-	<string>REPSI reads your steps, walking and running distance and active calories to show your day. It never writes to Apple Health.</string>
+	<string>REPSI reads your steps, walking and running distance and active calories to show your day, and your workouts if you turn on watch workouts. It never writes to Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>REPSI does not write to Apple Health.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>REPSI uses the camera to scan your gym's QR code for check-in, take your profile photo, and snap your meals to log them.</string>
+	<string>REPSI uses the camera to scan your gym's QR code for check-in, take your profile photo, snap your meals to log them, and take progress photos only you can see.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>REPSI uses your location to record the route, distance and pace of runs, walks and rides you start.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
@@ -18,7 +18,9 @@
 		<string>audio</string>
 	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>REPSI uses your photos only when you choose a profile photo or a meal photo to log.</string>
+	<string>REPSI uses your photos only when you choose a profile photo, a meal photo to log or a progress photo.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>REPSI saves a share picture of your run or month to your photos when you choose to.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

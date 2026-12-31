@@ -17,6 +17,7 @@ from fastapi import HTTPException
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
+from app.core import polyline as route_codec
 from app.middleware.request_context import user_today
 from app.models.personal import PersonalActivitySession as Act
 from app.services.saas_billing import as_utc
@@ -36,7 +37,45 @@ def _sport(row_type: str) -> str:
 
 
 def _is_gps(row) -> bool:
-    return row.source == "gps" or row.summary_polyline is not None
+    """Measured by a device (phone GPS, watch, or another tracker's export), not typed in."""
+    return row.source in ("gps", "health", "import") or row.summary_polyline is not None
+
+
+_SHAPE_POINTS = 24
+
+
+def _route_shape(encoded: Optional[str]) -> Optional[list[route_codec.Point]]:
+    """The route as evenly spaced points, so two runs can be compared point by point."""
+    if not encoded:
+        return None
+    try:
+        pts = route_codec.decode(encoded)
+    except ValueError:
+        return None
+    if len(pts) < 2:
+        return None
+    marks = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        marks.append(marks[-1] + route_codec.haversine_m(a, b))
+    if marks[-1] <= 0:
+        return None
+    out, i = [], 0
+    for n in range(_SHAPE_POINTS):
+        target = marks[-1] * n / (_SHAPE_POINTS - 1)
+        while i < len(pts) - 2 and marks[i + 1] < target:
+            i += 1
+        leg = marks[i + 1] - marks[i]
+        f = (target - marks[i]) / leg if leg > 0 else 0.0
+        f = max(0.0, min(1.0, f))
+        out.append((pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f))
+    return out
+
+
+def _same_shape(a: list[route_codec.Point], b: Optional[list[route_codec.Point]]) -> bool:
+    if b is None or route_codec.haversine_m(a[0], b[0]) > 250:
+        return False
+    gaps = [route_codec.haversine_m(p, q) for p, q in zip(a, b)]
+    return sum(gaps) / len(gaps) <= 90 and max(gaps) <= 300
 
 
 class ActivityStatsService:
@@ -155,6 +194,54 @@ class ActivityStatsService:
                         "is_first": i == 0,
                     })
         return result
+
+    # ── Same route ───────────────────────────────────────────────────────
+
+    def same_route(self, activity_id: str) -> dict[str, Any]:
+        """Earlier activities on this route, in the same direction: the last one and the fastest."""
+        empty: dict[str, Any] = {"count": 0, "previous": None, "best": None}
+        this = self.db.query(Act).filter(Act.user_id == self.user_id, Act.id == activity_id).first()
+        if not this:
+            raise HTTPException(status_code=404, detail="Activity not found.")
+        dist = this.distance_meters or 0
+        shape = _route_shape(this.summary_polyline)
+        if dist < 500 or shape is None:
+            return empty
+        types = ("running", "jogging") if _sport(this.activity_type) == "running" else (this.activity_type,)
+        rows = (
+            self.db.query(Act)
+            .filter(
+                Act.user_id == self.user_id,
+                Act.id != this.id,
+                Act.started_at < this.started_at,
+                Act.activity_type.in_(types),
+                Act.summary_polyline.isnot(None),
+                Act.distance_meters.between(dist * 0.88, dist * 1.12),
+            )
+            .order_by(Act.started_at.desc(), Act.id.desc())
+            .limit(200)
+            .all()
+        )
+        matches = [r for r in rows if _same_shape(shape, _route_shape(r.summary_polyline))]
+        if not matches:
+            return empty
+
+        def pace(r: Act) -> float:
+            return (r.moving_seconds or r.duration_seconds or 0) / (r.distance_meters or 1) * 1000
+
+        def out(r: Act) -> dict[str, Any]:
+            return {
+                "id": r.id,
+                "title": r.title,
+                "performed_on": r.performed_on.isoformat(),
+                "distance_meters": r.distance_meters,
+                "moving_seconds": r.moving_seconds or r.duration_seconds,
+                "avg_pace_sec_per_km": round(pace(r)),
+                "splits": json.loads(r.splits_json) if r.splits_json else [],
+            }
+
+        timed = [r for r in matches if pace(r) > 0] or matches
+        return {"count": len(matches), "previous": out(matches[0]), "best": out(min(timed, key=pace))}
 
     # ── Stats ────────────────────────────────────────────────────────────
 

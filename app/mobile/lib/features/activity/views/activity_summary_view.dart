@@ -10,11 +10,13 @@ import '../../personal/providers/personal_provider.dart';
 import '../data/activity_outbox.dart';
 import '../data/activity_payload.dart';
 import '../engine/efforts.dart';
+import '../engine/polyline_codec.dart';
 import '../providers/activity_providers.dart';
 import '../recording/activity_recorder.dart';
 import '../widgets/activity_format.dart';
 import '../widgets/activity_map.dart';
 import '../widgets/activity_stats.dart';
+import 'share_cards_view.dart';
 import '../../../app/theme/app_spacing.dart';
 
 /// Shown right after Finish: review, name, then save (or discard).
@@ -74,20 +76,29 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
       payload['distance_meters'] = indoorKm * 1000;
     }
 
+    final route = [for (final p in r.track.allPoints) pairOf(p)];
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
       final outbox = await ref.read(activityOutboxProvider.future);
       await outbox.add(payload); // durable from here on
       await ref.read(activityRecorderProvider.notifier).clearJournal();
-      final (result, _) = await outbox.send(payload['client_ref'] as String);
+      final (result, saved) = await outbox.send(payload['client_ref'] as String);
       final message = switch (result) {
         UploadResult.uploaded => 'Activity saved.',
         UploadResult.offline => 'Saved on this phone. It will upload when you are back online.',
         UploadResult.rejected => 'Saved on this phone, but the server refused it. Open the Activity tab to see why.',
       };
       ref.read(personalFitnessProvider.notifier).refreshAll();
-      messenger.showSnackBar(SnackBar(content: Text(message)));
+      messenger.showSnackBar(SnackBar(
+        content: Text(message),
+        action: saved?['id'] == null || (saved?['distance_meters'] as num? ?? 0) <= 0
+            ? null
+            : SnackBarAction(
+                label: 'Share',
+                onPressed: () => navigator.push(MaterialPageRoute(builder: (_) => ActivityShareView(activity: saved!, route: route))),
+              ),
+      ));
       navigator.pop();
     } catch (e) {
       // Writing to local storage failed (disk full?): keep the screen so nothing is lost.

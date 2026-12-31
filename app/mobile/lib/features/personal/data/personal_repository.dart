@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -226,6 +228,59 @@ class PersonalRepository {
     }
   }
 
+  // ── History from a watch or another app ──
+
+  /// (added, already there)
+  Future<(int, int)> syncActivities(List<Map<String, dynamic>> sessions) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalActivitiesSync, data: {'sessions': sessions});
+      final body = res.data as Map;
+      return ((body['synced_count'] as num).toInt(), (body['deduplicated_count'] as num).toInt());
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  /// (added, already there)
+  Future<(int, int)> importFoodDays(List<Map<String, dynamic>> entries) async {
+    try {
+      final res = await _api.post(ApiEndpoints.personalFoodImport, data: {'entries': entries});
+      final body = res.data as Map;
+      return ((body['added'] as num).toInt(), (body['skipped'] as num).toInt());
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  // ── Six-pack goal ──
+
+  Future<Map<String, dynamic>> _physique(Future<Response<dynamic>> Function() call) async {
+    try {
+      return Map<String, dynamic>.from((await call()).data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchPhysique() => _physique(() => _api.get(ApiEndpoints.personalPhysique));
+  Future<Map<String, dynamic>> savePhysiqueGoal(Map<String, dynamic> data) => _physique(() => _api.put(ApiEndpoints.personalPhysique, data: data));
+  Future<Map<String, dynamic>> endPhysiqueGoal() => _physique(() => _api.delete(ApiEndpoints.personalPhysique));
+  Future<Map<String, dynamic>> savePhysiqueWeek(List<Map<String, dynamic>> days) =>
+      _physique(() => _api.put(ApiEndpoints.personalPhysiqueWeek, data: {'days': days}));
+  Future<Map<String, dynamic>> applyPhysiqueCalories() => _physique(() => _api.post(ApiEndpoints.personalPhysiqueApplyCalories));
+  Future<Map<String, dynamic>> addProgressPhoto(Uint8List bytes) => _physique(() =>
+      _api.post(ApiEndpoints.personalPhysiquePhotos, data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: 'progress.jpg')})));
+  Future<void> deleteProgressPhoto(String id) => _physique(() => _api.delete(ApiEndpoints.personalPhysiquePhoto(id)));
+
+  Future<Uint8List> fetchProgressPhoto(String id) async {
+    try {
+      final res = await _api.get<List<int>>(ApiEndpoints.personalPhysiquePhotoFile(id), options: Options(responseType: ResponseType.bytes));
+      return Uint8List.fromList(res.data!);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
   Future<Map<String, dynamic>> fetchAchievements() async {
     try {
       final res = await _api.get(ApiEndpoints.personalAchievements);
@@ -264,6 +319,16 @@ class PersonalRepository {
   Future<Map<String, dynamic>> createCustomFood(Map<String, dynamic> data) async {
     try {
       final res = await _api.post(ApiEndpoints.personalFoods, data: data);
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiError.fromDioException(e);
+    }
+  }
+
+  /// A packaged food by its barcode. Throws [ApiError] 404 when nobody has its values yet.
+  Future<Map<String, dynamic>> lookupBarcode(String code) async {
+    try {
+      final res = await _api.get(ApiEndpoints.personalFoodBarcode(code));
       return Map<String, dynamic>.from(res.data as Map);
     } on DioException catch (e) {
       throw ApiError.fromDioException(e);

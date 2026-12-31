@@ -72,6 +72,7 @@ class PersonalProfileUpdate(BaseModel):
     onboarding_completed: Optional[bool] = None
     reminder_settings: Optional[ReminderSettings] = None
     measurements_private: bool = True
+    training_day_targets: Optional[bool] = None
     weekly_schedule: Optional[dict[str, list[str]]] = None
 
     @field_validator("weekly_schedule")
@@ -111,6 +112,7 @@ class PersonalProfileOut(BaseModel):
     onboarding_completed: bool = False
     reminder_settings: ReminderSettings = ReminderSettings()
     measurements_private: bool = True
+    training_day_targets: bool = False
     weekly_schedule: dict[str, list[str]] = {}
     updated_at: Optional[datetime] = None
 
@@ -227,7 +229,7 @@ class PersonalActivityCreate(BaseModel):
     max_heart_rate: Optional[int] = Field(default=None, ge=20, le=250)
     visibility: Optional[ActivityVisibility] = None  # wins over is_private when given
     hide_route_ends_m: int = Field(default=200, ge=0, le=1000)
-    source: Optional[Literal["gps", "manual", "health", "gym"]] = None
+    source: Optional[Literal["gps", "manual", "health", "gym", "import"]] = None
     splits: list[ActivitySplitIn] = Field(default_factory=list, max_length=1000)
     best_efforts: dict[str, int] = Field(default_factory=dict, max_length=20)
     stream: Optional[ActivityStreamIn] = None
@@ -350,6 +352,7 @@ class PersonalFoodItemCreate(BaseModel):
     fat_g: float = Field(default=0.0, ge=0, le=500)
     fiber_g: float = Field(default=0.0, ge=0, le=200)
     image_data: Optional[str] = None
+    barcode: Optional[str] = Field(default=None, pattern=r"^\d{8,14}$")
 
     @field_validator("image_data")
     @classmethod
@@ -358,7 +361,7 @@ class PersonalFoodItemCreate(BaseModel):
 
 
 class PersonalFoodItemOut(BaseModel):
-    id: str
+    id: Optional[str] = None  # empty for a barcode product, which isn't in our own catalog
     user_id: Optional[str] = None
     is_custom: bool = False
     name: str
@@ -376,6 +379,14 @@ class PersonalFoodItemOut(BaseModel):
     is_estimated: bool = True
     emoji: str = "🍽️"
     image_data: Optional[str] = None
+    image_url: Optional[str] = None
+    # Shown with the large photo; the picture's licence asks for it.
+    image_credit: Optional[str] = None
+    image_source: Optional[str] = None
+    barcode: Optional[str] = None
+    portions: list[dict[str, Any]] = Field(default_factory=list)  # see core/food_portions.py
+    usual: Optional[dict[str, Any]] = None  # what this person logged last time
+    cooking_fat: bool = False
 
 
 class MealTemplateIngredient(BaseModel):
@@ -450,6 +461,21 @@ class PersonalFoodLogCreate(BaseModel):
     notes: Optional[str] = Field(default=None, max_length=400)
     is_estimated: bool = True
     client_ref: Optional[str] = Field(default=None, max_length=80)
+
+
+class PersonalFoodImportEntry(BaseModel):
+    """One meal of one day from another app's export."""
+
+    logged_on: date
+    meal_slot: MealSlotType
+    calories: float = Field(gt=0, le=10000)
+    protein_g: float = Field(default=0.0, ge=0, le=1000)
+    carbs_g: float = Field(default=0.0, ge=0, le=2000)
+    fat_g: float = Field(default=0.0, ge=0, le=1000)
+
+
+class PersonalFoodImport(BaseModel):
+    entries: list[PersonalFoodImportEntry] = Field(min_length=1, max_length=200)
 
 
 class PersonalFoodLogUpdate(BaseModel):

@@ -192,6 +192,9 @@ class SecureStorageService {
       await _prefs.remove(_workspaceSlugKey);
       await _prefs.remove(_userKey);
       await _prefs.remove(_healthSyncKey);
+      // Watch workouts: the next person to sign in decides for themselves.
+      await _prefs.remove('repsi_workout_sync_enabled');
+      await _prefs.remove('repsi_workout_sync_seen');
     }
     _memory.clear();
   }

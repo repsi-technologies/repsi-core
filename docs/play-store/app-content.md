@@ -1,6 +1,6 @@
 # App content answers for Play Console
 
-Read each answer before you submit it. You are the one declaring it to Google. These match what is saved in Play Console since 29 December 2026.
+Read each answer before you submit it. You are the one declaring it to Google. These match what is saved in Play Console since 29 December 2026, except the lines marked **1.2.0**, which have to be added there.
 
 | Section | Answer |
 |---|---|
@@ -66,7 +66,7 @@ none is shared, and none is temporary only.
 | Health info | App function, personalisation | Yes |
 | Fitness info | App function, personalisation, advertising (Shop offers use the person's goal) | Yes |
 | Other in-app messages (with a trainer) | App function | Yes |
-| Photos | App function (profile, meals, payment proof) | Yes |
+| Photos | App function (profile, meals, payment proof, and since **1.2.0** progress photos) | Yes |
 | Files and docs (member documents) | App function | Yes |
 | App interactions | Analytics, advertising (offer opens are counted) | No |
 | Other user-generated content | App function | Yes |
@@ -80,6 +80,8 @@ defines it. Check the AI providers above all: on Gemini's free plan Google may u
 | Steps | `Shows the person their daily step count, goal progress and streak in REPSI.` |
 | Distance | `Shows the person how far they walked each day beside their recorded activities.` |
 | Active calories burned | `Shows calories burned each day next to the food the person logs.` |
+| Exercise (**1.2.0**) | `Adds runs and workouts recorded on the person's watch to their activity history, only after they turn on Watch workouts.` |
+| Total calories burned (**1.2.0**) | `Shows the calories of each watch workout added to the person's activity history. Android needs it to read a workout's calories.` |
 
 Use case: fitness and wellness. Read-only, never used for advertising, never sold.
 

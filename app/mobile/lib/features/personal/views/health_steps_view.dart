@@ -14,6 +14,7 @@ import '../../../shared/widgets/repsi_card.dart';
 import '../../../shared/widgets/track_progress.dart';
 import '../../health/data/health_models.dart';
 import '../../health/providers/health_provider.dart';
+import '../../health/providers/workout_sync_provider.dart';
 import '../providers/personal_provider.dart';
 
 /// Steps counted by the phone (Health Connect or Apple Health), the daily goal and reminders.
@@ -204,6 +205,7 @@ class _HealthStepsViewState extends ConsumerState<HealthStepsView> {
             const SizedBox(height: 14),
             _SourceCard(health: health, onTypeIn: _logManualSteps),
             const SizedBox(height: 14),
+            if (health.availability == HealthAvailability.available) ...[const _WatchWorkoutsCard(), const SizedBox(height: 14)],
             RepsiCard(
               padding: const EdgeInsets.all(18),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -274,6 +276,50 @@ class _StatCol extends StatelessWidget {
 }
 
 /// Where steps come from on this phone, and exactly what to do when none arrive.
+/// Opt-in: add runs and workouts recorded on a watch.
+class _WatchWorkoutsCard extends ConsumerWidget {
+  const _WatchWorkoutsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final sync = ref.watch(workoutSyncProvider);
+    final notifier = ref.read(workoutSyncProvider.notifier);
+    return RepsiCard(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          value: sync.enabled,
+          activeTrackColor: AppColors.primary,
+          onChanged: sync.busy
+              ? null
+              : (on) async {
+                  on ? await notifier.enable() : await notifier.disable();
+                  if (context.mounted && on) ref.read(personalFitnessProvider.notifier).refreshAll();
+                },
+          title: Text('Watch workouts', style: AppTypography.headingSmall.copyWith(color: p.text)),
+        ),
+        Text(
+          sync.busy
+              ? 'Adding your workouts…'
+              : sync.enabled
+                  ? 'Runs and workouts from your watch are added when you open Repsi.'
+                  : 'Add runs and workouts from your watch. A run you also recorded here is not added twice.',
+          style: AppTypography.body.copyWith(color: p.textSecondary),
+        ),
+        if (sync.added > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('Added ${sync.added} ${sync.added == 1 ? 'activity' : 'activities'}.', style: AppTypography.bodySmall.copyWith(color: p.success)),
+          ),
+        if (sync.error != null)
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(sync.error!, style: AppTypography.bodySmall.copyWith(color: p.error))),
+      ]),
+    );
+  }
+}
+
 class _SourceCard extends ConsumerWidget {
   final HealthState health;
   final VoidCallback onTypeIn;

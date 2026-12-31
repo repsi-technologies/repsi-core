@@ -7,6 +7,19 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "1.2.0",
+    date: "31 Dec 2026",
+    title: "For runners and people working towards a goal",
+    items: [
+      "Six-pack goal: a weekly run and lifting plan, your weight and waist, and progress photos only you can see. For people aged 18 and over.",
+      "Runs show the pace of every km, your fastest and slowest, and how you did last time on the same route.",
+      "Share a run to Instagram as a see-through sticker, a pace card or a route card. The start and finish are left out.",
+      "Food has real photos and easy portions, such as 2 idlis or half a plate. Scan a barcode, or type only the calories.",
+      "Bring your history from Strava and MyFitnessPal, and let workouts from your watch add themselves.",
+      "Fixed: on my.repsi.app, the shape of a route was drawn wrong.",
+    ],
+  },
+  {
     version: "1.1.3",
     date: "29 Dec 2026",
     title: "Unlimited members on Growth, and clearer payments",

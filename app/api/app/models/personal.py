@@ -38,6 +38,8 @@ class PersonalFitnessProfile(Base, TimestampMixin):
     # {"1": [plan_id, ...], ..., "7": [...]}: workout days planned per weekday (Mon=1). Several per day.
     weekly_schedule_json = Column(Text, nullable=True)
     measurements_private = Column(Boolean, nullable=False, default=True)
+    # Move the calorie goal up on training days and down on rest days (same weekly total). Opt-in.
+    training_day_targets = Column(Boolean, nullable=False, default=False, server_default="0")
 
 
 class PersonalWorkoutPlan(Base, TimestampMixin):
@@ -103,7 +105,7 @@ class PersonalActivitySession(Base, TimestampMixin):
     summary_polyline = Column(Text, nullable=True)  # simplified, untrimmed; trimmed on read for others
     splits_json = Column(Text, nullable=True)
     best_efforts_json = Column(Text, nullable=True)  # {"5k": seconds, ...}
-    source = Column(String(16), nullable=True)  # gps | manual | health | gym
+    source = Column(String(16), nullable=True)  # gps | manual | health (watch) | gym | import
 
 
 class PersonalActivityStream(Base, TimestampMixin):
@@ -141,6 +143,40 @@ class PersonalMeasurement(Base, TimestampMixin):
     unit = Column(String(20), nullable=False)
     notes = Column(Text, nullable=True)
     voided_at = Column(DateTime, nullable=True)
+
+
+class PersonalPhysiqueGoal(Base, TimestampMixin):
+    """A dated body goal ("six-pack in 12 months"). Ending one keeps the row; one at a time is active."""
+
+    __tablename__ = "personal_physique_goals"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    started_on = Column(Date, nullable=False)
+    target_date = Column(Date, nullable=False)
+    start_weight_kg = Column(Float, nullable=True)
+    start_waist_cm = Column(Float, nullable=True)
+    target_weight_kg = Column(Float, nullable=True)
+    runs_per_week = Column(Integer, nullable=False, default=0)
+    lifts_per_week = Column(Integer, nullable=False, default=0)
+    week_plan_json = Column(Text, nullable=False)  # 7 x {weekday, run, lift, core}
+    calories_changed_on = Column(Date, nullable=True)
+    ended_at = Column(DateTime, nullable=True)
+
+
+class PersonalProgressPhoto(Base, TimestampMixin):
+    """A private body photo. The file lives in private storage and is served to its owner only."""
+
+    __tablename__ = "personal_progress_photos"
+    __table_args__ = (Index("ix_personal_progress_photos_user_date", "user_id", "taken_on"),)
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    taken_on = Column(Date, nullable=False)
+    storage_key = Column(String(250), nullable=False)
+    content_type = Column(String(40), nullable=False)
+    size_bytes = Column(Integer, nullable=False, default=0)
+    weight_kg = Column(Float, nullable=True)
 
 
 class GymJoinRequest(Base, TimestampMixin):
@@ -192,8 +228,30 @@ class PersonalFoodItem(Base, TimestampMixin):
     source = Column(String(80), nullable=False, default="IFCT-2017 / NIN Estimate")
     is_estimated = Column(Boolean, nullable=False, default=True)
     is_archived = Column(Boolean, nullable=False, default=False)
+    # Custom foods copied from a label: scanning the pack again finds them.
+    barcode = Column(String(14), nullable=True)
     # Optional photo of a custom food: a small JPEG/PNG/WebP data URL the app shrinks first (2026-12).
     image_data = Column(Text, nullable=True)
+
+
+class BarcodeProduct(Base, TimestampMixin):
+    """Our copy of a public barcode lookup (Open Food Facts, ODbL). Holds nothing about any person."""
+
+    __tablename__ = "barcode_products"
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    barcode = Column(String(14), nullable=False, unique=True, index=True)
+    found = Column(Boolean, nullable=False, default=False)
+    name = Column(String(160), nullable=True)
+    serving_label = Column(String(80), nullable=True)
+    serving_grams = Column(Float, nullable=False, default=100.0)
+    kcal_100g = Column(Float, nullable=False, default=0.0)
+    protein_100g = Column(Float, nullable=False, default=0.0)
+    carbs_100g = Column(Float, nullable=False, default=0.0)
+    fat_100g = Column(Float, nullable=False, default=0.0)
+    fiber_100g = Column(Float, nullable=False, default=0.0)
+    image_url = Column(String(500), nullable=True)
+    fetched_at = Column(DateTime, nullable=False)
 
 
 class PersonalMealTemplate(Base, TimestampMixin):

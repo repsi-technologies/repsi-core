@@ -1,6 +1,6 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.1.3');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.2.0');
 
 /// True in the bundle uploaded to Google Play (`--dart-define=PLAY_STORE=true`). Play updates the app
 /// itself and doesn't allow downloads or payments that bypass it, so that build shows neither.
@@ -9,11 +9,11 @@ const playStoreUrl = 'https://play.google.com/store/apps/details?id=app.repsi.mo
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'The Growth plan now covers any number of members, with 10 trainers and 10 staff per branch',
-  'Growth and Pro include free setup: we set up your account and bring in your member list',
-  'On my.repsi.app, billing opens in its own tab, so your place in Repsi stays open',
-  'On my.repsi.app, a business without an active plan can choose one from its home screen',
-  "If a payment page can't open, Repsi says so clearly and nothing is charged",
+  'Six-pack goal: a weekly run and lifting plan, weight and waist, and private progress photos',
+  'Runs show every km, your fastest and slowest, and how you did last time on the same route',
+  'Share a run to Instagram as a see-through sticker, a pace card or a route card',
+  'Food has real photos and easy portions, plus barcode scan and quick calories',
+  'Bring your history from Strava and MyFitnessPal, and add watch workouts by themselves',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

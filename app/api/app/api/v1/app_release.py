@@ -7,13 +7,13 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 LATEST = {
-    "version": "1.1.3",
+    "version": "1.2.0",
     "notes": [
-        "The Growth plan now covers any number of members, with 10 trainers and 10 staff per branch",
-        "Growth and Pro include free setup: we set up your account and bring in your member list",
-        "On my.repsi.app, billing opens in its own tab, so your place in Repsi stays open",
-        "On my.repsi.app, a business without an active plan can choose one from its home screen",
-        "If a payment page can't open, Repsi says so clearly and nothing is charged",
+        "Six-pack goal: a weekly run and lifting plan, weight and waist, and private progress photos",
+        "Runs show every km, your fastest and slowest, and how you did last time on the same route",
+        "Share a run to Instagram as a see-through sticker, a pace card or a route card",
+        "Food has real photos and easy portions, plus barcode scan and quick calories",
+        "Bring your history from Strava and MyFitnessPal, and add watch workouts by themselves",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",

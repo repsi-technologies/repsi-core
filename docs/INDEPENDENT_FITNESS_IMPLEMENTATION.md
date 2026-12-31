@@ -16,11 +16,21 @@
 - Reuse `/personal` APIs, `/fitness` exercise endpoints, health sync, AI coach endpoints, and the existing gym membership/join-request authorization.
 - Reuse the mobile personal feature views/providers and the website's design tokens, UI primitives, `apiRequest`, and account/session utilities.
 
+## Activity and Nutrition for Runners and Dieters (2026-12)
+
+- **Quick add and barcode:** `POST /personal/nutrition/food-logs` with unit `quick add`; `GET /personal/foods/barcode/{code}` looks in our copy, the person's own foods, then Open Food Facts (`services/barcode_food.py`).
+- **Portions:** `core/food_portions.py` gives each catalogue food its choices (katori, pieces, palm, spoons). The app only draws them (`portion_picker.dart`). `usual` on a food is what that person logged last time.
+- **Dish photos:** `core/food_photos.py` maps dishes to freely licensed Wikimedia Commons pictures, loaded from Wikimedia. The credit under the large photo is a licence condition: keep it.
+- **Pace and sharing:** `activity/widgets/pace_insights.dart`, `share_cards.dart`; `GET /personal/activities/{id}/same-route`. Cards with a map hide the start and end of the route.
+- **Six-pack goal:** `services/physique.py`, `/personal/physique`. Adults only. Calorie changes are suggested, never applied without a tap. Progress photos sit in private storage, are served only to their owner and are erased with the account (`erase_photo_files`).
+- **Watch workouts:** opt-in, separate from steps (`health/providers/workout_sync_provider.dart`). Sent to `/personal/activities/sync` with source `health`; the server skips a session that overlaps one already there.
+- **History import:** `personal/data/history_import.dart` reads Strava zip/CSV/GPX and MyFitnessPal files on the phone. Source `import`; food through `/personal/nutrition/food-logs/import`, which leaves days already logged alone. FIT and TCX files keep their numbers but get no map.
+
 ## Missing or Incomplete
 
 - Website independent registration selection, workspace-less routing, personal screens and profile-level gym switching are implemented; end-to-end coverage currently verifies selection and login, not the complete OTP signup journey.
 - Mobile onboarding currently saves a fitness profile in one form; optional basic identity details, explicit persistent onboarding completion/resume state, and several requested target/preferences are not represented.
-- Personal history APIs are bounded but mostly return list responses rather than a consistent page/page-size envelope. Progress photos and secure photo storage are not implemented in the personal feature.
+- Personal history APIs are bounded but mostly return list responses rather than a consistent page/page-size envelope.
 - The new website screens still need onboarding-save E2E coverage and a manual visual pass in both themes. Automated page-overflow assertions cover the personal dashboard at 375/768/1024/1440px and with the dark-theme class applied. Existing mobile independent behavior was audited but not modified.
 
 ## User Journeys

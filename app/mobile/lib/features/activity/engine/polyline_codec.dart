@@ -10,7 +10,9 @@ String encodePolyline(Iterable<LatLngPair> points, {int precision = 5}) {
   final out = StringBuffer();
   var prevLat = 0, prevLng = 0;
   void enc(int v) {
-    var x = v < 0 ? ~(v << 1) : v << 1;
+    // Plain arithmetic, not `~` and `<<`: on the web those give unsigned 32-bit numbers, so
+    // every step west or south would be wrong.
+    var x = v < 0 ? -v * 2 - 1 : v * 2;
     while (x >= 0x20) {
       out.writeCharCode((0x20 | (x & 0x1f)) + 63);
       x >>= 5;
@@ -40,7 +42,7 @@ List<LatLngPair> decodePolyline(String encoded, {int precision = 5}) {
       result |= (b & 0x1f) << shift;
       shift += 5;
     } while (b >= 0x20);
-    return (result & 1) != 0 ? ~(result >> 1) : result >> 1;
+    return (result & 1) != 0 ? -(result >> 1) - 1 : result >> 1;
   }
 
   while (i < encoded.length) {

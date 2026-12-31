@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.middleware.request_context import user_date, user_today
 from app.core import polyline as route_codec
+from app.core.food_photos import food_photo
+from app.core.food_portions import adds_cooking_fat, portions_for
 from app.core.food_seed import CURATED_FOODS, SEARCH_ALIASES, seed_food_catalog
 from app.core.food_visuals import food_emoji
 from app.models.health import HealthDailyActivity
@@ -29,6 +31,7 @@ from app.schemas.personal import (
     CalorieTargetRequest,
     PersonalActivityCreate,
     PersonalActivityUpdate,
+    PersonalFoodImport,
     PersonalFoodItemCreate,
     PersonalFoodLogCreate,
     PersonalFoodLogUpdate,
@@ -42,6 +45,7 @@ from app.schemas.personal import (
     PersonalWaterLogCreate,
     ReminderSettings,
 )
+from app.services import barcode_food
 from app.services.saas_billing import as_utc
 
 ACTIVITY_MULTIPLIERS: dict[str, float] = {
@@ -65,6 +69,25 @@ GOAL_CALORIE_DELTA: dict[str, int] = {
     "weight_maintenance": 0,
     "healthy_lifestyle": 0,
 }
+
+# Calories typed in without a food ("450 kcal"). Counted like any entry, never offered as a food again.
+QUICK_ADD_UNIT = "quick add"
+
+PROTEIN_FOCUSED_GOALS = ("fat_loss", "muscle_building", "muscle_gain", "strength")
+
+# Rough effort (MET) per activity, only for sessions saved without calories.
+_SESSION_MET: dict[str, float] = {
+    "strength": 5.0, "running": 9.8, "jogging": 7.0, "walking": 3.5, "hiking": 6.0, "cycling": 7.5,
+    "swimming": 7.0, "yoga": 2.8, "hiit": 8.0, "sports": 6.5, "custom": 4.0,
+}
+
+# Shown until the user has logged protein foods of their own: (name, unit, protein per unit, step).
+_DEFAULT_PROTEIN_FOODS = (
+    ("Boiled eggs", "eggs", 6.3, 1.0),
+    ("Chicken breast, cooked", "g", 0.31, 50.0),
+    ("Paneer", "g", 0.18, 50.0),
+    ("Soya chunks, dry", "g", 0.52, 10.0),
+)
 
 CALORIE_DISCLAIMER = (
     "Estimated using the Mifflin-St Jeor equation and standard activity multipliers. "
@@ -236,6 +259,14 @@ def _streak_stats(dates_set: set[date], today: date) -> tuple[int, int]:
     return current, longest
 
 
+# The same session told by two apps rarely agrees on the exact type.
+_SPORT_FAMILY = {"jogging": "running", "hiking": "walking", "hiit": "strength", "custom": "strength"}
+
+
+def _family(activity_type: str) -> str:
+    return _SPORT_FAMILY.get(activity_type, activity_type)
+
+
 def _no_future_day(day: Optional[date]) -> None:
     # One day of slack for time zones ahead of the server; anything later is a future log.
     if day is not None and day > user_today() + timedelta(days=1):
@@ -294,6 +325,7 @@ class PersonalFitnessService:
                 "onboarding_completed": False,
                 "reminder_settings": ReminderSettings().model_dump(),
                 "measurements_private": True,
+                "training_day_targets": False,
                 "weekly_schedule": {},
                 "updated_at": None,
             }
@@ -353,6 +385,8 @@ class PersonalFitnessService:
             row.reminder_settings_json = json.dumps(data.reminder_settings.model_dump())
         if given("measurements_private"):
             row.measurements_private = data.measurements_private
+        if data.training_day_targets is not None:
+            row.training_day_targets = data.training_day_targets
         if data.weekly_schedule is not None:
             row.weekly_schedule_json = json.dumps(data.weekly_schedule)
         self.db.commit()
@@ -391,6 +425,7 @@ class PersonalFitnessService:
             "onboarding_completed": bool(row.onboarding_completed),
             "reminder_settings": reminders,
             "measurements_private": row.measurements_private,
+            "training_day_targets": bool(row.training_day_targets),
             "weekly_schedule": _json_loads_dict(row.weekly_schedule_json),
             "updated_at": row.updated_at,
         }
@@ -566,6 +601,10 @@ class PersonalFitnessService:
         if completed and completed.tzinfo is not None:
             completed = completed.astimezone(timezone.utc).replace(tzinfo=None)
         performed = data.performed_on or user_date(started)
+        if data.source in ("health", "import"):
+            twin = self._overlapping(data.activity_type, started, data.duration_seconds)
+            if twin:
+                return self._activity_out(twin), True
 
         avg_pace = data.avg_pace_sec_per_km
         if avg_pace is None and data.distance_meters and data.distance_meters > 0 and data.duration_seconds > 0:
@@ -631,6 +670,28 @@ class PersonalFitnessService:
         self.db.commit()
         self.db.refresh(row)
         return self._activity_out(row), False
+
+    def _overlapping(self, activity_type: str, started: datetime, seconds: int) -> Optional[PersonalActivitySession]:
+        """A session already here that covers the same time: the phone recorded it and the watch did too."""
+        ended = started + timedelta(seconds=seconds)
+        rows = (
+            self.db.query(PersonalActivitySession)
+            .filter(
+                PersonalActivitySession.user_id == self.user_id,
+                PersonalActivitySession.started_at > started - timedelta(days=1),
+                PersonalActivitySession.started_at < max(ended, started + timedelta(minutes=2)),
+            )
+            .all()
+        )
+        for r in rows:
+            if _family(r.activity_type) != _family(activity_type):
+                continue
+            r_end = r.started_at + timedelta(seconds=r.duration_seconds or 0)
+            shared = (min(ended, r_end) - max(started, r.started_at)).total_seconds()
+            shorter = min(seconds, r.duration_seconds or 0)
+            if (shorter > 0 and shared >= 0.5 * shorter) or abs((r.started_at - started).total_seconds()) < 120:
+                return r
+        return None
 
     def _validated_best_efforts(self, data: PersonalActivityCreate, points) -> dict[str, int]:
         """Keep only known distances the activity actually covers at a believable speed.
@@ -699,8 +760,11 @@ class PersonalFitnessService:
             matched = [
                 s
                 for s in sets
-                if str(s.get("exercise_id") or "").lower() == key_lower
-                or str(s.get("exercise_name") or "").strip().lower() == key_lower
+                if s.get("completed") is not False
+                and (
+                    str(s.get("exercise_id") or "").lower() == key_lower
+                    or str(s.get("exercise_name") or "").strip().lower() == key_lower
+                )
             ]
             if matched:
                 best_weight = max((float(s.get("weight_kg") or 0) for s in matched), default=0.0)
@@ -862,8 +926,44 @@ class PersonalFitnessService:
         if (have or 0) < len(CURATED_FOODS):
             seed_food_catalog(self.db)
 
-    def _food_out(self, row: PersonalFoodItem) -> dict[str, Any]:
+    def _usual_amounts(self, rows: list[PersonalFoodItem]) -> dict[str, dict[str, Any]]:
+        """How much of each food this person logged last time, as servings of the catalogue food."""
+        foods = {r.id: r for r in rows if (r.calories or 0) > 0}
+        if not foods:
+            return {}
+        logs = (
+            self.db.query(PersonalFoodLog)
+            .filter(
+                PersonalFoodLog.user_id == self.user_id,
+                PersonalFoodLog.food_item_id.in_(foods),
+                PersonalFoodLog.unit != QUICK_ADD_UNIT,
+                PersonalFoodLog.calories > 0,
+            )
+            .order_by(PersonalFoodLog.created_at.desc(), PersonalFoodLog.id.desc())
+            .limit(500)
+            .all()
+        )
+        usual: dict[str, dict[str, Any]] = {}
+        for log in logs:
+            if log.food_item_id not in usual:
+                usual[log.food_item_id] = {
+                    "servings": round(log.calories / foods[log.food_item_id].calories, 4),
+                    "quantity": log.quantity,
+                    "unit": log.unit,
+                }
+        return usual
+
+    def _food_out(self, row: PersonalFoodItem, usual: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+        photo = food_photo(row.name) if row.user_id is None else None
+        shown = {"name": row.name, "category": row.category, "serving_label": row.serving_label,
+                 "serving_grams": row.serving_grams, "unit_type": row.unit_type}
         return {
+            "image_url": photo["url"] if photo else None,
+            "image_credit": photo["credit"] if photo else None,
+            "image_source": photo["source"] if photo else None,
+            "portions": portions_for(shown) if row.user_id is None else [],
+            "usual": usual,
+            "cooking_fat": row.user_id is None and adds_cooking_fat(row.name, row.category),
             "id": row.id,
             "user_id": row.user_id,
             "is_custom": row.user_id is not None,
@@ -882,7 +982,12 @@ class PersonalFitnessService:
             "is_estimated": bool(row.is_estimated),
             "emoji": food_emoji(row.name, row.category),
             "image_data": row.image_data,
+            "barcode": row.barcode,
         }
+
+    def food_by_barcode(self, code: str) -> dict[str, Any]:
+        found = barcode_food.lookup(self.db, self.user_id, code.strip())
+        return found if isinstance(found, dict) else self._food_out(found, self._usual_amounts([found]).get(found.id))
 
     def search_foods(
         self,
@@ -939,7 +1044,8 @@ class PersonalFitnessService:
             rows = [r for r in rows if (r.calories or 0) > 0 and (r.protein_g or 0) >= 5]
             rows.sort(key=lambda r: (-(r.protein_g / r.calories), r.name))
         rows = rows[:cap]
-        return [self._food_out(r) for r in rows]
+        usual = self._usual_amounts(rows)
+        return [self._food_out(r, usual.get(r.id)) for r in rows]
 
     def create_custom_food(self, data: PersonalFoodItemCreate) -> dict[str, Any]:
         row = PersonalFoodItem(
@@ -958,6 +1064,7 @@ class PersonalFitnessService:
             source="User Custom Food",
             is_estimated=False,
             image_data=data.image_data,
+            barcode=data.barcode,
         )
         self.db.add(row)
         self.db.commit()
@@ -1136,6 +1243,32 @@ class PersonalFitnessService:
         self.db.refresh(row)
         return self._food_log_out(row)
 
+    def import_food_days(self, data: PersonalFoodImport) -> dict[str, int]:
+        """Adds meals from a MyFitnessPal export. A day already logged here is left as it is."""
+        refs = {f"mfp-{e.logged_on.isoformat()}-{e.meal_slot}": e for e in data.entries}
+        days = {e.logged_on for e in data.entries}
+        existing = (
+            self.db.query(PersonalFoodLog.logged_on, PersonalFoodLog.client_ref)
+            .filter(PersonalFoodLog.user_id == self.user_id, PersonalFoodLog.logged_on.in_(days))
+            .all()
+        )
+        have = {ref for _, ref in existing if ref}
+        logged_here = {d for d, ref in existing if not (ref or "").startswith("mfp-")}
+        added = already = 0
+        today = user_today()
+        for ref, e in refs.items():
+            if ref in have or e.logged_on in logged_here or e.logged_on > today:
+                already += 1
+                continue
+            self.db.add(PersonalFoodLog(
+                user_id=self.user_id, logged_on=e.logged_on, meal_slot=e.meal_slot, food_name="From MyFitnessPal",
+                quantity=1, unit=QUICK_ADD_UNIT, calories=round(e.calories, 1), protein_g=round(e.protein_g, 1),
+                carbs_g=round(e.carbs_g, 1), fat_g=round(e.fat_g, 1), is_estimated=False, client_ref=ref,
+            ))
+            added += 1
+        self.db.commit()
+        return {"added": added, "skipped": already}
+
     def update_food_log(self, log_id: str, data: PersonalFoodLogUpdate) -> dict[str, Any]:
         row = (
             self.db.query(PersonalFoodLog)
@@ -1289,19 +1422,26 @@ class PersonalFitnessService:
             totals["fat_g"] += r.fat_g
 
         calories_consumed = round(totals["calories"])
-        calorie_goal = profile.get("daily_calorie_goal") or profile.get("recommended_calories") or 2000
+        base_goal = profile.get("daily_calorie_goal") or profile.get("recommended_calories") or 2000
+        adjustment, day_type = self._training_adjustment(day, base_goal, profile)
+        calorie_goal = base_goal + adjustment
         activity = self._day_activity(day)
         water_ml = sum(w.amount_ml for w in water_rows)
         water_goal = int(profile.get("daily_water_goal_ml") or 2500)
 
         weight = profile.get("weight_kg") or 68.0
-        protein_goal = round(weight * (1.8 if profile.get("goal") in ("fat_loss", "muscle_building", "muscle_gain", "strength") else 1.4))
+        protein_goal = round(weight * (1.8 if profile.get("goal") in PROTEIN_FOCUSED_GOALS else 1.4))
         fat_goal = round((calorie_goal * 0.27) / 9.0)
         carbs_goal = round(max(60.0, (calorie_goal - protein_goal * 4.0 - fat_goal * 9.0) / 4.0))
 
         return {
             "date": day.isoformat(),
             "calorie_goal": calorie_goal,
+            # The goal already allows for usual activity, so burned calories are never taken off again.
+            "base_calorie_goal": base_goal,
+            "training_adjustment": adjustment,
+            "day_type": day_type,
+            "protein_ideas": self._protein_ideas(protein_goal - totals["protein_g"]),
             "calories_consumed": calories_consumed,
             "calories_remaining": calorie_goal - calories_consumed,
             "macros": {
@@ -1324,6 +1464,76 @@ class PersonalFitnessService:
             "entries": [self._food_log_out(r) for r in food_rows],
             "disclaimer": "Nutritional values for home-cooked foods are estimates.",
         }
+
+    def _training_adjustment(self, day: date, base_goal: int, profile: dict[str, Any]) -> tuple[int, Optional[str]]:
+        """How far today's goal moves from the usual one, and why: (kcal, "training" | "rest" | None).
+
+        The plain goal already spreads usual training over the week. This only moves that food to the
+        days it is burned: today's sessions minus the average day of the last four weeks.
+        """
+        if not profile.get("training_day_targets"):
+            return 0, None
+        rows = (
+            self.db.query(PersonalActivitySession)
+            .filter(
+                PersonalActivitySession.user_id == self.user_id,
+                PersonalActivitySession.performed_on >= day - timedelta(days=28),
+                PersonalActivitySession.performed_on <= day,
+            )
+            .all()
+        )
+        weight = float(profile.get("weight_kg") or 68.0)
+
+        def kcal(s: PersonalActivitySession) -> float:
+            if s.calories_kcal:
+                return float(s.calories_kcal)
+            return _SESSION_MET.get(s.activity_type, 4.0) * weight * (s.duration_seconds or 0) / 3600.0
+
+        past = [r for r in rows if r.performed_on < day]
+        span = (day - min(r.performed_on for r in past)).days if past else 0
+        if len(past) < 4 or span < 14:
+            return 0, None  # too little history to know the usual week
+        usual = sum(kcal(r) for r in past) / span
+        diff = sum(kcal(r) for r in rows if r.performed_on == day) - usual
+        adjustment = int(round(max(-250.0, min(500.0, diff)) / 10.0) * 10)
+        floor = 1500 if profile.get("gender") == "male" else 1200
+        if adjustment < 0:
+            adjustment = min(0, max(adjustment, floor - base_goal))
+        if adjustment == 0:
+            return 0, None
+        return adjustment, "training" if adjustment > 0 else "rest"
+
+    def _protein_ideas(self, left_g: float, limit: int = 3) -> list[dict[str, Any]]:
+        """Foods that would close today's protein gap: the user's own protein foods first."""
+        if left_g < 5:
+            return []
+        ideas: list[dict[str, Any]] = []
+        rows = (
+            self.db.query(PersonalFoodLog)
+            .filter(PersonalFoodLog.user_id == self.user_id, PersonalFoodLog.unit != QUICK_ADD_UNIT)
+            .order_by(PersonalFoodLog.created_at.desc())
+            .limit(300)
+            .all()
+        )
+        seen: dict[str, tuple[int, PersonalFoodLog]] = {}
+        for r in rows:
+            if r.quantity <= 0 or r.protein_g < 6 or r.protein_g * 4 < 0.25 * r.calories:
+                continue
+            key = r.food_name.strip().lower()
+            count, newest = seen.get(key, (0, r))
+            seen[key] = (count + 1, newest)
+        for _, r in sorted(seen.values(), key=lambda t: -t[0])[:limit]:
+            qty = f"{r.quantity:g}"
+            ideas.append({"name": r.food_name, "amount": f"{qty} {r.unit}", "protein_g": round(r.protein_g),
+                          "calories": round(r.calories), "yours": True})
+        for name, unit, per_unit, step in _DEFAULT_PROTEIN_FOODS:
+            if len(ideas) >= limit:
+                break
+            most = 4 if unit == "eggs" else (60 if name.startswith("Soya") else 200)
+            amount = min(most, max(step, step * round(left_g / per_unit / step)))
+            ideas.append({"name": name, "amount": f"{amount:g} {unit}", "protein_g": round(amount * per_unit),
+                          "calories": None, "yours": False})
+        return ideas
 
     def _day_activity(self, day: date) -> dict[str, Any]:
         """Steps, walks and calories burned on one day, for the nutrition page's energy balance.
@@ -1365,7 +1575,7 @@ class PersonalFitnessService:
     def recent_foods(self, limit: int = 8) -> list[dict[str, Any]]:
         rows = (
             self.db.query(PersonalFoodLog)
-            .filter(PersonalFoodLog.user_id == self.user_id)
+            .filter(PersonalFoodLog.user_id == self.user_id, PersonalFoodLog.unit != QUICK_ADD_UNIT)
             .order_by(PersonalFoodLog.created_at.desc(), PersonalFoodLog.id.desc())
             .limit(200)
             .all()

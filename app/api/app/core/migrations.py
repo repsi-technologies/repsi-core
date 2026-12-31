@@ -460,6 +460,7 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("onboarding_completed", false_default),
         ("reminder_settings_json", "TEXT"),
         ("weekly_schedule_json", "TEXT"),
+        ("training_day_targets", false_default),
     ])
     # Pick-your-own plans (0.3.1): extras on the subscription and a snapshot on each order.
     _add_missing_columns(conn, inspector, "saas_subscription", [
@@ -471,6 +472,7 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
     # Nutrition upgrade (2026-12): dish photos, recipes and day plans.
     _add_missing_columns(conn, inspector, "personal_food_items", [
         ("image_data", "TEXT"),
+        ("barcode", "VARCHAR(14)"),
     ])
     _add_missing_columns(conn, inspector, "personal_meal_templates", [
         ("kind", "VARCHAR(16) NOT NULL DEFAULT 'meal'"),

@@ -99,6 +99,11 @@ class Settings(BaseSettings):
     # Only for local end-to-end test stacks; refused when ENVIRONMENT=production.
     RATE_LIMITS_ENABLED: bool = True
 
+    # Packaged food by barcode (public database, no key). Its operators ask apps to name themselves and
+    # give a contact here, e.g. "MyApp/1.0 (help@example.com)".
+    OPEN_FOOD_FACTS_URL: str = "https://world.openfoodfacts.org"
+    OPEN_FOOD_FACTS_USER_AGENT: str = "FoodDiary/1.0"
+
     # Private file storage: "local" (app/api/private_storage) or "s3" (any S3-compatible bucket; needs boto3)
     STORAGE_BACKEND: str = "local"
     STORAGE_S3_BUCKET: str = ""

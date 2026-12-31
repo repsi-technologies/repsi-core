@@ -1,0 +1,562 @@
+[
+ {
+  "slug": "idli-1pc",
+  "name": "Idli (Steamed)",
+  "region": "tamil_nadu",
+  "category": "breakfast",
+  "serving_label": "1 piece (60g)",
+  "serving_grams": 60,
+  "unit_type": "piece",
+  "calories": 78,
+  "protein_g": 2.2,
+  "carbs_g": 16.0,
+  "fat_g": 0.4,
+  "fiber_g": 0.8,
+  "source": "IFCT-2017 / NIN Estimate",
+  "is_estimated": true,
+  "id": "idli-1pc",
+  "portions": [
+   {
+    "label": "1 idli",
+    "unit": "idli",
+    "count": 1,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 60.0,
+    "liquid": false,
+    "servings": 1.0
+   },
+   {
+    "label": "2 idlis",
+    "unit": "idlis",
+    "count": 2,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 120.0,
+    "liquid": false,
+    "servings": 2.0
+   },
+   {
+    "label": "3 idlis",
+    "unit": "idlis",
+    "count": 3,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 180.0,
+    "liquid": false,
+    "servings": 3.0
+   },
+   {
+    "label": "4 idlis",
+    "unit": "idlis",
+    "count": 4,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 240.0,
+    "liquid": false,
+    "servings": 4.0
+   }
+  ],
+  "cooking_fat": false,
+  "emoji": "🍽️"
+ },
+ {
+  "slug": "sambar-cup",
+  "name": "Sambar (Toor Dal & Veg)",
+  "region": "tamil_nadu",
+  "category": "curry",
+  "serving_label": "1 cup (200ml)",
+  "serving_grams": 200,
+  "unit_type": "cup",
+  "calories": 118,
+  "protein_g": 4.8,
+  "carbs_g": 16.5,
+  "fat_g": 3.2,
+  "fiber_g": 3.8,
+  "source": "IFCT-2017 / NIN Estimate",
+  "is_estimated": true,
+  "id": "sambar-cup",
+  "portions": [
+   {
+    "label": "Small katori",
+    "unit": "small katori",
+    "count": 1,
+    "shape": "katori",
+    "size": 0.55,
+    "grams": 100,
+    "liquid": true,
+    "servings": 0.5
+   },
+   {
+    "label": "Medium katori",
+    "unit": "medium katori",
+    "count": 1,
+    "shape": "katori",
+    "size": 0.75,
+    "grams": 150,
+    "liquid": true,
+    "servings": 0.75
+   },
+   {
+    "label": "Large katori",
+    "unit": "large katori",
+    "count": 1,
+    "shape": "katori",
+    "size": 1,
+    "grams": 250,
+    "liquid": true,
+    "servings": 1.25
+   }
+  ],
+  "cooking_fat": true,
+  "emoji": "🍽️"
+ },
+ {
+  "slug": "chicken-biryani-plate",
+  "name": "Chicken Biryani",
+  "region": "indian",
+  "category": "rice",
+  "serving_label": "1 plate (320g)",
+  "serving_grams": 320,
+  "unit_type": "serving",
+  "calories": 510,
+  "protein_g": 26.0,
+  "carbs_g": 58.0,
+  "fat_g": 19.0,
+  "fiber_g": 2.5,
+  "source": "IFCT-2017 / NIN Estimate",
+  "is_estimated": true,
+  "id": "chicken-biryani-plate",
+  "portions": [
+   {
+    "label": "Half plate",
+    "unit": "plate",
+    "count": 0.5,
+    "shape": "plate",
+    "size": 0.6,
+    "grams": 160.0,
+    "liquid": false,
+    "servings": 0.5
+   },
+   {
+    "label": "1 plate",
+    "unit": "plate",
+    "count": 1,
+    "shape": "plate",
+    "size": 0.8,
+    "grams": 320.0,
+    "liquid": false,
+    "servings": 1.0
+   },
+   {
+    "label": "Big plate",
+    "unit": "big plate",
+    "count": 1,
+    "shape": "plate",
+    "size": 1,
+    "grams": 480.0,
+    "liquid": false,
+    "servings": 1.5
+   }
+  ],
+  "cooking_fat": true,
+  "emoji": "🍽️"
+ },
+ {
+  "slug": "chicken-breast-100g",
+  "name": "Grilled Chicken Breast",
+  "region": "international",
+  "category": "protein",
+  "serving_label": "100g cooked",
+  "serving_grams": 100,
+  "unit_type": "grams",
+  "calories": 165,
+  "protein_g": 31.0,
+  "carbs_g": 0.0,
+  "fat_g": 3.6,
+  "fiber_g": 0.0,
+  "source": "USDA Estimate",
+  "is_estimated": false,
+  "id": "chicken-breast-100g",
+  "portions": [
+   {
+    "label": "Half a palm",
+    "unit": "half palm",
+    "count": 1,
+    "shape": "palm",
+    "size": 0.55,
+    "grams": 50,
+    "liquid": false,
+    "servings": 0.5
+   },
+   {
+    "label": "Palm size",
+    "unit": "palm-size piece",
+    "count": 1,
+    "shape": "palm",
+    "size": 0.75,
+    "grams": 100,
+    "liquid": false,
+    "servings": 1.0
+   },
+   {
+    "label": "Whole hand",
+    "unit": "hand-size piece",
+    "count": 1,
+    "shape": "palm",
+    "size": 1,
+    "grams": 150,
+    "liquid": false,
+    "servings": 1.5
+   }
+  ],
+  "cooking_fat": true,
+  "emoji": "🍽️"
+ },
+ {
+  "slug": "masala-chai-cup",
+  "name": "Masala Chai (Milk + 1 tsp Sugar)",
+  "region": "indian",
+  "category": "beverage",
+  "serving_label": "1 cup (150ml)",
+  "serving_grams": 150,
+  "unit_type": "cup",
+  "calories": 82,
+  "protein_g": 2.4,
+  "carbs_g": 11.5,
+  "fat_g": 2.8,
+  "fiber_g": 0.0,
+  "source": "IFCT-2017 / NIN Estimate",
+  "is_estimated": true,
+  "id": "masala-chai-cup",
+  "portions": [
+   {
+    "label": "Small cup",
+    "unit": "small cup",
+    "count": 1,
+    "shape": "cup",
+    "size": 0.55,
+    "grams": 100,
+    "liquid": true,
+    "servings": 0.6667
+   },
+   {
+    "label": "Medium cup",
+    "unit": "medium cup",
+    "count": 1,
+    "shape": "cup",
+    "size": 0.75,
+    "grams": 150,
+    "liquid": true,
+    "servings": 1.0
+   },
+   {
+    "label": "Large cup",
+    "unit": "large cup",
+    "count": 1,
+    "shape": "cup",
+    "size": 1,
+    "grams": 250,
+    "liquid": true,
+    "servings": 1.6667
+   }
+  ],
+  "cooking_fat": false,
+  "emoji": "🍽️"
+ },
+ {
+  "slug": "almonds-10pc",
+  "name": "Almonds (Raw)",
+  "region": "international",
+  "category": "snack",
+  "serving_label": "10 almonds (12g)",
+  "serving_grams": 12,
+  "unit_type": "piece",
+  "calories": 70,
+  "protein_g": 2.5,
+  "carbs_g": 2.6,
+  "fat_g": 6.0,
+  "fiber_g": 1.5,
+  "source": "USDA Estimate",
+  "is_estimated": false,
+  "id": "almonds-10pc",
+  "portions": [
+   {
+    "label": "5 almonds",
+    "unit": "almonds",
+    "count": 5,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 6.0,
+    "liquid": false,
+    "servings": 0.5
+   },
+   {
+    "label": "10 almonds",
+    "unit": "almonds",
+    "count": 10,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 12.0,
+    "liquid": false,
+    "servings": 1.0
+   },
+   {
+    "label": "15 almonds",
+    "unit": "almonds",
+    "count": 15,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 18.0,
+    "liquid": false,
+    "servings": 1.5
+   },
+   {
+    "label": "20 almonds",
+    "unit": "almonds",
+    "count": 20,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 24.0,
+    "liquid": false,
+    "servings": 2.0
+   }
+  ],
+  "cooking_fat": false,
+  "emoji": "🍽️"
+ },
+ {
+  "slug": "ghee-roast-dosa",
+  "name": "Ghee Roast Dosa",
+  "region": "tamil_nadu",
+  "category": "breakfast",
+  "serving_label": "1 dosa (110g)",
+  "serving_grams": 110,
+  "unit_type": "piece",
+  "calories": 265,
+  "protein_g": 4.0,
+  "carbs_g": 31.0,
+  "fat_g": 13.5,
+  "fiber_g": 1.4,
+  "source": "IFCT-2017 / NIN Estimate",
+  "is_estimated": true,
+  "id": "ghee-roast-dosa",
+  "portions": [
+   {
+    "label": "Half dosa",
+    "unit": "dosa",
+    "count": 0.5,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 55.0,
+    "liquid": false,
+    "servings": 0.5
+   },
+   {
+    "label": "1 dosa",
+    "unit": "dosa",
+    "count": 1,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 110.0,
+    "liquid": false,
+    "servings": 1.0
+   },
+   {
+    "label": "2 dosas",
+    "unit": "dosas",
+    "count": 2,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 220.0,
+    "liquid": false,
+    "servings": 2.0
+   },
+   {
+    "label": "3 dosas",
+    "unit": "dosas",
+    "count": 3,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 330.0,
+    "liquid": false,
+    "servings": 3.0
+   }
+  ],
+  "cooking_fat": true,
+  "emoji": "🍽️"
+ },
+ {
+  "slug": "masala-dosa-1pc",
+  "name": "Masala Dosa",
+  "region": "south_indian",
+  "category": "breakfast",
+  "serving_label": "1 dosa (180g)",
+  "serving_grams": 180,
+  "unit_type": "piece",
+  "calories": 345,
+  "protein_g": 7.2,
+  "carbs_g": 52.0,
+  "fat_g": 11.5,
+  "fiber_g": 3.8,
+  "source": "IFCT-2017 / NIN Estimate",
+  "is_estimated": true,
+  "id": "masala-dosa-1pc",
+  "portions": [
+   {
+    "label": "Half dosa",
+    "unit": "dosa",
+    "count": 0.5,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 90.0,
+    "liquid": false,
+    "servings": 0.5
+   },
+   {
+    "label": "1 dosa",
+    "unit": "dosa",
+    "count": 1,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 180.0,
+    "liquid": false,
+    "servings": 1.0
+   },
+   {
+    "label": "2 dosas",
+    "unit": "dosas",
+    "count": 2,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 360.0,
+    "liquid": false,
+    "servings": 2.0
+   },
+   {
+    "label": "3 dosas",
+    "unit": "dosas",
+    "count": 3,
+    "shape": "piece",
+    "size": 0.6,
+    "grams": 540.0,
+    "liquid": false,
+    "servings": 3.0
+   }
+  ],
+  "cooking_fat": true,
+  "emoji": "🍽️"
+ },
+ {
+  "slug": "milk-toned-250ml",
+  "name": "Toned Milk (250ml)",
+  "region": "indian",
+  "category": "beverage",
+  "serving_label": "1 glass (250ml)",
+  "serving_grams": 250,
+  "unit_type": "ml",
+  "calories": 148,
+  "protein_g": 7.8,
+  "carbs_g": 12.0,
+  "fat_g": 7.5,
+  "fiber_g": 0.0,
+  "source": "IFCT-2017 / NIN Estimate",
+  "is_estimated": false,
+  "id": "milk-toned-250ml",
+  "portions": [
+   {
+    "label": "Small glass",
+    "unit": "small glass",
+    "count": 1,
+    "shape": "glass",
+    "size": 0.55,
+    "grams": 150,
+    "liquid": true,
+    "servings": 0.6
+   },
+   {
+    "label": "Medium glass",
+    "unit": "medium glass",
+    "count": 1,
+    "shape": "glass",
+    "size": 0.78,
+    "grams": 250,
+    "liquid": true,
+    "servings": 1.0
+   },
+   {
+    "label": "Large glass",
+    "unit": "large glass",
+    "count": 1,
+    "shape": "glass",
+    "size": 1,
+    "grams": 350,
+    "liquid": true,
+    "servings": 1.4
+   }
+  ],
+  "cooking_fat": false,
+  "emoji": "🍽️"
+ },
+ {
+  "slug": "peanut-butter-1tbsp",
+  "name": "Natural Peanut Butter",
+  "region": "international",
+  "category": "snack",
+  "serving_label": "1 tbsp (16g)",
+  "serving_grams": 16,
+  "unit_type": "tbsp",
+  "calories": 94,
+  "protein_g": 4.0,
+  "carbs_g": 3.2,
+  "fat_g": 8.0,
+  "fiber_g": 1.0,
+  "source": "USDA Estimate",
+  "is_estimated": false,
+  "id": "peanut-butter-1tbsp",
+  "portions": [
+   {
+    "label": "1 tsp",
+    "unit": "tsp",
+    "count": 1,
+    "shape": "spoon",
+    "size": 0.45,
+    "grams": 5.3,
+    "liquid": false,
+    "servings": 0.3333
+   },
+   {
+    "label": "2 tsp",
+    "unit": "tsp",
+    "count": 2,
+    "shape": "spoon",
+    "size": 0.6,
+    "grams": 10.7,
+    "liquid": false,
+    "servings": 0.6667
+   },
+   {
+    "label": "1 tbsp",
+    "unit": "tbsp",
+    "count": 1,
+    "shape": "spoon",
+    "size": 0.75,
+    "grams": 16.0,
+    "liquid": false,
+    "servings": 1.0
+   },
+   {
+    "label": "2 tbsp",
+    "unit": "tbsp",
+    "count": 2,
+    "shape": "spoon",
+    "size": 1,
+    "grams": 32.0,
+    "liquid": false,
+    "servings": 2.0
+   }
+  ],
+  "cooking_fat": true,
+  "emoji": "🍽️"
+ }
+]

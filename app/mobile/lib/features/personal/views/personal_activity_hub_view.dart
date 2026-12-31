@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/api/api_time.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/theme/app_spacing.dart';
@@ -9,6 +10,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../shared/widgets/dash_widgets.dart';
 import '../../health/providers/health_provider.dart';
+import '../../health/providers/workout_sync_provider.dart';
 import '../../member/presentation/views/member_activity_view.dart';
 import '../../activity/engine/activity_kind.dart';
 import '../../activity/views/activity_detail_view.dart';
@@ -20,7 +22,10 @@ import '../../activity/widgets/activity_format.dart';
 import '../../activity/widgets/route_thumbnail.dart';
 import '../../activity/widgets/outbox_banner.dart';
 import '../providers/personal_provider.dart';
+import '../providers/physique_provider.dart';
 import 'health_steps_view.dart';
+import 'history_import_view.dart';
+import 'physique_today_card.dart';
 
 /// Independent Activity Tab: unifies Strava-style GPS tracking (Walk/Run/Hike/Cycle),
 /// Health Connect & Step tracking, and complete Activity History & Progress.
@@ -40,6 +45,15 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
     super.initState();
     Future.microtask(() => ref.read(healthProvider.notifier).load());
     Future.microtask(() => ref.read(personalFitnessProvider.notifier).refreshAll());
+    Future.microtask(_addWatchWorkouts);
+  }
+
+  Future<void> _addWatchWorkouts({bool force = false}) async {
+    final added = await ref.read(workoutSyncProvider.notifier).sync(force: force);
+    if (added == 0 || !mounted) return;
+    ref.read(personalFitnessProvider.notifier).refreshAll();
+    ref.invalidate(physiqueProvider);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Added $added ${added == 1 ? 'activity' : 'activities'} from your watch.')));
   }
 
   @override
@@ -66,10 +80,12 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
+            await _addWatchWorkouts(force: true);
             await Future.wait([
               ref.read(healthProvider.notifier).load(),
               ref.read(personalFitnessProvider.notifier).refreshAll(),
             ]);
+            ref.invalidate(physiqueProvider);
           },
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 28),
@@ -102,6 +118,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                 ),
               ),
               const SizedBox(height: 12),
+              const PhysiqueTodayCard(),
               _ActivityStreakCard(activities: personal.activities),
               const SizedBox(height: 12),
               Row(
@@ -209,6 +226,21 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                       ),
                     ),
                   ),
+              const SizedBox(height: 4),
+              DashCard(
+                onTap: () => open(const HistoryImportView()),
+                child: Row(children: [
+                  Icon(LucideIcons.fileUp, size: 22, color: p.primaryDark),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Bring your history', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                      Text('From Strava or MyFitnessPal', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                    ]),
+                  ),
+                  Icon(LucideIcons.chevronRight, size: 18, color: p.textMuted),
+                ]),
+              ),
             ],
           ),
         ),
@@ -228,7 +260,7 @@ class _ActivityStreakCard extends StatelessWidget {
     final p = context.palette;
     final days = <DateTime>{};
     for (final a in activities) {
-      final t = DateTime.tryParse(a['started_at']?.toString() ?? '')?.toLocal();
+      final t = parseApiDateTime(a['started_at']);
       if (t != null) days.add(DateUtils.dateOnly(t));
     }
     final today = DateUtils.dateOnly(DateTime.now());
@@ -315,7 +347,7 @@ String _activitySubtitle(BuildContext context, Map<String, dynamic> act) {
     'strength' => 'Gym',
     _ => type.isEmpty ? 'Activity' : type[0].toUpperCase() + type.substring(1),
   };
-  final started = DateTime.tryParse(act['started_at']?.toString() ?? '')?.toLocal();
+  final started = parseApiDateTime(act['started_at']);
   final seconds = ((act['moving_seconds'] ?? act['duration_seconds']) as num?)?.toInt() ?? 0;
   final pace = (act['avg_pace_sec_per_km'] as num?)?.toInt();
   final dist = (act['distance_meters'] as num?) ?? 0;
