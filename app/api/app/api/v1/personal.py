@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.rate_limit import enforce_rate_limit
 from app.middleware.tenant import TenantContext, get_current_tenant
 from app.services.activity_stats import ActivityStatsService
 from app.schemas.personal import (
@@ -16,6 +17,7 @@ from app.schemas.personal import (
     PersonalActivityOut,
     PersonalActivitySyncBatch,
     PersonalActivityUpdate,
+    PersonalFoodImport,
     PersonalFoodItemCreate,
     PersonalFoodItemOut,
     PersonalFoodLogCreate,
@@ -154,6 +156,16 @@ def personal_activity_records(
     """Records this activity set (and whether they still stand)."""
     PersonalFitnessService(db, tenant.user_id).get_activity(activity_id)  # 404 unless it's the caller's
     return {"records": ActivityStatsService(db, tenant.user_id).records_for_activity(activity_id)}
+
+
+@router.get("/activities/{activity_id}/same-route")
+def personal_same_route(
+    activity_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """The caller's last and fastest earlier activity on this one's route."""
+    return ActivityStatsService(db, tenant.user_id).same_route(activity_id)
 
 
 @router.get("/activities/previous-exercise/{exercise_key}")
@@ -302,6 +314,17 @@ def search_personal_foods(
     )
 
 
+@router.get("/foods/barcode/{code}", response_model=PersonalFoodItemOut)
+def get_food_by_barcode(
+    code: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """A packaged food by its barcode: the caller's own label entry first, then the public database."""
+    enforce_rate_limit(f"barcode:{tenant.user_id}", 60, 600)
+    return PersonalFitnessService(db, tenant.user_id).food_by_barcode(code)
+
+
 @router.post("/foods", response_model=PersonalFoodItemOut, status_code=201)
 def create_personal_custom_food(
     data: PersonalFoodItemCreate,
@@ -401,6 +424,16 @@ def log_personal_food(
     db: Session = Depends(get_db),
 ):
     return PersonalFitnessService(db, tenant.user_id).log_food(data)
+
+
+@router.post("/nutrition/food-logs/import")
+def import_personal_food_days(
+    data: PersonalFoodImport,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    enforce_rate_limit(f"food-import:{tenant.user_id}", limit=120, window_seconds=600)
+    return PersonalFitnessService(db, tenant.user_id).import_food_days(data)
 
 
 @router.put("/nutrition/food-logs/{log_id}", response_model=PersonalFoodLogOut)

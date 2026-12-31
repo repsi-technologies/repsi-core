@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/api/api_time.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
@@ -137,7 +138,7 @@ class _ActivityRow extends StatelessWidget {
     final type = a['activity_type']?.toString() ?? '';
     final isDistance = const {'running', 'jogging', 'walking', 'hiking', 'cycling'}.contains(type);
     final kind = ActivityKind.fromApi(type, sessionType: a['session_type']?.toString());
-    final started = DateTime.tryParse(a['started_at']?.toString() ?? '')?.toLocal();
+    final started = parseApiDateTime(a['started_at']);
     final dist = a['distance_meters'] as num?;
     final moving = (a['moving_seconds'] ?? a['duration_seconds']) as num? ?? 0;
     final pace = a['avg_pace_sec_per_km'] as num?;

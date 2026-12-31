@@ -35,6 +35,14 @@ class ApiEndpoints {
   static String personalActivityDetail(String id) => '/personal/activities/$id';
   static String personalActivityStream(String id) => '/personal/activities/$id/stream';
   static String personalActivityRecords(String id) => '/personal/activities/$id/records';
+  static const String personalFoodImport = '/personal/nutrition/food-logs/import';
+  static const String personalPhysique = '/personal/physique';
+  static const String personalPhysiqueWeek = '/personal/physique/week';
+  static const String personalPhysiqueApplyCalories = '/personal/physique/apply-calories';
+  static const String personalPhysiquePhotos = '/personal/physique/photos';
+  static String personalPhysiquePhoto(String id) => '/personal/physique/photos/$id';
+  static String personalPhysiquePhotoFile(String id) => '/personal/physique/photos/$id/file';
+  static String personalActivitySameRoute(String id) => '/personal/activities/$id/same-route';
   static const String personalActivityHistory = '/personal/activities/history';
   static const String personalActivityStats = '/personal/activity-stats';
   static const String personalRecords = '/personal/records';
@@ -46,6 +54,7 @@ class ApiEndpoints {
   static const String personalAchievements = '/personal/achievements';
   static const String personalFoods = '/personal/foods';
   static String personalFoodDetail(String id) => '/personal/foods/$id';
+  static String personalFoodBarcode(String code) => '/personal/foods/barcode/${Uri.encodeComponent(code)}';
   static const String personalMeals = '/personal/meals';
   static const String personalRecentFoods = '/personal/nutrition/recent-foods';
   static String personalMealDetail(String id) => '/personal/meals/$id';

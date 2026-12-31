@@ -34,14 +34,16 @@ class RouteThumbnail extends StatelessWidget {
         border: Border.all(color: palette.borderLight),
       ),
       child: pts.length >= 2
-          ? CustomPaint(painter: _RoutePainter(pts, AppColors.primary))
+          ? CustomPaint(painter: RoutePainter(pts, AppColors.primary))
           : Icon(icon ?? Icons.fitness_center, color: palette.textMuted, size: size * 0.4),
     );
   }
 }
 
-class _RoutePainter extends CustomPainter {
-  _RoutePainter(this.pts, this.color);
+class RoutePainter extends CustomPainter {
+  RoutePainter(this.pts, this.color, {this.strokeWidth = 2.2, this.shadow = false});
+  final double strokeWidth;
+  final bool shadow;
   final List<LatLngPair> pts;
   final Color color;
 
@@ -66,17 +68,29 @@ class _RoutePainter extends CustomPainter {
       final x = ox + (xs[i] - minX) * scale, y = oy + (ys[i] - minY) * scale;
       i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
     }
+    if (shadow) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = const Color(0x66000000)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth + 2
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+    }
     canvas.drawPath(
       path,
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2
+        ..strokeWidth = strokeWidth
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
     );
   }
 
   @override
-  bool shouldRepaint(_RoutePainter old) => old.pts != pts;
+  bool shouldRepaint(RoutePainter old) => old.pts != pts;
 }

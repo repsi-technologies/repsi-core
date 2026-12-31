@@ -131,6 +131,13 @@ final activityRecordsProvider = FutureProvider.autoDispose.family<List<Map<Strin
   return [for (final r in (res.data as Map)['records'] as List) Map<String, dynamic>.from(r as Map)];
 });
 
+/// The last and the fastest earlier activity on the same route.
+final sameRouteProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, id) async {
+  ref.smooth();
+  final res = await ref.watch(apiClientProvider).get(ApiEndpoints.personalActivitySameRoute(id));
+  return Map<String, dynamic>.from(res.data as Map);
+});
+
 final activityByIdProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, id) async {
   ref.smooth();
   final res = await ref.watch(apiClientProvider).get(ApiEndpoints.personalActivityDetail(id));

@@ -29,7 +29,7 @@ export default function DeleteAccountPage() {
       <LegalSection title="What is deleted">
         <ul>
           <li>Your name, email address, mobile number, profile photo and ways of signing in.</li>
-          <li>Your personal fitness data: activities and routes, steps, workouts, food and water logs, measurements and goals.</li>
+          <li>Your personal fitness data: activities and routes, steps, workouts, food and water logs, measurements, goals and progress photos.</li>
           <li>Requests to join a gym, your own AI key if you added one, and any AI answers you reported.</li>
         </ul>
       </LegalSection>

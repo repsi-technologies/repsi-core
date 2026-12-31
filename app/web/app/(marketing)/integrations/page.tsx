@@ -15,7 +15,7 @@ export default function Page() {
         { title: "UPI", text: "Show your UPI QR to a member, then record the payment and send a receipt." },
         { title: "WhatsApp", text: "Open a chat with a member with the message already written." },
         { title: "Google Meet and Zoom", text: "Trainers add their own meeting link to an online session. Clients tap to join." },
-        { title: "Health apps", text: "Members can let the app read steps from Health Connect or Apple Health." },
+        { title: "Health apps", text: "Members can let the app read steps and watch workouts from Health Connect or Apple Health." },
         { title: "Excel and CSV", text: "Bring your member list in, and take reports out." },
         { title: "Google sign-in", text: "Sign up and sign in with a Google account or a mobile number." },
       ]}

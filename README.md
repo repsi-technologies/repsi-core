@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-1.1.3-FF5A1F?style=flat-square" alt="Version 1.1.3" />
+    <img src="https://img.shields.io/badge/Version-1.2.0-FF5A1F?style=flat-square" alt="Version 1.2.0" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,15 @@
 - **Trainers:** assigned clients, workouts, sessions and messages. **Front desk staff:** members, check-ins and their shift.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v1.2.0
+
+- Six-pack goal: a weekly run and lifting plan, weight and waist, and private progress photos
+- Runs show every km, your fastest and slowest, and how you did last time on the same route
+- Share a run to Instagram as a see-through sticker, a pace card or a route card
+- Food has real photos and easy portions, plus barcode scan and quick calories
+- Bring your history from Strava and MyFitnessPal, and add watch workouts by themselves
+- Fixed: on my.repsi.app, the shape of a route was drawn wrong
 
 ## New in v1.1.3
 

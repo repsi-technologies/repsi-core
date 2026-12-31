@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -22,11 +24,12 @@ class _SetEntry {
   String setType; // working | warmup | dropset | failure
   bool completed;
 
+  // A set starts empty and unticked: it only counts once the person ticks it.
   _SetEntry({
-    String repsText = '10',
-    String weightText = '20',
+    String repsText = '',
+    String weightText = '',
     this.setType = 'working',
-    this.completed = true,
+    this.completed = false,
   })  : reps = TextEditingController(text: repsText),
         weight = TextEditingController(text: weightText);
 
@@ -36,18 +39,48 @@ class _SetEntry {
   }
 }
 
+String _kg(num w) => w == w.roundToDouble() ? '${w.round()}' : '$w';
+
 class _StrengthExerciseEntry {
   final String? exerciseId;
   final TextEditingController nameCtrl;
   final List<_SetEntry> sets;
   Map<String, dynamic>? previous;
+  String? previousFor; // the exercise [previous] was looked up for
+  final bool fromPlan;
 
   _StrengthExerciseEntry({
     this.exerciseId,
     required String initialName,
     List<_SetEntry>? initialSets,
+    this.fromPlan = false,
   })  : nameCtrl = TextEditingController(text: initialName),
         sets = initialSets ?? [_SetEntry(), _SetEntry(), _SetEntry()];
+
+  /// Fills untouched sets with last time's weights and reps. Anything typed or ticked is left alone.
+  void fillFromPrevious() {
+    final last = (previous?['sets'] as List? ?? const []).whereType<Map>().toList();
+    if (last.isEmpty || sets.any((s) => s.completed)) return;
+    final untouched = sets.every((s) => s.reps.text.isEmpty && s.weight.text.isEmpty);
+    if (!fromPlan && untouched) {
+      while (sets.length < last.length && sets.length < 10) {
+        sets.add(_SetEntry());
+      }
+    }
+    for (var i = 0; i < sets.length; i++) {
+      final from = last[i < last.length ? i : last.length - 1];
+      final s = sets[i];
+      if (s.weight.text.isEmpty) {
+        final w = (from['weight_kg'] as num?)?.toDouble() ?? 0;
+        if (w > 0) s.weight.text = _kg(w);
+      }
+      if (s.reps.text.isEmpty) {
+        final r = (from['reps'] as num?)?.toInt() ?? 0;
+        if (r > 0) s.reps.text = '$r';
+      }
+      if (untouched && i < last.length) s.setType = from['set_type']?.toString() ?? s.setType;
+    }
+  }
 
   void dispose() {
     nameCtrl.dispose();
@@ -109,6 +142,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
   int _restRemaining = 0;
   Timer? _restTimer;
   Timer? _draftTimer;
+  Timer? _nameTimer;
   final DateTime _sessionStartedAt = DateTime.now();
 
   @override
@@ -120,11 +154,15 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
       for (final ex in widget.initialExercises!) {
         final name = ex['name']?.toString() ?? 'Exercise';
         final targetSets = (ex['sets'] as num?)?.toInt() ?? 3;
-        final targetWeight = ex['target_weight_kg']?.toString() ?? '20';
+        final target = ex['target_weight_kg'] as num?;
+        // "8-12" starts at 8; "AMRAP" leaves the field for the person to fill.
+        final reps = RegExp(r'\d+').firstMatch(ex['reps']?.toString() ?? '')?.group(0) ?? '';
         final entry = _StrengthExerciseEntry(
           exerciseId: ex['exercise_id']?.toString(),
           initialName: name,
-          initialSets: List.generate(targetSets.clamp(1, 10), (_) => _SetEntry(weightText: targetWeight)),
+          fromPlan: true,
+          initialSets: List.generate(
+              targetSets.clamp(1, 10), (_) => _SetEntry(weightText: target == null || target <= 0 ? '' : _kg(target), repsText: reps)),
         );
         _exercises.add(entry);
         _loadPrevious(entry, ex['exercise_id']?.toString() ?? name);
@@ -178,10 +216,10 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
               .whereType<Map>()
               .map(
                 (s) => _SetEntry(
-                  repsText: s['reps']?.toString() ?? '10',
-                  weightText: s['weight']?.toString() ?? '20',
+                  repsText: s['reps']?.toString() ?? '',
+                  weightText: s['weight']?.toString() ?? '',
                   setType: s['set_type']?.toString() ?? 'working',
-                  completed: s['completed'] != false,
+                  completed: s['completed'] == true,
                 ),
               )
               .toList();
@@ -245,9 +283,66 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
   }
 
   Future<void> _loadPrevious(_StrengthExerciseEntry entry, String key) async {
-    final prev = await ref.read(personalRepositoryProvider).fetchPreviousExercise(key);
-    if (!mounted || prev == null || prev['found'] != true) return;
-    setState(() => entry.previous = prev);
+    if (key.trim().length < 3) return;
+    entry.previousFor = key;
+    final prev = await ref.read(personalRepositoryProvider).fetchPreviousExercise(key.trim());
+    // Gone, or renamed while we were asking.
+    if (!mounted || entry.previousFor != key || !_exercises.contains(entry)) return;
+    setState(() {
+      entry.previous = prev != null && prev['found'] == true ? prev : null;
+      entry.fillFromPrevious();
+    });
+  }
+
+  /// Looks the exercise up a moment after its name stops changing.
+  void _onNameChanged(_StrengthExerciseEntry entry, String name) {
+    _nameTimer?.cancel();
+    _nameTimer = Timer(const Duration(milliseconds: 600), () {
+      if (mounted) _loadPrevious(entry, name);
+    });
+  }
+
+  void _toggleSet(_SetEntry set) {
+    if (!set.completed && (int.tryParse(set.reps.text.trim()) ?? 0) <= 0) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Enter the reps first, then tick the set.')));
+      return;
+    }
+    HapticFeedback.selectionClick();
+    setState(() => set.completed = !set.completed);
+    if (set.completed) _startRestTimer(60);
+  }
+
+  static String _lastTime(Map<String, dynamic> prev) {
+    final day = DateTime.tryParse(prev['performed_on']?.toString() ?? '');
+    final sets = [
+      for (final s in (prev['sets'] as List? ?? const []).whereType<Map>())
+        if ((s['weight_kg'] as num? ?? 0) > 0) '${_kg(s['weight_kg'] as num)} kg × ${s['reps']}' else '${s['reps']} reps',
+    ];
+    return 'Last time${day == null ? '' : ' (${DateFormat('d MMM').format(day)})'}: ${sets.take(5).join(', ')}';
+  }
+
+  /// Nothing ticked: either everything was done and they forgot, or it's too early to save.
+  Future<bool> _confirmNothingTicked() async {
+    final all = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('No sets ticked'),
+        content: const Text('Only ticked sets are saved. Did you do all of them?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Go back')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, tick all')),
+        ],
+      ),
+    );
+    if (all != true || !mounted) return false;
+    setState(() {
+      for (final s in _exercises.expand((e) => e.sets)) {
+        if ((int.tryParse(s.reps.text.trim()) ?? 0) > 0) s.completed = true;
+      }
+    });
+    return true;
   }
 
   void _startRestTimer([int seconds = 60]) {
@@ -268,6 +363,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
   void dispose() {
     _restTimer?.cancel();
     _draftTimer?.cancel();
+    _nameTimer?.cancel();
     _titleCtrl.dispose();
     _durationMinCtrl.dispose();
     _distanceKmCtrl.dispose();
@@ -284,6 +380,11 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
   Future<void> _save() async {
     final title = _titleCtrl.text.trim();
     if (title.isEmpty) return;
+    if (_activityType == 'strength') {
+      final sets = _exercises.expand((e) => e.sets);
+      final anyFilled = sets.any((s) => (int.tryParse(s.reps.text.trim()) ?? 0) > 0);
+      if (anyFilled && !sets.any((s) => s.completed) && !await _confirmNothingTicked()) return;
+    }
     setState(() => _saving = true);
 
     final elapsedMin = DateTime.now().difference(_sessionStartedAt).inMinutes;
@@ -306,16 +407,15 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
         double exVolume = 0;
         for (var i = 0; i < ex.sets.length; i++) {
           final s = ex.sets[i];
+          if (!s.completed) continue; // not done, so not part of the workout
           final r = int.tryParse(s.reps.text.trim()) ?? 0;
           final w = double.tryParse(s.weight.text.trim()) ?? 0.0;
-          if (s.completed) {
-            totalCompletedSets++;
-            totalReps += r;
-            if (s.setType != 'warmup') {
-              exVolume += r * w;
-              if (w > exMaxWeight) exMaxWeight = w;
-              if (w > topWeight) topWeight = w;
-            }
+          totalCompletedSets++;
+          totalReps += r;
+          if (s.setType != 'warmup') {
+            exVolume += r * w;
+            if (w > exMaxWeight) exMaxWeight = w;
+            if (w > topWeight) topWeight = w;
           }
           loggedSets.add({
             if (ex.exerciseId != null) 'exercise_id': ex.exerciseId,
@@ -324,7 +424,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
             'set_type': s.setType,
             'reps': r,
             'weight_kg': w,
-            'completed': s.completed,
+            'completed': true,
           });
         }
         final prev = ex.previous;
@@ -573,6 +673,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                             label: 'Exercise ${exIdx + 1}',
                             hintText: 'e.g. Bench Press',
                             controller: _exercises[exIdx].nameCtrl,
+                            onChanged: (v) => _onNameChanged(_exercises[exIdx], v),
                           ),
                         ),
                         IconButton(
@@ -603,9 +704,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                           borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                         ),
                         child: Text(
-                          'Prev (${_exercises[exIdx].previous!['performed_on']}): '
-                          '${_exercises[exIdx].previous!['best_weight_kg']} kg × '
-                          '${_exercises[exIdx].previous!['best_reps']} reps',
+                          _lastTime(_exercises[exIdx].previous!),
                           style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -662,13 +761,8 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                               ),
                             ),
                             IconButton(
-                              onPressed: () {
-                                setState(() {
-                                  final cur = _exercises[exIdx].sets[setIdx];
-                                  cur.completed = !cur.completed;
-                                  if (cur.completed) _startRestTimer(60);
-                                });
-                              },
+                              tooltip: _exercises[exIdx].sets[setIdx].completed ? 'Set done' : 'Tick set ${setIdx + 1} as done',
+                              onPressed: () => _toggleSet(_exercises[exIdx].sets[setIdx]),
                               icon: Icon(
                                 _exercises[exIdx].sets[setIdx].completed
                                     ? LucideIcons.circleCheck
@@ -686,8 +780,8 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                           setState(() {
                             final last = _exercises[exIdx].sets.lastOrNull;
                             _exercises[exIdx].sets.add(_SetEntry(
-                              repsText: last?.reps.text ?? '10',
-                              weightText: last?.weight.text ?? '20',
+                              repsText: last?.reps.text ?? '',
+                              weightText: last?.weight.text ?? '',
                             ));
                           });
                         },

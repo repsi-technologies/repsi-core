@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="29 December 2026"
+      updated="31 December 2026"
       intro="Repsi is made by Repsi Technologies. Gyms use it to run their business, and anyone can use it to track their own fitness. This policy covers the Repsi apps, my.repsi.app and repsi.app."
     >
       <LegalSection title="What we collect">
@@ -23,6 +23,8 @@ export default function PrivacyPolicyPage() {
           <li><strong>Documents:</strong> files your gym adds to your record, such as agreements, waivers, ID proof and medical forms, and payment screenshots you send as proof.</li>
           <li><strong>Messages:</strong> what you and your trainer write to each other in the app.</li>
           <li><strong>Fitness you record:</strong> workouts, food and water, body measurements, goals, and walks or runs.</li>
+          <li><strong>Progress photos:</strong> pictures of yourself you choose to add to a six-pack goal, with the date. Only you can see them in the app: not your gym, not your trainer. They are never sent to an AI company or used for Shop offers.</li>
+          <li><strong>History you bring in:</strong> if you import a Strava or MyFitnessPal export, the file is read on your phone. We save the activities, routes and meals you choose to bring in, not the file itself.</li>
           <li><strong>Gym business details:</strong> for owners, the gym&apos;s name, address, contact details, staff, plans and billing history. If you want members to pay you directly, also your UPI ID, payment QR code, payment phone number or bank account details.</li>
           <li><strong>Reports you send us:</strong> if you report an AI answer, we keep that answer, your reason and what you write, so our team can review it.</li>
           <li><strong>Technical data:</strong> server logs and security records, such as sign-in times and network address, used to keep accounts safe. repsi.app may also measure page visits with Google Analytics.</li>
@@ -33,7 +35,7 @@ export default function PrivacyPolicyPage() {
         <p>Each of these is optional, and asked for only when you use the feature. You can turn any of them off in your phone&apos;s settings.</p>
         <ul>
           <li><strong>Location:</strong> used only while you record a walk, run or ride that you started, including when the screen is off during that activity. A notification shows while it is recording. We store the route with your activity. We don&apos;t track your location at any other time.</li>
-          <li><strong>Camera and photos:</strong> to scan a gym&apos;s QR code, take a profile photo, or attach a meal or payment photo you choose.</li>
+          <li><strong>Camera and photos:</strong> to scan a gym&apos;s QR code, scan a barcode on food, take a profile or progress photo, or attach a meal or payment photo you choose.</li>
           <li><strong>Notifications:</strong> for gym updates, reminders and the activity you are recording.</li>
         </ul>
       </LegalSection>
@@ -41,11 +43,18 @@ export default function PrivacyPolicyPage() {
       <LegalSection id="health" title="Health Connect data">
         <p>
           If you connect Health Connect, Repsi reads your daily <strong>steps, distance and active calories</strong>. It never writes to Health Connect.
-          We use these only to show your activity, goals and progress to you in the app.
+        </p>
+        <p>
+          If you also turn on <strong>Watch workouts</strong>, which is off until you choose it, Repsi reads the <strong>workouts</strong> your watch or
+          other apps saved there: the type, start and end time, distance, steps and calories, including total calories burned. Each one is added to your
+          activities. It doesn&apos;t read your heart rate or the route from Health Connect.
+        </p>
+        <p>
+          We use all of this only to show your activity, goals and progress to you in the app.
         </p>
         <p>
           We don&apos;t sell Health Connect data, use it for advertising, or share it with data brokers, insurers or lenders. You can disconnect at any
-          time in the app or in Health Connect, and the daily totals we saved are erased when you delete your account.
+          time in the app or in Health Connect, and the daily totals and workouts we saved are erased when you delete your account. You can also delete any single workout in Activity.
         </p>
       </LegalSection>
 
@@ -74,6 +83,8 @@ export default function PrivacyPolicyPage() {
           <li><strong>Photos and hosting:</strong> our hosting and image storage providers keep data for us.</li>
           <li><strong>AI features:</strong> when you use the AI coach, a meal scan or a payment screenshot check, the text or photo needed for it is sent to Google Gemini or Groq, or to the AI company you choose if you connect your own key. This happens only for people aged 18 and over. We never send your birth month to them. AI can be wrong, so every AI answer in the app has a &quot;Report this answer&quot; button.</li>
           <li><strong>Maps:</strong> MapTiler or OpenStreetMap supply map images, and so receive the area of the map being viewed.</li>
+          <li><strong>Food details and pictures:</strong> when you scan a barcode, our server looks the number up in Open Food Facts, without saying who asked. Pictures of dishes load straight from Wikimedia Commons, so Wikimedia sees your network address, as any website does.</li>
+          <li><strong>Apps you share to:</strong> when you share a picture of a run, you choose the app it goes to, such as Instagram. The start and finish of the route are left off that picture, and you can leave out the whole route.</li>
           <li><strong>The law:</strong> we share data if the law requires it.</li>
         </ul>
       </LegalSection>
@@ -101,7 +112,8 @@ export default function PrivacyPolicyPage() {
         </p>
         <p>
           On 29 December 2026 we explained more clearly how we handle documents, trainer messages, payment details owners add, Shop offers and reports
-          about AI answers.
+          about AI answers. On 31 December 2026 we added progress photos, workouts from a watch, importing from other apps, barcodes, food pictures and sharing
+          a run.
         </p>
       </LegalSection>
     </LegalPage>

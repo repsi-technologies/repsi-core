@@ -6,6 +6,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import 'activity_format.dart';
+import 'pace_insights.dart';
 
 /// Activities are private: no other person, and no gym, can open them.
 class OnlyYouNote extends StatelessWidget {
@@ -99,10 +100,12 @@ class SplitRow {
       );
 }
 
-/// Per-km table with a bar per split so the fastest stands out (shorter bar = faster).
+/// Per-km table with a coloured bar per split: orange and longer is fast, blue and shorter is slow.
+/// [before] holds the same kilometres from the last time on this route.
 class SplitsTable extends StatelessWidget {
-  const SplitsTable({super.key, required this.splits, this.showPace = true});
+  const SplitsTable({super.key, required this.splits, this.showPace = true, this.before = const []});
   final List<SplitRow> splits;
+  final List<SplitRow> before;
   final bool showPace;
 
   @override
@@ -112,6 +115,8 @@ class SplitsTable extends StatelessWidget {
     final full = splits.where((s) => s.distance >= 999).toList();
     final fastest = full.isEmpty ? null : full.map((s) => s.pace).reduce((a, b) => a < b ? a : b);
     final slowest = splits.map((s) => s.pace).reduce((a, b) => a > b ? a : b);
+    final last = {for (final s in before) if (s.distance >= 999 && s.pace > 0) s.index: s.pace};
+    final compare = showPace && last.isNotEmpty;
     final head = AppTypography.caption.copyWith(color: palette.textMuted, fontWeight: FontWeight.w600);
 
     return Column(
@@ -120,6 +125,7 @@ class SplitsTable extends StatelessWidget {
           SizedBox(width: 36, child: Text('KM', style: head)),
           SizedBox(width: 64, child: Text(showPace ? 'PACE' : 'KM/H', style: head)),
           const Expanded(child: SizedBox()),
+          if (compare) SizedBox(width: 60, child: Text('LAST', style: head, textAlign: TextAlign.right)),
           SizedBox(width: 56, child: Text('ELEV', style: head, textAlign: TextAlign.right)),
         ]),
         const SizedBox(height: 6),
@@ -148,17 +154,18 @@ class SplitsTable extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: FractionallySizedBox(
-                    widthFactor: slowest > 0 ? (s.pace / slowest).clamp(0.08, 1.0) : 0,
+                    widthFactor: paceBarWidth(s.pace, fastest ?? s.pace, slowest),
                     child: Container(
                       height: 10,
                       decoration: BoxDecoration(
-                        color: s.pace == fastest ? AppColors.primary : AppColors.primary.withValues(alpha: 0.35),
+                        color: paceColor(s.pace, fastest ?? s.pace, slowest),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
                   ),
                 ),
               ),
+              if (compare) SizedBox(width: 60, child: _change(context, s, last[s.index])),
               SizedBox(
                 width: 56,
                 child: Text(
@@ -172,6 +179,20 @@ class SplitsTable extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Seconds gained (−) or lost (+) on this kilometre since last time.
+Widget _change(BuildContext context, SplitRow s, int? before) {
+  final d = before == null || s.distance < 999 ? null : s.pace - before;
+  return Text(
+    d == null ? '–' : d == 0 ? '0 s' : '${d < 0 ? '−' : '+'}${d.abs()} s',
+    semanticsLabel: d == null ? 'No earlier time' : '${d.abs()} seconds ${d <= 0 ? 'faster' : 'slower'} than last time',
+    textAlign: TextAlign.right,
+    style: AppTypography.caption.copyWith(
+      color: d != null && d < 0 ? context.palette.success : context.palette.textSecondary,
+      fontWeight: d != null && d < 0 ? FontWeight.w700 : null,
+    ),
+  );
 }
 
 /// (cumulative metres, cumulative seconds, altitude) along the route.
@@ -235,6 +256,8 @@ class PaceChart extends StatelessWidget {
                 showTitles: true,
                 reservedSize: 22,
                 interval: spots.last.x > 10 ? 5 : 1,
+                // The last point is rarely a whole km, and its label would sit on top of the one before.
+                maxIncluded: false,
                 getTitlesWidget: (v, _) => Text('${v.toStringAsFixed(0)} km', style: AppTypography.caption.copyWith(fontSize: 10, color: palette.textMuted)),
               ),
             ),

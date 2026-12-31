@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
@@ -19,12 +20,14 @@ import '../../../app/theme/app_spacing.dart';
 class FoodThumb extends StatelessWidget {
   final String? emoji;
   final String? imageData;
+  final String? imageUrl;
   final double size;
-  const FoodThumb({super.key, this.emoji, this.imageData, this.size = 44});
+  const FoodThumb({super.key, this.emoji, this.imageData, this.imageUrl, this.size = 44});
 
   factory FoodThumb.of(Map<dynamic, dynamic> food, {double size = 44}) => FoodThumb(
         emoji: food['emoji']?.toString(),
         imageData: food['image_data']?.toString(),
+        imageUrl: food['image_url']?.toString(),
         size: size,
       );
 
@@ -39,6 +42,9 @@ class FoodThumb extends StatelessWidget {
     }
   }
 
+  /// Wikimedia keeps ready-made sizes; lists only need the small one.
+  static String small(String url) => url.contains('.wikimedia.org/') ? url.replaceFirst('/500px-', '/250px-') : url;
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -48,6 +54,14 @@ class FoodThumb extends StatelessWidget {
       return ClipRRect(
         borderRadius: radius,
         child: Image.memory(bytes, width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => _emojiTile(p, radius)),
+      );
+    }
+    if (imageUrl != null && imageUrl!.startsWith('https://')) {
+      return ClipRRect(
+        borderRadius: radius,
+        child: Image.network(small(imageUrl!), width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true,
+            frameBuilder: (_, child, frame, sync) => sync || frame != null ? child : _emojiTile(p, radius),
             errorBuilder: (_, __, ___) => _emojiTile(p, radius)),
       );
     }
@@ -64,6 +78,41 @@ class FoodThumb extends StatelessWidget {
         ),
         child: Text(emoji == null || emoji!.isEmpty ? '🍽️' : emoji!, style: TextStyle(fontSize: size * 0.52, height: 1.1)),
       );
+}
+
+/// The real dish, large, with the photographer's name: the licences ask for it.
+class FoodPhoto extends StatelessWidget {
+  const FoodPhoto({super.key, required this.url, required this.credit, this.source});
+  final String url;
+  final String credit;
+  final String? source;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Image.network(
+      url,
+      semanticLabel: '',
+      // No photo, no empty box: the sheet works the same without it.
+      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      frameBuilder: (_, child, frame, sync) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          child: SizedBox(
+            height: 170,
+            child: frame == null && !sync ? ColoredBox(color: p.surfaceSubtle) : FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: child),
+          ),
+        ),
+        InkWell(
+          onTap: source == null ? null : () => launchUrl(Uri.parse(source!), mode: LaunchMode.externalApplication),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text('Photo: $credit', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
+          ),
+        ),
+      ]),
+    );
+  }
 }
 
 /// A picked photo, ready to send: raw bytes plus its type.
@@ -457,6 +506,7 @@ NutritionTip? nutritionTipFor({
   required double fatTarget,
   required int waterMl,
   required int waterGoal,
+  List<Map> proteinIdeas = const [],
 }) {
   if (calories == 0) {
     return const NutritionTip('🍽️', 'Nothing logged yet', 'Snap your plate or search a dish to start today\'s diary.', AppColors.primary);
@@ -472,8 +522,8 @@ NutritionTip? nutritionTipFor({
     return const NutritionTip('💪', 'Protein goal hit!', 'Great work. Your muscles have what they need to recover today.', AppColors.success);
   }
   if (proteinTarget > 0 && protein < proteinTarget * dayShare * 0.7) {
-    return NutritionTip('🥚', 'Protein is low: $proteinLeft g to go',
-        'You\'re behind on protein. Add eggs, paneer, dal, chicken or curd to your next meal.', AppColors.accentAmber,
+    return NutritionTip('🥚', 'Protein: $proteinLeft g left',
+        proteinIdeasText(proteinIdeas) ?? 'You\'re behind on protein. Add eggs, paneer, dal, chicken or curd to your next meal.', AppColors.accentAmber,
         suggestProtein: true);
   }
   if (fatTarget > 0 && fat > fatTarget * 1.2) {
@@ -483,6 +533,13 @@ NutritionTip? nutritionTipFor({
     return const NutritionTip('💧', 'Drink some water', 'You\'re behind on water today. A glass now helps.', AppColors.water);
   }
   return NutritionTip('✅', 'On track', 'Calories and protein are where they should be. $proteinLeft g protein left today.', AppColors.success);
+}
+
+/// "4 eggs (25 g), or 100 g chicken breast (31 g)" from the API's ideas; null when there are none.
+String? proteinIdeasText(List<Map> ideas) {
+  if (ideas.isEmpty) return null;
+  final parts = [for (final i in ideas.take(3)) '${i['name']}, ${i['amount']} (${i['protein_g']} g)'];
+  return 'Any of these gets you there or close: ${parts.join(' · ')}.';
 }
 
 /// Card for a [NutritionTip]: slides in, and its emoji bounces to catch the eye.

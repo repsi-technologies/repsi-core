@@ -9,8 +9,10 @@ import '../../../app/theme/repsi_palette.dart';
 import '../providers/activity_providers.dart';
 import '../widgets/activity_format.dart';
 import '../widgets/activity_stats.dart';
+import '../widgets/share_cards.dart';
 import 'activity_history_view.dart';
 import 'personal_records_view.dart';
+import 'share_cards_view.dart';
 import '../../../app/theme/app_spacing.dart';
 
 const _sports = <(String, String)>[
@@ -138,6 +140,15 @@ class _ActivityProgressViewState extends ConsumerState<ActivityProgressView> {
           const SectionTitle('Average pace'),
           _PaceTrend(buckets: buckets, label: (s) => _bucketLabel(context, s)),
         ],
+        if (_period == 'month' && _recapIndex(buckets) != null) ...[
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => _shareRecap(context, buckets, _recapIndex(buckets)!),
+            icon: const Icon(LucideIcons.share2, size: 18),
+            label: Text('Share ${_bucketLabel(context, buckets[_recapIndex(buckets)!]['start'] as String, long: true)}'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          ),
+        ],
         const SectionTitle('Consistency'),
         Row(children: [
           Expanded(child: _Tile(icon: LucideIcons.flame, value: '${streak['current_weeks']}', label: 'week streak')),
@@ -177,6 +188,34 @@ class _ActivityProgressViewState extends ConsumerState<ActivityProgressView> {
       'month' => long ? loc.formatMonthYear(d) : loc.formatMonthYear(d).substring(0, 3),
       _ => '${d.year}',
     };
+  }
+
+  /// The tapped month, or the latest one with any distance in it.
+  int? _recapIndex(List<Map<String, dynamic>> buckets) {
+    bool has(int i) => (buckets[i]['distance_m'] as num) > 0;
+    if (_selected != null && _selected! < buckets.length) return has(_selected!) ? _selected : null;
+    for (var i = buckets.length - 1; i >= 0; i--) {
+      if (has(i)) return i;
+    }
+    return null;
+  }
+
+  void _shareRecap(BuildContext context, List<Map<String, dynamic>> buckets, int i) {
+    final one = buckets[i]['count'] == 1;
+    final noun = switch (_sport) { 'running' => 'run', 'cycling' => 'ride', 'walking' => 'walk', 'hiking' => 'hike', _ => 'session' };
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ShareCardsView(cards: [
+        ShareCard(
+          'Month',
+          MonthlyRecapCard(
+            month: _bucketLabel(context, buckets[i]['start'] as String, long: true),
+            noun: one ? noun : '${noun}s',
+            bucket: buckets[i],
+            before: i > 0 ? buckets[i - 1] : null,
+          ),
+        ),
+      ]),
+    ));
   }
 
   static String _hours(num seconds) {

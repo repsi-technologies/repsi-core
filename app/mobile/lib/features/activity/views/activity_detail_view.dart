@@ -1,3 +1,4 @@
+import '../../../core/api/api_time.dart';
 import '../../../core/providers/smooth_cache.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,8 @@ import '../widgets/activity_format.dart';
 import '../widgets/activity_map.dart';
 import '../providers/activity_providers.dart';
 import '../widgets/activity_stats.dart';
+import '../widgets/pace_insights.dart';
+import 'share_cards_view.dart';
 import 'personal_records_view.dart';
 import '../../../app/theme/app_spacing.dart';
 
@@ -125,11 +128,15 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
       for (final s in (a['splits'] as List? ?? const []))
         if (s is Map) SplitRow.fromJson(Map<String, dynamic>.from(s)),
     ];
+    final sameRoute = a['has_stream'] == true ? ref.watch(sameRouteProvider(_id)).valueOrNull : null;
+    final before = [
+      for (final s in ((sameRoute?['previous'] as Map?)?['splits'] as List? ?? const []).whereType<Map>()) SplitRow.fromJson(Map<String, dynamic>.from(s)),
+    ];
     final efforts = Map<String, dynamic>.from(a['best_efforts'] as Map? ?? const {});
     num? n(String k) => a[k] as num?;
     final distance = n('distance_meters');
     final moving = n('moving_seconds') ?? n('duration_seconds') ?? 0;
-    final started = DateTime.tryParse(a['started_at']?.toString() ?? '')?.toLocal();
+    final started = parseApiDateTime(a['started_at']);
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -137,6 +144,17 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
         backgroundColor: palette.background,
         title: Text(a['title']?.toString() ?? kind.label, style: AppTypography.heading.copyWith(color: palette.text)),
         actions: [
+          if (distance != null && distance > 0)
+            IconButton(
+              tooltip: 'Share',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => ActivityShareView(
+                  activity: a,
+                  route: [for (final s in segments) for (final p in s) (lat: p.latitude, lng: p.longitude)],
+                ),
+              )),
+              icon: const Icon(Icons.ios_share),
+            ),
           IconButton(tooltip: 'Edit', onPressed: _busy ? null : _rename, icon: const Icon(Icons.edit_outlined)),
           IconButton(tooltip: 'Delete', onPressed: _busy ? null : _delete, icon: Icon(Icons.delete_outline, color: palette.error)),
         ],
@@ -179,7 +197,15 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
                 Chip(label: Text('${effortLabel(e.key)}  ${formatClock(e.value as num)}'), backgroundColor: palette.primarySoft, side: BorderSide.none),
             ]),
           ],
-          if (splits.isNotEmpty) ...[const SectionTitle('Splits'), SplitsTable(splits: splits, showPace: pace)],
+          if (pace && (sameRoute?['count'] as num? ?? 0) > 0) ...[
+            const SectionTitle('On this route'),
+            SameRouteCard(data: sameRoute!, pace: n('avg_pace_sec_per_km')?.toInt() ?? 0),
+          ],
+          if (splits.isNotEmpty) ...[
+            const SectionTitle('Splits'),
+            if (pace) PaceCallouts(splits: splits),
+            SplitsTable(splits: splits, showPace: pace, before: before),
+          ],
           if (points.length > 10) ...[
             SectionTitle(pace ? 'Pace' : 'Speed'),
             PaceChart(points: points, showPace: pace),
@@ -212,7 +238,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
       alts = stream['altitudes'] as List? ?? const [];
     } else {
       final legacy = (a['metadata'] as Map?)?['route_points'] as List? ?? const [];
-      final start = DateTime.tryParse(a['started_at']?.toString() ?? '');
+      final start = parseApiDateTime(a['started_at']);
       pts = [
         for (final p in legacy)
           if (p is Map && p['lat'] is num && p['lng'] is num) (lat: (p['lat'] as num).toDouble(), lng: (p['lng'] as num).toDouble()),

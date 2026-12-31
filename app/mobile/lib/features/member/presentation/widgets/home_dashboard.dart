@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/api/api_time.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/repsi_palette.dart';
@@ -594,7 +595,7 @@ class _ActivityRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final kind = ActivityKind.fromApi(a['activity_type']?.toString() ?? '', sessionType: a['session_type']?.toString());
-    final started = DateTime.tryParse(a['started_at']?.toString() ?? '')?.toLocal();
+    final started = parseApiDateTime(a['started_at']);
     final dist = a['distance_meters'] as num?;
     final moving = ((a['moving_seconds'] ?? a['duration_seconds']) as num? ?? 0).toInt();
     final pace = a['avg_pace_sec_per_km'] as num?;
