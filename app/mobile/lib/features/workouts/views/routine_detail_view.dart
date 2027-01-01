@@ -13,6 +13,8 @@ import '../exercise_demo.dart';
 import '../exercise_search.dart';
 import '../routine_library.dart';
 import '../routines_data.dart';
+import '../start_workout.dart';
+import '../../../shared/widgets/repsi_button.dart';
 import '../../../app/theme/app_spacing.dart';
 
 /// One workout day ("Leg Day"): the exercises with last time's numbers filled in. Change what you
@@ -71,6 +73,15 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _startNow() async {
+    final r = _routine;
+    if (r == null) return;
+    if (_dirtyPlan) await _savePlan();
+    if (!mounted) return;
+    await runRoutine(context, r.copyWith(exercises: _values));
+    if (mounted) Navigator.pop(context);
   }
 
   Future<void> _addExercise() async {
@@ -242,7 +253,7 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
                     alignment: Alignment.centerLeft,
                     child: ActionChip(
                       avatar: const Icon(LucideIcons.calendar, size: 16, color: AppColors.primary),
-                      label: Text(isToday ? 'Logging for today' : 'Logging for ${DateFormat.MMMEd().format(_day)}'),
+                      label: Text(isToday ? 'Today' : DateFormat.MMMEd().format(_day)),
                       onPressed: _pickDay,
                     ),
                   ),
@@ -305,18 +316,28 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
             ? null
             : SafeArea(
                 minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: FilledButton.icon(
-                  onPressed: _saving || _values.isEmpty ? null : _markDone,
-                  icon: _saving
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(LucideIcons.circleCheck, size: 20),
-                  label: Text('Mark ${r.name} done'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(54),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusButton)),
-                    textStyle: AppTypography.button.copyWith(fontWeight: FontWeight.w800, fontSize: 16),
+                child: Row(children: [
+                  Expanded(
+                    child: RepsiButton(
+                      text: 'Already done',
+                      variant: isToday ? RepsiButtonVariant.outline : RepsiButtonVariant.primary,
+                      isFullWidth: true,
+                      isLoading: _saving,
+                      onPressed: _saving || _values.isEmpty ? null : _markDone,
+                    ),
                   ),
-                ),
+                  if (isToday) ...[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: RepsiButton(
+                        text: 'Start',
+                        isFullWidth: true,
+                        leadingIcon: const Icon(LucideIcons.play, size: 18),
+                        onPressed: _saving || _values.isEmpty ? null : _startNow,
+                      ),
+                    ),
+                  ],
+                ]),
               ),
       ),
     );

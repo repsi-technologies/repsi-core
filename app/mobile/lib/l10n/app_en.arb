@@ -2013,7 +2013,7 @@
   "setDone": "Set done",
   "skipRest": "Skip rest",
   "endWorkoutTitle": "End this workout?",
-  "endWorkoutBody": "Your progress in this session won't be kept.",
+  "endWorkoutBody": "The sets you finished are saved.",
   "keepGoing": "Keep going",
   "endWorkout": "End workout",
   "workoutCompleteTitle": "Workout complete!",

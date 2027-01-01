@@ -144,6 +144,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
   Timer? _draftTimer;
   Timer? _nameTimer;
   final DateTime _sessionStartedAt = DateTime.now();
+  late DateTime _day = DateUtils.dateOnly(_sessionStartedAt);
 
   @override
   void initState() {
@@ -453,7 +454,9 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
       'calories_kcal': estCalories,
       if (loggedSets.isNotEmpty) 'sets': loggedSets,
       if (_notesCtrl.text.trim().isNotEmpty) 'notes': _notesCtrl.text.trim(),
-      'started_at': _sessionStartedAt.toUtc().toIso8601String(),
+      // An older day is saved at 6 in the evening; the time of day isn't known.
+      'started_at': (DateUtils.isSameDay(_day, _sessionStartedAt) ? _sessionStartedAt : DateTime(_day.year, _day.month, _day.day, 18)).toUtc().toIso8601String(),
+      'performed_on': DateFormat('yyyy-MM-dd').format(_day),
       'client_ref': 'act-${DateTime.now().microsecondsSinceEpoch}',
     };
 
@@ -478,12 +481,12 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
               Text('Est. calories burned: ${estCalories.round()} kcal'),
               if (insights.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                Text('Progressive Overload', style: AppTypography.labelLarge.copyWith(color: context.palette.primaryDark)),
+                Text('Better than last time', style: AppTypography.labelLarge.copyWith(color: context.palette.primaryDark)),
                 for (final line in insights) Text('• $line', style: AppTypography.bodySmall),
               ],
               const SizedBox(height: 8),
               Text(
-                syncedOnline ? 'Synced to your permanent workout history.' : 'Saved offline — will sync automatically.',
+                syncedOnline ? 'Saved to your history.' : 'Saved on this phone. It uploads when you are back online.',
                 style: AppTypography.caption,
               ),
             ],
@@ -497,7 +500,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save activity: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save it: $e')));
     }
   }
 
@@ -530,7 +533,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
       appBar: AppBar(
         backgroundColor: p.background,
         elevation: 0,
-        title: const Text('Log Workout'),
+        title: const Text('Add a workout'),
         actions: [
           if (_restRemaining > 0)
             Row(
@@ -553,7 +556,21 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.pageHorizontalPadding),
         children: [
-          Text('Activity Type', style: AppTypography.labelLarge.copyWith(color: p.textPrimary)),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(LucideIcons.calendar, size: 20, color: AppColors.primary),
+            title: Text(DateUtils.isSameDay(_day, DateTime.now()) ? 'Today' : DateFormat.MMMEd().format(_day),
+                style: AppTypography.labelLarge.copyWith(color: p.textPrimary)),
+            subtitle: const Text('When did you train?'),
+            trailing: const Text('Change'),
+            onTap: () async {
+              final now = DateTime.now();
+              final picked = await showDatePicker(context: context, initialDate: _day, firstDate: DateTime(now.year - 2), lastDate: now);
+              if (picked != null && mounted) setState(() => _day = picked);
+            },
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text('What did you do?', style: AppTypography.labelLarge.copyWith(color: p.textPrimary)),
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
             height: 44,
@@ -582,7 +599,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          RepsiTextField(label: 'Session Title', controller: _titleCtrl),
+          RepsiTextField(label: 'Name', controller: _titleCtrl),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
@@ -633,7 +650,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
           if (needsSessionType) ...[
             const SizedBox(height: AppSpacing.md),
             RepsiTextField(
-              label: _activityType == 'yoga' ? 'Yoga Style' : 'Session Focus / Sport',
+              label: _activityType == 'yoga' ? 'Yoga Style' : 'Which sport or class?',
               hintText: _activityType == 'yoga' ? 'Vinyasa, Hatha, Mobility' : 'Intervals, Badminton, Conditioning',
               controller: _sessionTypeCtrl,
             ),
@@ -646,7 +663,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
               spacing: 8,
               runSpacing: 4,
               children: [
-                Text('Exercises & Sets', style: AppTypography.headingSmall.copyWith(color: p.textPrimary)),
+                Text('Exercises', style: AppTypography.headingSmall.copyWith(color: p.textPrimary)),
                 TextButton.icon(
                   onPressed: () => _startRestTimer(90),
                   icon: const Icon(LucideIcons.timer, size: 15),
@@ -677,7 +694,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Previous session lookup',
+                          tooltip: 'Show last time',
                           onPressed: () => _loadPrevious(
                             _exercises[exIdx],
                             _exercises[exIdx].exerciseId ?? _exercises[exIdx].nameCtrl.text,
@@ -786,7 +803,7 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
                           });
                         },
                         icon: const Icon(LucideIcons.plus, size: 15),
-                        label: const Text('Add Set (Tap badge: W / WU / D / F)'),
+                        label: const Text('Add set'),
                       ),
                     ),
                   ],
@@ -797,12 +814,12 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
           const SizedBox(height: AppSpacing.md),
           RepsiTextField(
             label: 'Notes (Optional)',
-            hintText: 'How did the session feel?',
+            hintText: 'How did it feel?',
             controller: _notesCtrl,
           ),
           const SizedBox(height: AppSpacing.xxl),
           RepsiButton(
-            text: 'Finish & Save Workout',
+            text: 'Save workout',
             isFullWidth: true,
             size: RepsiButtonSize.large,
             isLoading: _saving,

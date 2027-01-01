@@ -3554,7 +3554,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endWorkoutTitle => 'End this workout?';
 
   @override
-  String get endWorkoutBody => 'Your progress in this session won\'t be kept.';
+  String get endWorkoutBody => 'The sets you finished are saved.';
 
   @override
   String get keepGoing => 'Keep going';

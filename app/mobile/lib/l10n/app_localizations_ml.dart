@@ -3576,7 +3576,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get endWorkoutTitle => 'ഈ വർക്ക്ഔട്ട് അവസാനിപ്പിക്കണോ?';
 
   @override
-  String get endWorkoutBody => 'ഈ സെഷനിലെ പുരോഗതി സൂക്ഷിക്കില്ല.';
+  String get endWorkoutBody => 'നിങ്ങൾ പൂർത്തിയാക്കിയ സെറ്റുകൾ സേവ് ചെയ്യും.';
 
   @override
   String get keepGoing => 'തുടരുക';

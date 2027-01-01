@@ -3540,7 +3540,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get endWorkoutTitle => 'यह वर्कआउट खत्म करें?';
 
   @override
-  String get endWorkoutBody => 'इस सेशन की प्रगति सेव नहीं होगी।';
+  String get endWorkoutBody => 'आपके पूरे किए गए सेट सेव हो जाएँगे।';
 
   @override
   String get keepGoing => 'जारी रखें';

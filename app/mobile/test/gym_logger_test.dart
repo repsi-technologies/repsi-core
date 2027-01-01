@@ -23,8 +23,8 @@ void main() {
   }
 
   Future<void> save(WidgetTester t) async {
-    await t.scrollUntilVisible(find.text('Finish & Save Workout'), 300, scrollable: find.byType(Scrollable).first);
-    await t.tap(find.text('Finish & Save Workout'));
+    await t.scrollUntilVisible(find.text('Save workout'), 300, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Save workout'));
     await step(t);
   }
 

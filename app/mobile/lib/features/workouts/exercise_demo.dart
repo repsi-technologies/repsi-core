@@ -7,6 +7,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../app/theme/repsi_palette.dart';
 import 'exercise_guides.g.dart';
+import 'home_guides.dart';
 import '../../app/theme/app_spacing.dart';
 
 /// Start/end photos come from free-exercise-db (public domain) through jsDelivr's CDN, which
@@ -16,7 +17,7 @@ const _cdn = 'https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercise
 String exerciseFrameUrl(String mediaId, int frame) => '$_cdn/$mediaId/$frame.jpg';
 
 final Map<String, ExerciseGuide> _byLower = {
-  for (final e in exerciseGuides.entries) e.key.toLowerCase(): e.value,
+  for (final e in {...exerciseGuides, ...homeGuides}.entries) e.key.toLowerCase(): e.value,
 };
 
 /// The guide for a library exercise, matched case-insensitively. Custom exercises have none.

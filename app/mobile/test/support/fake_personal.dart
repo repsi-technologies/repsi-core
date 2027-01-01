@@ -30,13 +30,16 @@ class FakePersonalRepo extends PersonalRepository {
   final activities = <Map<String, dynamic>>[];
   final measurements = <Map<String, dynamic>>[];
   final calls = <(String, Object?)>[];
+  Map<String, dynamic> profile = {};
+  List<Map<String, dynamic>> plans = [];
+  List<Map<String, dynamic>> recent = [];
   Map<String, dynamic> physique = {'eligibility': 'ok', 'weight_kg': 72.0, 'goal': null};
   Uint8List photo = Uint8List(0);
 
   @override
-  Future<Map<String, dynamic>> fetchHome() async => {'profile': <String, dynamic>{}};
+  Future<Map<String, dynamic>> fetchHome() async => {'profile': profile};
   @override
-  Future<List<Map<String, dynamic>>> fetchPlans() async => [];
+  Future<List<Map<String, dynamic>>> fetchPlans() async => plans;
   @override
   Future<List<Map<String, dynamic>>> fetchActivities({int days = 90, String? activityType}) async => [];
   @override
@@ -54,7 +57,7 @@ class FakePersonalRepo extends PersonalRepository {
   @override
   Future<List<Map<String, dynamic>>> fetchMeals() async => [];
   @override
-  Future<List<Map<String, dynamic>>> fetchRecentFoods() async => [];
+  Future<List<Map<String, dynamic>>> fetchRecentFoods() async => recent;
   @override
   Future<List<Map<String, dynamic>>> searchFoods(
           {String? search, String? region, String? category, bool customOnly = false, String? sort, int? limit}) async =>
@@ -152,7 +155,7 @@ Future<void> snap(WidgetTester tester, String name) async {
   if (_shotDir == null) return;
   await tester.runAsync(() async {
     for (final e in find.byType(Image).evaluate()) {
-      await precacheImage((e.widget as Image).image, e);
+      await precacheImage((e.widget as Image).image, e, onError: (_, __) {}); // no network in tests
     }
   });
   await tester.pump(const Duration(milliseconds: 100));

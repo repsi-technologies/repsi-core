@@ -3594,7 +3594,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get endWorkoutTitle => 'இந்தப் பயிற்சியை முடிக்கவா?';
 
   @override
-  String get endWorkoutBody => 'இந்த அமர்வின் முன்னேற்றம் சேமிக்கப்படாது.';
+  String get endWorkoutBody => 'நீங்கள் முடித்த செட்கள் சேமிக்கப்படும்.';
 
   @override
   String get keepGoing => 'தொடருங்கள்';

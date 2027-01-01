@@ -6280,7 +6280,7 @@ abstract class AppLocalizations {
   /// No description provided for @endWorkoutBody.
   ///
   /// In en, this message translates to:
-  /// **'Your progress in this session won\'t be kept.'**
+  /// **'The sets you finished are saved.'**
   String get endWorkoutBody;
 
   /// No description provided for @keepGoing.

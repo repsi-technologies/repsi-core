@@ -1029,7 +1029,7 @@
   "setDone": "सेट पूरा",
   "skipRest": "आराम छोड़ें",
   "endWorkoutTitle": "यह वर्कआउट खत्म करें?",
-  "endWorkoutBody": "इस सेशन की प्रगति सेव नहीं होगी।",
+  "endWorkoutBody": "आपके पूरे किए गए सेट सेव हो जाएँगे।",
   "keepGoing": "जारी रखें",
   "endWorkout": "वर्कआउट खत्म करें",
   "workoutCompleteTitle": "वर्कआउट पूरा!",

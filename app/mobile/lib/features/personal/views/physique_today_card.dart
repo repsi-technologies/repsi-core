@@ -7,8 +7,8 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../shared/widgets/dash_widgets.dart';
 import '../../activity/engine/activity_kind.dart';
 import '../../activity/views/record_view.dart';
+import '../../workouts/start_workout.dart';
 import '../providers/physique_provider.dart';
-import 'activity_logger_view.dart';
 import 'physique_view.dart';
 
 /// Today's run and lift from the weekly plan, on the Activity tab. Without a goal it offers one.
@@ -61,7 +61,7 @@ class PhysiqueTodayCard extends ConsumerWidget {
             Icon(LucideIcons.chevronRight, size: 16, color: p.textMuted),
           ]),
           if (run != null) task(runLabels[run]!, runDone, 'Start run', () => open(const RecordView(initialKind: ActivityKind.run))),
-          if (lift != null) task(liftLabels[lift]!, liftDone, 'Start workout', () => open(ActivityLoggerView(initialTitle: '${liftLabels[lift]} workout'))),
+          if (lift != null) task(liftLabels[lift]!, liftDone, 'Start workout', () => startWorkout(context, ref).then((_) => ref.invalidate(physiqueProvider))),
           if (today['core'] == true)
             Padding(
               padding: const EdgeInsets.only(top: 10),
