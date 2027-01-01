@@ -36,12 +36,16 @@ class RepsiSideLink {
   /// Opens outside the app (the classic web dashboard): shown with an arrow so it's never a surprise.
   final bool external;
 
+  /// Work waiting there, shown beside the label.
+  final int count;
+
   const RepsiSideLink({
     required this.icon,
     required this.label,
     required this.onTap,
     this.group,
     this.external = false,
+    this.count = 0,
   });
 }
 
@@ -56,6 +60,9 @@ class WideNavConfig {
   final List<RepsiSideLink> links;
   final bool accountFooter;
 
+  /// The link whose page the shell itself is showing (its pages are routes, not pushed on top).
+  final String? selectedLink;
+
   const WideNavConfig({
     required this.owner,
     required this.hostContext,
@@ -64,6 +71,7 @@ class WideNavConfig {
     required this.onTap,
     required this.links,
     required this.accountFooter,
+    this.selectedLink,
   });
 }
 
@@ -100,6 +108,9 @@ class RepsiAdaptiveScaffold extends StatefulWidget {
   /// Extra sidebar shortcuts on wide screens.
   final List<RepsiSideLink> sideLinks;
 
+  /// Label of the shortcut whose page is in [body], for shells whose shortcuts are routes.
+  final String? selectedLink;
+
   /// Pages built for phones stay readable on a 1440px monitor: on wide screens the body is
   /// centred and capped at this width. Null lets dashboard pages use the full width.
   final double? maxBodyWidth;
@@ -117,6 +128,7 @@ class RepsiAdaptiveScaffold extends StatefulWidget {
     this.customItems,
     this.backgroundColor,
     this.sideLinks = const [],
+    this.selectedLink,
     this.maxBodyWidth,
     this.sidebarFooter,
   });
@@ -137,6 +149,7 @@ class _RepsiAdaptiveScaffoldState extends State<RepsiAdaptiveScaffold> {
         onTap: widget.onTap,
         links: widget.sideLinks,
         accountFooter: widget.sidebarFooter != null,
+        selectedLink: widget.selectedLink,
       );
     });
   }
@@ -274,7 +287,7 @@ class _RepsiWideNavFrameState extends State<RepsiWideNavFrame> {
           RepsiSideNav(
             items: cfg.items,
             currentIndex: onShell ? cfg.currentIndex : -1,
-            selectedLink: onShell ? null : _openedLink,
+            selectedLink: onShell ? cfg.selectedLink : _openedLink,
             onTap: (i) {
               _openedLink = null;
               _toShell(cfg);
@@ -290,6 +303,7 @@ class _RepsiWideNavFrameState extends State<RepsiWideNavFrame> {
                   label: l.label,
                   group: l.group,
                   external: l.external,
+                  count: l.count,
                   onTap: () {
                     if (!l.external) {
                       _toShell(cfg);
@@ -367,9 +381,10 @@ class RepsiSideNav extends StatelessWidget {
                     ]),
             ),
             Expanded(
-              child: ListView(
+              // Not a lazy list: the open page's link must exist to be scrolled to.
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-                children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   for (var i = 0; i < items.length; i++)
                     // "More" is a phone tab: on wide screens its pages are sidebar links.
                     if (items[i].inSidebar)
@@ -407,9 +422,10 @@ class RepsiSideNav extends StatelessWidget {
                       activeColor: active,
                       onTap: links[i].onTap,
                       external: links[i].external,
+                      count: links[i].count,
                     ),
                   ],
-                ],
+                ]),
               ),
             ),
             if (footer != null) ...[
@@ -438,6 +454,7 @@ class RepsiSideNav extends StatelessWidget {
     required Color activeColor,
     required VoidCallback onTap,
     bool external = false,
+    int count = 0,
   }) {
     final color = selected ? activeColor : AppColors.inkTextSecondary;
     final tile = Material(
@@ -467,6 +484,13 @@ class RepsiSideNav extends StatelessWidget {
                   ),
                 ),
                 if (external) const Icon(Icons.north_east_rounded, size: 14, color: AppColors.inkTextSecondary),
+                if (count > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                    decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppSpacing.radiusBadge)),
+                    child: Text(count > 99 ? '99+' : '$count',
+                        style: AppTypography.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.onPrimary)),
+                  ),
               ],
             ],
           ),
@@ -478,10 +502,48 @@ class RepsiSideNav extends StatelessWidget {
       child: Semantics(
         selected: selected,
         button: true,
-        label: external ? '$label (opens the web dashboard)' : label,
+        label: external
+            ? '$label (opens the web dashboard)'
+            : count > 0
+                ? '$label, $count waiting'
+                : label,
         excludeSemantics: true,
-        child: extended ? tile : Tooltip(message: label, child: tile),
+        child: _InView(open: selected, child: extended ? tile : Tooltip(message: label, child: tile)),
       ),
     );
   }
+}
+
+/// Scrolls a long menu so the open page's link is on screen.
+class _InView extends StatefulWidget {
+  const _InView({required this.open, required this.child});
+  final bool open;
+  final Widget child;
+  @override
+  State<_InView> createState() => _InViewState();
+}
+
+class _InViewState extends State<_InView> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.open) _show();
+  }
+
+  @override
+  void didUpdateWidget(_InView old) {
+    super.didUpdateWidget(old);
+    if (widget.open && !old.open) _show();
+  }
+
+  void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        // Each does nothing when the link is already past its own edge.
+        for (final edge in const [ScrollPositionAlignmentPolicy.keepVisibleAtEnd, ScrollPositionAlignmentPolicy.keepVisibleAtStart]) {
+          Scrollable.ensureVisible(context, alignmentPolicy: edge);
+        }
+      });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

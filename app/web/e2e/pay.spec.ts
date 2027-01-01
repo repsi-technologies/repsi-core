@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { API, apiToken, bearer, openAdmin, openPay, seed } from "./helpers";
+import { API, apiToken, bearer, openPay, seed } from "./helpers";
 
 const SHOTS = process.env.E2E_SHOTS;
 
@@ -145,29 +145,4 @@ test("when the provider takes no payments, the owner can email us the plan they 
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/pay-email.png` });
   await page.getByRole("radio", { name: "Basic" }).click(); // the offer belongs to the choice that was refused
   await expect(page.getByRole("link", { name: /Email us/ })).toHaveCount(0);
-});
-
-test("the super admin sees that payments are not working and can check again", async ({ page, request }) => {
-  await openAdmin(page, request);
-  await page.goto("/superadmin/health");
-  const payments = page.getByRole("main").filter({ hasText: "Online payments (Cashfree)" });
-  await expect(payments).toContainText("No keys"); // the e2e API has none
-  await page.getByRole("button", { name: "Check now" }).click();
-  await expect(payments).toContainText("CASHFREE_APP_ID or CASHFREE_SECRET_KEY is empty");
-
-  // What it says when Cashfree has the account switched off, and once it is on.
-  const reply = (working: boolean, reason: string | null) => ({
-    headers: { "access-control-allow-origin": "http://localhost:3000", "access-control-allow-credentials": "true" },
-    json: { configured: true, environment: "production", working, last_tried_at: "2027-01-01T07:38:00Z", reason, message: "Cashfree (production) opened a one-rupee payment page." },
-  });
-  let on = false;
-  await page.route("**/system/payments/check", (route) => route.request().method() === "OPTIONS" ? route.continue()
-    : route.fulfill(on ? reply(true, null) : reply(false, "Cashfree POST orders failed: HTTP 400 transactions are not enabled for your payment gateway account")));
-  await page.getByRole("button", { name: "Check now" }).click();
-  await expect(payments).toContainText("Cashfree has payments switched off for this account");
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/payments-off.png` });
-  on = true;
-  await page.getByRole("button", { name: "Check now" }).click();
-  await expect(payments).toContainText("Working");
-  await expect(payments).not.toContainText("switched off");
 });

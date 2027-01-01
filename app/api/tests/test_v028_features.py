@@ -1,5 +1,5 @@
-"""v0.2.8: section fees applied on join approval, reminders/export by section, payment proof reading
-with reviewer flags, and the super admin app→web sign-in handoff."""
+"""v0.2.8: section fees applied on join approval, reminders/export by section, and payment proof
+reading with reviewer flags."""
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -178,36 +178,3 @@ def test_proof_matching_has_no_flags_and_ai_failure_never_blocks(monkeypatch):
                     data={"invoice_id": inv2, "amount": "1500", "payment_method": "upi"},
                     files={"receipt_file": ("gpay.jpg", JPEG, "image/jpeg")})
     assert r.status_code == 201 and r.json()["proof_check"] is None, r.text
-
-
-# ─── Super admin handoff ───────────────────────────────────────────────
-
-
-def test_superadmin_handoff_signs_in_once():
-    admin = hdr(make_admin(root=True))
-    r = client.post(f"{API}/auth/handoff", headers=admin)
-    assert r.status_code == 200, r.text
-    code = r.json()["code"]
-    session = client.post(f"{API}/auth/handoff/consume", json={"code": code})
-    assert session.status_code == 200, session.text
-    assert session.json()["role"] == "SUPER_ADMIN" and session.json()["access_token"]
-    again = client.post(f"{API}/auth/handoff/consume", json={"code": code})
-    assert again.status_code == 401
-    assert client.post(f"{API}/auth/handoff/consume", json={"code": "not-a-real-code"}).status_code == 401
-
-
-def test_handoff_refused_for_gym_users_and_expires():
-    from app.models.auth import LoginHandoffToken
-
-    gym = make_gym("Handoff Gym")
-    assert client.post(f"{API}/auth/handoff", headers=gym.headers["OWNER"]).status_code == 403
-    admin = hdr(make_admin(root=True))
-    code = client.post(f"{API}/auth/handoff", headers=admin).json()["code"]
-    db = TestingSessionLocal()
-    try:
-        for row in db.query(LoginHandoffToken).filter(LoginHandoffToken.used_at.is_(None)).all():
-            row.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
-        db.commit()
-    finally:
-        db.close()
-    assert client.post(f"{API}/auth/handoff/consume", json={"code": code}).status_code == 401

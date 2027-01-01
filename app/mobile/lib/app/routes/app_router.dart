@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../shared/navigation/repsi_adaptive_scaffold.dart';
 import '../../features/settings/settings_view.dart';
+import '../../features/admin/admin_routes.dart';
 import '../../features/admin/views/admin_shell_view.dart';
 import '../../features/ai/views/ai_insights_view.dart';
 import '../../features/ai/views/ai_workout_coach_view.dart';
@@ -107,7 +108,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           location == RouteNames.onboarding) {
         if (needsSetup) return home;
         final from = RouteNames.returnTo(state.uri);
-        if (from != null) takeReturnTo();
+        // The sign-in page moves on by itself a moment later (goAfterSignIn) and needs the page too.
+        if (from != null && location != RouteNames.login) takeReturnTo();
         return from ?? home;
       }
 
@@ -346,13 +348,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           child: const TrainerShellView(),
         ),
       ),
-      GoRoute(
-        path: RouteNames.adminDashboard,
-        pageBuilder: (context, state) => buildRepsiPageTransition(
+      // The platform team's pages: one frame (menu, search), an address for every page.
+      GoRoute(path: '/admin', redirect: (_, state) => state.uri.path == '/admin' ? RouteNames.adminDashboard : null),
+      ShellRoute(
+        pageBuilder: (context, state, child) => buildRepsiPageTransition(
           context: context,
           state: state,
-          child: const AdminShellView(),
+          child: AdminShellView(page: state.uri.pathSegments.elementAtOrNull(1) ?? '', child: child),
         ),
+        routes: [
+          GoRoute(
+            path: '/admin/:page',
+            pageBuilder: (context, state) => adminPageOf(state, state.pathParameters['page']!),
+            routes: [
+              GoRoute(
+                path: ':item',
+                pageBuilder: (context, state) => adminPageOf(state, state.pathParameters['page']!, item: state.pathParameters['item']),
+              ),
+            ],
+          ),
+        ],
       ),
 
       // Check-in shortcut

@@ -61,6 +61,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Page totals of long lists. A browser hides them from my.repsi.app unless they are named here.
+    expose_headers=["X-Total-Count", "X-Group-Counts"],
 )
 
 # Request IDs, access log, secure headers, body-size cap (outermost, so it wraps CORS responses too)

@@ -1,8 +1,11 @@
-import path from "path";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
-import { API, apiToken, bearer, openAdmin, seed } from "./helpers";
+import { API, adminAuth } from "./helpers";
+
+// Posts, messages and notices are written and read in the app (my.repsi.app/admin); they show here.
 
 const SHOTS = process.env.E2E_SHOTS;
 const shot = async (page: Page, name: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
@@ -17,42 +20,34 @@ async function expectNotPublic(request: APIRequestContext) {
 }
 
 test("a post written in super admin shows on the blog, and leaves it when taken down", async ({ page, request }) => {
-  await openAdmin(page, request);
-  await page.goto("/superadmin/blog");
-  await page.getByRole("link", { name: "Write a post" }).first().click();
+  const admin = await adminAuth(request);
+  const photo = await request.post(`${API}/superadmin/blog/images`, {
+    ...admin, multipart: { file: { name: "class.webp", mimeType: "image/webp", buffer: readFileSync(PHOTO) } },
+  });
+  expect([200, 201], await photo.text()).toContain(photo.status());
+  const post = {
+    title: "Five ways to fill quiet hours",
+    summary: "Ideas for the slow part of the day.",
+    body: "Start with the hours nobody books.\n\n## Offer a morning plan\n\n<script>window.hacked = 1</script> and [a bad link](javascript:alert(1))",
+    cover_url: (await photo.json()).url,
+  };
+  const made = await request.post(`${API}/superadmin/blog`, { ...admin, data: { ...post, status: "draft" } });
+  expect([200, 201], await made.text()).toContain(made.status());
+  const { id } = await made.json();
+  await expectNotPublic(request); // a draft is not public
+  const save = async (status: string) => {
+    const res = await request.put(`${API}/superadmin/blog/${id}`, { ...admin, data: { ...post, status } });
+    expect(res.status(), await res.text()).toBe(200);
+  };
 
-  await page.getByLabel("Title", { exact: true }).fill("Five ways to fill quiet hours");
-  const body = page.getByLabel("Post", { exact: true });
-  await body.fill("Start with the hours nobody books.\n\n");
-  await body.press("Control+End");
-  await page.getByRole("button", { name: "Heading" }).click();
-  await page.keyboard.type("Offer a morning plan");
-  await body.press("Control+End");
-  await page.keyboard.type("\n\n<script>window.hacked = 1</script> and [a bad link](javascript:alert(1))");
-  await page.getByLabel("Summary").fill("Ideas for the slow part of the day.");
-  await page.getByLabel("Choose a picture").last().setInputFiles(PHOTO);
-  await expect(page.getByRole("button", { name: "Remove" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Preview" }).click();
-  await expect(page.getByRole("heading", { name: "Offer a morning plan" })).toBeVisible();
-  await shot(page, "blog-editor");
-
-  // A draft is not public.
-  await page.getByRole("button", { name: "Save draft" }).click();
-  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
-  await expectNotPublic(request);
-
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
-  await expect(page.getByText("Live", { exact: true })).toBeVisible();
-  await shot(page, "blog-published");
-
+  await save("published");
   await page.goto("/blog");
-  await expect(page.getByText("Ideas for the slow part of the day.")).toBeVisible();
+  await expect(page.getByText(post.summary)).toBeVisible();
   const cover = page.locator("main img").first();
   await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await shot(page, "blog-public");
   await page.getByRole("link", { name: /Five ways to fill quiet hours/ }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Five ways to fill quiet hours" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: post.title })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Offer a morning plan" })).toBeVisible();
   await expect(page.getByText("<script>window.hacked = 1</script>")).toBeVisible(); // shown as words, never run
   expect(await page.evaluate(() => (window as { hacked?: number }).hacked)).toBeUndefined();
@@ -60,11 +55,7 @@ test("a post written in super admin shows on the blog, and leaves it when taken 
   await shot(page, "blog-post");
   expect(await (await request.get("/sitemap.xml")).text()).toContain("/blog/five-ways-to-fill-quiet-hours");
 
-  await page.goto("/superadmin/blog");
-  await page.getByRole("link", { name: "Five ways to fill quiet hours" }).click();
-  await page.getByRole("button", { name: "Take down" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Take down" }).click();
-  await expect(page.getByText("Draft", { exact: true })).toBeVisible();
+  await save("draft");
   await expectNotPublic(request);
 });
 
@@ -81,38 +72,14 @@ test("partner and job forms on the website reach the super admin inbox", async (
   await page.goto("/partners/portal");
   await expect(page).toHaveURL(/\/partners$/);
 
-  await openAdmin(page, request);
-  await page.goto("/superadmin/inbox");
-  await page.getByRole("button", { name: "Asha Rao" }).click();
-  await expect(page.getByText("I design booking apps for studios.")).toBeVisible();
-  await shot(page, "website-inbox");
-  await page.getByRole("button", { name: "Mark contacted" }).click();
-  await page.getByRole("tab", { name: /Contacted/ }).or(page.getByRole("button", { name: /^Contacted/ })).click();
-  await expect(page.getByRole("button", { name: "Asha Rao" })).toBeVisible();
+  const inbox = await (await request.get(`${API}/superadmin/inbox`, await adminAuth(request))).text();
+  expect(inbox).toContain("Asha Rao");
+  expect(inbox).toContain("I design booking apps for studios.");
 });
 
-test("home, gyms to call, quick jump and the website notice", async ({ page, request }) => {
-  const sent = await request.post(`${API}/site/messages`, { data: { kind: "partner", name: "Ravi Kumar", email: "ravi@example.com", subject: "Gym equipment dealer" } });
-  expect(sent.ok()).toBe(true);
-  await openAdmin(page, request);
-  await page.goto("/superadmin/overview");
-  await expect(page.getByRole("heading", { name: "Needs you" })).toBeVisible();
-  await expect(page.getByText("Loading")).toHaveCount(0);
-  await expect(page.getByText("New messages from the website")).toBeVisible();
-  await expect(page.getByText(/Ravi Kumar/)).toBeVisible();
-  await page.waitForLoadState("networkidle");
-  await shot(page, "admin-home");
-  await page.goto("/superadmin/gyms-to-call");
-  await expect(page.getByRole("heading", { name: "Gyms to call" })).toBeVisible();
-
-  await page.keyboard.press("Control+k");
-  await page.getByLabel("Search", { exact: true }).fill("write");
-  await shot(page, "admin-jump");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/superadmin\/blog\/new$/);
-
-  const admin = bearer(await apiToken(request, seed().accounts.superadmin));
-  const set = (values: object) => request.put(`${API}/superadmin/system/settings`, { headers: admin, data: { values } });
+test("a notice set by the super admin shows on the website until it is closed", async ({ page, request }) => {
+  const admin = await adminAuth(request);
+  const set = (values: object) => request.put(`${API}/superadmin/system/settings`, { ...admin, data: { values } });
   expect((await set({ announcement_active: true, system_announcement: "Repsi 1.4 is here" })).status()).toBe(200);
   await page.goto("/pricing");
   await expect(page.getByText("Repsi 1.4 is here")).toBeVisible();

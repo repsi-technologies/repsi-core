@@ -75,7 +75,6 @@ and no invented business names on a wall. Product pictures in `public/images/pro
   destructive, link. `loading` shows a spinner and disables it.
 - **Marketing** (`components/marketing/home-hero.tsx`): `CTA`, `CTA_QUIET`, `WRAP`, `H2`; `detail-page.tsx` is the shared
   layout for feature, solution, city and comparison pages.
-- **Super admin** (`components/superadmin/kit.tsx`): tables, dialogs and status chips. Dangerous actions ask for a reason.
 - **Dialogs** confirm money and destructive actions. **Empty states** say what to do next. **Tables** become cards below `md`.
 - **Customers' own sites** sit in `.gym-site`, which keeps each business's colours and the older type. Don't restyle them with ours.
 

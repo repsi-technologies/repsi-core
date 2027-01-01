@@ -119,8 +119,8 @@ class AuthSession(Base, TimestampMixin):
 
 
 class LoginHandoffToken(Base, TimestampMixin):
-    """Single-use, short-lived code that signs an app user into the website without a second sign-in
-    (e.g. the super admin control center opened from the app). Only the SHA-256 is stored."""
+    """No longer issued: signed a super admin into the control center while it was on the website. The
+    table stays because schema changes only add."""
     __tablename__ = "login_handoff_tokens"
 
     id = Column(String(64), primary_key=True, default=generate_uuid)

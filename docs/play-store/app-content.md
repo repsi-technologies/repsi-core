@@ -40,7 +40,7 @@ Fill it in again if activities ever become visible to other people, or if the Sh
 
 ## AI-written answers
 Google expects people to be able to report an AI answer inside the app. Every AI answer has a **Report this answer** button. Reports arrive in the
-control center under Support, and nobody at the person's gym sees them.
+control center (my.repsi.app/admin) under Support, and nobody at the person's gym sees them.
 
 **18 and over only.** The app is for 13 and over, but Google's Gemini API may not be used by, or in apps likely to be used by, people under 18. So:
 

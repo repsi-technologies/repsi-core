@@ -1,122 +1,235 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/repsi_palette.dart';
-import '../../../core/api/api_error.dart';
-import '../../../shared/widgets/repsi_avatar.dart';
-import '../../../shared/widgets/repsi_data_table.dart';
-import '../../../shared/widgets/repsi_error_state.dart';
 import '../../../shared/widgets/repsi_badge.dart';
-import '../../../core/web/classic_web.dart';
-import '../data/admin_api.dart';
-import 'admin_list_scaffold.dart';
+import '../data/admin_client.dart';
+import '../widgets/admin_kit.dart';
 
-/// Every account on the platform (`/superadmin/users`): a table on desktop, cards on phones.
-class AdminUsersView extends StatelessWidget {
-  const AdminUsersView({super.key});
-
+/// Every account on the platform.
+class AdminUsersView extends ConsumerStatefulWidget {
+  const AdminUsersView({super.key, this.search = ''});
+  final String search;
   @override
-  Widget build(BuildContext context) {
-    return AdminListScaffold(
-      title: 'Users',
-      subtitle: 'Owners, staff, trainers, members and independent users.',
-      searchHint: 'Search name, email or phone',
-      builder: (context, q) => _UsersTable(query: q),
-    );
-  }
+  ConsumerState<AdminUsersView> createState() => _AdminUsersViewState();
 }
 
-class _UsersTable extends ConsumerWidget {
-  final String query;
-  const _UsersTable({required this.query});
+class _AdminUsersViewState extends ConsumerState<AdminUsersView> with AdminScreen {
+  static const _limit = 25;
+  String _tab = 'directory';
+  late String _q = widget.search;
+  final _filters = {'role': '', 'status': '', 'mode': '', 'activity': '', 'sort': 'newest'};
+  int _offset = 0;
+  Set<String> _selected = {};
+  String _segment = '';
 
-  static String _role(Map<String, dynamic> u) {
-    if (u['is_superadmin'] == true) return 'Platform admin';
-    final r = '${u['role'] ?? ''}'.replaceAll('_', ' ').toLowerCase();
-    return r.isEmpty ? '—' : r[0].toUpperCase() + r.substring(1);
+  late final _users = query(() => api.page('/superadmin/accounts', {'q': _q, ..._filters, 'limit': _limit, 'offset': _offset}));
+  late final _segments = query(() => api.list('/superadmin/accounts/segments'));
+  late final _inSegment = query(() async => _segment.isEmpty
+      ? const <Json>[]
+      : asList((await api.map('/superadmin/accounts/segments', {'kind': _segment, 'limit': 100}))['items']));
+
+  void _filter(VoidCallback change) {
+    change();
+    _offset = 0;
+    _users.reload();
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.palette;
-    final users = ref.watch(adminUsersProvider(query));
-    final date = DateFormat.yMMMd();
-    Widget status(Map<String, dynamic> u) => RepsiBadge(
-          label: u['is_active'] == false ? 'Inactive' : 'Active',
-          variant: u['is_active'] == false ? RepsiBadgeVariant.neutral : RepsiBadgeVariant.success,
-        );
+  Widget _select(String key, String label, Map<String, String> options) =>
+      AdminSelect(label: label, value: _filters[key]!, options: options, onChanged: (v) => _filter(() => _filters[key] = v));
 
-    return users.when(
-      loading: () => const RepsiDataTable<Map<String, dynamic>>(columns: [], rows: [], rowId: _id, loading: true),
-      error: (e, _) => RepsiErrorState(
-        title: 'Couldn\'t load users',
-        message: e is ApiError ? e.message : 'Check your connection and try again.',
-        onRetry: () => ref.invalidate(adminUsersProvider(query)),
-      ),
-      data: (rows) => RepsiDataTable<Map<String, dynamic>>(
-        rows: rows,
-        rowId: _id,
-        // Details and actions (plan, lifetime free, suspend…) live in the web control center.
-        onRowTap: (row) => ClassicWeb.openAdmin('/users/${row['id']}', context),
-        empty: Text(query.isEmpty ? 'No users yet.' : 'No users match "$query".',
-            style: AppTypography.body.copyWith(color: p.textMuted)),
-        columns: [
-          RepsiColumn(
-            label: 'Name',
-            flex: 3,
-            cell: (c, u) => Row(children: [
-              RepsiAvatar(name: '${u['full_name']}', size: 30),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('${u['full_name']}', overflow: TextOverflow.ellipsis, style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text)),
-                    Text('${u['email']}', overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.textMuted)),
-                  ],
-                ),
-              ),
-            ]),
-          ),
-          RepsiColumn(label: 'Role', flex: 2, cell: (c, u) => Text(_role(u))),
-          RepsiColumn(label: 'Gym', flex: 2, cell: (c, u) => Text('${u['workspace_name'] ?? '—'}')),
-          RepsiColumn(label: 'Phone', flex: 2, cell: (c, u) => Text('${u['phone'] ?? '—'}')),
-          RepsiColumn(label: 'Status', cell: (c, u) => Align(alignment: Alignment.centerLeft, child: status(u))),
-          RepsiColumn(
-            label: 'Joined',
-            flex: 2,
-            cell: (c, u) => Text(DateTime.tryParse('${u['created_at']}') == null ? '—' : date.format(DateTime.parse('${u['created_at']}'))),
-          ),
+  void _export(String format) =>
+      export('/superadmin/accounts/export', {'q': _q, ..._filters, 'ids': _selected.join(','), 'format': format}, 'repsi-users.$format');
+
+  Future<void> _create() async {
+    String? temporary;
+    final ok = await ask(
+      'Add user',
+      fields: const [
+        AdminField('full_name', 'Full name', required: true),
+        AdminField('email', 'Email', type: AdminInput.email, required: true),
+        AdminField('account_type', 'Account type',
+            type: AdminInput.select, options: {'independent': 'Independent (personal fitness)', 'unassigned': 'No workspace yet'}),
+        AdminField('password', 'Password', type: AdminInput.password, hint: 'Leave empty to make a temporary password.'),
+      ],
+      submit: 'Create user',
+      done: 'User created',
+      onSubmit: (v) async {
+        final password = '${v['password']}';
+        final made = asJson(await api.post('/superadmin/accounts', {...v, 'password': password.isEmpty ? null : password}));
+        temporary = made['temporary_password'] as String?;
+        return null;
+      },
+    );
+    if (!ok || temporary == null || !mounted) return;
+    await showAdminModal<void>(
+      context,
+      (context) => AdminModalFrame(
+        title: 'Temporary password',
+        footer: [
+          AdminButton('Copy', icon: LucideIcons.copy, onPressed: () => Clipboard.setData(ClipboardData(text: temporary!))),
+          AdminButton('Done', primary: true, onPressed: () => Navigator.pop(context)),
         ],
-        mobileRowBuilder: (c, u) => Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.border))),
-          child: Row(
-            children: [
-              RepsiAvatar(name: '${u['full_name']}', size: 36),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${u['full_name']}', style: AppTypography.body.copyWith(fontWeight: FontWeight.w600, color: p.text)),
-                    Text(
-                      [_role(u), u['workspace_name']].where((e) => e != null).join(' · '),
-                      style: AppTypography.caption.copyWith(color: p.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-              status(u),
-            ],
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const AdminText('Share this with the user in a safe way. It is shown once and is not stored.'),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: context.palette.surfaceSecondary, borderRadius: BorderRadius.circular(AppSpacing.radiusDefault)),
+            child: SelectableText(temporary!, style: const TextStyle(fontSize: 18, fontFamily: 'monospace')),
           ),
-        ),
+        ]),
       ),
     );
   }
 
-  static String _id(Map<String, dynamic> u) => '${u['id']}';
+  Future<void> _bulk(bool suspend) async {
+    Json result = {};
+    final ids = _selected.toList();
+    final ok = await ask(
+      suspend ? 'Suspend ${ids.length} users?' : 'Reactivate ${ids.length} users?',
+      text: 'Each account is changed on its own. Anything that can\'t be changed is reported afterwards.',
+      fields: [AdminField.reason(required: suspend)],
+      submit: suspend ? 'Suspend users' : 'Reactivate users',
+      danger: suspend,
+      onSubmit: (v) async {
+        final reason = '${v['reason']}';
+        result = asJson(await api.post('/superadmin/accounts/bulk',
+            {'ids': ids, 'action': suspend ? 'suspend' : 'reactivate', 'reason': reason.isEmpty ? null : reason}));
+        return null;
+      },
+    );
+    if (!ok || !mounted) return;
+    final failed = asList(result['failed']);
+    failed.isEmpty
+        ? toast('${result['done']} users updated')
+        : toast('${result['done']} done, ${failed.length} failed: ${failed.first['error']}', error: true);
+    setState(() => _selected = {});
+  }
+
+  List<AdminColumn> get _columns => [
+        AdminColumn('User', (u) => AdminTwoLines(or(u['full_name'], 'No name'), '${u['email'] ?? u['phone'] ?? ''}'), flex: 3, kind: AdminCell.title),
+        AdminColumn('Role', (u) => AdminBadge(words(u['role']), tone: RepsiBadgeVariant.info)),
+        AdminColumn('Uses Repsi as', (u) => '${words(u['mode'])}${u['gym_name'] == null ? '' : ' · ${u['gym_name']}'}', from: 820),
+        AdminColumn('Plan', (u) => u['subscription_status'] == null ? null : AdminBadge.status(u['subscription_status']), from: 1000),
+        AdminColumn('Workouts', (u) => fmtNum(u['total_workouts']), width: 90, numeric: true, from: 1100),
+        AdminColumn('Last active', (u) => timeAgo(u['last_active'])),
+        AdminColumn('Joined', (u) => fmtDate(u['created_at']), from: 900),
+        AdminColumn('Status', (u) => AdminBadge.status(u['status']), width: 110, kind: AdminCell.status),
+      ];
+
+  @override
+  Widget build(BuildContext context) => AdminPage(
+        title: 'Users',
+        description: 'Every account on the platform. Open someone to see their profile, what happened and what you can do.',
+        onRefresh: _users.reload,
+        actions: [
+          if (can('analytics.export')) ...[
+            AdminTaskButton('CSV', icon: LucideIcons.download, onPressed: () async => _export('csv')),
+            AdminTaskButton('Excel', icon: LucideIcons.download, onPressed: () async => _export('xlsx')),
+          ],
+          if (can('users.write')) AdminButton('Add user', icon: LucideIcons.plus, primary: true, onPressed: _create),
+        ],
+        children: [
+          AdminTabs(
+              tabs: const [('directory', 'Everyone', null), ('segments', 'Groups to watch', null)],
+              value: _tab,
+              onChanged: (v) => setState(() => _tab = v)),
+          if (_tab == 'directory') ..._directory() else _groups(),
+        ],
+      );
+
+  List<Widget> _directory() => [
+        AdminFilters([
+          AdminSearchBox(hint: 'Name, email, phone or ID', initial: _q, onChanged: (v) => _filter(() => _q = v)),
+          _select('role', 'Role', {
+            '': 'All roles',
+            for (final r in const ['OWNER', 'ADMIN', 'MANAGER', 'TRAINER', 'STAFF', 'USER', 'INDIVIDUAL', 'SUPER_ADMIN']) r: words(r),
+          }),
+          _select('status', 'Status', const {'': 'Any status', 'active': 'Active', 'suspended': 'Suspended', 'blocked': 'Blocked', 'deleted': 'Deleted'}),
+          _select('mode', 'Uses Repsi as', const {'': 'Gym or individual', 'gym': 'Gym', 'individual': 'Individual'}),
+          _select('activity', 'Activity', const {
+            '': 'Any',
+            'active_7': 'Active last 7 days',
+            'active_30': 'Active last 30 days',
+            'inactive_7': 'Inactive 7+ days',
+            'inactive_30': 'Inactive 30+ days',
+            'inactive_90': 'Inactive 90+ days',
+            'never_active': 'Never active',
+          }),
+          _select('sort', 'Sort', const {'newest': 'Newest', 'oldest': 'Oldest', 'name': 'Name', 'last_active': 'Last active'}),
+        ]),
+        if (_selected.isNotEmpty && can('users.write'))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              AdminText('${_selected.length} selected', bold: true),
+              AdminButton('Suspend', onPressed: () => _bulk(true)),
+              AdminButton('Reactivate', onPressed: () => _bulk(false)),
+              AdminLink('Clear', onTap: () => setState(() => _selected = {})),
+            ]),
+          ),
+        AdminTable.paged(
+          _users,
+          limit: _limit,
+          offset: _offset,
+          onOffset: (o) {
+            _offset = o;
+            _users.reload();
+          },
+          empty: 'No users match',
+          onTap: (u) => context.go('/admin/users/${u['id']}'),
+          selected: _selected,
+          onSelect: can('users.write') ? (s) => setState(() => _selected = s) : null,
+          columns: _columns,
+        ),
+      ];
+
+  Widget _groups() => AdminSplit(
+        leftFlex: 2,
+        rightFlex: 5,
+        left: [
+          AdminPanel(
+            title: 'Groups',
+            child: AdminResult(
+              _segments,
+              (rows) => Column(children: [
+                for (final s in rows)
+                  ListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusDefault)),
+                    selected: _segment == s['kind'],
+                    selectedTileColor: context.palette.primarySoft,
+                    title: AdminText('${s['label']}'),
+                    trailing: AdminBadge(fmtNum(s['count'])),
+                    onTap: () {
+                      _segment = '${s['kind']}';
+                      _inSegment.data = null;
+                      _inSegment.reload();
+                    },
+                  ),
+              ]),
+            ),
+          ),
+        ],
+        right: [
+          if (_segment.isEmpty)
+            const AdminPanel(child: AdminEmpty('Choose a group to see who is in it', icon: LucideIcons.users))
+          else
+            AdminTable.of(
+              _inSegment,
+              empty: 'Nobody in this group',
+              onTap: (u) => context.go('/admin/users/${u['id']}'),
+              columns: [
+                for (final c in _columns)
+                  if (const {'User', 'Role', 'Last active'}.contains(c.label)) c,
+              ],
+            ),
+        ],
+      );
 }

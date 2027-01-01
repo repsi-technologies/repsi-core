@@ -82,13 +82,6 @@ export function DynamicPageTitle() {
       return;
     }
 
-    // SuperAdmin routes: /superadmin/...
-    if (segments[0] === "superadmin") {
-      const sub = segments[1] ? segments[1].charAt(0).toUpperCase() + segments[1].slice(1) : t("layout.overview");
-      document.title = t("layout.sub_superadmin_repsi", undefined, { sub });
-      return;
-    }
-
     // Workspace routes: /[workspace]/[feature]
     const subRoute = segments[1] || "dashboard";
     const titleName = FEATURE_TITLES[subRoute] || (subRoute.charAt(0).toUpperCase() + subRoute.slice(1).replace(/-/g, " "));

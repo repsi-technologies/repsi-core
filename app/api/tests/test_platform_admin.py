@@ -1,6 +1,6 @@
 """Super admin platform data is real (no invented numbers), workspace suspension is enforced, and caches invalidate."""
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from fastapi.testclient import TestClient
 
@@ -10,6 +10,7 @@ from app.core.security import create_access_token, get_password_hash
 from app.main import app
 from app.models.billing import GymSubscription, PaymentStatus, SubscriptionPayment, SubscriptionPlan
 from app.models.communication import NotificationDelivery
+from app.models.member import Member
 from app.models.system import Notification
 from app.models.user import User
 from app.services.billing import BillingService
@@ -210,3 +211,19 @@ def test_global_members_list_names_the_assigned_trainer():
     assert res.status_code == 200, res.text
     rows = [r for r in res.json() if r["name"].startswith(f"Coached{tag}")]
     assert rows and rows[0]["trainer_name"] == f"Coach {tag}"
+
+
+def test_member_list_says_how_many_there_are_to_the_app():
+    """The app is on my.repsi.app: a browser only shows it headers that CORS names."""
+    _, workspace_id, _ = owner("memtotal")
+    with TestingSessionLocal() as db:
+        db.add_all([Member(workspace_id=workspace_id, first_name=f"Total{i}", last_name="Count", phone=f"+9198{uuid.uuid4().int % 10**8:08d}",
+                           joined_date=date.today())
+                    for i in range(3)])
+        db.commit()
+    res = client.get(f"{API}/superadmin/members?gym_filter={workspace_id}&limit=2",
+                     headers={**superadmin_headers(), "Origin": "https://my.repsi.app"})
+    assert res.status_code == 200, res.text
+    assert len(res.json()) == 2 and res.headers["X-Total-Count"] == "3"
+    assert "X-Total-Count" in res.headers["access-control-expose-headers"]
+    assert "X-Group-Counts" in res.headers["access-control-expose-headers"]
