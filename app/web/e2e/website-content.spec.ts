@@ -89,3 +89,24 @@ test("a notice set by the super admin shows on the website until it is closed", 
   await expect(page.getByText("Repsi 1.4 is here")).toHaveCount(0);
   await set({ announcement_active: false });
 });
+
+test("the home page photo needs no scripts, is asked for first and is kept by the browser", async ({ browser, request }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const photos: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("hero-floor")) photos.push(r.url()); });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator('link[rel="preload"][href*="hero-floor"]')).toHaveCount(2);
+  // The busiest hour is the full height of the chart, and a blurred copy stands in until the photo arrives.
+  const busiest = page.locator(".hero-bar").nth(13);
+  await expect.poll(() => busiest.evaluate((e) => getComputedStyle(e).clipPath)).toMatch(/^inset\((0px|4%|calc\(0%|0%)/);
+  expect(await busiest.locator(".hero-photo").evaluate((e) => getComputedStyle(e).backgroundImage)).toContain("data:image/webp");
+  // A phone downloads the small copy only, once.
+  expect(photos.map((u) => u.split("/").pop())).toEqual(["hero-floor-small.avif"]);
+  await context.close();
+
+  const photo = await request.get("/images/gym/hero-floor-small.avif");
+  expect(photo.headers()["content-type"]).toBe("image/avif");
+  expect(photo.headers()["cache-control"]).toContain("max-age=86400");
+});

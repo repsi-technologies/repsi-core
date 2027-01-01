@@ -30,7 +30,7 @@ test -f "$DEST/index.html" || { echo "index.html missing from the zip"; exit 1; 
 # into index.html for the in-app "new version" check.
 BASE="/r/$STAMP/"
 python3 - "$DEST" "$STAMP" "$BASE" <<'PYFIX'
-import pathlib, sys
+import json, pathlib, sys
 dest, stamp, base = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 boot = dest / "flutter_bootstrap.js"
 b = boot.read_text()
@@ -41,9 +41,16 @@ boot.write_text(b)
 idx = dest / "index.html"
 h = idx.read_text()
 assert 'src="flutter_bootstrap.js"' in h, "index.html does not load flutter_bootstrap.js"
-h = h.replace('src="flutter_bootstrap.js"', f'src="{base}flutter_bootstrap.js"').replace("__REPSI_RELEASE__", stamp)
+h = h.replace('src="flutter_bootstrap.js"', f'src="{base}flutter_bootstrap.js"').replace("__REPSI_RELEASE__", stamp).replace("__REPSI_BASE__", base)
 idx.write_text(h)
 (dest / "release.txt").write_text(stamp + "\n")
+# Flutter downloads every font in this list before it shows anything. The icon package ships six
+# extra weights (1.4 MB); leave out the ones the app's code never names.
+fonts = dest / "assets" / "FontManifest.json"
+code = (dest / "main.dart.js").read_text(encoding="utf-8")
+kept = [f for f in json.loads(fonts.read_text(encoding="utf-8"))
+        if not f["family"].startswith("packages/lucide_icons_flutter/") or f'"{f["family"].split("/")[-1]}"' in code]
+fonts.write_text(json.dumps(kept))
 # Phones that installed an old build still run its offline-first service worker, which keeps
 # serving the old app from its cache. Browsers re-fetch this script on each visit; this version
 # deletes every cache, unregisters itself and reloads open tabs onto the current release.

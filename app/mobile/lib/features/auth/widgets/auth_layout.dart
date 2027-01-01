@@ -9,6 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/language_selector_sheet.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../core/responsive/responsive.dart';
+import '../../../shared/widgets/fade_in_photo.dart';
 import '../../../shared/widgets/repsi_white_logo.dart';
 import '../../../app/theme/repsi_palette.dart';
 
@@ -236,6 +237,7 @@ class AuthPhotoPanel extends StatelessWidget {
                 fit: BoxFit.cover,
                 alignment: compact ? Alignment(audience.at.x, -0.72) : audience.at,
                 excludeFromSemantics: true,
+                frameBuilder: fadeInPhoto,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),

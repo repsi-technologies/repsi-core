@@ -995,13 +995,14 @@ main h1.auth-title { font-size: clamp(2.5rem, 4vw, 3.25rem); line-height: 1; fon
   --k: var(--half);
   position: absolute; inset-block: 0; left: calc(var(--k) * 100cqw / var(--n)); width: calc(100cqw / var(--n) - var(--gap));
   overflow: hidden; background: #1D1D1D;
-  clip-path: inset(100% 0 0 0 round 4px 4px 0 0);
-  transition: clip-path 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--k) * 45ms);
+  clip-path: inset(calc(100% - var(--h)) 0 0 0 round 4px 4px 0 0);
+  animation: hero-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--k) * 30ms) backwards; /* starts with the page, not after its scripts */
 }
+@keyframes hero-grow { from { clip-path: inset(100% 0 0 0 round 4px 4px 0 0); } }
 .hero-bar:nth-child(odd) { display: none; } /* phones show every second hour */
-[data-grown="true"] .hero-bar { clip-path: inset(calc(100% - var(--h)) 0 0 0 round 4px 4px 0 0); }
 .hero-photo {
   position: absolute; bottom: 0; left: calc(var(--k) * -100cqw / var(--n)); width: 100cqw; height: 100cqh;
+  background-image: var(--photo-small), var(--photo-blur);
   background-size: 135cqw auto; background-position: -14cqw 22%; background-repeat: no-repeat; filter: brightness(0.7); transition: filter 0.25s;
 }
 .hero-bar::after {
@@ -1025,6 +1026,7 @@ main h1.auth-title { font-size: clamp(2.5rem, 4vw, 3.25rem); line-height: 1; fon
   .hero-bar:nth-child(odd) { display: block; }
   /* The photo starts a little in from the left and fades into the dark strips under the words. */
   .hero-photo {
+    background-image: var(--photo-large), var(--photo-blur);
     background-size: 86cqw auto; background-position: 14cqw 22%; background-repeat: no-repeat;
     mask-image: linear-gradient(90deg, transparent 14%, #000 46%);
   }
@@ -1032,5 +1034,6 @@ main h1.auth-title { font-size: clamp(2.5rem, 4vw, 3.25rem); line-height: 1; fon
 .hero-place { display: inline-block; animation: hero-place 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes hero-place { from { opacity: 0; transform: translateY(0.35em); } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-bar, .hero-photo { transition: none; }
+  .hero-bar { animation: none; }
+  .hero-photo { transition: none; }
 }
