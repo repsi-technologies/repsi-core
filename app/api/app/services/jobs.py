@@ -241,6 +241,12 @@ def platform_campaigns(db: Session) -> dict:
     return run_due_campaigns(db)
 
 
+def cost_checks(db: Session) -> dict:
+    """Fast2SMS wallet, cost and failed-code alerts, and erasing yesterday's visitor marks."""
+    from app.services.platform_costs import run_checks
+    return run_checks(db)
+
+
 JOBS: dict[str, Job] = {j.name: j for j in (    Job("dispatch_notifications", 1, dispatch_notifications, "Send queued email, WhatsApp, SMS and push messages."),
     Job("membership_transitions", 15, membership_transitions, "Start/resume scheduled freezes and expire ended memberships."),
     Job("membership_reminders", 60, membership_reminders, "Fee reminders: 7/3/1 days before, on the due date, the day after, and 3/7 days overdue."),
@@ -254,6 +260,7 @@ JOBS: dict[str, Job] = {j.name: j for j in (    Job("dispatch_notifications", 1,
     Job("saas_reconcile", 10, saas_reconcile, "Reconcile pending SaaS orders with Cashfree and expire stale ones."),
     Job("saas_lifecycle", 60, saas_lifecycle, "SaaS trial/grace/read-only transitions and 7/3/1-day renewal reminders."),
     Job("meta_leads", 1, meta_leads, "Add new Instagram and Facebook ad leads to the CRM."),
+    Job("cost_checks", 15, cost_checks, "Read the Fast2SMS wallet and warn super admins about low balance, AI spend and failed codes."),
     Job("platform_campaigns", 1, platform_campaigns, "Send scheduled super admin emails and notifications."),
 )}
 

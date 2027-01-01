@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { constructMetadata, getOrganizationSchema, getSoftwareAppSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
+import { SiteCounter } from "@/components/marketing/site-counter";
 import { SiteNotice } from "@/components/marketing/site-notice";
 import { WhatsAppCta } from "@/components/marketing/whatsapp-cta";
 
@@ -42,6 +43,7 @@ export default function MarketingLayout({
     <div className="marketing-root min-h-screen font-sans antialiased">
       <JsonLd data={orgSchema} />
       <JsonLd data={appSchema} />
+      <SiteCounter />
       <SiteNotice />
       {children}
       <WhatsAppCta />

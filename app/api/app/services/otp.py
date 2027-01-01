@@ -30,6 +30,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.phone import mask_phone
 from app.models.auth import EmailOtpChallenge, PhoneOtpChallenge
+from app.services import message_log
 
 logger = logging.getLogger(__name__)
 
@@ -360,6 +361,8 @@ class PhoneOtpService:
                     f"Please wait {cooldown_seconds} seconds before trying again."
                 )
                 headers = {"Retry-After": str(cooldown_seconds)}
+            message_log.record(self.db, "whatsapp", self.provider.name, "code",
+                               "unconfirmed" if exc.delivery_uncertain else "failed", exc.category)
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail=detail,
@@ -371,6 +374,8 @@ class PhoneOtpService:
             mask_phone(phone_e164),
             challenge.send_count,
         )
+        if self.provider.name != "test":
+            message_log.record(self.db, "whatsapp", self.provider.name, "code", "sent")
         return {
             "expires_in": settings.PHONE_OTP_EXPIRE_MINUTES * 60,
             "resend_in": max(60, settings.PHONE_OTP_RESEND_COOLDOWN_SECONDS),
@@ -502,20 +507,23 @@ class EmailOtpService:
         challenge.consumed_at = None
         self.db.flush()
 
+        from app.core.email import _smtp_configured, send_registration_otp
         try:
-            from app.core.email import send_registration_otp
             send_registration_otp(normalized_email, code)
         except HTTPException:
             self.db.rollback()
+            message_log.record_email(self.db, "code", False if _smtp_configured() else None)
             raise
         except Exception as exc:
             self.db.rollback()
             logger.error("Email OTP delivery failed for %s: %s", normalized_email, exc)
+            message_log.record_email(self.db, "code", False)
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="We couldn't send the email verification code right now. Please try again shortly.",
             )
         self.db.commit()
+        message_log.record_email(self.db, "code", True if _smtp_configured() else None)
         return {
             "expires_in": settings.OTP_EXPIRE_MINUTES * 60,
             "resend_in": settings.OTP_RESEND_COOLDOWN_SECONDS,

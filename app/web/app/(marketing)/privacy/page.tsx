@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="31 December 2026"
+      updated="1 January 2027"
       intro="Repsi is made by Repsi Technologies. Gyms use it to run their business, and anyone can use it to track their own fitness. This policy covers the Repsi apps, my.repsi.app and repsi.app."
     >
       <LegalSection title="What we collect">
@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
           <li><strong>History you bring in:</strong> if you import a Strava or MyFitnessPal export, the file is read on your phone. We save the activities, routes and meals you choose to bring in, not the file itself.</li>
           <li><strong>Gym business details:</strong> for owners, the gym&apos;s name, address, contact details, staff, plans and billing history. If you want members to pay you directly, also your UPI ID, payment QR code, payment phone number or bank account details.</li>
           <li><strong>Reports you send us:</strong> if you report an AI answer, we keep that answer, your reason and what you write, so our team can review it.</li>
-          <li><strong>Technical data:</strong> server logs and security records, such as sign-in times and network address, used to keep accounts safe. repsi.app may also measure page visits with Google Analytics.</li>
+          <li><strong>Technical data:</strong> server logs and security records, such as sign-in times and network address, used to keep accounts safe. On repsi.app we count page visits and button presses ourselves, without cookies. To tell visitors apart within one day we keep a scrambled code made from the network address and browser, and erase it the next day.</li>
         </ul>
       </LegalSection>
 

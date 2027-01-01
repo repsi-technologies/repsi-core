@@ -219,9 +219,16 @@ class Settings(BaseSettings):
     }
     # Spend cap for REPSI's shared AI per calendar month, estimated from token counts.
     AI_MONTHLY_BUDGET_INR: float = 500.0
-    AI_INPUT_USD_PER_MILLION: float = 0.10
-    AI_OUTPUT_USD_PER_MILLION: float = 0.40
-    AI_USD_TO_INR: float = 88.0
+    # US dollars per million tokens, [input, output], before tax. From https://ai.google.dev/gemini-api/docs/pricing
+    # on 1 January 2027; change them when GEMINI_MODEL or Google's prices change. Thinking counts as output.
+    AI_MODEL_PRICES: dict[str, tuple[float, float]] = {
+        "gemini-3.5-flash-lite": (0.30, 2.50),
+        "gemini-3.1-flash-lite": (0.25, 1.50),
+    }
+    # For a Gemini model that isn't in the list above.
+    AI_INPUT_USD_PER_MILLION: float = 0.30
+    AI_OUTPUT_USD_PER_MILLION: float = 2.50
+    AI_USD_TO_INR: float = 94.0
 
     # Hard cap on request bodies (largest upload is a 10 MB payment proof)
     MAX_REQUEST_BYTES: int = 12 * 1024 * 1024

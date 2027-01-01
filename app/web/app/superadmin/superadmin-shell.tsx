@@ -34,6 +34,7 @@ import {
   Newspaper,
   PhoneCall,
   UserRound,
+  Wallet,
 } from "lucide-react";
 import { logoutSession, getAuthUser, clearAuthCookie } from "@/lib/auth";
 import { repsiApi } from "@/lib/api";
@@ -72,6 +73,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
   ] },
   { title: "Numbers", items: [
     { name: "Analytics", href: "/superadmin/analytics", icon: BarChart3, perm: "analytics.read", words: "reports export charts" },
+    { name: "Costs and traffic", href: "/superadmin/costs", icon: Wallet, perm: "analytics.read", tasks: ["wallet_low", "ai_budget", "codes_failing"], words: "gemini spend fast2sms whatsapp otp messages visits clicks visitors profit money" },
     { name: "AI usage", href: "/superadmin/ai", icon: BrainCircuit, perm: "analytics.read" },
   ] },
   { title: "System", items: [

@@ -13,6 +13,9 @@ from app.models.base import TimestampMixin, generate_uuid
 
 # Statuses that spent a model call.
 BILLABLE_STATUSES = ("ok", "error", "invalid_output", "blocked")
+# Statuses whose tokens REPSI pays for. `retried` is an answer we threw away before asking the next model:
+# it costs money but doesn't use up anyone's allowance a second time.
+COST_STATUSES = BILLABLE_STATUSES + ("retried",)
 
 
 class AiUsageLog(Base, TimestampMixin):
@@ -28,7 +31,7 @@ class AiUsageLog(Base, TimestampMixin):
     user_id = Column(String(64), nullable=True)
     feature = Column(String(40), nullable=False)  # assistant | support | insights | report | workout
     # ok | cached | kb | rules | fallback | invalid_output | error | quota | disabled | blocked
-    # | age_unknown | age_minor
+    # | retried | age_unknown | age_minor
     status = Column(String(20), nullable=False)
     model = Column(String(60), nullable=True)
     input_tokens = Column(Integer, nullable=False, default=0)

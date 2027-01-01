@@ -105,11 +105,8 @@ def overview(db: Session, start: datetime, end: datetime) -> dict:
             SubscriptionPlan, SubscriptionPlan.id == GymSubscription.plan_id)
             .where(GymSubscription.status.in_(PAID))).all():
         mrr += platform_metrics.subscription_mrr(sub, plan)
-    revenue_total = db.scalar(select(func.coalesce(func.sum(SubscriptionPayment.amount), 0.0)).where(
-        SubscriptionPayment.status == PaymentStatus.SUCCESS)) or 0.0
-    revenue_range = db.scalar(select(func.coalesce(func.sum(SubscriptionPayment.amount), 0.0)).where(
-        SubscriptionPayment.status == PaymentStatus.SUCCESS, SubscriptionPayment.created_at >= start,
-        SubscriptionPayment.created_at < end)) or 0.0
+    revenue_total = platform_metrics.subscription_income(db, datetime(2000, 1, 1), now + timedelta(days=1))["inr"]
+    revenue_range = platform_metrics.subscription_income(db, start, end)["inr"]
 
     clicks_total = db.scalar(select(func.count(SponsoredOfferClick.id))) or 0
     clicks_range = db.scalar(select(func.count(SponsoredOfferClick.id)).where(
@@ -141,7 +138,7 @@ def overview(db: Session, start: datetime, end: datetime) -> dict:
             "cancelled": status_counts.get("cancelled", 0) + status_counts.get("canceled", 0),
             "by_status": status_counts,
         },
-        "revenue": {"total": round(float(revenue_total), 2), "in_range": round(float(revenue_range), 2),
+        "revenue": {"total": revenue_total, "in_range": revenue_range,
                     "mrr": round(mrr, 2), "currency": "INR"},
         "affiliate": {"clicks_total": clicks_total, "clicks_in_range": clicks_range,
                       "conversions": int(conversions or 0), "commission_total": round(float(commission or 0), 2)},

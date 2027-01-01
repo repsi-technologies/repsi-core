@@ -47,7 +47,7 @@ from app.schemas.auth import (
     UserResponse,
     VerifyRegisterOtpRequest,
 )
-from app.services import tool_access
+from app.services import message_log, tool_access
 from app.services.otp import PURPOSE_AUTH, PURPOSE_LINK, PhoneOtpService
 
 logger = logging.getLogger(__name__)
@@ -812,7 +812,7 @@ class AuthService:
         )
         self.db.commit()
         reset_url = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={raw}"
-        send_password_reset_email(user.email, user.full_name, reset_url)
+        message_log.record_email(self.db, "password_reset", send_password_reset_email(user.email, user.full_name, reset_url))
 
     def reset_password(self, raw_token: str, new_password: str) -> User:
         token_hash = hashlib.sha256(raw_token.strip().encode()).hexdigest()

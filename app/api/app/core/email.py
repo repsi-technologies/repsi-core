@@ -179,7 +179,8 @@ def send_registration_otp(email: str, otp: str) -> None:
 
 def send_gym_invitation(
     email: str, name: str, role: str, gym_name: str, invite_url: str
-) -> None:
+) -> bool | None:
+    """True once the mail server took it, False if it failed, None when email isn't set up."""
     role_label = ROLE_LABELS.get(role.lower(), "member")
     subject = f"Invitation to join {gym_name} as a {role_label.capitalize()}"
 
@@ -195,7 +196,7 @@ If you did not expect this invitation, you can safely ignore this email.
 
     if not _smtp_configured():
         _dev_print("Invitation", email, content)
-        return
+        return None
 
     message = EmailMessage()
     message["Subject"] = subject
@@ -210,11 +211,14 @@ If you did not expect this invitation, you can safely ignore this email.
             server.send_message(message)
     except (OSError, smtplib.SMTPException) as exc:
         logger.error("Failed to send invitation email to %s: %s", email, type(exc).__name__)
+        return False
+    return True
 
 
 def send_direct_credentials_email(
     email: str, name: str, role: str, gym_name: str, password: str, login_url: str
-) -> None:
+) -> bool | None:
+    """True once the mail server took it, False if it failed, None when email isn't set up."""
     role_label = ROLE_LABELS.get(role.lower(), "member")
     subject = f"Welcome to {gym_name} — Your Account Access"
 
@@ -231,7 +235,7 @@ If you ever need to set or update your password, use the 'Forgot Password' link 
 
     if not _smtp_configured():
         _dev_print("Welcome notification", email, content)
-        return
+        return None
 
     message = EmailMessage()
     message["Subject"] = subject
@@ -246,11 +250,14 @@ If you ever need to set or update your password, use the 'Forgot Password' link 
             server.send_message(message)
     except (OSError, smtplib.SMTPException) as exc:
         logger.error("Failed to send notification email to %s: %s", email, type(exc).__name__)
+        return False
+    return True
 
 
 def send_password_reset_email(
     email: str, name: str, reset_url: str
-) -> None:
+) -> bool | None:
+    """True once the mail server took it, False if it failed, None when email isn't set up."""
     subject = "Reset your REPSI account password"
     content = f"""Hello {name},
 
@@ -264,7 +271,7 @@ This link is valid for {settings.PASSWORD_RESET_EXPIRE_MINUTES} minutes. If you 
 
     if not _smtp_configured():
         _dev_print("Password reset", email, content)
-        return
+        return None
 
     message = EmailMessage()
     message["Subject"] = subject
@@ -279,6 +286,8 @@ This link is valid for {settings.PASSWORD_RESET_EXPIRE_MINUTES} minutes. If you 
             server.send_message(message)
     except (OSError, smtplib.SMTPException) as exc:
         logger.error("Failed to send password reset email to %s: %s", email, type(exc).__name__)
+        return False
+    return True
 
 
 

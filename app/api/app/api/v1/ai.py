@@ -285,27 +285,20 @@ def platform_ai_usage(
     billable = case((AiUsageLog.status.in_(BILLABLE_STATUSES), 1), else_=0)
 
     def summary(start):
-        row = db.query(
-            func.count(AiUsageLog.id), func.coalesce(func.sum(billable), 0),
-            func.coalesce(func.sum(AiUsageLog.input_tokens), 0), func.coalesce(func.sum(AiUsageLog.output_tokens), 0),
-        ).filter(AiUsageLog.created_at >= start).one()
-        return {"requests": row[0], "model_calls": int(row[1]), "input_tokens": int(row[2]), "output_tokens": int(row[3]),
-                "free_answers": row[0] - int(row[1]), "cost_inr": ai_core.estimate_cost_inr(int(row[2]), int(row[3]))}
+        # A retried answer belongs to a request that is already counted, so it adds cost but not a request.
+        row = db.query(func.count(AiUsageLog.id), func.coalesce(func.sum(billable), 0)).filter(
+            AiUsageLog.created_at >= start, AiUsageLog.status != "retried").one()
+        used = ai_core.cost_by(db, start).get(None, ai_core.NO_COST)
+        return {**used, "requests": row[0], "model_calls": int(row[1]), "free_answers": row[0] - int(row[1])}
 
     by_feature = [
         {"feature": f, "status": s, "count": c}
         for f, s, c in db.query(AiUsageLog.feature, AiUsageLog.status, func.count(AiUsageLog.id))
         .filter(AiUsageLog.created_at >= since).group_by(AiUsageLog.feature, AiUsageLog.status).all()
     ]
-    shared = AiUsageLog.status.in_(BILLABLE_STATUSES)  # REPSI's own key; a person's own key costs REPSI nothing
-    feature_cost = sorted((
-        {"feature": f, "model_calls": int(n), "input_tokens": int(i), "output_tokens": int(o),
-         "cost_inr": ai_core.estimate_cost_inr(int(i), int(o))}
-        for f, n, i, o in db.query(
-            AiUsageLog.feature, func.count(AiUsageLog.id),
-            func.coalesce(func.sum(AiUsageLog.input_tokens), 0), func.coalesce(func.sum(AiUsageLog.output_tokens), 0),
-        ).filter(AiUsageLog.created_at >= since, shared).group_by(AiUsageLog.feature).all()
-    ), key=lambda r: -r["cost_inr"])
+    # REPSI's own key only; a person's own key costs REPSI nothing.
+    feature_cost = sorted(({"feature": f, **used} for f, used in ai_core.cost_by(db, since, by=AiUsageLog.feature).items()),
+                          key=lambda r: -r["cost_inr"])
     failed = db.query(func.count(AiUsageLog.id)).filter(
         AiUsageLog.created_at >= since, AiUsageLog.status.in_(("error", "invalid_output", "blocked", "own_error"))).scalar() or 0
     by_mode = {
@@ -334,8 +327,8 @@ def platform_ai_usage(
             "free_monthly_credits": ai_core.credit_limits(db),
             "credit_labels": ai_core.CREDIT_LABELS,
             "monthly_budget_inr": ai_core.monthly_budget_inr(db),
-            "pricing": {"input_usd_per_million": settings.AI_INPUT_USD_PER_MILLION,
-                        "output_usd_per_million": settings.AI_OUTPUT_USD_PER_MILLION, "usd_to_inr": settings.AI_USD_TO_INR},
+            "pricing": {"input_usd_per_million": ai_core.model_price(settings.GEMINI_MODEL)[0],
+                        "output_usd_per_million": ai_core.model_price(settings.GEMINI_MODEL)[1], "usd_to_inr": settings.AI_USD_TO_INR},
         },
         "today": summary(today),
         "period": {"days": days, **summary(since)},

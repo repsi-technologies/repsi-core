@@ -14,6 +14,7 @@ from app.core.database import get_db
 from app.core.images import ImageUploadFailed, read_local_image, upload_image, validate_image
 from app.core.rate_limit import client_ip, enforce_rate_limit
 from app.models.site_content import BlogPost, SiteMessage
+from app.services import site_traffic
 from app.services.superadmin_rbac import AdminContext, audit, require
 
 router = APIRouter(tags=["Website content"])
@@ -123,6 +124,22 @@ def send_site_message(body: SiteMessageIn, request: Request, db: Session = Depen
     db.add(SiteMessage(**body.model_dump()))
     db.commit()
     return {"status": "received"}
+
+
+async def _raw(request: Request) -> bytes:
+    got = b""
+    async for part in request.stream():
+        got += part
+        if len(got) > site_traffic.MAX_BYTES:
+            break
+    return got
+
+
+@router.post("/site/event", status_code=204)
+def count_site_event(request: Request, raw: bytes = Depends(_raw), db: Session = Depends(get_db)):
+    """A page opened or a button pressed on repsi.app, as JSON in a plain-text body (that is what sendBeacon can send
+    to another address without asking first). Always 204: a visitor's browser has nothing to do about a failure."""
+    site_traffic.count(db, raw, client_ip(request), request.headers.get("user-agent", ""))
 
 
 # ─── Super admin: blog ────────────────────────────────────────────────────

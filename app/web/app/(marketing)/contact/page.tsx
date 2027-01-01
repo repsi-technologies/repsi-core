@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CTA, CTA_QUIET, WRAP } from "@/components/marketing/home-hero";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
+import { countPress } from "@/components/marketing/site-counter";
 import { useTranslation } from "@/lib/i18n";
 
 const FIELD = "mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--background)] px-4 py-3 text-base outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]";
@@ -25,6 +26,7 @@ export default function ContactPage() {
   const send = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const byEmail = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "email";
+    countPress("contact"); // a form, so the link counter doesn't see it
     if (byEmail) window.location.href = `mailto:contact@repsi.app?subject=${encodeURIComponent("Question about Repsi")}&body=${encodeURIComponent(text)}`;
     else window.open(`https://wa.me/918667783321?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   };

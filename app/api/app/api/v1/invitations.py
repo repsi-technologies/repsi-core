@@ -38,7 +38,7 @@ from app.models.personal import GymJoinRequest
 from app.models.trainer import Trainer, TrainerStatus
 from app.models.user import User, UserRole, Workspace, WorkspaceMember
 from app.schemas.auth import PASSWORD_MIN_LENGTH, Token
-from app.services import tool_access
+from app.services import message_log, tool_access
 from app.services.auth import UNUSABLE_PASSWORD, AuthService, normalize_email
 from app.services.billing import STAFF_LIMIT_ROLES
 from app.services.organization import OrganizationService
@@ -191,11 +191,11 @@ def _load_by_token(db: Session, token: str) -> GymInvitation:
     return inv
 
 
-def _send(inv: GymInvitation, workspace: Workspace, raw_token: str) -> None:
+def _send(db: Session, inv: GymInvitation, workspace: Workspace, raw_token: str) -> None:
     invite_url = f"{settings.FRONTEND_URL.rstrip('/')}/invite/accept?token={raw_token}"
-    send_gym_invitation(
+    message_log.record_email(db, "invitation", send_gym_invitation(
         email=inv.email, name=inv.name, role=inv.role.value, gym_name=workspace.name, invite_url=invite_url
-    )
+    ))
 
 
 @router.post("/", response_model=InvitationResponse, status_code=status.HTTP_201_CREATED)
@@ -249,7 +249,7 @@ def create_invitation(
     db.add(invitation)
     db.commit()
     db.refresh(invitation)
-    _send(invitation, workspace, raw_token)
+    _send(db, invitation, workspace, raw_token)
     return _to_response(invitation)
 
 
@@ -320,7 +320,7 @@ def resend_invitation(
     db.commit()
     db.refresh(inv)
     workspace = db.query(Workspace).filter(Workspace.id == inv.workspace_id).first()
-    _send(inv, workspace, raw_token)
+    _send(db, inv, workspace, raw_token)
     return _to_response(inv)
 
 
@@ -571,14 +571,14 @@ def direct_add_user(
 
     db.commit()
 
-    send_direct_credentials_email(
+    message_log.record_email(db, "welcome", send_direct_credentials_email(
         email=normalized_email,
         name=data.name.strip(),
         role=data.role.value,
         gym_name=workspace.name,
         password="",
         login_url=f"{settings.FRONTEND_URL.rstrip('/')}/login",
-    )
+    ))
 
     return {
         "status": "success",

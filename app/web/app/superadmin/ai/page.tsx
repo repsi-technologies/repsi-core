@@ -194,7 +194,7 @@ export default function SuperAdminAiPage() {
                 </tbody>
               </table>
             )}
-            <p className="text-xs text-[var(--text-muted)] mt-3">Estimated at ${usage.config.pricing.input_usd_per_million}/M input and ${usage.config.pricing.output_usd_per_million}/M output tokens, ₹{usage.config.pricing.usd_to_inr}/$. Check actual billing in Google AI Studio.</p>
+            <p className="text-xs text-[var(--text-muted)] mt-3">Estimated at ${usage.config.pricing.input_usd_per_million}/M input and ${usage.config.pricing.output_usd_per_million}/M output tokens, ₹{usage.config.pricing.usd_to_inr}/$. Before tax; backup models have their own prices. <a href="https://aistudio.google.com/spend" target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--primary-dark)] hover:underline">See Google&apos;s own bill</a></p>
           </section>
 
           <div className="grid gap-6 lg:grid-cols-2">

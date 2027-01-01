@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.rate_limit import enforce_rate_limit
 from app.middleware.tenant import TenantContext, get_current_tenant
 from app.models.billing import GymSubscription, PaymentStatus, SubscriptionPayment
 from app.models.finance import Payment
@@ -32,7 +33,7 @@ from app.models.site_content import SiteMessage
 from app.models.support import SupportTicket
 from app.models.trainer import Trainer
 from app.models.user import User, UserRole, Workspace, WorkspaceMember
-from app.services import lifetime_free, payment_check
+from app.services import fast2sms, lifetime_free, payment_check, platform_costs
 from app.services import platform_analytics as pa
 from app.services import platform_metrics
 from app.services import superadmin_rbac as rbac
@@ -108,7 +109,56 @@ def tasks(ctx: AdminContext = Depends(require("overview.read")), db: Session = D
                       .order_by(SiteMessage.created_at).limit(5)).all()
     add("site_messages", "New messages from the website", new_n, "/superadmin/inbox", "support.read",
         [{"id": i, "title": f"{n}: {s}" if s else n} for i, n, s in news], "high" if new_n else "normal")
+    for a in platform_costs.alerts(db):
+        add(a["key"], a["title"], 1, platform_costs.PAGE, "analytics.read", [{"id": a["key"], "title": a["detail"]}], a["severity"])
     return {"tasks": out, "total": sum(t["count"] for t in out)}
+
+
+# ─── Costs and traffic ────────────────────────────────────────────────────
+
+@router.get("/costs")
+def costs(start: Optional[str] = None, end: Optional[str] = None, ctx: AdminContext = Depends(require("analytics.read")),
+          db: Session = Depends(get_db)):
+    """Gemini, Fast2SMS, messages and repsi.app visits. Money received is left out without billing.read."""
+    s, e = pa.window(start, end, 30)
+    if (e - s).days > 366:
+        raise HTTPException(status_code=422, detail="Choose a year or less.")
+    return platform_costs.report(db, s, e, ctx.has("billing.read"))
+
+
+@router.get("/costs/summary")
+def costs_summary(start: Optional[str] = None, end: Optional[str] = None, ctx: AdminContext = Depends(require("analytics.read")),
+                  db: Session = Depends(get_db)):
+    s, e = pa.window(start, end, 30)
+    return platform_costs.summary(db, s, e)
+
+
+@router.post("/costs/wallet")
+def check_wallet(ctx: AdminContext = Depends(require("analytics.read")), db: Session = Depends(get_db)):
+    """Asks Fast2SMS for the balance now."""
+    enforce_rate_limit(f"wallet-check:{ctx.id}", 6, 60)
+    return fast2sms.wallet(db, force=True)
+
+
+class CostSettings(BaseModel):
+    # Only the keys sent change; null clears the rate, so the cost comes from the wallet again.
+    rate_inr: Optional[float] = Field(default=None, ge=0, le=100)
+    low_balance_inr: Optional[float] = Field(default=None, ge=0, le=1_000_000)
+
+
+@router.put("/costs/settings")
+def put_cost_settings(body: CostSettings, ctx: AdminContext = Depends(require("settings.write")), db: Session = Depends(get_db)):
+    now = lambda: {"rate_inr": platform_costs.rate_inr(db), "low_balance_inr": platform_costs.low_balance_inr(db)}  # noqa: E731
+    before = now()
+    for field, key in (("rate_inr", platform_costs.RATE), ("low_balance_inr", platform_costs.LOW_BALANCE)):
+        if field in body.model_fields_set:
+            value = getattr(body, field)
+            platform_costs.put(db, key, None if value is None else str(value), ctx.id)
+    db.flush()
+    after = now()
+    audit(db, ctx, "SETTINGS_CHANGED", resource_type="settings", before=before, after=after)
+    db.commit()
+    return after
 
 
 @router.get("/gyms-to-call")
@@ -574,6 +624,8 @@ def _integration_status() -> list[dict]:
         item("Email (SMTP)", settings.SMTP_USER and settings.SMTP_PASSWORD and settings.EMAIL_FROM, f"Sending via {settings.SMTP_HOST} as {settings.EMAIL_FROM}"),
         item("Push notifications (FCM)", push_configured(), f"Project {settings.FCM_PROJECT_ID}"),
         item("SMS", sms_configured(), f"Provider {settings.SMS_PROVIDER}"),
+        item("WhatsApp codes (Fast2SMS)", settings.FAST2SMS_API_KEY, "API key is set"),
+        item("AI (Gemini)", settings.GEMINI_API_KEY, f"Model {settings.GEMINI_MODEL}"),
         item("WhatsApp (AiSensy)", settings.AISENSY_API_KEY, "API key is set"),
         item("Cashfree payments", settings.CASHFREE_APP_ID and settings.CASHFREE_SECRET_KEY, f"Environment {settings.CASHFREE_ENV}"),
         item("Google sign-in", settings.GOOGLE_CLIENT_ID, "Client id is set"),

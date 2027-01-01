@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.rate_limit import enforce_rate_limit
-from app.models.ai import BILLABLE_STATUSES, AiPlatformSetting, AiResponseCache, AiUsageLog
+from app.models.ai import BILLABLE_STATUSES, COST_STATUSES, AiPlatformSetting, AiResponseCache, AiUsageLog
 
 logger = logging.getLogger(__name__)
 
@@ -64,9 +64,10 @@ _MD = re.compile(r"(\*\*|__|`{1,3}|^#{1,6}\s)", re.M)
 
 
 class AiUnavailable(Exception):
-    def __init__(self, status: str, message: str):
+    def __init__(self, status: str, message: str, usage: Optional[dict] = None):
         super().__init__(message)
         self.status = status
+        self.usage = usage or {}  # tokens the provider still charges for
 
 
 @dataclass
@@ -242,17 +243,54 @@ def monthly_budget_inr(db: Session) -> float:
     return float(value) if isinstance(value, (int, float)) and value >= 0 else settings.AI_MONTHLY_BUDGET_INR
 
 
-def estimate_cost_inr(input_tokens: int, output_tokens: int) -> float:
-    usd = (input_tokens * settings.AI_INPUT_USD_PER_MILLION + output_tokens * settings.AI_OUTPUT_USD_PER_MILLION) / 1e6
-    return round(usd * settings.AI_USD_TO_INR, 2)
+def model_price(model: Optional[str]) -> tuple[float, float]:
+    """US dollars per million tokens (input, output). The backup providers ("groq:...") are used on their free plans."""
+    if model and ":" in model:
+        return 0.0, 0.0
+    return settings.AI_MODEL_PRICES.get(model or "", (settings.AI_INPUT_USD_PER_MILLION, settings.AI_OUTPUT_USD_PER_MILLION))
+
+
+def _cost_inr(input_tokens: int, output_tokens: int, model: Optional[str]) -> float:
+    per_in, per_out = model_price(model)
+    return (input_tokens * per_in + output_tokens * per_out) / 1e6 * settings.AI_USD_TO_INR
+
+
+def estimate_cost_inr(input_tokens: int, output_tokens: int, model: Optional[str] = None) -> float:
+    return round(_cost_inr(input_tokens, output_tokens, model), 2)
+
+
+def cost_by(db: Session, since: datetime, until: Optional[datetime] = None, by: Any = None) -> dict[Any, dict]:
+    """What REPSI's shared AI used and cost from `since`, for each value of the column `by` (one None key without it).
+    A person's own key isn't counted. Cost is worked out model by model, then added up."""
+    group = [AiUsageLog.model] + ([by] if by is not None else [])
+    q = db.query(*group, func.count(AiUsageLog.id), func.coalesce(func.sum(AiUsageLog.input_tokens), 0),
+                 func.coalesce(func.sum(AiUsageLog.output_tokens), 0)).filter(
+        AiUsageLog.created_at >= since, AiUsageLog.status.in_(COST_STATUSES))
+    if until is not None:
+        q = q.filter(AiUsageLog.created_at < until)
+    out: dict[Any, dict] = {}
+    for row in q.group_by(*group):
+        model, key, (calls, tin, tout) = row[0], (row[1] if by is not None else None), row[-3:]
+        t = out.setdefault(key, {"model_calls": 0, "input_tokens": 0, "output_tokens": 0, "cost_inr": 0.0})
+        t["model_calls"] += int(calls)
+        t["input_tokens"] += int(tin)
+        t["output_tokens"] += int(tout)
+        t["cost_inr"] += _cost_inr(int(tin), int(tout), model)
+    for t in out.values():
+        t["cost_inr"] = round(t["cost_inr"], 2)
+    return out
+
+
+NO_COST = {"model_calls": 0, "input_tokens": 0, "output_tokens": 0, "cost_inr": 0.0}
+
+
+def spend_inr(db: Session, since: datetime, until: Optional[datetime] = None) -> float:
+    return cost_by(db, since, until).get(None, NO_COST)["cost_inr"]
 
 
 def month_spend_inr(db: Session) -> float:
     """Estimated spend on REPSI's shared AI this month (a person's own key isn't counted)."""
-    tin, tout = db.query(
-        func.coalesce(func.sum(AiUsageLog.input_tokens), 0), func.coalesce(func.sum(AiUsageLog.output_tokens), 0),
-    ).filter(AiUsageLog.created_at >= _month_start(), AiUsageLog.status.in_(BILLABLE_STATUSES)).one()
-    return estimate_cost_inr(int(tin), int(tout))
+    return spend_inr(db, _month_start())
 
 
 def _next_month_start() -> datetime:
@@ -387,13 +425,13 @@ def _gemini_once(model: str, system: str, prompt: str, max_tokens: int, temperat
         "output": (meta.get("candidatesTokenCount") or 0) + (meta.get("thoughtsTokenCount") or 0),
     }
     if (data.get("promptFeedback") or {}).get("blockReason"):
-        raise AiUnavailable("blocked", "Request blocked by safety filters")
+        raise AiUnavailable("blocked", "Request blocked by safety filters", usage)
     candidates = data.get("candidates") or []
     if not candidates:
-        raise AiUnavailable("error", "Gemini returned no candidates")
+        raise AiUnavailable("error", "Gemini returned no candidates", usage)
     cand = candidates[0]
     if cand.get("finishReason") in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII"):
-        raise AiUnavailable("blocked", f"Response blocked ({cand.get('finishReason')})")
+        raise AiUnavailable("blocked", f"Response blocked ({cand.get('finishReason')})", usage)
     text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []) if not p.get("thought"))
     text = text.strip()
     if text.startswith("```"):
@@ -401,9 +439,9 @@ def _gemini_once(model: str, system: str, prompt: str, max_tokens: int, temperat
     try:
         parsed = json.loads(text)
     except ValueError as exc:
-        raise AiUnavailable("invalid_output", "Model did not return JSON") from exc
+        raise AiUnavailable("invalid_output", "Model did not return JSON", usage) from exc
     if not isinstance(parsed, dict):
-        raise AiUnavailable("invalid_output", "Model JSON was not an object")
+        raise AiUnavailable("invalid_output", "Model JSON was not an object", usage)
     return parsed, usage
 
 
@@ -482,11 +520,14 @@ def run(
     models = [label for label, _ in chain] or ["none"]
     started = time.perf_counter()
     last_error: Optional[AiUnavailable] = None
+    last_model = models[-1]
     for model, attempt in chain:
+        if last_error is not None and any(last_error.usage.values()):
+            log_usage(db, ctx, feature, "retried", model=last_model, usage=last_error.usage, error=str(last_error))
         try:
             raw, usage = attempt()
         except AiUnavailable as exc:
-            last_error = exc
+            last_error, last_model = exc, model
             if exc.status in ("retryable", "error", "invalid_output"):
                 continue
             break
@@ -502,7 +543,7 @@ def run(
         return AiResult(data, "ai", model, usage=usage)
 
     status = last_error.status if last_error and last_error.status in ("blocked", "invalid_output") else "error"
-    log_usage(db, ctx, feature, status, model=models[-1], latency_ms=int((time.perf_counter() - started) * 1000),
-              error=str(last_error) if last_error else None)
+    log_usage(db, ctx, feature, status, model=last_model, usage=last_error.usage if last_error else None,
+              latency_ms=int((time.perf_counter() - started) * 1000), error=str(last_error) if last_error else None)
     logger.warning("AI %s failed: %s", feature, last_error)
     return AiResult(fallback(), "fallback", notice="AI is unavailable right now, so this is the standard answer.")
