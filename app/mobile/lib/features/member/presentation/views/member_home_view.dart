@@ -205,7 +205,7 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
       ],
       (LucideIcons.footprints, context.l10n.uiStartWalk, () => _push(const RecordView(initialKind: ActivityKind.walk))),
       (LucideIcons.zap, context.l10n.uiStartRun, () => _push(const RecordView(initialKind: ActivityKind.run))),
-      (LucideIcons.house, 'Home workout', () => _push(const PickWorkoutView(home: true))),
+      (LucideIcons.house, context.l10n.uiHomeWorkout, () => _push(const PickWorkoutView(home: true))),
       (LucideIcons.dumbbell, context.l10n.uiGymWorkout, () => _push(const PickWorkoutView(home: false))),
       (LucideIcons.utensils, context.l10n.uiLogFood, widget.onOpenNutrition ?? () => _push(const PersonalNutritionView())),
       (LucideIcons.heartPulse, context.l10n.uiHealthData, () => _push(const HealthStepsView())),

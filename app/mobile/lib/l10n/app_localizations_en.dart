@@ -4393,9 +4393,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodRecent => 'Recent';
 
   @override
-  String get foodRecentHint => 'Tap to log it again';
-
-  @override
   String foodAddedTo(String food, String meal) {
     return 'Added $food to $meal';
   }
@@ -5191,6 +5188,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiStartRun => 'Start run';
+
+  @override
+  String get uiHomeWorkout => 'Home workout';
 
   @override
   String get uiGymWorkout => 'Gym workout';

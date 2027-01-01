@@ -193,7 +193,7 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
               ]),
             ],
             if (splits.isNotEmpty) ...[
-              const SectionTitle('Splits'),
+              const SectionTitle('Pace of every km'),
               SplitsTable(splits: splits, showPace: pace),
             ],
             if (points.length > 10) ...[

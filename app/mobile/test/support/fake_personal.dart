@@ -68,6 +68,16 @@ class FakePersonalRepo extends PersonalRepository {
     return {'id': 'log-${logged.length}', ...data};
   }
 
+  final foodChanges = <(String, Map<String, dynamic>?)>[]; // null: removed
+  @override
+  Future<Map<String, dynamic>> updateFoodLog(String id, Map<String, dynamic> data) async {
+    foodChanges.add((id, data));
+    return {'id': id, ...data};
+  }
+
+  @override
+  Future<void> deleteFoodLog(String id) async => foodChanges.add((id, null));
+
   @override
   Future<Map<String, dynamic>> createCustomFood(Map<String, dynamic> data) async {
     savedFoods.add(data);

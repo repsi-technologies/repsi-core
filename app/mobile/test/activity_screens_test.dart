@@ -119,7 +119,7 @@ void main() {
   testWidgets('GPS run summary shows splits, best efforts and charts without overflow', (tester) async {
     await _pump(tester, _run());
     expect(tester.takeException(), isNull);
-    expect(find.text('Splits'), findsOneWidget);
+    expect(find.text('Pace of every km'), findsOneWidget);
     expect(find.text('Best efforts'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Elevation'), 300);
     expect(find.text('Pace'), findsOneWidget);

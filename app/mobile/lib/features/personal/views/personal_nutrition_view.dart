@@ -23,6 +23,7 @@ import '../../../shared/widgets/dash_widgets.dart';
 import '../../member/presentation/widgets/home_dashboard.dart' show WaterBottle;
 import 'water_edit_sheet.dart';
 import 'barcode_food_view.dart';
+import 'food_amount_sheet.dart';
 import 'quick_add_sheet.dart';
 import 'meal_plans_view.dart';
 import 'nutrition_widgets.dart';
@@ -145,40 +146,39 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
     }
   }
 
-  /// One tap logs the same food and amount again; Undo takes it back out.
-  Future<void> _logAgain(Map<String, dynamic> f) async {
-    HapticFeedback.mediumImpact();
-    final l = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final slot = _suggestedSlot();
-    final repo = ref.read(personalRepositoryProvider);
-    try {
-      final saved = await repo.logFood({
-        for (final k in const ['food_item_id', 'food_name', 'quantity', 'unit', 'calories', 'protein_g', 'carbs_g', 'fat_g', 'is_estimated']) k: f[k],
-        'logged_on': _dateIso,
-        'meal_slot': slot,
-        'client_ref': 'food-${DateTime.now().microsecondsSinceEpoch}',
-      });
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(l.foodAddedTo('${f['food_name']}', slotLabel(slot))),
-          action: SnackBarAction(
-            label: l.actionUndo,
-            onPressed: () async {
-              await repo.deleteFoodLog(saved['id'].toString());
-              if (mounted) await _load();
-              if (mounted) await ref.read(personalFitnessProvider.notifier).refreshAll();
-            },
-          ),
-        ));
-      if (!mounted) return;
-      await _load();
-      if (mounted) await ref.read(personalFitnessProvider.notifier).refreshAll();
-    } on ApiError catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
-    }
+  /// Change or remove an entry ([addOn] null), or log a recent food again after asking how much.
+  Future<void> _foodAmount(Map<String, dynamic> entry, {String? slot, String? addOn}) async {
+    final said = await showFoodAmountSheet(context, entry, slot: slot, addOn: addOn);
+    if (said == null || !mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(said)));
+    await _load();
+    if (mounted) await ref.read(personalFitnessProvider.notifier).refreshAll();
   }
+
+  /// Foods eaten lately, at the top of "Add food" until the person searches.
+  List<Widget> _recentRows(RepsiPalette p, String slot, {VoidCallback? before}) => [
+        if (_recent.isNotEmpty) ...[
+          DashSectionHeader(context.l10n.foodRecent),
+          for (final f in _recent.take(5))
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              leading: FoodThumb(emoji: f['emoji']?.toString(), size: 36),
+              title: Text(f['food_name']?.toString() ?? '', style: AppTypography.labelLarge.copyWith(color: p.text)),
+              subtitle: Text('${amountText(f['quantity'])} ${f['unit']} · ${(f['calories'] as num? ?? 0).round()} kcal',
+                  style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+              trailing: const Icon(LucideIcons.circlePlus, color: AppColors.primary),
+              onTap: () {
+                before?.call();
+                _foodAmount(f, slot: slot, addOn: _dateIso);
+              },
+            ),
+          const SizedBox(height: 8),
+          const DashSectionHeader('All foods'),
+        ],
+      ];
 
   Future<void> _addWater(int ml) async {
     await ref.read(personalRepositoryProvider).logWater({
@@ -227,7 +227,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Add Food to ${slot[0].toUpperCase()}${slot.substring(1)}',
+                          'Add to ${slot[0].toUpperCase()}${slot.substring(1)}',
                           style: AppTypography.headingMedium,
                         ),
                       ),
@@ -253,7 +253,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           await _showCreateCustomFoodSheet(slot);
                         },
                         icon: const Icon(LucideIcons.plus, size: 16),
-                        label: const Text('Custom'),
+                        label: const Text('My own'),
                       ),
                     ],
                   ),
@@ -309,10 +309,18 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                   Expanded(
                     child: ListView.separated(
                       controller: scrollCtrl,
-                      itemCount: results.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (_, idx) {
-                        final item = results[idx];
+                      itemCount: results.length + 1,
+                      separatorBuilder: (_, i) => i == 0 ? const SizedBox.shrink() : const Divider(height: 1),
+                      itemBuilder: (_, i) {
+                        if (i == 0) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: searchCtrl.text.trim().isEmpty && regionFilter == null
+                                ? _recentRows(ctx.palette, slot, before: () => Navigator.pop(ctx))
+                                : const [],
+                          );
+                        }
+                        final item = results[i - 1];
                         return ListTile(
                           contentPadding: const EdgeInsets.symmetric(vertical: 4),
                           leading: FoodThumb.of(item, size: 44),
@@ -948,7 +956,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Calorie, Macro & BMI Calculator', style: AppTypography.headingMedium),
+                Text('Work out my calories', style: AppTypography.headingMedium),
                 Text('Mifflin-St Jeor for calories, WHO bands for BMI. Estimates only, not medical advice.', style: AppTypography.caption),
                 const SizedBox(height: 12),
                 Row(
@@ -1183,6 +1191,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
           ),
         ),
         const SizedBox(height: 8),
+        if (_searchCtrl.text.trim().isEmpty && _searchCategory == null) ..._recentRows(p, _suggestedSlot()),
         Row(children: [
           Expanded(
             child: Text(
@@ -1288,7 +1297,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       children: [
                         const DashIconBox(icon: LucideIcons.cloudOff),
                         const SizedBox(height: 14),
-                        Text("Couldn't load your nutrition", style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                        Text("Couldn't load your food", style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 6),
                         Text(_error!, textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: p.textSecondary)),
                         const SizedBox(height: 16),
@@ -1307,8 +1316,8 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 28),
                     children: [
-                      DashPageHeader('Nutrition & Calories', subtitle: 'Eat well, track easily', actions: [
-                        DashHeaderAction(icon: LucideIcons.calculator, tooltip: 'Calorie Calculator', onTap: _showCalorieCalculator),
+                      DashPageHeader('Food', subtitle: 'What you eat and drink', actions: [
+                        DashHeaderAction(icon: LucideIcons.calculator, tooltip: 'Work out my calories', onTap: _showCalorieCalculator),
                         DashHeaderAction(icon: LucideIcons.chefHat, tooltip: 'Meals, recipes & day plans', onTap: _openMealPlans),
                       ]),
                       // Date switcher
@@ -1350,7 +1359,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                       SegmentedButton<String>(
                         segments: const [
                           ButtonSegment(value: 'diary', label: Text('Diary'), icon: Icon(LucideIcons.notebookPen, size: 16)),
-                          ButtonSegment(value: 'search', label: Text('Search foods'), icon: Icon(LucideIcons.search, size: 16)),
+                          ButtonSegment(value: 'search', label: Text('Find food'), icon: Icon(LucideIcons.search, size: 16)),
                         ],
                         selected: {_tab},
                         onSelectionChanged: (sel) {
@@ -1399,18 +1408,6 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           ],
                         ),
                       ),
-                      if (tip != null) ...[
-                        const SizedBox(height: 12),
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 400),
-                          child: NutritionTipCard(
-                            key: ValueKey(tip.title),
-                            tip: tip,
-                            proteinFoods: _proteinFoods,
-                            onPickFood: (f) => _showPortionConfirmSheet(_suggestedSlot(), f, chooseSlot: true),
-                          ),
-                        ),
-                      ],
                       const SizedBox(height: 12),
                       // Scan / upload / search shortcuts
                       Row(children: [
@@ -1451,32 +1448,19 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                         ),
                       ]),
                       const SizedBox(height: 12),
-                      // Walks and activity on this day. The goal already allows for usual activity, so
-                      // burned calories are shown but never handed back as extra food.
-                      DashCard(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(children: [
-                          const DashIconBox(icon: LucideIcons.footprints),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('Walks & activity', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 2),
-                              AnimatedCount(
-                                value: steps,
-                                format: (v) => steps == 0 && walkKm == 0 && burned == 0
-                                    ? 'No walks synced yet. Track a walk from Activity.'
-                                    : '$v steps · ${walkKm.toStringAsFixed(1)} km · $burned kcal burned',
-                                style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600),
-                              ),
-                              if (burned > 0)
-                                Text(dayType == null ? 'Your daily goal already includes this.' : 'Today\'s goal has been adjusted for this.',
-                                    style: AppTypography.caption.copyWith(color: p.textMuted)),
-                            ]),
-                          ),
-                        ]),
-                      ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
+                      // Meal Slots (Breakfast, Lunch, Dinner, Snacks)
+                      for (final slot in _slots) ...[
+                        _MealSlotCard(
+                          slotKey: slot.$1,
+                          label: slot.$2,
+                          icon: slot.$3,
+                          entries: (mealsMap[slot.$1] as List? ?? const []).whereType<Map>().toList(),
+                          onAdd: () => _showFoodSearchSheet(slot.$1),
+                          onEdit: _foodAmount,
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       // Water Tracker
                       DashCard(
                         child: Row(
@@ -1490,7 +1474,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: Text('Hydration',
+                                        child: Text('Water',
                                             style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
                                       ),
                                       // Same editor as Home: remove a wrong glass, custom amount, change the goal.
@@ -1548,24 +1532,44 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           ],
                         ),
                       ),
-                      if (_recent.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        DashSectionHeader(context.l10n.foodRecent),
-                        Text(context.l10n.foodRecentHint, style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
-                        const SizedBox(height: 8),
-                        Wrap(spacing: 8, runSpacing: 8, children: [
-                          for (final f in _recent)
-                            ActionChip(
-                              avatar: Text(f['emoji']?.toString() ?? '🍽️'),
-                              label: Text('${f['food_name']}  ${(f['calories'] as num? ?? 0).round()} kcal'),
-                              backgroundColor: p.surface,
-                              side: BorderSide.none,
-                              shape: AppSpacing.buttonShape,
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-                              onPressed: () => _logAgain(f),
-                            ),
-                        ]),
+                      if (tip != null) ...[
+                        const SizedBox(height: 12),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 400),
+                          child: NutritionTipCard(
+                            key: ValueKey(tip.title),
+                            tip: tip,
+                            proteinFoods: _proteinFoods,
+                            onPickFood: (f) => _showPortionConfirmSheet(_suggestedSlot(), f, chooseSlot: true),
+                          ),
+                        ),
                       ],
+                      const SizedBox(height: 12),
+                      // Walks and activity on this day. The goal already allows for usual activity, so
+                      // burned calories are shown but never handed back as extra food.
+                      DashCard(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(children: [
+                          const DashIconBox(icon: LucideIcons.footprints),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text('Steps and activity', style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 2),
+                              AnimatedCount(
+                                value: steps,
+                                format: (v) => steps == 0 && walkKm == 0 && burned == 0
+                                    ? 'No walks synced yet. Track a walk from Activity.'
+                                    : '$v steps · ${walkKm.toStringAsFixed(1)} km · $burned kcal burned',
+                                style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600),
+                              ),
+                              if (burned > 0)
+                                Text(dayType == null ? 'Your daily goal already includes this.' : 'Today\'s goal has been adjusted for this.',
+                                    style: AppTypography.caption.copyWith(color: p.textMuted)),
+                            ]),
+                          ),
+                        ]),
+                      ),
                       if (_meals.isNotEmpty) ...[
                         const SizedBox(height: 14),
                         DashSectionHeader('My meals & recipes', action: 'See all', onAction: _openMealPlans),
@@ -1604,23 +1608,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 14),
-                      // Meal Slots (Breakfast, Lunch, Dinner, Snacks)
-                      for (final slot in _slots) ...[
-                        _MealSlotCard(
-                          slotKey: slot.$1,
-                          label: slot.$2,
-                          icon: slot.$3,
-                          entries: (mealsMap[slot.$1] as List? ?? const []).whereType<Map>().toList(),
-                          onAdd: () => _showFoodSearchSheet(slot.$1),
-                          onDelete: (id) async {
-                            await ref.read(personalRepositoryProvider).deleteFoodLog(id);
-                            await _load();
-                            await ref.read(personalFitnessProvider.notifier).refreshAll();
-                          },
-                        ),
-                        const SizedBox(height: 10),
-                      ],
+                      const SizedBox(height: 8),
                       // 14-day Calorie Trend Chart
                       if (series.isNotEmpty) ...[
                         const SizedBox(height: 6),
@@ -1628,7 +1616,7 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('14-Day Calorie Trend', style: AppTypography.headingSmall.copyWith(color: p.text)),
+                              Text('Last 14 days', style: AppTypography.headingSmall.copyWith(color: p.text)),
                               const SizedBox(height: 4),
                               Text(
                                 'Avg: ${_trendsData?['avg_calories'] ?? 0} kcal · Avg Protein: ${_trendsData?['avg_protein_g'] ?? 0}g',
@@ -1762,7 +1750,7 @@ class _MealSlotCard extends StatelessWidget {
   final IconData icon;
   final List<Map> entries;
   final VoidCallback onAdd;
-  final ValueChanged<String> onDelete;
+  final ValueChanged<Map<String, dynamic>> onEdit;
 
   const _MealSlotCard({
     required this.slotKey,
@@ -1770,7 +1758,7 @@ class _MealSlotCard extends StatelessWidget {
     required this.icon,
     required this.entries,
     required this.onAdd,
-    required this.onDelete,
+    required this.onEdit,
   });
 
   @override
@@ -1801,11 +1789,13 @@ class _MealSlotCard extends StatelessWidget {
             ],
           ),
           if (entries.isEmpty)
-            Text('Tap + to log $label', style: AppTypography.caption.copyWith(color: p.textMuted))
+            Text('Nothing yet. Tap + to add.', style: AppTypography.caption.copyWith(color: p.textMuted))
           else
             for (final entry in entries)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
+              InkWell(
+                onTap: () => onEdit(Map<String, dynamic>.from(entry)),
+                child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
                     FoodThumb(emoji: entry['emoji']?.toString(), size: 34),
@@ -1818,20 +1808,17 @@ class _MealSlotCard extends StatelessWidget {
                           Text(
                             entry['unit'] == quickAddUnit
                                 ? 'Typed in • ${entry['protein_g']}g P'
-                                : '${entry['quantity']} ${entry['unit']} • ${entry['protein_g']}g P · ${entry['carbs_g']}g C · ${entry['fat_g']}g F',
+                                : '${amountText(entry['quantity'])} ${entry['unit']} • ${entry['protein_g']}g P · ${entry['carbs_g']}g C · ${entry['fat_g']}g F',
                             style: AppTypography.caption.copyWith(color: p.textSecondary),
                           ),
                         ],
                       ),
                     ),
-                    Text('${(entry['calories'] as num?)?.round() ?? 0} kcal', style: AppTypography.caption.copyWith(fontWeight: FontWeight.w700)),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Remove ${entry['food_name']}',
-                      onPressed: () => onDelete(entry['id'].toString()),
-                      icon: Icon(LucideIcons.trash2, size: 15, color: p.textMuted),
-                    ),
+                    Text('${(entry['calories'] as num?)?.round() ?? 0} kcal', style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 8),
+                    Icon(LucideIcons.pencil, size: 15, color: p.textMuted, semanticLabel: 'Change amount'),
                   ],
+                ),
                 ),
               ),
         ],

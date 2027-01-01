@@ -273,11 +273,11 @@ class _ActivityLoggerViewState extends ConsumerState<ActivityLoggerView> {
     return switch (t) {
       'running' => 'Outdoor Run',
       'walking' => 'Brisk Walk',
-      'cycling' => 'Cycling Session',
+      'cycling' => 'Cycling',
       'swimming' => 'Pool Swim',
       'yoga' => 'Yoga Flow',
       'hiit' => 'HIIT Conditioning',
-      'sports' => 'Sports Session',
+      'sports' => 'Sports',
       'custom' => 'Custom Training',
       _ => 'Strength Workout',
     };

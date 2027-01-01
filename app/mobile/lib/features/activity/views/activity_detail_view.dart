@@ -207,7 +207,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
             SameRouteCard(data: sameRoute!, pace: n('avg_pace_sec_per_km')?.toInt() ?? 0),
           ],
           if (splits.isNotEmpty) ...[
-            const SectionTitle('Splits'),
+            const SectionTitle('Pace of every km'),
             if (pace) PaceCallouts(splits: splits),
             SplitsTable(splits: splits, showPace: pace, before: before),
           ],

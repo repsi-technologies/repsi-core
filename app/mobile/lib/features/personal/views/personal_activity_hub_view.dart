@@ -90,11 +90,11 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
           child: ListView(
             padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 28),
             children: [
-              DashPageHeader('Activity & GPS', actions: [
+              DashPageHeader('Activity', actions: [
                 DashHeaderAction(
                   icon: LucideIcons.trendingUp,
-                  tooltip: 'Analytics',
-                  label: 'Analytics',
+                  tooltip: 'Progress',
+                  label: 'Progress',
                   onTap: () => open(const MemberActivityView()),
                 ),
               ]),
@@ -103,9 +103,9 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Record an activity', style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+                    Text('Start a run, walk or ride', style: AppTypography.headingSmall.copyWith(color: p.text, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    Text('Track routes, pace, distance and personal bests.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
+                    Text('See your distance, pace and route.', style: AppTypography.caption.copyWith(color: p.textSecondary)),
                     const SizedBox(height: 14),
                     Row(children: [
                       Expanded(child: DashChoiceTile(icon: LucideIcons.footprints, label: 'Run', filled: true, onTap: () => open(const RecordView(initialKind: ActivityKind.run)))),
@@ -123,7 +123,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _HubLink(icon: LucideIcons.chartColumn, label: 'Progress', onTap: () => open(const ActivityProgressView()))),
+                  Expanded(child: _HubLink(icon: LucideIcons.chartColumn, label: 'Charts', onTap: () => open(const ActivityProgressView()))),
                   const SizedBox(width: 10),
                   Expanded(child: _HubLink(icon: LucideIcons.medal, label: 'Records', onTap: () => open(const PersonalRecordsView()))),
                   const SizedBox(width: 10),
@@ -151,12 +151,12 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                 ]),
               ),
               const SizedBox(height: 20),
-              DashSectionHeader('Activity History', action: 'See All', onAction: () => open(const ActivityHistoryView())),
+              DashSectionHeader('Past activities', action: 'See all', onAction: () => open(const ActivityHistoryView())),
               const SizedBox(height: 8),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(children: [
-                  for (final (v, l) in const [('all', 'All'), ('outdoor', 'Outdoor'), ('gym', 'Gym')])
+                  for (final (v, l) in const [('all', 'All'), ('outdoor', 'Outdoor'), ('gym', 'Workouts')])
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
@@ -177,7 +177,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
               const SizedBox(height: 10),
               if (filtered.isEmpty)
                 DashCard(
-                  child: Text('No activities logged yet in this category.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
+                  child: Text('Nothing here yet.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
                 )
               else
                 for (final act in filtered)
@@ -200,7 +200,7 @@ class _PersonalActivityHubViewState extends ConsumerState<PersonalActivityHubVie
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(act['title']?.toString() ?? 'Session',
+                                Text(act['title']?.toString() ?? 'Workout',
                                     maxLines: 1, overflow: TextOverflow.ellipsis,
                                     style: AppTypography.labelLarge.copyWith(color: p.text, fontWeight: FontWeight.w700)),
                                 Text(
@@ -344,7 +344,7 @@ String _activitySubtitle(BuildContext context, Map<String, dynamic> act) {
     'walking' => 'Walk',
     'hiking' => 'Hike',
     'cycling' => 'Ride',
-    'strength' => 'Gym',
+    'strength' => 'Workout',
     _ => type.isEmpty ? 'Activity' : type[0].toUpperCase() + type.substring(1),
   };
   final started = parseApiDateTime(act['started_at']);

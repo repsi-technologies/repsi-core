@@ -202,7 +202,7 @@ class _ActivityProgressViewState extends ConsumerState<ActivityProgressView> {
 
   void _shareRecap(BuildContext context, List<Map<String, dynamic>> buckets, int i) {
     final one = buckets[i]['count'] == 1;
-    final noun = switch (_sport) { 'running' => 'run', 'cycling' => 'ride', 'walking' => 'walk', 'hiking' => 'hike', _ => 'session' };
+    final noun = switch (_sport) { 'running' => 'run', 'cycling' => 'ride', 'walking' => 'walk', 'hiking' => 'hike', _ => 'activity' };
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ShareCardsView(cards: [
         ShareCard(

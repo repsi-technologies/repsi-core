@@ -25,7 +25,7 @@ Future<void> _step(WidgetTester t) async {
 Future<FakePersonalRepo> _openFood(WidgetTester tester, Map<String, dynamic> food, {bool dark = false, Size size = const Size(390, 844)}) async {
   final repo = FakePersonalRepo()..foods = [food];
   await pumpPersonal(tester, const PersonalNutritionView(), repo, dark: dark, size: size);
-  await tester.tap(find.text('Search foods'));
+  await tester.tap(find.text('Find food'));
   await _step(tester);
   await tester.ensureVisible(find.text(food['name'] as String));
   await _step(tester);

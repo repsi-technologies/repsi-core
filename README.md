@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-1.2.0-FF5A1F?style=flat-square" alt="Version 1.2.0" />
+    <img src="https://img.shields.io/badge/Version-1.3.0-FF5A1F?style=flat-square" alt="Version 1.3.0" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,14 @@
 - **Trainers:** assigned clients, workouts, sessions and messages. **Front desk staff:** members, check-ins and their shift.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v1.3.0
+
+- Start workout now starts one, at the gym or at home, with five workouts that need no equipment
+- Choose how far you want to run, the kind of run and your shoes, and see your numbers full screen
+- Save a picture of your run to your phone, or share it straight after you finish
+- A simpler food page: tap any food to change the amount, and recent foods ask how much first
+- Plainer words on every member screen
 
 ## New in v1.2.0
 

@@ -148,7 +148,7 @@ void main() {
     expect(find.text('Join a gym or studio'), findsOneWidget);
     expect(find.text('Fitness profile and goals'), findsOneWidget);
 
-    // One 5-tab bar for everyone, gym or not: Home, Activity, Workouts, Nutrition, Profile
+    // One 5-tab bar for everyone, gym or not: Home, Activity, Workouts, Food, Profile
     await tester.pumpWidget(_harness(Builder(
       builder: (context) => Scaffold(
         bottomNavigationBar: RepsiBottomNav(
@@ -163,7 +163,7 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Activity'), findsOneWidget);
     expect(find.text('Workouts'), findsOneWidget);
-    expect(find.text('Nutrition'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
 
     // Independent Home, Onboarding, Logger & AI Coach render without overflow or uncaught exceptions
@@ -184,7 +184,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'Failed rendering ${screen.runtimeType}');
     }
 
-    // Independent 5-tab bar: Home, Activity, Workouts, Nutrition, Profile
+    // Independent 5-tab bar: Home, Activity, Workouts, Food, Profile
     await tester.pumpWidget(_harness(Builder(
       builder: (context) => Scaffold(
         bottomNavigationBar: RepsiBottomNav(
@@ -199,7 +199,7 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Activity'), findsOneWidget);
     expect(find.text('Workouts'), findsOneWidget);
-    expect(find.text('Nutrition'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());

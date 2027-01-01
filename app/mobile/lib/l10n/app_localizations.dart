@@ -7765,12 +7765,6 @@ abstract class AppLocalizations {
   /// **'Recent'**
   String get foodRecent;
 
-  /// No description provided for @foodRecentHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to log it again'**
-  String get foodRecentHint;
-
   /// No description provided for @foodAddedTo.
   ///
   /// In en, this message translates to:
@@ -9204,6 +9198,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start run'**
   String get uiStartRun;
+
+  /// No description provided for @uiHomeWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Home workout'**
+  String get uiHomeWorkout;
 
   /// No description provided for @uiGymWorkout.
   ///

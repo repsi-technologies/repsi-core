@@ -4384,9 +4384,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get foodRecent => 'അടുത്തിടെ';
 
   @override
-  String get foodRecentHint => 'വീണ്ടും ചേർക്കാൻ ടാപ്പ് ചെയ്യുക';
-
-  @override
   String foodAddedTo(String food, String meal) {
     return '$food $meal-ൽ ചേർത്തു';
   }
@@ -5183,6 +5180,9 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get uiStartRun => 'ഓട്ടം തുടങ്ങുക';
+
+  @override
+  String get uiHomeWorkout => 'വീട്ടിലെ വ്യായാമം';
 
   @override
   String get uiGymWorkout => 'ജിം വർക്കൗട്ട്';

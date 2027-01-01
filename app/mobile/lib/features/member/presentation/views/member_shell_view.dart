@@ -26,7 +26,7 @@ List<RepsiNavItem> memberNavItems(BuildContext context, {bool hasGym = true}) =>
       RepsiNavItem(icon: LucideIcons.house, label: context.l10n.commonHome),
       RepsiNavItem(icon: LucideIcons.footprints, label: 'Activity'),
       RepsiNavItem(icon: LucideIcons.dumbbell, label: 'Workouts'),
-      RepsiNavItem(icon: LucideIcons.utensils, label: 'Nutrition'),
+      RepsiNavItem(icon: LucideIcons.utensils, label: 'Food'),
       RepsiNavItem(icon: LucideIcons.user, label: 'Profile'),
     ];
 

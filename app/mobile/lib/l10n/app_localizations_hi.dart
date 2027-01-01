@@ -4342,9 +4342,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get foodRecent => 'हाल के';
 
   @override
-  String get foodRecentHint => 'दोबारा जोड़ने के लिए टैप करें';
-
-  @override
   String foodAddedTo(String food, String meal) {
     return '$food को $meal में जोड़ा';
   }
@@ -5135,6 +5132,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uiStartRun => 'रन शुरू करें';
+
+  @override
+  String get uiHomeWorkout => 'घर पर वर्कआउट';
 
   @override
   String get uiGymWorkout => 'जिम वर्कआउट';
