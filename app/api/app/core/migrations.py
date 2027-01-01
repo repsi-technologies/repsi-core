@@ -494,6 +494,7 @@ def _apply_identity_and_onboarding_migrations(conn, inspector, dialect_name: str
         ("splits_json", "TEXT"),
         ("best_efforts_json", "TEXT"),
         ("source", "VARCHAR(16)"),
+        ("shoe_id", "VARCHAR(64)"),  # which shoes (2027-01)
     ])
 
     # Unique/lookup indexes. Created only when existing data allows it.

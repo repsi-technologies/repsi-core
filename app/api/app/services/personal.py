@@ -23,6 +23,7 @@ from app.models.personal import (
     PersonalFoodLog,
     PersonalMealTemplate,
     PersonalMeasurement,
+    PersonalShoe,
     PersonalWaterLog,
     PersonalWorkoutPlan,
 )
@@ -42,6 +43,8 @@ from app.schemas.personal import (
     PersonalPlanCreate,
     PersonalPlanUpdate,
     PersonalProfileUpdate,
+    PersonalShoeCreate,
+    PersonalShoeUpdate,
     PersonalWaterLogCreate,
     ReminderSettings,
 )
@@ -555,6 +558,8 @@ class PersonalFitnessService:
             row.visibility = "private" if data.is_private else "followers"
         if data.hide_route_ends_m is not None:
             row.hide_route_ends_m = data.hide_route_ends_m
+        if data.shoe_id is not None:
+            row.shoe_id = self._own_shoe_id(data.shoe_id)
         if data.clear_route:
             meta = _json_loads_dict(row.metadata_json)
             meta.pop("route_points", None)
@@ -654,6 +659,7 @@ class PersonalFitnessService:
             splits_json=json.dumps([sp.model_dump() for sp in data.splits]) if data.splits else None,
             best_efforts_json=json.dumps(best_efforts) if best_efforts else None,
             source=data.source or ("gps" if points else None),
+            shoe_id=self._own_shoe_id(data.shoe_id),
         )
         self.db.add(row)
         if points:
@@ -821,7 +827,80 @@ class PersonalFitnessService:
             "source": row.source,
             # A summary line is only stored alongside a stream, so no extra query per row.
             "has_stream": row.summary_polyline is not None,
+            "shoe_id": row.shoe_id,
         }
+
+    # ── Shoes ────────────────────────────────────────────────────────────
+
+    def _own_shoe_id(self, shoe_id: Optional[str]) -> Optional[str]:
+        """The id if it is this person's shoe, else None. A run is never refused over its shoe."""
+        if not shoe_id:
+            return None
+        found = self.db.query(PersonalShoe.id).filter(
+            PersonalShoe.id == shoe_id, PersonalShoe.user_id == self.user_id).first()
+        return found[0] if found else None
+
+    def list_shoes(self) -> list[dict[str, Any]]:
+        shoes = (
+            self.db.query(PersonalShoe)
+            .filter(PersonalShoe.user_id == self.user_id)
+            .order_by(PersonalShoe.is_archived, PersonalShoe.created_at.desc())
+            .all()
+        )
+        used = {
+            shoe_id: (runs, metres or 0)
+            for shoe_id, runs, metres in self.db.query(
+                PersonalActivitySession.shoe_id,
+                func.count(PersonalActivitySession.id),
+                func.sum(PersonalActivitySession.distance_meters),
+            )
+            .filter(PersonalActivitySession.user_id == self.user_id, PersonalActivitySession.shoe_id.isnot(None))
+            .group_by(PersonalActivitySession.shoe_id)
+        }
+        return [
+            {
+                "id": s.id,
+                "name": s.name,
+                "start_km": s.start_km or 0.0,
+                "total_km": round((s.start_km or 0.0) + used.get(s.id, (0, 0))[1] / 1000, 1),
+                "runs": used.get(s.id, (0, 0))[0],
+                "is_archived": bool(s.is_archived),
+            }
+            for s in shoes
+        ]
+
+    def _shoe_out(self, shoe_id: str) -> dict[str, Any]:
+        return next(s for s in self.list_shoes() if s["id"] == shoe_id)
+
+    def add_shoe(self, data: PersonalShoeCreate) -> dict[str, Any]:
+        name = data.name.strip()
+        if not name:
+            raise HTTPException(status_code=422, detail="Give your shoes a name.")
+        mine = self.db.query(PersonalShoe).filter(PersonalShoe.user_id == self.user_id)
+        if data.client_ref:
+            existing = mine.filter(PersonalShoe.client_ref == data.client_ref).first()
+            if existing:
+                return self._shoe_out(existing.id)
+        if mine.count() >= 100:
+            raise HTTPException(status_code=409, detail="You already have 100 pairs of shoes here.")
+        row = PersonalShoe(user_id=self.user_id, name=name, start_km=data.start_km, client_ref=data.client_ref)
+        self.db.add(row)
+        self.db.commit()
+        return self._shoe_out(row.id)
+
+    def update_shoe(self, shoe_id: str, data: PersonalShoeUpdate) -> dict[str, Any]:
+        row = self.db.query(PersonalShoe).filter(
+            PersonalShoe.id == shoe_id, PersonalShoe.user_id == self.user_id).first()
+        if not row:
+            raise HTTPException(status_code=404, detail="Shoes not found.")
+        if data.name is not None and data.name.strip():
+            row.name = data.name.strip()
+        if data.start_km is not None:
+            row.start_km = data.start_km
+        if data.is_archived is not None:
+            row.is_archived = data.is_archived
+        self.db.commit()
+        return self._shoe_out(shoe_id)
 
     # ── Measurements ─────────────────────────────────────────────────────
 

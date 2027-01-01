@@ -33,6 +33,9 @@ from app.schemas.personal import (
     PersonalPlanUpdate,
     PersonalProfileOut,
     PersonalProfileUpdate,
+    PersonalShoeCreate,
+    PersonalShoeOut,
+    PersonalShoeUpdate,
     PersonalWaterLogCreate,
     PersonalWaterLogOut,
 )
@@ -232,6 +235,31 @@ def sync_personal_activities(
     db: Session = Depends(get_db),
 ):
     return PersonalFitnessService(db, tenant.user_id).sync_activities(batch.sessions)
+
+
+@router.get("/shoes", response_model=list[PersonalShoeOut])
+def list_personal_shoes(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    """The caller's shoes with the distance run in each."""
+    return PersonalFitnessService(db, tenant.user_id).list_shoes()
+
+
+@router.post("/shoes", response_model=PersonalShoeOut, status_code=201)
+def add_personal_shoe(
+    data: PersonalShoeCreate,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).add_shoe(data)
+
+
+@router.patch("/shoes/{shoe_id}", response_model=PersonalShoeOut)
+def update_personal_shoe(
+    shoe_id: str,
+    data: PersonalShoeUpdate,
+    tenant: TenantContext = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    return PersonalFitnessService(db, tenant.user_id).update_shoe(shoe_id, data)
 
 
 @router.get("/measurements", response_model=list[PersonalMeasurementOut])

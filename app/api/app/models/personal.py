@@ -106,6 +106,21 @@ class PersonalActivitySession(Base, TimestampMixin):
     splits_json = Column(Text, nullable=True)
     best_efforts_json = Column(Text, nullable=True)  # {"5k": seconds, ...}
     source = Column(String(16), nullable=True)  # gps | manual | health (watch) | gym | import
+    shoe_id = Column(String(64), nullable=True)  # personal_shoes.id of the same user
+
+
+class PersonalShoe(Base, TimestampMixin):
+    """A pair of shoes, so a runner sees how far each has gone. Retired pairs are archived, never deleted."""
+
+    __tablename__ = "personal_shoes"
+    __table_args__ = (UniqueConstraint("user_id", "client_ref", name="uq_personal_shoe_user_client_ref"),)
+
+    id = Column(String(64), primary_key=True, default=generate_uuid)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(60), nullable=False)
+    start_km = Column(Float, nullable=False, default=0.0)  # already run before being added here
+    is_archived = Column(Boolean, nullable=False, default=False)
+    client_ref = Column(String(80), nullable=True)
 
 
 class PersonalActivityStream(Base, TimestampMixin):

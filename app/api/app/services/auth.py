@@ -882,6 +882,7 @@ class AuthService:
             PersonalMeasurement,
             PersonalPhysiqueGoal,
             PersonalProgressPhoto,
+            PersonalShoe,
             PersonalWaterLog,
             PersonalWorkoutPlan,
         )
@@ -902,6 +903,7 @@ class AuthService:
             PersonalFoodItem,
             PersonalActivityStream,  # GPS tracks before their activities
             PersonalActivitySession,
+            PersonalShoe,
             PersonalWorkoutPlan,
             PersonalMeasurement,
             PersonalProgressPhoto,
