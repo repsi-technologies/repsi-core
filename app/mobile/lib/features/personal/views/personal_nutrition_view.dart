@@ -1458,6 +1458,11 @@ class _PersonalNutritionViewState extends ConsumerState<PersonalNutritionView> {
                           entries: (mealsMap[slot.$1] as List? ?? const []).whereType<Map>().toList(),
                           onAdd: () => _showFoodSearchSheet(slot.$1),
                           onEdit: _foodAmount,
+                          onDelete: (id) async {
+                            await ref.read(personalRepositoryProvider).deleteFoodLog(id);
+                            await _load();
+                            await ref.read(personalFitnessProvider.notifier).refreshAll();
+                          },
                         ),
                         const SizedBox(height: 10),
                       ],
@@ -1751,6 +1756,7 @@ class _MealSlotCard extends StatelessWidget {
   final List<Map> entries;
   final VoidCallback onAdd;
   final ValueChanged<Map<String, dynamic>> onEdit;
+  final ValueChanged<String> onDelete;
 
   const _MealSlotCard({
     required this.slotKey,
@@ -1759,6 +1765,7 @@ class _MealSlotCard extends StatelessWidget {
     required this.entries,
     required this.onAdd,
     required this.onEdit,
+    required this.onDelete,
   });
 
   @override
@@ -1815,8 +1822,12 @@ class _MealSlotCard extends StatelessWidget {
                       ),
                     ),
                     Text('${(entry['calories'] as num?)?.round() ?? 0} kcal', style: AppTypography.caption.copyWith(color: p.text, fontWeight: FontWeight.w700)),
-                    const SizedBox(width: 8),
-                    Icon(LucideIcons.pencil, size: 15, color: p.textMuted, semanticLabel: 'Change amount'),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Remove ${entry['food_name']}',
+                      onPressed: () => onDelete(entry['id'].toString()),
+                      icon: Icon(LucideIcons.trash2, size: 15, color: p.textMuted),
+                    ),
                   ],
                 ),
                 ),

@@ -320,6 +320,7 @@ class _RoutineDetailViewState extends ConsumerState<RoutineDetailView> {
                   Expanded(
                     child: RepsiButton(
                       text: 'Already done',
+                      leadingIcon: const Icon(LucideIcons.circleCheck, size: 20),
                       variant: isToday ? RepsiButtonVariant.outline : RepsiButtonVariant.primary,
                       isFullWidth: true,
                       isLoading: _saving,

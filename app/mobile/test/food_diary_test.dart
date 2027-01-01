@@ -84,6 +84,15 @@ void main() {
     expect(repo.foodChanges.single, ('l1', null));
   });
 
+  testWidgets('the bin beside a food removes it in one tap', (tester) async {
+    final repo = _repo();
+    await pumpPersonal(tester, const PersonalNutritionView(), repo, size: const Size(390, 1700));
+    await _step(tester);
+    await tester.tap(find.byTooltip('Remove Idli'));
+    await _step(tester);
+    expect(repo.foodChanges.single, ('l1', null));
+  });
+
   testWidgets('typed-in calories are changed as numbers', (tester) async {
     final repo = _repo();
     await pumpPersonal(tester, const PersonalNutritionView(), repo, size: const Size(390, 1700));

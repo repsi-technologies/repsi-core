@@ -462,7 +462,17 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                               height: demoHeight,
                               width: double.infinity,
                               child: e.mediaUrl == null && guideFor(e.name) != null
-                                  ? Center(child: ExerciseDemo(name: e.name, size: demoHeight))
+                                  ? Container(
+                                      // The same full-width frame as the other demonstrations.
+                                      clipBehavior: Clip.antiAlias,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: palette.surface,
+                                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                                        border: Border.all(color: palette.border),
+                                      ),
+                                      child: ExerciseDemo(name: e.name, size: demoHeight - 2),
+                                    )
                                   : ExerciseDemonstrationMedia(
                                 mediaUrl: e.mediaUrl,
                                 exerciseName: e.name,

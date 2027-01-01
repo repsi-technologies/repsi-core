@@ -118,6 +118,13 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
     }
   }
 
+  void _share(Map<String, dynamic> a, List<List<LatLng>> segments) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => ActivityShareView(
+          activity: a,
+          route: [for (final s in segments) for (final p in s) (lat: p.latitude, lng: p.longitude)],
+        ),
+      ));
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -146,6 +153,8 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
         backgroundColor: palette.background,
         title: Text(a['title']?.toString() ?? kind.label, style: AppTypography.heading.copyWith(color: palette.text)),
         actions: [
+          if (distance != null && distance > 0)
+            IconButton(tooltip: 'Share', onPressed: () => _share(a, segments), icon: const Icon(Icons.ios_share)),
           IconButton(tooltip: 'Edit', onPressed: _busy ? null : _rename, icon: const Icon(Icons.edit_outlined)),
           IconButton(tooltip: 'Delete', onPressed: _busy ? null : _delete, icon: Icon(Icons.delete_outline, color: palette.error)),
         ],
@@ -186,12 +195,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
               text: 'Share or save a picture',
               leadingIcon: const Icon(LucideIcons.share2, size: 18),
               isFullWidth: true,
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => ActivityShareView(
-                  activity: a,
-                  route: [for (final s in segments) for (final p in s) (lat: p.latitude, lng: p.longitude)],
-                ),
-              )),
+              onPressed: () => _share(a, segments),
             ),
           ],
           if (a['has_stream'] == true) _RecordBadges(activityId: _id),
