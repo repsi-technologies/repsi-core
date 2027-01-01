@@ -42,14 +42,23 @@ Map<String, dynamic> _run({List<int> paces = _paces, String title = 'Morning run
 
 void main() {
   late List<(String, Uint8List)> shared;
+  late List<(String, Uint8List)> saved;
+  var allowSaving = true;
 
   Future<void> pump(WidgetTester tester, Widget home, {Size size = const Size(390, 844)}) async {
     shared = [];
+    saved = [];
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
-      overrides: [imageSharerProvider.overrideWithValue((png, name, _) async => shared.add((name, png)))],
+      overrides: [
+        imageSharerProvider.overrideWithValue((png, name, _) async => shared.add((name, png))),
+        imageSaverProvider.overrideWithValue((png, name) async {
+          if (allowSaving) saved.add((name, png));
+          return allowSaving;
+        }),
+      ],
       child: MaterialApp(theme: AppTheme.light(), home: home),
     ));
     await tester.runAsync(() async {
@@ -104,6 +113,28 @@ void main() {
     }
     expect(shared.map((s) => s.$1), ['repsi-sticker.png', 'repsi-pace.png', 'repsi-route.png']);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('save to phone keeps the picture, and says so when it may not', (tester) async {
+    for (final allowed in [true, false]) {
+      allowSaving = allowed;
+      await pump(tester, ActivityShareView(activity: _run(), route: _route, savedMessage: 'Activity saved.'), size: const Size(360, 640));
+      expect(find.text('Activity saved.'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+      final said = allowed ? find.text('Saved to your photos.') : find.textContaining('needs permission');
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Save to phone'));
+        for (var i = 0; i < 60 && said.evaluate().isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await tester.pump();
+        }
+      });
+      expect(said, findsOneWidget);
+      expect(saved.length, allowed ? 1 : 0);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+    allowSaving = true;
   });
 
   testWidgets('the route can be left out, which also drops the route card', (tester) async {

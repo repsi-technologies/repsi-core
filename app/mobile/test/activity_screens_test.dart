@@ -90,7 +90,7 @@ void main() {
     expect(find.text('Save activity'), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Spin class');
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Spin class');
     await tester.enterText(find.widgetWithText(TextField, 'Distance from the machine (km, optional)'), '18.5');
     expect(find.text('Followers'), findsNothing); // nobody follows anyone, so there is no choice to make
     expect(find.textContaining('Private to you'), findsOneWidget);
@@ -119,7 +119,7 @@ void main() {
   testWidgets('GPS run summary shows splits, best efforts and charts without overflow', (tester) async {
     await _pump(tester, _run());
     expect(tester.takeException(), isNull);
-    expect(find.text('Splits'), findsOneWidget);
+    expect(find.text('Pace of every km'), findsOneWidget);
     expect(find.text('Best efforts'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Elevation'), 300);
     expect(find.text('Pace'), findsOneWidget);

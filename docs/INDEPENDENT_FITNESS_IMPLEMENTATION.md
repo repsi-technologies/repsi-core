@@ -26,6 +26,14 @@
 - **Watch workouts:** opt-in, separate from steps (`health/providers/workout_sync_provider.dart`). Sent to `/personal/activities/sync` with source `health`; the server skips a session that overlaps one already there.
 - **History import:** `personal/data/history_import.dart` reads Strava zip/CSV/GPX and MyFitnessPal files on the phone. Source `import`; food through `/personal/nutrition/food-logs/import`, which leaves days already logged alone. FIT and TCX files keep their numbers but get no map.
 
+## Easy Start (1.3.0, 2027-01)
+
+- **Starting a workout:** every Start button goes through `workouts/start_workout.dart` (`startWorkout`). Home workouts live in the app (`home_workouts.dart`) and work offline.
+- **Before a run:** `activity/widgets/run_setup.dart` sets goal, kind of run and shoes, remembered per person and sport. The goal and kind are saved in the activity's `metadata` (`goal_m`, `run_type`).
+- **Shoes:** table `personal_shoes`, `GET/POST /personal/shoes`, `PATCH /personal/shoes/{id}`, `shoe_id` on activities. Another person's shoe is ignored. Erased with the account.
+- **Saving pictures:** `imageSaverProvider` in `share_cards_view.dart` (package `gal`; the web app downloads the file).
+- **Food diary:** `personal/views/food_amount_sheet.dart` changes a logged food (`PUT /personal/nutrition/food-logs/{id}`) and asks the amount before a recent food is logged again.
+
 ## Missing or Incomplete
 
 - Website independent registration selection, workspace-less routing, personal screens and profile-level gym switching are implemented; end-to-end coverage currently verifies selection and login, not the complete OTP signup journey.

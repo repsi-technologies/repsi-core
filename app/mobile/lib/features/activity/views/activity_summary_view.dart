@@ -16,6 +16,8 @@ import '../recording/activity_recorder.dart';
 import '../widgets/activity_format.dart';
 import '../widgets/activity_map.dart';
 import '../widgets/activity_stats.dart';
+import '../widgets/run_setup.dart';
+import '../widgets/shoe_picker.dart';
 import 'share_cards_view.dart';
 import '../../../app/theme/app_spacing.dart';
 
@@ -33,6 +35,8 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
   late final TextEditingController _title = TextEditingController(text: defaultActivityTitle(widget.recording));
   final _notes = TextEditingController();
   final _indoorKm = TextEditingController();
+  late String? _shoeId = widget.recording.plan.shoeId;
+  late String? _shoeName = widget.recording.plan.shoeName;
   bool _saving = false;
   int? _steps; // from the phone's step counter; stays null without a reading
 
@@ -69,6 +73,7 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
         title: _title.text,
         notes: _notes.text,
         weightKg: _weightKg,
+        shoeId: _shoeId,
       ),
     );
     final indoorKm = double.tryParse(_indoorKm.text.replaceAll(',', '.'));
@@ -90,16 +95,14 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
         UploadResult.rejected => 'Saved on this phone, but the server refused it. Open the Activity tab to see why.',
       };
       ref.read(personalFitnessProvider.notifier).refreshAll();
-      messenger.showSnackBar(SnackBar(
-        content: Text(message),
-        action: saved?['id'] == null || (saved?['distance_meters'] as num? ?? 0) <= 0
-            ? null
-            : SnackBarAction(
-                label: 'Share',
-                onPressed: () => navigator.push(MaterialPageRoute(builder: (_) => ActivityShareView(activity: saved!, route: route))),
-              ),
-      ));
-      navigator.pop();
+      // The picture is made on the phone, so it can be shared without internet too.
+      final activity = saved?['id'] == null ? payload : saved!;
+      if ((activity['distance_meters'] as num? ?? 0) > 0) {
+        navigator.pushReplacement(MaterialPageRoute(builder: (_) => ActivityShareView(activity: activity, route: route, savedMessage: message)));
+      } else {
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+        navigator.pop();
+      }
     } catch (e) {
       // Writing to local storage failed (disk full?): keep the screen so nothing is lost.
       if (mounted) setState(() => _saving = false);
@@ -157,6 +160,15 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
                 borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 child: SizedBox(height: 220, child: RouteMap(segments: segments, interactive: false)),
               ),
+            if (r.plan.goalMeters != null && r.kind.usesGps) ...[
+              const SizedBox(height: 12),
+              Text(
+                t.distance >= r.plan.goalMeters!
+                    ? 'You reached your ${goalLabel(r.plan.goalMeters!)} goal'
+                    : '${formatKm(r.plan.goalMeters! - t.distance)} km short of your ${goalLabel(r.plan.goalMeters!)} goal',
+                style: AppTypography.headingSmall.copyWith(color: palette.text),
+              ),
+            ],
             const SizedBox(height: 8),
             StatGrid(items: [
               if (r.kind.usesGps) StatItem('Distance', formatKm(t.distance), 'km'),
@@ -181,7 +193,7 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
               ]),
             ],
             if (splits.isNotEmpty) ...[
-              const SectionTitle('Splits'),
+              const SectionTitle('Pace of every km'),
               SplitsTable(splits: splits, showPace: pace),
             ],
             if (points.length > 10) ...[
@@ -196,7 +208,7 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
             TextField(
               controller: _title,
               maxLength: 150,
-              decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Name', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -205,8 +217,18 @@ class _ActivitySummaryViewState extends ConsumerState<ActivitySummaryView> {
               maxLength: 1000,
               decoration: const InputDecoration(labelText: 'How did it go? (optional)', border: OutlineInputBorder()),
             ),
+            if (pace) ...[
+              ShoeRow(
+                shoeId: _shoeId,
+                shoeName: _shoeName,
+                onChanged: (id, name) => setState(() {
+                  _shoeId = id;
+                  _shoeName = name;
+                }),
+              ),
+            ],
             if (!r.kind.usesGps) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               TextField(
                 controller: _indoorKm,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),

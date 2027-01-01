@@ -32,12 +32,12 @@ IF YOU ARE A MEMBER
 
 IF YOU TRAIN ON YOUR OWN
 No membership needed, and it is free.
-• Plan workouts and log your sets
+• Plan workouts and log your sets, at the gym or at home without equipment
 • Log food and water, with Indian dishes and single pieces
-• Record walks, runs and rides with a map, and see the pace of every km
+• Record walks, runs and rides with a map, set a distance goal and see the pace of every km
 • Scan a barcode, or type only the calories
 • Work towards a six-pack goal with a weekly plan and private progress photos
-• Bring your history from Strava and MyFitnessPal
+• Bring your history from other running and food apps
 • See your steps and watch workouts from Health Connect, if you choose to connect it
 • Join a gym or studio later and keep everything you recorded
 

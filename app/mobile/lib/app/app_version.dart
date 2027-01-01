@@ -1,6 +1,6 @@
 /// This build's version. Release builds pass `--dart-define=APP_VERSION=x.y.z` from the git tag;
 /// the default is kept equal to the current release for local builds.
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.2.0');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.3.0');
 
 /// True in the bundle uploaded to Google Play (`--dart-define=PLAY_STORE=true`). Play updates the app
 /// itself and doesn't allow downloads or payments that bypass it, so that build shows neither.
@@ -9,11 +9,11 @@ const playStoreUrl = 'https://play.google.com/store/apps/details?id=app.repsi.mo
 
 /// Shown once after updating to [appVersion] (works offline; the server list wins when newer).
 const whatsNew = [
-  'Six-pack goal: a weekly run and lifting plan, weight and waist, and private progress photos',
-  'Runs show every km, your fastest and slowest, and how you did last time on the same route',
-  'Share a run to Instagram as a see-through sticker, a pace card or a route card',
-  'Food has real photos and easy portions, plus barcode scan and quick calories',
-  'Bring your history from Strava and MyFitnessPal, and add watch workouts by themselves',
+  'Start workout now starts one, at the gym or at home, with five workouts that need no equipment',
+  'Choose how far you want to run, the kind of run and your shoes, and see your numbers full screen',
+  'Save a picture of your run to your phone, or share it straight after you finish',
+  'A simpler food page: tap any food to change the amount, and recent foods ask how much first',
+  'Plainer words on every member screen',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

@@ -25,6 +25,9 @@ import '../../personal/providers/personal_provider.dart';
 import '../../personal/views/activity_logger_view.dart';
 import 'goal_setup_view.dart';
 import 'workout_runner_view.dart';
+import '../../workouts/routines_data.dart';
+import '../../workouts/start_workout.dart';
+import '../../workouts/workout_choices.dart';
 import '../../../shared/widgets/dash_widgets.dart';
 
 /// Interactive workout view for members: supports both personalized gym/goal programs
@@ -122,7 +125,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Log Workout / Activity',
+            tooltip: 'Add a past workout',
             icon: const Icon(LucideIcons.plus, color: AppColors.primary),
             onPressed: () {
               Navigator.push(
@@ -164,7 +167,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                 children: [
                   Expanded(
                     child: _TabButton(
-                      label: 'My Program',
+                      label: 'My plan',
                       icon: LucideIcons.calendarCheck,
                       selected: _activeTab == 0,
                       onTap: () {
@@ -176,7 +179,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: _TabButton(
-                      label: 'Workout Splits',
+                      label: 'Ready-made plans',
                       icon: LucideIcons.brainCircuit,
                       selected: _activeTab == 1,
                       onTap: () {
@@ -211,6 +214,11 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
     );
   }
 
+  /// On the Workouts tab, the same three choices everyone else has. A plan opened from there has its own start button.
+  Widget _choices() => widget.embedded
+      ? const Padding(padding: EdgeInsets.only(bottom: 16), child: WorkoutChoices())
+      : const SizedBox.shrink();
+
   Widget _buildMyPlanTab(
     BuildContext context,
     AsyncValue<TemplateWorkoutProgram?> assignedAsync,
@@ -229,11 +237,12 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 12, AppSpacing.pageHorizontalPadding, 24),
         children: [
+          _choices(),
           RepsiStaggerItem(child: _AssignedProgramCard(program: assigned)),
           const SizedBox(height: 16),
           RepsiStaggerItem(
             index: 1,
-            child: Text('Scheduled Days', style: AppTypography.sectionHeading.copyWith(color: palette.text)),
+            child: Text('My days', style: AppTypography.sectionHeading.copyWith(color: palette.text)),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -285,7 +294,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.pageHorizontalPadding),
             children: [
-              const SizedBox(height: 12),
+              _choices(),
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -320,12 +329,12 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Explore Default Workout Splits',
+                      'Follow a ready-made plan',
                       style: AppTypography.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w800, color: palette.text),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Start right away with our pre-built Beginner, Intermediate, or Chest Hypertrophy splits, or set up a customized fitness goal.',
+                      'Choose a beginner or intermediate plan, or set your goal and get a week made for you.',
                       style: AppTypography.bodySmall.copyWith(color: palette.textSecondary, height: 1.4),
                     ),
                     const SizedBox(height: 16),
@@ -333,7 +342,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                       children: [
                         Expanded(
                           child: RepsiButton(
-                            text: 'View Splits',
+                            text: 'See plans',
                             leadingIcon: const Icon(LucideIcons.brainCircuit, size: 18),
                             onPressed: () => setState(() => _activeTab = 1),
                           ),
@@ -356,7 +365,7 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
               ),
               const SizedBox(height: 24),
               Text(
-                'Featured Workouts',
+                'Plans to try',
                 style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: palette.text),
               ),
               const SizedBox(height: 12),
@@ -385,33 +394,18 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(AppSpacing.pageHorizontalPadding, 4, AppSpacing.pageHorizontalPadding, 24),
           children: [
+            _choices(),
             RepsiStaggerItem(child: GoalHeroCard(plan: p, onEdit: () => _editGoal(goal))),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ActivityLoggerView()),
-                    ),
-                    icon: const Icon(LucideIcons.activity, size: 16),
-                    label: const Text('Log Activity', overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _showCreateCustomPlanSheet,
-                    icon: const Icon(LucideIcons.plus, size: 16),
-                    label: const Text('Custom Plan', overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-              ],
+            OutlinedButton.icon(
+              onPressed: _showCreateCustomPlanSheet,
+              icon: const Icon(LucideIcons.plus, size: 16),
+              label: const Text('Make my own plan', overflow: TextOverflow.ellipsis),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
             ),
             if (personalState.plans.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text('My Custom Plans', style: AppTypography.sectionHeading.copyWith(color: palette.text)),
+              Text('My own plans', style: AppTypography.sectionHeading.copyWith(color: palette.text)),
               const SizedBox(height: 8),
               for (final plan in personalState.plans)
                 Container(
@@ -428,21 +422,18 @@ class _WorkoutPlanViewState extends ConsumerState<WorkoutPlanView> {
                     trailing: TextButton(
                       onPressed: () {
                         final firstDay = ((plan['days'] as List?)?.firstOrNull as Map?) ?? {};
-                        final exs = (firstDay['exercises'] as List? ?? const [])
-                            .whereType<Map>()
-                            .map((e) => Map<String, dynamic>.from(e))
-                            .toList();
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ActivityLoggerView(
-                              initialActivityType: 'strength',
-                              initialTitle: plan['title']?.toString(),
-                              planId: plan['id']?.toString(),
-                              initialExercises: exs,
-                            ),
-                          ),
-                        );
+                        final exs = [
+                          for (final e in (firstDay['exercises'] as List? ?? const []).whereType<Map>())
+                            RoutineExercise.fromJson(Map<String, dynamic>.from(e)),
+                        ];
+                        final title = plan['title']?.toString() ?? 'Workout';
+                        // A plan without exercises yet still opens the form, to choose them on the way.
+                        Navigator.of(context).push(MaterialPageRoute(
+                          fullscreenDialog: true,
+                          builder: (_) => exs.isEmpty
+                              ? ActivityLoggerView(initialTitle: title, planId: plan['id']?.toString())
+                              : WorkoutRunnerView(day: dayFromExercises(title, exs), planId: plan['id']?.toString()),
+                        ));
                       },
                       child: const Text('Start'),
                     ),

@@ -30,13 +30,16 @@ class FakePersonalRepo extends PersonalRepository {
   final activities = <Map<String, dynamic>>[];
   final measurements = <Map<String, dynamic>>[];
   final calls = <(String, Object?)>[];
+  Map<String, dynamic> profile = {};
+  List<Map<String, dynamic>> plans = [];
+  List<Map<String, dynamic>> recent = [];
   Map<String, dynamic> physique = {'eligibility': 'ok', 'weight_kg': 72.0, 'goal': null};
   Uint8List photo = Uint8List(0);
 
   @override
-  Future<Map<String, dynamic>> fetchHome() async => {'profile': <String, dynamic>{}};
+  Future<Map<String, dynamic>> fetchHome() async => {'profile': profile};
   @override
-  Future<List<Map<String, dynamic>>> fetchPlans() async => [];
+  Future<List<Map<String, dynamic>>> fetchPlans() async => plans;
   @override
   Future<List<Map<String, dynamic>>> fetchActivities({int days = 90, String? activityType}) async => [];
   @override
@@ -54,7 +57,7 @@ class FakePersonalRepo extends PersonalRepository {
   @override
   Future<List<Map<String, dynamic>>> fetchMeals() async => [];
   @override
-  Future<List<Map<String, dynamic>>> fetchRecentFoods() async => [];
+  Future<List<Map<String, dynamic>>> fetchRecentFoods() async => recent;
   @override
   Future<List<Map<String, dynamic>>> searchFoods(
           {String? search, String? region, String? category, bool customOnly = false, String? sort, int? limit}) async =>
@@ -64,6 +67,16 @@ class FakePersonalRepo extends PersonalRepository {
     logged.add(data);
     return {'id': 'log-${logged.length}', ...data};
   }
+
+  final foodChanges = <(String, Map<String, dynamic>?)>[]; // null: removed
+  @override
+  Future<Map<String, dynamic>> updateFoodLog(String id, Map<String, dynamic> data) async {
+    foodChanges.add((id, data));
+    return {'id': id, ...data};
+  }
+
+  @override
+  Future<void> deleteFoodLog(String id) async => foodChanges.add((id, null));
 
   @override
   Future<Map<String, dynamic>> createCustomFood(Map<String, dynamic> data) async {
@@ -94,6 +107,22 @@ class FakePersonalRepo extends PersonalRepository {
   Future<(int, int)> importFoodDays(List<Map<String, dynamic>> entries) async {
     foodDays.addAll(entries);
     return (entries.length, 0);
+  }
+
+  List<Map<String, dynamic>> shoes = [];
+  @override
+  Future<List<Map<String, dynamic>>> fetchShoes() async => shoes;
+  @override
+  Future<Map<String, dynamic>> addShoe(Map<String, dynamic> data) async {
+    final s = {'id': 'shoe-${shoes.length + 1}', 'name': data['name'], 'total_km': data['start_km'], 'runs': 0, 'is_archived': false};
+    shoes = [s, ...shoes];
+    return s;
+  }
+
+  @override
+  Future<Map<String, dynamic>> updateShoe(String id, Map<String, dynamic> data) async {
+    shoes = [for (final s in shoes) s['id'] == id ? {...s, ...data} : s];
+    return shoes.firstWhere((s) => s['id'] == id);
   }
 
   @override
@@ -152,7 +181,7 @@ Future<void> snap(WidgetTester tester, String name) async {
   if (_shotDir == null) return;
   await tester.runAsync(() async {
     for (final e in find.byType(Image).evaluate()) {
-      await precacheImage((e.widget as Image).image, e);
+      await precacheImage((e.widget as Image).image, e, onError: (_, __) {}); // no network in tests
     }
   });
   await tester.pump(const Duration(milliseconds: 100));

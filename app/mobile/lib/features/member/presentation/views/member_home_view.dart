@@ -44,7 +44,8 @@ import '../../../personal/data/personal_repository.dart';
 import '../widgets/home_dashboard.dart';
 import '../../../activity/views/activity_history_view.dart';
 import '../../../personal/providers/personal_provider.dart';
-import '../../../personal/views/activity_logger_view.dart';
+import '../../../workouts/start_workout.dart';
+import '../../../workouts/views/pick_workout_view.dart';
 import '../../../personal/views/health_steps_view.dart';
 import '../../../personal/views/partner_shop_view.dart';
 import '../../../personal/views/join_gym_sheet.dart';
@@ -204,7 +205,8 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
       ],
       (LucideIcons.footprints, context.l10n.uiStartWalk, () => _push(const RecordView(initialKind: ActivityKind.walk))),
       (LucideIcons.zap, context.l10n.uiStartRun, () => _push(const RecordView(initialKind: ActivityKind.run))),
-      (LucideIcons.dumbbell, context.l10n.uiGymWorkout, () => _push(const ActivityLoggerView())),
+      (LucideIcons.house, context.l10n.uiHomeWorkout, () => _push(const PickWorkoutView(home: true))),
+      (LucideIcons.dumbbell, context.l10n.uiGymWorkout, () => _push(const PickWorkoutView(home: false))),
       (LucideIcons.utensils, context.l10n.uiLogFood, widget.onOpenNutrition ?? () => _push(const PersonalNutritionView())),
       (LucideIcons.heartPulse, context.l10n.uiHealthData, () => _push(const HealthStepsView())),
       (LucideIcons.trendingUp, context.l10n.uiProgress, widget.onOpenProgress ?? () => _push(const MemberActivityView())),
@@ -213,7 +215,7 @@ class _MemberHomeViewState extends ConsumerState<MemberHomeView> {
       if (!hasGym) (LucideIcons.building2, context.l10n.uiJoinGym, () => _push(const JoinGymView())),
     ];
     Widget hero(bool wide) => _PersonalHomeHeroSection(
-          onStartWorkout: () => _push(const ActivityLoggerView()),
+          onStartWorkout: () => startWorkout(context, ref),
           onOpenActivity: widget.onOpenActivity ?? () => _push(const RecordView()),
           onOpenWorkouts: widget.onOpenWorkouts ?? () => _push(const WorkoutPlanView()),
           onOpenNutrition: widget.onOpenNutrition ?? () => _push(const PersonalNutritionView()),
@@ -981,7 +983,7 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
     final state = ref.watch(personalFitnessProvider);
     final health = ref.watch(healthProvider);
     final home = state.home;
-    final todayWorkout = home?['today_workout'] as Map<String, dynamic>?;
+    final planned = plannedToday(state, DateTime.now());
     final streak = (home?['streak_days'] as num?)?.toInt() ?? 0;
     final weekSessions = (home?['weekly_sessions'] as num?)?.toInt() ?? 0;
     final profile = state.profile ?? (home?['profile'] as Map<String, dynamic>?);
@@ -1006,7 +1008,7 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
             stepGoal: stepGoal,
             streakDays: streak,
             waterMl: waterMl,
-            todayWorkout: todayWorkout?['day_name']?.toString(),
+            todayWorkout: planned.map((r) => r.name).join(' + '),
           ));
     }
 
@@ -1048,7 +1050,7 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
                   calories: calories,
                   waterMl: waterMl,
                   waterGoal: waterGoal,
-                  startLabel: todayWorkout != null ? context.l10n.uiStartNamed('${todayWorkout['day_name']}') : context.l10n.uiStartWorkout,
+                  startLabel: planned.length == 1 ? context.l10n.uiStartNamed(planned.single.name) : context.l10n.uiStartWorkout,
                   onStart: onStartWorkout,
                   onSteps: onOpenHealth,
                 ),
@@ -1091,7 +1093,7 @@ class _PersonalHomeHeroSection extends ConsumerWidget {
             calories: calories,
             waterMl: waterMl,
             waterGoal: waterGoal,
-            startLabel: todayWorkout != null ? context.l10n.uiStartNamed('${todayWorkout['day_name']}') : context.l10n.uiStartWorkout,
+            startLabel: planned.length == 1 ? context.l10n.uiStartNamed(planned.single.name) : context.l10n.uiStartWorkout,
             onStart: onStartWorkout,
             onSteps: onOpenHealth,
           ),

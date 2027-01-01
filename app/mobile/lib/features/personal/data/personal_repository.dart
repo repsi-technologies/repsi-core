@@ -202,6 +202,17 @@ class PersonalRepository {
     }
   }
 
+  Future<List<Map<String, dynamic>>> fetchShoes() async {
+    final res = await _api.get(ApiEndpoints.personalShoes);
+    return [for (final s in res.data as List) Map<String, dynamic>.from(s as Map)];
+  }
+
+  Future<Map<String, dynamic>> addShoe(Map<String, dynamic> data) async =>
+      Map<String, dynamic>.from((await _api.post(ApiEndpoints.personalShoes, data: data)).data as Map);
+
+  Future<Map<String, dynamic>> updateShoe(String id, Map<String, dynamic> data) async =>
+      Map<String, dynamic>.from((await _api.patch(ApiEndpoints.personalShoe(id), data: data)).data as Map);
+
   Future<Map<String, dynamic>> updateActivity(String id, Map<String, dynamic> data) async {
     try {
       final res = await _api.patch(ApiEndpoints.personalActivityDetail(id), data: data);

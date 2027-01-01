@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:battery_plus/battery_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -15,14 +16,18 @@ import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../core/platform/power_settings.dart';
 import '../../../core/providers/storage_provider.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../health/providers/health_provider.dart';
 import '../engine/activity_kind.dart';
+import '../engine/run_plan.dart';
 import '../providers/activity_providers.dart';
 import '../recording/activity_recorder.dart';
 import '../recording/location_source.dart';
 import '../recording/voice_coach.dart';
 import '../widgets/activity_format.dart';
 import '../widgets/activity_map.dart';
+import '../widgets/live_stats.dart';
+import '../widgets/run_setup.dart';
 import 'activity_summary_view.dart';
 import '../../../app/theme/app_spacing.dart';
 
@@ -46,6 +51,8 @@ class _RecordViewState extends ConsumerState<RecordView> {
   bool _finishing = false;
   bool _waitedLong = false;
   bool _centered = false;
+  bool _showMap = false; // while recording; before Start the map is always there
+  RunPlan _plan = const RunPlan();
   Timer? _waitTimer;
 
   bool _batterySaver = false;
@@ -91,9 +98,27 @@ class _RecordViewState extends ConsumerState<RecordView> {
   bool get _voiceOn => ref.read(sharedPreferencesProvider)?.getBool(_voicePrefKey) ?? true;
   bool get _awakeOn => ref.read(sharedPreferencesProvider)?.getBool(_awakePrefKey) ?? kIsWeb;
 
+  /// Last choices, per person and per sport.
+  String _planKey(ActivityKind kind) => 'repsi_run_plan_${ref.read(authProvider).user?.id ?? ''}_${kind.name}';
+
+  void _loadPlan(ActivityKind kind) {
+    try {
+      final raw = ref.read(sharedPreferencesProvider)?.getString(_planKey(kind));
+      _plan = raw == null ? const RunPlan() : RunPlan.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      _plan = const RunPlan();
+    }
+  }
+
+  void _setPlan(RunPlan plan) {
+    setState(() => _plan = plan);
+    ref.read(sharedPreferencesProvider)?.setString(_planKey(ref.read(activityRecorderProvider).kind), jsonEncode(plan.toJson()));
+  }
+
   @override
   void initState() {
     super.initState();
+    _loadPlan(widget.initialKind);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final recorder = ref.read(activityRecorderProvider.notifier);
       _startWaiting();
@@ -141,6 +166,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
 
   Future<void> _selectKind(ActivityKind kind) async {
     final recorder = ref.read(activityRecorderProvider.notifier);
+    setState(() => _loadPlan(kind));
     await recorder.cancelPrepare();
     if (kind.usesGps && recorder.lastFix == null) setState(_startWaiting);
     await recorder.prepare(kind);
@@ -151,7 +177,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
     _voice
       ..enabled = _voiceOn
       ..reset();
-    await ref.read(activityRecorderProvider.notifier).start();
+    await ref.read(activityRecorderProvider.notifier).start(plan: _plan);
     _applyWakelock();
     _voice.say('Activity started');
   }
@@ -211,6 +237,8 @@ class _RecordViewState extends ConsumerState<RecordView> {
           elapsed: next.elapsedSeconds,
           avgPace: next.avgPace,
           avgSpeed: next.avgSpeed,
+          lastKmPace: next.lastKmPace,
+          goalMeters: recorder.plan.goalMeters,
         );
       }
       if (prev?.autoPaused != next.autoPaused && next.status == RecorderStatus.recording) {
@@ -228,6 +256,7 @@ class _RecordViewState extends ConsumerState<RecordView> {
 
     final started = s.status == RecorderStatus.recording || s.status == RecorderStatus.paused || s.status == RecorderStatus.finished;
     final fix = recorder.lastFix;
+    final stats = started && !(_showMap && s.kind.usesGps);
 
     return PopScope(
       // Leaving mid-activity would orphan a running recorder: pause/finish first.
@@ -247,7 +276,25 @@ class _RecordViewState extends ConsumerState<RecordView> {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  if (s.kind.usesGps)
+                  if (stats)
+                    Positioned.fill(
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 60),
+                          child: Center(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.symmetric(horizontal: 22),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 560),
+                                child: LiveStats(state: s, plan: recorder.plan, steps: _steps),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (s.kind.usesGps)
                     Positioned.fill(
                       child: Listener(
                         onPointerDown: (_) => setState(() => _follow = false),
@@ -276,7 +323,19 @@ class _RecordViewState extends ConsumerState<RecordView> {
                           ),
                           const Spacer(),
                           if (s.kind.usesGps) _GpsChip(state: s),
-                          if (s.kind.usesGps && !_follow) ...[
+                          if (started && s.kind.usesGps) ...[
+                            const SizedBox(width: 8),
+                            _RoundButton(
+                              icon: _showMap ? LucideIcons.gauge : LucideIcons.map,
+                              tooltip: _showMap ? 'Show my numbers' : 'Show the map',
+                              onTap: () => setState(() {
+                                _showMap = !_showMap;
+                                _follow = true;
+                                _centered = false;
+                              }),
+                            ),
+                          ],
+                          if (s.kind.usesGps && !_follow && !stats) ...[
                             const SizedBox(width: 8),
                             _RoundButton(
                               icon: LucideIcons.locateFixed,
@@ -295,6 +354,8 @@ class _RecordViewState extends ConsumerState<RecordView> {
               ),
             ),
             _Panel(
+              setup: RunSetup(kind: s.kind, plan: _plan, onChanged: _setPlan),
+              showNumbers: !stats,
               waitedLong: _waitedLong,
               batterySaver: _batterySaver && !_batteryDismissed,
               onDismissBattery: () => setState(() => _batteryDismissed = true),
@@ -340,6 +401,8 @@ class _RecordViewState extends ConsumerState<RecordView> {
 
 class _Panel extends StatelessWidget {
   const _Panel({
+    required this.setup,
+    required this.showNumbers,
     required this.state,
     required this.finishing,
     required this.voiceOn,
@@ -360,6 +423,11 @@ class _Panel extends StatelessWidget {
     this.onStartWithoutGps,
     this.steps,
   });
+
+  final Widget setup;
+
+  /// False when the numbers already fill the screen above.
+  final bool showNumbers;
 
   /// Steps the phone counted since Start; null when it has no reading.
   final int? steps;
@@ -398,7 +466,13 @@ class _Panel extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
-          child: recording ? _live(context) : _setup(context),
+          child: recording
+              ? _live(context)
+              : ConstrainedBox(
+                  // The choices scroll; Start always stays in view.
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.68),
+                  child: _setup(context),
+                ),
         ),
       ),
     );
@@ -431,10 +505,12 @@ class _Panel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Ready to move?', style: AppTypography.heading.copyWith(fontSize: 22, fontWeight: FontWeight.w700, color: palette.text)),
         const SizedBox(height: 2),
-        Text('Choose your activity and get started.', style: AppTypography.body.copyWith(fontSize: 14, color: palette.textSecondary)),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         Row(
           children: [
             for (final k in const [ActivityKind.run, ActivityKind.walk, ActivityKind.hike, ActivityKind.ride]) ...[
@@ -461,6 +537,7 @@ class _Panel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
+        setup,
         if (restricted && s.kind.usesGps) ...[
           Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
@@ -520,7 +597,20 @@ class _Panel extends StatelessWidget {
               ),
             ]),
           ),
-          const SizedBox(height: 12),
+        ] else
+          Container(
+            decoration: BoxDecoration(color: palette.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
+            child: Column(children: [
+              _Toggle(icon: LucideIcons.volume2, label: 'Voice updates', value: voiceOn, onChanged: onVoice),
+              Divider(height: 1, color: palette.borderLight),
+              _Toggle(icon: LucideIcons.sun, label: 'Keep screen on', value: awakeOn, onChanged: onAwake),
+            ]),
+          ),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (needsPermission) ...[
           FilledButton(
             onPressed: onGrant,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: AppSpacing.buttonShape),
@@ -531,15 +621,6 @@ class _Panel extends StatelessWidget {
             child: const Text('Start without location (time only)'),
           ),
         ] else ...[
-          Container(
-            decoration: BoxDecoration(color: palette.surfaceSubtle, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
-            child: Column(children: [
-              _Toggle(icon: LucideIcons.volume2, label: 'Voice cues', value: voiceOn, onChanged: onVoice),
-              Divider(height: 1, color: palette.borderLight),
-              _Toggle(icon: LucideIcons.sun, label: 'Keep screen on', value: awakeOn, onChanged: onAwake),
-            ]),
-          ),
-          const SizedBox(height: 14),
           FilledButton.icon(
             onPressed: onStart,
             icon: const Icon(LucideIcons.play, size: 20),
@@ -613,6 +694,7 @@ class _Panel extends StatelessWidget {
             child: Text(banner, textAlign: TextAlign.center, style: AppTypography.bodySmall.copyWith(color: palette.warningDark, fontWeight: FontWeight.w600)),
           ),
         // One number to read at arm's length: how far, or how long when there is no GPS.
+        if (showNumbers) ...[
         Semantics(
           label: gps ? 'Distance ${formatKm(s.distance)} km' : 'Elapsed time ${spokenDuration(s.elapsedSeconds)}',
           excludeSemantics: true,
@@ -659,6 +741,7 @@ class _Panel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 22),
+        ],
         Row(
           children: [
             Expanded(

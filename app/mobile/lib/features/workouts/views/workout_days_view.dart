@@ -14,6 +14,7 @@ import '../../personal/data/personal_repository.dart';
 import '../../personal/providers/personal_provider.dart';
 import '../exercise_demo.dart';
 import '../routine_library.dart';
+import '../workout_choices.dart';
 import '../routines_data.dart';
 import 'routine_detail_view.dart';
 import 'week_plan.dart';
@@ -166,6 +167,8 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiWorkoutCoachView())),
                 ),
               ]),
+              const WorkoutChoices(),
+              const SizedBox(height: 16),
               _StreakRow(streak: ins.streakDays, thisWeek: ins.thisWeek),
               const SizedBox(height: 12),
               _MonthCalendar(
@@ -182,7 +185,7 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
               ],
               Text(
                 isToday
-                    ? 'What did you train today?'
+                    ? 'My workouts'
                     : 'What did you train on ${DateFormat.MMMEd().format(_selected)}?',
                 style: AppTypography.sectionHeading.copyWith(fontSize: 17, color: p.text),
               ),
@@ -190,8 +193,8 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
               Text(
                 selectedSessions.isEmpty
                     ? (planned.isNotEmpty
-                        ? 'Planned for ${weekdayNames[_selected.weekday - 1]}: ${planned.map((r) => r.name).join(' + ')}. Tap the tick to log it.'
-                        : 'Tap the tick to log it with last time\'s weights. Tap the card to change anything.')
+                        ? 'Planned for ${weekdayNames[_selected.weekday - 1]}: ${planned.map((r) => r.name).join(' + ')}.'
+                        : 'Tap a workout to see it or start it. Already done? Tap its tick.')
                     : 'Done: ${selectedSessions.map((s) => s['title']).toSet().join(', ')}',
                 style: AppTypography.caption.copyWith(
                     color: selectedSessions.isEmpty ? p.textSecondary : AppColors.primary, fontWeight: FontWeight.w600),
@@ -250,7 +253,7 @@ class _WorkoutDaysViewState extends ConsumerState<WorkoutDaysView> {
               style: AppTypography.caption.copyWith(color: p.textSecondary)),
           const SizedBox(height: 12),
           if (rows.isEmpty)
-            Text('Log a workout with weights and your PRs show up here.',
+            Text('Do a workout with weights and your best lifts show up here.',
                 style: AppTypography.bodySmall.copyWith(color: p.textSecondary))
           else
             for (final e in rows)

@@ -528,7 +528,7 @@ class _PersonalOnboardingViewState extends ConsumerState<PersonalOnboardingView>
               label: '$_stepGoal steps',
               onChanged: (v) => setState(() => _stepGoal = (v / 1000).round() * 1000),
             ),
-            Text('Session Duration: $_durationMinutes min', style: AppTypography.labelLarge.copyWith(color: p.text)),
+            Text('Workout length: $_durationMinutes min', style: AppTypography.labelLarge.copyWith(color: p.text)),
             Slider(
               value: _durationMinutes.toDouble(),
               min: 15,

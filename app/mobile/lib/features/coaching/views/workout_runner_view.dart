@@ -19,6 +19,9 @@ import '../data/coaching_models.dart';
 import '../providers/workout_day_status_provider.dart';
 import '../../ai/widgets/ai_age.dart';
 import '../../ai/widgets/ai_report.dart';
+import '../../workouts/exercise_demo.dart';
+import '../../workouts/home_workouts.dart';
+import '../../workouts/routines_data.dart' show strengthHistoryProvider;
 import '../../member/presentation/exercise_media_widget.dart';
 import '../../personal/data/personal_repository.dart';
 import '../../personal/providers/personal_provider.dart';
@@ -30,7 +33,9 @@ enum _Phase { work, rest, done }
 /// supports exercise substitution, runs rest countdowns, and saves offline-first when completed.
 class WorkoutRunnerView extends ConsumerStatefulWidget {
   final PlannedDay day;
-  const WorkoutRunnerView({super.key, required this.day});
+  /// The person's own workout day this came from, so the calendar ticks it off.
+  final String? planId;
+  const WorkoutRunnerView({super.key, required this.day, this.planId});
 
   @override
   ConsumerState<WorkoutRunnerView> createState() => _WorkoutRunnerViewState();
@@ -50,8 +55,8 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
   late List<PlannedExercise> _mutableExercises;
   final Map<String, Map<String, dynamic>> _previousByExercise = {};
   final List<Map<String, dynamic>> _loggedSets = [];
-  final _weightCtrl = TextEditingController(text: '20');
-  final _repsCtrl = TextEditingController(text: '10');
+  final _weightCtrl = TextEditingController();
+  final _repsCtrl = TextEditingController();
   bool _savedSession = false;
 
   List<PlannedExercise> get _exercises => _mutableExercises;
@@ -63,8 +68,21 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
     super.initState();
     _mutableExercises = List<PlannedExercise>.from(widget.day.exercises);
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    _enterExercise();
     _prepareWork();
-    Future.microtask(() => _loadPreviousFor(_current));
+  }
+
+  static bool _needsWeight(PlannedExercise e) =>
+      !e.isTimed && (e.targetWeightKg != null || !(e.equipment.length == 1 && e.equipment.first == 'bodyweight') && !usesNoWeight(e.name));
+
+  static String _kg(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
+
+  /// Fills in this exercise's own target, then last time's numbers once they arrive.
+  void _enterExercise() {
+    final e = _current;
+    _repsCtrl.text = RegExp(r'\d+').firstMatch(e.reps ?? '')?.group(0) ?? '';
+    _weightCtrl.text = e.targetWeightKg == null ? '' : _kg(e.targetWeightKg!);
+    Future.microtask(() => _loadPreviousFor(e));
   }
 
   @override
@@ -77,14 +95,16 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
 
   Future<void> _loadPreviousFor(PlannedExercise ex) async {
     final key = ex.exerciseId.isNotEmpty ? ex.exerciseId : ex.name;
-    if (_previousByExercise.containsKey(key)) return;
-    final prev = await ref.read(personalRepositoryProvider).fetchPreviousExercise(key);
+    final reps = _repsCtrl.text, weight = _weightCtrl.text;
+    final prev = _previousByExercise[key] ?? await ref.read(personalRepositoryProvider).fetchPreviousExercise(key);
     if (!mounted || prev == null || prev['found'] != true) return;
     setState(() {
       _previousByExercise[key] = prev;
+      // Too late if the person has moved on or typed something themself.
+      if (!identical(_current, ex) || _repsCtrl.text != reps || _weightCtrl.text != weight) return;
       final bw = (prev['best_weight_kg'] as num?)?.toDouble();
       final br = (prev['best_reps'] as num?)?.toInt();
-      if (bw != null && bw > 0) _weightCtrl.text = '$bw';
+      if (bw != null && bw > 0) _weightCtrl.text = _kg(bw);
       if (br != null && br > 0) _repsCtrl.text = '$br';
     });
   }
@@ -144,6 +164,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
             instructions: ex.instructions,
             description: 'Substituted for ${ex.name}',
           );
+          _enterExercise();
         });
       }
     } catch (_) {
@@ -186,6 +207,41 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
 
   String get _dayKey => workoutDayKey(widget.day.index, widget.day.focus, widget.day.name);
 
+  String _title(AppLocalizations l) {
+    final name = widget.day.name?.trim() ?? '';
+    if (name.isNotEmpty) return name;
+    final focus = dayFocusLabel(l, widget.day.focus);
+    return focus.isEmpty ? 'Workout' : focus;
+  }
+
+  /// Saves the sets done so far, once. Works offline; the person is told if it could not be kept.
+  void _saveWorkout() {
+    if (_savedSession || _loggedSets.isEmpty) return;
+    _savedSession = true;
+    final title = _title(context.l10n);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final ended = DateTime.now();
+    final payload = {
+      'activity_type': 'strength',
+      'title': title,
+      if (widget.planId != null) 'plan_id': widget.planId,
+      'duration_seconds': math.max(1, _elapsed),
+      'sets': _loggedSets,
+      'started_at': ended.subtract(Duration(seconds: _elapsed)).toUtc().toIso8601String(),
+      'completed_at': ended.toUtc().toIso8601String(),
+      'client_ref': 'runner-${ended.microsecondsSinceEpoch}',
+    };
+    Future.microtask(() async {
+      try {
+        await container.read(personalFitnessProvider.notifier).logActivity(payload);
+        container.invalidate(strengthHistoryProvider);
+      } catch (_) {
+        messenger?.showSnackBar(const SnackBar(content: Text('Your workout could not be saved. Please add it from Workouts.')));
+      }
+    });
+  }
+
   void _completeSet() {
     _setsDone++;
     if (_setsDone == 1) {
@@ -196,8 +252,8 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
       'exercise_id': ex.exerciseId,
       'exercise_name': ex.name,
       'set_number': _set,
-      'reps': ex.isTimed ? 0 : (int.tryParse(_repsCtrl.text.trim()) ?? 10),
-      'weight_kg': ex.isTimed ? 0.0 : (double.tryParse(_weightCtrl.text.trim()) ?? 0.0),
+      'reps': ex.isTimed ? 0 : (int.tryParse(_repsCtrl.text.trim()) ?? 0),
+      'weight_kg': _needsWeight(ex) ? (double.tryParse(_weightCtrl.text.trim().replaceAll(',', '.')) ?? 0.0) : 0.0,
       if (ex.isTimed) 'duration_seconds': ex.durationSeconds,
       'completed': true,
     });
@@ -207,26 +263,15 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
       _phase = _Phase.done;
       HapticFeedback.heavyImpact();
       if (!_savedSession) {
-        _savedSession = true;
         Future.microtask(() => ref.read(workoutDayStatusProvider.notifier).mark(_dayKey, WorkoutDayStatus.completed));
-        Future.microtask(() {
-          ref.read(personalFitnessProvider.notifier).logActivity({
-            'activity_type': 'strength',
-            'title': widget.day.focus.isEmpty ? 'Workout Session' : widget.day.focus,
-            'duration_seconds': math.max(60, _elapsed),
-            'sets': _loggedSets,
-            'started_at': DateTime.now().subtract(Duration(seconds: _elapsed)).toUtc().toIso8601String(),
-            'completed_at': DateTime.now().toUtc().toIso8601String(),
-            'client_ref': 'runner-${DateTime.now().microsecondsSinceEpoch}',
-          }).catchError((_) => false);
-        });
+        _saveWorkout();
       }
       return;
     }
     if (lastSet) {
       _exercise++;
       _set = 1;
-      Future.microtask(() => _loadPreviousFor(_exercises[_exercise]));
+      _enterExercise();
     } else {
       _set++;
     }
@@ -271,6 +316,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
         ],
       ),
     );
+    if (ok == true && mounted) _saveWorkout();
     return ok == true;
   }
 
@@ -282,7 +328,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
   @override
   Widget build(BuildContext context) {
     if (_phase == _Phase.done) {
-      return _WorkoutDone(day: widget.day, seconds: _elapsed, sets: _setsDone);
+      return _WorkoutDone(day: widget.day, title: _title(context.l10n), seconds: _elapsed, sets: _setsDone);
     }
     final l = context.l10n;
     final palette = context.palette;
@@ -318,7 +364,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
               if (await _confirmLeave() && context.mounted) Navigator.of(context).pop();
             },
           ),
-          title: Text(dayFocusLabel(l, widget.day.focus)),
+          title: Text(_title(l)),
           actions: [
             Center(
               child: Padding(
@@ -415,7 +461,19 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                             child: SizedBox(
                               height: demoHeight,
                               width: double.infinity,
-                              child: ExerciseDemonstrationMedia(
+                              child: e.mediaUrl == null && guideFor(e.name) != null
+                                  ? Container(
+                                      // The same full-width frame as the other demonstrations.
+                                      clipBehavior: Clip.antiAlias,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: palette.surface,
+                                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                                        border: Border.all(color: palette.border),
+                                      ),
+                                      child: ExerciseDemo(name: e.name, size: demoHeight - 2),
+                                    )
+                                  : ExerciseDemonstrationMedia(
                                 mediaUrl: e.mediaUrl,
                                 exerciseName: e.name,
                                 height: demoHeight,
@@ -423,7 +481,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                                 borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                                 showControls: true,
                                 showBadge: true,
-                                badgeText: isRest ? 'Next Up Movement' : 'Form Guidance',
+                                badgeText: isRest ? 'Next' : 'How to do it',
                               ),
                             ),
                           ),
@@ -455,11 +513,11 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                           if (!isRest) ...[
                             Builder(builder: (_) {
                               final prev = _previousByExercise[e.exerciseId.isNotEmpty ? e.exerciseId : e.name];
-                              if (prev == null || prev['found'] != true) return const SizedBox.shrink();
+                              if (e.isTimed || prev == null || prev['found'] != true || (prev['best_reps'] as num? ?? 0) <= 0) return const SizedBox.shrink();
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: Text(
-                                  'Previous: ${prev['best_weight_kg']} kg × ${prev['best_reps']} reps (${prev['performed_on']})',
+                                  'Last time: ${_needsWeight(e) && (prev['best_weight_kg'] as num? ?? 0) > 0 ? '${_kg(prev['best_weight_kg'] as num)} kg × ' : ''}${prev['best_reps']} reps',
                                   style: AppTypography.caption.copyWith(color: context.palette.primaryDark, fontWeight: FontWeight.w700),
                                 ),
                               );
@@ -467,6 +525,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                             if (!e.isTimed) ...[
                               Row(
                                 children: [
+                                  if (_needsWeight(e)) ...[
                                   Expanded(
                                     child: TextField(
                                       controller: _weightCtrl,
@@ -479,6 +538,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                                     ),
                                   ),
                                   const SizedBox(width: 10),
+                                  ],
                                   Expanded(
                                     child: TextField(
                                       controller: _repsCtrl,
@@ -531,7 +591,7 @@ class _WorkoutRunnerViewState extends ConsumerState<WorkoutRunnerView> {
                           const SizedBox(height: 20),
                           if (!isRest)
                             TextButton.icon(
-                              onPressed: () => showExerciseSheet(context, e),
+                              onPressed: () => e.instructions.isEmpty && guideFor(e.name) != null ? showExerciseGuide(context, e.name) : showExerciseSheet(context, e),
                               icon: const Icon(Icons.menu_book_rounded, size: 18),
                               label: Text(l.howToDoIt),
                             ),
@@ -705,9 +765,10 @@ class _RingPainter extends CustomPainter {
 
 class _WorkoutDone extends StatefulWidget {
   final PlannedDay day;
+  final String title;
   final int seconds;
   final int sets;
-  const _WorkoutDone({required this.day, required this.seconds, required this.sets});
+  const _WorkoutDone({required this.day, required this.title, required this.seconds, required this.sets});
 
   @override
   State<_WorkoutDone> createState() => _WorkoutDoneState();
@@ -766,7 +827,7 @@ class _WorkoutDoneState extends State<_WorkoutDone> with SingleTickerProviderSta
                   textAlign: TextAlign.center,
                   style: AppTypography.heading.copyWith(color: AppColors.inkText, fontSize: 28, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
-              Text(l.workoutCompleteSubtitle(dayFocusLabel(l, widget.day.focus)),
+              Text(l.workoutCompleteSubtitle(widget.title),
                   textAlign: TextAlign.center, style: AppTypography.bodySecondary.copyWith(color: AppColors.inkTextSecondary)),
               const SizedBox(height: 28),
               Row(children: [

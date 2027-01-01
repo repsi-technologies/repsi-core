@@ -62,11 +62,11 @@ class _MemberActivityViewState extends ConsumerState<MemberActivityView> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Log Body Measurement', style: AppTypography.headingMedium),
+              Text('Add a measurement', style: AppTypography.headingMedium),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: metric,
-                decoration: const InputDecoration(labelText: 'Metric', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'What did you measure?', border: OutlineInputBorder()),
                 items: const [
                   DropdownMenuItem(value: 'weight', child: Text('Body Weight (kg)')),
                   DropdownMenuItem(value: 'body_fat', child: Text('Body Fat (%)')),
@@ -133,7 +133,7 @@ class _MemberActivityViewState extends ConsumerState<MemberActivityView> {
         title: Text('Progress', style: AppTypography.heading.copyWith(fontSize: 20, fontWeight: FontWeight.w700)),
         actions: [
           IconButton(
-            tooltip: 'Log Workout / Activity',
+            tooltip: 'Add a past workout',
             onPressed: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityLoggerView()));
               if (mounted) ref.invalidate(personalProgressProvider(_days));
@@ -316,7 +316,7 @@ class _PersonalProgressSection extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Consistency & Totals', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
+                  Text('Your totals', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
                   Chip(label: Text('${c['rate_pct'] ?? 0}% goal')),
                 ],
               ),
@@ -352,7 +352,7 @@ class _PersonalProgressSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${switch (progress['period']) { 'day' => 'Daily', 'month' => 'Monthly', 'year' => 'Yearly', _ => 'Weekly' }} Volume Trend (kg)', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
+                Text('${switch (progress['period']) { 'day' => 'Daily', 'month' => 'Monthly', 'year' => 'Yearly', _ => 'Weekly' }} weight lifted (kg)', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 150,
@@ -415,11 +415,11 @@ class _PersonalProgressSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Personal Records', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
+              Text('Best lifts', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
               const SizedBox(height: 8),
               if (prs.isEmpty)
                 Text(
-                  'Log strength sets to automatically track your personal records and estimated 1RM.',
+                  'Do a workout with weights and your best lifts show up here.',
                   style: AppTypography.bodySecondary.copyWith(color: p.textSecondary),
                 )
               else
@@ -453,17 +453,17 @@ class _PersonalProgressSection extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Body Weight & Measurements',
+                  Text('Weight and measurements',
                       style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
                   TextButton.icon(
                     onPressed: onLogMeasurement,
                     icon: const Icon(LucideIcons.plus, size: 15),
-                    label: const Text('Log'),
+                    label: const Text('Add'),
                   ),
                 ],
               ),
               if (measurements.isEmpty)
-                Text('Optional & private by default. Tap Log to record weight or tape metrics.',
+                Text('Only you can see these. Tap Add to save your weight or a tape measurement.',
                     style: AppTypography.bodySecondary.copyWith(color: p.textSecondary))
               else
                 for (final m in measurements.take(6))
@@ -494,16 +494,16 @@ class _PersonalProgressSection extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Activity History', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
+                  Text('Past activities', style: AppTypography.sectionHeading.copyWith(fontSize: 16, color: p.text)),
                   TextButton.icon(
                     onPressed: onLogActivity,
                     icon: const Icon(LucideIcons.plus, size: 15),
-                    label: const Text('Log Activity'),
+                    label: const Text('Add'),
                   ),
                 ],
               ),
               if (activities.isEmpty)
-                Text('No workouts logged yet. Log strength, running, cycling, swimming, yoga, or sports.',
+                Text('Nothing yet. Start a workout or a run and it shows up here.',
                     style: AppTypography.bodySecondary.copyWith(color: p.textSecondary))
               else
                 for (final act in activities.take(10))
@@ -517,7 +517,7 @@ class _PersonalProgressSection extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(act['title']?.toString() ?? 'Session',
+                              Text(act['title']?.toString() ?? 'Workout',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: p.text)),

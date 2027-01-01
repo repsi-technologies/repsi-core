@@ -83,6 +83,7 @@ from app.models.personal import (
     PersonalFoodLog,
     PersonalMealTemplate,
     PersonalMeasurement,
+    PersonalShoe,
     PersonalWaterLog,
     PersonalWorkoutPlan,
 )

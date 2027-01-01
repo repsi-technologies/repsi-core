@@ -6,6 +6,7 @@ router = APIRouter(prefix="/app", tags=["App release"])
 _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/download"
 
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
+# Only together with the vX.Y.Z tag: the download links must already offer this version.
 LATEST = {
     "version": "1.2.0",
     "notes": [

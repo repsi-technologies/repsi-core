@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/activity_kind.dart';
+import '../engine/efforts.dart';
+import '../engine/run_plan.dart';
 import '../engine/track_accumulator.dart';
 import '../engine/track_point.dart';
 import 'location_source.dart';
@@ -21,6 +23,8 @@ class RecorderState {
   final double movingSeconds;
   final int? currentPace;
   final int? avgPace;
+  final int? kmPace; // the kilometre being run
+  final int? lastKmPace; // the last full kilometre
   final double currentSpeed; // m/s
   final double avgSpeed;
   final double elevationGain;
@@ -40,6 +44,8 @@ class RecorderState {
     this.movingSeconds = 0,
     this.currentPace,
     this.avgPace,
+    this.kmPace,
+    this.lastKmPace,
     this.currentSpeed = 0,
     this.avgSpeed = 0,
     this.elevationGain = 0,
@@ -72,6 +78,7 @@ class FinishedRecording {
   final DateTime finishedAt;
   final int elapsedSeconds;
   final TrackAccumulator track;
+  final RunPlan plan;
 
   const FinishedRecording({
     required this.clientRef,
@@ -80,6 +87,7 @@ class FinishedRecording {
     required this.finishedAt,
     required this.elapsedSeconds,
     required this.track,
+    this.plan = const RunPlan(),
   });
 }
 
@@ -109,6 +117,11 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
   Duration _pausedTotal = Duration.zero;
   DateTime? _pausedAt;
   int _routeVersion = 0;
+  RunPlan _plan = const RunPlan();
+
+  /// Goal, type and shoes of the recording in progress.
+  RunPlan get plan => _plan;
+
   double? _warmupAccuracy; // accuracy while acquiring, before recording starts
 
   Future<RecordingJournal> get _j async => _journal ??= await _journalFuture;
@@ -185,8 +198,9 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
     if (quiet >= const Duration(seconds: 12) && streamAge >= const Duration(seconds: 12)) _restartStream();
   }
 
-  Future<void> start() async {
+  Future<void> start({RunPlan plan = const RunPlan()}) async {
     final kind = state.kind;
+    _plan = plan.forKind(kind);
     final now = _now();
     _clientRef = 'gps-${now.microsecondsSinceEpoch}';
     _startedAt = now;
@@ -194,7 +208,7 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
     _pausedAt = null;
     _track = TrackAccumulator(kind);
     try {
-      await (await _j).begin(JournalStart(clientRef: _clientRef!, kind: kind, startedAt: now));
+      await (await _j).begin(JournalStart(clientRef: _clientRef!, kind: kind, startedAt: now, plan: _plan));
     } catch (_) {
       // Crash recovery is a bonus: a storage failure must never stop the recording itself.
     }
@@ -237,6 +251,7 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
       }
     }
     _clientRef = start.clientRef;
+    _plan = start.plan;
     _startedAt = start.startedAt;
     _track = track;
     // The time the app was dead counts as paused: we can't know they kept going.
@@ -293,6 +308,7 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
       finishedAt: now,
       elapsedSeconds: elapsed,
       track: track,
+      plan: _plan,
     );
   }
 
@@ -318,6 +334,7 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
   void _reset() {
     _track = null;
     _clientRef = null;
+    _plan = const RunPlan();
     _startedAt = null;
     _pausedAt = null;
     _pausedTotal = Duration.zero;
@@ -395,6 +412,7 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
     if (track == null) return;
     if (status == RecorderStatus.recording || status == RecorderStatus.paused) _startTimersIfNeeded();
     final indoor = !track.kind.usesGps;
+    final km = indoor || !track.kind.showsPace ? (current: null, last: null) : liveKmPace(track.samples);
     state = RecorderState(
       status: status,
       kind: track.kind,
@@ -405,6 +423,8 @@ class ActivityRecorder extends StateNotifier<RecorderState> {
       movingSeconds: indoor ? _elapsed(_now()).toDouble() : track.movingSeconds,
       currentPace: track.currentPaceSecPerKm,
       avgPace: track.avgPaceSecPerKm,
+      kmPace: km.current,
+      lastKmPace: km.last,
       currentSpeed: track.currentSpeed,
       avgSpeed: track.avgSpeed,
       elevationGain: track.elevationGain,

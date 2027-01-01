@@ -7,6 +7,19 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "1.3.0",
+    date: "1 Jan 2027",
+    title: "Easier to start",
+    items: [
+      "Start workout now starts one. Train at the gym or at home, with five home workouts that need no equipment.",
+      "Before a run, choose how far you want to go, the kind of run and your shoes, or just start. Repsi adds up the distance on each pair.",
+      "See your run in large numbers on the full screen: distance, time, pace and the pace of your last km.",
+      "Save a picture of your run to your phone, or share it, straight after you finish.",
+      "The food page is simpler. Tap any food to change the amount or the meal. Recent foods are under Add and ask how much first.",
+      "Plainer words on every member screen.",
+    ],
+  },
+  {
     version: "1.2.0",
     date: "31 Dec 2026",
     title: "For runners and people working towards a goal",

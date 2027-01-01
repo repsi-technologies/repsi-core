@@ -2013,7 +2013,7 @@
   "setDone": "Set done",
   "skipRest": "Skip rest",
   "endWorkoutTitle": "End this workout?",
-  "endWorkoutBody": "Your progress in this session won't be kept.",
+  "endWorkoutBody": "The sets you finished are saved.",
   "keepGoing": "Keep going",
   "endWorkout": "End workout",
   "workoutCompleteTitle": "Workout complete!",
@@ -2359,7 +2359,6 @@
   "remindWorkout": "Workout",
   "remindWater": "Drink water",
   "foodRecent": "Recent",
-  "foodRecentHint": "Tap to log it again",
   "foodAddedTo": "Added {food} to {meal}",
   "@foodAddedTo": {
     "placeholders": {
@@ -2819,6 +2818,7 @@
   "uiEvents": "Events",
   "uiStartWalk": "Start walk",
   "uiStartRun": "Start run",
+  "uiHomeWorkout": "Home workout",
   "uiGymWorkout": "Gym workout",
   "uiLogFood": "Log food",
   "uiHealthData": "Health data",

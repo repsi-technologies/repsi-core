@@ -96,6 +96,7 @@ def test_delete_account_erases_personal_fitness_data():
         PersonalFitnessProfile,
         PersonalFoodLog,
         PersonalMeasurement,
+        PersonalShoe,
         PersonalWaterLog,
     )
 
@@ -117,6 +118,7 @@ def test_delete_account_erases_personal_fitness_data():
         json={"meal_slot": "breakfast", "food_name": "Idli", "quantity": 1, "unit": "piece", "calories": 40},
     ).status_code == 201
     assert client.post("/api/v1/personal/nutrition/water", headers=h, json={"amount_ml": 250}).status_code == 201
+    assert client.post("/api/v1/personal/shoes", headers=h, json={"name": "Trainers"}).status_code == 201
     assert client.post(
         "/api/v1/ai/answer-reports", headers=h, json={"feature": "coach", "reason": "wrong", "answer": "Run 40 km today."}
     ).status_code == 201
@@ -131,6 +133,7 @@ def test_delete_account_erases_personal_fitness_data():
             PersonalActivitySession,
             PersonalFoodLog,
             PersonalWaterLog,
+            PersonalShoe,
             AiAnswerReport,
         ):
             assert db.query(model).filter(model.user_id == uid).count() == 0, model.__tablename__

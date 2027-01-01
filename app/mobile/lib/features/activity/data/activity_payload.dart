@@ -7,11 +7,13 @@ class ActivityDetails {
   final String title;
   final String? notes;
   final double? weightKg;
+  final String? shoeId;
 
   const ActivityDetails({
     required this.title,
     this.notes,
     this.weightKg,
+    this.shoeId,
   });
 }
 
@@ -26,7 +28,8 @@ String defaultActivityTitle(FinishedRecording r) {
               : local.hour < 21
                   ? 'Evening'
                   : 'Night';
-  return '$part ${r.kind.label.toLowerCase()}';
+  final type = r.plan.type == null ? '' : '${r.plan.type!.label.toLowerCase()} ';
+  return '$part $type${r.kind.label.toLowerCase()}';
 }
 
 /// The `POST /personal/activities` body for a finished recording. All numbers come from the
@@ -72,6 +75,12 @@ Map<String, dynamic> buildActivityPayload(FinishedRecording r, ActivityDetails d
     'is_private': true,
     'source': r.kind.usesGps ? 'gps' : 'manual',
     'client_ref': r.clientRef,
+    if (d.shoeId != null) 'shoe_id': d.shoeId,
+    if (r.plan.goalMeters != null || r.plan.type != null)
+      'metadata': {
+        if (r.plan.goalMeters != null) 'goal_m': r.plan.goalMeters,
+        if (r.plan.type != null) 'run_type': r.plan.type!.name,
+      },
     if (splits.isNotEmpty)
       'splits': [
         for (final s in splits)

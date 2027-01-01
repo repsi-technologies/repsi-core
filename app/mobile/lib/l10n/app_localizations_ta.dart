@@ -3594,7 +3594,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get endWorkoutTitle => 'இந்தப் பயிற்சியை முடிக்கவா?';
 
   @override
-  String get endWorkoutBody => 'இந்த அமர்வின் முன்னேற்றம் சேமிக்கப்படாது.';
+  String get endWorkoutBody => 'நீங்கள் முடித்த செட்கள் சேமிக்கப்படும்.';
 
   @override
   String get keepGoing => 'தொடருங்கள்';
@@ -4406,9 +4406,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get foodRecent => 'சமீபத்தியவை';
 
   @override
-  String get foodRecentHint => 'மீண்டும் பதிவு செய்ய தட்டவும்';
-
-  @override
   String foodAddedTo(String food, String meal) {
     return '$food $meal-இல் சேர்க்கப்பட்டது';
   }
@@ -5216,6 +5213,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get uiStartRun => 'ஓட்டத்தைத் தொடங்கு';
+
+  @override
+  String get uiHomeWorkout => 'வீட்டு உடற்பயிற்சி';
 
   @override
   String get uiGymWorkout => 'ஜிம் பயிற்சி';

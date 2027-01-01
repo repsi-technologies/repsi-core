@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
@@ -23,6 +24,7 @@ import '../widgets/pace_insights.dart';
 import 'share_cards_view.dart';
 import 'personal_records_view.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../shared/widgets/repsi_button.dart';
 
 /// Full stream of one of the user's own activities (owner-only endpoint).
 final _streamProvider = FutureProvider.autoDispose.family<Map<String, dynamic>?, String>((ref, id) async {
@@ -116,6 +118,13 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
     }
   }
 
+  void _share(Map<String, dynamic> a, List<List<LatLng>> segments) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => ActivityShareView(
+          activity: a,
+          route: [for (final s in segments) for (final p in s) (lat: p.latitude, lng: p.longitude)],
+        ),
+      ));
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -145,16 +154,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
         title: Text(a['title']?.toString() ?? kind.label, style: AppTypography.heading.copyWith(color: palette.text)),
         actions: [
           if (distance != null && distance > 0)
-            IconButton(
-              tooltip: 'Share',
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => ActivityShareView(
-                  activity: a,
-                  route: [for (final s in segments) for (final p in s) (lat: p.latitude, lng: p.longitude)],
-                ),
-              )),
-              icon: const Icon(Icons.ios_share),
-            ),
+            IconButton(tooltip: 'Share', onPressed: () => _share(a, segments), icon: const Icon(Icons.ios_share)),
           IconButton(tooltip: 'Edit', onPressed: _busy ? null : _rename, icon: const Icon(Icons.edit_outlined)),
           IconButton(tooltip: 'Delete', onPressed: _busy ? null : _delete, icon: Icon(Icons.delete_outline, color: palette.error)),
         ],
@@ -189,6 +189,15 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
             if (n('calories_kcal') != null) StatItem('Calories (est.)', n('calories_kcal')!.round().toString(), 'kcal'),
             if (n('avg_heart_rate') != null) StatItem('Avg heart rate', n('avg_heart_rate')!.toString(), 'bpm'),
           ]),
+          if (distance != null && distance > 0) ...[
+            const SizedBox(height: 14),
+            RepsiButton(
+              text: 'Share or save a picture',
+              leadingIcon: const Icon(LucideIcons.share2, size: 18),
+              isFullWidth: true,
+              onPressed: () => _share(a, segments),
+            ),
+          ],
           if (a['has_stream'] == true) _RecordBadges(activityId: _id),
           if (efforts.isNotEmpty) ...[
             const SectionTitle('Best efforts'),
@@ -202,7 +211,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
             SameRouteCard(data: sameRoute!, pace: n('avg_pace_sec_per_km')?.toInt() ?? 0),
           ],
           if (splits.isNotEmpty) ...[
-            const SectionTitle('Splits'),
+            const SectionTitle('Pace of every km'),
             if (pace) PaceCallouts(splits: splits),
             SplitsTable(splits: splits, showPace: pace, before: before),
           ],

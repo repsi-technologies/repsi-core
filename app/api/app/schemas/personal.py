@@ -233,6 +233,7 @@ class PersonalActivityCreate(BaseModel):
     splits: list[ActivitySplitIn] = Field(default_factory=list, max_length=1000)
     best_efforts: dict[str, int] = Field(default_factory=dict, max_length=20)
     stream: Optional[ActivityStreamIn] = None
+    shoe_id: Optional[str] = Field(default=None, max_length=64)
 
 
 class PersonalActivityUpdate(BaseModel):
@@ -242,6 +243,7 @@ class PersonalActivityUpdate(BaseModel):
     visibility: Optional[ActivityVisibility] = None
     hide_route_ends_m: Optional[int] = Field(default=None, ge=0, le=1000)
     clear_route: bool = False
+    shoe_id: Optional[str] = Field(default=None, max_length=64)  # "" takes the shoe off
 
 
 class PersonalActivitySyncBatch(BaseModel):
@@ -285,6 +287,28 @@ class PersonalActivityOut(BaseModel):
     best_efforts: dict[str, int] = {}
     source: Optional[str] = None
     has_stream: bool = False
+    shoe_id: Optional[str] = None
+
+
+class PersonalShoeCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    start_km: float = Field(default=0, ge=0, le=20_000)
+    client_ref: Optional[str] = Field(default=None, max_length=80)
+
+
+class PersonalShoeUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=60)
+    start_km: Optional[float] = Field(default=None, ge=0, le=20_000)
+    is_archived: Optional[bool] = None
+
+
+class PersonalShoeOut(BaseModel):
+    id: str
+    name: str
+    start_km: float
+    total_km: float
+    runs: int
+    is_archived: bool
 
 
 class ActivityStreamOut(BaseModel):

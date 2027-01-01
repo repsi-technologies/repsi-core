@@ -2,9 +2,11 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gal/gal.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
@@ -31,6 +33,19 @@ final imageSharerProvider = Provider<ImageSharer>((_) => (png, name, origin) asy
       ));
     });
 
+/// Puts a finished PNG in the phone's photos (a download on the web). False if the person said no.
+typedef ImageSaver = Future<bool> Function(Uint8List png, String fileName);
+
+final imageSaverProvider = Provider<ImageSaver>((_) => (png, name) async {
+      if (kIsWeb) {
+        await XFile.fromData(png, mimeType: 'image/png', name: name).saveTo(name);
+        return true;
+      }
+      if (!await Gal.hasPermission() && !await Gal.requestPermission()) return false;
+      await Gal.putImageBytes(png, name: name.replaceAll('.png', ''));
+      return true;
+    });
+
 class ShareCard {
   const ShareCard(this.name, this.child, {this.transparent = false, this.hint});
   final String name;
@@ -41,8 +56,11 @@ class ShareCard {
 
 /// Pick a card, share it as a picture.
 class ShareCardsView extends ConsumerStatefulWidget {
-  const ShareCardsView({super.key, required this.cards, this.header});
+  const ShareCardsView({super.key, required this.cards, this.header, this.savedMessage});
   final List<ShareCard> cards;
+
+  /// Set right after saving an activity: says so, and offers Done instead of Back.
+  final String? savedMessage;
   final Widget? header;
 
   @override
@@ -67,16 +85,28 @@ class _ShareCardsViewState extends ConsumerState<ShareCardsView> {
     super.dispose();
   }
 
-  Future<void> _share(BuildContext button) async {
-    setState(() => _busy = true);
+  Future<void> _share(BuildContext button) {
     final box = button.findRenderObject() as RenderBox?;
     final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    return _withPicture((png, name) => ref.read(imageSharerProvider)(png, name, origin));
+  }
+
+  Future<void> _save() => _withPicture((png, name) async {
+        final saved = await ref.read(imageSaverProvider)(png, name);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(saved ? (kIsWeb ? 'Picture downloaded.' : 'Saved to your photos.') : 'Repsi needs permission to add to your photos. You can allow it in your phone\'s settings.'),
+        ));
+      });
+
+  Future<void> _withPicture(Future<void> Function(Uint8List png, String name) use) async {
+    setState(() => _busy = true);
     try {
       final boundary = _keys[_index]!.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 3);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
-      await ref.read(imageSharerProvider)(bytes!.buffer.asUint8List(), 'repsi-${widget.cards[_index].name.toLowerCase().replaceAll(' ', '-')}.png', origin);
+      await use(bytes!.buffer.asUint8List(), 'repsi-${widget.cards[_index].name.toLowerCase().replaceAll(' ', '-')}.png');
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not make the picture. Please try again.')));
     } finally {
@@ -90,12 +120,26 @@ class _ShareCardsViewState extends ConsumerState<ShareCardsView> {
     final card = widget.cards[_index];
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(backgroundColor: palette.background, title: Text('Share', style: AppTypography.heading.copyWith(color: palette.text))),
+      appBar: AppBar(
+        backgroundColor: palette.background,
+        automaticallyImplyLeading: widget.savedMessage == null,
+        title: Text('Share', style: AppTypography.heading.copyWith(color: palette.text)),
+        actions: [if (widget.savedMessage != null) TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done'))],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Column(children: [
+              if (widget.savedMessage != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Icon(LucideIcons.circleCheck, size: 18, color: AppColors.success),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(widget.savedMessage!, style: AppTypography.labelLarge.copyWith(color: palette.text))),
+                  ]),
+                ),
               Expanded(
                 child: PageView.builder(
                   controller: _pages,
@@ -149,6 +193,14 @@ class _ShareCardsViewState extends ConsumerState<ShareCardsView> {
                       onPressed: _busy ? null : () => _share(button),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  RepsiButton(
+                    text: 'Save to phone',
+                    variant: RepsiButtonVariant.outline,
+                    leadingIcon: const Icon(LucideIcons.download, size: 18),
+                    isFullWidth: true,
+                    onPressed: _busy ? null : _save,
+                  ),
                 ]),
               ),
             ]),
@@ -161,7 +213,8 @@ class _ShareCardsViewState extends ConsumerState<ShareCardsView> {
 
 /// The share screen for one activity.
 class ActivityShareView extends StatefulWidget {
-  const ActivityShareView({super.key, required this.activity, this.route = const []});
+  const ActivityShareView({super.key, required this.activity, this.route = const [], this.savedMessage});
+  final String? savedMessage;
   final Map<String, dynamic> activity;
   final List<LatLngPair> route;
 
@@ -193,6 +246,7 @@ class _ActivityShareViewState extends State<ActivityShareView> {
     );
     final hasBars = kind.showsPace && data.splits.where((s) => s.distance >= 999).length >= 2;
     return ShareCardsView(
+      savedMessage: widget.savedMessage,
       cards: [
         ShareCard('Sticker', RouteStickerCard(data: data), transparent: true, hint: 'See-through. Add it on top of your own photo in Instagram.'),
         if (hasBars) ShareCard('Pace', PaceBarsCard(data: data)),
