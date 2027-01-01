@@ -237,6 +237,7 @@ class _AiConnectionViewState extends ConsumerState<AiConnectionView> {
                   obscureText: !_showKey,
                   autocorrect: false,
                   enableSuggestions: false,
+                  autofillHints: null, // never filled by the browser, which also keeps the box working after Show key
                   decoration: InputDecoration(
                     labelText: connected ? 'New API key (leave empty to keep the saved one)' : 'API key',
                     prefixIcon: const Icon(LucideIcons.keyRound, size: 18),

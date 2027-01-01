@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../app/theme/app_colors.dart';
@@ -54,6 +57,10 @@ class RepsiTextField extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
   });
 
+  /// See [_RepsiTextFieldState._togglePassword]. Only tests change it.
+  @visibleForTesting
+  static bool reopenOnToggle = kIsWeb;
+
   @override
   State<RepsiTextField> createState() => _RepsiTextFieldState();
 }
@@ -90,6 +97,30 @@ class _RepsiTextFieldState extends State<RepsiTextField> with SingleTickerProvid
     if (widget.errorText != null && widget.errorText != oldWidget.errorText && widget.shakeOnError) {
       _shakeController.forward(from: 0.0);
     }
+  }
+
+  /// Shows or hides the password. In a browser, changing a box that is being typed in cuts it off from
+  /// the sign-in form: after leaving it and coming back, no key reached it, not even Backspace. So there
+  /// the box is closed first, changed, and opened again with the cursor where it was.
+  void _togglePassword() {
+    void toggle() => setState(() => _obscureText = !_obscureText);
+    if (!RepsiTextField.reopenOnToggle || !_focusNode.hasFocus) return toggle();
+    final cursor = widget.controller?.selection;
+    _focusNode.unfocus();
+    toggle(); // built in the next frame, after the box has closed
+    // The browser lets go of the closed box a tick later. Opening the new one before that makes it think
+    // the whole page lost focus, and it closes the new one too; so wait for that tick.
+    WidgetsBinding.instance.addPostFrameCallback((_) => Timer.run(() {
+          if (!mounted) return;
+          _focusNode.requestFocus();
+          // Opening a box selects all of its text, and the next key would replace the whole password.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final controller = widget.controller;
+            if (!mounted || controller == null || cursor == null || !cursor.isValid) return;
+            if (cursor.end <= controller.text.length) controller.selection = cursor;
+          });
+          WidgetsBinding.instance.scheduleFrame();
+        }));
   }
 
   void _handleFocusChange() {
@@ -199,11 +230,7 @@ class _RepsiTextFieldState extends State<RepsiTextField> with SingleTickerProvid
                             ? AppColors.primary
                             : (isDark ? AppColors.darkTextMuted : context.palette.textSecondary),
                       ),
-                      onPressed: () {
-                        setState(() {
-                          _obscureText = !_obscureText;
-                        });
-                      },
+                      onPressed: _togglePassword,
                     )
                   : widget.suffixIcon,
               contentPadding: const EdgeInsets.symmetric(

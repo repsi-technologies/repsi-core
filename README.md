@@ -32,6 +32,7 @@
 - Tap a past activity in Progress to open it.
 - The shop shows every product, and only the categories that have some.
 - Gyms: switching staff or trainers back on now works, within your plan's limits.
+- The password box can always be edited, also after you show the password and go back to your email.
 
 ## New in v1.3.0
 
