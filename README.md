@@ -11,7 +11,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Version-1.3.0-FF5A1F?style=flat-square" alt="Version 1.3.0" />
+    <img src="https://img.shields.io/badge/Version-1.3.1-FF5A1F?style=flat-square" alt="Version 1.3.1" />
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/License-Proprietary-blue?style=flat-square" alt="License" />
   </p>
@@ -25,6 +25,13 @@
 - **Trainers:** assigned clients, workouts, sessions and messages. **Front desk staff:** members, check-ins and their shift.
 - **Members:** QR check-in, membership and dues, workouts, diet and progress.
 - **Independent users (no gym):** personal fitness mode with workouts, a weekly plan, food and water logs, GPS activity tracking and an AI coach. You can join a gym later and keep your data.
+
+## New in v1.3.1
+
+- Share or save a picture of any walk, workout or day of steps, not only runs.
+- Tap a past activity in Progress to open it.
+- The shop shows every product, and only the categories that have some.
+- Gyms: switching staff or trainers back on now works, within your plan's limits.
 
 ## New in v1.3.0
 

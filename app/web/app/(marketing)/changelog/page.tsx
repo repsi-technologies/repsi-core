@@ -7,6 +7,17 @@ type Release = { version: string; date: string; title: string; items: string[] }
 // Newest first. Keep in step with README.md, app/api/app/api/v1/app_release.py and the app's whatsNew.
 const RELEASES: Release[] = [
   {
+    version: "1.3.1",
+    date: "1 Jan 2027",
+    title: "Share every activity",
+    items: [
+      "Share or save a picture of any walk, workout or day of steps, not only runs.",
+      "Tap a past activity in Progress to open it.",
+      "The shop shows every product, and only the categories that have some.",
+      "Gyms: switching staff or trainers back on now works, within your plan's limits.",
+    ],
+  },
+  {
     version: "1.3.0",
     date: "1 Jan 2027",
     title: "Easier to start",
