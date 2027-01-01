@@ -21,7 +21,14 @@ export function TrialButton({ label, onClick, className = "" }: { label: string;
   return <a href="/signup" onClick={onClick} className={cn(CTA, className)}>{label}</a>;
 }
 
-const PHOTO = "/images/gym/hero-floor.webp";
+const PHOTO = "/images/gym/hero-floor";
+const photo = (avif: string) => `image-set(url("${avif}") type("image/avif"), url("${PHOTO}.webp") type("image/webp"))`;
+/** The photo for globals.css: small screens, large screens, and a 24 px blur (part of the page) that shows until either arrives. */
+const PHOTOS = {
+  "--photo-small": photo(`${PHOTO}-small.avif`),
+  "--photo-large": photo(`${PHOTO}.avif`),
+  "--photo-blur": `url("data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAABwBQCdASoYACAAPu1qrlCppaQiqAqpMB2JYgCw7A6/1GLQhQ9Ik2lyfOeVD1AGPWXUkT4AAP7w3r7EGaVeVYunDWx+0HdCfk1va7vtmwpKXxLqBV/RiZt5Ck8qI408bzZj4jw0I9wnHqtWsY3+2aiJ+x+ZKvjG0wGPU2L73yJunTy9aqI3/gqpl60HW2UzX4Kgm8Aogd8XlmyxtyhY9tNR+L5DhOG8pU2oCD5ijN/ofX1+UBXe/JkNptUVjPIbjzq90qFxmiAAAA==")`,
+} as React.CSSProperties;
 // One made-up day at a studio, 6 am to 11 pm: [people inside, check-ins so far, payments so far].
 const DAY: [number, number, number][] = [
   [8, 8, 0], [11, 17, 2], [12, 27, 3], [11, 35, 6], [9, 41, 8], [8, 46, 9], [9, 51, 11], [12, 59, 12], [18, 70, 13],
@@ -41,15 +48,10 @@ export function HomeHero() {
   const { t, currentLanguageMeta } = useTranslation();
   const still = useReducedMotion();
   const [at, setAt] = useState(BUSIEST);
-  const [grown, setGrown] = useState(false);
   const [touring, setTouring] = useState(true);
   const [place, setPlace] = useState(0);
-  preload(PHOTO, { as: "image", type: "image/webp" });
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setGrown(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  preload(`${PHOTO}-small.avif`, { as: "image", type: "image/avif", media: "(max-width: 1023px)", fetchPriority: "high" });
+  preload(`${PHOTO}.avif`, { as: "image", type: "image/avif", media: "(min-width: 1024px)", fetchPriority: "high" });
 
   // One pass through the day and the kinds of business, then everything rests.
   useEffect(() => {
@@ -91,12 +93,12 @@ export function HomeHero() {
         </div>
       </div>
 
-      <div className="hero-chart" data-grown={grown}>
+      <div className="hero-chart" style={PHOTOS}>
         <div aria-hidden className="hero-bars">
           {DAY.map(([people], i) => (
             <span key={i} data-on={i === at} className="hero-bar"
               style={{ "--i": i, "--half": Math.floor(i / 2), "--h": `${(people / PEAK) * 100}%` } as React.CSSProperties}>
-              <span className="hero-photo" style={{ backgroundImage: `url(${PHOTO})` }} />
+              <span className="hero-photo" />
             </span>
           ))}
         </div>

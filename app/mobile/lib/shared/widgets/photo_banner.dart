@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
+import 'fade_in_photo.dart';
 
 /// A gym photo behind the top of a dashboard, with a black tint. The photo
 /// drifts in slowly once, then rests; it stays still when the phone asks for less motion. Text on
@@ -67,6 +68,7 @@ class _PhotoBannerState extends State<PhotoBanner> with SingleTickerProviderStat
                             fit: BoxFit.cover,
                             alignment: wide ? widget.wideAlignment : widget.alignment,
                             excludeFromSemantics: true,
+                            frameBuilder: fadeInPhoto,
                             errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                           ),
                         ),

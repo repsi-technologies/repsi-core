@@ -21,6 +21,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../owner_tools/finance_tools/owner_finance_tools_api.dart';
 import '../../owner_tools/finance_tools/owner_finance_tools_view.dart';
 import '../providers/dashboard_provider.dart';
+import '../../../shared/widgets/fade_in_photo.dart';
 
 /// The owner home's main blocks: four figures, who owes money, today's check-ins by hour, plans that
 /// are ending and who just came in. Every number comes from the API.
@@ -298,6 +299,7 @@ class _Figure extends StatelessWidget {
                       fit: BoxFit.cover,
                       alignment: const Alignment(0.1, -0.35),
                       excludeFromSemantics: true,
+                      frameBuilder: fadeInPhoto,
                       errorBuilder: (_, __, ___) => const SizedBox.shrink()),
                 ),
               ),
