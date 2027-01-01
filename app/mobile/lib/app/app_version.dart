@@ -14,6 +14,7 @@ const whatsNew = [
   'The shop shows every product, and only the categories that have some',
   "Gyms: switching staff or trainers back on now works, within your plan's limits",
   'The password box can always be edited, also after you show the password and go back to your email',
+  'Shop pictures now show in the browser too, and show the whole product',
 ];
 
 /// -1, 0 or 1 comparing dotted versions numerically ("0.10.0" > "0.9.3").

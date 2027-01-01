@@ -70,6 +70,8 @@ class AdminShopView extends ConsumerWidget {
                         child: ListTile(
                           leading: (o['image_url']?.toString() ?? '').startsWith('https://')
                               ? Image.network(o['image_url'], width: 48, height: 48, fit: BoxFit.cover,
+                                  // Partner shops don't let other sites read their pictures, only show them.
+                                  webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                                   errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported_outlined))
                               : const Icon(Icons.shopping_bag_outlined),
                           title: Text('${o['is_featured'] == true ? '★ ' : ''}${o['title']}',
@@ -188,6 +190,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 8),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
               Expanded(
@@ -213,10 +216,13 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
               ),
             ]),
             for (final e in _fields.entries)
-              TextField(
-                controller: _c[e.key],
-                maxLines: e.key == 'description' ? 3 : 1,
-                decoration: InputDecoration(labelText: e.value),
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: TextField(
+                  controller: _c[e.key],
+                  maxLines: e.key == 'description' ? 3 : 1,
+                  decoration: InputDecoration(labelText: e.value),
+                ),
               ),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Featured deal'), value: _featured,
                 onChanged: (v) => setState(() => _featured = v)),

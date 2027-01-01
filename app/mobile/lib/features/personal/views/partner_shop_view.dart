@@ -283,11 +283,7 @@ class _OfferCard extends StatelessWidget {
               borderRadius: const BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusSheet)),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
-                child: Image.network(
-                  image,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(color: p.surfaceSubtle),
-                ),
+                child: _Picture(image),
               ),
             ),
           Padding(
@@ -363,6 +359,25 @@ class _OfferCard extends StatelessWidget {
   }
 }
 
+/// The whole product on white, as the partner shops photograph them.
+class _Picture extends StatelessWidget {
+  final String url;
+  const _Picture(this.url);
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: Colors.white,
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Image.network(
+          url,
+          fit: BoxFit.contain,
+          // Partner shops don't let other sites read their pictures, only show them.
+          webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ),
+      );
+}
+
 class _Stars extends StatelessWidget {
   final double rating;
   final int? count;
@@ -416,7 +431,7 @@ class _Recommended extends ConsumerWidget {
                       height: 100,
                       width: double.infinity,
                       child: img.startsWith('https://')
-                          ? Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: p.surfaceSubtle))
+                          ? _Picture(img)
                           : Container(color: p.surfaceSubtle, child: Icon(LucideIcons.shoppingBag, color: p.textMuted)),
                     ),
                   ),
