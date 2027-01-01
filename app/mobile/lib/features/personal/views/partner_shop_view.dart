@@ -16,7 +16,7 @@ import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_card.dart';
 
 /// Sponsored partner offers. Repsi never takes payment here: tapping opens the partner's own store.
-/// Key: "category|merchant|search" (empty parts mean "any").
+/// Key: "category|merchant|search|featured|page" (empty parts mean "any").
 final shopOffersProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String?>((ref, key) async {
   ref.smooth();
   final parts = (key ?? '').split('|');
@@ -28,10 +28,26 @@ final shopOffersProvider = FutureProvider.autoDispose.family<List<Map<String, dy
           if (part(1) != null) 'merchant': part(1),
           if (part(2) != null) 'search': part(2),
           if (part(3) == '1') 'featured': true,
+          if (part(4) != null) 'page': part(4),
+          'page_size': _pageSize,
         },
       );
   final raw = res.data;
   return raw is List ? raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : const [];
+});
+
+const _pageSize = 40;
+
+/// The categories and stores that have products. Null while unknown (offline, or an older server): show them all.
+final shopFiltersProvider = FutureProvider.autoDispose<({Set<String> categories, Set<String> merchants})?>((ref) async {
+  ref.smooth();
+  try {
+    final data = (await ref.watch(apiClientProvider).get('/shop/filters')).data as Map;
+    Set<String> keys(String k) => {for (final v in (data[k] as Map).keys) v.toString()};
+    return (categories: keys('categories'), merchants: keys('merchants'));
+  } catch (_) {
+    return null;
+  }
 });
 
 /// Offers matched to the user's goal (from their personal fitness profile).
@@ -44,7 +60,7 @@ final shopRecommendedProvider = FutureProvider.autoDispose<List<Map<String, dyna
 
 const _categories = <(String?, String)>[
   (null, 'All'),
-  ('protein', 'Whey protein'),
+  ('protein', 'Protein'),
   ('creatine', 'Creatine'),
   ('supplements', 'Supplements'),
   ('pre_workout', 'Pre-workout'),
@@ -69,9 +85,16 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
   String? _merchant;
   String _search = '';
   bool _featured = false;
+  int _pages = 1;
   final _searchCtrl = TextEditingController();
 
   String get _key => '${_category ?? ''}|${_merchant ?? ''}|$_search|${_featured ? '1' : ''}';
+
+  /// A new search or filter starts at the first page again.
+  void _filter(VoidCallback change) => setState(() {
+        change();
+        _pages = 1;
+      });
   bool get _unfiltered => _category == null && _merchant == null && _search.isEmpty && !_featured;
 
   @override
@@ -103,6 +126,16 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final offers = ref.watch(shopOffersProvider(_key));
+    final more = [for (var i = 2; i <= _pages; i++) ref.watch(shopOffersProvider('$_key|$i'))];
+    final has = ref.watch(shopFiltersProvider).valueOrNull;
+    final categories = [
+      for (final c in _categories)
+        if (c.$1 == null || c.$1 == _category || has == null || has.categories.contains(c.$1)) c,
+    ];
+    final merchants = [
+      for (final m in _merchants)
+        if (m.$1 == null || m.$1 == _merchant || has == null || has.merchants.contains(m.$1)) m,
+    ];
     return Scaffold(
       backgroundColor: p.background,
       appBar: AppBar(
@@ -113,6 +146,10 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(shopOffersProvider(_key));
+          for (var i = 2; i <= _pages; i++) {
+            ref.invalidate(shopOffersProvider('$_key|$i'));
+          }
+          ref.invalidate(shopFiltersProvider);
           ref.invalidate(shopRecommendedProvider);
         },
         child: ListView(
@@ -132,7 +169,7 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
                 isDense: true,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusInput)),
               ),
-              onSubmitted: (v) => setState(() => _search = v.trim()),
+              onSubmitted: (v) => _filter(() => _search = v.trim()),
             ),
             const SizedBox(height: AppSpacing.sm),
             Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: [
@@ -141,14 +178,14 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
                 label: const Text('Featured deals'),
                 selected: _featured,
                 showCheckmark: false,
-                onSelected: (v) => setState(() => _featured = v),
+                onSelected: (v) => _filter(() => _featured = v),
               ),
-              for (final (key, label) in _merchants)
+              for (final (key, label) in merchants)
                 ChoiceChip(
                   label: Text(label),
                   selected: _merchant == key,
                   showCheckmark: false,
-                  onSelected: (_) => setState(() => _merchant = key),
+                  onSelected: (_) => _filter(() => _merchant = key),
                 ),
             ]),
             const SizedBox(height: AppSpacing.sm),
@@ -156,14 +193,14 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
               height: 36,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: _categories.length,
+                itemCount: categories.length,
                 separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
                 itemBuilder: (_, i) {
-                  final (key, label) = _categories[i];
+                  final (key, label) = categories[i];
                   return ChoiceChip(
                     label: Text(label),
                     selected: _category == key,
-                    onSelected: (_) => setState(() => _category = key),
+                    onSelected: (_) => _filter(() => _category = key),
                   );
                 },
               ),
@@ -184,15 +221,36 @@ class _PartnerShopViewState extends ConsumerState<PartnerShopView> {
                   onPressed: () => ref.invalidate(shopOffersProvider(_key)),
                 ),
               ),
-              data: (items) => items.isEmpty
+              data: (first) {
+                final items = [...first, for (final page in more) ...?page.valueOrNull];
+                final last = more.isEmpty ? offers : more.last;
+                return items.isEmpty
                   ? const _Message(icon: LucideIcons.shoppingBag, text: 'No partner offers here yet. Check back soon.')
                   : LayoutBuilder(builder: (context, c) {
                       final cols = c.maxWidth >= 1000 ? 3 : (c.maxWidth >= 640 ? 2 : 1);
                       final w = (c.maxWidth - (cols - 1) * AppSpacing.md) / cols;
-                      return Wrap(spacing: AppSpacing.md, children: [
-                        for (final o in items) SizedBox(width: w, child: _OfferCard(offer: o, onOpen: () => _open(o))),
+                      return Column(children: [
+                        Wrap(spacing: AppSpacing.md, children: [
+                          for (final o in items) SizedBox(width: w, child: _OfferCard(offer: o, onOpen: () => _open(o))),
+                        ]),
+                        if (last.hasError)
+                          RepsiButton(
+                            text: 'Could not load more. Try again',
+                            variant: RepsiButtonVariant.outline,
+                            isFullWidth: true,
+                            onPressed: () => ref.invalidate(shopOffersProvider('$_key|$_pages')),
+                          )
+                        else if (last.isLoading || (last.valueOrNull?.length ?? 0) >= _pageSize)
+                          RepsiButton(
+                            text: 'Show more',
+                            variant: RepsiButtonVariant.outline,
+                            isFullWidth: true,
+                            isLoading: last.isLoading,
+                            onPressed: last.isLoading ? null : () => setState(() => _pages++),
+                          ),
                       ]);
-                    }),
+                    });
+              },
             ),
           ],
         ),

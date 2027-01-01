@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sa } from "@/lib/superadmin-api";
+import { parseProducts } from "@/lib/shop-import";
 import {
   Badge, Card, ConfirmDialog, DataTable, EmptyBlock, Field, Modal, PageHeader, Select, StatusBadge, Tabs, TextArea, TextInput, Toggle,
   fmtNum, useAdmin, useAsync, useToast,
@@ -30,6 +31,7 @@ export default function ShopPage() {
   const cats = useAsync(() => sa.get<Cat[]>("/superadmin/commerce/shop/categories"), []);
   const partners = useAsync(() => sa.get<Partner[]>("/superadmin/commerce/affiliates/partners"), []);
   const [edit, setEdit] = useState<Offer | "new" | null>(null);
+  const [many, setMany] = useState(false);
   const [reject, setReject] = useState<Pending | null>(null);
   const [newCat, setNewCat] = useState("");
 
@@ -39,7 +41,7 @@ export default function ShopPage() {
   return (
     <div>
       <PageHeader title="REPSI Shop" description="Sponsored products shown to members. New and edited products from admins without approval rights wait for review before they go live."
-        actions={can("shop.write") && <Button size="sm" onClick={() => setEdit("new")}><Plus /> Add product</Button>} />
+        actions={can("shop.write") && <><Button size="sm" variant="outline" onClick={() => setMany(true)}>Add many</Button><Button size="sm" onClick={() => setEdit("new")}><Plus /> Add product</Button></>} />
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "products", label: "Products", badge: offers.data?.length }, { id: "approvals", label: "Approvals", badge: pending.data?.length }, { id: "categories", label: "Categories" }]} />
 
       {tab === "products" && (
@@ -86,9 +88,40 @@ export default function ShopPage() {
       )}
 
       <ProductForm target={edit} cats={cats.data ?? []} partners={partners.data ?? []} onClose={() => setEdit(null)} onDone={() => { setEdit(null); refresh(); }} />
+      {many && <AddMany onClose={() => setMany(false)} onDone={(message) => { setMany(false); toast.success(message); refresh(); }} />}
       <ConfirmDialog open={!!reject} onClose={() => setReject(null)} destructive askReason reasonRequired title={`Reject ${reject?.title}?`} confirmLabel="Reject product"
         onConfirm={(v) => run(() => sa.post(`/superadmin/commerce/shop/offers/${reject!.id}/review`, { decision: "reject", reason: v.reason }), "Product rejected")} />
     </div>
+  );
+}
+
+function AddMany({ onClose, onDone }: { onClose: () => void; onDone: (message: string) => void }) {
+  const [text, setText] = useState("");
+  const [merchant, setMerchant] = useState("nutrabay");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { items, problems } = parseProducts(text, merchant);
+  const save = async () => {
+    setBusy(true); setErr("");
+    let added = 0, there = 0;
+    try {
+      for (let i = 0; i < items.length; i += 200) {
+        const r = await sa.post<{ added: number; already_there: number }>("/shop/admin/offers/bulk", { items: items.slice(i, i + 200) });
+        added += r.added; there += r.already_there;
+      }
+      onDone(`${added} added${there ? `, ${there} already in the shop` : ""}`);
+    } catch (e) { setErr(`${added ? `${added} were added before this stopped. ` : ""}${e instanceof Error ? e.message : "Could not save"}`); } finally { setBusy(false); }
+  };
+  return (
+    <Modal open onClose={onClose} title="Add many products" size="lg" footer={<><Button size="sm" variant="outline" onClick={onClose}>Cancel</Button><Button size="sm" loading={busy} disabled={!items.length || problems.length > 0} onClick={save}>{items.length ? `Add ${items.length} products` : "Add products"}</Button></>}>
+      <div className="grid gap-3">
+        <Field label="Store"><Select value={merchant} onChange={(e) => setMerchant(e.target.value)}><option value="nutrabay">Nutrabay</option><option value="amazon">Amazon</option><option value="other">Other</option></Select></Field>
+        <Field label="Products" hint="Copy the rows from your sheet, with the heading row. Needed: title, link. Optional: brand, category, price, image, description, coupon, rating, goals. Use your own affiliate links, or no commission is counted.">
+          <TextArea rows={10} value={text} onChange={(e) => setText(e.target.value)} placeholder={"title\tbrand\tcategory\tprice\tlink\timage"} /></Field>
+      </div>
+      {problems.length > 0 && <ul role="alert" className="mt-3 list-disc pl-5 text-xs text-[var(--error)]">{problems.slice(0, 8).map((p) => <li key={p}>{p}</li>)}{problems.length > 8 && <li>and {problems.length - 8} more</li>}</ul>}
+      {err && <p role="alert" className="mt-3 text-xs text-[var(--error)]">{err}</p>}
+    </Modal>
   );
 }
 

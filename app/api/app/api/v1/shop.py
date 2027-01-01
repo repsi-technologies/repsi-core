@@ -60,6 +60,10 @@ class OfferIn(BaseModel):
         return v
 
 
+class OffersIn(BaseModel):
+    items: list[OfferIn] = Field(min_length=1, max_length=200)
+
+
 class ClickIn(BaseModel):
     platform: Optional[Literal["web", "android", "ios"]] = None
     source: Optional[str] = Field(default=None, max_length=40)
@@ -132,8 +136,19 @@ def list_offers(
         like = f"%{search.strip().lower()}%"
         q = q.filter(func.lower(SponsoredOffer.title).like(like) | func.lower(SponsoredOffer.partner_name).like(like)
                      | func.lower(func.coalesce(SponsoredOffer.description, "")).like(like))
-    q = q.order_by(SponsoredOffer.is_featured.desc(), SponsoredOffer.rank.asc(), SponsoredOffer.created_at.desc())
+    q = q.order_by(SponsoredOffer.is_featured.desc(), SponsoredOffer.rank.asc(), SponsoredOffer.created_at.desc(),
+                   SponsoredOffer.id)  # products added together share a time; without this, pages could repeat or skip some
     return [_out(o) for o in q.offset((page - 1) * page_size).limit(page_size).all()]
+
+
+@router.get("/filters")
+def shop_filters(tenant: TenantContext = Depends(get_current_tenant), db: Session = Depends(get_db)):
+    """The categories and stores that have something to show, so the shop never offers an empty one."""
+    live = (SponsoredOffer.is_active == True, SponsoredOffer.approval_status == "approved")  # noqa: E712
+    return {
+        "categories": dict(db.query(SponsoredOffer.category, func.count(SponsoredOffer.id)).filter(*live).group_by(SponsoredOffer.category).all()),
+        "merchants": dict(db.query(SponsoredOffer.merchant, func.count(SponsoredOffer.id)).filter(*live).group_by(SponsoredOffer.merchant).all()),
+    }
 
 
 # What each fitness goal tends to need, used when an offer has no explicit goal_tags.
@@ -225,6 +240,27 @@ def admin_create_offer(data: OfferIn, tenant: TenantContext = Depends(_require_s
     db.commit()
     db.refresh(offer)
     return _out(offer, 0)
+
+
+@router.post("/admin/offers/bulk", status_code=201)
+def admin_create_offers(body: OffersIn, tenant: TenantContext = Depends(_require_superadmin), db: Session = Depends(get_db)):
+    """Adds many products at once. A link that is already in the shop is left as it is, so a list can be sent again."""
+    for category in {i.category for i in body.items}:
+        _check_category(db, category)
+    links = {i.destination_url for i in body.items}
+    seen = {u for (u,) in db.query(SponsoredOffer.destination_url).filter(SponsoredOffer.destination_url.in_(links))}
+    status = "approved" if _is_approver(db, tenant) else "pending"
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    added = 0
+    for item in body.items:
+        if item.destination_url in seen:
+            continue
+        seen.add(item.destination_url)
+        db.add(SponsoredOffer(**item.model_dump(), created_by_user_id=tenant.user_id, submitted_by_user_id=tenant.user_id,
+                              approval_status=status, price_updated_at=now if item.price_label else None))
+        added += 1
+    db.commit()
+    return {"added": added, "already_there": len(body.items) - added, "approval_status": status}
 
 
 @router.put("/admin/offers/{offer_id}")

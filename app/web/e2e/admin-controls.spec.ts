@@ -222,3 +222,30 @@ test("the public pages give the right contact address", async ({ page }) => {
     await shot(page, `public${path.replace("/", "-")}`);
   }
 });
+
+test("a super admin adds many shop products from a sheet, and sending it again adds none twice", async ({ page, request }) => {
+  await openAdmin(page, request);
+  await page.goto("/superadmin/shop");
+  const dialog = page.getByRole("dialog");
+  const rows = ["Title\tBrand\tCategory\tPrice\tLink", "Sheet whey 1kg\tNutrabay\tsupplements\t₹1,999\thttps://partner.example.com/whey?ref=repsi",
+    "Sheet creatine\tNutrabay\tsupplements\t₹499\thttps://partner.example.com/creatine?ref=repsi"];
+
+  await page.getByRole("button", { name: "Add many" }).click();
+  await dialog.getByLabel(/Products/).fill(rows.join("\n").replace("https://partner.example.com/creatine", "http://partner.example.com/creatine"));
+  await expect(dialog.getByText("Row 3: the link must start with https://")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /^Add \d* ?products$/ })).toBeDisabled();
+  await dialog.getByLabel(/Products/).fill(rows.join("\n"));
+  await shot(page, "admin-shop-many");
+  await dialog.getByRole("button", { name: "Add 2 products" }).click();
+  await expect(page.getByText("2 added", { exact: true })).toBeVisible();
+  await expect(page.getByText("Sheet whey 1kg").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Add many" }).click();
+  await dialog.getByLabel(/Products/).fill(rows.join("\n"));
+  await dialog.getByRole("button", { name: "Add 2 products" }).click();
+  await expect(page.getByText("0 added, 2 already in the shop")).toBeVisible();
+
+  const shopper = bearer(await apiToken(request, seed().accounts.independent));
+  const offers = await (await request.get(`${API}/shop/offers?search=sheet`, { headers: shopper })).json();
+  expect(offers.map((o: { title: string }) => o.title).sort()).toEqual(["Sheet creatine", "Sheet whey 1kg"]);
+});

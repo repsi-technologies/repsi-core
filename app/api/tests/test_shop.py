@@ -110,3 +110,32 @@ def test_recommended_matches_goal_and_reports_conversions():
 
     stats = client.get(f"{API}/shop/admin/stats", headers=admin).json()
     assert stats["conversions"] >= 3 and stats["commission_total"] >= 450
+
+
+def test_many_products_at_once_and_only_filters_with_products():
+    admin, solo = _superadmin(), _solo()
+    tag = uuid.uuid4().hex[:8]
+    cat = f"cat_{tag}"
+    assert client.post(f"{API}/superadmin/commerce/shop/categories", headers=admin, json={"name": cat}).status_code == 201
+    items = [{**OFFER, "title": f"Whey {tag} {n}", "category": cat, "merchant": "nutrabay",
+              "destination_url": f"https://partner.example.com/{tag}/{n}"} for n in range(45)]
+
+    assert cat not in client.get(f"{API}/shop/filters", headers=solo).json()["categories"]
+    assert client.post(f"{API}/shop/admin/offers/bulk", headers=solo, json={"items": items}).status_code == 403
+    bad = [items[0], {**items[1], "destination_url": "http://insecure.example.com"}]
+    assert client.post(f"{API}/shop/admin/offers/bulk", headers=admin, json={"items": bad}).status_code == 422
+    assert client.post(f"{API}/shop/admin/offers/bulk", headers=admin,
+                       json={"items": [{**items[0], "category": "nope_nope"}]}).status_code == 422
+
+    # The same link twice in one list, or sent again later, is one product.
+    res = client.post(f"{API}/shop/admin/offers/bulk", headers=admin, json={"items": items + items[:1]})
+    assert res.status_code == 201, res.text
+    assert res.json() == {"added": 45, "already_there": 1, "approval_status": "approved"}
+    again = client.post(f"{API}/shop/admin/offers/bulk", headers=admin, json={"items": items})
+    assert again.json()["added"] == 0
+
+    filters = client.get(f"{API}/shop/filters", headers=solo).json()
+    assert filters["categories"][cat] == 45 and filters["merchants"]["nutrabay"] >= 45
+    pages = [client.get(f"{API}/shop/offers", headers=solo, params={"category": cat, "page": p, "page_size": 40}).json() for p in (1, 2)]
+    assert [len(p) for p in pages] == [40, 5]
+    assert len({o["id"] for p in pages for o in p}) == 45
