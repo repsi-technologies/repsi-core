@@ -80,8 +80,8 @@ defines it. Check the AI providers above all: on Gemini's free plan Google may u
 | Steps | `Shows the person their daily step count, goal progress and streak in REPSI.` |
 | Distance | `Shows the person how far they walked each day beside their recorded activities.` |
 | Active calories burned | `Shows calories burned each day next to the food the person logs.` |
-| Exercise (**1.2.0**) | `Adds runs and workouts recorded on the person's watch to their activity history, only after they turn on Watch workouts.` |
-| Total calories burned (**1.2.0**) | `Shows the calories of each watch workout added to the person's activity history. Android needs it to read a workout's calories.` |
+| Exercise (**1.2.0**) | `Adds runs and workouts recorded on the person's watch to their activity history, and counts them towards the weekly goal they set, only after they turn on Watch workouts. Read-only, optional and off by default. Never used for advertising and never sold.` |
+| Total calories burned (**1.2.0**) | `Shows the calories of each watch workout added to the person's activity history. Android needs it to read a workout's calories. Used only after they turn on Watch workouts. Read-only and optional. Never used for advertising and never sold.` |
 
 Use case: fitness and wellness. Read-only, never used for advertising, never sold.
 
