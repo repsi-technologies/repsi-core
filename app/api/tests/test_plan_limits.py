@@ -160,3 +160,99 @@ def test_custom_limit_is_resolved_per_workspace():
         assert sub_b.custom_member_limit is None
     finally:
         db.close()
+
+
+def _join(headers: dict, role: str) -> str:
+    """Adds someone to the team through an invitation and returns their team id."""
+    email = f"{role}.{uid()}@example.com"
+    inv = client.post(f"{API}/invitations", headers=headers, json={"name": f"New {role}", "email": email, "role": role})
+    assert inv.status_code == 201, inv.text
+    r = client.post(f"{API}/invitations/accept", json={"token": _reissue_token(email), "password": "TeamPass123!"})
+    assert r.status_code == 200, r.text
+    return next(m["id"] for m in client.get(f"{API}/team", headers=headers).json() if m["email"] == email)
+
+
+def test_switching_staff_back_on_respects_staff_limit():
+    headers, ws = register_owner("staffback")
+    set_limits(ws, staff=1)
+    first = _join(headers, "staff")
+    assert client.put(f"{API}/team/{first}", headers=headers, json={"is_active": False}).status_code == 200
+    second = _join(headers, "staff")  # takes the only place
+    r = client.put(f"{API}/team/{first}", headers=headers, json={"is_active": True})
+    assert r.status_code == 409, r.text
+    assert r.json()["detail"]["resource"] == "staff"
+    assert usage(headers)["staff"]["current"] == 1
+    # Changes that add nobody still work at the limit.
+    assert client.put(f"{API}/team/{second}", headers=headers, json={"branch_ids": []}).status_code == 200
+
+
+def test_changing_a_role_to_trainer_respects_trainer_limit():
+    headers, ws = register_owner("roleswap")
+    set_limits(ws, staff=2, trainer=0)
+    member = _join(headers, "staff")
+    r = client.put(f"{API}/team/{member}", headers=headers, json={"role": "TRAINER"})
+    assert r.status_code == 409, r.text
+    assert r.json()["detail"]["resource"] == "trainers"
+    set_limits(ws, trainer=1)
+    assert client.put(f"{API}/team/{member}", headers=headers, json={"role": "TRAINER"}).status_code == 200
+
+
+def test_switching_a_trainer_back_on_respects_trainer_limit():
+    headers, ws = register_owner("trainerback")
+    set_limits(ws, trainer=1)
+
+    def add(n):
+        return client.post(f"{API}/trainers", headers=headers, json={
+            "name": f"Coach {n}", "email": f"coach{n}.{uid()}@example.com", "phone": f"+9198765{n:05d}", "specialization": "Strength"})
+
+    first = add(41001)
+    assert first.status_code == 201, first.text
+    tid = first.json()["id"]
+    assert client.patch(f"{API}/trainers/{tid}", headers=headers, json={"status": "INACTIVE"}).status_code == 200
+    assert add(41002).status_code == 201
+    r = client.patch(f"{API}/trainers/{tid}", headers=headers, json={"status": "ACTIVE"})
+    assert r.status_code == 409, r.text
+    assert r.json()["detail"]["resource"] == "trainers"
+
+
+def test_a_trainers_clients_wait_while_the_trainer_is_off():
+    from app.models.trainer import TrainerClient, TrainerClientStatus
+
+    headers, ws = register_owner("trainerpause")
+    trainer = client.post(f"{API}/trainers", headers=headers, json={
+        "name": "Coach Pause", "email": f"pause.{uid()}@example.com", "phone": "+919876541010", "specialization": "Strength"}).json()["id"]
+    links = []
+    for n in range(2):
+        made = add_member(headers, 60 + n)
+        assert made.status_code == 201, made.text
+        r = client.post(f"{API}/trainer-client/assign", headers=headers, json={"trainer_id": trainer, "client_id": made.json()["id"]})
+        assert r.status_code == 200, r.text
+        links.append(r.json()["id"])
+    # One client was paused by hand, before the trainer was switched off.
+    assert client.patch(f"{API}/trainer-client/{links[1]}", headers=headers, json={"status": "INACTIVE"}).status_code == 200
+
+    def states() -> list:
+        with TestingSessionLocal() as db:
+            return [db.get(TrainerClient, i).status for i in links]
+
+    for status in ("INACTIVE", "SUSPENDED"):
+        r = client.patch(f"{API}/trainers/{trainer}", headers=headers, json={"status": status})
+        assert r.status_code == 200, r.text
+        assert r.json()["status"] == status
+        assert states() == [TrainerClientStatus.INACTIVE, TrainerClientStatus.INACTIVE]
+        assert client.patch(f"{API}/trainers/{trainer}", headers=headers, json={"status": "ACTIVE"}).status_code == 200
+        assert states() == [TrainerClientStatus.ACTIVE, TrainerClientStatus.INACTIVE]
+
+
+def test_switching_a_trainer_back_on_in_the_team_list_respects_trainer_limit():
+    headers, ws = register_owner("teamtrainer")
+    set_limits(ws, trainer=1, staff=1)
+    first = _join(headers, "trainer")
+    assert client.put(f"{API}/team/{first}", headers=headers, json={"is_active": False}).status_code == 200
+    _join(headers, "trainer")
+    r = client.put(f"{API}/team/{first}", headers=headers, json={"is_active": True})
+    assert r.status_code == 409, r.text
+    assert r.json()["detail"]["resource"] == "trainers"
+    set_limits(ws, trainer=2)
+    assert client.put(f"{API}/team/{first}", headers=headers, json={"is_active": True}).status_code == 200
+    assert usage(headers)["trainers"]["current"] == 2

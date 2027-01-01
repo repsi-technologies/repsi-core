@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import HTTPException, status
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -33,7 +33,7 @@ from app.schemas.organization import (
     parse_hours,
 )
 from app.services.auth import RESERVED_SLUGS, AuthService
-from app.services.billing import BillingService
+from app.services.billing import STAFF_LIMIT_ROLES, BillingService
 from app.services.saas_billing import entitlements_for, saas_subscription_if_enabled
 from app.core.images import ImageUploadFailed, delete_image, read_local_image, upload_image, validate_image
 from app.services.workspace_moderation import WorkspaceModerationService
@@ -522,7 +522,8 @@ class OrganizationService:
 
     # ─── Team ─────────────────────────────────────────────────────────────
 
-    def list_team(self, workspace_id: str, current_user_id: str) -> list[TeamMemberOut]:
+    def list_team(self, workspace_id: str, current_user_id: str, also: Optional[str] = None) -> list[TeamMemberOut]:
+        """The gym's team. `also` is a team id to return even when it would be hidden (a trainer just switched off)."""
         rows = (
             self.db.query(WorkspaceMember, User)
             .join(User, User.id == WorkspaceMember.user_id)
@@ -530,7 +531,8 @@ class OrganizationService:
                 WorkspaceMember.workspace_id == workspace_id,
                 WorkspaceMember.role != UserRole.USER,
                 # Removed trainers are gone from the team, not "disabled staff".
-                ~((WorkspaceMember.role == UserRole.TRAINER) & (WorkspaceMember.is_active.is_(False))),
+                or_(~((WorkspaceMember.role == UserRole.TRAINER) & (WorkspaceMember.is_active.is_(False))),
+                    WorkspaceMember.id == also),
             )
             .order_by(WorkspaceMember.created_at.asc())
             .all()
@@ -576,12 +578,16 @@ class OrganizationService:
             raise HTTPException(status_code=403, detail="Only the owner can manage admins.")
 
         before = {"role": member.role.value, "is_active": bool(member.is_active)}
+        self._assert_team_capacity(member, UserRole(data.role) if data.role is not None else member.role,
+                                   bool(member.is_active) if data.is_active is None else data.is_active)
         if data.role is not None and data.role != member.role.value:
             member.role = UserRole(data.role)
             if member.role == UserRole.TRAINER:
                 self._ensure_trainer_record(member)
         if data.is_active is not None:
             member.is_active = data.is_active
+            if data.is_active and member.role == UserRole.TRAINER:
+                self._ensure_trainer_record(member)
             # Deactivation revokes gym access (tenant middleware rejects inactive members) but keeps
             # the trainer profile, assignments and attendance history intact for reporting.
             if not data.is_active and member.role == UserRole.TRAINER:
@@ -605,7 +611,20 @@ class OrganizationService:
                          details={"before": before, "after": after,
                                   **({"branch_ids": data.branch_ids} if data.branch_ids is not None else {})})
         self.db.commit()
-        return next(m for m in self.list_team(tenant.workspace_id, tenant.user_id) if m.id == member.id)
+        return next(m for m in self.list_team(tenant.workspace_id, tenant.user_id, also=member.id) if m.id == member.id)
+
+    def _assert_team_capacity(self, member: WorkspaceMember, role: UserRole, active: bool) -> None:
+        """Refuses a change that takes a staff or trainer place the plan doesn't have. Call before changing `member`."""
+        if not active:
+            return
+        if role in STAFF_LIMIT_ROLES and not (member.is_active and member.role in STAFF_LIMIT_ROLES):
+            assert_capacity(self.db, member.workspace_id, "staff")
+        if role == UserRole.TRAINER and not (member.is_active and member.role == UserRole.TRAINER):
+            counted = self.db.query(Trainer.id).filter(
+                Trainer.workspace_id == member.workspace_id, Trainer.user_id == member.user_id,
+                Trainer.is_active == True).first()
+            if counted is None:
+                assert_capacity(self.db, member.workspace_id, "trainers")
 
     def _ensure_trainer_record(self, member: WorkspaceMember) -> None:
         user = member.user

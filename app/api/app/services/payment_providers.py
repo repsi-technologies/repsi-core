@@ -27,6 +27,10 @@ class ProviderError(RuntimeError):
     """Provider unreachable or rejected the request. Message is safe to log (no secrets)."""
 
 
+class ProviderNotEnabled(ProviderError):
+    """The keys are right, but the provider hasn't switched payments on for our account. Trying again won't help."""
+
+
 class ProviderNotConfigured(ProviderError):
     pass
 
@@ -118,8 +122,9 @@ class CashfreeProvider:
         except httpx.HTTPError as e:
             raise ProviderError(f"Cashfree unreachable: {type(e).__name__}") from e
         if resp.status_code >= 400:
-            raise ProviderError(f"Cashfree {method} {path.split('/')[1]} failed: HTTP {resp.status_code} "
-                                f"{_why(resp)}".strip())
+            why = _why(resp)
+            kind = ProviderNotEnabled if "transactions are not enabled" in why.lower() else ProviderError
+            raise kind(f"Cashfree {method} {path.split('/')[1]} failed: HTTP {resp.status_code} {why}".strip())
         return resp
 
     def create_order(self, *, order_ref, amount_minor, currency, customer_id, customer_phone, customer_email,

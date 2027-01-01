@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.middleware.tenant import get_current_tenant, TenantContext
-from app.middleware.entitlements import check_trainer_capacity, require_feature
+from app.middleware.entitlements import assert_capacity, check_trainer_capacity, require_feature
 from app.core.permissions import require_permission
 from app.core.phone import normalize_phone, workspace_country
 from app.models.trainer import (
@@ -291,17 +291,25 @@ def update_trainer(
         raise HTTPException(status_code=404, detail="Trainer not found.")
 
     update_data = data.model_dump(exclude_unset=True)
+    was_active = bool(trainer.is_active)
+    will_be_active = data.status == TrainerStatus.ACTIVE if data.status else update_data.get("is_active", was_active)
+    if will_be_active and not was_active and tenant.role != "SUPER_ADMIN":
+        assert_capacity(db, tenant.workspace_id, "trainers")
     for key, val in update_data.items():
         setattr(trainer, key, val)
 
     if data.status:
-        trainer.is_active = (data.status == TrainerStatus.ACTIVE)
+        trainer.is_active = will_be_active
+        # Clients wait (inactive, with no end date) while their trainer is off, and come back with the trainer.
+        # Clients whose coaching was ended or paused by hand have an end date and stay as they are.
+        clients = db.query(TrainerClient).filter(
+            TrainerClient.workspace_id == tenant.workspace_id, TrainerClient.trainer_id == trainer.id)
         if data.status in [TrainerStatus.SUSPENDED, TrainerStatus.INACTIVE]:
-            db.query(TrainerClient).filter(
-                TrainerClient.workspace_id == tenant.workspace_id,
-                TrainerClient.trainer_id == trainer.id,
-                TrainerClient.status == TrainerClientStatus.ACTIVE
-            ).update({"status": TrainerClientStatus.PAUSED}, synchronize_session=False)
+            clients.filter(TrainerClient.status == TrainerClientStatus.ACTIVE).update(
+                {"status": TrainerClientStatus.INACTIVE}, synchronize_session=False)
+        elif will_be_active and not was_active:
+            clients.filter(TrainerClient.status == TrainerClientStatus.INACTIVE, TrainerClient.ended_at.is_(None)).update(
+                {"status": TrainerClientStatus.ACTIVE}, synchronize_session=False)
 
     db.commit()
     db.refresh(trainer)

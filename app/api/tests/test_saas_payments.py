@@ -38,7 +38,7 @@ class FakeCashfree:
 
     def __init__(self):
         self.orders, self.payments, self.calls = {}, {}, []
-        self.fail_create = self.fail_fetch = False
+        self.fail_create = self.fail_fetch = self.down = False
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         assert request.headers["x-api-version"] == settings.CASHFREE_API_VERSION
@@ -46,6 +46,8 @@ class FakeCashfree:
         assert request.url.host == "sandbox.cashfree.com"
         self.calls.append((request.method, request.url.path))
         if request.method == "POST" and request.url.path == "/pg/orders":
+            if self.down:
+                return httpx.Response(500, json={"code": "internal_error", "message": "something broke"})
             if self.fail_create:
                 return httpx.Response(400, json={"code": "request_failed", "message": "transactions are not enabled for your payment gateway account"})
             body = json.loads(request.content)
@@ -198,8 +200,10 @@ def test_phone_required_and_provider_failure_marks_order_failed(cf):
     cf.fail_create = True
     res = _order(gym2)
     # Not 502 or 504: Cloudflare replaces those with its own page, and the browser only sees "can't reach Repsi".
-    assert res.status_code == 503 and res.json()["detail"]["error_code"] == "PROVIDER_UNAVAILABLE"
-    assert "charged" in res.json()["detail"]["message"]
+    assert res.status_code == 503 and res.json()["detail"]["error_code"] == "PAYMENTS_NOT_ENABLED"
+    message = res.json()["detail"]["message"]
+    assert "charged" in message and "contact@repsi.app" in message
+    assert "try again" not in message.lower()  # waiting a few minutes doesn't switch an account on
     with TestingSessionLocal() as db:
         order = db.query(SaasOrder).filter_by(workspace_id=gym2.id).one()
         assert order.status == "failed"
@@ -210,6 +214,13 @@ def test_phone_required_and_provider_failure_marks_order_failed(cf):
     from scripts.check_cashfree import refusals
     with TestingSessionLocal() as db:
         assert "transactions are not enabled" in refusals(db, 1)[0]
+
+
+def test_a_short_provider_problem_asks_to_try_again(cf):
+    cf.down = True
+    res = _order(_gym())
+    assert res.status_code == 503 and res.json()["detail"]["error_code"] == "PROVIDER_UNAVAILABLE"
+    assert "try again" in res.json()["detail"]["message"]
 
 
 def test_the_cashfree_check_can_open_an_order_like_checkout_does(cf):

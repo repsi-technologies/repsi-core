@@ -20,7 +20,7 @@ from app.core.config import settings
 from app.models.saas import SaasOrder, SaasPaymentAttempt, SaasPlan, SaasPlanPrice, SaasRefund, SaasSubscription, SaasWebhookEvent
 from app.models.user import User, Workspace
 from app.services import saas_coupons
-from app.services.payment_providers import PaymentProvider, ProviderError, ProviderPayment, get_provider, to_minor
+from app.services.payment_providers import PaymentProvider, ProviderError, ProviderNotEnabled, ProviderPayment, get_provider, to_minor
 from app.services.saas_billing import (
     BillingError, add_months, alert, as_utc, audit, create_invoice_for_order, effective_plan, entitlements_for,
     get_or_create_subscription, transition,
@@ -392,6 +392,10 @@ def create_order(db: Session, *, workspace_id: str, user: User, plan_code: str, 
         if isinstance(e, BillingError):
             raise
         alert("Checkout is failing", f"order={order.order_ref} {e}")
+        if isinstance(e, ProviderNotEnabled):
+            raise BillingError(503, "PAYMENTS_NOT_ENABLED",
+                               "Online payment isn't ready on Repsi yet, and nothing was charged. Write to "
+                               "contact@repsi.app and we'll start your plan for you.") from e
         # 503, not 502 or 504: Cloudflare replaces those with its own page and the browser can't read the reason.
         raise BillingError(503, "PROVIDER_UNAVAILABLE",
                            "We couldn't open the payment page, and nothing was charged. Please try again in a few "
