@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { constructMetadata, getOrganizationSchema, getSoftwareAppSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
+import { SiteNotice } from "@/components/marketing/site-notice";
 import { WhatsAppCta } from "@/components/marketing/whatsapp-cta";
-import { ReferralTracker } from "@/components/marketing/referral-tracker";
 
 // Section-wide defaults only. No canonical here: a canonical set in a layout is inherited by every
 // child page that doesn't override it, which would point all of them at the homepage.
@@ -40,9 +40,9 @@ export default function MarketingLayout({
 
   return (
     <div className="marketing-root min-h-screen font-sans antialiased">
-      <ReferralTracker />
       <JsonLd data={orgSchema} />
       <JsonLd data={appSchema} />
+      <SiteNotice />
       {children}
       <WhatsAppCta />
     </div>

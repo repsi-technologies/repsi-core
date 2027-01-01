@@ -1,294 +1,138 @@
-"use client";
-
-import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Search, Clock, ArrowRight, BookOpen, Tag } from "lucide-react";
+import { ArrowRight, Clock, Search } from "lucide-react";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
-import { FadeIn } from "@/components/ui/fade-in";
-import { getStoredBlogs, BlogPost } from "@/lib/content-growth-store";
+import { Cover } from "@/components/blog/cover";
+import { byline, getPosts, type BlogCard, type BlogList } from "@/lib/blog";
 
-const TOPIC_CLUSTERS = [
-  "All Topics",
-  "Gym Management Software",
-  "Gym Growth",
-  "WhatsApp Automation",
-  "Software & Tech",
-  "Automation",
-  "Member Retention"
-];
+const PAGE_SIZE = 24;
+type Query = { category?: string | string[]; q?: string | string[]; page?: string | string[] };
+const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v)?.trim().slice(0, 100) || "";
 
-export default function BlogIndexPage() {
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState("All Topics");
-  const [searchQuery, setSearchQuery] = useState("");
+function href(category: string, q: string, page = 1) {
+  const p = new URLSearchParams();
+  if (category) p.set("category", category);
+  if (q) p.set("q", q);
+  if (page > 1) p.set("page", String(page));
+  const s = p.toString();
+  return s ? `/blog?${s}` : "/blog";
+}
 
-  useEffect(() => {
-    const list = getStoredBlogs().filter((b) => b.status === "published");
-    setBlogs(list);
-  }, []);
+const Meta = ({ post }: { post: BlogCard }) => (
+  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-secondary)]">
+    <span>{byline(post)}</span>
+    <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {post.read_minutes} min read</span>
+  </p>
+);
 
-  const filteredBlogs = useMemo(() => {
-    return blogs.filter((post) => {
-      const matchCategory =
-        selectedCategory === "All Topics" ||
-        post.category.toLowerCase() === selectedCategory.toLowerCase() ||
-        post.tags.some((t) => t.toLowerCase().includes(selectedCategory.toLowerCase()));
-      
-      const matchSearch =
-        !searchQuery ||
-        post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        post.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        post.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
+export default async function BlogIndexPage({ searchParams }: { searchParams: Promise<Query> }) {
+  const query = await searchParams;
+  const category = one(query.category);
+  const q = one(query.q);
+  const page = Math.min(Math.max(1, parseInt(one(query.page), 10) || 1), 1000);
 
-      return matchCategory && matchSearch;
-    });
-  }, [blogs, selectedCategory, searchQuery]);
-
-  const featuredPost = blogs[0];
-  const remainingPosts = selectedCategory === "All Topics" && !searchQuery
-    ? filteredBlogs.slice(1)
-    : filteredBlogs;
+  let list: BlogList | null = null;
+  try {
+    list = await getPosts({ page: String(page), page_size: String(PAGE_SIZE), ...(category && { category }), ...(q && { search: q }) });
+  } catch {
+    /* shown below */
+  }
+  const filtered = !!(category || q);
+  const posts = list?.items ?? [];
+  const [lead, ...others] = posts;
+  const showLead = !filtered && page === 1 && !!lead;
+  const pages = Math.ceil((list?.total ?? 0) / PAGE_SIZE);
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--text)] font-sans antialiased flex flex-col">
+    <div className="flex min-h-screen flex-col bg-[var(--background)] font-sans text-[var(--text)] antialiased">
       <MarketingNav />
 
-      {/* Hero Header */}
-      <section className="relative pt-32 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[var(--border)]">
-        {/* Ambient background glow */}
-
-        <div className="max-w-6xl mx-auto text-center space-y-4">
-          <FadeIn>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[var(--text)] max-w-3xl mx-auto leading-tight">
-              The <span>Repsi Blog</span> for Fitness Leaders
-            </h1>
-            <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl mx-auto pt-2">
-              Data-backed growth strategies, WhatsApp automation playbooks, and modern software tactics to scale your gym profitably.
-            </p>
-          </FadeIn>
-
-          {/* Search bar */}
-          <div className="pt-6 max-w-xl mx-auto">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text)]0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search topic clusters: WhatsApp, Retention, Software, UPI..."
-                className="w-full h-12 pl-11 pr-4 bg-[var(--surface)] border border-[var(--border)] rounded-xl text-sm text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/50 focus:border-transparent transition-all"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text)]0 hover:text-[var(--text-secondary)] px-1.5 py-0.5"
-                >
-                  Clear
-                </button>
+      <section className="border-b border-[var(--border)] px-4 pb-10 pt-14 sm:pt-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl space-y-4 text-center">
+          <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">The Repsi Blog</h1>
+          <p className="mx-auto max-w-2xl text-base text-[var(--text-secondary)] sm:text-lg">
+            Practical guides on running a gym or studio, keeping members, and training well.
+          </p>
+          {(filtered || posts.length > 0) && (
+            <>
+              <form action="/blog" role="search" className="relative mx-auto max-w-xl pt-4">
+                <Search className="absolute left-4 top-[calc(50%+0.5rem)] h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+                {category && <input type="hidden" name="category" value={category} />}
+                <input type="search" name="q" defaultValue={q} aria-label="Search the blog" placeholder="Search the blog" maxLength={100}
+                  className="h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-11 pr-4 text-base placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]" />
+              </form>
+              {(list?.categories.length ?? 0) > 1 && (
+                <nav aria-label="Topics" className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                  {["", ...list!.categories].map((c) => (
+                    <Link key={c || "all"} href={href(c, q)} aria-current={c === category ? "page" : undefined}
+                      className={`inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold ${c === category ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text)]"}`}>
+                      {c || "All topics"}
+                    </Link>
+                  ))}
+                </nav>
               )}
-            </div>
-          </div>
-
-          {/* Topic Cluster Pills */}
-          <div className="flex items-center justify-center flex-wrap gap-2 pt-4">
-            {TOPIC_CLUSTERS.map((topic) => {
-              const active = selectedCategory.toLowerCase() === topic.toLowerCase();
-              return (
-                <button
-                  key={topic}
-                  onClick={() => setSelectedCategory(topic)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    active
-                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] "
-                      : "bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--border)] hover:bg-[var(--teal-soft)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  {topic}
-                </button>
-              );
-            })}
-          </div>
+            </>
+          )}
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 space-y-14">
-        {/* Featured Post (Only show on default filter) */}
-        {selectedCategory === "All Topics" && !searchQuery && featuredPost && (
-          <section className="space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold text-[var(--primary-dark)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" />
-              <span>Featured Publication</span>
-            </div>
-
-            <Link
-              href={`/blog/${featuredPost.slug}`}
-              className="group block relative rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden hover:border-transparent transition-all duration-300 hover:shadow-[var(--primary)]/10"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4">
-                  <div className="flex items-center gap-3">
-                    <span className="px-3 py-1 rounded-md bg-[var(--primary-soft)] text-[var(--primary-dark)] text-xs font-bold uppercase">
-                      {featuredPost.category}
-                    </span>
-                    <span className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                      <Clock className="w-3.5 h-3.5" />
-                      {featuredPost.readTime}
-                    </span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text)] group-hover:text-[var(--primary-dark)] transition-colors leading-snug">
-                    {featuredPost.title}
-                  </h2>
-
-                  <p className="text-sm sm:text-base text-[var(--text-secondary)] line-clamp-3 leading-relaxed">
-                    {featuredPost.summary}
-                  </p>
-
-                  <div className="pt-4 flex items-center justify-between border-t border-[var(--border)]">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full overflow-hidden bg-[var(--teal-soft)] border border-[var(--border)]">
-                        <img
-                          src={featuredPost.author.avatar}
-                          alt={featuredPost.author.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[var(--text)]">{featuredPost.author.name}</div>
-                        <div className="text-xs text-[var(--text)]0">{featuredPost.publishDate}</div>
-                      </div>
-                    </div>
-
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--primary-dark)] group-hover:translate-x-1 transition-transform">
-                      <span>Read Article</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 h-64 sm:h-80 lg:h-full relative overflow-hidden">
-                  <img
-                    src={featuredPost.featuredImage}
-                    alt={featuredPost.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-[var(--surface)] lg:bg-[var(--surface)] " />
-                </div>
-              </div>
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-12 px-4 py-12 sm:px-6 lg:px-8">
+        {!posts.length && (
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
+            <p className="text-lg font-semibold">
+              {!list ? "We couldn't load the posts just now" : filtered ? "Nothing matches that" : "New guides are on the way"}
+            </p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              {!list ? "Please try again in a minute." : filtered ? "Try another word, or look through every post." : "Until then, the guides show how each part of Repsi works."}
+            </p>
+            <Link href={!list || filtered ? "/blog" : "/guides"} className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[var(--primary)] px-5 text-sm font-bold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
+              {!list ? "Try again" : filtered ? "See all posts" : "Open the guides"}
             </Link>
-          </section>
+          </div>
         )}
 
-        {/* Blog Posts Grid */}
-        <section className="space-y-6">
-          <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-            <h3 className="text-lg font-bold text-[var(--text)] flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[var(--primary-dark)]" />
-              <span>Articles & Guides ({filteredBlogs.length})</span>
-            </h3>
-            <span className="text-xs text-[var(--text)]0">Updated weekly</span>
-          </div>
-
-          {filteredBlogs.length === 0 ? (
-            <div className="text-center py-16 bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-8">
-              <p className="text-[var(--text-secondary)] text-sm">No articles matched your filter.</p>
-              <button
-                onClick={() => {
-                  setSelectedCategory("All Topics");
-                  setSearchQuery("");
-                }}
-                className="mt-4 px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:bg-[var(--primary-hover)]"
-              >
-                Reset Filters
-              </button>
+        {showLead && (
+          <Link href={`/blog/${lead.slug}`} className="group grid overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] lg:grid-cols-12">
+            <div className="order-2 space-y-4 p-6 sm:p-8 lg:order-1 lg:col-span-7 lg:p-10">
+              <p className="text-sm font-bold text-[var(--primary-dark)]">{lead.category}</p>
+              <h2 className="text-2xl font-bold leading-snug group-hover:text-[var(--primary-dark)] sm:text-3xl">{lead.title}</h2>
+              <p className="line-clamp-3 text-base leading-relaxed text-[var(--text-secondary)]">{lead.summary}</p>
+              <Meta post={lead} />
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {remainingPosts.map((post) => (
-                <Link
-                  key={post.id}
-                  href={`/blog/${post.slug}`}
-                  className="group flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--teal-soft)] hover:border-transparent transition-all duration-200 overflow-hidden hover:shadow-[var(--primary)]/5"
-                >
-                  <div className="h-48 w-full relative overflow-hidden bg-[var(--teal-soft)]">
-                    <img
-                      src={post.featuredImage}
-                      alt={post.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute top-3 left-3">
-                      <span className="px-2.5 py-1 rounded-md bg-black/70 text-[var(--primary-dark)] border border-[var(--border)] text-xs font-bold">
-                        {post.category}
-                      </span>
-                    </div>
-                  </div>
+            <Cover url={lead.cover_url} title={lead.title} className="order-1 h-56 w-full sm:h-72 lg:order-2 lg:col-span-5 lg:h-full" />
+          </Link>
+        )}
 
-                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                        <span>{post.publishDate}</span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[var(--text)]0" />
-                          {post.readTime}
-                        </span>
-                      </div>
-
-                      <h4 className="text-base font-bold text-[var(--text)] group-hover:text-[var(--primary-dark)] transition-colors leading-snug line-clamp-2">
-                        {post.title}
-                      </h4>
-
-                      <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
-                        {post.summary}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <Tag className="w-3 h-3 text-[var(--primary-dark)]/70" />
-                        <span className="text-xs text-[var(--text-secondary)]">{post.tags[0]}</span>
-                      </div>
-                      <span className="text-[var(--primary-dark)] font-semibold group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
-                        Read
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* CTA Growth Box */}
-        <section className="rounded-2xl border border-transparent bg-[var(--surface)] p-8 sm:p-10 relative overflow-hidden">
-          <div className="max-w-2xl space-y-3 relative z-10">
-            <span className="px-3 py-1 rounded-lg bg-[var(--primary-soft)] text-[var(--primary-dark)] text-xs font-bold">
-              Supercharge Your Gym Operations
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-bold text-[var(--text)]">
-              Ready to automate attendance, billing, and member renewals?
-            </h3>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Try Repsi with your own gym for 14 days. No card needed.
-            </p>
-            <div className="pt-2 flex flex-wrap gap-4">
-              <Link
-                href="/signup"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-xs transition-all"
-              >
-                <span>Start with Repsi</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+        {(showLead ? others : posts).length > 0 && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {(showLead ? others : posts).map((post) => (
+              <Link key={post.slug} href={`/blog/${post.slug}`} className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+                <Cover url={post.cover_url} title={post.title} className="h-48 w-full" />
+                <div className="flex flex-1 flex-col gap-2 p-5">
+                  <p className="text-xs font-bold text-[var(--primary-dark)]">{post.category}</p>
+                  <h2 className="line-clamp-2 text-lg font-bold leading-snug group-hover:text-[var(--primary-dark)]">{post.title}</h2>
+                  <p className="line-clamp-2 flex-1 text-sm leading-relaxed text-[var(--text-secondary)]">{post.summary}</p>
+                  <Meta post={post} />
+                </div>
               </Link>
-              <Link
-                href="/partners"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--teal-soft)] hover:bg-[var(--teal-soft)] text-[var(--text)] font-semibold text-xs border border-[var(--border)] transition-all"
-              >
-                <span>Join Partner Program</span>
-              </Link>
-            </div>
+            ))}
           </div>
+        )}
+
+        {pages > 1 && (
+          <nav aria-label="Pages" className="flex items-center justify-center gap-4 text-sm">
+            {page > 1 && <Link href={href(category, q, page - 1)} className="font-semibold text-[var(--primary-dark)]">Newer posts</Link>}
+            <span className="text-[var(--text-secondary)]">Page {page} of {pages}</span>
+            {page < pages && <Link href={href(category, q, page + 1)} className="font-semibold text-[var(--primary-dark)]">Older posts</Link>}
+          </nav>
+        )}
+
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-10">
+          <h2 className="max-w-2xl text-2xl font-bold sm:text-3xl">Run attendance, payments and renewals in one place</h2>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">Try Repsi with your own gym for 14 days. No card needed.</p>
+          <Link href="/signup" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--primary)] px-5 text-sm font-bold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]">
+            Start with Repsi <ArrowRight className="h-4 w-4" />
+          </Link>
         </section>
       </main>
 

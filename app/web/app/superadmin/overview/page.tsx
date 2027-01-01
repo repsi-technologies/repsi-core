@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Building2, CircleDollarSign, Handshake, LifeBuoy, ShoppingBag, UserCheck, Users, Wallet } from "lucide-react";
+import { ArrowRight, Bell, Building2, CircleCheck, CircleDollarSign, Handshake, LifeBuoy, Newspaper, Plus, ShoppingBag, UserCheck, Users, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { GymsToCallList, type GymsToCall } from "@/components/superadmin/gyms-to-call";
 import { sa } from "@/lib/superadmin-api";
 import {
-  Badge, Card, DateRange, EmptyBlock, ErrorBlock, PageHeader, SkeletonRows, StatCard, TrendChart, fmtMoney, fmtNum, isoDaysAgo, useAsync,
+  Badge, Card, DateRange, EmptyBlock, ErrorBlock, PageHeader, SkeletonRows, StatCard, TrendChart, fmtMoney, fmtNum, isoDaysAgo, useAdmin, useAsync,
 } from "@/components/superadmin/kit";
 
 type Overview = {
@@ -21,16 +23,55 @@ type Overview = {
 };
 type Tasks = { total: number; tasks: { key: string; label: string; count: number; href: string; severity: string; items: { id: string; title: string }[] }[] };
 
+const QUICK = [
+  { label: "Write a blog post", href: "/superadmin/blog/new", icon: Newspaper, perm: "content.write" },
+  { label: "Send a notification", href: "/superadmin/notifications", icon: Bell, perm: "comms.send" },
+  { label: "Add shop products", href: "/superadmin/shop", icon: Plus, perm: "shop.write" },
+];
+
 export default function OverviewPage() {
+  const { can } = useAdmin();
+  const seesGyms = can("gyms.read");
   const [range, setRange] = useState({ start: isoDaysAgo(29), end: isoDaysAgo(0) });
   const ov = useAsync(() => sa.get<Overview>("/superadmin/control/overview", range), [range.start, range.end]);
   const tasks = useAsync(() => sa.get<Tasks>("/superadmin/control/tasks"), []);
+  const calls = useAsync(async () => (seesGyms ? sa.get<GymsToCall>("/superadmin/control/gyms-to-call", { limit: 5 }) : null), [seesGyms]);
   const d = ov.data;
+  const waiting = (tasks.data?.tasks ?? []).filter((t) => t.count > 0).sort((a, b) => Number(b.severity === "high") - Number(a.severity === "high") || b.count - a.count);
 
   return (
     <div>
-      <PageHeader title="Platform overview" description="Live numbers from the platform database. Change the date range to compare periods." actions={<DateRange start={range.start} end={range.end} onChange={(start, end) => setRange({ start, end })} />} />
+      <PageHeader title="Home" description="What needs you today, then how Repsi is doing." actions={<>{QUICK.filter((x) => can(x.perm)).map((x) => <Button key={x.href} size="sm" variant="outline" asChild><Link href={x.href}><x.icon /> {x.label}</Link></Button>)}</>} />
 
+      <div className={`mb-8 grid gap-4 ${seesGyms ? "lg:grid-cols-2" : ""}`}>
+        <Card title="Needs you" actions={waiting.length ? <Badge tone="warning">{fmtNum(tasks.data?.total)} waiting</Badge> : undefined}>
+          {tasks.error ? <ErrorBlock message={tasks.error} onRetry={tasks.reload} /> : !tasks.data ? <SkeletonRows rows={4} /> : !waiting.length ? (
+            <p className="flex items-center gap-2 py-4 text-sm text-[var(--text-secondary)]"><CircleCheck className="h-5 w-5 text-[var(--success)]" /> Nothing is waiting for you.</p>
+          ) : (
+            <ul className="divide-y divide-[var(--border)]">
+              {waiting.map((t) => (
+                <li key={t.key}>
+                  <Link href={t.href} className="group flex items-center gap-3 py-3">
+                    <span className={`min-w-9 rounded-md px-2 py-1 text-center text-sm font-bold tabular-nums ${t.severity === "high" ? "bg-[var(--error-soft)] text-[var(--error)]" : "bg-[var(--primary-soft)] text-[var(--primary-dark)]"}`}>{t.count}</span>
+                    <span className="min-w-0 flex-1"><span className="block text-sm font-medium group-hover:underline">{t.label}</span>{t.items.length > 0 && <span className="block truncate text-xs text-[var(--text-muted)]">{t.items.map((i) => i.title).join(" · ")}</span>}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        {seesGyms && (
+          <Card title="Gyms to call" actions={calls.data && calls.data.total > 0 ? <Link href="/superadmin/gyms-to-call" className="text-xs font-medium text-[var(--primary-dark)] hover:underline">See all {calls.data.total}</Link> : undefined}>
+            {calls.error ? <ErrorBlock message={calls.error} onRetry={calls.reload} /> : !calls.data ? <SkeletonRows rows={4} /> : calls.data.items.length ? <GymsToCallList items={calls.data.items} /> : <EmptyBlock title="Every gym looks fine" />}
+          </Card>
+        )}
+      </div>
+
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">How Repsi is doing</h2>
+        <DateRange start={range.start} end={range.end} onChange={(start, end) => setRange({ start, end })} />
+      </div>
       {ov.error ? (
         <ErrorBlock message={ov.error} onRetry={ov.reload} />
       ) : (
@@ -42,7 +83,7 @@ export default function OverviewPage() {
             <StatCard loading={ov.loading && !d} label="Gym owners" value={fmtNum(d?.users.gym_owners)} hint={`${fmtNum(d?.users.individual)} independent users`} icon={<Users className="h-4 w-4" />} />
             <StatCard loading={ov.loading && !d} label="Active subscriptions" value={fmtNum(d?.subscriptions.active)} hint={`${fmtNum(d?.subscriptions.trialing)} trialing · ${fmtNum(d?.subscriptions.expired)} expired`} icon={<Wallet className="h-4 w-4" />} />
             <StatCard loading={ov.loading && !d} label="Revenue in range" value={fmtMoney(d?.revenue.in_range)} hint={`${fmtMoney(d?.revenue.total)} all time`} icon={<CircleDollarSign className="h-4 w-4" />} />
-            <StatCard loading={ov.loading && !d} label="MRR" value={fmtMoney(d?.revenue.mrr)} hint={`${fmtNum(d?.subscriptions.cancelled)} cancelled`} icon={<CircleDollarSign className="h-4 w-4" />} />
+            <StatCard loading={ov.loading && !d} label="Monthly recurring revenue" value={fmtMoney(d?.revenue.mrr)} hint={`${fmtNum(d?.subscriptions.cancelled)} cancelled`} icon={<CircleDollarSign className="h-4 w-4" />} />
             <StatCard loading={ov.loading && !d} label="Open tickets" value={fmtNum(d?.support.open)} hint={`${fmtNum(d?.support.total)} total`} icon={<LifeBuoy className="h-4 w-4" />} />
           </div>
 
@@ -57,28 +98,6 @@ export default function OverviewPage() {
             <Card title="New registrations">{ov.loading && !d ? <SkeletonRows rows={4} /> : <TrendChart data={d?.charts.registrations ?? []} />}</Card>
             <Card title="Active users per day">{ov.loading && !d ? <SkeletonRows rows={4} /> : <TrendChart data={d?.charts.active_users ?? []} color="var(--success)" />}</Card>
             <Card title="New gyms">{ov.loading && !d ? <SkeletonRows rows={4} /> : <TrendChart data={d?.charts.new_gyms ?? []} color="var(--info)" />}</Card>
-
-            <Card title="Task center" actions={tasks.data ? <Badge tone={tasks.data.total ? "warning" : "success"}>{tasks.data.total} waiting</Badge> : undefined}>
-              {tasks.error ? (
-                <ErrorBlock message={tasks.error} onRetry={tasks.reload} />
-              ) : tasks.loading && !tasks.data ? (
-                <SkeletonRows rows={4} />
-              ) : !tasks.data?.tasks.length ? (
-                <EmptyBlock title="Nothing needs your attention" />
-              ) : (
-                <ul className="divide-y divide-[var(--border)]">
-                  {tasks.data.tasks.map((t) => (
-                    <li key={t.key}>
-                      <Link href={t.href} className="flex items-center justify-between gap-3 py-2.5 hover:text-[var(--primary-dark)]">
-                        <span className="text-sm">{t.label}</span>
-                        <Badge tone={t.count === 0 ? "success" : t.severity === "high" ? "error" : "warning"}>{t.count}</Badge>
-                      </Link>
-                      {t.items.length > 0 && <p className="pb-2 text-xs text-[var(--text-muted)] truncate">{t.items.map((i) => i.title).join(" · ")}</p>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
           </div>
         </>
       )}

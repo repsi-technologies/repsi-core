@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
   Users,
   CheckCircle2,
@@ -12,13 +11,12 @@ import {
   Building,
   Dumbbell,
   HelpCircle,
-  ChevronRight,
   Layers,
 } from "lucide-react";
 import { MarketingNav } from "@/components/marketing/marketing-nav";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { FadeIn } from "@/components/ui/fade-in";
-import { getStoredPartners, saveStoredPartners, PartnerAccount } from "@/lib/content-growth-store";
+import { sendSiteMessage } from "@/lib/site-message";
 
 const PARTNER_CATEGORIES = [
   {
@@ -82,42 +80,23 @@ export default function PartnersPage() {
   const [preferredCode, setPreferredCode] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleApply = (e: React.FormEvent) => {
+  const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !phone) return;
-
     setLoading(true);
-    setTimeout(() => {
-      const generatedCode = (preferredCode || name.slice(0, 4) + "50").toUpperCase().replace(/[^A-Z0-9]/g, "");
-      const newPartner: PartnerAccount = {
-        id: `partner-${Date.now()}`,
-        name,
-        company: company || `${name} Enterprises`,
-        email,
-        phone,
-        partnerType,
-        referralCode: generatedCode,
-        referralUrl: `https://repsi.app/?ref=${generatedCode}`,
-        status: "pending",
-        tier: "Standard Partner",
-        commissionRate: 20,
-        clicks: 0,
-        signups: 0,
-        paidCustomers: 0,
-        revenueGenerated: 0,
-        commissionEarned: 0,
-        pendingCommission: 0,
-        paidCommission: 0,
-        joinedAt: new Date().toISOString().split("T")[0],
-      };
-
-      const existing = getStoredPartners();
-      saveStoredPartners([newPartner, ...existing]);
-
-      setLoading(false);
+    setError("");
+    try {
+      await sendSiteMessage({
+        kind: "partner", name, email, phone, subject: partnerType,
+        details: { Company: company, "Referral code they'd like": preferredCode },
+      });
       setSubmitted(true);
-    }, 600);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -150,14 +129,6 @@ export default function PartnersPage() {
                 <span>Apply as a Partner</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-
-              <Link
-                href="/partners/portal"
-                className="px-6 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--teal-soft)] text-[var(--text)] font-semibold text-sm transition-all flex items-center gap-2"
-              >
-                <span>Partner Portal Demo</span>
-                <ChevronRight className="w-4 h-4 text-[var(--primary-dark)]" />
-              </Link>
             </div>
           </FadeIn>
         </div>
@@ -351,18 +322,10 @@ export default function PartnersPage() {
                 <div className="w-12 h-12 rounded-full bg-[var(--primary-soft)] text-[var(--primary-dark)] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h4 className="text-lg font-bold text-[var(--text)]">Application Received!</h4>
+                <h4 className="text-lg font-bold text-[var(--text)]">We have your application</h4>
                 <p className="text-xs text-[var(--text-secondary)]">
-                  Thanks for applying, {name}! Our team will review your partner profile and email your activated referral link and partner portal access within 24 hours.
+                  Thanks for applying, {name}. We&apos;ll read it and email you at {email}.
                 </p>
-                <div className="pt-3">
-                  <Link
-                    href="/partners/portal"
-                    className="inline-block px-4 py-2 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold"
-                  >
-                    Preview Partner Portal Dashboard
-                  </Link>
-                </div>
               </div>
             ) : (
               <form onSubmit={handleApply} className="space-y-4">
@@ -441,10 +404,10 @@ export default function PartnersPage() {
                     placeholder="e.g. ABC50 or FITPRO"
                     className="w-full h-9 px-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg text-xs text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--ring)]"
                   />
-                  <p className="text-xs text-[var(--text)]0">Your referral link will be: repsi.app/?ref={preferredCode || "CODE"}</p>
                 </div>
 
                 <div className="pt-2">
+                  {error && <p role="alert" className="mb-2 text-sm text-[var(--error)]">{error}</p>}
                   <button
                     type="submit"
                     disabled={loading}

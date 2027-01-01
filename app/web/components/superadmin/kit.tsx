@@ -344,7 +344,7 @@ export const Select = ({ className, children, ...p }: React.SelectHTMLAttributes
 );
 export const Field = ({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) => (
   <label className={cn("block space-y-1", className)}>
-    <span className="text-xs font-medium text-[var(--text-secondary)]">{label}</span>
+    <span className="block text-xs font-medium text-[var(--text-secondary)]">{label}</span>
     {children}
     {hint && <span className="block text-xs text-[var(--text-muted)]">{hint}</span>}
   </label>

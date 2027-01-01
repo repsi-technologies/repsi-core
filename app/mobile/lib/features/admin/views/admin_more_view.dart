@@ -23,6 +23,9 @@ class AdminMoreView extends ConsumerWidget {
       {'icon': Icons.translate_rounded, 'title': context.l10n.commonLanguage, 'id': 'language'},
       // The rest is the web control center (opens in the browser).
       {'icon': Icons.dashboard_customize_outlined, 'title': 'Control center', 'web': '/overview'},
+      {'icon': Icons.article_outlined, 'title': 'Blog', 'web': '/blog'},
+      {'icon': Icons.phone_in_talk_outlined, 'title': 'Gyms to call', 'web': '/gyms-to-call'},
+      {'icon': Icons.inbox_outlined, 'title': 'Website inbox', 'web': '/inbox'},
       {'icon': Icons.how_to_reg_outlined, 'title': 'Gym approvals', 'web': '/gyms/approvals'},
       {'icon': Icons.tune_rounded, 'title': context.l10n.systemSettings, 'web': '/settings'},
       {'icon': Icons.security_rounded, 'title': 'Admins & audit log', 'web': '/audit-logs'},

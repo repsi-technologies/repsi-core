@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/seo";
 import { FEATURES_DATA } from "@/lib/features-data";
 import { COMPARISON_DATA } from "@/lib/compare-data";
 import { CITY_DATA } from "@/lib/city-data";
+import { getPosts } from "@/lib/blog";
 import { SOLUTION_ALIASES, SOLUTIONS_DATA } from "@/lib/solutions-data";
 
 type Freq = MetadataRoute.Sitemap[number]["changeFrequency"];
@@ -11,7 +12,7 @@ type Freq = MetadataRoute.Sitemap[number]["changeFrequency"];
  * Only indexable, existing pages. Dynamic sections are derived from the same data the pages
  * render from, so a removed page can't linger here as a 404.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   const entry = (path: string, priority: number, changeFrequency: Freq = "monthly") => ({
     url: `${SITE_URL}${path}`,
@@ -19,6 +20,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency,
     priority,
   });
+
+  // The newest 100 posts. If the API is down, the rest of the sitemap still works.
+  const posts = await getPosts({ page_size: "100" }).then((l) => l.items, () => []);
 
   return [
     entry("", 1.0, "weekly"),
@@ -36,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/trainer", 0.6),
     entry("/user", 0.6),
     entry("/blog", 0.6, "weekly"),
+    ...posts.map((p) => ({ ...entry(`/blog/${p.slug}`, 0.6), lastModified: new Date(p.updated_at) })),
     entry("/changelog", 0.4, "weekly"),
     entry("/privacy", 0.2, "yearly"),
     entry("/terms", 0.2, "yearly"),

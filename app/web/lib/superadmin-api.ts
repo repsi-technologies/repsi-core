@@ -51,12 +51,13 @@ function qs(params?: Record<string, string | number | boolean | null | undefined
 }
 
 async function request<T>(method: string, path: string, body?: unknown, params?: Record<string, string | number | boolean | null | undefined>): Promise<SaResult<T>> {
+  const form = body instanceof FormData; // the browser sets a form's own content type
   const send = () => {
     const t = token();
     return fetch(`${API_BASE}${path}${qs(params)}`, {
       method,
-      headers: { ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...(t ? { Authorization: `Bearer ${t}` } : {}) },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers: { ...(body !== undefined && !form ? { "Content-Type": "application/json" } : {}), ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+      body: form ? body : body !== undefined ? JSON.stringify(body) : undefined,
       cache: "no-store",
     });
   };
@@ -89,6 +90,11 @@ export const sa = {
   put: async <T = any>(path: string, body: unknown = {}) => (await request<T>("PUT", path, body)).data,
   patch: async <T = any>(path: string, body: unknown = {}) => (await request<T>("PATCH", path, body)).data,
   del: async <T = any>(path: string, body?: unknown) => (await request<T>("DELETE", path, body)).data,
+  upload: async <T = any>(path: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return (await request<T>("POST", path, form)).data;
+  },
   /** Downloads a CSV/Excel export through the authenticated API and saves it. */
   async download(path: string, params: Record<string, string | number | boolean | null | undefined>, filename: string) {
     const t = token();

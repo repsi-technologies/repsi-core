@@ -1,18 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { API, apiToken, bearer, openPay, seed } from "./helpers";
+import { API, apiToken, bearer, openAdmin, openPay, seed } from "./helpers";
 
 const SHOTS = process.env.E2E_SHOTS;
 const shot = async (page: Page, name: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
-
-/** Opens the control center the way a super admin does: with a one-time code from the app. */
-async function openAdmin(page: Page, request: Parameters<typeof apiToken>[0]) {
-  const token = await apiToken(request, seed().accounts.superadmin);
-  const res = await request.post(`${API}/auth/handoff`, { headers: bearer(token) });
-  expect(res.status(), await res.text()).toBe(200);
-  await page.goto(`/login?redirect=%2Fsuperadmin%2Fusers#handoff=${(await res.json()).code}`);
-  await expect(page).toHaveURL(/\/superadmin\/users$/);
-}
 
 /** The seed names gyms by slug; the control center opens them by id. */
 async function gymId(request: Parameters<typeof apiToken>[0], who: "owner" | "other_owner") {

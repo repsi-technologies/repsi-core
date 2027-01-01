@@ -44,3 +44,12 @@ export async function apiToken(request: APIRequestContext, account: Account): Pr
 export function bearer(token: string) {
   return { Authorization: `Bearer ${token}` };
 }
+
+/** Opens the control center the way a super admin does: with a one-time code from the app. */
+export async function openAdmin(page: Page, request: APIRequestContext) {
+  const token = await apiToken(request, seed().accounts.superadmin);
+  const res = await request.post(`${API}/auth/handoff`, { headers: bearer(token) });
+  expect(res.status(), await res.text()).toBe(200);
+  await page.goto(`/login?redirect=%2Fsuperadmin%2Fusers#handoff=${(await res.json()).code}`);
+  await expect(page).toHaveURL(/\/superadmin\/users$/);
+}

@@ -30,7 +30,10 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  MoreHorizontal,
+  Inbox,
+  Newspaper,
+  PhoneCall,
+  UserRound,
 } from "lucide-react";
 import { logoutSession, getAuthUser, clearAuthCookie } from "@/lib/auth";
 import { repsiApi } from "@/lib/api";
@@ -38,35 +41,56 @@ import { sa, type AdminMe } from "@/lib/superadmin-api";
 import { AdminProvider, ToastProvider } from "@/components/superadmin/kit";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
-type NavItem = { name: string; href: string; icon: React.ComponentType<{ className?: string }>; perm?: string };
+type NavItem = {
+  name: string; href: string; icon: React.ComponentType<{ className?: string }>; perm?: string;
+  /** Other words people search for. */ words?: string;
+  /** Tasks (from /superadmin/control/tasks) whose count shows beside the item. */ tasks?: string[];
+};
 
-/** The control-center sections. An item shows only when the signed-in admin holds its permission. */
-const sidebarNavItems: NavItem[] = [
-  { name: "Overview", href: "/superadmin/overview", icon: LayoutDashboard, perm: "overview.read" },
-  { name: "Users", href: "/superadmin/users", icon: Users, perm: "users.read" },
-  { name: "Gyms", href: "/superadmin/gyms", icon: Building2, perm: "gyms.read" },
-  { name: "Super Admins", href: "/superadmin/admins", icon: UserCog, perm: "admins.manage" },
-  { name: "Subscriptions", href: "/superadmin/subscriptions", icon: CreditCard, perm: "billing.read" },
-  { name: "Payments", href: "/superadmin/payments", icon: Banknote, perm: "billing.read" },
-  { name: "REPSI Shop", href: "/superadmin/shop", icon: Store, perm: "shop.read" },
-  { name: "Affiliates", href: "/superadmin/affiliates", icon: Handshake, perm: "shop.read" },
-  { name: "Email Center", href: "/superadmin/email", icon: Mail, perm: "comms.read" },
-  { name: "Notifications", href: "/superadmin/notifications", icon: Bell, perm: "comms.read" },
-  { name: "Analytics", href: "/superadmin/analytics", icon: BarChart3, perm: "analytics.read" },
-  { name: "Support Center", href: "/superadmin/support", icon: HelpCircle, perm: "support.read" },
-  { name: "Audit Logs", href: "/superadmin/audit-logs", icon: FileText, perm: "audit.read" },
-  { name: "System Health", href: "/superadmin/health", icon: Activity, perm: "health.read" },
-  { name: "Feature Management", href: "/superadmin/features", icon: ToggleRight, perm: "features.manage" },
-  { name: "Settings", href: "/superadmin/settings", icon: Settings, perm: "settings.read" },
+/** The control-center sections by what they are for. An item shows only when the signed-in admin holds its permission. */
+const NAV: { title: string; items: NavItem[] }[] = [
+  { title: "", items: [{ name: "Home", href: "/superadmin/overview", icon: LayoutDashboard, perm: "overview.read", words: "overview dashboard tasks" }] },
+  { title: "Customers", items: [
+    { name: "Gyms", href: "/superadmin/gyms", icon: Building2, perm: "gyms.read", tasks: ["gym_approvals"], words: "businesses studios approvals workspaces" },
+    { name: "Gyms to call", href: "/superadmin/gyms-to-call", icon: PhoneCall, perm: "gyms.read", words: "at risk churn inactive trial ending" },
+    { name: "Users", href: "/superadmin/users", icon: Users, perm: "users.read", words: "accounts people owners" },
+    { name: "Members", href: "/superadmin/members", icon: UserRound, perm: "gyms.read" },
+    { name: "Trainers", href: "/superadmin/trainers", icon: Dumbbell, perm: "gyms.read", words: "coaches" },
+    { name: "Support", href: "/superadmin/support", icon: HelpCircle, perm: "support.read", tasks: ["tickets"], words: "tickets help" },
+  ] },
+  { title: "Money", items: [
+    { name: "Subscriptions", href: "/superadmin/subscriptions", icon: CreditCard, perm: "billing.read", tasks: ["expirations", "trial_endings"], words: "plans trials renewals" },
+    { name: "Payments", href: "/superadmin/payments", icon: Banknote, perm: "billing.read", tasks: ["failed_payments"], words: "refunds coupons revenue" },
+  ] },
+  { title: "Website and marketing", items: [
+    { name: "Blog", href: "/superadmin/blog", icon: Newspaper, perm: "content.read", words: "posts articles content write publish" },
+    { name: "Website inbox", href: "/superadmin/inbox", icon: Inbox, perm: "support.read", tasks: ["site_messages"], words: "partners careers jobs applications forms" },
+    { name: "Shop", href: "/superadmin/shop", icon: Store, perm: "shop.read", tasks: ["product_approvals"], words: "products nutrabay amazon" },
+    { name: "Affiliates", href: "/superadmin/affiliates", icon: Handshake, perm: "shop.read", words: "commission partners" },
+    { name: "Email", href: "/superadmin/email", icon: Mail, perm: "comms.read", words: "campaigns templates" },
+    { name: "Notifications", href: "/superadmin/notifications", icon: Bell, perm: "comms.read", words: "push announcement broadcast" },
+  ] },
+  { title: "Numbers", items: [
+    { name: "Analytics", href: "/superadmin/analytics", icon: BarChart3, perm: "analytics.read", words: "reports export charts" },
+    { name: "AI usage", href: "/superadmin/ai", icon: BrainCircuit, perm: "analytics.read" },
+  ] },
+  { title: "System", items: [
+    { name: "Admins", href: "/superadmin/admins", icon: UserCog, perm: "admins.manage", words: "super admins team permissions 2fa" },
+    { name: "Features", href: "/superadmin/features", icon: ToggleRight, perm: "features.manage", words: "flags rollout" },
+    { name: "Audit log", href: "/superadmin/audit-logs", icon: FileText, perm: "audit.read", words: "history security" },
+    { name: "System health", href: "/superadmin/health", icon: Activity, perm: "health.read", words: "status jobs database" },
+    { name: "Settings", href: "/superadmin/settings", icon: Settings, perm: "settings.read", words: "maintenance notice branding" },
+  ] },
 ];
 
-/** Existing sections that predate the control center; kept reachable so nothing is lost. */
-const moreNavItems: NavItem[] = [
-  { name: "Members", href: "/superadmin/members", icon: Users, perm: "gyms.read" },
-  { name: "Trainers", href: "/superadmin/trainers", icon: Dumbbell, perm: "gyms.read" },
-  { name: "Content & Growth", href: "/superadmin/content-growth", icon: BrainCircuit, perm: "shop.read" },
-  { name: "AI Usage", href: "/superadmin/ai", icon: BrainCircuit, perm: "analytics.read" },
+/** Things to do straight from Ctrl+K. */
+const ACTIONS: NavItem[] = [
+  { name: "Write a blog post", href: "/superadmin/blog/new", icon: Newspaper, perm: "content.write", words: "new article publish" },
+  { name: "Put a notice on repsi.app", href: "/superadmin/settings", icon: Settings, perm: "settings.write", words: "announcement banner" },
+  { name: "Review gym registrations", href: "/superadmin/gyms/approvals", icon: Building2, perm: "gyms.write", words: "approve reject" },
+  { name: "Add shop products", href: "/superadmin/shop", icon: Store, perm: "shop.write", words: "nutrabay amazon many" },
 ];
+type Task = { key: string; count: number };
 
 export function SuperAdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -117,9 +141,27 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
     });
   };
   const can = (perm?: string) => !perm || !me || me.is_root || me.permissions.includes(perm);
-  const visible = sidebarNavItems.filter((i) => can(i.perm));
-  const visibleMore = moreNavItems.filter((i) => can(i.perm));
+  const groups = NAV.map((g) => ({ ...g, items: g.items.filter((i) => can(i.perm)) })).filter((g) => g.items.length);
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+
+  // How much is waiting, beside each menu item. Read again on each page change, so it drops as work gets done.
+  const [waiting, setWaiting] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!me || !(me.is_root || me.permissions.includes("overview.read"))) return;
+    let gone = false;
+    sa.get<{ tasks: Task[] }>("/superadmin/control/tasks")
+      .then((d) => { if (!gone) setWaiting(Object.fromEntries(d.tasks.map((t) => [t.key, t.count]))); })
+      .catch(() => {}); // the numbers are extra; the menu works without them
+    return () => { gone = true; };
+  }, [me, pathname]);
+  const waits = (item: NavItem) => (item.tasks ?? []).reduce((n, k) => n + (waiting[k] ?? 0), 0);
+
+  // Ctrl+K finds pages and actions too, not only gyms and people.
+  const typed = searchQuery.trim().toLowerCase();
+  const jumps = [...ACTIONS, ...NAV.flatMap((g) => g.items)]
+    .filter((i) => can(i.perm) && typed.split(/\s+/).every((w) => `${i.name} ${i.words ?? ""}`.toLowerCase().includes(w)))
+    .slice(0, typed ? 6 : 8);
+  const jump = (href: string) => { setSearchOpen(false); setSearchQuery(""); router.push(href); };
 
   // Keyboard shortcut Ctrl+K / Cmd+K
   useEffect(() => {
@@ -188,39 +230,18 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
 
-        <div className="p-3 border-b border-[var(--border)]">
-          <button
-            onClick={() => setSearchOpen(true)}
-            title="Search platform (Ctrl+K)"
-            className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] text-xs transition-all"
-          >
-            <div className="flex items-center gap-2">
-              <Search className="h-3.5 w-3.5" />
-              {(!collapsed || drawer) && <span>Search platform...</span>}
-            </div>
-            {(!collapsed || drawer) && (
-              <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-xs font-mono border border-[var(--border-strong)]">⌘K</kbd>
-            )}
-          </button>
-        </div>
-
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1 text-xs">
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
           {!me && !meError && <div className="space-y-2 px-1" aria-busy>{Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-9 rounded-xl bg-[var(--surface-secondary)] animate-pulse" />)}</div>}
           {meError && <p className="px-2 text-xs text-[var(--error)]" role="alert">{meError}</p>}
           {(me || meError) &&
-            visible.map((item) => (
-              <NavLink key={item.href} item={item} active={isActive(item.href)} collapsed={collapsed && !drawer} />
-            ))}
-          {visibleMore.length > 0 && (
-            <>
-              <div className="pt-3 pb-1 px-3.5 text-xs text-[var(--text-muted)]">
-                {collapsed && !drawer ? <MoreHorizontal className="h-3 w-3" /> : "More"}
+            groups.map((g, n) => (
+              <div key={g.title || "home"} role="group" aria-label={g.title || "Home"} className={n ? "pt-3" : ""}>
+                {g.title && (collapsed && !drawer ? <div className="mx-3 mb-2 border-t border-[var(--border)]" /> : <p className="px-3.5 pb-1 text-xs font-medium text-[var(--text-muted)]">{g.title}</p>)}
+                {g.items.map((item) => (
+                  <NavLink key={item.href} item={item} active={isActive(item.href)} collapsed={collapsed && !drawer} count={waits(item)} />
+                ))}
               </div>
-              {visibleMore.map((item) => (
-                <NavLink key={item.href} item={item} active={isActive(item.href)} collapsed={collapsed && !drawer} />
-              ))}
-            </>
-          )}
+            ))}
         </nav>
 
         <div className="p-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
@@ -254,8 +275,11 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
           <button className="md:hidden p-2 rounded-lg hover:bg-[var(--surface-secondary)]" onClick={() => setDrawer(true)} aria-label="Open navigation">
             <Menu className="h-5 w-5" />
           </button>
-          <button onClick={() => setSearchOpen(true)} className="hidden md:flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--text)]">
-            <Search className="h-3.5 w-3.5" /> Search gyms, users, trainers
+          <button onClick={() => setSearchOpen(true)} title="Search or jump to a page (Ctrl+K)"
+            className="flex w-full max-w-md items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-left text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]">
+            <Search className="h-3.5 w-3.5 shrink-0" />
+            <span className="flex-1 truncate">Search or jump to a page</span>
+            <kbd className="hidden rounded border border-[var(--border-strong)] bg-[var(--surface-secondary)] px-1.5 py-0.5 font-mono text-xs md:block">Ctrl K</kbd>
           </button>
           <div className="flex items-center gap-2 ml-auto">
             {collapsed && <button onClick={handleLogout} className="hidden md:block p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--error)]" aria-label="Sign out"><LogOut className="h-4 w-4" /></button>}
@@ -279,7 +303,9 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search gyms, members, trainers, owners across all tenants..."
+                placeholder="Find a gym, person or page, or type what you want to do"
+                aria-label="Search"
+                onKeyDown={(e) => { if (e.key === "Enter" && typed && jumps[0]) jump(jumps[0].href); }}
                 className="w-full bg-transparent text-sm text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none"
               />
               <button
@@ -291,9 +317,21 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
+            {jumps.length > 0 && (
+              <ul aria-label="Pages and actions" className="border-b border-[var(--border)] p-2">
+                {jumps.map((i, n) => (
+                  <li key={i.name}>
+                    <button onClick={() => jump(i.href)} className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-[var(--surface-secondary)] ${typed && n === 0 ? "bg-[var(--surface-secondary)]" : ""}`}>
+                      <i.icon className="h-4 w-4 text-[var(--text-muted)]" /> {i.name}
+                      {typed && n === 0 && <kbd className="ml-auto text-xs text-[var(--text-muted)]">Enter</kbd>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="max-h-96 overflow-y-auto p-2 divide-y divide-[var(--border)] text-xs">
               {searchLoading ? (
-                <div className="p-8 text-center text-[var(--text-muted)]">Searching global platform database...</div>
+                <div className="p-8 text-center text-[var(--text-muted)]">Searching gyms and people…</div>
               ) : searchResults.length > 0 ? (
                 searchResults.map((item) => (
                   <div
@@ -331,10 +369,10 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
                   </div>
                 ))
               ) : searchQuery.trim().length >= 2 ? (
-                <div className="p-8 text-center text-[var(--text-muted)]">No matching records found across tenants.</div>
+                <div className="p-8 text-center text-[var(--text-muted)]">No gyms or people match.</div>
               ) : (
                 <div className="p-8 text-center text-[var(--text-muted)]">
-                  Type at least 2 characters to search across all gym tenants and global rosters.
+                  Type a name to find a gym, member or trainer.
                 </div>
               )}
             </div>
@@ -345,7 +383,7 @@ export function SuperAdminShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function NavLink({ item, active, collapsed }: { item: NavItem; active: boolean; collapsed: boolean }) {
+function NavLink({ item, active, collapsed, count }: { item: NavItem; active: boolean; collapsed: boolean; count: number }) {
   return (
     <Link
       href={item.href}
@@ -359,6 +397,9 @@ function NavLink({ item, active, collapsed }: { item: NavItem; active: boolean; 
     >
       <item.icon className="h-4 w-4 shrink-0" />
       {!collapsed && <span className="truncate">{item.name}</span>}
+      {!collapsed && count > 0 && (
+        <span aria-label={`${count} waiting`} className={`ml-auto rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums ${active ? "bg-black/15" : "bg-[var(--primary-soft)] text-[var(--primary-dark)]"}`}>{count > 99 ? "99+" : count}</span>
+      )}
     </Link>
   );
 }
