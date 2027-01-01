@@ -4266,6 +4266,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get stepsTitle => 'ചുവടുകൾ';
 
   @override
+  String get stepsShare => 'എന്റെ ചുവടുകൾ പങ്കിടുക';
+
+  @override
   String get stepsToday => 'ഇന്നത്തെ ചുവടുകൾ';
 
   @override

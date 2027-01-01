@@ -4224,6 +4224,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stepsTitle => 'क़दम';
 
   @override
+  String get stepsShare => 'मेरे क़दम शेयर करें';
+
+  @override
   String get stepsToday => 'आज के क़दम';
 
   @override

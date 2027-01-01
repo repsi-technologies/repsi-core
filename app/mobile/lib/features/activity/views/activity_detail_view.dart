@@ -153,7 +153,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
         backgroundColor: palette.background,
         title: Text(a['title']?.toString() ?? kind.label, style: AppTypography.heading.copyWith(color: palette.text)),
         actions: [
-          if (distance != null && distance > 0)
+          if ((distance ?? 0) > 0 || moving > 0)
             IconButton(tooltip: 'Share', onPressed: () => _share(a, segments), icon: const Icon(Icons.ios_share)),
           IconButton(tooltip: 'Edit', onPressed: _busy ? null : _rename, icon: const Icon(Icons.edit_outlined)),
           IconButton(tooltip: 'Delete', onPressed: _busy ? null : _delete, icon: Icon(Icons.delete_outline, color: palette.error)),
@@ -189,7 +189,7 @@ class _ActivityDetailViewState extends ConsumerState<ActivityDetailView> {
             if (n('calories_kcal') != null) StatItem('Calories (est.)', n('calories_kcal')!.round().toString(), 'kcal'),
             if (n('avg_heart_rate') != null) StatItem('Avg heart rate', n('avg_heart_rate')!.toString(), 'bpm'),
           ]),
-          if (distance != null && distance > 0) ...[
+          if ((distance ?? 0) > 0 || moving > 0) ...[
             const SizedBox(height: 14),
             RepsiButton(
               text: 'Share or save a picture',

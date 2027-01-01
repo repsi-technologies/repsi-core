@@ -2309,6 +2309,7 @@
     }
   },
   "stepsTitle": "Steps",
+  "stepsShare": "Share my steps",
   "stepsToday": "Steps today",
   "stepsNoData": "Your phone hasn't sent any steps for today",
   "stepsNoDataHelp": "Repsi only shows steps your phone or watch counted. It never guesses them.",

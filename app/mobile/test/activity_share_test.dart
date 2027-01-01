@@ -44,6 +44,7 @@ void main() {
   late List<(String, Uint8List)> shared;
   late List<(String, Uint8List)> saved;
   var allowSaving = true;
+  var canShare = true;
 
   Future<void> pump(WidgetTester tester, Widget home, {Size size = const Size(390, 844)}) async {
     shared = [];
@@ -53,7 +54,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        imageSharerProvider.overrideWithValue((png, name, _) async => shared.add((name, png))),
+        imageSharerProvider.overrideWithValue((png, name, _) async {
+          if (canShare) shared.add((name, png));
+          return canShare;
+        }),
         imageSaverProvider.overrideWithValue((png, name) async {
           if (allowSaving) saved.add((name, png));
           return allowSaving;

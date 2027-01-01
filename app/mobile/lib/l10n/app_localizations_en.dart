@@ -4273,6 +4273,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepsTitle => 'Steps';
 
   @override
+  String get stepsShare => 'Share my steps';
+
+  @override
   String get stepsToday => 'Steps today';
 
   @override

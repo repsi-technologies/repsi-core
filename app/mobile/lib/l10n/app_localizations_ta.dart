@@ -4286,6 +4286,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get stepsTitle => 'அடிகள்';
 
   @override
+  String get stepsShare => 'என் அடிகளைப் பகிர்';
+
+  @override
   String get stepsToday => 'இன்றைய அடிகள்';
 
   @override

@@ -19,18 +19,27 @@ import '../../../app/theme/repsi_palette.dart';
 import '../../../shared/widgets/repsi_button.dart';
 import '../engine/activity_kind.dart';
 import '../engine/polyline_codec.dart';
+import '../widgets/activity_format.dart';
 import '../widgets/activity_stats.dart';
 import '../widgets/share_cards.dart';
 
 /// Hands a finished PNG to the phone's share sheet (Instagram, WhatsApp, save to gallery…).
-typedef ImageSharer = Future<void> Function(Uint8List png, String fileName, Rect? origin);
+/// False when this browser has no share menu for pictures.
+typedef ImageSharer = Future<bool> Function(Uint8List png, String fileName, Rect? origin);
 
 final imageSharerProvider = Provider<ImageSharer>((_) => (png, name, origin) async {
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile.fromData(png, mimeType: 'image/png', name: name)],
-        fileNameOverrides: [name],
-        sharePositionOrigin: origin,
-      ));
+      try {
+        await SharePlus.instance.share(ShareParams(
+          files: [XFile.fromData(png, mimeType: 'image/png', name: name)],
+          fileNameOverrides: [name],
+          sharePositionOrigin: origin,
+          downloadFallbackEnabled: false, // it downloads without a word; the screen does it and says so
+        ));
+        return true;
+      } catch (_) {
+        if (kIsWeb) return false;
+        rethrow;
+      }
     });
 
 /// Puts a finished PNG in the phone's photos (a download on the web). False if the person said no.
@@ -88,16 +97,20 @@ class _ShareCardsViewState extends ConsumerState<ShareCardsView> {
   Future<void> _share(BuildContext button) {
     final box = button.findRenderObject() as RenderBox?;
     final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
-    return _withPicture((png, name) => ref.read(imageSharerProvider)(png, name, origin));
+    return _withPicture((png, name) async {
+      if (await ref.read(imageSharerProvider)(png, name, origin)) return;
+      if (await ref.read(imageSaverProvider)(png, name)) _say('This browser can\'t share pictures, so it was downloaded. Add it to your post from there.');
+    });
   }
 
   Future<void> _save() => _withPicture((png, name) async {
         final saved = await ref.read(imageSaverProvider)(png, name);
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(saved ? (kIsWeb ? 'Picture downloaded.' : 'Saved to your photos.') : 'Repsi needs permission to add to your photos. You can allow it in your phone\'s settings.'),
-        ));
+        _say(saved ? (kIsWeb ? 'Picture downloaded.' : 'Saved to your photos.') : 'Repsi needs permission to add to your photos. You can allow it in your phone\'s settings.');
       });
+
+  void _say(String message) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
 
   Future<void> _withPicture(Future<void> Function(Uint8List png, String name) use) async {
     setState(() => _busy = true);
@@ -108,7 +121,7 @@ class _ShareCardsViewState extends ConsumerState<ShareCardsView> {
       image.dispose();
       await use(bytes!.buffer.asUint8List(), 'repsi-${widget.cards[_index].name.toLowerCase().replaceAll(' ', '-')}.png');
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not make the picture. Please try again.')));
+      _say('Could not make the picture. Please try again.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -195,7 +208,7 @@ class _ShareCardsViewState extends ConsumerState<ShareCardsView> {
                   ),
                   const SizedBox(height: 8),
                   RepsiButton(
-                    text: 'Save to phone',
+                    text: kIsWeb ? 'Download picture' : 'Save to phone',
                     variant: RepsiButtonVariant.outline,
                     leadingIcon: const Icon(LucideIcons.download, size: 18),
                     isFullWidth: true,
@@ -210,6 +223,12 @@ class _ShareCardsViewState extends ConsumerState<ShareCardsView> {
     );
   }
 }
+
+/// The two cards for anything told in a few numbers: a see-through sticker and a black story.
+List<ShareCard> statCards({required String title, required String date, required List<(String, String)> stats}) => [
+      ShareCard('Sticker', StatStickerCard(stats: stats), transparent: true, hint: 'See-through. Add it on top of your own photo in Instagram.'),
+      ShareCard('Story', StatStoryCard(title: title, date: date, stats: stats)),
+    ];
 
 /// The share screen for one activity.
 class ActivityShareView extends StatefulWidget {
@@ -244,6 +263,14 @@ class _ActivityShareViewState extends State<ActivityShareView> {
       route: _showRoute ? trimmed : const [],
       splits: [for (final s in (a['splits'] as List? ?? const []).whereType<Map>()) SplitRow.fromJson(Map<String, dynamic>.from(s))],
     );
+    if (distance <= 0) {
+      final stats = [
+        ('Time', formatClock(seconds)),
+        if ((a['total_volume_kg'] as num? ?? 0) > 0) ('Lifted', '${(a['total_volume_kg'] as num).round()} kg'),
+        if ((a['calories_kcal'] as num? ?? 0) > 0) ('Calories (est.)', '${(a['calories_kcal'] as num).round()} kcal'),
+      ];
+      return ShareCardsView(savedMessage: widget.savedMessage, cards: statCards(title: a['title']?.toString() ?? 'Workout', date: data.date, stats: stats));
+    }
     final hasBars = kind.showsPace && data.splits.where((s) => s.distance >= 999).length >= 2;
     return ShareCardsView(
       savedMessage: widget.savedMessage,

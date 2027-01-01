@@ -97,6 +97,52 @@ class RouteStickerCard extends StatelessWidget {
   }
 }
 
+/// Like [RouteStickerCard], for a workout without a distance or a day of steps.
+class StatStickerCard extends StatelessWidget {
+  const StatStickerCard({super.key, required this.stats});
+  final List<(String, String)> stats;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (final (i, (label, value)) in stats.indexed) ...[
+            _Stat(label, value, size: i == 0 ? 46 : 36, shadow: true, align: CrossAxisAlignment.center),
+            const SizedBox(height: 14),
+          ],
+          const SizedBox(height: 6),
+          _logo(130),
+        ]),
+      );
+}
+
+/// Like [RouteStoryCard], for a workout without a distance or a day of steps.
+class StatStoryCard extends StatelessWidget {
+  const StatStoryCard({super.key, required this.title, required this.date, required this.stats});
+  final String title;
+  final String date;
+  final List<(String, String)> stats;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: AppColors.ink,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(28, 44, 28, 36),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.heading.copyWith(fontSize: 24, color: AppColors.inkText)),
+            Text(date, style: AppTypography.caption.copyWith(fontSize: 14, color: AppColors.inkTextSecondary)),
+            const Spacer(),
+            for (final (i, (label, value)) in stats.indexed) ...[
+              _Stat(label, value, size: i == 0 ? 60 : 30),
+              const SizedBox(height: 12),
+            ],
+            const SizedBox(height: 10),
+            _logo(120),
+          ]),
+        ),
+      );
+}
+
 /// One coloured bar per kilometre.
 class PaceBarsCard extends StatelessWidget {
   const PaceBarsCard({super.key, required this.data});

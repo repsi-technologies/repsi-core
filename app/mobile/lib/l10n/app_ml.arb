@@ -1241,6 +1241,7 @@
   "stepsNoneShort": "വിവരമില്ല",
   "stepsGoalOf": "ലക്ഷ്യം {goal}",
   "stepsTitle": "ചുവടുകൾ",
+  "stepsShare": "എന്റെ ചുവടുകൾ പങ്കിടുക",
   "stepsToday": "ഇന്നത്തെ ചുവടുകൾ",
   "stepsNoData": "ഇന്നത്തെ ചുവടുകൾ ഫോൺ ഇതുവരെ അയച്ചിട്ടില്ല",
   "stepsNoDataHelp": "ഫോണോ വാച്ചോ എണ്ണിയ ചുവടുകൾ മാത്രമേ Repsi കാണിക്കൂ. ഊഹിക്കില്ല.",

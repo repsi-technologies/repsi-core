@@ -9,6 +9,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../core/api/api_error.dart';
 import '../../../../shared/widgets/repsi_card.dart';
 import '../../../../shared/widgets/repsi_error_state.dart';
+import '../../../activity/views/activity_detail_view.dart';
 import '../../../attendance/providers/attendance_provider.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../health/data/health_models.dart';
@@ -507,34 +508,44 @@ class _PersonalProgressSection extends StatelessWidget {
                     style: AppTypography.bodySecondary.copyWith(color: p.textSecondary))
               else
                 for (final act in activities.take(10))
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: Row(
-                      children: [
-                        Icon(LucideIcons.activity, size: 16, color: AppColors.primary),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(act['title']?.toString() ?? 'Workout',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: p.text)),
-                              Text(
-                                _activityLine(act),
-                                style: AppTypography.caption.copyWith(color: p.textSecondary),
-                              ),
-                            ],
+                  InkWell(
+                    // One still waiting to sync has no id, so there is nothing to open yet.
+                    onTap: act['id'] == null
+                        ? null
+                        : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ActivityDetailView(activity: act))),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        children: [
+                          Icon(LucideIcons.activity, size: 16, color: AppColors.primary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(act['title']?.toString() ?? 'Workout',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: p.text)),
+                                Text(
+                                  _activityLine(act),
+                                  style: AppTypography.caption.copyWith(color: p.textSecondary),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Text(
-                          (act['distance_meters'] as num?) != null && (act['distance_meters'] as num) > 0
-                              ? '${((act['distance_meters'] as num) / 1000).toStringAsFixed(1)} km'
-                              : '${((act['duration_seconds'] as num?)?.toInt() ?? 0) ~/ 60}m',
-                          style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600),
-                        ),
-                      ],
+                          Text(
+                            (act['distance_meters'] as num?) != null && (act['distance_meters'] as num) > 0
+                                ? '${((act['distance_meters'] as num) / 1000).toStringAsFixed(1)} km'
+                                : '${((act['duration_seconds'] as num?)?.toInt() ?? 0) ~/ 60}m',
+                            style: AppTypography.caption.copyWith(color: p.textSecondary, fontWeight: FontWeight.w600),
+                          ),
+                          if (act['id'] != null) ...[
+                            const SizedBox(width: 6),
+                            Icon(LucideIcons.chevronRight, size: 16, color: p.textMuted),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
             ],

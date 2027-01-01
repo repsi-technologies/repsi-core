@@ -10,8 +10,11 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/repsi_button.dart';
 import '../../../shared/widgets/repsi_card.dart';
 import '../../../shared/widgets/track_progress.dart';
+import '../../activity/views/share_cards_view.dart';
+import '../../activity/widgets/activity_format.dart';
 import '../../health/data/health_models.dart';
 import '../../health/providers/health_provider.dart';
 import '../../health/providers/workout_sync_provider.dart';
@@ -199,6 +202,27 @@ class _HealthStepsViewState extends ConsumerState<HealthStepsView> {
                     if (summary.totalDistanceMeters > 0)
                       _StatCol(label: l.stepsWeekDistance, value: '${(summary.totalDistanceMeters / 1000).toStringAsFixed(1)} km'),
                   ]),
+                ],
+                if (today != null && today > 0) ...[
+                  const SizedBox(height: 16),
+                  RepsiButton(
+                    text: l.stepsShare,
+                    leadingIcon: const Icon(LucideIcons.share2, size: 18),
+                    isFullWidth: true,
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => ShareCardsView(
+                        cards: statCards(
+                          title: l.stepsToday,
+                          date: DateFormat('EEE, d MMM yyyy').format(now),
+                          stats: [
+                            (l.stepsTitle, number.format(today)),
+                            if ((summary.today?.distanceMeters ?? 0) >= 100) ('Distance', '${formatKm(summary.today!.distanceMeters)} km'),
+                            if (today >= stepGoal) (l.stepsDailyGoal, number.format(stepGoal)),
+                          ],
+                        ),
+                      ),
+                    )),
+                  ),
                 ],
               ]),
             ),
@@ -453,11 +477,14 @@ class _ReminderToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile.adaptive(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title, style: AppTypography.bodySmall),
-      value: value,
-      onChanged: onChanged,
+    return Material(
+      type: MaterialType.transparency, // the tap effect paints on this, above the card
+      child: SwitchListTile.adaptive(
+        contentPadding: EdgeInsets.zero,
+        title: Text(title, style: AppTypography.bodySmall),
+        value: value,
+        onChanged: onChanged,
+      ),
     );
   }
 }

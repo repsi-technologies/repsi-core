@@ -7549,6 +7549,12 @@ abstract class AppLocalizations {
   /// **'Steps'**
   String get stepsTitle;
 
+  /// No description provided for @stepsShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my steps'**
+  String get stepsShare;
+
   /// No description provided for @stepsToday.
   ///
   /// In en, this message translates to:

@@ -1241,6 +1241,7 @@
   "stepsNoneShort": "अभी डेटा नहीं",
   "stepsGoalOf": "लक्ष्य {goal}",
   "stepsTitle": "क़दम",
+  "stepsShare": "मेरे क़दम शेयर करें",
   "stepsToday": "आज के क़दम",
   "stepsNoData": "आपके फ़ोन ने आज के क़दम अभी नहीं भेजे",
   "stepsNoDataHelp": "Repsi सिर्फ़ वही क़दम दिखाता है जो आपके फ़ोन या वॉच ने गिने। अंदाज़ा नहीं लगाता।",
