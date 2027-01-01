@@ -24,37 +24,30 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      # Only deploy when API-side files changed in the pushed commit (web is deployed separately).
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.event.inputs.ref }}
-          fetch-depth: 2
-      - name: Did the API change?
-        id: changed
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "api=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if git diff --name-only HEAD~1 HEAD | grep -qE '^(app/api/|deploy/|docker-compose\.production\.yml|\.github/workflows/deploy\.yml)'; then
-            echo "api=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "api=false" >> "$GITHUB_OUTPUT"; echo "No API changes in this push; skipping deploy."
-          fi
-
       - name: Deploy over SSH (check env, back up, build, start, health check, roll back on failure)
-        if: steps.changed.outputs.api == 'true'
         uses: appleboy/ssh-action@v1.0.3
         env:
           DEPLOY_REF: ${{ github.event.workflow_run.head_sha || github.event.inputs.ref }}
+          DEPLOY_ALWAYS: ${{ github.event_name == 'workflow_dispatch' }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT || 22 }}
-          envs: DEPLOY_REF
+          envs: DEPLOY_REF,DEPLOY_ALWAYS
           script_stop: true
           script: |
             set -euo pipefail
             cd "${REPSI_DIR:-/opt/repsi-core}"
             git fetch --prune origin
+            # Skip only when nothing on the API side differs from the release that is live (deploy.sh
+            # records it). Looking at the pushed commits instead missed changes when one push had several.
+            LIVE=$(cat .git/repsi-live 2>/dev/null || true)
+            if [ "$DEPLOY_ALWAYS" != "true" ] && [ -n "$LIVE" ] && git diff --quiet "$LIVE" "$DEPLOY_REF" -- \
+                app/api deploy docker-compose.production.yml .github/workflows/deploy.yml; then
+              echo "No API changes since ${LIVE:0:7}, which is live; skipping deploy."
+              exit 0
+            fi
             # Run the deploy script from the commit being deployed. The checkout happens inside it,
             # after it has recorded the current release, so a failed health check can roll back.
             git show "$DEPLOY_REF:deploy/deploy.sh" > /tmp/repsi-deploy.sh

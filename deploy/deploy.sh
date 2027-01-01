@@ -38,6 +38,7 @@ echo "== Waiting for $HEALTH_URL"
 for _ in $(seq 1 36); do
   if curl -fsS "$HEALTH_URL" >/dev/null 2>&1; then
     echo "Healthy. Release $RELEASE is live."
+    git rev-parse HEAD > .git/repsi-live  # what really runs; .github/workflows/deploy.yml compares against it
     "${COMPOSE[@]}" ps
     exit 0
   fi
