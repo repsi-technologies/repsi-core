@@ -106,6 +106,10 @@ api_router.include_router(physique_router)
 from app.api.v1.shop import router as shop_router  # noqa: E402
 
 api_router.include_router(shop_router)
+from app.api.v1.site_content import admin_router as sa_site_content_router, router as site_content_router  # noqa: E402
+
+api_router.include_router(site_content_router)
+api_router.include_router(sa_site_content_router)
 from app.api.v1.app_release import router as app_release_router  # noqa: E402
 from app.api.v1.member_sections import router as member_sections_router  # noqa: E402
 

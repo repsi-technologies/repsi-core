@@ -28,6 +28,7 @@ from app.models.platform_admin import (
     PlatformSetting,
 )
 from app.models.shop import SponsoredOffer
+from app.models.site_content import SiteMessage
 from app.models.support import SupportTicket
 from app.models.trainer import Trainer
 from app.models.user import User, UserRole, Workspace, WorkspaceMember
@@ -102,7 +103,61 @@ def tasks(ctx: AdminContext = Depends(require("overview.read")), db: Session = D
     prods = db.execute(select(SponsoredOffer.id, SponsoredOffer.title).where(SponsoredOffer.approval_status == "pending").limit(5)).all()
     add("product_approvals", "Shop products waiting for approval", prod_n, "/superadmin/shop", "shop.approve",
         [{"id": i, "title": t} for i, t in prods], "high" if prod_n else "normal")
+    new_n = db.scalar(select(func.count(SiteMessage.id)).where(SiteMessage.status == "new")) or 0
+    news = db.execute(select(SiteMessage.id, SiteMessage.name, SiteMessage.subject).where(SiteMessage.status == "new")
+                      .order_by(SiteMessage.created_at).limit(5)).all()
+    add("site_messages", "New messages from the website", new_n, "/superadmin/inbox", "support.read",
+        [{"id": i, "title": f"{n}: {s}" if s else n} for i, n, s in news], "high" if new_n else "normal")
     return {"tasks": out, "total": sum(t["count"] for t in out)}
+
+
+@router.get("/gyms-to-call")
+def gyms_to_call(limit: int = Query(50, ge=1, le=500), ctx: AdminContext = Depends(require("gyms.read")), db: Session = Depends(get_db)):
+    """Gyms that look stuck or about to leave, worst first, with why and who to call. Computed live; nothing is stored."""
+    from app.models.attendance import Attendance
+
+    now = _now()
+    gyms = db.scalars(select(Workspace).where(Workspace.is_active.is_(True))).all()
+    members = dict(db.execute(select(Member.workspace_id, func.count(Member.id)).group_by(Member.workspace_id)).all())
+    visits = dict(db.execute(select(Attendance.workspace_id, func.max(Attendance.check_in_time)).group_by(Attendance.workspace_id)).all())
+    subs = {x.workspace_id: x for x in db.scalars(select(GymSubscription))}
+    unapproved = set(db.scalars(select(PlatformGymState.workspace_id).where(PlatformGymState.approval_status != "approved")))
+    naive = lambda d: d.replace(tzinfo=None) if d and d.tzinfo else d  # noqa: E731
+    out = []
+    for ws in gyms:
+        if ws.id in unapproved:
+            continue
+        reasons, age = [], (now - naive(ws.created_at)).days
+        sub, count, last = subs.get(ws.id), members.get(ws.id, 0), naive(visits.get(ws.id))
+        state = platform_metrics._status(sub.status) if sub else None
+        ends = naive(sub.trial_ends_at) if sub else None
+        if state in ("expired", "past_due", "grace_period") and not lifetime_free.is_lifetime_free(sub):
+            reasons.append((3, "plan_ended", "Their plan has ended" if state == "expired" else "Their last payment is overdue"))
+        elif state == "trialing" and ends and now <= ends <= now + timedelta(days=5):
+            left = (ends - now).days
+            reasons.append((2, "trial_ending", "Trial ends within a day" if left < 1 else f"Trial ends in {left} day{'s' if left > 1 else ''}"))
+        if count == 0 and age >= 3:
+            reasons.append((1, "no_members", f"No members added in {age} days"))
+        elif count and last is None and age >= 7:
+            reasons.append((1, "no_checkins", "Has members but no check-ins yet"))
+        elif last and (now - last).days >= 14:
+            reasons.append((2, "quiet", f"No check-ins for {(now - last).days} days"))
+        if reasons:
+            reasons.sort(reverse=True)
+            out.append((-sum(r[0] for r in reasons), -count, ws, reasons, count, last))
+    out.sort(key=lambda r: (r[0], r[1], r[2].name or ""))
+    top = out[:limit]
+    owners = {}
+    for wid, name, email, phone in db.execute(select(WorkspaceMember.workspace_id, User.full_name, User.email, User.phone_e164).join(
+            User, User.id == WorkspaceMember.user_id).where(WorkspaceMember.role == UserRole.OWNER, WorkspaceMember.is_active.is_(True),
+                                                           WorkspaceMember.workspace_id.in_([r[2].id for r in top] or ["-"]))
+            .order_by(WorkspaceMember.created_at)):
+        owners.setdefault(wid, (name, email, phone))
+    return {"total": len(out), "items": [
+        {"id": ws.id, "name": ws.name, "city": ws.city, "members": count, "last_check_in": last,
+         "owner_name": owners.get(ws.id, (None,) * 3)[0], "email": owners.get(ws.id, (None,) * 3)[1] or ws.email,
+         "phone": owners.get(ws.id, (None,) * 3)[2] or ws.phone, "reasons": [{"key": k, "text": t} for _, k, t in reasons]}
+        for _, _, ws, reasons, count, last in top]}
 
 
 @router.get("/analytics")
@@ -468,8 +523,9 @@ SETTINGS_CATALOG: dict[str, dict] = {
     "affiliate_disclosure": {"label": "Affiliate disclosure text", "type": "text", "default": "Sponsored · REPSI may earn a commission", "max": 160, "group": "Shop"},
     "maintenance_mode": {"label": "Maintenance mode", "type": "bool", "default": "false", "group": "Platform"},
     "maintenance_message": {"label": "Maintenance message", "type": "text", "default": "REPSI is briefly down for maintenance. Please try again soon.", "max": 300, "group": "Platform"},
-    "announcement_active": {"label": "Show system announcement", "type": "bool", "default": "false", "group": "Platform"},
-    "system_announcement": {"label": "System announcement", "type": "text", "default": "", "max": 400, "group": "Platform"},
+    "announcement_active": {"label": "Show a notice on repsi.app", "type": "bool", "default": "false", "group": "Website notice"},
+    "system_announcement": {"label": "Notice", "type": "text", "default": "", "max": 400, "group": "Website notice"},
+    "announcement_url": {"label": "Link for the notice (optional)", "type": "url", "default": "", "group": "Website notice"},
 }
 _maint_cache: dict = {"until": 0.0, "value": None}
 
@@ -579,7 +635,8 @@ def public_platform(db: Session = Depends(get_db)):
     return {"app_name": g("app_name"), "logo_url": g("logo_url") or None, "brand_color": g("brand_color"),
             "support_email": g("support_email") or None, "terms_url": g("terms_url") or None, "privacy_url": g("privacy_url") or None,
             "maintenance": maintenance_state(db),
-            "announcement": g("system_announcement") if g("announcement_active") == "true" and g("system_announcement") else None}
+            "announcement": g("system_announcement") if g("announcement_active") == "true" and g("system_announcement") else None,
+            "announcement_url": g("announcement_url") or None}
 
 
 # ─── Health ───────────────────────────────────────────────────────────────

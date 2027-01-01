@@ -200,6 +200,7 @@ from app.models.saas import (
 
 from app.models.meta_leads import MetaConnectSession, MetaLeadPage, MetaLeadRecord  # noqa: E402,F401
 from app.models.shop import SponsoredOffer, SponsoredOfferClick  # noqa: E402,F401
+from app.models.site_content import BlogPost, SiteMessage  # noqa: E402,F401
 
 from app.models.platform_admin import (  # noqa: E402,F401
     AffiliatePartner, PlatformAdminProfile, PlatformCampaign, PlatformCampaignRecipient, PlatformCommPreference,

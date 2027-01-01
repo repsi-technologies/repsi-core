@@ -50,6 +50,8 @@ PERMISSIONS: dict[str, str] = {
     "shop.read": "View shop products and affiliate performance",
     "shop.write": "Create and edit shop products and affiliate partners",
     "shop.approve": "Approve or reject products submitted by other admins",
+    "content.read": "View blog posts, drafts included",
+    "content.write": "Write, publish and delete blog posts",
     "comms.read": "View email and notification history and templates",
     "comms.send": "Send emails and notifications, manage templates",
     "analytics.read": "View platform analytics",
@@ -69,12 +71,12 @@ ALL_PERMISSIONS = frozenset(PERMISSIONS)
 LEGACY_PERMISSIONS = ALL_PERMISSIONS - ROOT_ONLY
 
 _READ = ("overview.read", "users.read", "gyms.read", "billing.read", "shop.read", "comms.read", "analytics.read",
-         "support.read", "health.read")
+         "support.read", "content.read", "health.read")
 PRESETS: dict[str, list[str]] = {
     "support_agent": ["overview.read", "users.read", "gyms.read", "support.read", "support.write",
                       "comms.read", "users.impersonate"],
     "finance": ["overview.read", "billing.read", "billing.write", "gyms.read", "analytics.read", "analytics.export"],
-    "content_manager": ["overview.read", "shop.read", "shop.write", "comms.read", "comms.send"],
+    "content_manager": ["overview.read", "shop.read", "shop.write", "content.read", "content.write", "comms.read", "comms.send"],
     "analyst": ["overview.read", "analytics.read", "analytics.export", "users.read", "gyms.read", "health.read"],
     "read_only": list(_READ),
 }
