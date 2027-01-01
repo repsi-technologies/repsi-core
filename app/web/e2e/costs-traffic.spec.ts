@@ -11,8 +11,12 @@ test("visits and presses on the website show in Costs and traffic", async ({ pag
   const before = await site();
 
   await page.route("https://my.repsi.app/**", (r) => r.fulfill({ body: "app" })); // never leave the test stack
+  // A visit is counted once the page's scripts run, which on a slow machine is after it has loaded.
+  const visits = async () => (await site()).visits;
   await page.goto("/pricing?utm_source=e2e-poster");
+  await expect.poll(visits).toBe(before.visits + 1);
   await page.goto("/contact");
+  await expect.poll(visits).toBe(before.visits + 2);
   await page.getByLabel("Your name").fill("Asha");
   await page.evaluate(() => { window.open = () => null; });
   await page.getByRole("button", { name: "Send on WhatsApp" }).click();
