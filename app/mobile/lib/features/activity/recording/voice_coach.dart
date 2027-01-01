@@ -9,9 +9,13 @@ class VoiceCoach {
 
   FlutterTts? _tts;
   int _announced = 0;
+  bool _goalSaid = false;
   bool enabled = true;
 
-  void reset() => _announced = 0;
+  void reset() {
+    _announced = 0;
+    _goalSaid = false;
+  }
 
   Future<void> say(String text) async {
     if (!enabled) return;
@@ -28,15 +32,21 @@ class VoiceCoach {
   }
 
   /// Called on every update; speaks when a new kilometre (or 5 km) mark is passed.
-  void onProgress({required ActivityKind kind, required double distance, required int elapsed, required int? avgPace, required double avgSpeed}) {
+  void onProgress({required ActivityKind kind, required double distance, required int elapsed, required int? avgPace, required double avgSpeed, int? lastKmPace, double? goalMeters}) {
+    final reached = goalMeters != null && !_goalSaid && distance >= goalMeters;
+    if (reached) _goalSaid = true;
+    final goal = reached ? 'Goal reached. Well done.' : '';
     final step = kind.isCycling ? 5000 : 1000;
     final marks = distance ~/ step;
-    if (marks <= _announced) return;
+    if (marks <= _announced) {
+      if (reached) say(goal);
+      return;
+    }
     _announced = marks;
     final km = marks * step ~/ 1000;
     final effort = kind.showsPace && avgPace != null
-        ? 'Average pace ${avgPace ~/ 60} ${avgPace % 60} per kilometre.'
+        ? '${lastKmPace == null ? '' : 'Last kilometre ${lastKmPace ~/ 60} ${lastKmPace % 60}. '}Average pace ${avgPace ~/ 60} ${avgPace % 60} per kilometre.'
         : 'Average speed ${formatKmh(avgSpeed)} kilometres per hour.';
-    say('$km ${km == 1 ? 'kilometre' : 'kilometres'}. Time ${spokenDuration(elapsed)}. $effort');
+    say('$km ${km == 1 ? 'kilometre' : 'kilometres'}. Time ${spokenDuration(elapsed)}. $effort${goal.isEmpty ? '' : ' $goal'}');
   }
 }

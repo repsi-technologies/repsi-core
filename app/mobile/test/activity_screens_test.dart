@@ -90,7 +90,7 @@ void main() {
     expect(find.text('Save activity'), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Spin class');
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Spin class');
     await tester.enterText(find.widgetWithText(TextField, 'Distance from the machine (km, optional)'), '18.5');
     expect(find.text('Followers'), findsNothing); // nobody follows anyone, so there is no choice to make
     expect(find.textContaining('Private to you'), findsOneWidget);

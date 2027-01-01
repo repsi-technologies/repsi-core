@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../data/local_store.dart';
 import '../engine/activity_kind.dart';
+import '../engine/run_plan.dart';
 import '../engine/track_point.dart';
 
 /// One line in the journal of the recording in progress.
@@ -14,6 +15,7 @@ sealed class JournalEvent {
             clientRef: j['ref'] as String,
             kind: ActivityKind.values.byName(j['kind'] as String),
             startedAt: DateTime.fromMillisecondsSinceEpoch((j['t'] as num).toInt(), isUtc: true),
+            plan: RunPlan.fromJson(j['plan'] as Map<String, dynamic>?),
           ),
         'fix' => JournalFix(TrackPoint.fromJson(j)),
         'pause' => JournalPause(DateTime.fromMillisecondsSinceEpoch((j['t'] as num).toInt(), isUtc: true)),
@@ -26,10 +28,11 @@ class JournalStart extends JournalEvent {
   final String clientRef;
   final ActivityKind kind;
   final DateTime startedAt;
-  const JournalStart({required this.clientRef, required this.kind, required this.startedAt});
+  final RunPlan plan;
+  const JournalStart({required this.clientRef, required this.kind, required this.startedAt, this.plan = const RunPlan()});
   @override
   Map<String, Object?> toJson() =>
-      {'e': 'start', 'ref': clientRef, 'kind': kind.name, 't': startedAt.millisecondsSinceEpoch};
+      {'e': 'start', 'ref': clientRef, 'kind': kind.name, 't': startedAt.millisecondsSinceEpoch, 'plan': plan.toJson()};
 }
 
 class JournalFix extends JournalEvent {

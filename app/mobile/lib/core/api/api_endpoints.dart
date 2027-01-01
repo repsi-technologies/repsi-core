@@ -43,6 +43,8 @@ class ApiEndpoints {
   static String personalPhysiquePhoto(String id) => '/personal/physique/photos/$id';
   static String personalPhysiquePhotoFile(String id) => '/personal/physique/photos/$id/file';
   static String personalActivitySameRoute(String id) => '/personal/activities/$id/same-route';
+  static const String personalShoes = '/personal/shoes';
+  static String personalShoe(String id) => '/personal/shoes/$id';
   static const String personalActivityHistory = '/personal/activities/history';
   static const String personalActivityStats = '/personal/activity-stats';
   static const String personalRecords = '/personal/records';

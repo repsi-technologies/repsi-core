@@ -33,6 +33,20 @@ double? _altAt(List<TrackSample> s, double target) {
   return null;
 }
 
+/// Pace so far in the kilometre being run, and of the last full one. The first 50 m of a
+/// kilometre are too short to give an honest pace, so [current] is null there.
+({int? current, int? last}) liveKmPace(List<TrackSample> samples) {
+  if (samples.length < 2) return (current: null, last: null);
+  final total = samples.last.distance;
+  final done = total ~/ 1000;
+  final from = done == 0 ? 0.0 : _timeAt(samples, done * 1000)!;
+  final covered = total - done * 1000;
+  return (
+    current: covered < 50 ? null : ((samples.last.movingSeconds - from) / covered * 1000).round(),
+    last: done == 0 ? null : (from - (done == 1 ? 0 : _timeAt(samples, (done - 1) * 1000)!)).round(),
+  );
+}
+
 /// Splits every [unit] metres (1000 for km, 1609.344 for miles). A trailing partial split is
 /// included when it is at least 10% of a unit, so a 5.05 km run doesn't show a 50 m "split".
 List<Split> computeSplits(List<TrackSample> samples, {double unit = 1000}) {

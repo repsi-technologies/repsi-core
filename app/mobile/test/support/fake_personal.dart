@@ -99,6 +99,22 @@ class FakePersonalRepo extends PersonalRepository {
     return (entries.length, 0);
   }
 
+  List<Map<String, dynamic>> shoes = [];
+  @override
+  Future<List<Map<String, dynamic>>> fetchShoes() async => shoes;
+  @override
+  Future<Map<String, dynamic>> addShoe(Map<String, dynamic> data) async {
+    final s = {'id': 'shoe-${shoes.length + 1}', 'name': data['name'], 'total_km': data['start_km'], 'runs': 0, 'is_archived': false};
+    shoes = [s, ...shoes];
+    return s;
+  }
+
+  @override
+  Future<Map<String, dynamic>> updateShoe(String id, Map<String, dynamic> data) async {
+    shoes = [for (final s in shoes) s['id'] == id ? {...s, ...data} : s];
+    return shoes.firstWhere((s) => s['id'] == id);
+  }
+
   @override
   Future<Map<String, dynamic>> fetchPhysique() async => physique;
   @override

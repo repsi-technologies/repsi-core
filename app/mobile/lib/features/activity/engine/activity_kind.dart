@@ -17,6 +17,8 @@ enum ActivityKind {
 
   bool get isCycling => apiType == 'cycling';
 
+  bool get isRun => apiType == 'running';
+
   /// Pace (min/km) for foot sports, speed (km/h) for rides.
   bool get showsPace => !isCycling;
 
