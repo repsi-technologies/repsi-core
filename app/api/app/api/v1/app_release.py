@@ -8,13 +8,13 @@ _DOWNLOAD = "https://github.com/repsi-technologies/repsi-core/releases/latest/do
 # Bump on every release (the Flutter app compares its own APP_VERSION with this).
 # Only together with the vX.Y.Z tag: the download links must already offer this version.
 LATEST = {
-    "version": "1.3.0",
+    "version": "1.3.1",
     "notes": [
-        "Start workout now starts one, at the gym or at home, with five workouts that need no equipment",
-        "Choose how far you want to run, the kind of run and your shoes, and see your numbers full screen",
-        "Save a picture of your run to your phone, or share it straight after you finish",
-        "A simpler food page: tap any food to change the amount, and recent foods ask how much first",
-        "Plainer words on every member screen",
+        "Share or save a picture of any walk, workout or day of steps, not only runs",
+        "Tap a past activity in Progress to open it",
+        "The shop shows every product, with its picture in the browser too",
+        "Gyms: switching staff or trainers back on now works, within your plan's limits",
+        "The password box can always be edited, also after you show the password and go back to your email",
     ],
     "downloads": {
         "android": f"{_DOWNLOAD}/Repsi-android.apk",
