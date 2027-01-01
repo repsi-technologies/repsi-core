@@ -239,6 +239,32 @@ def test_the_cashfree_check_can_open_an_order_like_checkout_does(cf):
     assert not ok and "transactions are not enabled" in message
 
 
+def test_super_admin_sees_whether_payments_work(cf):
+    from tests.test_superadmin_control_center import hdr, make_admin
+    url, h = "/api/v1/superadmin/system/payments", hdr(make_admin(root=True, name="Payments root"))
+    gym = _gym()
+    assert client.get(url, headers=gym.headers["OWNER"]).status_code == 403
+    assert client.post(f"{url}/check", headers=gym.headers["OWNER"]).status_code == 403
+
+    cf.fail_create = True
+    _order(gym)
+    seen = client.get(url, headers=h).json()
+    assert seen["configured"] and seen["working"] is False and "transactions are not enabled" in seen["reason"]
+    # Our own refusal (no phone number) says nothing about Cashfree, so it doesn't count as a try.
+    _order(_gym(phone=None))
+    assert client.get(url, headers=h).json()["last_tried_at"] == seen["last_tried_at"]
+
+    cf.fail_create = False  # Cashfree switched the account on
+    checked = client.post(f"{url}/check", headers=h).json()
+    assert checked["working"] is True and checked["reason"] is None and "Nothing was charged" in checked["message"]
+    assert client.get(url, headers=h).json()["working"] is True
+    assert "test-app-id" not in json.dumps(checked) and SECRET not in json.dumps(checked)
+
+    cf.fail_create = True
+    checked = client.post(f"{url}/check", headers=h).json()
+    assert checked["working"] is False and "transactions are not enabled" in checked["reason"]
+
+
 def test_a_providers_reason_never_keeps_a_phone_or_email():
     reply = httpx.Response(400, json={"code": "customer_details.customer_phone_invalid",
                                       "message": "customer_phone : invalid value: +91 98123-45678 for owner@gym.in"})

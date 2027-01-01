@@ -11,11 +11,14 @@ import { applyAccountLanguage } from "@/lib/i18n/persist";
 export class ApiError extends Error {
   status: number;
   fieldErrors: Record<string, string>;
+  /** The server's error_code, when it gave one. */
+  code: string;
 
-  constructor(status: number, message: string, fieldErrors: Record<string, string> = {}) {
+  constructor(status: number, message: string, fieldErrors: Record<string, string> = {}, code = "") {
     super(message);
     this.status = status;
     this.fieldErrors = fieldErrors;
+    this.code = code;
   }
 }
 
@@ -48,7 +51,10 @@ function parseError(status: number, body: unknown): ApiError {
   }
   // Structured refusals ({error_code, message}): PLAN_LIMIT_REACHED, SUBSCRIPTION_READ_ONLY, PHONE_REQUIRED, ...
   const message = (detail as { message?: unknown } | undefined)?.message;
-  if (typeof message === "string" && message) return new ApiError(status, message);
+  if (typeof message === "string" && message) {
+    const code = (detail as { error_code?: unknown }).error_code;
+    return new ApiError(status, message, {}, typeof code === "string" ? code : "");
+  }
   if (status === 429) return new ApiError(status, "Too many attempts. Please wait a moment and try again.");
   if (status >= 500) return new ApiError(status, "Something went wrong on our side. Please try again.");
   return new ApiError(status, "Request failed. Please try again.");

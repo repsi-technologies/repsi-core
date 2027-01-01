@@ -6,7 +6,7 @@ import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { repsiApi } from "@/lib/api";
-import { PlatformHealth } from "@/components/superadmin/platform-health";
+import { OnlinePayments, PlatformHealth } from "@/components/superadmin/platform-health";
 
 interface HealthMetric {
   component: string;
@@ -66,6 +66,7 @@ export default function SuperAdminHealthPage() {
         </Button>
       </div>
 
+      <OnlinePayments />
       <PlatformHealth />
 
       {error && (

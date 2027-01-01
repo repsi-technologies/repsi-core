@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-import { API, apiToken, bearer, openPay, seed } from "./helpers";
+import { API, apiToken, bearer, openAdmin, openPay, seed } from "./helpers";
+
+const SHOTS = process.env.E2E_SHOTS;
 
 // Central checkout (repsi.app/pay). The e2e API has SAAS_BILLING_ENABLED=true and no Cashfree credentials,
 // so these cover sign-in, server-side pricing, roles and handoff; a real sandbox payment is a manual check.
@@ -121,4 +123,51 @@ test("when the payment page can't open, the owner reads why and trying again sta
   await expect.poll(() => keys.length).toBe(2);
   // The first order is closed for good, so using its key again would only bring the failed order back.
   expect(keys[1]).not.toBe(keys[0]);
+  await expect(page.getByRole("link", { name: /Email us/ })).toHaveCount(0); // a short problem: trying again is right
+});
+
+test("when the provider takes no payments, the owner can email us the plan they chose", async ({ page, request }) => {
+  await page.route("**/saas-billing/orders", (route) => route.fulfill({
+    status: 503,
+    headers: { "access-control-allow-origin": "http://localhost:3000", "access-control-allow-credentials": "true" },
+    json: { detail: { error_code: "PAYMENTS_NOT_ENABLED", message: "Online payment isn't ready on Repsi yet, and nothing was charged." } },
+  }));
+  await openPay(page, request, seed().accounts.owner);
+  await expect(page.getByRole("heading", { name: "Free trial" })).toBeVisible();
+  await page.goto("/pay/subscribe");
+  await page.getByRole("radio", { name: "Growth" }).click();
+  await page.getByRole("button", { name: "Pay ₹499" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("nothing was charged");
+  const email = decodeURIComponent((await page.getByRole("link", { name: "Email us to start Growth" }).getAttribute("href"))!);
+  expect(email).toContain("mailto:contact@repsi.app");
+  expect(email).toContain("Plan: Growth, monthly");
+  expect(email).toContain("₹499");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/pay-email.png` });
+  await page.getByRole("radio", { name: "Basic" }).click(); // the offer belongs to the choice that was refused
+  await expect(page.getByRole("link", { name: /Email us/ })).toHaveCount(0);
+});
+
+test("the super admin sees that payments are not working and can check again", async ({ page, request }) => {
+  await openAdmin(page, request);
+  await page.goto("/superadmin/health");
+  const payments = page.getByRole("main").filter({ hasText: "Online payments (Cashfree)" });
+  await expect(payments).toContainText("No keys"); // the e2e API has none
+  await page.getByRole("button", { name: "Check now" }).click();
+  await expect(payments).toContainText("CASHFREE_APP_ID or CASHFREE_SECRET_KEY is empty");
+
+  // What it says when Cashfree has the account switched off, and once it is on.
+  const reply = (working: boolean, reason: string | null) => ({
+    headers: { "access-control-allow-origin": "http://localhost:3000", "access-control-allow-credentials": "true" },
+    json: { configured: true, environment: "production", working, last_tried_at: "2027-01-01T07:38:00Z", reason, message: "Cashfree (production) opened a one-rupee payment page." },
+  });
+  let on = false;
+  await page.route("**/system/payments/check", (route) => route.request().method() === "OPTIONS" ? route.continue()
+    : route.fulfill(on ? reply(true, null) : reply(false, "Cashfree POST orders failed: HTTP 400 transactions are not enabled for your payment gateway account")));
+  await page.getByRole("button", { name: "Check now" }).click();
+  await expect(payments).toContainText("Cashfree has payments switched off for this account");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/payments-off.png` });
+  on = true;
+  await page.getByRole("button", { name: "Check now" }).click();
+  await expect(payments).toContainText("Working");
+  await expect(payments).not.toContainText("switched off");
 });

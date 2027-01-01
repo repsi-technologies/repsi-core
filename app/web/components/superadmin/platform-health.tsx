@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sa } from "@/lib/superadmin-api";
@@ -16,6 +17,50 @@ type Health = {
 };
 
 const dur = (s: number) => (s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${(s / 3600).toFixed(1)} h` : `${(s / 86400).toFixed(1)} d`);
+
+type Payments = { configured: boolean; environment: string | null; working: boolean | null; last_tried_at: string | null; reason: string | null; message?: string };
+
+/** Whether gyms can pay for Repsi online, from the last time a payment page was opened. */
+export function OnlinePayments() {
+  const q = useAsync(() => sa.get<Payments>("/superadmin/system/payments"), []);
+  const [checked, setChecked] = useState<Payments | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const p = checked ?? q.data;
+  const check = async () => {
+    setBusy(true);
+    setProblem("");
+    try {
+      setChecked(await sa.post<Payments>("/superadmin/system/payments/check"));
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : "The check could not run.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (q.error) return <ErrorBlock message={q.error} onRetry={q.reload} />;
+  if (!p) return <SkeletonRows rows={2} />;
+  const tone = p.working ? "success" : p.working === null ? "neutral" : "error";
+  const accountOff = !!p.reason?.includes("transactions are not enabled");
+  return (
+    <Card title="Online payments (Cashfree)">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 max-w-2xl text-sm" role="status">
+          <p className="flex flex-wrap items-center gap-2">
+            <Badge tone={tone}>{!p.configured ? "No keys" : p.working ? "Working" : p.working === null ? "Not tried yet" : "Not working"}</Badge>
+            {p.last_tried_at && <span className="text-xs text-[var(--text-muted)]">last tried {fmtDateTime(p.last_tried_at)}</span>}
+          </p>
+          {accountOff && <p className="mt-2">Cashfree has payments switched off for this account. Finish what is pending there, such as the video KYC, or raise a ticket in the Cashfree dashboard. Payments start here by themselves once it is on.</p>}
+          {p.reason && <p className="mt-2 break-words text-xs text-[var(--text-muted)]">{p.reason}</p>}
+          {p.working && p.message && <p className="mt-2 text-xs text-[var(--text-muted)]">{p.message}</p>}
+          {problem && <p role="alert" className="mt-2 text-[var(--error)]">{problem}</p>}
+        </div>
+        <Button size="sm" variant="outline" loading={busy} onClick={check}>Check now</Button>
+      </div>
+      <p className="mt-3 text-xs text-[var(--text-muted)]">The check opens a one-rupee payment page and leaves it unpaid. Nobody is charged.</p>
+    </Card>
+  );
+}
 
 /** Live API, database, jobs, email and host numbers from /superadmin/system/health. */
 export function PlatformHealth() {

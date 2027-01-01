@@ -196,8 +196,11 @@ function Body({ value, onChange, view, setView }: { value: string; onChange: (v:
     if (!el) return;
     el.focus();
     const at = el.selectionStart;
-    if (!document.execCommand("insertText", false, text)) onChange(value.slice(0, at) + text + value.slice(el.selectionEnd));
-    if (from !== undefined) requestAnimationFrame(() => el.setSelectionRange(at + from, at + (to ?? from)));
+    const select = () => { if (from !== undefined) el.setSelectionRange(at + from, at + (to ?? from)); };
+    // Selected at once, so the next key already replaces the sample text. The fallback has to wait for React.
+    if (document.execCommand("insertText", false, text)) return select();
+    onChange(value.slice(0, at) + text + value.slice(el.selectionEnd));
+    requestAnimationFrame(select);
   };
   const picture = useUpload((url, name) => put(`\n\n![${name}](${url})\n\n`));
   const use = (tool: Tool) => {

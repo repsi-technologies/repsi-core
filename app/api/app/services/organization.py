@@ -489,7 +489,8 @@ class OrganizationService:
                 ).order_by(GymLocation.created_at.asc()).first()
                 nxt.is_primary = True
             self.db.query(BranchAssignment).filter(BranchAssignment.branch_id == b.id).delete(synchronize_session=False)
-        else:
+        elif not b.is_active:
+            assert_capacity(self.db, ws.id, "branches")
             b.is_active = True
         self.db.commit()
         self.db.refresh(b)

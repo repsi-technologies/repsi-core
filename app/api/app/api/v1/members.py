@@ -28,7 +28,7 @@ from app.middleware.tenant import get_current_tenant, require_roles, TenantConte
 from app.services.member_lifecycle import change_member_status, record_member_event, ACCOUNT_STATUSES, get_or_create_member_for_user
 from app.services import membership_lifecycle
 from app.services.auth import AuthService
-from app.middleware.entitlements import capacity_error, check_member_capacity
+from app.middleware.entitlements import assert_capacity, capacity_error, check_member_capacity
 
 router = APIRouter(prefix="/members", tags=["Members"])
 
@@ -664,6 +664,10 @@ def renew_member_membership(
     member = repo.get(id)
     if not member:
         raise HTTPException(status_code=404, detail="Member not found")
+    # Renewing brings a lapsed member back, which takes a place on the gym's own plan. The statuses left out
+    # here are the ones a renewal doesn't change (see below).
+    if member.status not in (MemberStatus.ACTIVE, MemberStatus.SUSPENDED, MemberStatus.ARCHIVED, MemberStatus.INACTIVE):
+        assert_capacity(db, tenant.workspace_id, "members")
 
     plan = None
     if data and data.plan_id:

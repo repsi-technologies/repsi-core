@@ -35,6 +35,14 @@ function smallestFit(catalog: PlanCatalog, usage: Record<string, number>): { pla
   return { plan: catalog.plans[catalog.plans.length - 1].code, extra: Math.max(0, (usage.branches ?? 1) - 1) };
 }
 
+/** An email to us with the choice already written in it, for when the online payment can't be opened. */
+function startByEmail(plan: Plan, extra: number, cycle: BillingCycle, price: string, coupon?: string): string {
+  const body = ["Hello Repsi,", "", "Please start my plan. The online payment didn't open.", "",
+    `Plan: ${plan.name}, ${CYCLE_LABELS[cycle].toLowerCase()}`, `Branches: ${extra + 1}`, `Price shown: ${price}`,
+    ...(coupon ? [`Coupon: ${coupon}`] : []), "Gym name: ", "Phone: "].join("\r\n");
+  return `mailto:contact@repsi.app?subject=${encodeURIComponent(`Start my ${plan.name} plan`)}&body=${encodeURIComponent(body)}`;
+}
+
 export default function SubscribePage() {
   const planLines = usePlanLines();
   const [state, setState] = useState<"loading" | "signin" | "ready" | "error">("loading");
@@ -47,6 +55,7 @@ export default function SubscribePage() {
   const [pricing, setPricing] = useState(true); // the old price stays on screen while the new one is worked out
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [cantPay, setCantPay] = useState(false); // the payment provider isn't taking payments, so trying again won't help
   const [info, setInfo] = useState("");
   const [typed, setTyped] = useState("");
   const [coupon, setCoupon] = useState(""); // only the code is ever sent; the server works out the discount
@@ -130,7 +139,7 @@ export default function SubscribePage() {
   // The server adds setup only to a first payment, so the offer of a plan without it is only made then.
   const setup = quote?.line_items.find((i) => i.code === "setup")?.amount_minor ?? 0;
   const noSetup = setup ? catalog.plans.find((p) => p.free_setup) : undefined;
-  const change = (fn: () => void) => { fn(); setInfo(""); };
+  const change = (fn: () => void) => { fn(); setInfo(""); setCantPay(false); };
 
   async function pay(planCode: string, payCycle: BillingCycle, addons: Addons, couponCode?: string) {
     const id = `${planCode}|${payCycle}|${JSON.stringify(addons)}|${couponCode ?? ""}`;
@@ -138,6 +147,7 @@ export default function SubscribePage() {
     if (keyRef.current?.choice !== id) keyRef.current = { choice: id, key: newIdempotencyKey() };
     setBusy(true);
     setError("");
+    setCantPay(false);
     try {
       const order = await saasBillingApi.createOrder({
         plan_code: planCode, billing_cycle: payCycle, addons, currency: "INR", idempotency_key: keyRef.current.key, coupon_code: couponCode,
@@ -150,6 +160,7 @@ export default function SubscribePage() {
     } catch (e) {
       // The server closed that order, so the next try needs a new one. With no answer at all, keep the key.
       if (e instanceof ApiError && e.status > 0) keyRef.current = null;
+      setCantPay(e instanceof ApiError && e.code === "PAYMENTS_NOT_ENABLED" && planCode === code);
       setError(e instanceof Error ? e.message : "Could not start the payment.");
       setBusy(false);
     }
@@ -317,6 +328,11 @@ export default function SubscribePage() {
             </div>
           )}
           {error && <div className="mt-4"><PayError message={error} /></div>}
+          {cantPay && quote && (
+            <Button asChild className="mt-3 w-full" size="lg" variant="secondary">
+              <a href={startByEmail(plan, extras, billed, formatMoney(quote.amount_minor, quote.currency), quote.coupon?.code)}>Email us to start {plan.name}</a>
+            </Button>
+          )}
           {info && <p role="status" className="mt-4 text-sm font-medium text-[var(--success)]">{info}</p>}
 
           {quote?.action === "schedule" ? (

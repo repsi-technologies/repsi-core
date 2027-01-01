@@ -1,12 +1,14 @@
 """Per-plan usage limits: every path that adds a member, trainer, staff account or branch respects the quota."""
 import hashlib
 import uuid
+from datetime import date
 
 from fastapi.testclient import TestClient
 
 from app.main import app
 from app.models.billing import GymSubscription
 from app.models.invitation import GymInvitation, InvitationStatus
+from app.models.member import Member, Membership, MemberStatus
 from app.services.billing import BillingService
 from tests.conftest import TestingSessionLocal
 
@@ -256,3 +258,54 @@ def test_switching_a_trainer_back_on_in_the_team_list_respects_trainer_limit():
     set_limits(ws, trainer=2)
     assert client.put(f"{API}/team/{first}", headers=headers, json={"is_active": True}).status_code == 200
     assert usage(headers)["trainers"]["current"] == 2
+
+
+def test_reopening_a_branch_respects_branch_limit():
+    headers, ws = register_owner("branchreopen")
+    set_limits(ws, branch=2)
+    assert client.post(f"{API}/branches", headers=headers, json={"name": f"Main Branch {uid()}"}).status_code == 201
+    branch = client.post(f"{API}/branches", headers=headers, json={"name": f"Second Branch {uid()}"})
+    assert branch.status_code == 201, branch.text
+    url = f"{API}/branches/{branch.json()['id']}"
+    assert client.post(f"{url}/deactivate", headers=headers).status_code == 200
+    set_limits(ws, branch=1)  # a smaller plan
+    r = client.post(f"{url}/activate", headers=headers)
+    assert r.status_code == 409, r.text
+    assert r.json()["detail"]["resource"] == "branches"
+    set_limits(ws, branch=2)
+    assert client.post(f"{url}/activate", headers=headers).status_code == 200
+    # Opening one that is already open changes nothing, so it is never refused.
+    set_limits(ws, branch=1)
+    assert client.post(f"{url}/activate", headers=headers).status_code == 200
+
+
+def test_bringing_back_a_lapsed_member_respects_member_limit():
+    headers, ws = register_owner("lapsed")
+    set_limits(ws, member=1)
+    member_id = add_member(headers, 1).json()["id"]
+    plan = client.post(f"{API}/memberships/plans", headers=headers, json={"name": "Monthly", "price": 1000, "duration_months": 1})
+    assert plan.status_code == 201, plan.text
+    plan_id = plan.json()["id"]
+    with TestingSessionLocal() as db:
+        db.get(Member, member_id).status = MemberStatus.EXPIRED
+        db.commit()
+    assert add_member(headers, 2).status_code == 201  # takes the free place
+
+    def periods() -> int:
+        with TestingSessionLocal() as db:
+            return db.query(Membership).filter_by(member_id=member_id).count()
+
+    before = periods()
+    renew = client.post(f"{API}/members/{member_id}/renew", headers=headers, json={"plan_id": plan_id})
+    assign = client.post(f"{API}/memberships/", headers=headers, json={
+        "member_id": member_id, "plan_id": plan_id, "start_date": date.today().isoformat()})
+    for r in (renew, assign):
+        assert r.status_code == 409, r.text
+        assert r.json()["detail"]["error_code"] == "PLAN_LIMIT_REACHED"
+    assert periods() == before  # refused before anything was written
+
+    set_limits(ws, member=2)
+    assert client.post(f"{API}/members/{member_id}/renew", headers=headers, json={"plan_id": plan_id}).status_code == 200
+    # Someone already counted can always renew, even in a gym that is over its limit.
+    set_limits(ws, member=1)
+    assert client.post(f"{API}/members/{member_id}/renew", headers=headers, json={"plan_id": plan_id}).status_code == 200

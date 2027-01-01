@@ -26,6 +26,7 @@ from app.schemas.membership import (
     MembershipEventResponse,
     MembershipFreezeResponse,
 )
+from app.middleware.entitlements import assert_capacity
 from app.models.member_records import MembershipEvent, MembershipFreeze
 from app.repositories.base import BaseTenantRepository
 from app.middleware.tenant import get_current_tenant, require_roles, TenantContext
@@ -145,6 +146,11 @@ def create_membership(
     ).first()
     if not member:
         raise HTTPException(status_code=404, detail="Member not found")
+    # Assignment restores members whose account status was a legacy membership value (expired/frozen/...),
+    # but never overrides a deliberate account status such as suspended, inactive or archived.
+    restores = member.status in (MemberStatus.EXPIRED, MemberStatus.EXPIRING, MemberStatus.FROZEN, MemberStatus.CANCELLED)
+    if restores:
+        assert_capacity(db, tenant.workspace_id, "members")
 
     price = data.price_paid if data.price_paid is not None else plan.price
     coupon_quote = None
@@ -159,9 +165,7 @@ def create_membership(
     if coupon_quote:
         offers.redeem(db, coupon_quote, member, membership, tenant.user_id)
 
-    # Assignment restores members whose account status was a legacy membership value (expired/frozen/...),
-    # but never overrides a deliberate account status such as suspended, inactive or archived.
-    if member.status in (MemberStatus.EXPIRED, MemberStatus.EXPIRING, MemberStatus.FROZEN, MemberStatus.CANCELLED):
+    if restores:
         member.status = MemberStatus.ACTIVE
     db.commit()
     db.refresh(membership)

@@ -32,7 +32,7 @@ from app.models.site_content import SiteMessage
 from app.models.support import SupportTicket
 from app.models.trainer import Trainer
 from app.models.user import User, UserRole, Workspace, WorkspaceMember
-from app.services import lifetime_free
+from app.services import lifetime_free, payment_check
 from app.services import platform_analytics as pa
 from app.services import platform_metrics
 from app.services import superadmin_rbac as rbac
@@ -626,6 +626,21 @@ def put_settings(body: SettingsPatch, ctx: AdminContext = Depends(require("setti
     db.commit()
     _maint_cache["until"] = 0.0
     return {"updated": list(after)}
+
+
+@system_router.get("/payments")
+def payments_status(ctx: AdminContext = Depends(require("health.read")), db: Session = Depends(get_db)):
+    """Can gyms pay for Repsi online right now? From the last time a payment page was opened."""
+    return payment_check.status(db)
+
+
+@system_router.post("/payments/check")
+def check_payments(ctx: AdminContext = Depends(require("settings.write")), db: Session = Depends(get_db)):
+    """Opens a one-rupee payment page at Cashfree and leaves it unpaid, to see whether payments work."""
+    ok, message = payment_check.open_order()
+    audit(db, ctx, payment_check.CHECKED, resource_type="payments", note=message, outcome="success" if ok else "failure")
+    db.commit()
+    return {**payment_check.status(db), "message": message}
 
 
 @public_router.get("/platform")
