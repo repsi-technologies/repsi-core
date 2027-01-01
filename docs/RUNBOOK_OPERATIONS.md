@@ -50,6 +50,7 @@ Record each rehearsal (date, backup used, time to restore, issues) in the ops lo
 | class_no_shows | 30 min | Mark unattended bookings as no-shows |
 | trial_lifecycle | 60 min | Expire trials, trial reminders |
 | subscription_status | 60 min | SaaS grace period and expiry |
+| cost_checks | 15 min | Read the Fast2SMS wallet, warn super admins (low wallet, Gemini limit, failed codes), erase yesterday's visitor marks |
 
 Run them in **one** place:
 - Production compose: the `worker` service runs `python -m scripts.run_jobs` every minute.

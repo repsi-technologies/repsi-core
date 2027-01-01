@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.models.billing import GymSubscription
 from app.models.saas import SaasAudit, SaasEntitlement, SaasInvoiceCounter, SaasPlan, SaasPlanPrice, SaasSubscription
 from app.models.user import UserRole, Workspace, WorkspaceMember
+from app.services import message_log
 
 logger = logging.getLogger(__name__)
 INDIA = ZoneInfo("Asia/Kolkata")
@@ -711,7 +712,7 @@ def send_renewal_reminders(db: Session, now: Optional[datetime] = None) -> dict:
         key = f"reminder_{day}d:{end.date().isoformat()}"
         if db.query(SaasAudit.id).filter_by(entity="subscription", entity_id=sub.id, action=key).first():
             continue
-        owner = _owner_user(db, sub.workspace_id)
+        owner, mailed = _owner_user(db, sub.workspace_id), None
         if owner:
             what = "free trial" if sub.status == "trialing" else "subscription"
             when = end.astimezone(INDIA).strftime("%d %b %Y")
@@ -724,12 +725,13 @@ def send_renewal_reminders(db: Session, now: Optional[datetime] = None) -> dict:
             if owner.email:
                 try:
                     from app.core.email import send_notification_email
-                    send_notification_email(owner.email, f"Your REPSI {what} ends in {day} day(s)",
-                                            f"Renew at https://repsi.app/pay before {when}.")
+                    mailed = send_notification_email(owner.email, f"Your REPSI {what} ends in {day} day(s)",
+                                                     f"Renew at https://repsi.app/pay before {when}.")[0]
                 except Exception:
                     logger.exception("Reminder email failed for subscription %s", sub.id)
         audit(db, "subscription", sub, key, meta={"days": day})
         db.commit()
+        message_log.record_email(db, "reminder", {"sent": True, "failed": False}.get(mailed))
         sent += 1
     return {"sent": sent}
 

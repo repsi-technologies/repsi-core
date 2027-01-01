@@ -19,6 +19,7 @@ from app.core import cache
 from app.core.config import settings
 from app.models.billing import GymSubscription, PaymentStatus, SubscriptionPayment, SubscriptionPlan, SubscriptionStatus
 from app.models.member import Member
+from app.models.saas import SaasOrder, SaasRefund
 from app.models.system import AuditLog
 from app.models.trainer import Trainer
 from app.models.user import User, UserRole, Workspace, WorkspaceMember
@@ -62,26 +63,42 @@ def _cumulative_by_month(db: Session, column, months: list[datetime]) -> list[di
     return points
 
 
+def subscription_income(db: Session, start: datetime, end: datetime) -> dict:
+    """Money gyms paid Repsi in [start, end), less refunds: today's orders (saas_order) plus the older payments table.
+    Rupees in `inr`; anything paid in another currency is listed under `other`, never added to rupees."""
+    naive, aware = (_naive(start), _naive(end)), (_naive(start).replace(tzinfo=timezone.utc), _naive(end).replace(tzinfo=timezone.utc))
+    money: dict[str, float] = {}
+    count = 0
+    for currency, amount, n in db.execute(select(SaasOrder.currency, func.sum(SaasOrder.amount_minor), func.count()).where(
+            SaasOrder.status == "paid", SaasOrder.paid_at >= aware[0], SaasOrder.paid_at < aware[1]).group_by(SaasOrder.currency)):
+        money[currency] = money.get(currency, 0.0) + int(amount) / 100
+        count += int(n)
+    for currency, amount, n in db.execute(select(SubscriptionPayment.currency, func.sum(SubscriptionPayment.amount), func.count()).where(
+            SubscriptionPayment.status == PaymentStatus.SUCCESS, SubscriptionPayment.created_at >= naive[0],
+            SubscriptionPayment.created_at < naive[1]).group_by(SubscriptionPayment.currency)):
+        money[currency or "INR"] = money.get(currency or "INR", 0.0) + float(amount)
+        count += int(n)
+    for currency, amount in db.execute(select(SaasRefund.currency, func.sum(SaasRefund.amount_minor)).where(
+            SaasRefund.status == "success", SaasRefund.created_at >= naive[0], SaasRefund.created_at < naive[1]).group_by(SaasRefund.currency)):
+        money[currency] = money.get(currency, 0.0) - int(amount) / 100
+    inr = money.pop("INR", 0.0)
+    return {"inr": round(inr, 2), "other": {k: round(v, 2) for k, v in money.items()}, "payments": count}
+
+
 def revenue_by_month(db: Session, months: int = 12, now: Optional[datetime] = None) -> list[dict]:
-    """Successful platform subscription payments per calendar month (UTC)."""
+    """What gyms paid Repsi per calendar month (UTC), less refunds."""
     now = now or datetime.now(timezone.utc)
     rows = []
     for start in _month_starts(now, months):
         end = (start + timedelta(days=32)).replace(day=1)
-        amount, count = db.execute(
-            select(func.coalesce(func.sum(SubscriptionPayment.amount), 0.0), func.count(SubscriptionPayment.id)).where(
-                SubscriptionPayment.status == PaymentStatus.SUCCESS,
-                SubscriptionPayment.created_at >= _naive(start),
-                SubscriptionPayment.created_at < _naive(end),
-            )
-        ).one()
+        income = subscription_income(db, start, end)
         failed = db.scalar(select(func.count(SubscriptionPayment.id)).where(
             SubscriptionPayment.status == PaymentStatus.FAILED,
             SubscriptionPayment.created_at >= _naive(start),
             SubscriptionPayment.created_at < _naive(end),
         )) or 0
-        rows.append({"month": start.strftime("%Y-%m"), "label": start.strftime("%b %Y"), "collected": float(amount),
-                     "payments": int(count), "failed_payments": int(failed)})
+        rows.append({"month": start.strftime("%Y-%m"), "label": start.strftime("%b %Y"), "collected": income["inr"],
+                     "payments": income["payments"], "failed_payments": int(failed)})
     return rows
 
 

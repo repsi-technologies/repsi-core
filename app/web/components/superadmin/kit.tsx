@@ -4,7 +4,7 @@
  * Shared building blocks for the super admin pages: toasts, dialogs, tables, filters, charts and
  * loading / empty / error states. Pages stay short and consistent by composing these.
  */
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Inbox, Loader2, RefreshCw, X } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,9 @@ import type { AdminMe } from "@/lib/superadmin-api";
 export const fmtNum = (n: number | null | undefined) => (n === null || n === undefined ? "–" : new Intl.NumberFormat("en-IN").format(n));
 export const fmtMoney = (n: number | null | undefined, currency = "INR") =>
   n === null || n === undefined ? "–" : new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
+/** Small sums, where the paise matter. */
+export const fmtPaise = (n: number | null | undefined) =>
+  n === null || n === undefined ? "–" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
 /** API timestamps are UTC without a zone suffix; make that explicit before formatting. */
 export function toDate(v?: string | null): Date | null {
   if (!v) return null;
@@ -439,23 +442,24 @@ export function ConfirmDialog({
 
 const tooltipStyle = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12, color: "var(--text)" };
 
-export function TrendChart({ data, x = "date", y = "value", height = 220, color = "var(--primary)", format }: { data: Record<string, any>[]; x?: string; y?: string; height?: number; color?: string; format?: (v: number) => string }) {
+export function TrendChart({ data, x = "date", y = "value", height = 220, color = "var(--primary)", format, name, decimals = false }: { data: Record<string, any>[]; x?: string; y?: string; height?: number; color?: string; format?: (v: number) => string; name?: string; decimals?: boolean }) {
+  const fill = useId(); // two charts on one page must not share a fill
   if (!data?.length) return <EmptyBlock title="No data in this range" />;
   return (
     <div style={{ height }} role="img" aria-label="Trend chart">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
           <defs>
-            <linearGradient id={`g-${y}`} x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity={0.25} />
               <stop offset="100%" stopColor={color} stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey={x} tick={{ fontSize: 11, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} minTickGap={24} tickFormatter={(v) => String(v).slice(5)} />
-          <YAxis tick={{ fontSize: 11, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} allowDecimals={false} />
+          <YAxis tick={{ fontSize: 11, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} allowDecimals={decimals} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v) => (format ? format(Number(v)) : fmtNum(Number(v)))} />
-          <Area type="monotone" dataKey={y} stroke={color} strokeWidth={2} fill={`url(#g-${y})`} />
+          <Area type="monotone" dataKey={y} stroke={color} strokeWidth={2} fill={`url(#${fill})`} name={name ?? y} />
         </AreaChart>
       </ResponsiveContainer>
     </div>

@@ -33,6 +33,7 @@ from app.core.audit import record_audit
 from app.middleware.tenant import TenantContext, get_current_tenant
 from app.models.platform_admin import PlatformAdminProfile
 from app.models.user import User
+from app.services import message_log
 
 PLATFORM = "platform"
 
@@ -337,6 +338,7 @@ def record_admin_login(db: Session, user: User, ip: str, agent: str) -> None:
     known = db.query(AuthSession.id).filter(AuthSession.user_id == user.id, AuthSession.ip_address == ip).count() > 1
     record_audit(db, PLATFORM, user.id, "ADMIN_LOGIN", resource_type="admin", resource_id=user.id,
                  details={"actor": {"id": user.id, "email": user.email}, "agent": agent[:120]}, ip_address=ip)
+    mailed = None
     new_device = profile is not None and profile.last_login_ip not in (None, ip)
     if profile is not None:
         profile.last_login_ip, profile.last_login_agent = ip, agent[:255]
@@ -349,12 +351,13 @@ def record_admin_login(db: Session, user: User, ip: str, agent: str) -> None:
         try:
             from app.core.email import send_notification_email
 
-            send_notification_email(user.email, "New REPSI admin sign-in",
-                                    f"Your REPSI admin account signed in from {ip}.\nIf this was not you, "
-                                    "revoke your sessions in Super Admins > Sessions and change your password.")
+            mailed = send_notification_email(user.email, "New REPSI admin sign-in",
+                                             f"Your REPSI admin account signed in from {ip}.\nIf this was not you, "
+                                             "revoke your sessions in Super Admins > Sessions and change your password.")[0]
         except Exception:
             pass
     db.commit()
+    message_log.record_email(db, "alert", {"sent": True, "failed": False}.get(mailed))
 
 
 def record_admin_logout(db: Session, user_id: str) -> None:
