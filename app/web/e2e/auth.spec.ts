@@ -22,6 +22,26 @@ test.describe("authentication and sessions", () => {
     }
   });
 
+  test("every former control center address opens the same page in the app", async ({ request }) => {
+    const to = async (path: string) => {
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(307);
+      return res.headers()["location"];
+    };
+    const app = "https://my.repsi.app/admin";
+    expect(await to("/superadmin")).toBe(`${app}/dashboard`);
+    expect(await to("/superadmin/overview")).toBe(`${app}/dashboard`);
+    expect(await to("/superadmin/gyms/3f2a-1")).toBe(`${app}/gyms/3f2a-1`);
+    expect(await to("/superadmin/users?q=asha")).toBe(`${app}/users?q=asha`);
+    // How older versions of the app open it.
+    expect(await to("/superadmin/enter?to=%2Fsuperadmin%2Fgyms%2Fapprovals")).toBe(`${app}/gyms/approvals`);
+    expect(await to("/login?redirect=%2Fsuperadmin%2Fusers")).toBe(`${app}/users`);
+    // Never another site.
+    for (const bad of ["https%3A%2F%2Fevil.example%2Fsuperadmin%2Fgyms", "%2Fsuperadmin%2F%2Fevil.example", "%2Fsuperadmin%2F..%2F..%2Fx"]) {
+      expect(await to(`/superadmin/enter?to=${bad}`)).toBe(`${app}/dashboard`);
+    }
+  });
+
   test("public pages stay on this site", async ({ request }) => {
     for (const path of ["/", "/pricing", "/kiosk", "/pay/subscribe", "/unsubscribe", `/${seed().alpha}`]) {
       expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);

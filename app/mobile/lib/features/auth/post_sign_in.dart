@@ -79,7 +79,8 @@ void goAfterSignIn(BuildContext context, AuthState auth) {
   final user = auth.user;
   if (user != null && user.isSuperadmin && auth.activeWorkspaceId == null) {
     // Platform super admin without a gym open: straight to the admin console.
-    context.go(RouteNames.adminDashboard);
+    final target = takeReturnTo() ?? '';
+    context.go(target.startsWith('/admin') ? target : RouteNames.adminDashboard);
     return;
   }
   if (user != null && user.needsGymSetup) {

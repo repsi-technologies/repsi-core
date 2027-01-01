@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { DesktopShell } from "@/components/layout/desktop-shell";
-import { AuthProvider } from "@/components/providers/auth-provider";
 import localFont from "next/font/local";
 
 import { LanguageProvider } from "@/lib/i18n";
@@ -133,13 +132,11 @@ export default function RootLayout({
           disableTransitionOnChange
           storageKey="repsi-theme"
         >
-          <AuthProvider>
-            <LanguageProvider>
-              <DynamicPageTitle />
-              <DesktopShell />
-              {children}
-            </LanguageProvider>
-          </AuthProvider>
+          <LanguageProvider>
+            <DynamicPageTitle />
+            <DesktopShell />
+            {children}
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

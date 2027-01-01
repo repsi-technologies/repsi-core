@@ -83,6 +83,30 @@ const APP_PATHS: Record<string, string> = {
 // What an old link may carry over. Never an arbitrary redirect target.
 const KEPT_PARAMS = ["token", "plan", "ref", "utm_source", "utm_medium", "utm_campaign"];
 
+// Former control center pages whose name changed.
+const ADMIN_PAGES: Record<string, string> = {
+  overview: "dashboard",
+  enter: "dashboard",
+  workspaces: "gyms",
+  "content-growth": "blog",
+};
+
+/**
+ * The same page of the control center in the app, for an old /superadmin address. Older apps open
+ * /superadmin/enter?to=/superadmin/gyms, and the first ones /login?redirect=/superadmin/gyms.
+ */
+function adminTarget(url: NextRequest["nextUrl"]): URL | null {
+  const path = url.pathname.replace(/\/+$/, "");
+  const asked = path === "/login" ? url.searchParams.get("redirect")
+    : path === "/superadmin/enter" ? url.searchParams.get("to")
+    : path + url.search;
+  // Only a page of the control center, never another site.
+  const ours = /^\/superadmin(?:[/?]|$)/;
+  if (!ours.test(path) && !ours.test(asked ?? "")) return null;
+  const [, page = "", rest = ""] = asked?.match(/^\/superadmin\/([\w-]+)((?:\/[\w-]+)*(?:\?.*)?)$/) ?? [];
+  return new URL(`/admin/${ADMIN_PAGES[page] ?? (page || "dashboard")}${rest}`, APP_URL);
+}
+
 /** Where an address of the former web dashboard lives in the app, or null for a page of this site. */
 function appTarget(url: NextRequest["nextUrl"]): URL | null {
   const path = url.pathname.replace(/\/+$/, "");
@@ -129,13 +153,7 @@ export function middleware(request: NextRequest) {
 
   // The app (Flutter, my.repsi.app) is the only place people sign in and work. Old web addresses,
   // bookmarks and email links land on the same thing there.
-  if (pathname === "/login" && request.nextUrl.searchParams.get("redirect")?.startsWith("/superadmin")) {
-    // Apps up to 0.3.2 open the control center this way; the browser carries the #handoff code along.
-    const url = request.nextUrl.clone();
-    url.pathname = "/superadmin/enter";
-    return NextResponse.redirect(url, 307);
-  }
-  const target = appTarget(request.nextUrl);
+  const target = adminTarget(request.nextUrl) ?? appTarget(request.nextUrl);
   if (target) return NextResponse.redirect(target, 307);
 
   // Split path into segments

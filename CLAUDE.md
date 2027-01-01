@@ -3,9 +3,9 @@
 Multi-tenant gym management SaaS. Monorepo:
 
 - `app/api` — FastAPI + SQLAlchemy 2 + Pydantic 2. SQLite in tests/dev, PostgreSQL in production.
-- `app/web` — Next.js 16 (App Router) + React 19 + Tailwind 4 + Radix UI. Public site, gym pages (`/site/[slug]`), tablet check-in (`/kiosk`), plan checkout (`/pay`) and the super admin control center only. No sign-in and no gym/member dashboard: those live in Flutter, and `middleware.ts` redirects old addresses to my.repsi.app. See `app/web/AGENTS.md`: this Next.js differs from training data; read `app/web/node_modules/next/dist/docs/` before writing Next code.
+- `app/web` — Next.js 16 (App Router) + React 19 + Tailwind 4 + Radix UI. Public site, gym pages (`/site/[slug]`), tablet check-in (`/kiosk`) and plan checkout (`/pay`) only. No sign-in, no gym/member dashboard and no super admin: those live in Flutter, and `middleware.ts` redirects old addresses to my.repsi.app. See `app/web/AGENTS.md`: this Next.js differs from training data; read `app/web/node_modules/next/dist/docs/` before writing Next code.
 - `app/company` — repsitechnologies.in, the Repsi Technologies company site. Small static Next.js app, no API; released on its own. See its README.
-- `app/mobile` (Flutter: Android, iOS, web at my.repsi.app) — the whole product for owners, staff, trainers, members and personal users. `app/desktop` (Tauri) is a window onto my.repsi.app.
+- `app/mobile` (Flutter: Android, iOS, web at my.repsi.app) — the whole product for owners, staff, trainers, members and personal users, and the super admin control center (`/admin`, `lib/features/admin/`; the server still writes its links as `/superadmin/...`, and `adminPath` maps them). `app/desktop` (Tauri) is a window onto my.repsi.app.
 
 ## Independent mode (personal fitness without a gym)
 

@@ -2,6 +2,8 @@ import '../../coach/views/form_checks_view.dart';
 import '../../coach/views/my_sessions_view.dart';
 import 'package:flutter/material.dart';
 import '../../events/events_view.dart';
+import 'package:go_router/go_router.dart';
+import '../../admin/admin_nav.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -251,6 +253,10 @@ class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> w
                   }
                   // Open the screen the notification is about.
                   final url = item.actionUrl ?? '';
+                  if (isAdminLink(url)) {
+                    context.go(adminPath(url)); // a page of the platform team
+                    return;
+                  }
                   Widget? target;
                   if (url.startsWith('/invites')) {
                     target = const JoinGymView(); // a gym invitation is accepted there

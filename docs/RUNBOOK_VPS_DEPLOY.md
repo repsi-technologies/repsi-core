@@ -19,7 +19,7 @@ After this setup, every push to `master` that changes the API deploys itself onc
      uv run --no-sync python -m scripts.set_password you@example.com
    ```
 
-   For the ones you don't need, deactivate them in the super admin panel. Rotate the account you use as super admin first.
+   For the ones you don't need, deactivate them in the control center (my.repsi.app/admin). Rotate the account you use as super admin first.
 
 ## 1. One-time server setup
 
@@ -83,7 +83,7 @@ touched `app/api/`, `deploy/` or the compose file, the workflow deploys. Run it 
 | Logs | `sudo docker compose -f docker-compose.production.yml logs -f --tail 100 api` |
 | Roll back | Actions → Deploy API → Run workflow → ref = previous commit SHA |
 | Backup now | `sudo docker compose -f docker-compose.production.yml run --rm --no-deps api uv run --no-sync python -m scripts.backup --label manual` |
-| Job runs | super admin → System health, or `GET /api/v1/superadmin/jobs` |
+| Job runs | my.repsi.app/admin → System health, or `GET /api/v1/superadmin/jobs` |
 
 Backups, restore and the job list are in `RUNBOOK_OPERATIONS.md`.
 

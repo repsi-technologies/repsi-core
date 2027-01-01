@@ -552,6 +552,7 @@ class GlobalMemberItem(BaseModel):
 
 @router.get("/members", response_model=List[GlobalMemberItem])
 def get_global_members(
+    response: Response,
     q: Optional[str] = None,
     gym_filter: Optional[str] = None,
     status_filter: Optional[str] = None,
@@ -591,6 +592,7 @@ def get_global_members(
             )
         )
 
+    response.headers["X-Total-Count"] = str(query.count())
     offset = (page - 1) * limit
     members = query.order_by(Member.created_at.desc()).offset(offset).limit(limit).all()
 

@@ -1,389 +1,228 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/repsi_palette.dart';
-import '../../../core/api/api_error.dart';
-import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/photo_banner.dart';
-import '../../../shared/widgets/repsi_error_state.dart';
-import '../../../shared/widgets/repsi_skeleton.dart';
-import '../data/admin_api.dart';
-import '../../../app/theme/app_spacing.dart';
+import '../admin_nav.dart';
+import '../data/admin_client.dart';
+import '../widgets/admin_kit.dart';
+import '../widgets/admin_search.dart';
+import 'admin_calls_view.dart';
 
-/// Platform overview for super admins, from `/superadmin/overview` and `/superadmin/system-health`.
-/// Phones: two-column stat grid and stacked panels. Desktop: four-column KPIs, then growth and
-/// health side by side.
-class AdminDashboardView extends ConsumerWidget {
+/// Home for the platform team: what needs someone today, then how Repsi is doing.
+class AdminDashboardView extends ConsumerStatefulWidget {
   const AdminDashboardView({super.key});
+  @override
+  ConsumerState<AdminDashboardView> createState() => _AdminDashboardViewState();
+}
+
+class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> with AdminScreen {
+  String _start = isoDaysAgo(29), _end = isoDaysAgo(0);
+  Map<String, dynamic> get _range => {'start': _start, 'end': _end};
+  late final _overview = query(() => api.map('/superadmin/control/overview', _range));
+  late final _calls = query(() => api.map('/superadmin/control/gyms-to-call', {'limit': 5}));
+  late final _costs = query(() => api.map('/superadmin/control/costs/summary', _range));
+
+  Future<void> _refresh() async {
+    ref.invalidate(adminTasksProvider);
+    await Future.wait([_overview.reload(), if (can('gyms.read')) _calls.reload(), if (can('analytics.read')) _costs.reload()]);
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final p = context.palette;
-    final overview = ref.watch(adminOverviewProvider);
-    final health = ref.watch(adminHealthProvider);
-
-    Future<void> refresh() async {
-      ref.invalidate(adminOverviewProvider);
-      ref.invalidate(adminHealthProvider);
-      await ref.read(adminOverviewProvider.future);
-    }
-
-    return Scaffold(
-      backgroundColor: p.background,
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: refresh,
-          child: LayoutBuilder(builder: (context, box) {
-            final desktop = box.maxWidth >= 900;
-            final gutter = desktop ? 32.0 : 16.0;
-            return ListView(
-              padding: EdgeInsets.fromLTRB(gutter, desktop ? 28 : 16, gutter, 32),
-              children: [
-                _Header(onRefresh: refresh),
-                const SizedBox(height: 24),
-                overview.when(
-                  loading: () => _loadingGrid(desktop),
-                  error: (e, _) => RepsiErrorState(
-                    title: 'Couldn\'t load platform metrics',
-                    message: e is ApiError ? e.message : context.l10n.commonCheckConnection,
-                    onRetry: refresh,
+    return Material(
+      color: p.background,
+      child: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(builder: (context, box) {
+          final gutter = box.maxWidth >= 760 ? 28.0 : 16.0;
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 40), children: [
+              PhotoBanner(
+                photo: 'assets/images/banner_admin.webp',
+                wideAlignment: const Alignment(0, 0.4),
+                minHeight: 120,
+                child: Row(children: [
+                  Expanded(
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Semantics(
+                          container: true,
+                          header: true,
+                          child: Text('Home', style: AppTypography.heading.copyWith(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white))),
+                      const SizedBox(height: 2),
+                      Text('What needs you today, then how Repsi is doing.',
+                          style: AppTypography.bodySmall.copyWith(color: const Color(0xDEFFFFFF))),
+                    ]),
                   ),
-                  data: (o) => _Body(overview: o, health: health, desktop: desktop),
-                ),
-              ],
-            );
-          }),
-        ),
-      ),
-    );
-  }
-
-  Widget _loadingGrid(bool desktop) => Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: List.generate(
-          desktop ? 8 : 4,
-          (_) => const RepsiSkeleton(width: 220, height: 104, borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg))),
-        ),
-      );
-}
-
-class _Header extends StatelessWidget {
-  final VoidCallback onRefresh;
-  const _Header({required this.onRefresh});
-
-  @override
-  Widget build(BuildContext context) {
-    return PhotoBanner(
-      photo: 'assets/images/banner_admin.webp',
-      wideAlignment: const Alignment(0, 0.4),
-      minHeight: 120,
-      child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(context.l10n.systemAdmin,
-                  style: AppTypography.heading.copyWith(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white)),
-              const SizedBox(height: 2),
-              Text(context.l10n.platformMetrics, style: AppTypography.bodySmall.copyWith(color: const Color(0xDEFFFFFF))),
-            ],
-          ),
-        ),
-        IconButton(tooltip: 'Refresh', onPressed: onRefresh, icon: const Icon(LucideIcons.refreshCw, size: 18, color: Colors.white)),
-      ],
-    ));
-  }
-}
-
-class _Body extends StatelessWidget {
-  final Map<String, dynamic> overview;
-  final AsyncValue<Map<String, dynamic>> health;
-  final bool desktop;
-  const _Body({required this.overview, required this.health, required this.desktop});
-
-  int _i(String k) => (overview[k] as num?)?.toInt() ?? 0;
-  double _d(String k) => (overview[k] as num?)?.toDouble() ?? 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final money = NumberFormat.compactCurrency(locale: 'en_IN', symbol: '₹', decimalDigits: 1);
-    String rupees(double v) => v == 0 ? '₹0' : money.format(v);
-    final count = NumberFormat.decimalPattern('en_IN');
-    final growth = _d('mrr_growth_pct');
-    final stats = [
-      _Stat('Gyms', count.format(_i('total_gyms')), '${_i('active_gyms')} active · ${_i('suspended_gyms')} suspended',
-          LucideIcons.building2),
-      _Stat('Paying gyms', count.format(_i('paid_gyms')), '${_i('trial_gyms')} on trial', LucideIcons.badgeCheck),
-      _Stat('Members', count.format(_i('total_members')), '+${_i('new_users_this_month')} new users this month', LucideIcons.users),
-      _Stat('Trainers', count.format(_i('total_trainers')), 'Across all gyms', LucideIcons.dumbbell),
-      _Stat('Platform revenue', rupees(_d('monthly_revenue')),
-          growth == 0 ? 'Same as last month' : '${growth > 0 ? '+' : ''}${growth.toStringAsFixed(1)}% vs last month', LucideIcons.wallet,
-          accent: true),
-      _Stat('New gyms', count.format(_i('new_gyms_this_month')), 'This month', LucideIcons.trendingUp),
-      _Stat('Failed payments', count.format(_i('failed_payments_count')), rupees(_d('failed_payments_amount')),
-          LucideIcons.circleAlert,
-          warn: _i('failed_payments_count') > 0),
-      _Stat('Alerts', count.format(_i('system_alerts')), 'System alerts', LucideIcons.bellRing, warn: _i('system_alerts') > 0),
-    ];
-
-    final grid = LayoutBuilder(builder: (context, box) {
-      final cols = box.maxWidth >= 1100 ? 4 : (box.maxWidth >= 640 ? 3 : 2);
-      const gap = 12.0;
-      final w = (box.maxWidth - gap * (cols - 1)) / cols;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [for (final s in stats) SizedBox(width: w, child: _StatCard(stat: s))],
-      );
-    });
-
-    final growthPanel = _Panel(
-      title: 'Gym growth',
-      child: _Bars(points: [
-        for (final e in (overview['gym_growth_chart'] as List? ?? const []))
-          (e['label']?.toString() ?? '', (e['value'] as num?)?.toInt() ?? 0),
-      ]),
-    );
-    final activity = _Panel(
-      title: 'Recent activity',
-      child: _Activity(items: [for (final e in (overview['recent_activities'] as List? ?? const [])) Map<String, dynamic>.from(e as Map)]),
-    );
-    final healthPanel = _Panel(title: 'System health', child: _Health(health: health));
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        const SizedBox(height: 20),
-        if (desktop)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 3, child: Column(children: [growthPanel, const SizedBox(height: 16), activity])),
-              const SizedBox(width: 16),
-              Expanded(flex: 2, child: healthPanel),
-            ],
-          )
-        else ...[
-          healthPanel,
-          const SizedBox(height: 16),
-          growthPanel,
-          const SizedBox(height: 16),
-          activity,
-        ],
-      ],
-    );
-  }
-}
-
-class _Stat {
-  final String label, value, sub;
-  final IconData icon;
-  final bool accent, warn;
-  const _Stat(this.label, this.value, this.sub, this.icon, {this.accent = false, this.warn = false});
-}
-
-class _StatCard extends StatelessWidget {
-  final _Stat stat;
-  const _StatCard({required this.stat});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final valueColor = stat.warn ? p.warning : (stat.accent ? (context.isDarkMode ? AppColors.primaryBright : p.primaryDark) : p.text);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusCard), border: p.cardBorder),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Expanded(child: Text(stat.label, style: AppTypography.caption.copyWith(color: p.textSecondary, fontSize: 12.5))),
-            Icon(stat.icon, size: 16, color: p.textMuted),
-          ]),
-          const SizedBox(height: 10),
-          Text(stat.value,
-              style: AppTypography.heading.copyWith(
-                  fontSize: 24, fontWeight: FontWeight.w700, color: valueColor, fontFeatures: const [FontFeature.tabularFigures()])),
-          const SizedBox(height: 4),
-          Text(stat.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 12)),
-        ],
-      ),
-    );
-  }
-}
-
-class _Panel extends StatelessWidget {
-  final String title;
-  final Widget child;
-  const _Panel({required this.title, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(AppSpacing.radiusCard), border: p.cardBorder),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: AppTypography.body.copyWith(fontWeight: FontWeight.w700, color: p.text)),
-          const SizedBox(height: 14),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _Bars extends StatelessWidget {
-  final List<(String, int)> points;
-  const _Bars({required this.points});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    if (points.isEmpty) return Text('No data yet.', style: AppTypography.bodySmall.copyWith(color: p.textMuted));
-    final max = points.map((e) => e.$2).fold<int>(1, (a, b) => b > a ? b : a);
-    return SizedBox(
-      height: 160,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (final (label, value) in points)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text('$value', style: AppTypography.caption.copyWith(fontSize: 11, color: p.textSecondary)),
-                    const SizedBox(height: 4),
-                    Container(
-                      height: 110 * (value / max) + 2,
-                      decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(label, maxLines: 1, overflow: TextOverflow.clip, style: AppTypography.caption.copyWith(fontSize: 11, color: p.textMuted)),
-                  ],
-                ),
+                  if (box.maxWidth < 600)
+                    IconButton(
+                        tooltip: 'Search', onPressed: () => showAdminSearch(context), icon: const Icon(LucideIcons.search, size: 20, color: Colors.white)),
+                  IconButton(tooltip: 'Refresh', onPressed: _refresh, icon: const Icon(LucideIcons.refreshCw, size: 18, color: Colors.white)),
+                ]),
               ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Audit details are stored as JSON; an admin only needs who did it.
-String _activityDetail(Object? raw) {
-  final text = '${raw ?? ''}'.trim();
-  if (!text.startsWith('{')) return text;
-  return RegExp(r'"email"\s*:\s*"([^"]+)"').firstMatch(text)?.group(1) ?? '';
-}
-
-String _activityTime(Object? raw) {
-  final at = DateTime.tryParse('${raw ?? ''}')?.toLocal();
-  return at == null ? '${raw ?? ''}' : DateFormat('d MMM, h:mm a').format(at);
-}
-
-class _Activity extends StatelessWidget {
-  final List<Map<String, dynamic>> items;
-  const _Activity({required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    if (items.isEmpty) return Text('Nothing recent.', style: AppTypography.bodySmall.copyWith(color: p.textMuted));
-    return Column(
-      children: [
-        for (final e in items.take(8))
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(margin: const EdgeInsets.only(top: 6), width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${e['title'] ?? ''}', style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w600)),
-                      if (_activityDetail(e['subtitle']) case final detail when detail.isNotEmpty)
-                        Text(detail, style: AppTypography.caption.copyWith(color: p.textSecondary)),
-                    ],
-                  ),
-                ),
-                Text(_activityTime(e['timestamp']), style: AppTypography.caption.copyWith(color: p.textMuted, fontSize: 11)),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _Health extends StatelessWidget {
-  final AsyncValue<Map<String, dynamic>> health;
-  const _Health({required this.health});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return health.when(
-      loading: () => const RepsiSkeleton(width: double.infinity, height: 120, borderRadius: BorderRadius.all(Radius.circular(AppSpacing.radiusLg))),
-      error: (e, _) => Text(e is ApiError ? e.message : 'Health checks unavailable.', style: AppTypography.bodySmall.copyWith(color: p.textSecondary)),
-      data: (h) {
-        final metrics = [for (final m in (h['metrics'] as List? ?? const [])) Map<String, dynamic>.from(m as Map)];
-        Color tone(String s) => switch (s) {
-              'HEALTHY' || 'CONFIGURED' => p.success,
-              'DEGRADED' || 'NOT_CONFIGURED' => p.warning,
-              'DOWN' => p.error,
-              _ => p.textMuted,
-            };
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Icon(Icons.circle, size: 10, color: tone('${h['overall_status']}'.toUpperCase())),
-              const SizedBox(width: 8),
-              Text('Overall: ${h['overall_status'] ?? 'unknown'}', style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 14),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                if (can('content.write'))
+                  AdminButton('Write a blog post', icon: LucideIcons.newspaper, onPressed: () => context.go('/admin/blog/new')),
+                if (can('comms.send')) AdminButton('Send a notification', icon: LucideIcons.bell, onPressed: () => context.go('/admin/notifications')),
+                if (can('shop.write')) AdminButton('Add shop products', icon: LucideIcons.plus, onPressed: () => context.go('/admin/shop')),
+              ]),
+              const SizedBox(height: 18),
+              AdminSplit(left: [_needsYou()], right: [if (can('gyms.read')) _gymsToCall()]),
+              const SizedBox(height: 32),
+              Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 16, runSpacing: 10, children: [
+                Semantics(container: true, header: true, child: Text('How Repsi is doing', style: AppTypography.sectionHeading.copyWith(color: p.text))),
+                AdminDateRange(
+                    start: _start,
+                    end: _end,
+                    onChanged: (s, e) {
+                      _start = s;
+                      _end = e;
+                      _overview.reload();
+                      if (can('analytics.read')) _costs.reload();
+                    }),
+              ]),
+              const SizedBox(height: 14),
+              if (can('analytics.read')) Padding(padding: const EdgeInsets.only(bottom: 12), child: _costCards()),
+              _numbers(),
             ]),
-            const SizedBox(height: 10),
-            for (final m in metrics)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(padding: const EdgeInsets.only(top: 4), child: Icon(Icons.circle, size: 8, color: tone('${m['status']}'))),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${m['component']}', style: AppTypography.bodySmall.copyWith(color: p.text, fontWeight: FontWeight.w600)),
-                          Text('${m['details']}', style: AppTypography.caption.copyWith(color: p.textSecondary)),
-                        ],
-                      ),
-                    ),
-                    Text('${m['status']}'.replaceAll('_', ' ').toLowerCase(),
-                        style: AppTypography.caption.copyWith(color: tone('${m['status']}'), fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _needsYou() {
+    final p = context.palette;
+    final tasks = ref.watch(adminTasksProvider);
+    final waiting = asList(tasks.valueOrNull?['tasks']).where((t) => asNum(t['count']) > 0).toList()
+      ..sort((a, b) {
+        final high = (b['severity'] == 'high' ? 1 : 0) - (a['severity'] == 'high' ? 1 : 0);
+        return high != 0 ? high : asNum(b['count']).compareTo(asNum(a['count']));
+      });
+    return AdminPanel(
+      title: 'Needs you',
+      trailing: waiting.isEmpty ? null : AdminBadge('${fmtNum(tasks.valueOrNull?['total'])} waiting', tone: statusTone('pending')),
+      child: tasks.hasError && !tasks.hasValue
+          ? AdminFailed(adminError(tasks.error!), onRetry: () => ref.invalidate(adminTasksProvider))
+          : !tasks.hasValue
+              ? const AdminSkeleton(rows: 4)
+              : waiting.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Row(children: [
+                        Icon(LucideIcons.circleCheck, size: 20, color: p.success),
+                        const SizedBox(width: 10),
+                        const Expanded(child: AdminText('Nothing is waiting for you.')),
+                      ]),
+                    )
+                  : Column(children: [
+                      for (final t in waiting)
+                        InkWell(
+                          onTap: () => context.go(adminPath('${t['href']}')),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusDefault),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Row(children: [
+                              Container(
+                                constraints: const BoxConstraints(minWidth: 38),
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                    color: t['severity'] == 'high' ? p.errorSoft : p.primarySoft, borderRadius: BorderRadius.circular(AppSpacing.radiusBadge)),
+                                child: Text('${t['count']}',
+                                    style: AppTypography.bodySecondary
+                                        .copyWith(fontWeight: FontWeight.w700, color: t['severity'] == 'high' ? p.error : p.primaryDark)),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                  child: AdminTwoLines('${t['label']}', asList(t['items']).map((i) => '${i['title']}').join(' · '))),
+                              Icon(LucideIcons.chevronRight, size: 18, color: p.textMuted),
+                            ]),
+                          ),
+                        ),
+                    ]),
+    );
+  }
+
+  Widget _gymsToCall() {
+    final total = asNum(_calls.data?['total']).toInt();
+    return AdminPanel(
+      title: 'Gyms to call',
+      trailing: total > 0 ? AdminLink('See all $total', onTap: () => context.go('/admin/gyms-to-call')) : null,
+      child: AdminResult(
+          _calls, rows: 4, (d) => asList(d['items']).isEmpty ? const AdminEmpty('Every gym looks fine') : GymsToCallList(asList(d['items']))),
+    );
+  }
+
+  Widget _costCards() {
+    if (_costs.error != null) return AdminFailed(_costs.error!, onRetry: _costs.reload);
+    final c = _costs.data;
+    final gemini = asJson(c?['gemini']), wallet = asJson(c?['wallet']), messages = asJson(c?['messages']), site = asJson(c?['site']);
+    String? v(String Function() f) => c == null ? null : f();
+    void open() => context.go('/admin/costs');
+    return AdminStats([
+      AdminStat('Gemini this month', v(() => fmtPaise(gemini['month_inr'])),
+          hint: 'of your ${fmtPaise(gemini['month_budget_inr'])} limit', icon: LucideIcons.brainCircuit, onTap: open),
+      AdminStat('Fast2SMS wallet', v(() => fmtPaise(wallet['balance_inr'])),
+          hint: wallet['configured'] != true
+              ? 'Not connected'
+              : wallet['checked_at'] == null
+                  ? 'Not checked yet'
+                  : wallet['low'] == true
+                      ? 'Low, top it up'
+                      : 'Checked ${timeAgo(wallet['checked_at']).toLowerCase()}',
+          icon: LucideIcons.wallet,
+          warn: wallet['low'] == true,
+          onTap: open),
+      AdminStat('Messages sent', v(() => fmtNum(messages['sent'])), hint: '${fmtNum(messages['failed'])} failed', icon: LucideIcons.send, onTap: open),
+      AdminStat('Visitors on repsi.app', v(() => fmtNum(site['visitors'])),
+          hint: '${fmtNum(site['visits'])} pages opened', icon: LucideIcons.mousePointerClick, onTap: open),
+    ]);
+  }
+
+  Widget _numbers() {
+    if (_overview.error != null) return AdminFailed(_overview.error!, onRetry: _overview.reload);
+    final d = _overview.data;
+    final users = asJson(d?['users']), gyms = asJson(d?['gyms']), subs = asJson(d?['subscriptions']), money = asJson(d?['revenue']);
+    final clicks = asJson(d?['affiliate']), shop = asJson(d?['shop']), support = asJson(d?['support']), charts = asJson(d?['charts']);
+    AdminStat stat(String label, Object? value, String hint, {IconData? icon, bool inr = false, String? to}) => AdminStat(
+        label, d == null ? null : (inr ? fmtMoney(value) : fmtNum(value)),
+        hint: hint, icon: icon, onTap: to == null ? null : () => context.go('/admin/$to'));
+    Widget chart(String title, String key, String name, Color? color) => AdminPanel(
+        title: title, child: d == null ? const AdminSkeleton(rows: 4) : AdminTrend(asList(charts[key]), name: name, color: color));
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 150),
+      opacity: _overview.loading && d != null ? 0.6 : 1,
+      child: Column(children: [
+        AdminStats([
+          stat('Total users', users['total'], '${fmtNum(users['new_in_range'])} new in these dates', icon: LucideIcons.users, to: 'users'),
+          stat('Active (30 days)', users['active_30d'], '${fmtNum(users['inactive_30d'])} inactive', icon: LucideIcons.userCheck),
+          stat('Gyms', gyms['total'], '${fmtNum(gyms['active'])} active · ${fmtNum(gyms['suspended'])} suspended', icon: LucideIcons.building2, to: 'gyms'),
+          stat('Gym owners', users['gym_owners'], '${fmtNum(users['individual'])} independent users', icon: LucideIcons.users),
+          stat('Active subscriptions', subs['active'], '${fmtNum(subs['trialing'])} on trial · ${fmtNum(subs['expired'])} expired',
+              icon: LucideIcons.wallet, to: 'subscriptions'),
+          stat('Revenue in these dates', money['in_range'], '${fmtMoney(money['total'])} all time', icon: LucideIcons.circleDollarSign, inr: true, to: 'payments'),
+          stat('Monthly recurring revenue', money['mrr'], '${fmtNum(subs['cancelled'])} cancelled', icon: LucideIcons.circleDollarSign, inr: true),
+          stat('Open tickets', support['open'], '${fmtNum(support['total'])} in total', icon: LucideIcons.lifeBuoy, to: 'support'),
+          stat('New today', users['new_today'], '${fmtNum(users['new_this_week'])} this week'),
+          stat('New this month', users['new_this_month'], '${fmtNum(users['deleted'])} deleted accounts'),
+          stat('Shop products live', shop['products_listed'], '${fmtNum(shop['products_total'])} in total', icon: LucideIcons.shoppingBag, to: 'shop'),
+          stat('Affiliate clicks', clicks['clicks_in_range'], '${fmtNum(clicks['conversions'])} sales · ${fmtMoney(clicks['commission_total'])}',
+              icon: LucideIcons.handshake, to: 'affiliates'),
+        ]),
+        const SizedBox(height: 16),
+        AdminSplit(
+          left: [chart('New registrations', 'registrations', 'New users', null), chart('New gyms', 'new_gyms', 'New gyms', context.palette.info)],
+          right: [chart('Active users per day', 'active_users', 'Active users', context.palette.success)],
+        ),
+      ]),
     );
   }
 }

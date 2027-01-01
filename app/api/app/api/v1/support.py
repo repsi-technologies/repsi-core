@@ -208,12 +208,17 @@ def admin_ticket_stats(tenant: TenantContext = Depends(_require_superadmin), db:
                 SupportTicket.priority == "urgent", SupportTicket.status.in_(("open", "in_progress")))) or 0}
 
 
+def _admin_view(db: Session, t: SupportTicket) -> dict:
+    gym = db.get(Workspace, t.workspace_id)
+    return {**_view(db, t, include_internal=True, with_messages=True), "workspace_name": gym.name if gym else None}
+
+
 @admin_router.get("/tickets/{ticket_id}")
 def admin_get_ticket(ticket_id: str, tenant: TenantContext = Depends(_require_superadmin), db: Session = Depends(get_db)):
     t = db.get(SupportTicket, ticket_id)
     if t is None:
         raise HTTPException(status_code=404, detail="Ticket not found.")
-    return _view(db, t, include_internal=True, with_messages=True)
+    return _admin_view(db, t)
 
 
 @admin_router.post("/tickets/{ticket_id}/messages", status_code=status.HTTP_201_CREATED)
@@ -232,7 +237,7 @@ def admin_reply(ticket_id: str, data: AdminReply, tenant: TenantContext = Depend
             t.status = "in_progress"
         _notify_gym_admins(db, t, f"REPSI Support replied on {t.number}", data.message[:200])
     db.commit()
-    return _view(db, t, include_internal=True, with_messages=True)
+    return _admin_view(db, t)
 
 
 @admin_router.patch("/tickets/{ticket_id}")
@@ -260,4 +265,4 @@ def admin_update_ticket(ticket_id: str, data: AdminUpdate, tenant: TenantContext
     record_audit(db, t.workspace_id, tenant.user_id, "support_ticket_updated", resource_type="support_ticket",
                  resource_id=t.id, details=changes)
     db.commit()
-    return _view(db, t, include_internal=True, with_messages=True)
+    return _admin_view(db, t)

@@ -5,7 +5,6 @@ import 'package:mobile/app/config/app_config.dart';
 import 'package:mobile/app/theme/app_theme.dart';
 import 'package:mobile/core/api/api_client.dart';
 import 'package:mobile/core/storage/secure_storage_service.dart';
-import 'package:mobile/core/web/classic_web.dart';
 import 'package:mobile/features/gym_admin/data/gym_admin_repository.dart';
 import 'package:mobile/features/gym_admin/views/gym_join_view.dart';
 import 'package:mobile/features/gym_admin/views/membership_plans_view.dart';
@@ -90,21 +89,6 @@ Future<_FakeRepo> _pump(WidgetTester tester, Widget screen, Size size, {bool dar
 }
 
 void main() {
-  test('control center links go through the web login with a same-site redirect', () {
-    expect(ClassicWeb.adminUri('gyms').queryParameters['to'], '/superadmin/gyms');
-    expect(ClassicWeb.adminUri('/gyms', handoffCode: 'abc').fragment, 'handoff=abc');
-  });
-
-  test('control center link signs the admin in once with a code in the fragment', () {
-    final u = ClassicWeb.adminUri('/gyms/abc', handoffCode: 'CODE123');
-    expect(u.host, 'repsi.app');
-    expect(u.path, '/superadmin/enter');
-    expect(u.queryParameters['to'], '/superadmin/gyms/abc');
-    expect(u.fragment, 'handoff=CODE123'); // never sent to a server in the request line
-    expect(ClassicWeb.adminUri('overview').fragment, isEmpty);
-    expect(ClassicWeb.adminUri('overview').queryParameters['to'], '/superadmin/overview');
-  });
-
   test('only loopback addresses may use http in release builds', () {
     expect(AppConfig.isLoopbackHttp('http://127.0.0.1:8000/api/v1'), isTrue);
     expect(AppConfig.isLoopbackHttp('http://localhost:8000/api/v1'), isTrue);
